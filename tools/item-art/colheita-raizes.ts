@@ -76,28 +76,57 @@ function alho(): Canvas {
   return c
 }
 
-/** Rings along the arrowroot's rhizome. */
-const RHIZOME_RINGS = 7
+/** The arrowroot's ring marks, broken and uneven, as [along 0..1, from, to] across it (-1 lit side .. 1): never a whole
+ *  ring, or the root reads as a grub. */
+const RHIZOME_MARKS: readonly (readonly [t: number, from: number, to: number])[] = [
+  [0.1, -0.9, 0.1],
+  [0.2, 0.1, 0.9],
+  [0.33, -0.8, -0.1],
+  [0.45, -0.1, 0.8],
+  [0.57, -0.9, 0],
+  [0.72, -0.2, 0.7],
+]
+/** Its rootlets, one px wide. */
+const ROOTLETS: readonly (readonly [Pt, Pt])[] = [
+  [
+    [19, 20],
+    [21, 24],
+  ],
+  [
+    [10, 19],
+    [7, 18],
+  ],
+  [
+    [11, 25],
+    [13, 28],
+  ],
+  [
+    [18, 11],
+    [15, 9],
+  ],
+]
 
-/** An arrowroot rhizome: a white spindle ringed by the edges of its papery brown scales. */
+/** The rhizome's shape with its two crown leaves; `each` paints over the root by its place along and across. */
+export function arrowrootShape(c: Canvas, each?: (x: number, y: number, t: number, s: number) => void): void {
+  tube(c, [25, 8], [14, 18], 3.6, 5.4, 'algodao', { base: 0, range: 2, round: true }, (x, y, t, s) =>
+    each?.(x, y, t * 0.55, s),
+  )
+  tube(c, [14, 18], [3, 29], 5.4, 0.8, 'algodao', { base: 0, range: 2 }, (x, y, t, s) =>
+    each?.(x, y, 0.55 + t * 0.45, s),
+  )
+  broadLeaf(c, [24, 8], -128, 10, 5.4, LANCE, 'folha-clara', { base: 1, rib: ['grama', 3], shadow: 2 })
+  broadLeaf(c, [25, 8], 58, 10, 5.4, LANCE, 'folha-clara', { base: -1, rib: ['grama', 2], shadow: 2 })
+  tube(c, [25, 8], [30, 2], 1.8, 0.9, 'grama', { base: 1, range: 2 })
+}
+
+/** An arrowroot rhizome: a white spindle marked by the edges of its papery scales, its leaves still on. */
 function araruta(): Canvas {
   const c = canvas()
-  const rings = (x: number, y: number, t: number, s: number): void => {
-    const at = t * RHIZOME_RINGS + s * s * 0.5
-    const into = at - Math.floor(at)
-    if (into < 0.2) put(c, x, y, 'terra', s < 0 ? 1 : -1)
-    else if (into > 0.82) nudge(c, x, y, -1)
-  }
-  tube(c, [27, 6], [14, 18], 3.2, 5.2, 'algodao', { base: 0, range: 2, round: true }, (x, y, t, s) =>
-    rings(x, y, t * 0.55, s),
-  )
-  tube(c, [14, 18], [3, 29], 5.2, 0.8, 'algodao', { base: 0, range: 2 }, (x, y, t, s) =>
-    rings(x, y, 0.55 + t * 0.45, s),
-  )
-  // two lance leaves of its crown, so it is a root and not a grub
-  broadLeaf(c, [26, 7], -128, 10, 5, LANCE, 'folha-clara', { base: 1, rib: ['grama', 3], shadow: 2 })
-  broadLeaf(c, [27, 7], 62, 10, 5, LANCE, 'folha-clara', { base: -1, rib: ['grama', 2], shadow: 2 })
-  tube(c, [26, 7], [30, 2], 1.8, 0.9, 'grama', { base: 1, range: 2 })
+  for (const [from, to] of ROOTLETS) line(from, to, (x, y) => put(c, x, y, 'terra', 1))
+  arrowrootShape(c, (x, y, t, s) => {
+    for (const [at, from, to] of RHIZOME_MARKS)
+      if (s >= from && s <= to && Math.abs(t - at - s * s * 0.03) < 0.018) put(c, x, y, 'terra', 3)
+  })
   return c
 }
 

@@ -6,6 +6,7 @@ import type { Icon } from './icons-build'
 import { type Pt, canvas, half, leaf, line, paste, put, tiltedBall } from './icon-kit'
 import type { Canvas } from './painter'
 import { ICONS as HARVEST } from './icones-colheita'
+import { LABEL_PICTURES } from './rotulos'
 
 /** The crops sold as seed, with their name and the colour of the packet's band. */
 const CROPS: Readonly<Record<string, readonly [label: string, band: string]>> = {
@@ -61,6 +62,8 @@ const OWN_LABEL: Readonly<Record<string, string>> = { batata: 'Batata-semente' }
 
 /** Crops whose harvest is pale on the pale label: their picture gets a dark line round it. */
 const PALE_HARVEST: ReadonlySet<string> = new Set(['algodao', 'alho', 'araruta'])
+/** Crops whose harvest icon is too busy to be shrunk onto the label: one big thing drawn at the label's size. */
+const OWN_PICTURE: Readonly<Record<string, () => Canvas>> = LABEL_PICTURES
 /** The line round a pale picture on the label. */
 const LABEL_LINE = ['madeira-escura', -1] as const
 
@@ -95,6 +98,8 @@ export function packet(band: string): Canvas {
 }
 
 function seedPacket(crop: string, band: string): Canvas {
+  const own = OWN_PICTURE[crop]
+  if (own) return labelledPacket(band, own(), PALE_HARVEST.has(crop), true)
   const draw = HARVEST.find(([id]) => id === crop || id === `fruta-${crop}`)?.[2]
   if (!draw) throw new Error(`no harvest icon for ${crop}`)
   return labelledPacket(band, draw(), PALE_HARVEST.has(crop))

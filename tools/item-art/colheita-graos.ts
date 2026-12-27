@@ -1,6 +1,7 @@
 /** Harvest icons of the grains (fases-graos.ts), one canvas px = one art px. */
 import { LANCE, broadLeaf } from './broad-leaf'
 import { plume } from './fases-graos'
+import { setOff } from './fases-kit'
 import { type Pt, canvas, line, put, tiltedBall } from './icon-kit'
 import type { Icon } from './icons-build'
 import type { Canvas } from './painter'
@@ -20,48 +21,49 @@ function bentStem(c: Canvas, a: Pt, ctrl: Pt, b: Pt, family: string, tone: numbe
   }
 }
 
-/** The rice panicle's grains, clear of each other so the line runs round each one: how far along the bow, how far
- *  they hang under it, tone. */
+/** The rice panicle's grains, small and clear of each other so the line runs round each one: how far along the bow, how
+ *  far they hang under it, tone. */
 const RICE_GRAINS: readonly (readonly [t: number, hang: number, tone: number])[] = [
-  [0.46, 5, 1],
-  [0.63, 5, 0],
-  [0.79, 5, 0],
-  [0.96, 5, -1],
-  [0.53, 12.5, 1],
-  [0.7, 12.5, 0],
-  [0.87, 12.5, -1],
+  [0.42, 3.5, 1],
+  [0.55, 3.5, 1],
+  [0.68, 3.5, 0],
+  [0.81, 3.5, 0],
+  [0.94, 3.5, -1],
+  [0.36, 9.5, 1],
+  [0.49, 9.5, 1],
+  [0.62, 9.5, 0],
+  [0.75, 9.5, 0],
+  [0.88, 9.5, -1],
+  [1, 9.5, -1],
 ]
-/** The polished grains heaped under it, back ones first: x, y and turn. */
+/** The polished grains under it, long and thin, lying every way: x, y and turn. */
 const WHITE_RICE: readonly (readonly [x: number, y: number, turn: number])[] = [
-  [18, 23.5, 0.5],
-  [24, 24, -0.4],
-  [14, 27, -0.6],
-  [20.5, 27, 0.1],
-  [27, 27.5, 0.7],
-  [17, 30, 0.3],
-  [24, 30, -0.2],
+  [20.5, 20.5, 0.35],
+  [27, 23.5, -0.9],
+  [14, 23.5, -0.45],
+  [20.5, 25.5, -0.1],
+  [13.5, 28.5, 0.4],
+  [21.5, 29.5, -0.3],
+  [28, 29, 0.5],
 ]
 
-/** A golden rice panicle bowed over a small heap of polished white grains. */
+/** A golden rice panicle bowed over a few long polished white grains. */
 function arroz(): Canvas {
   const c = canvas()
   const [a, ctrl, b]: [Pt, Pt, Pt] = [
     [4, 30],
     [2, -9],
-    [30, 9],
+    [29, 9],
   ]
-  broadLeaf(c, [5, 28], -30, 9, 3.6, LANCE, 'grama', { base: 0 })
+  broadLeaf(c, [5, 26], -34, 7, 3, LANCE, 'grama', { base: 0 })
   bentStem(c, a, ctrl, b, 'palha', 0)
   for (const [t, hang, tone] of RICE_GRAINS) {
     const [x, top] = curve(a, ctrl, b, t)
-    const y = top + hang
-    line([x, top], [x, y - 2], (px, py) => put(c, px, py, 'palha', -1))
-    tiltedBall(c, x, y, 3.6, 2.1, 1.4, 'milho', { base: tone, range: 2 })
+    line([x, top], [x, top + hang - 1], (px, py) => put(c, px, py, 'palha', -1))
+    tiltedBall(c, x, top + hang, 2.4, 1.5, 1.4, 'milho', { base: tone, range: 2, dither: false })
   }
-  for (const [x, y, turn] of WHITE_RICE) {
-    tiltedBall(c, x, y, 4, 2.5, turn, 'palha', { base: -3, range: 0 }) // the dark between two grains
-    tiltedBall(c, x, y, 3.4, 1.8, turn, 'algodao', { base: 0, range: 2 })
-  }
+  for (const [x, y, turn] of WHITE_RICE)
+    setOff(c, (layer) => tiltedBall(layer, x, y, 3.3, 1.5, turn, 'algodao', { base: 1, range: 2, dither: false }))
   return c
 }
 

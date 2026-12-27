@@ -1,5 +1,6 @@
 /** Harvest icons of the pulses (fases-vagens.ts), one canvas px = one art px. */
-import { type Pt, ball, canvas, line, nudge, put, toneOf } from './icon-kit'
+import { setOff } from './fases-kit'
+import { type Pt, ball, canvas, line, nudge, put, tiltedBall, toneOf } from './icon-kit'
 import type { Icon } from './icons-build'
 import type { Canvas } from './painter'
 
@@ -56,21 +57,24 @@ function ervilhaSeca(): Canvas {
   ] as const)
     ball(c, x, y, r, r, 'grama', { base: 1, range: 2, glint: ['algodao', 1], shadow: 1 })
   line([3, 8], [1, 5], (x, y) => put(c, x + 1, y, 'madeira', 0))
+  // two that rolled out, one in front of the other
   for (const [x, y] of [
-    [12, 26],
-    [21, 25],
+    [22, 24],
+    [17.5, 26],
   ] as const)
-    ball(c, x, y, 3.4, 3.4, 'grama', { base: 1, range: 2, glint: ['algodao', 1] })
+    setOff(c, (layer) => ball(layer, x, y, 3.4, 3.4, 'grama', { base: 1, range: 2, glint: ['algodao', 1] }))
   return c
 }
 
-/** The soybeans heaped in front of the pod, back ones first. */
-const SOYBEANS: readonly Pt[] = [
-  [16, 20.5],
-  [23.5, 19.5],
-  [12, 26],
-  [20, 26.2],
-  [27, 25],
+/** The soybeans heaped in front of the pod, back ones first: x, y and turn. */
+const SOYBEANS: readonly (readonly [x: number, y: number, turn: number])[] = [
+  [19, 20, 0.3],
+  [26, 21, -0.4],
+  [14, 25.5, -0.3],
+  [21.5, 25.5, 0.2],
+  [28, 26.5, 0.5],
+  [17, 28.4, 0.1],
+  [25, 28.6, -0.2],
 ]
 
 /** A slim fuzzy tan pod with three beans bulging in it, over a heap of round cream soybeans. */
@@ -110,12 +114,11 @@ function soja(): Canvas {
     put(c, x, y, 'madeira', 0)
     put(c, x, y + 1, 'madeira', -2)
   })
-  for (const [x, y] of SOYBEANS) {
-    ball(c, x, y, 4.6, 4.4, 'milho', { base: -3, range: 0 }) // the dark between two beans
-    ball(c, x, y, 4, 3.8, 'milho', { base: 2, range: 2 })
-    put(c, Math.round(x), Math.round(y), 'madeira', -1) // the bean's eye
-    put(c, Math.round(x) + 1, Math.round(y), 'madeira', -1)
-  }
+  for (const [x, y, turn] of SOYBEANS)
+    setOff(c, (layer) => {
+      tiltedBall(layer, x, y, 3.4, 2.7, turn, 'milho', { base: 1, range: 2, dither: false })
+      put(layer, Math.round(x), Math.round(y), 'milho', -3) // the bean's eye
+    })
   return c
 }
 

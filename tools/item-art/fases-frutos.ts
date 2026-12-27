@@ -2,7 +2,7 @@
 import { EGG, type LeafShape, broadLeaf } from './broad-leaf'
 import { FLAT_CROP, RIPE_COLOUR } from './crop-accept'
 import type { CropPiece, Stage } from './crop-piece'
-import { plant, seedStage, sprout, stage, stalk, toward } from './fases-kit'
+import { plant, seedStage, setOff, sprout, stage, stalk, toward } from './fases-kit'
 import { type Pt, ball, leaf, line, nudge, put } from './icon-kit'
 import type { Canvas } from './painter'
 
@@ -112,9 +112,10 @@ const JILO_BUSH: FruitBush = {
 
 /** A jiló: a small upright egg, pale stripes at the shoulder, its cap on top. */
 function jiloFruit(c: Canvas, x: number, y: number, family: string, tone: number): void {
-  ball(c, x + 0.5, y + 4, 4, 4.8, 'folha', { base: -3, range: 0 }) // a dark ring, so it stands off the leaves
-  ball(c, x + 0.5, y + 4, 3, 3.9, family, { base: tone, range: 2, glint: ['algodao', 1] })
-  cap(c, x, y, 1)
+  setOff(c, (layer) => {
+    ball(layer, x + 0.5, y + 4, 3, 3.9, family, { base: tone, range: 2, glint: ['algodao', 1] })
+    cap(layer, x, y, 1)
+  })
 }
 
 /** The fruits of the ripe bush: x, y of the cap, family and tone. */
@@ -158,37 +159,57 @@ const PEPPER_BUSH: FruitBush = {
   bend: 2,
 }
 
-/** A bell pepper hung from (x, y): broad shoulders, two grooves, three blunt lobes at its foot. */
-function bellPepper(c: Canvas, x: number, y: number, family: string, tone: number, k = 1): void {
-  const [rx, ry] = [5 * k, 5.4 * k]
-  const cy = Math.round(y + ry + 1)
-  const body = (r: number, family: string, o: Parameters<typeof ball>[6]) => {
-    ball(c, x + 0.5, cy - 1, rx + r, ry * 0.82 + r, family, o)
-    for (const dx of [-0.52, 0.52]) ball(c, x + 0.5 + dx * rx, cy + ry * 0.45, rx * 0.5 + r, ry * 0.5 + r, family, o)
-  }
-  body(1, 'folha', { base: -3, range: 0 }) // a dark ring, so it stands off the leaves
-  body(0, family, { base: tone, range: 2 })
-  for (let j = -2; j < ry - 1; j++) {
-    nudge(c, x - Math.round(rx * 0.3), cy + j, -1)
-    nudge(c, x + Math.round(rx * 0.42), cy + j, -1)
-  }
-  put(c, x - Math.round(rx * 0.62), cy - 3, family, 3)
-  put(c, x - Math.round(rx * 0.62), cy - 2, family, 3)
-  cap(c, x, y, 2)
+/** A bell pepper, 11 px wide: two lobes with a dark groove between, a shine down the left one, the foot narrower than
+ *  the shoulders ('W' shine, 'R' lit, 'r' its own tone, 's' shaded, 'd' deep; 'G', 'g' the green stalk and its star). */
+const BELL_PEPPER: readonly string[] = [
+  '....Gg.....',
+  '....Gg.....',
+  '.rrGGgg.ss.',
+  'rRRrGgrrrss',
+  'RWRrrdrrrsd',
+  'RWRrrdrrrsd',
+  'RWRrrdrrrsd',
+  'rRrrrdrrssd',
+  '.Rrrrdrrsd.',
+  '.rrrrdrrsd.',
+  '..rrs.dsd..',
+  '...rs..d...',
+]
+const PEPPER_TONES: Readonly<Record<string, number>> = { R: 1, r: 0, s: -1, d: -3 }
+
+/** Hangs a pepper with its stalk's top at (x, y). */
+function bellPepper(
+  c: Canvas,
+  x: number,
+  y: number,
+  family: string,
+  tone: number,
+  shine: readonly [string, number],
+): void {
+  const left = x - Math.floor(BELL_PEPPER[0]!.length / 2)
+  setOff(c, (layer) =>
+    BELL_PEPPER.forEach((row, j) =>
+      [...row].forEach((ch, i) => {
+        if (ch === 'W') put(layer, left + i, y + j, shine[0], shine[1])
+        else if (ch === 'G' || ch === 'g') put(layer, left + i, y + j, 'grama', ch === 'G' ? 2 : 0)
+        else if (ch !== '.') put(layer, left + i, y + j, family, tone + PEPPER_TONES[ch]!)
+      }),
+    ),
+  )
 }
 
-/** The pepper bush's fruits: x, y of the cap, size share. */
-const PEPPERS: readonly (readonly [number, number, number])[] = [
-  [30, 15, 0.9],
-  [11, 17, 1],
-  [22, 24, 1.05],
+/** Where the pepper bush's fruits hang: the top of each stalk. */
+const PEPPERS: readonly Pt[] = [
+  [33, 14],
+  [10, 15],
+  [21, 24],
 ]
 
 function pimentao(): Stage[] {
-  const v = fruitBush(42, 40, PEPPER_BUSH)
-  for (const [x, y, k] of PEPPERS) bellPepper(v, x, y - 1, 'grama', 0, k * 0.8)
-  const m = fruitBush(42, 40, PEPPER_BUSH)
-  for (const [x, y, k] of PEPPERS) bellPepper(m, x, y, 'fruta', 0, k)
+  const v = fruitBush(44, 41, PEPPER_BUSH)
+  for (const [x, y] of PEPPERS) bellPepper(v, x, y, 'folha-clara', 1, ['grama', 3])
+  const m = fruitBush(44, 41, PEPPER_BUSH)
+  for (const [x, y] of PEPPERS) bellPepper(m, x, y, 'fruta', 0, ['algodao', 1])
   return [
     seedStage(),
     stage('broto', 'Broto', sprout(14, 12, 'folha', 4)),
@@ -212,15 +233,16 @@ const EGGPLANT_BUSH: FruitBush = {
 
 /** An eggplant hung from (x, y): a long drop, nearly black in its shade, one long shine down its lit side. */
 function eggplant(c: Canvas, x: number, y: number, len: number): void {
-  const drop = (r: number, family: string, base: number, range: number) => {
-    ball(c, x + 0.5, y + len * 0.68, 3.9 + r, len * 0.34 + r, family, { base, range })
-    ball(c, x + 0.5, y + len * 0.34, 2.8 + r, len * 0.36 + r, family, { base, range })
-    ball(c, x + 0.5, y + len * 0.62, 3.5 + r, len * 0.34 + r, family, { base, range })
-  }
-  drop(1, 'folha', -3, 0)
-  drop(0, 'uva', -1, 2)
-  for (let j = Math.round(len * 0.3); j < len * 0.72; j++) put(c, x - 2, y + j, 'flor', j < len * 0.55 ? 1 : -1)
-  cap(c, x, y, 2)
+  setOff(c, (layer) => {
+    for (const [down, rx, ry] of [
+      [0.68, 3.9, 0.34],
+      [0.34, 2.8, 0.36],
+      [0.62, 3.5, 0.34],
+    ] as const)
+      ball(layer, x + 0.5, y + len * down, rx, len * ry, 'uva', { base: -1, range: 2 })
+    for (let j = Math.round(len * 0.3); j < len * 0.72; j++) put(layer, x - 2, y + j, 'flor', j < len * 0.55 ? 1 : -1)
+    cap(layer, x, y, 2)
+  })
 }
 
 const EGGPLANTS: readonly (readonly [number, number, number])[] = [
@@ -307,6 +329,18 @@ const CASTOR_SPIKE: readonly (readonly [number, number, number])[] = [
   [0, 5, 2.3],
 ]
 
+/** The spines that stand clear of the ripe spike, one from each outer side: which capsule, and its angle (degrees). */
+const CASTOR_SPINES: readonly (readonly [capsule: number, deg: number])[] = [
+  [0, 165],
+  [0, 120],
+  [1, 20],
+  [1, 65],
+  [3, 200],
+  [4, -25],
+  [5, -125],
+  [5, -60],
+]
+
 function castor(w: number, h: number, count: number, size: number, top: number): Canvas {
   return plant(w, h, (c, cx, foot) => {
     for (let y = foot; y >= top; y--) {
@@ -336,8 +370,13 @@ function mamona(): Stage[] {
     ball(f, x, y, 2, 1.8, 'grama', { base: 1, range: 2 })
     put(f, x, y - 1, 'rabanete', 1)
   }
-  const m = castor(48, 60, 4, 13, 16)
-  for (const [dx, dy, r] of CASTOR_SPIKE) capsule(m, 24 + dx, 2 + dy, r, 0)
+  const m = castor(48, 62, 4, 13, 18)
+  for (const [dx, dy, r] of CASTOR_SPIKE) capsule(m, 24 + dx, 4 + dy, r, 0)
+  for (const [i, deg] of CASTOR_SPINES) {
+    const [dx, dy, r] = CASTOR_SPIKE[i]!
+    const from: Pt = [24.5 + dx, 4.5 + dy]
+    line(toward(from, deg, r - 0.5), toward(from, deg, r + 2), (x, y) => put(m, x, y, 'fruta', dy < 12 ? 1 : 0))
+  }
   return [
     seedStage(),
     stage('broto', 'Broto', sprout(14, 12, 'folha-fria', 4)),

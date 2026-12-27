@@ -263,6 +263,26 @@ export function blossom(
   put(c, x, y, heart[0], heart[1])
 }
 
+/** The line `setOff` draws round what it lays. */
+export const SET_OFF_LINE: readonly [string, number] = ['terra', -5]
+
+/**
+ * Lays what `draw` paints over the plant with a dark line round it, one px wide, only where it lies over the plant:
+ * a fruit, a pod or a root stands off its leaves, and its free edge keeps the piece's own outline.
+ */
+export function setOff(c: Canvas, draw: (layer: Canvas) => void, line: readonly [string, number] = SET_OFF_LINE): void {
+  const layer = canvas(c.W, c.H)
+  draw(layer)
+  const drawn = (x: number, y: number): boolean => layer.contains(x, y) && !!layer.px[y]![x]
+  for (let y = 0; y < c.H; y++)
+    for (let x = 0; x < c.W; x++) {
+      const own = layer.px[y]![x]
+      if (own) put(c, x, y, own[0], own[1])
+      else if (c.px[y]![x] && (drawn(x - 1, y) || drawn(x + 1, y) || drawn(x, y - 1) || drawn(x, y + 1)))
+        put(c, x, y, line[0], line[1])
+    }
+}
+
 /** A tiny flower: two px, lit and shaded. */
 export function bud(c: Canvas, x: number, y: number, family: string, tone = 1): void {
   put(c, x, y, family, tone)

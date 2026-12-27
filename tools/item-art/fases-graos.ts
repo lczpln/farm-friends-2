@@ -2,8 +2,8 @@
 import { LANCE, broadLeaf } from './broad-leaf'
 import { FLAT_CROP, RIPE_COLOUR } from './crop-accept'
 import type { CropPiece, Stage } from './crop-piece'
-import { blade, plant, seedStage, stage } from './fases-kit'
-import { type Pt, ball, line, put } from './icon-kit'
+import { SET_OFF_LINE, blade, plant, seedStage, setOff, stage } from './fases-kit'
+import { type Pt, ball, line, put, repaint } from './icon-kit'
 import type { Canvas } from './painter'
 
 // ---------- What every grass shares: a tuft of blades, thin stems leaning out of it ----------
@@ -76,27 +76,17 @@ interface RicePanicle {
   tone: number
 }
 const RICE_PANICLES: readonly RicePanicle[] = [
-  { dx: 1, up: 1, side: -1, reach: 9, fall: 8, tone: -1 },
-  { dx: 0, up: 0.96, side: 1, reach: 11, fall: 9, tone: -2 },
-  { dx: -3, up: 0.86, side: -1, reach: 13, fall: 12, tone: 0 },
-  { dx: 4, up: 0.8, side: 1, reach: 14, fall: 12, tone: -1 },
-  { dx: -1, up: 0.78, side: 1, reach: 6, fall: 12, tone: 0 },
-  { dx: 0, up: 0.68, side: -1, reach: 8, fall: 12, tone: 1 },
+  { dx: -1, up: 1, side: -1, reach: 12, fall: 9, tone: 0 },
+  { dx: 1, up: 0.98, side: 1, reach: 13, fall: 10, tone: -1 },
+  { dx: -4, up: 0.66, side: -1, reach: 14, fall: 13, tone: 0 },
+  { dx: 4, up: 0.64, side: 1, reach: 14, fall: 13, tone: -1 },
+  { dx: 0, up: 0.7, side: 1, reach: 6, fall: 14, tone: 1 },
 ]
 
-/** Art px between two grains along a panicle. */
-const RICE_GRAIN_STEP = 3
-/** A rice grain hanging from its panicle: two px wide, three tall, lit on its left. */
-const RICE_GRAIN: readonly (readonly [dx: number, dy: number, tone: number])[] = [
-  [0, 0, 1],
-  [1, 0, 0],
-  [0, 1, 2],
-  [1, 1, -1],
-  [0, 2, 0],
-  [1, 2, -2],
-]
+/** Art px between two grains along a panicle, and how far each stands off its middle, by turns to either side. */
+const RICE_GRAIN = { step: 2, off: 1.5 } as const
 
-/** A panicle: a stem rising from the foot and bowing over, a fringe of single grains hanging all along the fall. */
+/** A panicle: a stem rising from the foot and bowing over, thick with plump grains plaited along the whole fall. */
 function ricePanicle(
   c: Canvas,
   cx: number,
@@ -105,46 +95,51 @@ function ricePanicle(
   p: RicePanicle,
   family: string,
   stemFamily: string,
+  /** the grains' size: 1 when ripe */
+  size = 1,
+  /** the line between the grains and what is behind them */
+  behind: readonly [string, number] = SET_OFF_LINE,
 ): void {
   const crest: Pt = [cx + p.dx + p.side * 2, foot - tall * p.up]
   line([cx + p.dx * 0.6, foot], crest, (x, y) => put(c, x, y, stemFamily, p.tone))
   const at = (t: number): Pt => [
     crest[0] + p.side * p.reach * Math.sin((t * Math.PI) / 2),
-    crest[1] - 2 * Math.sin(t * Math.PI) + p.fall * t * t,
+    crest[1] - 3 * Math.sin(t * Math.PI) + p.fall * t * t,
   ]
-  const steps = Math.round((p.reach + p.fall) * 2)
-  let since = 0
-  let last = at(0)
-  let row = 0
-  for (let i = 0; i <= steps; i++) {
-    const q = at(i / steps)
-    since += Math.hypot(q[0] - last[0], q[1] - last[1])
-    last = q
-    put(c, q[0], q[1], stemFamily, p.tone + 1)
-    if (since < RICE_GRAIN_STEP && i < steps) continue
-    since = 0
-    // the grains hang in turns: one close under the stem, the next lower and further out
-    for (const [out, down] of row++ % 2
-      ? ([[0, 1]] as const)
-      : ([
-          [p.side * 2, 0],
-          [-p.side, 3],
-        ] as const))
-      for (const [dx, dy, t] of RICE_GRAIN)
-        put(c, Math.round(q[0] + out) + dx, Math.round(q[1] + down) + dy, family, p.tone + t)
-  }
+  const n = Math.round((p.reach + p.fall) / RICE_GRAIN.step / 1.25)
+  const grains = Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n
+    const [x, y] = at(t)
+    const [nx, ny] = at(Math.min(1, t + 0.05))
+    const [px, py] = at(Math.max(0, t - 0.05))
+    const len = Math.hypot(nx - px, ny - py) || 1
+    const off = (i % 2 ? 1 : -1) * RICE_GRAIN.off * size * (1 - t * 0.6)
+    // full in the middle of the fall, thin at the stem and at the tip
+    const r = size * (0.9 + 0.8 * Math.sin(Math.PI * Math.min(1, 0.2 + t * 0.74)))
+    return { x: x - ((ny - py) / len) * off, y: y + ((nx - px) / len) * off, r, lit: i % 2 ? -1 : 1 }
+  })
+  setOff(
+    c,
+    (layer) => {
+      for (const g of grains) ball(layer, g.x, g.y, g.r, g.r, family, { base: p.tone + g.lit, range: 1, dither: false })
+    },
+    behind,
+  )
 }
 
 function arroz(): Stage[] {
   const j = plant(34, 24, (c, cx, foot) => tuft(c, cx, foot, 20, () => ['grama', 0]))
   const e = plant(42, 34, (c, cx, foot) => {
-    tuft(c, cx, foot, 26, () => ['grama', 0])
-    for (const p of RICE_PANICLES.slice(0, 5))
-      ricePanicle(c, cx, foot, 26, { ...p, reach: p.reach * 0.7, fall: p.fall * 0.55 }, 'grama', 'grama')
+    tuft(c, cx, foot, 28, () => ['grama', 0])
+    for (const p of RICE_PANICLES)
+      ricePanicle(c, cx, foot, 25, { ...p, reach: p.reach * 0.62, fall: p.fall * 0.3 }, 'folha-clara', 'grama', 0.7, [
+        'grama',
+        -3,
+      ])
   })
-  const m = plant(46, 38, (c, cx, foot) => {
-    tuft(c, cx, foot, 26, (i) => (i % 3 === 0 ? ['palha', -1] : ['grama', 0]))
-    for (const p of RICE_PANICLES) ricePanicle(c, cx, foot, 31, p, 'milho', 'palha')
+  const m = plant(50, 40, (c, cx, foot) => {
+    tuft(c, cx, foot, 34, () => ['grama', 0])
+    for (const p of RICE_PANICLES) ricePanicle(c, cx, foot, 29, p, 'milho', 'grama')
   })
   return [
     seedStage(),
@@ -157,21 +152,22 @@ function arroz(): Stage[] {
 
 // ---------- Aveia: tall stems with open panicles, loose drops hanging from thin arms ----------
 
-/** An oat stem: x of its top off the middle (share of the half width), its height share, tone. Back ones first. */
-const OAT_STEMS: readonly (readonly [lean: number, height: number, tone: number])[] = [
-  [0.05, 1, -1],
-  [-0.42, 0.9, 0],
-  [0.5, 0.86, -1],
-  [-0.12, 0.72, 1],
-  [0.28, 0.66, 0],
+/** An oat stem: x of its foot and of its top off the middle, its height share, tone. Back ones first. */
+type OatStem = readonly [foot: number, top: number, height: number, tone: number]
+const OAT_STEMS: readonly OatStem[] = [
+  [-1, -5, 1, 0],
+  [2, 6, 0.93, -1],
+  [-4, -17, 0.84, 1],
+  [4, 17, 0.78, 0],
 ]
-/** The panicle's arms: how far down the stem's top (art px), the side, how far out, how far its drop hangs. */
-const OAT_ARMS: readonly (readonly [down: number, side: -1 | 1, out: number, hang: number])[] = [
-  [0, 1, 2, 1],
-  [2, -1, 4, 2],
-  [5, 1, 5, 2],
-  [8, -1, 5, 3],
-  [11, 1, 4, 3],
+/** The panicle's arms, set by turns so the drops hang clear of each other: how far down the stem's top (art px), the
+ *  side, how far out. */
+const OAT_ARMS: readonly (readonly [down: number, side: -1 | 1, out: number])[] = [
+  [0, 1, 1],
+  [3, -1, 3],
+  [7, 1, 3],
+  [11, -1, 4],
+  [15, 1, 3],
 ]
 
 /** The colours of a spikelet's lit and shaded sides, and how many steps the shaded one is lighter than its family. */
@@ -203,18 +199,18 @@ function spikelet(c: Canvas, x: number, y: number, husk: Husk, tone: number): vo
     put(c, x + dx, y + dy, t > 0 ? husk.lit : husk.shaded, tone + t + (t > 0 ? 0 : husk.pale))
 }
 
-function oats(w: number, h: number, tall: number, stems: number, ripe: boolean): Canvas {
+function oats(w: number, h: number, tall: number, stems: readonly OatStem[], ripe: boolean): Canvas {
   return plant(w, h, (c, cx, foot) => {
     const family = ripe ? 'palha' : 'grama'
-    tuft(c, cx, foot, tall * 0.56, (i) => (ripe && i % 2 === 0 ? ['palha', -1] : ['folha-clara', 0]))
-    for (const [lean, height, tone] of OAT_STEMS.slice(0, stems)) {
-      const top: Pt = [cx + (lean * w) / 2, foot - tall * height]
-      const at = reed(c, [cx + lean * 4, foot], top, 1.8, family, tone)
-      for (const [down, side, out, hang] of OAT_ARMS) {
-        const from = at(1 - down / (tall * height))
-        const to: Pt = [from[0] + side * out, from[1] + 1]
-        line(from, to, (x, y) => put(c, x, y, family, tone))
-        spikelet(c, Math.round(to[0]), Math.round(to[1]) + hang - 1, ripe ? RIPE_HUSK : GREEN_HUSK, tone)
+    tuft(c, cx, foot, tall * 0.4, (i) => (ripe && i % 2 === 0 ? ['palha', 0] : ['folha-clara', 0]))
+    for (const [from, to, height, tone] of stems) {
+      const top: Pt = [cx + to, foot - tall * height]
+      const at = reed(c, [cx + from, foot], top, 1.2, family, tone + 1)
+      for (const [down, side, out] of OAT_ARMS) {
+        const node = at(1 - down / (tall * height))
+        const end: Pt = [node[0] + side * out, node[1] + 1]
+        line(node, end, (x, y) => put(c, x, y, family, tone + 1))
+        spikelet(c, Math.round(end[0]), Math.round(end[1]) + 1, ripe ? RIPE_HUSK : GREEN_HUSK, tone)
       }
     }
   })
@@ -226,8 +222,8 @@ function aveia(): Stage[] {
     seedStage(),
     stage('broto', 'Broto', grassSprout('folha-clara')),
     stage('jovem', 'Jovem', j),
-    stage('espiga', 'Espiga', oats(40, 44, 38, 4, false)),
-    stage('maduro', 'Maduro', oats(44, 50, 44, 5, true)),
+    stage('espiga', 'Espiga', oats(44, 46, 38, OAT_STEMS, false)),
+    stage('maduro', 'Maduro', oats(46, 54, 46, OAT_STEMS, true)),
   ]
 }
 
@@ -322,9 +318,12 @@ function amaranto(): Stage[] {
     ] as const)
       broadLeaf(c, [cx, 12], deg, 9, 4.5, LANCE, 'folha', { base: tone, rib: ['rabanete', 0] })
   })
-  const f = plant(40, 48, (c, cx, foot) => {
-    amaranthStalk(c, cx, foot, 14, 14, 6)
-    plume(c, cx, 3, 0.66, 'rabanete', 1)
+  const f = plant(40, 44, (c, cx, foot) => {
+    amaranthStalk(c, cx, foot, 12, 14, 6)
+    // still green, only its tip turning: the magenta is the harvest's signal
+    plume(c, cx, 4, 0.5, 'grama', 0)
+    for (let y = 0; y < 10; y++)
+      for (let x = 0; x < c.W; x++) repaint(c, x, y, (p) => (p[0] === 'grama' ? ['rabanete', p[1] + 1] : undefined))
   })
   const m = plant(44, 60, (c, cx, foot) => {
     amaranthStalk(c, cx, foot, 16, 15, 6)
@@ -345,7 +344,7 @@ export const CROPS: readonly CropPiece[] = [
     'Arroz',
     'Crop: rice by stage (seed mound, three blades, tuft, green panicles, golden panicles bowed over to every side). One plant per plot tile.',
     arroz(),
-    FLAT_CROP,
+    [...FLAT_CROP, RIPE_COLOUR],
   ],
   [
     'aveia',

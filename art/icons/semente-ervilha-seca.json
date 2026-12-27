@@ -28,7 +28,8 @@
    "R": "@palha+1",
    "S": "@palha-3",
    "T": "@palha",
-   "U": "@palha-4"
+   "U": "@palha-4",
+   "V": "@terra-4"
   },
   "rows": [
    "................................",
@@ -49,11 +50,11 @@
    "......KLNTTTTGGHGHHTTTOLMN......",
    "......KLNOTTTTHTTTTTTOOLMN......",
    "......KLNOOTTTTTTTTTOOOLMN......",
-   "......KLNOOOTTTTTTTOOOOLMN......",
-   "......KLNOOOOEFOOEEFOOOLMN......",
-   "......KLNOOOEEFGOFLGOOOLMN......",
-   "......KLNOOOGFGHOHHHOOOLMN......",
-   "......KLNOOOOHHOOOOOOOOLMN......",
+   "......KLNOOOTTTTTTVFOOOLMN......",
+   "......KLNOOOOOOTEVEFGOOLMN......",
+   "......KLNOOOOOOEEGVGHOOLMN......",
+   "......KLNOOOOOOFGHHHOOOLMN......",
+   "......KLNOOOOOOOHHOOOOOLMN......",
    "......KLNLLLLLLLLLLLLLLLMN......",
    "......KLLLLLLLLLLLLLLLLLMN......",
    "......KLLLLLLLLLLLLLLLLLMN......",

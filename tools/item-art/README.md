@@ -17,7 +17,8 @@ be made in the JSON by hand, but a redraw is easier here and keeps every file in
 - `icons-build.ts <module>`: writes the 32 px icons (density 2) from a module's `ICONS` (and `TOOLS`, whose tiers
   become linked variants that swap the `ferro` metal). Icons use `"outline": {"place": "outside"}` (atelier round 46)
   and stay within 30 px. Modules: `icones-colheita` (crops, fruit; the families' own
-  icons in `colheita-verdes|graos|frutos|vagens|raizes.ts`), `icones-semente` (seed packets: the crop's own
+  icons in `colheita-verdes|graos|frutos|vagens|raizes.ts`), `rotulos` (pictures drawn at the packet label's size, for crops whose icon is too busy to shrink), `icones-semente`
+  (seed packets: the crop's own
   icon shrunk onto the label), `icones-peixe` (one fish builder, baits), `icones-receita` (bowls, pans, plates),
   `icones-extra` (goods, materials, tools), `icones-interface` (actions, menus, biomes).
 - `icon-kit.ts`: the shapes every icon is drawn with, one canvas px = one art px: `ball`/`tiltedBall` (lumps lit as

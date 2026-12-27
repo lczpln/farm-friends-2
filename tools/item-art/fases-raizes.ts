@@ -2,7 +2,7 @@
 import { type BroadLeafOptions, HEART, LANCE, broadLeaf } from './broad-leaf'
 import { FLAT_CROP } from './crop-accept'
 import type { CropPiece, Stage } from './crop-piece'
-import { blade, blossom, mound, plant, seedMound, stage, stalk } from './fases-kit'
+import { blade, blossom, plant, seedMound, setOff, stage, stalk } from './fases-kit'
 import { type Pt, ball, line, nudge, put, tiltedBall, tube } from './icon-kit'
 import type { Canvas } from './painter'
 
@@ -76,16 +76,23 @@ function taro(w: number, h: number, count: number, size: number, dry: boolean, h
   )
 }
 
-/** The corm heaved out of the soil: a brown ringed lump, hairy, with the pale stubs of its stalks on top. */
+/** The corm heaved out of the soil: a brown ringed lump. */
 function corm(c: Canvas, cx: number, cy: number, rx: number, ry: number): void {
-  ball(c, cx, cy, rx + 1, ry + 1, 'terra', { base: -4, range: 0, cut: (_x, y) => y > c.H - 2 })
-  ball(c, cx, cy, rx, ry, 'terra', { base: 1, range: 2, cut: (_x, y) => y > c.H - 2 })
+  ball(c, cx, cy, rx, ry, 'terra', { base: 2, range: 2, cut: (_x, y) => y > c.H - 2 })
   for (const k of [-0.35, 0.2]) {
     for (let x = Math.ceil(cx - rx * 0.86); x < cx + rx * 0.86; x++) {
       const u = (x + 0.5 - cx) / rx
       nudge(c, x, Math.round(cy + ry * (k + 0.22 * Math.sqrt(1 - u * u))), -2)
     }
   }
+}
+
+/** The white cut face of a corm, specked with purple. */
+function cormCut(c: Canvas, cx: number, cy: number): void {
+  tiltedBall(c, cx, cy, 2.8, 4, 0.5, 'terra', { base: -2, range: 0 })
+  tiltedBall(c, cx, cy, 2.1, 3.3, 0.5, 'algodao', { base: 2, range: 1, dither: false })
+  put(c, cx - 1, cy - 1, 'flor', 0)
+  put(c, cx, cy + 1, 'flor', 0)
 }
 
 function inhame(): Stage[] {
@@ -99,11 +106,15 @@ function inhame(): Stage[] {
     5,
   )
   const j = taro(34, 32, 3, 13, false)
-  const g = taro(50, 46, 5, 17, false)
-  const m = taro(52, 50, 5, 17, true, 9)
-  corm(m, 19, m.H - 5, 6, 5)
-  corm(m, 33, m.H - 4, 4.5, 3.8)
-  mound(m, 26, 5)
+  const g = taro(50, 48, 5, 17, false)
+  // the last leaf still rolled up, a pale spear out of the middle
+  tube(g, [24, 17], [20, 1], 1.8, 0.7, 'grama', { base: 1, range: 2, round: true })
+  const m = taro(52, 54, 5, 17, true, 10)
+  setOff(m, (layer) => {
+    corm(layer, 17, m.H - 9, 7, 5.6)
+    cormCut(layer, 13, m.H - 9)
+  })
+  setOff(m, (layer) => corm(layer, 34, m.H - 8, 5.6, 4.8))
   return [
     plantedPiece('Muda', 'terra', 0, ['grama', 1]),
     stage('broto', 'Broto', b),
@@ -262,7 +273,7 @@ const ARROWROOT_RIB = ['grama', 3] as const
 /** The arrowroot's leaf: how wide for its length. */
 const ARROWROOT_WIDTH = 0.42
 
-/** The arrowroot clump, its leaves up to `tall` px; `dry(i)` turns a leaf to straw. */
+/** The arrowroot clump, its leaves up to `tall` px over a crown `crown` px out of the soil; `dry(i)` turns a leaf to straw. */
 function arrowroot(
   w: number,
   h: number,
@@ -271,11 +282,13 @@ function arrowroot(
   dry: (i: number) => boolean,
   half?: number,
   tall = h,
+  crown = 0,
 ): Canvas {
   return plant(
     w,
     h,
-    (c, cx, foot) => {
+    (c, cx, ground) => {
+      const foot = ground - crown
       const at = (l: ClumpLeaf): Pt => [cx + l[0] * (w / 2 - size * 0.3), foot - l[1] * (tall - 2 - size * 0.3)]
       for (const l of leaves) stalk(c, [cx + l[0] * 5, foot], at(l), 'grama', l[4])
       leaves.forEach((l, i) => {
@@ -291,15 +304,23 @@ function arrowroot(
   )
 }
 
-/** A white rhizome out of the soil, from its thick end to its point, ringed by the scales' brown edges. */
-function ringedRhizome(c: Canvas, a: Pt, b: Pt, ra: number, rb: number): void {
-  tube(c, a, b, ra, rb, 'algodao', { base: 0, range: 2, round: true, cut: (_x, y) => y > c.H - 2 }, (x, y, t, s) => {
-    if (Math.floor(t * RHIZOME_RINGS + s * 0.35) !== Math.floor(t * RHIZOME_RINGS + s * 0.35 + 0.22))
-      put(c, x, y, 'terra', s < 0 ? 1 : 0)
+/** A white root cone from the crown down to its thin tip, two short ring marks on it. */
+function rootCone(c: Canvas, a: Pt, b: Pt, r: number): void {
+  tube(c, a, b, r, 0.5, 'algodao', { base: 0, range: 2, round: true, dither: false }, (x, y, t, s) => {
+    for (const at of ROOT_RINGS) if (s < 0.45 && Math.abs(t - at - s * s * 0.06) < 0.045) put(c, x, y, 'terra', 2)
   })
 }
-/** Rings along an arrowroot rhizome. */
-const RHIZOME_RINGS = 4
+/** Where a root's ring marks are, along it. */
+const ROOT_RINGS = [0.28, 0.56] as const
+/** The ripe clump's roots, off the crown (x) and up from the foot (y), thick end to tip. Back ones first. */
+const ARROWROOT_CONES: readonly (readonly [from: Pt, to: Pt, r: number])[] = [
+  [[-5, 11], [-18, 1], 3.6],
+  [[6, 11], [18, 2], 3.4],
+  [[1, 10], [3, -1], 3.6],
+]
+/** How far the ripe clump's crown stands out of the soil, showing its roots, in art px. */
+const ARROWROOT_CROWN = 9
+
 /** The flower stalks over the leaves: x, where they leave the clump, their top. */
 const ARROWROOT_FLOWERS: readonly (readonly [x: number, y: number, top: number])[] = [
   [22, 20, 2],
@@ -325,10 +346,10 @@ function araruta(): Stage[] {
     blossom(f, x - 1, top)
     blossom(f, x + 2, top + 3)
   }
-  const m = arrowroot(50, 46, ARROWROOT_LEAVES, 18, (i) => i % 3 !== 1, 9)
-  ringedRhizome(m, [17, m.H - 5], [5, m.H - 4], 3.6, 1.6)
-  ringedRhizome(m, [32, m.H - 5], [45, m.H - 4], 3.6, 1.6)
-  mound(m, 25, 9)
+  const m = arrowroot(50, 50, ARROWROOT_LEAVES, 17, (i) => i % 3 !== 1, 11, 41, ARROWROOT_CROWN)
+  const foot = m.H - 2
+  for (const [[ax, ay], [bx, by], r] of ARROWROOT_CONES)
+    setOff(m, (layer) => rootCone(layer, [25 + ax, foot - ay], [25 + bx, foot - by], r))
   return [
     plantedPiece('Rizoma', 'algodao', -1, ['grama', 1]),
     stage('broto', 'Broto', b),
