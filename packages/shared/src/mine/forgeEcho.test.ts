@@ -26,7 +26,8 @@ describe("Cida's memory", () => {
     expect(cidaMemory(doc)).toBe('ending')
     expect(cidaMemory(doc)).toBeUndefined()
     expect(doc.story.seen).toEqual(['other', FORGE_ECHO.heard, FORGE_ECHO.answered, FORGE_ECHO.told])
-    expect(JSON.stringify({ ...doc, story: { ...doc.story, seen: ['other'] } })).toBe(before)
+    expect(doc.story.unreadCausos).toEqual(['cida'])
+    expect(JSON.stringify({ ...doc, story: { ...doc.story, seen: ['other'], unreadCausos: undefined } })).toBe(before)
   })
 
   it('counts only consecutive tall, tall, low taps on the same seat', () => {

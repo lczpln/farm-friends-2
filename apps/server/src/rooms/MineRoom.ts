@@ -19,6 +19,7 @@ import {
   checkCartRide,
   checkDescend,
   crystalOf,
+  advanceCauso,
   FORGE_ECHO,
   ForgeRhythm,
   awaitsEcho,
@@ -269,7 +270,7 @@ export abstract class MineRoom extends MapRoom<MineRoomState> {
     const rhythm = this.rhythms.get(client) ?? new ForgeRhythm()
     this.rhythms.set(client, rhythm)
     if (!rhythm.tap(kind.isTall)) return
-    doc.story.seen.push(FORGE_ECHO.answered)
+    if (!advanceCauso(doc, 'cida', FORGE_ECHO.answered)) return
     this.deps.store.markPlayerDirty(doc.id)
     client.send(MINE_MSG.echo, { pieceId: crystal.id })
   }

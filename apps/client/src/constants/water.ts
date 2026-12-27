@@ -1,4 +1,4 @@
-import { atDensity } from '@ff2/shared'
+import { VILLAGE_PIECE, atDensity } from '@ff2/shared'
 import { BRIDGE_PIECES } from './depth'
 
 /**
@@ -215,7 +215,7 @@ export const WATER_RINGS = {
 export const FLOAT_CALM_PX = atDensity(15)
 
 /** The village fountain's piece, and where its jets land in its frame (px). */
-export const FOUNTAIN_PIECE = 'chafariz'
+export const FOUNTAIN_PIECE = VILLAGE_PIECE.fountain
 export const FOUNTAIN_JETS = [
   { x: 30, y: 38 },
   { x: 66, y: 37 },

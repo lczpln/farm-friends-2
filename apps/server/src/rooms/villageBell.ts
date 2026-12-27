@@ -1,6 +1,4 @@
-import { mineDay, restoredCount, VILLAGE_GOALS } from '@ff2/shared'
-
-const TOWER = VILLAGE_GOALS.findIndex((goal) => goal.id === 'torre')
+import { mineDay, towerRestored } from '@ff2/shared'
 
 /** Only a room already occupied at the mine's 05:00 reset rings. Opening a room never catches up a missed bell. */
 export class VillageBell {
@@ -14,6 +12,6 @@ export class VillageBell {
     const day = mineDay(now)
     if (day <= this.day) return false
     this.day = day
-    return restoredCount(donated) > TOWER
+    return towerRestored(donated)
   }
 }

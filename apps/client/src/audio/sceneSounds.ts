@@ -41,6 +41,7 @@ export const MINE_UI_SOUNDS = [
 
 /** The interface sounds the village uses, besides its soundscape (constants/audio.ts VILLAGE_SOUNDS). */
 const VILLAGE_UI_SOUNDS = [
+  SOUND.drawWater,
  SOUND.windChime,
   SOUND.anaGreeting,
   SOUND.bubbles,

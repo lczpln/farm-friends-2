@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest'
 import { createPlayerDoc, defaultStarterLook } from '../index'
 import { CAUSO_MEMORY, causoMemories } from '../causoMemories'
-import { cedinhoStory, digForPlaque, dogStoryStage, DOG_STORY, uncoverPlaque } from './dogStory'
+import { taleReply } from './taleReply'
+import { digForPlaque, dogStoryStage, DOG_STORY, uncoverPlaque } from './dogStory'
 import { DANCE } from './rehearsal'
 
 function farmer() {
@@ -17,13 +18,13 @@ function farmer() {
 it('requires the repaired house, a dog name, a conversation and a pet in order, once per player', () => {
   const doc = farmer()
   doc.dogName = 'Pipoca'
-  expect(cedinhoStory(doc)).toBeUndefined()
+  expect(taleReply('cedinho', doc, [], 0)).toBeUndefined()
   doc.repairs.casinha = 1
   delete doc.dogName
-  expect(cedinhoStory(doc)).toBeUndefined()
+  expect(taleReply('cedinho', doc, [], 0)).toBeUndefined()
   doc.dogName = 'Pipoca'
   expect(digForPlaque(doc)).toBe(false)
-  expect(cedinhoStory(doc)).toBe('dog')
+  expect(taleReply('cedinho', doc, [], 0)).toMatchObject({ dogClue: true })
   expect(uncoverPlaque(doc, 'Bia')).toBe(false)
   expect(digForPlaque(doc)).toBe(true)
   expect(digForPlaque(doc)).toBe(false)
@@ -31,7 +32,7 @@ it('requires the repaired house, a dog name, a conversation and a pet in order, 
   expect(dogStoryStage(JSON.parse(JSON.stringify(doc)))).toBe('lift')
   expect(uncoverPlaque(doc, 'Bia')).toBe(true)
   doc.dogName = 'Pipocão'
-  expect(cedinhoStory(doc)).toBeUndefined()
+  expect(taleReply('cedinho', doc, [], 0)).toBeUndefined()
   expect(digForPlaque(doc)).toBe(false)
   expect(uncoverPlaque(doc, 'Outra')).toBe(false)
   expect(doc.story.dogPlaque).toBe('Bia')
@@ -43,11 +44,11 @@ it('prioritizes the wolf invitation but tells the dog story next without waiting
   doc.repairs.casinha = 1
   doc.dogName = 'Pipoca'
   doc.story.seen.push(DANCE.note)
-  expect(cedinhoStory(doc)).toBe('dance')
+  expect(taleReply('cedinho', doc, [], 0)).toMatchObject({ cedinhoRehearsal: true })
   expect(doc.story.seen).not.toContain(DOG_STORY.clue)
   expect(doc.story.seen).toContain(DANCE.heard)
-  expect(cedinhoStory(doc)).toBe('dog')
+  expect(taleReply('cedinho', doc, [], 0)).toMatchObject({ dogClue: true })
   expect(doc.story.seen).not.toContain(CAUSO_MEMORY.lobo)
   expect(doc.story.seen).toContain(DOG_STORY.clue)
-  expect(cedinhoStory(doc)).toBeUndefined()
+  expect(taleReply('cedinho', doc, [], 0)).toBeUndefined()
 })
