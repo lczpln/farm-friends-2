@@ -269,7 +269,7 @@
    }
   },
   {
-   "id": "alho-4-terra",
+   "id": "alho-4-atras",
    "if": "$fase == 4",
    "relief": false,
    "outline": false,

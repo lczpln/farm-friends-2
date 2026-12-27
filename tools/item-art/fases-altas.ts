@@ -7,7 +7,6 @@ import {
   bud,
   buriedStage,
   fan,
-  mound,
   plant,
   seedMound,
   seedStage,

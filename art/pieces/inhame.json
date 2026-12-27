@@ -299,7 +299,7 @@
    }
   },
   {
-   "id": "inhame-4-terra",
+   "id": "inhame-4-atras",
    "if": "$fase == 4",
    "relief": false,
    "outline": false,
