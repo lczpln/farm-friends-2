@@ -21,7 +21,6 @@ import {
   type MapPiece,
 } from '@ff2/shared'
 import { SOUND } from '../constants/audio'
-import { DEPTH } from '../constants/depth'
 import { ICONS_KEY } from '../constants/entry'
 import { MYSTERY_COLOUR } from '../constants/shop'
 import { STALL_TEXT } from '../constants/village'
@@ -35,14 +34,11 @@ import { dealTotal } from '../ui/bag/footerDeal'
 import { buyDeal } from '../ui/bag/perkPrice'
 import { levelLock } from '../ui/bag/shopModel'
 import { iconFrame } from '../ui/icons'
-import { PaperTag } from '../ui/PaperTag'
 import type { LurdinhaStallParts } from './LurdinhaStall'
 
 /** The open village sells a single rotating offer. The server checks the week again at purchase. */
 export class FairStall {
-  private readonly tag: PaperTag
-  private readonly sign: Phaser.GameObjects.NineSlice
-  private readonly icon: Phaser.GameObjects.Image
+  readonly icon: Phaser.GameObjects.Image
   private readonly lock: Phaser.GameObjects.Image
   private readonly view: BagView
   private readonly saplings: BagView
@@ -53,14 +49,10 @@ export class FairStall {
   private current?: DecorationId
   constructor(
     private readonly parts: LurdinhaStallParts,
-    private readonly image: Phaser.GameObjects.Image,
+    image: Phaser.GameObjects.Image,
     readonly piece: MapPiece,
   ) {
     const { scene, store, room } = parts
-    image.setInteractive({ pixelPerfect: true })
-    this.tag = new PaperTag(scene, look.tag, DEPTH.names, look.padX, look.padY)
-    this.sign = this.tag.makeInteractive()
-    this.tag.placeFoot(image.x, image.getTopCenter().y - look.gap)
     this.icon = scene.add
       .image(image.x + look.icon.x, image.y + look.icon.y, ICONS_KEY)
       .setDepth(image.depth + 1)
@@ -208,9 +200,6 @@ export class FairStall {
     })
     this.update()
   }
-  owns(over: readonly Phaser.GameObjects.GameObject[]) {
-    return over.includes(this.image) || over.includes(this.sign) || over.includes(this.icon)
-  }
   open() {
     if (isStallOpenAt(this.parts.store.now())) this.parts.bag.open([this.view, this.saplings])
     else this.parts.toast.show(STALL_TEXT.closed)
@@ -235,7 +224,6 @@ export class FairStall {
     if (locked) this.icon.setTintMode(Phaser.TintModes.FILL).setTint(MYSTERY_COLOUR)
     else this.icon.setTintMode(Phaser.TintModes.MULTIPLY).clearTint()
     this.lock.setVisible(locked)
-    this.tag.setAlpha(1)
     if (this.current && this.current !== piece.id) {
       const { puff: feel } = look
       for (const dx of feel.offsets) {

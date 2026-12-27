@@ -98,6 +98,7 @@ export const ACTION = {
   donate: 'donate',
   /** Read the order board on the village mural (#194). */
   orders: 'orders',
+  fair: 'fair',
   /** A visiting friend takes a unit from a ripe plot (#191). */
   steal: 'steal',
   /** Plant a tree seed from the Bolsa on free grass (#150): it paints like Plantar. */
@@ -203,7 +204,7 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   [`zone:${ZONE_KIND.water}`]: [ACTION.fish],
   /** The chapel's donation box in the village (#174): any hour. */
   [`piece:${VILLAGE_PIECE.donationBox}`]: [ACTION.donate],
-  /** The order board on the village mural (#194): any hour. */
+  [`piece:${VILLAGE_PIECE.fair}`]: [ACTION.fair],
   /** Wild things (Lucas 2026-12-10): weeds with the foice, trees and stumps with the machado, rocks with the picareta. */
   ...Object.fromEntries(ORCHARD.map((t) => ['piece:' + t.tree, [ACTION.gather]])),
   ...Object.fromEntries(WILD_TARGETS.map(([frame, action]) => [`piece:${frame}`, [action]])),
@@ -264,6 +265,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   chest: 'Abrir',
   donate: 'Doar',
   orders: 'Encomendas',
+  fair: 'Feira',
   steal: 'Pegar',
   'plant-tree': 'Plantar',
   descend: 'Descer',
@@ -345,6 +347,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   chest: 'bau',
   donate: 'moeda',
   orders: 'carta',
+  fair: 'barraquinha',
   steal: 'mao-pegar',
   'plant-tree': TREE_SEED.id,
   // The way down shows the same map as every other way out.
