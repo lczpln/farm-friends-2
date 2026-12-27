@@ -1,5 +1,4 @@
 import {
-  canGoOnStall,
   INVENTORY,
   itemInfo,
   roomFor,
@@ -14,7 +13,7 @@ import {
 import { GATE_STALL, GATE_STALL_TEXT } from '../constants/gateStall'
 import { SHOP_TEXT } from '../constants/shop'
 import { BAG_TAB_ICON, COIN_ICON } from '../constants/ui'
-import { gearLock, lockedAction, outgoingEntries, stackName } from '../farm/bagViews'
+import { lockedAction, saleList, stackName } from '../farm/bagViews'
 import type { BagAction, BagEntry, BagLine, BagPoint, BagView } from '../ui/BagPanel'
 import { formatReis } from '../ui/formatReis'
 import { stallPriceChoice } from './stallPrice'
@@ -155,10 +154,7 @@ function offerView(doc: PlayerDoc, act: OwnStallActions): BagView {
     tabIcon: BAG_TAB_ICON.bag,
     title: () => GATE_STALL_TEXT.offerTab,
     emptyTitle: GATE_STALL_TEXT.offerEmpty,
-    entries: () => outgoingEntries(doc, true).filter((entry) => entry.dimmed || canGoOnStall(doc, entry.itemId)),
-    nameOf: stackName,
-    descriptionOf: ({ itemId }) => gearLock(doc, itemId)?.toUpperCase(),
-    dealOf: () => ({ kind: 'note', words: '' }),
+    ...saleList(doc, () => ({ kind: 'note', words: '' })),
     actionOf: ({ itemId, quality, qty: max }) => {
       const locked = lockedAction(doc, itemId)
       if (locked) return locked

@@ -4,14 +4,14 @@ import { MYSTERY_COLOUR, PLANK_LOOK, SHOP_TEXT } from '../../constants/shop'
 import { COUNT_FONT_KEY, HUD_FONT_KEY, NAME_FONT_KEY } from '../../constants/entry'
 import { FRIENDS_SCENE } from '../../constants/entryArt'
 import { BUBBLE_EMPTY } from '../../constants/interaction'
-import { BAG_LAYER, COIN_ICON, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
+import { BAG_LAYER, COIN_ICON, LABEL_FONT_INFO_KEY, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import type { BagAction, BagEntry, BagLine, BagPoint, BagRecipe, BagView, PriceChoice } from '../BagPanel'
 import { formatReis } from '../formatReis'
 import { THEFT_DISC, THEFT_PIP } from '../../constants/theft'
 import { addIcon } from '../icons'
 import { prefersReducedMotion, pressFeel, shakeFeel } from '../kit/feel'
 import { ensurePipTexture } from '../kit/Pip'
-import { centreInkOn } from '../textInk'
+import { centreCapitalsOn, centreInkOn } from '../textInk'
 import { isTagged, type Deal } from './footerDeal'
 import { seedCard, SEED_HERO_X } from './seedCard'
 import { wholePaper } from './tearPose'
@@ -291,7 +291,9 @@ export class ShopControls {
   private label(value: string, x: number, y: number, max: number, font: string = LABEL_FONT_KEY) {
     const word = this.scene.add.bitmapText(0, 0, font, value)
     if (word.width > max) word.setLetterSpacing(-1)
-    centreInkOn(word, x, y)
+    // Words stand on one baseline: a "q" or a "ç" must not lift its line off the others. A lone sign (the stepper's) has none.
+    if (font === LABEL_FONT_KEY && /[\p{L}\d]/u.test(value)) centreCapitalsOn(word, LABEL_FONT_INFO_KEY, x, y)
+    else centreInkOn(word, x, y)
     if (word.width > max) word.setScale(max / word.width, 1)
     return word
   }

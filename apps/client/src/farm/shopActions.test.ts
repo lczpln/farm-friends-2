@@ -471,10 +471,10 @@ describe('the shop adapters', () => {
     expect(action(bait)).toMatchObject({ label: 'Tirar do anzol' })
     const session = { store: { doc, now: () => 0 }, canWork: true } as unknown as FarmSession
     const ship = createFarmBagViews(session, vi.fn(), vi.fn(), vi.fn()).shipping[0]!
-    expect(ship.entries().map((e) => e.itemId)).toEqual([bamboo, rod])
+    expect(ship.entries().map((e) => e.itemId)).toEqual([bamboo, rod, bait])
     for (const e of ship.entries()) {
       expect(e.dimmed).toBe(true)
-      expect(ship.actionOf?.(e)).toMatchObject({ disabled: true })
+      expect(ship.actionOf?.(e)).toEqual({ disabled: true, locked: true, label: 'Não se vende' })
     }
     const chest = new FarmChest({
       scene: { events: { on: vi.fn(), once: vi.fn() } },
