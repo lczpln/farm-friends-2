@@ -29,7 +29,6 @@ export const ANA_SHOP = {
   first: 'Toma, {primo}, presente de campeã. A primeira lata é por minha conta.',
   can: 'lata-minhoca',
   present: 'Lata de minhoca (10)',
-  fixed: 'Não pode sair',
   title: 'Loja da Ana',
   rods: 'Varas',
   baits: 'Iscas',
