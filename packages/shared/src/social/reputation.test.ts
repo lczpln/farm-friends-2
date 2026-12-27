@@ -14,7 +14,7 @@ import {
   theftMsOf,
 } from './reputation'
 import { finishTheftVisit, receiveStolen, recoverStolen } from './theft'
-import { buySeedAtStall, stallRatioOf, stallUnitPrice } from '../village/stall'
+import { buyFeedAtStall, buySeedAtStall, stallRatioOf, stallUnitPrice } from '../village/stall'
 import { buyFishingGear } from '../fishing/gear'
 import { FISHING_SHOP, isRodItem } from '../fishing/catalogue'
 import { INVENTORY } from '../constants/inventory'
@@ -107,6 +107,7 @@ describe('reputation (#646)', () => {
     // Rounded once, on the whole purchase, at the stall and at the crate alike.
     expect(spent(100, (doc) => buySeedAtStall(doc, 'semente-rabanete', 10, NOW))).toBe(18)
     expect(spent(100, (doc) => buyFromCrate(doc, 'semente-rabanete', 10, NOW, () => 0))).toBe(18)
+    expect(spent(100, (doc) => buyFeedAtStall(doc, 3, NOW, true))).toBe(405)
     const seeds = (doc: PlayerDoc) => buySeedAtStall(doc, 'semente-melancia', 10, NOW)
     const rod = FISHING_SHOP.find((offer) => isRodItem(offer.itemId) && offer.price > 0)!
     const gear = (doc: PlayerDoc) => buyFishingGear(doc, rod.itemId, 1, true, NOW)

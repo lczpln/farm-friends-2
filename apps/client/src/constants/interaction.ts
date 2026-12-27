@@ -53,8 +53,9 @@ export const ACTION = {
   fishingShop: 'fishing-shop',
   /** Sell harvests on the spot at Tia Lurdinha's stall. */
   stallSell: 'stall-sell',
+  /** Buy animals and ready feed at Patricia’s stall. */
   animalShop: 'animal-shop',
-  /** Buy seeds and feed at Tia Lurdinha's stall by day. */
+  /** Buy seeds at Tia Lurdinha's stall by day. */
   stallSeeds: 'stall-seeds',
   /** Take a tool up a tier at Dona Cida's forge by day (#170). */
   forge: 'forge',

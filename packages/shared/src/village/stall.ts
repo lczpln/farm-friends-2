@@ -19,7 +19,7 @@ import { brazilMinuteOfDay, isVillageOpen } from './npcRoutine'
 /** Tia Lurdinha buys on the spot for 50% of Danilo's shipping price (decided 2026-12-11). */
 export const STALL_PRICE_RATIO = 0.5
 
-/** Whether Tia Lurdinha's stall is open by the Brasília clock (05:00 to 19:00). */
+/** Whether the village stalls are open by the Brasília clock (05:00 to 19:00). */
 export function isStallOpenAt(now: EpochMs): boolean {
   return isVillageOpen(brazilMinuteOfDay(now))
 }
@@ -86,7 +86,7 @@ export function sellAtStall(
   return { reis, refusal: null }
 }
 
-/** Buys `qty` of seeds or feed at Tia Lurdinha's stall at village price; refused `stall-closed` at night or away from post. */
+/** Buys `qty` of seeds at Tia Lurdinha's stall at village price; refused `stall-closed` at night or away from post. */
 export function buySeedAtStall(
   doc: PlayerDoc,
   seedId: string,
@@ -95,13 +95,18 @@ export function buySeedAtStall(
   atPost = true,
 ): FarmRefusal | null {
   if (!atPost || !isStallOpenAt(now)) return FARM_REFUSAL.stallClosed
-  if (seedId !== COOP_ITEM_ID.racao) return buySeed(doc, seedId, qty, seedPriceFor(doc, seedId, now, qty))
+  return buySeed(doc, seedId, qty, seedPriceFor(doc, seedId, now, qty))
+}
+
+/** Patricia sells feed straight to the bag, even without a coop or a free animal slot. */
+export function buyFeedAtStall(doc: PlayerDoc, qty: number, now: EpochMs, atPost: boolean): FarmRefusal | null {
+  if (!atPost || !isStallOpenAt(now)) return FARM_REFUSAL.stallClosed
   if (!Number.isSafeInteger(qty) || qty < 1) return FARM_REFUSAL.noFeed
   const price = shopPriceFor(doc, RACAO_PRICE, now, qty)
   if (doc.wallet.reis < price) return FARM_REFUSAL.notEnoughMoney
-  if (!fitsInBag(doc, [{ itemId: seedId, qty }])) return FARM_REFUSAL.bagFull
+  if (!fitsInBag(doc, [{ itemId: COOP_ITEM_ID.racao, qty }])) return FARM_REFUSAL.bagFull
   doc.wallet.reis -= price
-  addItem(doc.inventory, seedId, qty)
+  addItem(doc.inventory, COOP_ITEM_ID.racao, qty)
   return null
 }
 

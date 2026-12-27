@@ -25,7 +25,7 @@ const CHAT = [
   ['cidreira', 'Fiz chá de erva-cidreira pro Cedinho sossegar. Dormiu em cima da bancada!'],
   ['ana', 'Peixe é bom pra memória. A Ana lembra até do que não pescou!'],
   ['cida', 'A Cida bate ferro o dia todo. O ferro dela eu mando no feijão.'],
-  ['patricia', 'A Patricia dá comida pra todo bicho e esquece de almoçar. Puxou ao pai!'],
+  ['patricia', 'Ração é com a Patricia. Dá comida pra todo bicho e esquece de almoçar!'],
   ['casca', 'Não joga a casca fora, meu bem! O que não vai pra panela volta pra terra.'],
 ] as const
 

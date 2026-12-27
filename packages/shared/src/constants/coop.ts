@@ -17,7 +17,7 @@ export const RACAO_PER_CAPIM = 1
 /** Eggs one nest holds. */
 export const EGGS_PER_NEST = 1
 
-/** Shop prices (réis): a hen, and ready feed from Tia Lurdinha. */
+/** Shop prices (réis): a hen, and ready feed from Patricia. */
 export const HEN_PRICE = 3000
 export const RACAO_PRICE = 150
 

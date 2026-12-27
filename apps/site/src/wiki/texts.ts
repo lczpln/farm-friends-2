@@ -410,7 +410,7 @@ export const ANIMALS = {
     `Peça o galinheiro ao Tio Cedinho e compre as galinhas com a Patricia, na vila. Ele começa pequeno e pode ser ampliado: cabem ${sizes} galinhas.`,
   hen: (price: string): string => `Cada galinha custa ${price}.`,
   racao: (price: string, milho: number, capim: number): string =>
-    `A ração pronta da Tia Lurdinha custa ${price}. Com um Moedor, você faz a sua: cada milho rende ${milho} porções e cada capim rende ${capim}.`,
+    `Na banca da Patricia, cada porção de ração pronta custa ${price}. Com um Moedor, você faz a sua: cada milho rende ${milho} porções e cada capim rende ${capim}.`,
   silo: (portions: number): string =>
     `O silo guarda ${portions} porções e enche os cochos sozinho toda noite, no galinheiro e no celeiro.`,
   egg: (price: string, eggs: number): string =>
@@ -466,9 +466,9 @@ export const VILLAGE = {
   whoHead: ['Quem', 'O que faz'],
   daniloName: 'Danilo',
   who: {
-    patricia: 'Filha da Tia Lurdinha. Vende galinhas, vacas e cabras na banca dela.',
+    patricia: 'Filha da Tia Lurdinha. Na banca dela você compra galinhas, vacas, cabras e ração.',
     lurdinha:
-      'Mulher do Tio Cedinho e mãe da Patricia. Cura quase tudo com verdura, chá e vitamina. Vende sementes e ração, compra sua colheita na hora e cuida da peça da semana na feira.',
+      'Mulher do Tio Cedinho e mãe da Patricia. Cura quase tudo com verdura, chá e vitamina. Vende sementes, compra sua colheita na hora e cuida da peça da semana na feira.',
     cida: 'É a ferreira. Melhora suas ferramentas, funde minérios e vende as receitas das máquinas.',
     ana: 'Sua prima, dona do Pancho, da Pantufa e da Pandora. Vende varas e iscas e conta como ganhou seus prêmios de pesca. A cada história, o peixe cresce.',
     cedinho:
