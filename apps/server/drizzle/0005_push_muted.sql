@@ -1,0 +1,1 @@
+ALTER TABLE "push_devices" ADD COLUMN "muted" text[] DEFAULT '{}' NOT NULL;

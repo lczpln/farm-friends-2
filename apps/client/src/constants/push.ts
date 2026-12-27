@@ -3,6 +3,8 @@ import { UNFRIEND_PAPER } from './friends'
 
 /** The player's answer to notifications, kept on the device they would come to. */
 export const PUSH_CHOICE_STORAGE_KEY = 'ff2-notificacoes'
+/** The news they turned off there. */
+export const PUSH_MUTED_STORAGE_KEY = 'ff2-notificacoes-sem'
 /** The game opens without asking when the server takes longer than this to say it can notify. */
 export const PUSH_KEY_TIMEOUT_MS = 4 * SECOND_MS
 
@@ -26,6 +28,8 @@ export const ALERTS_TEXT = {
   },
   /** The switch in Configurações, and what to do where it can't be turned on. */
   setting: 'Notificações',
+  /** Under it while it is on: news with a switch of its own. */
+  harvests: 'Colheitas',
   hint: {
     install: 'Adicione o jogo à\nTela de Início',
     blocked: 'Libere nos ajustes\ndo aparelho',

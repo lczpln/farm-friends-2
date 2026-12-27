@@ -1,5 +1,5 @@
-import { PUSH_ROUTES, type PushDevice, type PushKeyReply } from '@ff2/shared'
-import { PUSH_CHOICE_STORAGE_KEY, PUSH_KEY_TIMEOUT_MS } from '../constants/push'
+import { isPushEvent, PUSH_ROUTES, type PushDevice, type PushKeyReply } from '@ff2/shared'
+import { PUSH_CHOICE_STORAGE_KEY, PUSH_KEY_TIMEOUT_MS, PUSH_MUTED_STORAGE_KEY } from '../constants/push'
 import { gameWorker } from '../scenes/gameDownload'
 import type { PushChoice, PushPort } from './PushAlerts'
 
@@ -47,6 +47,13 @@ export const browserPush: PushPort = {
   },
   set choice(choice) {
     if (choice) storage()?.setItem(PUSH_CHOICE_STORAGE_KEY, choice)
+  },
+
+  get muted() {
+    return (storage()?.getItem(PUSH_MUTED_STORAGE_KEY) ?? '').split(' ').filter(isPushEvent)
+  },
+  set muted(muted) {
+    storage()?.setItem(PUSH_MUTED_STORAGE_KEY, muted.join(' '))
   },
 }
 

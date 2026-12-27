@@ -36,6 +36,13 @@
       "when": 1798386948573,
       "tag": "0004_push_devices",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798394049391,
+      "tag": "0005_push_muted",
+      "breakpoints": true
     }
   ]
 }

@@ -340,6 +340,7 @@ export const MENU_ICON = {
   music: 'musica',
   ambience: 'passaro',
   effects: 'sino',
+  harvests: 'cesta',
 } as const
 
 /** The menu's words (pt-BR). */

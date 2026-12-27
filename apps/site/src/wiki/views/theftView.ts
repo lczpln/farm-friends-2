@@ -1,5 +1,5 @@
 /** "Roubo": taking from a friend's farm, the day's limits, getting things back and the guard dog. */
-import { HOUR_MS } from '@ff2/shared'
+import { HARVEST_ALERT, HOUR_MS } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { duration, number, percent, reis } from '../format'
 import { theftFacts } from '../model/theft'
@@ -8,7 +8,7 @@ import { bullets, heading3, paper, wikiSection } from './section'
 
 export function theftSection(): HTMLElement {
   const { doghouse, ...facts } = theftFacts
-  const { how, limits, recover, dog, search } = THEFT_GUIDE
+  const { how, limits, recover, dog, alert, search } = THEFT_GUIDE
   return wikiSection(
     SECTION.theft,
     SECTION_TEXT.roubo.title,
@@ -52,6 +52,19 @@ export function theftSection(): HTMLElement {
           dog.only,
         ],
         search.dog,
+      ),
+      heading3(alert.title, 'cesta'),
+      bullets(
+        [
+          alert.ready,
+          alert.pace(
+            duration(HARVEST_ALERT.afterLeavingMs),
+            duration(HARVEST_ALERT.betweenMs),
+            HARVEST_ALERT.unanswered,
+          ),
+          alert.off,
+        ],
+        search.alert,
       ),
     ),
   )

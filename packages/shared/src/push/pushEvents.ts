@@ -6,8 +6,13 @@ export const PUSH_EVENT = {
   dogBark: 'dog-bark',
   /** Letters or gifts in the mailbox (`mailWords`). */
   mail: 'mail',
+  /** Something a friend could take is ready on the farm (`harvestWords`). */
+  harvest: 'harvest',
 } as const
 export type PushEvent = (typeof PUSH_EVENT)[keyof typeof PUSH_EVENT]
+
+const EVENTS = new Set<unknown>(Object.values(PUSH_EVENT))
+export const isPushEvent = (value: unknown): value is PushEvent => EVENTS.has(value)
 
 /** One notification as the service worker shows it. */
 export interface PushMessage {
@@ -51,6 +56,20 @@ export const PUSH_SHEETS: Readonly<Record<PushEvent, PushSheet>> = {
     keepMs: DAY_MS,
     urgent: false,
     // Every notification tells all the mail that waits, so a newer one is never old news.
+    quietMs: 0,
+  },
+  [PUSH_EVENT.harvest]: {
+    // Each harvest brings its own words (`harvestWords`).
+    message: {
+      title: 'Hora de colher!',
+      body: 'Tem coisa pronta na sua fazenda.',
+      icon: 'colheita-192.png',
+      tag: PUSH_EVENT.harvest,
+    },
+    keepMs: 6 * HOUR_MS,
+    // It races a thief.
+    urgent: true,
+    // How often is `HARVEST_ALERT`'s to say.
     quietMs: 0,
   },
 }
