@@ -24,7 +24,7 @@ import {
   SEASON_STAR_CAP,
   ENERGY_COST,
   WET_FLOOR_MS,
-  seedsUnlockedAt,
+  newestSeedAt,
   maxEnergyForLevel,
   RODS,
   FISH,
@@ -190,7 +190,7 @@ function revenue(trees: readonly FruitTree[], level: number) {
 
 function activity(level: number) {
   const rod = RODS.filter((r) => !r.afterBeta && r.nivel <= level).at(-1)!
-  const crop = seedsUnlockedAt(level).at(-1)!
+  const crop = newestSeedAt(level)
   const energy = ENERGY_COST.plant + ENERGY_COST.harvest + Math.ceil(crop.growMs / WET_FLOOR_MS) * ENERGY_COST.water
   const garden = crop.sellPrice * crop.units - crop.seedPrice
   const catches = SPOTS.filter((s) => !s.afterBeta && s.level <= level).flatMap((s) =>

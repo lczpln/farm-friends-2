@@ -1,29 +1,29 @@
 import { describe, expect, it } from 'vitest'
 import { HOUR_MS, MINUTE_MS } from '../constants/time'
 import { cropById, cropOfSeed, itemInfo, seedsUnlockedAt } from './catalogue'
-import { CROPS } from './crops'
-import { ITEM_KIND } from './types'
+import { newestSeedAt } from '../progress/sideWork'
+import { CROPS, STEADY_CROPS } from './crops'
+import { CROP_ROLE, ITEM_KIND, type CropSheet } from './types'
 
-const profitPerHour = (i: number) => {
-  const crop = CROPS[i]!
-  return (crop.sellPrice * crop.units - crop.seedPrice) / (crop.growMs / HOUR_MS)
-}
-const profitPerHarvest = (i: number) => CROPS[i]!.sellPrice * CROPS[i]!.units - CROPS[i]!.seedPrice
-const xpPerHour = (i: number) => CROPS[i]!.xp / (CROPS[i]!.growMs / HOUR_MS)
+const profitOf = (crop: CropSheet) => crop.sellPrice * crop.units - crop.seedPrice
+const hoursOf = (crop: CropSheet) => crop.growMs / HOUR_MS
+const profitPerHour = (i: number) => profitOf(STEADY_CROPS[i]!) / hoursOf(STEADY_CROPS[i]!)
+const profitPerHarvest = (i: number) => profitOf(STEADY_CROPS[i]!)
+const xpPerHour = (i: number) => STEADY_CROPS[i]!.xp / hoursOf(STEADY_CROPS[i]!)
 
 describe('crop ladder (crops-balance.md rules)', () => {
   it('has the 17 decided crops, slower ones later', () => {
-    expect(CROPS).toHaveLength(17)
-    for (let i = 1; i < CROPS.length; i++) {
-      expect(CROPS[i]!.growMs).toBeGreaterThan(CROPS[i - 1]!.growMs)
-      expect(CROPS[i]!.unlockLevel).toBeGreaterThanOrEqual(CROPS[i - 1]!.unlockLevel)
+    expect(STEADY_CROPS).toHaveLength(17)
+    for (let i = 1; i < STEADY_CROPS.length; i++) {
+      expect(STEADY_CROPS[i]!.growMs).toBeGreaterThan(STEADY_CROPS[i - 1]!.growMs)
+      expect(STEADY_CROPS[i]!.unlockLevel).toBeGreaterThanOrEqual(STEADY_CROPS[i - 1]!.unlockLevel)
     }
   })
 
   it('pays more per hour up to the tomato, then more per harvest, and gives less XP per hour all the way', () => {
     // Rabanete and alface sit at the ladder's foot (rounded prices), the rule holds from feijão on.
-    const lastPerHourRise = CROPS.findIndex((crop) => crop.id === 'tomate')
-    for (let i = 3; i < CROPS.length; i++) {
+    const lastPerHourRise = STEADY_CROPS.findIndex((crop) => crop.id === 'tomate')
+    for (let i = 3; i < STEADY_CROPS.length; i++) {
       expect(xpPerHour(i)).toBeLessThan(xpPerHour(i - 1))
       if (i <= lastPerHourRise) expect(profitPerHour(i)).toBeGreaterThanOrEqual(profitPerHour(i - 1))
       // After the tomato (#145): a slower crop pays more per harvest and for time away, not per hour.
@@ -32,7 +32,7 @@ describe('crop ladder (crops-balance.md rules)', () => {
   })
 
   it('gives the late crops the owner’s table (#326: level, minutes, seed, sell per unit, units, XP)', () => {
-    const late = CROPS.slice(CROPS.findIndex((crop) => crop.id === 'tomate')).map((crop) => [
+    const late = STEADY_CROPS.slice(STEADY_CROPS.findIndex((crop) => crop.id === 'tomate')).map((crop) => [
       crop.id,
       crop.unlockLevel,
       crop.growMs / MINUTE_MS,
@@ -73,7 +73,57 @@ describe('crop ladder (crops-balance.md rules)', () => {
 
   it('unlocks seeds by level', () => {
     expect(seedsUnlockedAt(1).map((c) => c.id)).toEqual(['rabanete', 'alface'])
-    expect(seedsUnlockedAt(36)).toHaveLength(17)
+    expect(seedsUnlockedAt(36).filter((c) => c.role === CROP_ROLE.steady)).toHaveLength(17)
+  })
+})
+
+describe('the crops with a role (#324)', () => {
+  /** What a crop gives over the newest ladder crop of its Nível. */
+  const against = (crop: CropSheet) => {
+    const steady = newestSeedAt(crop.unlockLevel)
+    const reis = profitOf(crop) / profitOf(steady)
+    const time = crop.growMs / steady.growMs
+    const xp = crop.xp / steady.xp
+    return { time, reis, reisPerHour: reis / time, xp, xpPerHour: xp / time }
+  }
+  const ofRole = (role: CropSheet['role']) => CROPS.filter((crop) => crop.role === role)
+
+  it('gives a fast crop more réis an hour and clearly less a harvest', () => {
+    for (const crop of ofRole(CROP_ROLE.fast)) {
+      const { time, reis, reisPerHour, xpPerHour: xpRate } = against(crop)
+      expect(time, crop.id).toBeLessThanOrEqual(0.75)
+      expect(reis, crop.id).toBeLessThanOrEqual(0.85)
+      expect(reisPerHour, crop.id).toBeGreaterThanOrEqual(1.08)
+      expect(reisPerHour, crop.id).toBeLessThanOrEqual(1.2)
+      expect(xpRate, crop.id).toBeLessThanOrEqual(1.1)
+    }
+  })
+
+  it('gives a slow crop more réis a harvest and clearly less an hour', () => {
+    for (const crop of ofRole(CROP_ROLE.slow)) {
+      const { time, reis, reisPerHour, xp } = against(crop)
+      expect(time, crop.id).toBeGreaterThanOrEqual(1.35)
+      expect(reis, crop.id).toBeGreaterThanOrEqual(1.08)
+      expect(reis, crop.id).toBeLessThanOrEqual(1.2)
+      expect(reisPerHour, crop.id).toBeLessThanOrEqual(0.85)
+      expect(xp, crop.id).toBeLessThan(1)
+    }
+  })
+
+  it('gives an XP crop a little more XP for fewer réis', () => {
+    for (const crop of ofRole(CROP_ROLE.xp)) {
+      const { reis, xp } = against(crop)
+      expect(xp, crop.id).toBeGreaterThan(1.05)
+      expect(xp, crop.id).toBeLessThanOrEqual(1.15)
+      expect(reis, crop.id).toBeLessThanOrEqual(0.93)
+    }
+  })
+
+  it('opens at most three of them at a Nível', () => {
+    const opened = new Map<number, number>()
+    for (const { role, unlockLevel } of CROPS)
+      if (role !== CROP_ROLE.steady) opened.set(unlockLevel, (opened.get(unlockLevel) ?? 0) + 1)
+    expect(Math.max(...opened.values())).toBeLessThanOrEqual(3)
   })
 })
 

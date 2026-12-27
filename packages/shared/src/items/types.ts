@@ -63,6 +63,21 @@ export interface CropClimate {
   frostHardy: boolean
 }
 
+/**
+ * What a crop is good for (#324, Lucas 2026-12-27). `steady` are the ladder's 17, which set the pace of XP and income;
+ * the others are measured against the newest steady crop of their Nível and each trades one thing for another.
+ */
+export const CROP_ROLE = {
+  steady: 'steady',
+  /** About half the time: more réis an hour, less a harvest. */
+  fast: 'fast',
+  /** Much longer: more réis a harvest, less an hour. */
+  slow: 'slow',
+  /** About the same time: more XP, fewer réis. */
+  xp: 'xp',
+} as const
+export type CropRole = (typeof CROP_ROLE)[keyof typeof CROP_ROLE]
+
 /** A crop of the ladder: what it costs, how long it grows, what it gives. Prices are base (quality 0). */
 export interface CropSheet {
   /** Harvest item id, world piece id and icon id, e.g. "milho". */
@@ -71,6 +86,7 @@ export interface CropSheet {
   seedId: string
   /** pt-BR name shown to the player. */
   name: string
+  role: CropRole
   /** Wet time the crop needs from seed to ripe. */
   growMs: number
   /** Farm level (Nível) that unlocks the seed. */

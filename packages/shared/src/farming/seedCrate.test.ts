@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
 import { countOf } from '../inventory/inventory'
 import { CROPS } from '../items/crops'
+import { CROP_ROLE } from '../items/types'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { FARM_REFUSAL } from './plots'
 import {
@@ -55,17 +56,20 @@ describe('seed crate: the selection by Nível', () => {
     expect(drawDailyCrateSeeds(11, never)).toEqual([seed('cenoura'), seed('amendoim'), seed('girassol')])
   })
 
-  it('draws three different unlocked seeds above Nível 5 with the dice, in ladder order', () => {
-    const rolls = [0.99, 0.99, 0.99]
-    const drawn = drawDailyCrateSeeds(40, () => rolls.shift()!)
-    expect(drawn).toEqual([seed('milho-pipoca'), seed('cebola'), seed('algodao')])
+  it('draws three of the ladder and three with a role above Nível 5 with the dice, in the order of the crops', () => {
+    const steady = (id: string) => CROPS.find((c) => c.seedId === id)!.role === CROP_ROLE.steady
+    const last = drawDailyCrateSeeds(36, () => 0.99)
+    expect(last.filter(steady)).toEqual([seed('milho-pipoca'), seed('cebola'), seed('algodao')])
+    expect(last.filter((id) => !steady(id))).toEqual([seed('berinjela'), seed('soja'), seed('araruta')])
     for (let i = 0; i < 200; i++) {
-      const pick = drawDailyCrateSeeds(15, Math.random)
-      expect(new Set(pick).size).toBe(SEED_CRATE.dailyKinds)
-      for (const id of pick) {
-        const crop = CROPS.find((c) => c.seedId === id)!
+      const pick = drawDailyCrateSeeds(25, Math.random)
+      expect(new Set(pick).size).toBe(SEED_CRATE.dailyKinds + SEED_CRATE.dailyRoleKinds)
+      expect(pick.filter(steady)).toHaveLength(SEED_CRATE.dailyKinds)
+      const crops = pick.map((id) => CROPS.find((c) => c.seedId === id)!)
+      expect(crops).toEqual(CROPS.filter((crop) => crops.includes(crop)))
+      for (const crop of crops) {
         expect(crop.unlockLevel).toBeGreaterThan(SEED_CRATE.basicUpToLevel)
-        expect(crop.unlockLevel).toBeLessThanOrEqual(15)
+        expect(crop.unlockLevel).toBeLessThanOrEqual(25)
       }
     }
   })

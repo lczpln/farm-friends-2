@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BIOMES, type Biome } from '../account/biomes'
-import { CROPS } from '../items/crops'
+import { STEADY_CROPS } from '../items/crops'
 import { WORLD_CELLS } from '../world'
 import { createWeatherState, stepWeather } from '../weather/stepWeather'
 import { cellHour, recordWeatherHour, type CellHour } from '../weather/weatherHistory'
@@ -11,8 +11,9 @@ import { growthHourAt, weatherSpeed } from './weatherGrowth'
 
 /**
  * The crops' balance holds when the weather replaces the monthly table (#303): over the weather year of #301 (seed 3,
- * one spin-up year, then the measured one), on the first block cell of each biome, the mean growth speed of all the
- * crops in each month stays close to the old table's (summer within 0.1; winter up to 0.3 slower, owner's pick).
+ * one spin-up year, then the measured one), on the first block cell of each biome, the mean growth speed of the
+ * ladder's crops in each month stays close to the old table's (summer within 0.1; winter up to 0.3 slower, owner's
+ * pick). The crops with a role (#324) are balanced against the ladder, never against the table.
  */
 const SEED = 3
 const TEST_TIMEOUT_MS = 300_000
@@ -42,7 +43,7 @@ function simulateRows(): Record<Biome, CellHour[]> {
 
 describe('crops by the weather in the weather year (#303)', () => {
   it(
-    'keeps each biome month near the old monthly table for the mean of all crops: at most 0.3 slower (winter), 0.1 faster',
+    'keeps each biome month near the old monthly table for the mean of the ladder: at most 0.3 slower (winter), 0.1 faster',
     () => {
       const rows = simulateRows()
       const yearStart = DAYS_PER_YEAR * HOURS_PER_DAY
@@ -56,11 +57,11 @@ describe('crops by the weather in the weather year (#303)', () => {
           let samples = 0
           for (let h = 0; h < days * HOURS_PER_DAY; h += SAMPLE_EVERY_HOURS) {
             const growth = growthHourAt(rowAt, hour + h)!
-            for (const crop of CROPS) {
+            for (const crop of STEADY_CROPS) {
               weather += weatherSpeed(crop.climate, growth)
               table += seasonSpeed(crop.climate, biome, month + 1)
             }
-            samples += CROPS.length
+            samples += STEADY_CROPS.length
           }
           hour += days * HOURS_PER_DAY
           const difference = weather / samples - table / samples

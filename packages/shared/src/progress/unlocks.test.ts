@@ -70,7 +70,7 @@ describe('level unlocks', () => {
   })
 
   it('is empty for a level that opens nothing', () => {
-    expect(levelUnlocks(15, 16)).toEqual([])
+    expect(levelUnlocks(36, 37)).toEqual([])
   })
 
   it('opens the garden at every fence step level and nowhere else', () => {
