@@ -103,6 +103,8 @@ export const ORDERS_LOOK = {
   ask: {
     x: atDensity(28),
     nameY: atDensity(17),
+    /** A name in the small capitals stands on the same foot. */
+    longNameY: atDensity(19.5),
     barY: atDensity(36.5),
     countGap: atDensity(2),
     countY: atDensity(30),

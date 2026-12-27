@@ -148,8 +148,10 @@ it was drawn by the same artist as that house.
   thing (`nextId`, `at`) stored as `arvore-cova` with `regrowAt`; `plantedTreeNow` derives the sprout, sapling and tree by the steps of
   its kind (`TREE_SEED_GROWTH`), so every reader of a grown thing passes `now` (`grownSpot(s)`,
   `grownPieces`, `wildSpotOf`). A grown thing's frame change keeps its image (`FarmWilds.changeGrownFrame`).
-- Big tree seed (Lucas 2026-12-27: big trees felled never came back): a big tree's stump gives `semente-arvore-grande` instead of the common
-  seed, with the same odds, and it grows into `arvore`. A stump looks the same whatever it was: ask `treeOfStump` for its tree and
+- Tree names (Lucas 2026-12-27): players read the small tree as aroeira, the big ones as jequitibá and pinheiro, always with "árvore" near the first time, so
+  nobody takes them for fruit trees; `arvore` stays only in ids.
+- Big tree seed (Lucas 2026-12-27: big trees felled never came back): each tree's stump gives its own seed, with the same odds: `semente-arvore`
+  (small), `semente-arvore-grande` (grows into `arvore`) or `semente-pinheiro` (the pine; same times, wood and price as the big one). Tree <-> seed: `treeSeedOf`, `TREE_SEED_GROWTH`. A pine's sapling is a little pine, planted or on its stump: ask `seedSaplingOf`, `stumpSaplingOf`, `isSeedSapling` and `isStumpSapling`, never one frame. A stump looks the same whatever it was: ask `treeOfStump` for its tree and
   `stumpSheetOf` for its sheet. Only a planted big tree is written down (`WildState.tree`, absent = the small one). A stump left alone
   beats planting by 2 days for both kinds (seeds 6 and 8 days, stumps 4 and 6), the same on the Morro. On the Morro birds sow the seed of the tree the map has there, so its big trees come back. Its Plantar
   shows a bubble for each kind held (`treeSeedOptions`); `FOREST_MSG.plant` carries `seedId`.

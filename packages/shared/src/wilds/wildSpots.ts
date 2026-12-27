@@ -21,6 +21,9 @@ import {
   TREE_SEED_GROWTH,
   TREE_SEED_TREE,
   treeSeedOf,
+  isStumpSapling,
+  seedSaplingOf,
+  stumpSaplingOf,
   STUMP_SAPLING_LAST_MS,
   stumpRegrowMs,
   WILD_FRAME,
@@ -87,9 +90,15 @@ export class WildSpots {
   templateOf(frame: string): MapPiece | undefined {
     const template = this.templates.get(frame)
     if (template) return template
-    const footprint = this.map?.footprints?.get(frame)
+    const footprint = this.map?.footprints?.get(SHAPED_AS[frame] ?? frame)
     return footprint && { id: 0, piece: frame, position: { x: 0, y: 0 }, footprint }
   }
+}
+
+/** The pine's saplings are as big as the common ones, which every map's pieces tileset knows. */
+const SHAPED_AS: Readonly<Record<string, string>> = {
+  [WILD_FRAME.pineSapling]: WILD_FRAME.seedSapling,
+  [WILD_FRAME.pineStumpSapling]: WILD_FRAME.stumpSapling,
 }
 
 const NONE: readonly WildSpot[] = []
@@ -133,12 +142,13 @@ export function wildSpotsOf(map: GameMap): WildSpots {
 
 /**
  * A thing that grew by itself or was planted, as its doc entry has it at `now` (its frame is what stands: a planted
- * seed's stage comes from the time, #150); null once nothing stands.
+ * seed's stage comes from the time, #150, and so does its stump's); null once nothing stands.
  */
 export function grownSpot(id: number, state: WildState, now: EpochMs): WildSpot | null {
   if (!state.at || state.stage === null) return null
   const { u, v } = state.at
-  const frame = plantedTreeNow(state, now)?.stage ?? state.stage
+  const frame =
+    plantedTreeNow(state, now)?.stage ?? regrownFrame(state, state.tree ?? TREE_SEED_TREE, now) ?? state.stage
   return { id, frame, position: { x: u, y: v }, u: Math.floor(u), v: Math.floor(v) }
 }
 
@@ -259,11 +269,16 @@ export function wildNow(doc: PlayerDoc, ground: Ground, spot: WildSpot, now: Epo
   const grownInto = regrowFrameOf(spot, state)
   if (regrowAt !== null && grownInto !== null && !isCellTilled(doc, ground, placedSpot(doc, spot))) {
     if (now >= regrowAt) return { stage: grownInto, hits: 0, regrowAt: null }
-    if (stage === WILD_FRAME.stump && now >= regrowAt - STUMP_SAPLING_LAST_MS) {
-      return { stage: WILD_FRAME.stumpSapling, hits: state?.hits ?? 0, regrowAt }
-    }
+    const sapling = regrownFrame({ stage, regrowAt }, grownInto, now)
+    if (sapling) return { stage: sapling, hits: state?.hits ?? 0, regrowAt }
   }
   return { stage, hits: state?.hits ?? 0, regrowAt }
+}
+
+/** What a stump left in the ground has grown into by now: its sapling, then its tree; null while it is a bare stump. */
+function regrownFrame({ stage, regrowAt }: Pick<WildState, 'stage' | 'regrowAt'>, tree: string, now: EpochMs) {
+  if (stage !== WILD_FRAME.stump || regrowAt === null || now < regrowAt - STUMP_SAPLING_LAST_MS) return null
+  return now >= regrowAt ? tree : stumpSaplingOf(tree)
 }
 
 /**
@@ -290,13 +305,13 @@ export function plantedTreeNow(state: WildState, now: EpochMs): WildNow | null {
   const { growMs, saplingAtMs, sproutAtMs } = TREE_SEED_GROWTH[treeSeedOf(tree)]
   const grown = growMs - left
   const stage =
-    grown >= saplingAtMs ? WILD_FRAME.seedSapling : grown >= sproutAtMs ? WILD_FRAME.seedSprout : WILD_FRAME.seedHole
+    grown >= saplingAtMs ? seedSaplingOf(tree) : grown >= sproutAtMs ? WILD_FRAME.seedSprout : WILD_FRAME.seedHole
   return { stage, hits: 0, regrowAt: state.regrowAt }
 }
 
 /** The doc keeps a stump as a stump: its sapling comes from the time (`wildNow`). */
 export function storedStage(stage: string | null): string | null {
-  return stage === WILD_FRAME.stumpSapling ? WILD_FRAME.stump : stage
+  return isStumpSapling(stage) ? WILD_FRAME.stump : stage
 }
 
 /**

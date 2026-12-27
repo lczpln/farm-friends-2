@@ -5,16 +5,19 @@ import { describe, expect, it } from 'vitest'
 import { ORDERS_LOOK } from '../constants/orders'
 import type { AtelierFontData } from '../ui/atelierFont'
 import { wrapWords } from '../ui/wrapWords'
-import { ticketName } from './ticketName'
 
-const LABEL_FONT = JSON.parse(
-  readFileSync(fileURLToPath(new URL('../../public/assets/atelier/fontes/rotulo.json', import.meta.url)), 'utf8'),
-) as AtelierFontData
+const fontOf = (file: string): AtelierFontData =>
+  JSON.parse(
+    readFileSync(fileURLToPath(new URL(`../../public/assets/atelier/fontes/${file}.json`, import.meta.url)), 'utf8'),
+  ) as AtelierFontData
+const LABEL_FONT = fontOf('rotulo')
+/** The small capitals a long item name goes in. */
+const NAME_FONT = fontOf('nome')
 
 /** The width of a line on the ticket; a letter the font lacks fails the test, on screen it is a hole. */
-const widthOf = (line: string): number =>
+const widthOf = (line: string, font = LABEL_FONT): number =>
   [...line].reduce((width, letter) => {
-    const glyph = LABEL_FONT.chars[letter]
+    const glyph = font.chars[letter]
     if (!glyph) throw new Error(`the ticket's font has no "${letter}" (${line})`)
     return width + glyph.xadvance
   }, 0)
@@ -32,11 +35,10 @@ describe("what is written on an order's ticket", () => {
   it('has room for the name of any crop, fish, material or ore an order may ask', () => {
     const { ask, ticket } = ORDERS_LOOK
     const asked: readonly string[] = [ITEM_KIND.crop, ITEM_KIND.fish, ITEM_KIND.material]
-    const fits = (words: string) => ask.x + widthOf(words) <= ticket.bodyWidth
+    const room = ticket.bodyWidth - ask.x
     const ores = ASKED_ORES.map((ore) => itemInfo(itemOfOre(ore))!)
     const items = [...catalogueItems().filter(({ kind }) => asked.includes(kind)), ...ores]
-    const names = items.map(({ name }) => ticketName(name, fits))
-    expect(names.filter((name) => !fits(name))).toEqual([])
-    expect(names).toContain('minério cobre')
+    const long = items.map(({ name }) => name).filter((name) => widthOf(name.toLowerCase()) > room)
+    expect(long.filter((name) => widthOf(name.toLocaleUpperCase('pt-BR'), NAME_FONT) > room)).toEqual([])
   })
 })

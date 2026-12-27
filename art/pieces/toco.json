@@ -1,7 +1,7 @@
 {
  "id": "toco",
  "label": "Toco (limpar com machado)",
- "note": "Clearable: a cut stump, outlined volume with roots; its cut top in the firewood logs' palha and rings (models/toras.py). Preset Muda: the stump coming back, the planted tree's sapling (arvore Muda, same model and leaves) growing from its cut (models/madeira.py toco-muda).",
+ "note": "Clearable: a cut stump, outlined volume with roots; its cut top in the firewood logs' palha and rings (models/toras.py). Preset Muda: the stump coming back, the planted tree's sapling (arvore Muda, same model and leaves) growing from its cut (models/madeira.py toco-muda). Preset Muda Pinheiro: the same with the pine's sapling.",
  "accept": [
   {
    "axis": "tones",
@@ -92,6 +92,47 @@
     "dome": 2,
     "jitter": 0.5
    }
+  },
+  "*": {
+   "material": "plain",
+   "values": {
+    "color": "@folha",
+    "amplitude": 0.2
+   },
+   "masses": {
+    "tones": 3,
+    "round": 1,
+    "size": 0,
+    "amount": 0,
+    "detail": 1
+   },
+   "scales": {
+    "size": [
+     4,
+     6
+    ],
+    "shape": 1,
+    "shares": [
+     0.37,
+     0.35,
+     0.25,
+     0.03
+    ],
+    "rim": [
+     1,
+     1
+    ],
+    "top": 2.2,
+    "under": 0.5,
+    "cast": [
+     2,
+     0
+    ],
+    "grade": 0.6,
+    "hang": 2,
+    "fan": 55,
+    "dome": 2
+   }
   }
  },
  "density": 2,
@@ -99,6 +140,17 @@
   "Muda": {
    "glb": {
     "file": "models/toco-muda.glb",
+    "shadowOval": {
+     "rx": 0.8,
+     "ry": 0.9,
+     "offsetX": 2,
+     "offsetY": -2
+    }
+   }
+  },
+  "Muda Pinheiro": {
+   "glb": {
+    "file": "models/toco-muda-pinheiro.glb",
     "shadowOval": {
      "rx": 0.8,
      "ry": 0.9,
