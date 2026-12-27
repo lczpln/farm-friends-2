@@ -1,0 +1,490 @@
+{
+ "id": "cozinha-parede",
+ "label": "Parede da cozinha",
+ "footprint": false,
+ "parts": [
+  {
+   "id": "reboco",
+   "material": "reboco",
+   "shape": {
+    "subtract": [
+     {
+      "solid": "box",
+      "size": [
+       360,
+       166,
+       12
+      ],
+      "at": [
+       1,
+       83,
+       -278
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       86,
+       54,
+       36
+      ],
+      "at": [
+       120,
+       116,
+       -278
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "rodape",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     360,
+     14,
+     18
+    ],
+    "at": [
+     1,
+     7,
+     -276
+    ]
+   }
+  },
+  {
+   "id": "friso",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     360,
+     6,
+     18
+    ],
+    "at": [
+     1,
+     17,
+     -276
+    ]
+   }
+  },
+  {
+   "id": "viga",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     364,
+     16,
+     20
+    ],
+    "at": [
+     3,
+     164,
+     -276
+    ]
+   }
+  },
+  {
+   "id": "remate",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     364,
+     4,
+     20
+    ],
+    "at": [
+     3,
+     154,
+     -276
+    ]
+   }
+  },
+  {
+   "id": "pilar",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     16,
+     170,
+     20
+    ],
+    "at": [
+     176,
+     85,
+     -276
+    ]
+   }
+  },
+  {
+   "id": "vidro",
+   "material": "@janela",
+   "shape": {
+    "solid": "box",
+    "size": [
+     86,
+     54,
+     4
+    ],
+    "at": [
+     120,
+     116,
+     -277
+    ]
+   }
+  },
+  {
+   "id": "peitoril",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     108,
+     8,
+     26
+    ],
+    "at": [
+     120,
+     86,
+     -266
+    ]
+   }
+  },
+  {
+   "id": "caixilho",
+   "material": "@madeira-escura",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       8,
+       58,
+       8
+      ],
+      "at": [
+       77,
+       116,
+       -272
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       8,
+       58,
+       8
+      ],
+      "at": [
+       163,
+       116,
+       -272
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       5,
+       54,
+       5
+      ],
+      "at": [
+       120,
+       116,
+       -273
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       86,
+       4,
+       5
+      ],
+      "at": [
+       120,
+       114,
+       -273
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       102,
+       7,
+       10
+      ],
+      "at": [
+       120,
+       146,
+       -271
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "vaso",
+   "material": "@tijolo",
+   "shape": {
+    "solid": "lathe",
+    "at": [
+     147,
+     90,
+     -261
+    ],
+    "profile": [
+     [
+      0,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      8,
+      10
+     ],
+     [
+      9,
+      10
+     ],
+     [
+      9,
+      13
+     ],
+     [
+      0,
+      13
+     ]
+    ]
+   }
+  },
+  {
+   "id": "tempero",
+   "material": "@folha",
+   "shape": {
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "size": [
+       18,
+       13,
+       14
+      ],
+      "at": [
+       147,
+       107,
+       -261
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "size": [
+       11,
+       12,
+       10
+      ],
+      "at": [
+       141,
+       113,
+       -261
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "size": [
+       11,
+       10,
+       10
+      ],
+      "at": [
+       153,
+       112,
+       -260
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "ripa",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     84,
+     6,
+     6
+    ],
+    "at": [
+     24,
+     128,
+     -269
+    ]
+   }
+  },
+  {
+   "id": "ganchos",
+   "material": "@ferro",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       3,
+       9,
+       5
+      ],
+      "at": [
+       -8,
+       121,
+       -266
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       3,
+       9,
+       5
+      ],
+      "at": [
+       24,
+       121,
+       -266
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       3,
+       9,
+       5
+      ],
+      "at": [
+       54,
+       121,
+       -266
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "tacho",
+   "material": "@laranja",
+   "shape": {
+    "solid": "cylinder",
+    "r": 15,
+    "h": 7,
+    "at": [
+     -8,
+     104,
+     -264
+    ],
+    "rot": [
+     90,
+     0,
+     0
+    ]
+   },
+   "values": {
+    "brightness": -0.12
+   }
+  },
+  {
+   "id": "concha",
+   "material": "@ferro",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       4,
+       24,
+       4
+      ],
+      "at": [
+       24,
+       107,
+       -265
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "size": [
+       14,
+       13,
+       8
+      ],
+      "at": [
+       24,
+       92,
+       -264
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.12
+   }
+  },
+  {
+   "id": "frigideira",
+   "material": "@ferro",
+   "shape": {
+    "union": [
+     {
+      "solid": "cylinder",
+      "r": 13,
+      "h": 5,
+      "at": [
+       54,
+       92,
+       -265
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       5,
+       18,
+       4
+      ],
+      "at": [
+       54,
+       112,
+       -265
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": -0.08
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "Reboco liso, janela, utensílios e vaso ficam na mesma peça."
+  },
+  {
+   "axis": "colours",
+   "why": "Reboco liso, janela, utensílios e vaso ficam na mesma peça."
+  }
+ ]
+}

@@ -1,0 +1,975 @@
+{
+ "id": "fogao",
+ "label": "Fogão a lenha",
+ "groups": [
+  {
+   "id": "fogo",
+   "label": "Fogo",
+   "params": [
+    {
+     "id": "chama",
+     "label": "Quadro da chama",
+     "type": "range",
+     "min": 0,
+     "max": 8,
+     "step": 1,
+     "default": 0
+    }
+   ]
+  }
+ ],
+ "presets": {
+  "Chama1": {
+   "chama": 1
+  },
+  "Chama2": {
+   "chama": 2
+  },
+  "Chama3": {
+   "chama": 3
+  },
+  "Chama4": {
+   "chama": 4
+  },
+  "Chama5": {
+   "chama": 5
+  },
+  "Chama6": {
+   "chama": 6
+  },
+  "Chama7": {
+   "chama": 7
+  },
+  "Chama8": {
+   "chama": 8
+  }
+ },
+ "parts": [
+  {
+   "id": "pe",
+   "material": "@telhado",
+   "shape": {
+    "solid": "box",
+    "size": [
+     144,
+     12,
+     80
+    ],
+    "at": [
+     0,
+     6,
+     0
+    ]
+   }
+  },
+  {
+   "id": "corpo",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "size": [
+     138,
+     46,
+     74
+    ],
+    "at": [
+     0,
+     35,
+     0
+    ]
+   }
+  },
+  {
+   "id": "tampo",
+   "material": "@telhado",
+   "shape": {
+    "solid": "box",
+    "size": [
+     150,
+     8,
+     86
+    ],
+    "at": [
+     0,
+     62,
+     0
+    ]
+   },
+   "values": {
+    "brightness": 0.12
+   }
+  },
+  {
+   "id": "chapa",
+   "material": "@ferro",
+   "shape": {
+    "solid": "box",
+    "size": [
+     94,
+     4,
+     58
+    ],
+    "at": [
+     22,
+     68,
+     0
+    ]
+   }
+  },
+  {
+   "id": "bocas",
+   "material": "@ferro",
+   "shape": {
+    "union": [
+     {
+      "solid": "cylinder",
+      "r": 19,
+      "h": 2,
+      "at": [
+       4,
+       71,
+       2
+      ]
+     },
+     {
+      "solid": "cylinder",
+      "r": 17,
+      "h": 2,
+      "at": [
+       46,
+       71,
+       2
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": -0.22
+   }
+  },
+  {
+   "id": "discos",
+   "material": "@ferro",
+   "shape": {
+    "solid": "cylinder",
+    "r": 12,
+    "h": 2,
+    "at": [
+     46,
+     72,
+     2
+    ]
+   },
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  {
+   "id": "panela",
+   "material": "@agua",
+   "shape": {
+    "solid": "lathe",
+    "at": [
+     4,
+     72,
+     2
+    ],
+    "profile": [
+     [
+      0,
+      0
+     ],
+     [
+      15,
+      0
+     ],
+     [
+      17,
+      3
+     ],
+     [
+      17,
+      20
+     ],
+     [
+      0,
+      20
+     ]
+    ]
+   }
+  },
+  {
+   "id": "alcas",
+   "material": "@agua",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       10,
+       4,
+       8
+      ],
+      "at": [
+       -15,
+       88,
+       2
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       10,
+       4,
+       8
+      ],
+      "at": [
+       23,
+       88,
+       2
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  {
+   "id": "tampa",
+   "material": "@algodao",
+   "shape": {
+    "solid": "lathe",
+    "at": [
+     4,
+     92,
+     2
+    ],
+    "profile": [
+     [
+      0,
+      0
+     ],
+     [
+      18,
+      0
+     ],
+     [
+      18,
+      2
+     ],
+     [
+      8,
+      6
+     ],
+     [
+      0,
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "id": "pomo",
+   "material": "@agua",
+   "shape": {
+    "solid": "sphere",
+    "r": 4,
+    "at": [
+     4,
+     101,
+     2
+    ]
+   }
+  },
+  {
+   "id": "bule",
+   "material": "@algodao",
+   "shape": {
+    "union": [
+     {
+      "solid": "lathe",
+      "at": [
+       48,
+       73,
+       2
+      ],
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        12,
+        0
+       ],
+       [
+        12,
+        3
+       ],
+       [
+        8,
+        19
+       ],
+       [
+        0,
+        19
+       ]
+      ]
+     },
+     {
+      "solid": "tube",
+      "r": 2.6,
+      "points": [
+       [
+        58,
+        78,
+        2
+       ],
+       [
+        64,
+        84,
+        2
+       ],
+       [
+        68,
+        92,
+        2
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bule-tampa",
+   "material": "@agua",
+   "shape": {
+    "union": [
+     {
+      "solid": "lathe",
+      "at": [
+       48,
+       92,
+       2
+      ],
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        9,
+        0
+       ],
+       [
+        6,
+        3
+       ],
+       [
+        0,
+        4
+       ]
+      ]
+     },
+     {
+      "solid": "sphere",
+      "r": 3,
+      "at": [
+       48,
+       98,
+       2
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bule-alca",
+   "material": "@agua",
+   "shape": {
+    "solid": "tube",
+    "r": 2,
+    "points": [
+     [
+      44,
+      88,
+      10
+     ],
+     [
+      44,
+      88,
+      18
+     ],
+     [
+      44,
+      78,
+      19
+     ],
+     [
+      44,
+      77,
+      12
+     ]
+    ]
+   }
+  },
+  {
+   "id": "colar",
+   "material": "@telhado",
+   "shape": {
+    "solid": "box",
+    "size": [
+     46,
+     10,
+     46
+    ],
+    "at": [
+     -50,
+     71,
+     -18
+    ]
+   },
+   "values": {
+    "brightness": -0.06
+   }
+  },
+  {
+   "id": "chamine",
+   "material": "tijolo-chamine",
+   "shape": {
+    "subtract": [
+     {
+      "solid": "box",
+      "size": [
+       38,
+       98,
+       36
+      ],
+      "at": [
+       -50,
+       125,
+       -20
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       22,
+       10,
+       20
+      ],
+      "at": [
+       -50,
+       172,
+       -20
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "fuligem",
+   "material": "@contorno",
+   "shape": {
+    "solid": "box",
+    "size": [
+     24,
+     2,
+     22
+    ],
+    "at": [
+     -50,
+     166,
+     -20
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "boca",
+   "pixels": {
+    "at": [
+     -4,
+     12,
+     0
+    ],
+    "on": {
+     "part": "corpo",
+     "face": "front",
+     "light": true
+    },
+    "legend": {
+     "t": "@tijolo",
+     "T": "@tijolo+2",
+     "k": "@contorno",
+     "e": "@madeira-escura-2"
+    },
+    "rows": [
+     "......TtttT......",
+     "....TTTtttTTT....",
+     "...TTTTtttTTTt...",
+     "..ttTTkkkkkTttt..",
+     ".ttttkkkkkkktttt.",
+     ".TttkkkkkkkkkttT.",
+     "TTTkkkkkkkkkkkTTT",
+     "TTTkkkkkkkkkkkTTT",
+     "tttkkkkkkkkkkkttt",
+     "tttkkkkkkkkkkkttt",
+     "TTTkkkkkkkkkkkTTT",
+     "TTTkkkkkkkkkkkTTT",
+     "TTTkkkkkkkkkkkttt",
+     "tttkkkkkkkkkkkttt",
+     "tttkkkkkkkkkkkttt",
+     "TTTkkkkkkkkkkkTTT",
+     "TTTeeeeeeeeeeeTTT"
+    ]
+   }
+  },
+  {
+   "id": "lenha",
+   "pixels": {
+    "at": [
+     46,
+     13,
+     0
+    ],
+    "on": {
+     "part": "corpo",
+     "face": "front"
+    },
+    "legend": {
+     "k": "@contorno",
+     "a": "@madeira-escura",
+     "b": "@palha",
+     "c": "@madeira"
+    },
+    "rows": [
+     "...kkkkkkk...",
+     "..kkkkkkkkk..",
+     ".kkkaaakkkkk.",
+     ".kkabbbakaak.",
+     "kkkabcbaabbak",
+     "kaaabbbaabcak",
+     "kabbaaakabbak",
+     "kabcbakaaaaak",
+     "kabbbaabbbakk",
+     "kkaaakabcbakk",
+     "kkkkkkabbbakk",
+     "kkkkkkkaaakkk"
+    ]
+   }
+  },
+  {
+   "id": "clarao",
+   "pixels": {
+    "at": [
+     -4,
+     12,
+     0
+    ],
+    "on": {
+     "part": "corpo",
+     "face": "front",
+     "light": false
+    },
+    "legend": {
+     "o": "@laranja-1",
+     "O": "@laranja+1"
+    },
+    "rows": [
+     ".................",
+     ".................",
+     "......OoooO......",
+     ".....O.....O.....",
+     "....o.......o....",
+     "...o.........o...",
+     "..O...........O..",
+     "..O...........O..",
+     "..o...........o..",
+     "..o...........o..",
+     "..O...........O..",
+     "..O...........O..",
+     "..O...........o..",
+     "..o...........o..",
+     "..o...........o..",
+     "..O...........O..",
+     "..O...........O.."
+    ]
+   },
+   "outline": false,
+   "if": "$chama > 0"
+  },
+  {
+   "id": "brasa",
+   "pixels": {
+    "at": [
+     -4,
+     13,
+     0
+    ],
+    "on": {
+     "part": "corpo",
+     "face": "front",
+     "light": false
+    },
+    "legend": {
+     "v": "@fruta-1",
+     "b": "@madeira-escura",
+     "o": "@laranja",
+     "g": "@milho",
+     "l": "@janela"
+    },
+    "rows": [
+     "..v.....v..",
+     "vbvvbvvbvvb",
+     "bvbbvbbvbvb"
+    ]
+   },
+   "outline": false,
+   "if": "$chama == 0"
+  },
+  {
+   "id": "chama1",
+   "pixels": {
+    "at": [
+     -4,
+     13,
+     0
+    ],
+    "on": {
+     "part": "corpo",
+     "face": "front",
+     "light": false
+    },
+    "legend": {
+     "v": "@fruta-1",
+     "b": "@madeira-escura",
+     "o": "@laranja",
+     "g": "@milho",
+     "l": "@janela"
+    },
+    "rows": [
+     "....v......",
+     "....vv.....",
+     "...vov.vv..",
+     "...voo.vv..",
+     ".v.voovoo..",
+     ".vvooovoov.",
+     "vovoggooovv",
+     "ooogggoggoo",
+     "oggglgggggo",
+     "glllllllllg",
+     "lbblbblbblb"
+    ]
+   },
+   "outline": false,
+   "glow": {
+    "radius": 12,
+    "strength": 0.4,
+    "color": "@laranja"
+   },
+   "if": "$chama == 1"
+  },
+  {
+   "id": "chama2",
+   "pixels": {
+    "at": [
+     -4,
+     13,
+     0
+    ],
+    "on": {
+     "part": "corpo",
+     "face": "front",
+     "light": false
+    },
+    "legend": {
+     "v": "@fruta-1",
+     "b": "@madeira-escura",
+     "o": "@laranja",
+     "g": "@milho",
+     "l": "@janela"
+    },
+    "rows": [
+     "....v......",
+     "....vv.....",
+     "....ovvv...",
+     "vv.voovv..v",
+     "vv.voooov.v",
+     "oo.ooooovvo",
+     "oovoggooovo",
+     "ooogggggooo",
+     "ggoglgggggg",
+     "llgllllllll",
+     "bblbblbblbb"
+    ]
+   },
+   "outline": false,
+   "glow": {
+    "radius": 12,
+    "strength": 0.4,
+    "color": "@laranja"
+   },
+   "if": "$chama == 2"
+  },
+  {
+   "id": "chama3",
+   "pixels": {
+    "at": [
+     -4,
+     13,
+     0
+    ],
+    "on": {
+     "part": "corpo",
+     "face": "front",
+     "light": false
+    },
+    "legend": {
+     "v": "@fruta-1",
+     "b": "@madeira-escura",
+     "o": "@laranja",
+     "g": "@milho",
+     "l": "@janela"
+    },
+    "rows": [
+     "......v....",
+     "......vv...",
+     "...vvvvv...",
+     "...vvvoo...",
+     "vvvooooo..v",
+     "vvvooooo..v",
+     "ooooooggvvo",
+     "ooogggggooo",
+     "gggggglgogg",
+     "llllllllggl",
+     "blbblbblbbl"
+    ]
+   },
+   "outline": false,
+   "glow": {
+    "radius": 12,
+    "strength": 0.4,
+    "color": "@laranja"
+   },
+   "if": "$chama == 3"
+  },
+  {
+   "id": "chama4",
+   "pixels": {
+    "at": [
+     -4,
+     13,
+     0
+    ],
+    "on": {
+     "part": "corpo",
+     "face": "front",
+     "light": false
+    },
+    "legend": {
+     "v": "@fruta-1",
+     "b": "@madeira-escura",
+     "o": "@laranja",
+     "g": "@milho",
+     "l": "@janela"
+    },
+    "rows": [
+     "...v..v....",
+     "...v..vv...",
+     "...v.vvv...",
+     "..vovvov...",
+     "..vovvoovv.",
+     "..oooooovv.",
+     "vvogoogooov",
+     "ooggggggooo",
+     "goglgglgggo",
+     "ggllllllllg",
+     "lbblbblbblb"
+    ]
+   },
+   "outline": false,
+   "glow": {
+    "radius": 12,
+    "strength": 0.4,
+    "color": "@laranja"
+   },
+   "if": "$chama == 4"
+  },
+  {
+   "id": "chama5",
+   "pixels": {
+    "at": [
+     -4,
+     13,
+     0
+    ],
+    "on": {
+     "part": "corpo",
+     "face": "front",
+     "light": false
+    },
+    "legend": {
+     "v": "@fruta-1",
+     "b": "@madeira-escura",
+     "o": "@laranja",
+     "g": "@milho",
+     "l": "@janela"
+    },
+    "rows": [
+     ".....v.....",
+     "...v.vv....",
+     "...vvvv..v.",
+     "..vovov.vv.",
+     "..voooovvo.",
+     "..ooooovoo.",
+     "v.ogoggooov",
+     "ovgggggoggv",
+     "ooggglggggo",
+     "ggllllllllg",
+     "bblbblbblbb"
+    ]
+   },
+   "outline": false,
+   "glow": {
+    "radius": 12,
+    "strength": 0.4,
+    "color": "@laranja"
+   },
+   "if": "$chama == 5"
+  },
+  {
+   "id": "chama6",
+   "pixels": {
+    "at": [
+     -4,
+     13,
+     0
+    ],
+    "on": {
+     "part": "corpo",
+     "face": "front",
+     "light": false
+    },
+    "legend": {
+     "v": "@fruta-1",
+     "b": "@madeira-escura",
+     "o": "@laranja",
+     "g": "@milho",
+     "l": "@janela"
+    },
+    "rows": [
+     ".....v.....",
+     ".....ov....",
+     "....vov..v.",
+     "..vvvoo..v.",
+     "..vvvoo.vv.",
+     ".vooogovoo.",
+     "vvoooggvoov",
+     "oogogggoogo",
+     "ogggglggggo",
+     "glllllllllg",
+     "blbblbblbbl"
+    ]
+   },
+   "outline": false,
+   "glow": {
+    "radius": 12,
+    "strength": 0.4,
+    "color": "@laranja"
+   },
+   "if": "$chama == 6"
+  },
+  {
+   "id": "chama7",
+   "pixels": {
+    "at": [
+     -4,
+     13,
+     0
+    ],
+    "on": {
+     "part": "corpo",
+     "face": "front",
+     "light": false
+    },
+    "legend": {
+     "v": "@fruta-1",
+     "b": "@madeira-escura",
+     "o": "@laranja",
+     "g": "@milho",
+     "l": "@janela"
+    },
+    "rows": [
+     ".....v.....",
+     "..v..vv....",
+     "..v..ov....",
+     ".vv.vovvv..",
+     ".vovvoovv..",
+     ".oovogooov.",
+     ".ooooggoov.",
+     "vggogggggov",
+     "ogggglggggo",
+     "glllllllllg",
+     "lbblbblbblb"
+    ]
+   },
+   "outline": false,
+   "glow": {
+    "radius": 12,
+    "strength": 0.4,
+    "color": "@laranja"
+   },
+   "if": "$chama == 7"
+  },
+  {
+   "id": "chama8",
+   "pixels": {
+    "at": [
+     -4,
+     13,
+     0
+    ],
+    "on": {
+     "part": "corpo",
+     "face": "front",
+     "light": false
+    },
+    "legend": {
+     "v": "@fruta-1",
+     "b": "@madeira-escura",
+     "o": "@laranja",
+     "g": "@milho",
+     "l": "@janela"
+    },
+    "rows": [
+     ".....v.....",
+     "....vv.vv..",
+     "..v.vv.vv..",
+     ".vvvvovvv..",
+     ".vvvoovoo..",
+     ".oooooooo..",
+     ".oooggooov.",
+     ".ggggggggo.",
+     "vgggglgggov",
+     "gllllllllgg",
+     "bblbblbblbb"
+    ]
+   },
+   "outline": false,
+   "glow": {
+    "radius": 12,
+    "strength": 0.4,
+    "color": "@laranja"
+   },
+   "if": "$chama == 8"
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "Barro caiado, cimento queimado, ferro e esmalte são lisos; só os tijolos têm textura."
+  }
+ ]
+}

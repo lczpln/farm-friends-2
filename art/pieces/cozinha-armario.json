@@ -1,0 +1,278 @@
+{
+ "id": "cozinha-armario",
+ "label": "Armário da cozinha",
+ "parts": [
+  {
+   "id": "pe",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     84,
+     8,
+     44
+    ],
+    "at": [
+     0,
+     4,
+     0
+    ]
+   },
+   "values": {
+    "brightness": -0.12
+   }
+  },
+  {
+   "id": "corpo",
+   "material": "tabuas",
+   "shape": {
+    "subtract": [
+     {
+      "solid": "box",
+      "size": [
+       82,
+       112,
+       42
+      ],
+      "at": [
+       0,
+       64,
+       0
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       70,
+       54,
+       18
+      ],
+      "at": [
+       0,
+       89,
+       16
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "fundo",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     70,
+     54,
+     2
+    ],
+    "at": [
+     0,
+     89,
+     8
+    ]
+   },
+   "values": {
+    "brightness": -0.2
+   }
+  },
+  {
+   "id": "prateleira",
+   "material": "assoalho",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       70,
+       4,
+       14
+      ],
+      "at": [
+       0,
+       88,
+       14
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       70,
+       2,
+       14
+      ],
+      "at": [
+       0,
+       62,
+       14
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.12
+   }
+  },
+  {
+   "id": "topo",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     92,
+     7,
+     48
+    ],
+    "at": [
+     0,
+     122,
+     1
+    ]
+   }
+  },
+  {
+   "id": "balcao",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     86,
+     6,
+     48
+    ],
+    "at": [
+     0,
+     58,
+     1
+    ]
+   }
+  },
+  {
+   "id": "portas",
+   "material": "@madeira-escura",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       30,
+       36,
+       3
+      ],
+      "at": [
+       -18,
+       32,
+       21
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       30,
+       36,
+       3
+      ],
+      "at": [
+       18,
+       32,
+       21
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "puxadores",
+   "material": "@milho",
+   "shape": {
+    "union": [
+     {
+      "solid": "sphere",
+      "r": 2.6,
+      "at": [
+       -6,
+       34,
+       24
+      ]
+     },
+     {
+      "solid": "sphere",
+      "r": 2.6,
+      "at": [
+       6,
+       34,
+       24
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": -0.1
+   }
+  },
+  {
+   "id": "pratos",
+   "pixels": {
+    "at": [
+     -7,
+     90,
+     0
+    ],
+    "on": {
+     "part": "fundo",
+     "face": "front"
+    },
+    "legend": {
+     "p": "@algodao",
+     "P": "@algodao-2",
+     "b": "@agua"
+    },
+    "rows": [
+     "..ppp....ppp....ppp...",
+     ".pbbbp..pbbbp..pbbbp..",
+     "pbpppbppbpppbppbpppbp.",
+     "pbpPpbppbpPpbppbpPpbp.",
+     "pbpppbppbpppbppbpppbp.",
+     ".pbbbp..pbbbp..pbbbp..",
+     "..ppp....ppp....ppp..."
+    ]
+   }
+  },
+  {
+   "id": "canecas",
+   "pixels": {
+    "at": [
+     -7,
+     63,
+     0
+    ],
+    "on": {
+     "part": "fundo",
+     "face": "front"
+    },
+    "legend": {
+     "c": "@agua",
+     "C": "@agua+2",
+     "h": "@algodao",
+     "p": "@agua+1",
+     "t": "@tijolo+1",
+     "T": "@tijolo+3"
+    },
+    "rows": [
+     "hhhhh...hhhhh...ttt.",
+     "cCCccpp.cCCccpp.tTtt",
+     "cCCcc.p.cCCcc.p.TTtt",
+     "cCCccpp.cCCccpp.TTtt",
+     "cCCcc...cCCcc...tTtt",
+     ".ccc.....ccc....ttt."
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "A madeira de tábuas e a louça dividem o mesmo móvel."
+  }
+ ]
+}
