@@ -1,3 +1,5 @@
+import { parseRepairsView, repairsView } from '../repairs/repairPieces'
+import { isVisitorCommand } from './farmCommand'
 import { startBuild, helpBuild } from '../builds/builds'
 import { BUILD_ID } from '../constants/builds'
 import { describe, expect, it } from 'vitest'
@@ -53,6 +55,23 @@ const water = (u: number, v: number): PlayerCommand => ({ type: FARM_COMMAND.wat
 const harvest = (u: number, v: number): PlayerCommand => ({ type: FARM_COMMAND.harvest, u, v })
 
 describe('player commands from the network', () => {
+  it('only names a repaired doghouse, and keeps the normalized name in the public repair view', () => {
+    const { server } = serverAndClient()
+    for (const name of ['', '  ', 'MelzinhaX', '😺', 'Боб', 5])
+      expect(parsePlayerCommand({ type: 'nameDog', name })).toBeNull()
+    const command = parsePlayerCommand({ type: 'nameDog', name: '  Paçoca ' })!
+    expect(command).toEqual({ type: 'nameDog', name: 'Paçoca' })
+    expect(isVisitorCommand(command)).toBe(false)
+    expect(executeFarmCommand(server, command, T0).outcome.refusal).not.toBeNull()
+    expect(server.doc.dogName).toBeUndefined()
+    server.doc.repairs.casinha = 1
+    expect(executeFarmCommand(server, command, T0).outcome.refusal).toBeNull()
+    expect(cloneDoc(server.doc).dogName).toBe('Paçoca')
+    const rename = parsePlayerCommand({ type: 'nameDog', name: 'Melzinha' })!
+    expect(executeFarmCommand(server, rename, T0).outcome.refusal).toBeNull()
+    expect(parseRepairsView(JSON.stringify(repairsView(server.doc, T0))).dogName).toBe('Melzinha')
+  })
+
   it('keeps a finished coop for one delivery after a reload and names the helpers even after they leave', () => {
     const { server } = serverAndClient()
     const spot = { x: 2, y: 2 }

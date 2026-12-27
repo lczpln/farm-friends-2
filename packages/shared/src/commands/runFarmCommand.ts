@@ -278,6 +278,10 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(startNursery(ctx, command.fruit, command.quality))
     case FARM_COMMAND.pegarMuda:
       return outcome(collectSapling(ctx, command.sapling))
+    case FARM_COMMAND.nameDog:
+      if (!repairLevelOf(ctx.doc, 'casinha')) return outcome(FARM_REFUSAL.locked)
+      ctx.doc.dogName = command.name
+      return outcome(null)
     case FARM_COMMAND.moerMilho:
       return outcome(grindCorn(ctx.doc, command.quality, ctx.now))
     case FARM_COMMAND.pegarFuba:

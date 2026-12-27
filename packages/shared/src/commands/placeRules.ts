@@ -147,6 +147,8 @@ export function checkPlace(
     case FARM_COMMAND.fazerMuda:
     case FARM_COMMAND.pegarMuda:
       return isNearPiece(map, farmer, FARM_PIECE.viveiro, slack) ? null : PLACE_REFUSAL.tooFar
+    case FARM_COMMAND.nameDog:
+      return isNearPiece(map, farmer, FARM_PIECE.doghouse, slack) ? null : PLACE_REFUSAL.tooFar
     case FARM_COMMAND.moerMilho:
     case FARM_COMMAND.pegarFuba:
       return isNearPiece(map, farmer, FARM_PIECE.monjolo, slack) ? null : PLACE_REFUSAL.tooFar
