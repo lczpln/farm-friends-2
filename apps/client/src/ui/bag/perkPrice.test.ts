@@ -11,13 +11,22 @@ describe('reputation price tags (#646)', () => {
     const melon = { itemId: 'melancia', quality: 0, qty: 3 }
     expect(saleDeal(doc(100), melon, 0).perk).toBeUndefined()
     const sale = saleDeal(doc(-100), melon, 0)
-    expect(sale.perk!.base).toBeLessThan(sale.unit)
+    expect(sale.unit).toBe(saleDeal(doc(0), melon, 0).unit)
+    expect(sale.total).toBeGreaterThan(sale.unit * 3)
     expect(percentText(sale.perk!.percent)).toBe('+30%')
   })
 
   it('takes the discount off the total, so cheap seeds get it too', () => {
     expect(buyDeal(doc(100), 2, 0)).toEqual({ kind: 'price', qty: 1, unit: 2, total: 2 })
     expect(buyDeal(doc(100), 2, 0, 10)).toMatchObject({ qty: 10, unit: 2, total: 18, perk: { percent: -10 } })
+  })
+
+  it('puts the sale bonus on the total of the quantity picked', () => {
+    const radish = { itemId: 'rabanete', quality: 0, qty: 10 }
+    expect(saleDeal(doc(-100), radish, 0)).toMatchObject({ qty: 10, unit: 1, total: 13, perk: {} })
+    const one = saleDeal(doc(-100), radish, 0, 1)
+    expect(one).toMatchObject({ qty: 1, unit: 1, total: 1 })
+    expect(one.perk).toBeUndefined()
   })
 
   it('writes percentages the Brazilian way', () => {

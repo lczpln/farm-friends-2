@@ -4,6 +4,7 @@ import {
   barnStations,
   FORGE_ECHO,
   DANCE,
+  DOG_STORY,
   CAUSO_MEMORY,
   causoMemories,
   danceSpot,
@@ -2592,6 +2593,46 @@ describe('farm room', () => {
       await until(() => Math.abs(stateOf(visitor).farmers.get(visitor.sessionId)!.y - step.y) < 0.001)
       await visitor.leave()
       if (end === 'drop') await until(() => !room.reconnection.isReconnecting)
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'finds the second plaque only under the lifted doghouse and shows it to a later visitor',
+    async () => {
+      const owner = await newFarmer('ZecaPet', 'Sítio da Plaquinha')
+      const visitor = await newFarmer('LiaPet', 'Sítio da Paçoca')
+      const doc = store.getPlayer(owner.id)!
+      const house = worlds.of(doc.farm.biome).map.pieces.find((piece) => piece.piece === FARM_PIECE.doghouse)!
+      doc.repairs.casinha = 1
+      doc.dogName = 'Paçoca'
+      doc.story.seen.push(DOG_STORY.clue)
+      doc.location = { mapId: 'farm', x: house.position.x + 1.6, y: house.position.y + 1.3 }
+      const room = await joinRoom(owner.cookie)
+      const docs = inbox<DocMessage>(room, FARM_MSG.doc)
+      await docs.next()
+      room.send(FARM_MSG.petDog)
+      await docs.next()
+      expect(doc.story.seen).toContain(DOG_STORY.dug)
+      room.send(FARM_MSG.uncoverPlaque, house.id)
+      room.send(FARM_MSG.beginEdit, house.id + 1)
+      room.send(FARM_MSG.uncoverPlaque, house.id)
+      await until(() => stateOf(room).arrumando)
+      room.send(FARM_MSG.cancelEdit)
+      await until(() => !stateOf(room).arrumando)
+      expect(doc.story.dogPlaque).toBeUndefined()
+      const layout = structuredClone(doc.layout)
+      room.send(FARM_MSG.beginEdit, house.id)
+      room.send(FARM_MSG.uncoverPlaque, house.id)
+      room.send(FARM_MSG.cancelEdit)
+      await docs.next()
+      expect(doc.story.dogPlaque).toBe('ZecaPet')
+      expect(doc.layout).toEqual(layout)
+      expect(doc.story.unreadCausos).toContain('cao')
+      const guest = await joinRoom(visitor.cookie, 'sitio da plaquinha')
+      await until(() => parseRepairsView(stateOf(guest).repairs).dogPlaque === 'ZecaPet')
+      await guest.leave()
       await room.leave()
     },
     TIMEOUT_MS,

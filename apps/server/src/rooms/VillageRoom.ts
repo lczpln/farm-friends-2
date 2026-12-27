@@ -2,7 +2,7 @@ import { VillageBell } from './villageBell'
 import {
   DEED,
   cidaMemory,
-  tellRehearsal,
+  cedinhoStory,
   pandoraReply,
   forecastForFarm,
   claimRestorations,
@@ -305,12 +305,13 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     const line = this.npcs.talk(message.npc, at, now, seen, tip, Math.random, this.momentsOf(doc, now))
     const heard = typeof line === 'number'
     const primeiraLata = heard && message.npc === 'ana' && !tip && giveFirstCan(doc)
-    const rehearsal = heard && !forecast && message.npc === 'cedinho' && tellRehearsal(doc)
+    const tale = heard && !forecast && message.npc === 'cedinho' && cedinhoStory(doc)
     const memory = heard && message.npc === 'cida' ? cidaMemory(doc) : undefined
     const ana = heard && message.npc === 'ana' && !tip && !primeiraLata ? pandoraReply(doc, seen) : undefined
+    if (tale === 'dog') this.sendDoc(client, doc)
     if (memory === 'ending' || ana === 'ending') flagCauso(doc, memory === 'ending' ? 'cida' : 'pandora')
     if (heard && !forecast) {
-      if (!primeiraLata && !memory && !rehearsal && ana === undefined) doc.story.seen = seen
+      if (!primeiraLata && !memory && !tale && ana === undefined) doc.story.seen = seen
       this.deps.store.markPlayerDirty(doc.id)
     }
     client.send(VILLAGE_MSG.said, {
@@ -322,7 +323,8 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
         : {}),
       ...(primeiraLata ? { primeiraLata, doc } : {}),
       ...(memory ? { cidaMemory: memory } : {}),
-      ...(rehearsal ? { cedinhoRehearsal: true, doc } : {}),
+      ...(tale === 'dance' ? { cedinhoRehearsal: true, doc } : {}),
+      ...(tale === 'dog' ? { dogClue: true } : {}),
       ...(ana === 'ending' ? { pandoraEnding: true } : {}),
     } satisfies NpcSaidReply)
     // Send the new album entry after the speech starts. The client waits for the final line to close.

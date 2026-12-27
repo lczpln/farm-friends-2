@@ -6,6 +6,7 @@ import { PANDORA } from './village/npcLines'
 /** Only the final beat earns an album entry. Older stories already have that beat in the saved doc. */
 export const CAUSO_MEMORY = {
   lobo: 'coreto:laco',
+  cao: 'casinha:placa',
   saci: 'saci:gorro',
   pandora: PANDORA.told,
   cida: FORGE_ECHO.told,

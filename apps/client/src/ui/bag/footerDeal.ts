@@ -6,13 +6,13 @@ import { formatReis } from '../formatReis'
  * What a bag view says about a selected entry (#350), so the footer can show what the next tap moves and how that
  * amount is made:
  * - `price`: `qty` units at `unit` réis each (a stack, one unit, a pack of seeds), `total` when
- *   the player has a discount, taken off the whole purchase;
+ *   the player has a discount or a sale bonus, on the whole trade (`bonus` is the share a sale gains);
  * - `locked`: not yet for this Nível, at the price it will cost;
  * - `note`: no amount, only words (not for sale, sold out, already owned);
  * - `makes`: `give` units turn into `get` of something else, no réis ("6 DÃO 3 BARRAS", smelting #173).
  */
 export type Deal =
-  | { kind: 'price'; qty: number; unit: number; total?: number; perk?: PerkPrice }
+  | { kind: 'price'; qty: number; unit: number; total?: number; bonus?: number; perk?: PerkPrice }
   | { kind: 'locked'; level: number; amount: number }
   | { kind: 'note'; words: string }
   | { kind: 'makes'; give: number; get: number; words: string }
@@ -28,7 +28,7 @@ export function dealTotal({ qty, unit, total }: Extract<Deal, { kind: 'price' }>
   return total ?? qty * unit
 }
 
-/** Whether the receipt keeps room for the reputation tag, on show or not yet (a discount too small to lower the total). */
+/** Whether the receipt keeps room for the reputation tag, on show or not yet (too small to change the total). */
 export function isTagged(deal: Deal): boolean {
   return deal.kind === 'price' && (deal.total !== undefined || deal.perk !== undefined)
 }
