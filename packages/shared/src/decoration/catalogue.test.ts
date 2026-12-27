@@ -147,6 +147,6 @@ describe('the decoration catalogue (#205)', () => {
       'mirante',
       'viola-caipira',
     ])
-    expect(ids('luz')).toEqual(['oratorio', 'arvore-de-natal', 'lanterna-de-papel'])
+    expect(ids('luz')).toEqual(['lampiao', 'oratorio', 'arvore-de-natal', 'lanterna-de-papel'])
   })
 })
