@@ -31,9 +31,12 @@ import { newLayoutFarm } from './farmLayoutFixture'
 
 let worlds: FarmWorlds
 let interior: GameMap
+let kitchen: GameMap
 beforeAll(async () => {
   worlds = await loadFarmWorlds()
-  interior = (await loadWorldMaps(worlds.byFile('farm').map)).bedroom
+  const { houses } = await loadWorldMaps(worlds.byFile('farm').map)
+  interior = houses['casa-quarto']
+  kitchen = houses['casa-cozinha']
 })
 const spawn = { x: 2.5, y: 5.5 }
 function inside() {
@@ -93,6 +96,15 @@ it('keeps both active and uncollected batches on their original machine', () => 
       expect(storeDecoration({ ...farm, now }, placed.id)).toBe('trabalhando')
     }
   }
+})
+it('takes machines in the kitchen but never one that shuts off the stove (#803)', () => {
+  const farm = { ...inside(), interior: kitchen }
+  addItem(farm.doc.inventory, 'moedor', 6)
+  expect(placeDecoration(inside(), 'moedor', { x: 9.5, y: 5.5 })).toBe(FARM_REFUSAL.spotTaken)
+  expect(placeDecoration(farm, 'moedor', { x: 9.5, y: 5.5 })).toBeNull()
+  expect(placeDecoration(farm, 'moedor', { x: 9.5, y: 0.5 })).toBe(FARM_REFUSAL.spotTaken)
+  expect(placeDecoration(farm, 'moedor', { x: 7.5, y: 1.5 })).toBe(FARM_REFUSAL.cutsPath)
+  for (const x of [6.5, 9.5]) expect(placeDecoration(farm, 'moedor', { x, y: 1.5 })).toBeNull()
 })
 it('rejects the final machine when a wall of machines would cut the approach to the bed', () => {
   const farm = inside()

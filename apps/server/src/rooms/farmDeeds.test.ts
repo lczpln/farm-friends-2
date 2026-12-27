@@ -97,7 +97,7 @@ describe('what the others see of an owner at work', () => {
 
   it('reads the cheese before it leaves the press', () => {
     const press = { id: PRESS, piece: 'prensa', position: AT, footprint: [] } as unknown as GameMap['pieces'][number]
-    const room = sceneIn({ ...maps.bedroom, pieces: [press] })
+    const room = sceneIn({ ...maps.houses[INTERIOR_MAP.house], pieces: [press] })
     const job = { milk: 'leite-vaca' as const, tier: 1 as const, startedAt: 0, readyAt: 1 }
     const placed = { id: PRESS, frame: 'prensa', map: INTERIOR_MAP.house, position: AT, press: job }
     room.doc.location.mapId = INTERIOR_MAP.house

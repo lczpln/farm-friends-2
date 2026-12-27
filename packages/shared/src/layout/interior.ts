@@ -1,12 +1,13 @@
 import { CollisionGrid } from '../collision/CollisionGrid'
 import { FOOTPRINT_HALF_SIZE_TILES } from '../constants/movement'
+import { HOUSE_PIECE } from '../constants/reach'
 import { FARM_REFUSAL } from '../farming/plots'
 import type { Vec2 } from '../iso/vector'
 import type { GameMap } from '../maps/GameMap'
 import { barnSize, barnStations } from '../barn/room'
 import { coopStations, roomSize } from '../coop/room'
 import { INTERIOR_MAP, MAP_SPAWN } from '../maps/mapIds'
-import { reachableCells, reachesNear } from '../pathfinding/reachable'
+import { reachableCells, reachesNear, reachesUseSide } from '../pathfinding/reachable'
 import type { FarmLayout } from '../player/PlayerDoc'
 import { cellsUnder, cellsOfPiece } from '../wilds/growthGround'
 import { isPlaceableId } from './decoration'
@@ -72,6 +73,7 @@ export function checkInteriorPlacement(farm: PlacementFarm, ref: MoveRef, positi
   }
   const barn = barnSize(room)
   const size = roomSize(room)
+  const stove = room.pieces.find(({ piece }) => piece === HOUSE_PIECE.stove)
   if (
     barn
       ? barnStations(barn).some(({ approach }) => !reachesNear(grid, reached, approach, 0.25))
@@ -79,7 +81,7 @@ export function checkInteriorPlacement(farm: PlacementFarm, ref: MoveRef, positi
         ? coopStations(size).some(
             ({ nest, feeder }) => !reachesNear(grid, reached, nest, 1.5) || !reachesNear(grid, reached, feeder, 1.5),
           )
-        : !reachesNear(grid, reached, BED_SIDE, 0.5)
+        : !reachesNear(grid, reached, BED_SIDE, 0.5) || (stove && !reachesUseSide(grid, reached, stove))
   )
     return FARM_REFUSAL.cutsPath
   if (pieces.some((p) => !reachesNear(grid, reached, p.position, 1))) return FARM_REFUSAL.cutsPath

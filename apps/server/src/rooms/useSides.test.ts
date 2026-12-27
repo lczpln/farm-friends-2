@@ -40,6 +40,12 @@ describe('the sides a piece is used from, on the real maps', () => {
     expect(hill.open).toEqual(hill.all)
   })
 
+  it('leaves room before the stove of the kitchen for who comes in by the farmhouse door (#803)', () => {
+    const kitchen = fronts(maps.houses['casa-cozinha'], MAP_SPAWN.houseFromFarm)
+    expect(kitchen.all).toEqual(['fogao'])
+    expect(kitchen.open).toEqual(kitchen.all)
+  })
+
   it.each(FARM_MAP_FILES)('leaves room before the mailbox of %s at every garden size', (file) => {
     const farm = newLayoutFarm(worlds, file)
     for (const size of gardenSizes()) {

@@ -1058,6 +1058,56 @@ describe('farm room', () => {
     expect(doc.location).toEqual({ mapId: MAP_ID.farm, x: 11.5, y: 15 })
   })
 
+  it('opens the kitchen beside the bedroom when the job ends, and cooks only at its stove (#201, #803)', async () => {
+    const before = clockShiftMs
+    const { id, cookie } = await newFarmer('Zefa', 'Sítio da Zefa')
+    const doc = store.getPlayer(id)!
+    doc.progress.level = 15
+    doc.location = { mapId: INTERIOR_MAP.house, x: 5.5, y: 4.5 }
+    addItem(doc.inventory, 'lenha', 1)
+    addItem(doc.inventory, 'milho', 2)
+    let room: Room | undefined
+    try {
+      clockShiftMs = untilBrazilHour(6)
+      startBuild(doc, { repair: 'casa', level: 1 }, null, Date.now() + clockShiftMs)
+      room = await joinRoom(cookie)
+      const pastTheWall = { x: 6.2, y: 4.5, facing: 'down-right', moving: true }
+      const correction = inbox<{ x: number; y: number }>(room, FARM_MSG.correct)
+      room.send(FARM_MSG.move, pastTheWall)
+      expect(await correction.next()).toEqual({ x: 5.5, y: 4.5 })
+
+      await room.leave()
+
+      // The job ends with nobody home: he comes back to the same spot, and the wall beside it is gone.
+      clockShiftMs = doc.builds[0]!.readyAt - Date.now()
+      room = await joinRoom(cookie)
+      room.send(FARM_MSG.move, pastTheWall)
+      await until(() => doc.location.x === pastTheWall.x)
+      expect(doc.repairs.casa).toBe(1)
+
+      const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
+      room.send(FARM_MSG.command, { seq: 1, command: { type: 'cozinhar', product: 'pamonha' } })
+      expect(await refused.next()).toMatchObject({ seq: 1, refusal: PLACE_REFUSAL.tooFar })
+      const beforeTheStove = { x: 8, y: 1.375 }
+      const { farmers } = matchMaker.getLocalRoomById(room.roomId).state as unknown as RoomState
+      Object.assign(farmers.get(room.sessionId)!, beforeTheStove)
+      room.send(FARM_MSG.command, { seq: 2, command: { type: 'cozinhar', product: 'pamonha' } })
+      await until(() => doc.stove?.product === 'pamonha')
+      await room.leave()
+
+      room = await joinRoom(cookie)
+      const back = { ...beforeTheStove, area: INTERIOR_MAP.house }
+      await until(() => stateOf(room!).farmers?.size === 1)
+      expect(stateOf(room).farmers.get(room.sessionId)).toMatchObject(back)
+      clockShiftMs = doc.stove!.readyAt - Date.now()
+      room.send(FARM_MSG.command, { seq: 1, command: { type: 'tirarDoFogao' } })
+      await until(() => countOf(doc.inventory, 'pamonha') === 1)
+    } finally {
+      clockShiftMs = before
+      await room?.leave()
+    }
+  })
+
   it('needs a session to hand out a seat', async () => {
     expect((await post(FARM_ROOM_JOIN_PATH, undefined, {})).status).toBe(401)
   })

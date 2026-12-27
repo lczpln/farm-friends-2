@@ -9,7 +9,7 @@
  * tile objects of atelier's pieces tileset (maps/tilesets/atelier/pecas.tsj), embedded as Phaser needs.
  * Run `pnpm art:export` first so both tilesets are current. Once the map is edited by hand in Tiled, stop
  * regenerating it (paint the ground with the "chao" terrain brush; the game re-lays tiles by their corners).
- * usage: pnpm map:farm
+ * usage: pnpm map:farm [--farms-only | --estufa-only | --coop-only | --barn-only | --house-only]
  */
 import {
   ESTUFA_FILES,
@@ -26,6 +26,7 @@ import {
   FORAGE,
   forageFrame,
   GROUND_TERRAIN,
+  HOUSE_FILES,
   INTERIOR_MAP,
   MAP_ID,
   MAP_SPAWN,
@@ -33,6 +34,7 @@ import {
   fenceCellsOfEveryStep,
   type FarmMapFile,
   type Ground,
+  type HouseFile,
   TRAIL_MAP,
   BRIDGE_ZONE_KIND,
   RIVER_DOOR,
@@ -47,6 +49,7 @@ import {
   TiledMapWriter,
   readMapTilesets,
   type CellRect,
+  type MapTilesets,
   type Placed,
 } from './lib/tiledMapWriter'
 import { writeRiverMap } from './lib/riverMap'
@@ -589,31 +592,39 @@ function writeMap(file: FarmMapFile, water: readonly [number, number][]): void {
   map.write(`${file}.tmj`)
 }
 
-if (
-  !process.argv.includes('--coop-only') &&
-  !process.argv.includes('--barn-only') &&
-  !process.argv.includes('--estufa-only')
-) {
+/** The maps of one `--<name>-only` flag, or every map without one. */
+const only = process.argv.map((arg) => /^--(\w+)-only$/.exec(arg)?.[1]).find(Boolean)
+const writes = (maps: 'farms' | 'estufa' | 'coop' | 'barn' | 'house') => !only || only === maps
+
+/**
+ * The tilesets of a building's inside, which embeds only the pieces it shows: a machine or a decoration standing there
+ * borrows its footprint from the yard's map.
+ */
+function roomTilesets(frames: readonly string[]): MapTilesets {
+  const tilesets = readMapTilesets()
+  const { pieces } = tilesets
+  pieces.tiles = pieces.tiles
+    ?.filter(({ properties }) => properties.some(({ value }) => frames.includes(value)))
+    .map((tile, id) => ({ ...tile, id }))
+  pieces.tilecount = pieces.tiles?.length
+  return tilesets
+}
+
+if (writes('farms')) {
   writeMap(FARM_MAP_FILE.plain, [])
   writeMap(FARM_MAP_FILE.river, streamCells())
   writeMap(FARM_MAP_FILE.mountain, [])
   writeMap(FARM_MAP_FILE.forest, [])
   writeRiverMap()
 }
-if (process.argv.includes('--farms-only')) process.exit(0)
 
-const estufaOnly = process.argv.includes('--estufa-only')
-if (!process.argv.includes('--coop-only') && !process.argv.includes('--barn-only')) {
+if (writes('estufa')) {
   for (const side of ESTUFA_SIDES) {
     const width = side + 2
     const sill = Math.floor((width - 1) / 2)
     const frame = 'estufa-sala_' + side
-    const tilesets = readMapTilesets()
-    tilesets.pieces.tiles = tilesets.pieces.tiles
-      ?.filter((t) => t.properties.some((p) => p.value === frame))
-      .map((t, id) => ({ ...t, id }))
-    tilesets.pieces.tilecount = tilesets.pieces.tiles?.length
-    const room = new TiledMapWriter(newGround(width, width + 1), 'Estufa with a one-cell walk and threshold', tilesets)
+    const ground = newGround(width, width + 1)
+    const room = new TiledMapWriter(ground, 'Estufa with a one-cell walk and threshold', roomTilesets([frame]))
     room.addPieces([[frame, width / 2, width / 2]])
     room.addZone('field', ZONE_KIND.plot, { u0: 1, v0: 1, u1: side, v1: side })
     room.addCollision({ u0: 0, v0: width, u1: sill - 1, v1: width })
@@ -626,33 +637,26 @@ if (!process.argv.includes('--coop-only') && !process.argv.includes('--barn-only
     room.write(ESTUFA_FILES[side] + '.tmj')
   }
 }
-if (estufaOnly) process.exit(0)
 
 // Share the farm writer and tilesets. A barn or coop upgrade keeps a single logical map id.
 for (const barn of [false, true])
   for (const size of barn ? BARN_SIZES : COOP_SIZES) {
-    if (process.argv.includes(barn ? '--coop-only' : '--barn-only')) continue
+    if (!writes(barn ? 'barn' : 'coop')) continue
     const frame = barn ? ({ 4: 8, 8: 12, 12: 'celeiro' } as const)[size] : size,
       sill = barn ? 'galinheiro-soleira_celeiro' : 'galinheiro-soleira'
     const [w, h] = (barn ? BARN_FLOOR : COOP_FLOOR)[size],
       x = w / 2 - 1
-    // Machines borrow their footprint from the yard. Embed only the three room fixtures.
-    const tilesets = readMapTilesets()
-    const frames = new Set(['galinheiro-chao_' + frame, 'galinheiro-parede_' + frame, sill])
-    tilesets.pieces.tiles = tilesets.pieces.tiles
-      ?.filter((t) => t.properties.some((p) => frames.has(p.value)))
-      .map((t, id) => ({ ...t, id }))
-    tilesets.pieces.tilecount = tilesets.pieces.tiles?.length
-    const room = new TiledMapWriter(
-      newGround(w, h + 1),
-      barn ? 'Barn with a double door' : 'Coop with a walkable threshold',
-      tilesets,
-    )
-    room.addPieces([
+    const fixtures: readonly Placed[] = [
       ['galinheiro-chao_' + frame, w / 2, h / 2],
       ['galinheiro-parede_' + frame, w / 2, h / 2],
       [sill, x + (barn ? 1 : 0.5), h + 0.5],
-    ])
+    ]
+    const room = new TiledMapWriter(
+      newGround(w, h + 1),
+      barn ? 'Barn with a double door' : 'Coop with a walkable threshold',
+      roomTilesets(fixtures.map(([name]) => name)),
+    )
+    room.addPieces(fixtures)
     if (barn) {
       for (const { side, feeder } of barnStations(size)) {
         const u0 = Math.floor(feeder.x),
@@ -676,24 +680,41 @@ for (const barn of [false, true])
     )
     room.write((barn ? BARN_FILES : COOP_FILES)[size] + '.tmj')
   }
-if (!process.argv.includes('--coop-only') && !process.argv.includes('--barn-only')) {
-  // The sixth row ends at the sill. Only the threshold in the extra row is walkable.
-  const bedroom = new TiledMapWriter(newGround(6, 7), 'Bedroom with one walkable threshold')
-  bedroom.addPieces([
-    ['quarto-assoalho', 3, 3],
-    ['quarto-soleira', 2.5, 6.5],
-    ['quarto-parede', 3, 3],
-    ['janela', 1, 3],
-    ['esteira', 1, 2],
-    ['esteira-cobertor_recolhido', 1, 2],
-    ['mesinha', 4.75, 3.125],
-    ['banquinho', 4.25, 3.75],
-  ])
-  bedroom.addCollision({ u0: 0, v0: 6, u1: 1, v1: 6 })
-  bedroom.addCollision({ u0: 3, v0: 6, u1: 5, v1: 6 })
-  bedroom.addZone('cama', 'cama', { u0: 0, v0: 1, u1: 1, v1: 2 })
-  bedroom.addSpawn(DEFAULT_SPAWN, 2.5, 5.5)
-  bedroom.addSpawn(MAP_SPAWN.houseFromFarm, 2.5, 5.5)
-  bedroom.addDoor('sair', { u0: 2, v0: 6, u1: 2, v1: 6 }, MAP_ID.farm, MAP_SPAWN.farmFromHouse, { interior: true })
-  bedroom.write(INTERIOR_MAP.house + '.tmj')
-}
+
+/** The farmhouse's floor without the row of its sill, by renovation: the kitchen joins the bedroom on its right (#803). */
+const HOUSE_FLOOR = { 'casa-quarto': [6, 6], 'casa-cozinha': [10, 6] } as const satisfies Record<HouseFile, unknown>
+const BEDROOM: readonly Placed[] = [
+  ['quarto-assoalho', 3, 3],
+  ['quarto-soleira', 2.5, 6.5],
+  ['quarto-parede', 3, 3],
+  ['janela', 1, 3],
+  ['esteira', 1, 2],
+  ['esteira-cobertor_recolhido', 1, 2],
+  ['mesinha', 4.75, 3.125],
+  ['banquinho', 4.25, 3.75],
+]
+/** In the order they are drawn. */
+const KITCHEN: readonly Placed[] = [
+  ['cozinha-piso', 8, 3],
+  ['cozinha-tapete', 7.934, 1.42],
+  ['cozinha-parede', 8, 3],
+  ['cozinha-armario', 6.475, 0.238],
+  ['fogao', 7.934, 0.459],
+  ['cozinha-pia', 9.414, 0.359],
+]
+/** Every size keeps the bedroom, its door and the spawn in the same place, so nothing standing in it moves. */
+if (writes('house'))
+  for (const file of HOUSE_FILES) {
+    const [w, h] = HOUSE_FLOOR[file]
+    const furniture = file === INTERIOR_MAP.house ? BEDROOM : [...BEDROOM, ...KITCHEN]
+    const tilesets = roomTilesets(furniture.map(([frame]) => frame))
+    const room = new TiledMapWriter(newGround(w, h + 1), 'Farmhouse with one walkable threshold', tilesets)
+    room.addPieces(furniture)
+    room.addCollision({ u0: 0, v0: h, u1: 1, v1: h })
+    room.addCollision({ u0: 3, v0: h, u1: w - 1, v1: h })
+    room.addZone('cama', 'cama', { u0: 0, v0: 1, u1: 1, v1: 2 })
+    room.addSpawn(DEFAULT_SPAWN, 2.5, h - 0.5)
+    room.addSpawn(MAP_SPAWN.houseFromFarm, 2.5, h - 0.5)
+    room.addDoor('sair', { u0: 2, v0: h, u1: 2, v1: h }, MAP_ID.farm, MAP_SPAWN.farmFromHouse, { interior: true })
+    room.write(file + '.tmj')
+  }

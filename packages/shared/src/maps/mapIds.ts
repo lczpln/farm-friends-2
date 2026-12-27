@@ -14,6 +14,12 @@ export const INTERIOR_MAP = { house: 'casa-quarto', coop: 'galinheiro', barn: 'c
 export const ESTUFA_SIDES = [3, 4, 5] as const
 export type EstufaSide = (typeof ESTUFA_SIDES)[number]
 export const ESTUFA_FILES = { 3: 'estufa-3', 4: 'estufa-4', 5: 'estufa-5' } as const
+/** The inside of the farmhouse by renovation (#201): the bedroom, then the bedroom with the kitchen beside it (#803). */
+export const HOUSE_FILES = [INTERIOR_MAP.house, 'casa-cozinha'] as const
+export type HouseFile = (typeof HOUSE_FILES)[number]
+export function houseFileOf(tier: number): HouseFile {
+  return HOUSE_FILES[Math.min(tier, HOUSE_FILES.length - 1)]!
+}
 export type InteriorId = (typeof INTERIOR_MAP)[keyof typeof INTERIOR_MAP]
 const INTERIOR_IDS: ReadonlySet<string> = new Set(Object.values(INTERIOR_MAP))
 export function isInteriorMap(id: unknown): id is InteriorId {

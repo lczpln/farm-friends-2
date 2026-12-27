@@ -79,6 +79,8 @@ import {
   nextGardenStep,
   FARM_REFUSAL,
   helpBuild,
+  houseFileOf,
+  houseTierOf,
   isByHouseWork,
   repairOfFrame,
   REPAIR_ID,
@@ -189,8 +191,11 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   private world!: FarmWorld
   /** The farm's own ground blockers: the map's, minus the wild pieces its owner cleared away. */
   private collision!: CollisionGrid
-  /** Never mutate the global bedroom shared by all farms. */
-  private bedroomCollision!: CollisionGrid
+  /** Never mutate the global rooms shared by all farms. */
+  private houseCollision!: CollisionGrid
+  private get house() {
+    return this.deps.maps.houses[houseFileOf(houseTierOf(this.farm.doc))]
+  }
   private barnCollision!: CollisionGrid
   private get barn() {
     return this.deps.maps.barns[this.farm.doc.barn.size || 4]
@@ -210,14 +215,14 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   }
   private roomMap(area: string) {
     if (area === INTERIOR_MAP.estufa) return this.estufa
-    return area === INTERIOR_MAP.barn ? this.barn : area === INTERIOR_MAP.coop ? this.coop : this.deps.maps.bedroom
+    return area === INTERIOR_MAP.barn ? this.barn : area === INTERIOR_MAP.coop ? this.coop : this.house
   }
   /** What blocks a step in a building, or on the farm's ground. */
   protected override collisionOf(area: string): CollisionGrid {
     if (area === INTERIOR_MAP.estufa) return this.estufa.collision
     if (area === INTERIOR_MAP.barn) return this.barnCollision
     if (area === INTERIOR_MAP.coop) return this.coopCollision
-    return area === INTERIOR_MAP.house ? this.bedroomCollision : this.collision
+    return area === INTERIOR_MAP.house ? this.houseCollision : this.collision
   }
   /** The farm map as its owner laid it out (#257): every check of where a piece stands reads this one. */
   private map!: GameMap
@@ -266,7 +271,6 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.world = this.deps.worlds.of(doc.farm.biome)
 
     this.farm = {
-      interior: this.deps.maps.bedroom,
       doc,
       ground: this.world.newGround(),
       wilds: this.world.wilds,
@@ -668,6 +672,8 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
         FARM_COMMAND.guardar,
         FARM_COMMAND.deitar,
         FARM_COMMAND.acordar,
+        FARM_COMMAND.cozinhar,
+        FARM_COMMAND.tirarDoFogao,
         FARM_COMMAND.readNote,
         FARM_COMMAND.readForge,
         FARM_COMMAND.readThefts,
@@ -1459,7 +1465,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.barnCollision = roomCollision(this.barn, this.world.map, this.farm.doc.layout)
     this.coopCollision = roomCollision(this.coop, this.world.map, this.farm.doc.layout)
     this.farm.interior = this.roomMap(this.farm.doc.location.mapId)
-    this.bedroomCollision = roomCollision(this.deps.maps.bedroom, this.world.map, this.farm.doc.layout)
+    this.houseCollision = roomCollision(this.house, this.world.map, this.farm.doc.layout)
   }
   private relayout(): void {
     this.refreshRooms()
