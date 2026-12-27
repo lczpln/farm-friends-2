@@ -1,4 +1,12 @@
-import { atDensity, MINE_ORE, MINE_ROCK_SIZE, ORE_ITEM_ID, type MineOre, type MineRockSize } from '@ff2/shared'
+import {
+  atDensity,
+  bandOfFloor,
+  MINE_ORE,
+  MINE_ROCK_SIZE,
+  ORE_ITEM_ID,
+  type MineOre,
+  type MineRockSize,
+} from '@ff2/shared'
 import { EFFECT } from './effects'
 import { LIGHT_MAP_DEPTH, type DaylightKey } from './lighting'
 
@@ -18,17 +26,20 @@ const mineLight = (colour: number, glow: number): DaylightKey => ({ minute: 0, c
 
 /** The first floor: a little grey daylight comes down the way in. */
 const FIRST_FLOOR_LIGHT = mineLight(0x8a8494, 0x161412)
-/** Deeper floors by band (floors 2-5, 6-10, 11-15): darker and colder, the torches doing the work. */
+/** Deeper floors by band of five: darker and colder, the torches doing the work; from 16 on, a breath of the gem's colour. */
 const BAND_LIGHT: readonly DaylightKey[] = [
   mineLight(0x6a6880, 0x12121a),
   mineLight(0x626078, 0x0f0f1a),
   mineLight(0x5a5a74, 0x0d0d1a),
+  mineLight(0x5e5270, 0x100c1a),
+  mineLight(0x705654, 0x160e0c),
+  mineLight(0x585b66, 0x0c1018),
 ]
 
-/** The light of a floor (1 to 15). */
+/** The light of a floor (1 to 30). */
 export function mineLightOfFloor(floor: number): DaylightKey {
   if (floor <= 1) return FIRST_FLOOR_LIGHT
-  return BAND_LIGHT[Math.min(BAND_LIGHT.length - 1, Math.floor((floor - 1) / 5))]!
+  return BAND_LIGHT[Math.min(BAND_LIGHT.length - 1, bandOfFloor(floor))]!
 }
 
 /** The pieces-atlas frame a rock shows by its size and ore (#188). */
@@ -38,12 +49,18 @@ export const MINE_ROCK_FRAME: Readonly<Record<MineRockSize, Readonly<Record<Mine
     [MINE_ORE.copper]: 'rocha_pequena-cobre',
     [MINE_ORE.silver]: 'rocha_pequena-prata',
     [MINE_ORE.gold]: 'rocha_pequena-ouro',
+    [MINE_ORE.amethyst]: 'rocha_pequena-ametista',
+    [MINE_ORE.topaz]: 'rocha_pequena-topazio',
+    [MINE_ORE.diamond]: 'rocha_pequena-diamante',
   },
   [MINE_ROCK_SIZE.big]: {
     [MINE_ORE.stone]: 'rocha_grande',
     [MINE_ORE.copper]: 'rocha_grande-cobre',
     [MINE_ORE.silver]: 'rocha_grande-prata',
     [MINE_ORE.gold]: 'rocha_grande-ouro',
+    [MINE_ORE.amethyst]: 'rocha_grande-ametista',
+    [MINE_ORE.topaz]: 'rocha_grande-topazio',
+    [MINE_ORE.diamond]: 'rocha_grande-diamante',
   },
 }
 /** A rock this player broke today shows as gravel until 05:00. */
@@ -79,6 +96,9 @@ export const ORE_LABEL_TINT: Readonly<Record<string, number>> = {
   [ORE_ITEM_ID.copper]: 0xf0a06a,
   [ORE_ITEM_ID.silver]: 0xe4ebf2,
   [ORE_ITEM_ID.gold]: 0xffd75e,
+  [ORE_ITEM_ID.amethyst]: 0xd9a6ff,
+  [ORE_ITEM_ID.topaz]: 0xffb07a,
+  [ORE_ITEM_ID.diamond]: 0xbdf0ff,
 }
 
 /**
@@ -257,4 +277,7 @@ export const ORE_GLINT_TINT: Readonly<Record<Exclude<MineOre, 'stone'>, number>>
   [MINE_ORE.copper]: 0xffa45c,
   [MINE_ORE.silver]: 0xdff0ff,
   [MINE_ORE.gold]: 0xffe066,
+  [MINE_ORE.amethyst]: 0xcf8cff,
+  [MINE_ORE.topaz]: 0xff9466,
+  [MINE_ORE.diamond]: 0x8fe6ff,
 }

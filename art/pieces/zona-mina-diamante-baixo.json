@@ -1,0 +1,327 @@
+{
+ "id": "zona-mina-diamante-baixo",
+ "label": "Diamantes baixos da parede da mina",
+ "note": "Crystals of the deep mine (floors 16 to 30), grown on the slate at the foot of the wall. Scenery: they stay by the wall, never on the open floor, where the brown rocks break.",
+ "density": 2,
+ "polish": {
+  "tones": 4,
+  "drawn": true
+ },
+ "parts": [
+  {
+   "id": "cristal0-claro",
+   "material": "pedra-bruta",
+   "values": {
+    "color": "#456c80",
+    "grainAmount": 0,
+    "brightness": 0.07
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        2.8,
+        18.2,
+        0.0
+       ],
+       [
+        4,
+        26,
+        0
+       ]
+      ],
+      "sides": 6,
+      "r": [
+       3.04,
+       3.8,
+       0.4
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cristal0-escuro",
+   "material": "pedra-bruta",
+   "values": {
+    "color": "#456c80",
+    "grainAmount": 0,
+    "brightness": -0.09
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [
+        2.09,
+        0.0,
+        1.33
+       ],
+       [
+        4.89,
+        17.47,
+        1.33
+       ],
+       [
+        6.09,
+        24.96,
+        1.33
+       ]
+      ],
+      "sides": 6,
+      "r": [
+       2.19,
+       2.74,
+       0.4
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cristal1-claro",
+   "material": "pedra-bruta",
+   "values": {
+    "color": "#456c80",
+    "grainAmount": 0,
+    "brightness": 0.04
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [
+        -5,
+        0,
+        2
+       ],
+       [
+        -12.7,
+        11.9,
+        4.1
+       ],
+       [
+        -16,
+        17,
+        5
+       ]
+      ],
+      "sides": 6,
+      "r": [
+       2.56,
+       3.2,
+       0.4
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cristal1-escuro",
+   "material": "pedra-bruta",
+   "values": {
+    "color": "#456c80",
+    "grainAmount": 0,
+    "brightness": -0.12
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [
+        -3.24,
+        0.0,
+        3.12
+       ],
+       [
+        -10.94,
+        11.42,
+        5.22
+       ],
+       [
+        -14.24,
+        16.32,
+        6.12
+       ]
+      ],
+      "sides": 6,
+      "r": [
+       1.84,
+       2.3,
+       0.4
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cristal2-claro",
+   "material": "pedra-bruta",
+   "values": {
+    "color": "#456c80",
+    "grainAmount": 0,
+    "brightness": 0.1
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [
+        6,
+        0,
+        3
+       ],
+       [
+        13.7,
+        10.5,
+        5.8
+       ],
+       [
+        17,
+        15,
+        7
+       ]
+      ],
+      "sides": 6,
+      "r": [
+       2.4,
+       3,
+       0.4
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cristal2-escuro",
+   "material": "pedra-bruta",
+   "values": {
+    "color": "#456c80",
+    "grainAmount": 0,
+    "brightness": -0.06
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [
+        7.65,
+        0.0,
+        4.05
+       ],
+       [
+        15.35,
+        10.08,
+        6.85
+       ],
+       [
+        18.65,
+        14.4,
+        8.05
+       ]
+      ],
+      "sides": 6,
+      "r": [
+       1.73,
+       2.16,
+       0.4
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "base",
+   "material": "pedra-bruta",
+   "values": {
+    "color": "@ardosia",
+    "grainAmount": 0.07,
+    "brightness": -0.05
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        3.5,
+        0
+       ]
+      ],
+      "sides": 7,
+      "r": [
+       5.13,
+       3.04
+      ]
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        -5,
+        0,
+        2
+       ],
+       [
+        -5,
+        3.5,
+        2
+       ]
+      ],
+      "sides": 7,
+      "r": [
+       4.32,
+       2.56
+      ]
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        6,
+        0,
+        3
+       ],
+       [
+        6,
+        3.5,
+        3
+       ]
+      ],
+      "sides": 7,
+      "r": [
+       4.05,
+       2.4
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "footprint": false
+}

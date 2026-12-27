@@ -10,10 +10,12 @@ import {
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
+import { PIECE_LIGHTS } from '../constants/lighting'
 import { MINE_ROCK_FRAME, MINE_ROCK_PIECE_FIRST_ID } from '../constants/mine'
 import { RockMarks } from '../farm/RockMarks'
 import type { GroundShadows } from '../world/GroundShadows'
 import { addPieceImage, shadowStampOf } from '../world/PieceLayer'
+import type { WorldLighting } from '../world/WorldLighting'
 import { OreGlint } from './OreGlint'
 
 /** One rock of the day on screen. */
@@ -24,6 +26,8 @@ interface ShownRock {
   image: Phaser.GameObjects.Image
   /** The blink over its vein, for an ore rock (none on plain stone). */
   glint: OreGlint | undefined
+  /** The glow of a gem's crystals while the rock stands (none on the other ores). */
+  lights: object[]
   /** What the screen shows now: the blows struck today (null until first synced). */
   hits: number | null
   /** Whether the screen shows it broken. */
@@ -50,6 +54,7 @@ export class MineRocks {
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly shadows: GroundShadows,
+    private readonly lighting: WorldLighting,
     private readonly floor: number,
     private readonly hooks: MineRockHooks,
   ) {
@@ -84,6 +89,7 @@ export class MineRocks {
       shown.broken = broken
       shown.image.setVisible(!broken)
       shown.glint?.setVisible(!broken)
+      this.setGlow(shown, !broken)
       const atlas = this.scene.textures.get(PIECES_ATLAS_KEY)
       const { image, piece, spot } = shown
       this.shadows.replace(piece.id, broken ? null : shadowStampOf(atlas, spot.frame, piece, image.x, image.y))
@@ -124,8 +130,24 @@ export class MineRocks {
     const spot: WildSpot = { id: piece.id, frame, position, u: Math.floor(rock.x), v: Math.floor(rock.y) }
     const image = addPieceImage(this.scene, piece)
     const glint = OreGlint.over(this.scene, rock, image)
-    this.shown.set(rock.id, { rock, spot, piece, image, glint, hits: null, broken: false })
+    const shown: ShownRock = { rock, spot, piece, image, glint, lights: [], hits: null, broken: false }
+    this.shown.set(rock.id, shown)
+    this.setGlow(shown, true)
     this.hooks.standing(piece, image)
+  }
+
+  /** Lights a gem rock's crystals, or puts them out. */
+  private setGlow(shown: ShownRock, lit: boolean): void {
+    if (lit === shown.lights.length > 0) return
+    if (lit) {
+      const { image, spot } = shown
+      shown.lights = (PIECE_LIGHTS[spot.frame] ?? []).map((light) =>
+        this.lighting.addLight(image.x + light.x, image.y + light.y, light.kind),
+      )
+      return
+    }
+    for (const light of shown.lights) this.lighting.removeLight(light)
+    shown.lights = []
   }
 
   private drop(rockId: number): void {
@@ -136,6 +158,7 @@ export class MineRocks {
     this.shadows.replace(shown.piece.id, null)
     this.marks.clearCrack(shown.piece.id)
     this.marks.clearRubble(shown.piece.id)
+    this.setGlow(shown, false)
     shown.image.destroy()
     shown.glint?.destroy()
   }

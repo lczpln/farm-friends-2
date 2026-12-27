@@ -1,11 +1,14 @@
 import { MATERIAL_ID } from '../items/materials'
 import { MINE_ORE, type MineOre } from './constants'
 
-/** Item ids of the ores the mine gives (also their atelier icon ids; the art comes with #188). */
+/** Item ids of the ores and gems the mine gives (also their atelier icon ids). */
 export const ORE_ITEM_ID = {
   copper: 'minerio-cobre',
   silver: 'minerio-prata',
   gold: 'minerio-ouro',
+  amethyst: 'gema-ametista',
+  topaz: 'gema-topazio',
+  diamond: 'gema-diamante',
 } as const
 
 export const ORE_ITEM_IDS: readonly string[] = Object.values(ORE_ITEM_ID)
@@ -15,15 +18,24 @@ export const ORE_ITEM_IDS: readonly string[] = Object.values(ORE_ITEM_ID)
  * gold before the gold tools at Nível 35, so `minerio-ouro` sells well at the village. Copper and silver ore stay
  * unsold (they go to bars, #173). Rule: from Nível 22 to 35 a mine trip for gold pays fewer réis per energy than a
  * plain harvest of the newest seed (`newestSeedReisPerEnergy`), so the garden stays the main income
- * (goldPrice.ts, goldPrice.test.ts check it at Nível 22, 26, 30 and 35).
+ * (orePrice.ts, orePrice.test.ts check it at Nível 22, 26, 30 and 35).
  */
 export const GOLD_ORE_SELL_PRICE = 2_000
 
-/** Danilo's price of each ore: only gold sells in the beta. */
+/**
+ * The gems, only for selling for now (Lucas 2026-12-26). Same rule as gold: the best rock of each pays less per energy
+ * than a harvest of the newest seed at the Nível its pickaxe opens (orePrice.test.ts).
+ */
+export const GEM_SELL_PRICE = { amethyst: 2_400, topaz: 3_600, diamond: 8_000 } as const
+
+/** Danilo's price of each ore: gold and the gems sell, copper and silver only make bars. */
 export const ORE_SELL_PRICE: Readonly<Record<string, number>> = {
   [ORE_ITEM_ID.copper]: 0,
   [ORE_ITEM_ID.silver]: 0,
   [ORE_ITEM_ID.gold]: GOLD_ORE_SELL_PRICE,
+  [ORE_ITEM_ID.amethyst]: GEM_SELL_PRICE.amethyst,
+  [ORE_ITEM_ID.topaz]: GEM_SELL_PRICE.topaz,
+  [ORE_ITEM_ID.diamond]: GEM_SELL_PRICE.diamond,
 }
 
 /** pt-BR names shown to the player. */
@@ -31,6 +43,9 @@ export const ORE_ITEM_NAMES: Readonly<Record<string, string>> = {
   [ORE_ITEM_ID.copper]: 'Minério de cobre',
   [ORE_ITEM_ID.silver]: 'Minério de prata',
   [ORE_ITEM_ID.gold]: 'Minério de ouro',
+  [ORE_ITEM_ID.amethyst]: 'Ametista',
+  [ORE_ITEM_ID.topaz]: 'Topázio imperial',
+  [ORE_ITEM_ID.diamond]: 'Diamante',
 }
 
 /** The item a broken rock of this ore puts in the bag: stone is the farm's own stone, the rest are ores. */

@@ -30,6 +30,13 @@
   gap: 6px;
 }
 
+/* A pickaxe heading its column: the picture over the name of its metal. */
+.wk-picareta {
+  display: inline-grid;
+  justify-items: center;
+  gap: 2px;
+}
+
 .sem-quebra {
   white-space: nowrap;
 }

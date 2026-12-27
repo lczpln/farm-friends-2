@@ -15,7 +15,7 @@ export const MINE_ROOM_NAME = 'mine'
 export const MINE_ROOM_JOIN_PATH = '/api/rooms/mine'
 
 /**
- * A seat request on the mine. `floor`: dev-login servers only (#180), the floor to play on (1 to 15) until the stairs
+ * A seat request on the mine. `floor`: dev-login servers only (#180), the floor to play on (1 to 30) until the stairs
  * (#183) and the cart (#184) take players down; elsewhere every miner starts on the first floor.
  */
 export interface JoinMineRequest {

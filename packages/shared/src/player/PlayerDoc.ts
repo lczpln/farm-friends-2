@@ -338,7 +338,7 @@ export interface MineDayState {
   day: number
   /** Blows this player gave each rock that day, by `mineRockKey(floor, rockId)`; BROKEN_ROCK_HITS once it broke. */
   hits: Record<string, number>
-  /** The floor (1 to 15) the player is on, or was last on, in the mine (version 26, #183): the passage stair takes them down. */
+  /** The floor (1 to 30) the player is on, or was last on, in the mine (version 26, #183): the passage stair takes them down. */
   floor: number
   /** The deepest floor the player ever reached (version 27, #184): the cart stops only at floors up to it. */
   deepest: number

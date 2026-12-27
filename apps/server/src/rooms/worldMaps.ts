@@ -39,7 +39,7 @@ export interface WorldMaps {
   riverGround: Ground
   /** The mine's first floor, where the way down from the village arrives (its spawns are every band's). */
   mine: GameMap
-  /** The map a mine floor (1 to 15) is played on: one per band (#180). */
+  /** The map a mine floor (1 to 30) is played on: one per band (#180). */
   mineFloor: (floor: number) => GameMap
   /**
    * A named spawn of a map (where a door puts the player). The trail is each player's own, built at run time: its

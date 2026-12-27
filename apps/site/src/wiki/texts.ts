@@ -283,7 +283,7 @@ export const MINE = {
     `São ${floors} andares. A caçamba leva direto aos andares ${stops}, desde que você já tenha chegado lá a pé.`,
   rocks: (rocks: number, bigShare: string): string =>
     `Cada andar tem ${rocks} pedras, pequenas ou grandes. Qualquer minério pode vir nas duas, e ${bigShare} delas são grandes.`,
-  hits: 'Quanto mais valioso o minério, mais batidas a pedra aguenta. Com uma picareta melhor, você precisa de menos.',
+  hits: 'Quanto mais valioso o que tem dentro, mais batidas a pedra aguenta. Com uma picareta melhor, você precisa de menos.',
   big: (hits: number, units: number): string =>
     `A pedra grande aguenta ${hits} batidas a mais que a pequena e rende ${units} a mais.`,
   reset: (hour: number): string => `As pedras voltam todo dia às ${hour}h, quando o sino da vila toca.`,
@@ -292,16 +292,23 @@ export const MINE = {
     `Você encontra outros jogadores na mina, até ${players} por andar. As pedras de minério são suas: ninguém pega o seu ouro.`,
   passage: (hits: number, energy: number): string =>
     `Para descer, quebrem juntos a pedra da passagem. Ela aguenta ${hits} batidas, somando as de todo mundo, e cada uma gasta ${energy} de energia. Depois disso, a escada fica aberta para todos até a manhã seguinte.`,
-  oreHead: ['Minério', 'Rende na pedra pequena', 'Picareta'],
+  oreHead: ['Minério ou gema', 'Rende', 'Picareta', 'Vende por'],
+  notSold: 'não vende',
   hitsTitle: 'Batidas na pedra pequena',
-  hitsHead: (tiers: readonly string[]): string[] => ['Minério', ...tiers],
-  tooWeak: 'não quebra',
+  hitsRock: 'Pedra',
+  hitsNote: 'Cada coluna é uma picareta. O traço quer dizer que ela não quebra a pedra.',
+  tooWeak: '-',
   plainRock: 'Só pedra',
   oddsTitle: 'Chance de cada minério por andar',
   oddsHead: ['Andar', 'Cobre', 'Prata', 'Ouro', 'Pedra'],
-  oddsNote: 'De cada cem pedras do andar, quantas têm cada minério. Quanto mais fundo, mais prata e ouro.',
+  oddsNote:
+    'De cada cem pedras do andar, quantas têm cada minério. As que faltam para cem, nos andares fundos, têm gemas.',
+  gems: (floors: { amethyst: number; topaz: number; diamond: number }): string =>
+    `Lá no fundo aparecem gemas: ametista a partir do andar ${floors.amethyst}, topázio imperial a partir do ${floors.topaz} e diamante a partir do ${floors.diamond}. Elas servem para vender.`,
+  gemOddsTitle: 'Chance de cada gema por andar',
+  gemOddsHead: ['Andar', 'Ametista', 'Topázio', 'Diamante'],
   pickaxe: (tier: string, level: number | undefined): string =>
-    level === undefined ? 'Qualquer picareta' : `Picareta de ${tier} (nível ${level})`,
+    level === undefined ? 'Qualquer uma' : `De ${tier} (nível ${level})`,
   yield: (min: number, max: number): string => (min === max ? `${min}` : `${min} a ${max}`),
 } as const
 
