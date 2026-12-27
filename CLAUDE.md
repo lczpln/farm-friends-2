@@ -190,9 +190,14 @@ it was drawn by the same artist as that house.
   `HeldViews`. What passes between hands and a thing is `picksUp` / `putsIn`; how much it was is never told.
 - Seed crate (#135, Lucas 2026-12-12): Tia Lurdinha's `caixote_sementes` by the farm gate is the farm's only seed shop, any
   hour (`FARM_COMMAND.buySeed`, only standing by it). Basic seeds (unlock <= Nível 5) unlimited; seeds of the day
-  (`farming/seedCrate.ts`, `PlayerDoc.seedCrate`, v8): all unlocked above 5 while at most 3, else 3 drawn with the
-  server's dice when the day is first settled (the farm `tick` or a buy), 20 each per day. The client's `farm/SeedCrate`
-  is the Bolsa tab 'Caixote'; a new day's draw closes an open sheet with a toast.
+  (`farming/seedCrate.ts`, `PlayerDoc.seedCrate`, v8): 3 of the ladder and 3 with a role (next bullet), drawn apart among
+  those unlocked above 5 with the server's dice when the day is first settled (the farm `tick` or a buy), 20 each per day.
+  The client's `farm/SeedCrate` is the Bolsa tab 'Caixote'; a new day's draw closes an open sheet with a toast.
+- Crops with a role (#324, Lucas 2026-12-27, docs/design/crops-future.md): beside the ladder's 17 (`STEADY_CROPS`, `items/crops.ts`), which
+  never change, stand fast, slow and XP crops (`CropSheet.role`, `items/roleCrops.ts`), each balanced against the ladder's newest seed of
+  its Nível. They must not move the XP curve or the income: whatever measures "the newest seed" or "the last crop" asks
+  the ladder (`newestSeedAt`, tools `LADDER_CROPS`), never `CROPS`. `CROPS` is every crop, by Nível, then the quicker first; at most
+  three new ones a Nível. The role is the last line of the seed's "i" (`SEED_FACT_TEXT.note`) and a word on its wiki card.
 - Bolsa limit and Baú (#410, PlayerDoc v21). The Bolsa holds `INVENTORY.bagSlots` stacks of up to `stackMax`. Every
   source checks `fitsInBag` before its work. On `bagFull` the touched thing and the Bolsa button shake, and "Bolsa
   cheia" appears with the bag icon. The Baú (`bau`, `FARM_PIECE.chest`, right of the house door) holds `doc.chest`.

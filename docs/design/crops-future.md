@@ -1,29 +1,120 @@
-# Crops after the beta (#324, #326)
+# More crops after the beta (#324)
 
-Owner decisions of 2026-12-16 (economy brainstorm). The plot crop list is final, in the order of each crop's real
-growing cycle. The beta ships 17 crops (`packages/shared/src/items/crops.ts`); the 57 below come after it, a few at a
-time, each batch balanced when it comes in. Each batch becomes its own issue, specified like the F0 to F5 ones
-(numbers, art, sounds, acceptance), before work starts.
+The beta shipped 17 crops, the ladder (`packages/shared/src/items/crops.ts`). Lucas approved the next 53, up to Nível 66,
+on 2026-12-27; their rows are `packages/shared/src/items/roleCrops.ts` as each batch comes in. Four crops wait for a
+later batch (below).
+
+## Decided (Lucas, 2026-12-27)
+
+- **All 53 come in**, as they are ingredients for later dishes. More than one new seed at a Nível is fine, three at most.
+- **The ladder does not change**: not a price, a time nor a Nível of the 17 players already know.
+- **Three roles**, so that seeds of one Nível are different choices. Each crop is measured against the ladder's newest
+  seed of its Nível:
+  - **fast**: about half the time; 12 % more réis an hour, about 55 % of the réis a harvest, the same XP an hour;
+  - **slow**: 1.4 to 2.2 times as long; 12 % more réis a harvest, far less an hour, 7 % less XP;
+  - **XP**: about the same time; 12 % more XP (180 at most) for 15 % fewer réis.
+- **The time in the game follows the real cycle** over all 53. The Nível follows it only inside each role.
+- **The XP curve and the income stay where they are.** Side work, cooking XP and the limits of ore and bar prices go on
+  being measured by the ladder alone (`newestSeedAt`), and so do the sims' marks (`LAST_LADDER_LEVEL`).
+- **Seed crate:** besides the ladder's three seeds of the day, three of the ones with a role, drawn apart.
+- **One harvest per planting.** Crops that regrow in life wait for an issue of their own.
+- **Names:** the taro is called **Inhame** and the yam **Cará**.
+- **Cassava (Nível 40) comes in only to sell**; its flour house and dishes are an issue right after its batch.
+- **Strawberry stays at Nível 24**, though its real cycle would put it near Nível 5.
+
+Batches, each its own issue and PR: Nível 16 to 36 (14 crops), 37 to 66 (11), 6 to 15 (19), 2 to 5 (9).
 
 ## Rules for every batch
 
-- **Plot crops only**, planted from seed or a small seedling. Fruit trees get their own system (not here).
-- **Order by the real cycle** (sowing or planting to the first harvest); the time in the game follows the order, not
-  the real time.
-- **Time scale:** up to Nível 21 the ladder of today (2 min to 4 h); from 21 to 100,
-  `time = 4 h x 6^((Nível - 21) / 79)`: 5.5 h at 36, 7.7 h at 50, 9.7 h at 60, 12.2 h at 70, 15.2 h at 80, 19.1 h at 90
-  and 24 h at 100. 24 h crops only at Nível 100.
-- **Prices per batch:** simulated with `tools/crops` (`sim`, `season-sim`, `spending-sim`, `economy-sim`, all `--check`),
-  keeping #145's rules (after the tomato each crop pays more per harvest and less XP per hour) and the casual player's
-  income; the owner approves the numbers before the batch is built.
+- **Plot crops only**, planted from seed or a small seedling. Fruit trees have their own system (`frutiferas.md`).
+- **Prices**: seed about 38 % of the harvest's gross value; `crops.test.ts` holds every crop to its role, and the sims of
+  `tools/crops` (`sim`, `season-sim`, `spending-sim`, `economy-sim`, `energy-sim`, all `--check`) must pass.
+  `cropsWithoutUse` in `sim.ts` fails when a crop is never the best to plant, for any time away, by réis or by XP.
 - **Game feel first:** each crop must read at a glance in the field at every stage, and its ripe stage must look
   different from the others around it.
-- Sources: the codes of section 5 of `crops-catalogue.md` (Embrapa, EPAMIG, Emater-DF, UFV, UnB); cassava, sugarcane
-  and coffee from `crops-balance.md`.
+- **Climate**: the ranges are for the game's 7-day mean temperature. Checked for the first batch: rice 20 to 35 °C in the
+  soil and no less than 17 °C in flower (Embrapa, Steinmetz), scarlet eggplant best at 26 to 28 °C and poor in the cold
+  (Embrapa, Plantar Jiló), castor bean 20 to 30 °C (Embrapa BPD 25), arrowroot over 25 °C and dormant under 15 °C (Embrapa,
+  Hortaliças tradicionais). Frost: oats, peas, garlic and broccoli take it, rice, peppers and eggplant do not (FAO, Frost
+  protection, tables 4.1, 4.4 and 4.5). The others are estimates in the usual range of each crop.
+- Sources of the real cycles: the codes of section 5 of `crops-catalogue.md` (Embrapa, EPAMIG, Emater-DF, UFV, UnB);
+  cassava, sugarcane and coffee from `crops-balance.md`.
+
+## The 53
+
+Seed and sell in réis (sell per unit × units a harvest), water L/M/H as in `crops-balance.md`.
+
+| Nível | Crop | Role | Real cycle | Source | Time in game | Seed | Sell | XP | Water | Climate °C |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2 | Abobrinha | XP | 45–60 days | H1 | 9 min | 9 | 8 × 3 | 12 | M | 16–27 |
+| 2 | Milheto | slow | 50–60 days | G13 | 13 min | 10 | 6 × 5 | 10 | L | 20–32 |
+| 3 | Manjericão | fast | 45 days | H2 | 6 min | 11 | 14 × 2 | 8 | M | 18–30 |
+| 3 | Pepino | XP | 45–60 days | H1 | 10 min | 15 | 10 × 4 | 16 | H | 18–28 |
+| 4 | Mostarda | fast | 45–50 days | H1 | 7 min | 10 | 15 × 2 | 9 | M | 12–24, takes frost |
+| 4 | Nabo | XP | 50–60 days | H1 | 11 min | 16 | 14 × 3 | 17 | M | 11–23, takes frost |
+| 4 | Maxixe | slow | 60–70 days | H1 | 19 min | 18 | 13 × 4 | 14 | M | 20–32 |
+| 5 | Rúcula | fast | 40–60 days | H1 | 8 min | 14 | 18 × 2 | 9 | H | 12–22, hates rain |
+| 5 | Painço | slow | 60–90 days | — | 28 min | 35 | 18 × 5 | 20 | L | 18–30 |
+| 6 | Coentro | fast | 50–60 days | H1 | 12 min | 20 | 18 × 3 | 13 | M | 18–29 |
+| 6 | Vagem | XP | 60–70 days | H1 | 21 min | 25 | 17 × 4 | 25 | M | 16–27 |
+| 7 | Beterraba | fast | 60–70 days | H1 | 14 min | 30 | 25 × 3 | 14 | M | 12–24, takes frost |
+| 7 | Feijão-de-corda | XP | 60–80 days | G6 | 26 min | 40 | 28 × 4 | 34 | L | 20–32 |
+| 8 | Agrião | fast | 60–70 days | H1 | 16 min | 30 | 40 × 2 | 16 | H | 12–23 |
+| 8 | Taioba | slow | 70–100 days | H1, H9 | 42 min | 55 | 75 × 2 | 28 | H | 20–31 |
+| 9 | Salsa | fast | 60–70 days | H1 | 17 min | 40 | 55 × 2 | 16 | M | 13–24, takes frost |
+| 9 | Cebolinha | XP | 80–100 days | H1 | 45 min | 85 | 110 × 2 | 47 | M | 12–25, takes frost |
+| 10 | Almeirão | fast | 60–70 days | H1 | 18 min | 45 | 40 × 3 | 17 | M | 13–24 |
+| 10 | Chuchu | slow | 80–110 days | H4 | 1 h 10 | 120 | 75 × 4 | 39 | H | 16–26 |
+| 11 | Ervilha-torta | fast | 60–70 days | H1 | 23 min | 65 | 40 × 4 | 20 | M | 11–21, hates rain, takes frost |
+| 11 | Gergelim | XP | 90 days | G10 | 50 min | 115 | 60 × 5 | 59 | L | 21–32, hates rain |
+| 12 | Espinafre | fast | 60–80 days | H1 | 25 min | 65 | 85 × 2 | 22 | H | 15–27 |
+| 12 | Couve-flor | slow | 90–110 days | H1 | 1 h 35 | 150 | 400 × 1 | 49 | M | 13–23, hates rain, takes frost |
+| 13 | Hortelã | fast | 60–90 days | H3 | 33 min | 95 | 50 × 5 | 27 | H | 15–27 |
+| 13 | Repolho | XP | 90–110 days | H1 | 1 h 20 | 200 | 520 × 1 | 82 | M | 11–23, takes frost |
+| 14 | Quiabo | fast | 70–80 days | H1 | 34 min | 100 | 65 × 4 | 28 | M | 21–33 |
+| 14 | Trigo | slow | 105 days | G4 | 2 h 5 | 270 | 140 × 5 | 68 | H | 11–22, hates rain, takes frost |
+| 15 | Pimenta | XP | 90–120 days | H1, H5 | 1 h 45 | 280 | 150 × 5 | 103 | M | 19–30 |
+| 16 | Brócolis | fast | 80–110 days | H1 | 55 min | 180 | 230 × 2 | 42 | M | 12–23, takes frost |
+| 16 | Arroz | slow | 100–120 days | G1 | 2 h 50 | 380 | 200 × 5 | 86 | H | 20–32 |
+| 17 | Jiló | fast | 90–100 days | H1 | 1 h | 210 | 130 × 4 | 46 | M | 19–30 |
+| 19 | Amaranto | fast | 90–100 days | — | 1 h 5 | 230 | 120 × 5 | 46 | L | 18–30 |
+| 20 | Ora-pro-nóbis | fast | 90–120 days | H6, H9 | 1 h 50 | 390 | 340 × 3 | 78 | L | 17–30 |
+| 22 | Ervilha seca | XP | 110–120 days | G9 | 3 h 45 | 690 | 370 × 5 | 180 | M | 11–21, hates rain, takes frost |
+| 23 | Inhame | slow | 150–180 days | H1 | 6 h 15 | 950 | 620 × 4 | 150 | H | 20–31 |
+| 25 | Pimentão | fast | 100–120 days | H1 | 2 h 15 | 590 | 390 × 4 | 85 | M | 18–27 |
+| 26 | Aveia | XP | 110–130 days | — | 4 h 5 | 860 | 450 × 5 | 180 | M | 11–22, takes frost |
+| 28 | Alho | slow | 150–180 days | H1 | 7 h | 1150 | 610 × 5 | 150 | M | 11–20, hates rain, takes frost |
+| 29 | Mamona | XP | 120 days | G12 | 4 h 15 | 880 | 580 × 4 | 180 | L | 20–31 |
+| 31 | Berinjela | fast | 100–120 days | H1 | 2 h 30 | 600 | 530 × 3 | 80 | M | 19–30 |
+| 32 | Soja | XP | 100–150 days | G2 | 4 h 30 | 900 | 480 × 5 | 180 | M | 20–30 |
+| 34 | Araruta | slow | 180–210 days | G16 | 8 h 20 | 1260 | 830 × 4 | 150 | L | 20–31 |
+| 38 | Sorgo | fast | 100–120 days | G3 | 3 h | 730 | 380 × 5 | 87 | L | 20–32 |
+| 40 | Mandioca | slow | 180–360 days | crops-balance.md | 10 h | 1300 | 860 × 4 | 150 | L | 15–32 |
+| 42 | Linhaça | XP | 120–150 days | — | 4 h 50 | 980 | 520 × 5 | 180 | L | 11–22, hates rain, takes frost |
+| 44 | Grão-de-bico | fast | 100–120 days | G8 | 3 h 10 | 770 | 400 × 5 | 92 | M | 14–24, hates rain, takes frost |
+| 47 | Gengibre | slow | 240–300 days | H1 | 11 h | 1330 | 880 × 4 | 150 | H | 19–30 |
+| 50 | Cará-do-ar | XP | 120–150 days | G16 | 5 h | 1000 | 660 × 4 | 180 | M | 20–31 |
+| 53 | Lentilha | fast | 100–120 days | — | 3 h 25 | 820 | 430 × 5 | 99 | L | 11–21, hates rain, takes frost |
+| 56 | Quinoa | XP | 145 days | G14 | 5 h 15 | 1040 | 540 × 5 | 180 | L | 14–26, hates rain |
+| 59 | Cúrcuma | slow | 240–300 days | H7 | 12 h | 1360 | 720 × 5 | 150 | H | 20–31 |
+| 62 | Cevada | fast | 110–120 days | G5 | 3 h 55 | 930 | 490 × 5 | 114 | H | 11–21, hates rain, takes frost |
+| 66 | Cará | XP | 150–180 days | H1 | 6 h 40 | 1080 | 710 × 4 | 180 | M | 20–31 |
+
+## Waiting for a later batch
+
+The Níveis are the old plan's (one Nível per real cycle). Lucas finds the jump between them too big (2026-12-27); nothing is
+decided.
+
+| Crop | Real cycle | Source | Old plan |
+|---|---|---|---|
+| Mandioquinha | 300–360 days | H1 | 72 |
+| Cana (seedling) | 365–540 days | crops-balance.md | 84 |
+| Abacaxi (seedling) | 420–540 days | F3 | 87 |
+| Café (seedling) | 730 days | crops-balance.md | 100 |
 
 ## Coming back with their crops
 
-- **Cassava (Nível 60), sugarcane (84) and coffee (100)** return with their old art (`art/pieces/mandioca.json`,
+- **Cassava (Nível 40), sugarcane and coffee** return with their old art (`art/pieces/mandioca.json`,
   `cana`, `cafe` and their icons stay in the repo). No save conversion (owner 2026-12-16: nobody is playing yet,
   so no notice or fallback).
 - With them, the workshops and goods that left the beta (the `AFTER_BETA_*` lists in `tools/crops/items-catalogue.ts`:
@@ -37,72 +128,6 @@ time, each batch balanced when it comes in. Each batch becomes its own issue, sp
 ## Still to decide
 
 - Coffee: a plot seedling at Nível 100, or a fruit tree?
-- Strawberry (in the beta at Nível 24) would sit near Nível 5 by its real cycle: move it or leave it.
-- The batches: which crops come together, and when.
-
-## The list
-
-Planned Nível and time follow the scale above; no prices yet. "Source" is the code in `crops-catalogue.md`, section 5.
-
-| Crop | Real cycle | Source | Planned Nível | Time in game | Regrows |
-|---|---|---|---|---|---|
-| Manjericão | 45 days | H2 | 2 (band 1–20) | 8 min | yes |
-| Mostarda | 45–50 days | H1 | 2 (band 1–20) | 8 min | no |
-| Rúcula | 40–60 days | H1 | 2 (band 1–20) | 8 min | yes |
-| Abobrinha | 45–60 days | H1 | 3 (band 1–20) | 12 min | yes |
-| Pepino | 45–60 days | H1 | 3 (band 1–20) | 12 min | yes |
-| Nabo | 50–60 days | H1 | 3 (band 1–20) | 12 min | no |
-| Coentro | 50–60 days | H1 | 3 (band 1–20) | 12 min | no |
-| Milheto | 50–60 days | G13 | 3 (band 1–20) | 12 min | no |
-| Beterraba | 60–70 days | H1 | 4 (band 1–20) | 17 min | no |
-| Agrião | 60–70 days | H1 | 4 (band 1–20) | 17 min | yes |
-| Salsa | 60–70 days | H1 | 4 (band 1–20) | 17 min | yes |
-| Almeirão | 60–70 days | H1 | 4 (band 1–20) | 17 min | yes |
-| Maxixe | 60–70 days | H1 | 4 (band 1–20) | 17 min | yes |
-| Vagem | 60–70 days | H1 | 4 (band 1–20) | 17 min | yes |
-| Ervilha-torta | 60–70 days | H1 | 4 (band 1–20) | 17 min | yes |
-| Feijão-de-corda | 60–80 days | G6 | 5 (band 1–20) | 20 min | no |
-| Espinafre | 60–80 days | H1 | 5 (band 1–20) | 20 min | yes |
-| Painço | 60–90 days | — | 5 (band 1–20) | 20 min | no |
-| Hortelã | 60–90 days | H3 | 5 (band 1–20) | 20 min | yes |
-| Quiabo | 70–80 days | H1 | 5 (band 1–20) | 20 min | yes |
-| Taioba | 70–100 days | H1, H9 | 7 (band 1–20) | 30 min | yes |
-| Cebolinha | 80–100 days | H1 | 8 (band 1–20) | 38 min | yes |
-| Gergelim | 90 days | G10 | 9 (band 1–20) | 45 min | no |
-| Brócolis | 80–110 days | H1 | 10 (band 1–20) | 53 min | no |
-| Chuchu | 80–110 days | H4 | 10 (band 1–20) | 53 min | yes |
-| Amaranto | 90–100 days | — | 10 (band 1–20) | 53 min | no |
-| Jiló | 90–100 days | H1 | 10 (band 1–20) | 53 min | yes |
-| Repolho | 90–110 days | H1 | 12 (band 1–20) | 1.25 h | no |
-| Couve-flor | 90–110 days | H1 | 12 (band 1–20) | 1.25 h | no |
-| Ora-pro-nóbis | 90–120 days | H6, H9 | 14 (band 1–20) | 1.75 h | yes |
-| Pimenta | 90–120 days | H1, H5 | 14 (band 1–20) | 1.75 h | yes |
-| Trigo | 105 days | G4 | 15 (band 1–20) | 2 h | no |
-| Pimentão | 100–120 days | H1 | 20 (band 1–20) | 3.75 h | yes |
-| Berinjela | 100–120 days | H1 | 20 (band 1–20) | 3.75 h | yes |
-| Arroz | 100–120 days | G1 | 20 (band 1–20) | 3.75 h | no |
-| Sorgo | 100–120 days | G3 | 20 (band 1–20) | 3.75 h | no |
-| Grão-de-bico | 100–120 days | G8 | 20 (band 1–20) | 3.75 h | no |
-| Lentilha | 100–120 days | — | 20 (band 1–20) | 3.75 h | no |
-| Ervilha seca | 110–120 days | G9 | 21 (band 21–36) | 4 h | no |
-| Cevada | 110–120 days | G5 | 21 (band 21–36) | 4 h | no |
-| Aveia | 110–130 days | — | 24 (band 21–36) | 4.25 h | no |
-| Mamona | 120 days | G12 | 24 (band 21–36) | 4.25 h | no |
-| Soja | 100–150 days | G2 | 27 (band 21–36) | 4.5 h | no |
-| Linhaça | 120–150 days | — | 30 (band 21–36) | 5 h | no |
-| Cará-do-ar | 120–150 days | G16 | 30 (band 21–36) | 5 h | no |
-| Quinoa | 145 days | G14 | 33 (band 21–36) | 5.25 h | no |
-| Alho | 150–180 days | H1 | 42 (band 37–50) | 6.5 h | no |
-| Inhame | 150–180 days | H1 | 42 (band 37–50) | 6.5 h | no |
-| Taro | 150–180 days | H1 | 42 (band 37–50) | 6.5 h | no |
-| Araruta | 180–210 days | G16 | 51 (band 51–70) | 8 h | no |
-| Mandioca | 180–360 days | crops-balance.md | 60 (band 51–70) | 9.75 h | no |
-| Gengibre | 240–300 days | H1 | 63 (band 51–70) | 10.25 h | no |
-| Cúrcuma | 240–300 days | H7 | 63 (band 51–70) | 10.25 h | no |
-| Mandioquinha | 300–360 days | H1 | 72 (band 71–90) | 12.75 h | no |
-| Cana (seedling) | 365–540 days | crops-balance.md | 84 (band 71–90) | 16.75 h | yes |
-| Abacaxi (seedling) | 420–540 days | F3 | 87 (band 71–90) | 17.75 h | no |
-| Café (seedling) | 730 days | crops-balance.md | 100 (band 91–100) | 24 h | yes |
 
 ## The beta crops (for reference)
 
