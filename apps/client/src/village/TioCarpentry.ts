@@ -7,12 +7,15 @@ import {
   type BuildPlanReply,
   checkPlacedBuild,
   FARM_REFUSAL,
+  houseTierOf,
+  KITCHEN_TIER,
   MINUTE_MS,
   DECORATION_REFUSAL,
   decorationById,
   type BuyDecorationRequest,
   type DecorationId,
   type DecorationResultReply,
+  REPAIR_ID,
   REPAIR_REFUSAL,
   REPAIRS,
   VILLAGE_MSG,
@@ -37,7 +40,8 @@ import { shopFeedback } from '../farm/shopFeedback'
 import type { BagPanel, BagView } from '../ui/BagPanel'
 import type { FlyingIcons, ScreenPoint } from '../ui/kit/FlyingIcons'
 import { decorationView } from './DecorationGrid'
-import { repairView, COST_ICON, type CostKind } from './CarpentrySheet'
+import { houseView, repairView, COST_ICON, type CostKind } from './CarpentrySheet'
+import { HouseModel } from './HouseModel'
 import type { NpcTalk } from './NpcTalk'
 
 export interface TioCarpentryParts {
@@ -63,9 +67,14 @@ export interface TioCarpentryParts {
 
 /** What flies for a paid cost: réis from the HUD's pill, wood and stone out of the Bolsa. */
 const PAID_KINDS: readonly CostKind[] = ['reis', 'wood', 'stone', 'bars']
-/** The same panel hosts the two trades. Repair orders still finish with Tio leaving the village. */
+/** One panel hosts his trades: works, the farmhouse (#201) and decorations. Orders end with Tio leaving the village. */
 export class TioCarpentry {
-  private readonly views: readonly [BagView, BagView]
+  private readonly model: HouseModel
+  private readonly works: BagView
+  private readonly house: BagView
+  private readonly decorations: BagView
+  /** The tabs, in their order. */
+  private readonly views: readonly BagView[]
   private orderFrom?: ScreenPoint
   private readonly notice: PaperNote
   private purchaseFrom?: ScreenPoint
@@ -76,33 +85,27 @@ export class TioCarpentry {
   constructor(private readonly parts: TioCarpentryParts) {
     const { scene, room, bag, store } = parts
     this.notice = new PaperNote(scene, false, UI_DEPTH + BAG_LAYER.flyingIcon)
-    this.views = [
-      repairView(
-        store.doc,
-        () => store.now(),
-        (repair, cell) => this.order(repair, cell),
-        (what) => {
-          if (this.busy) return
-          const issue = checkPlacedBuild(store.doc, what)
-          if (issue) {
-            parts.audio.play(SOUND.denied)
-            this.notice.show(
-              issue === FARM_REFUSAL.notEnoughMoney ? 'Faltam réis' : 'Faltam materiais',
-              issue === FARM_REFUSAL.notEnoughMoney ? 'moeda' : 'lenha',
-              bag.buttonCentre(),
-              BAG_FULL_NOTE.holdMs,
-            )
-            return
-          }
-          this.busy = sendIfOpen(room, VILLAGE_MSG.planBuild, { what })
-        },
-      ),
-      decorationView(
-        store.doc,
-        () => store.now(),
-        (id, qty, cell) => this.buy(id, qty, cell),
-      ),
-    ]
+    const now = () => store.now()
+    const order = (repair: RepairId, at: ScreenPoint) => this.order(repair, at)
+    this.works = repairView(store.doc, now, order, (what) => {
+      if (this.busy) return
+      const issue = checkPlacedBuild(store.doc, what)
+      if (issue) {
+        parts.audio.play(SOUND.denied)
+        this.notice.show(
+          issue === FARM_REFUSAL.notEnoughMoney ? 'Faltam réis' : 'Faltam materiais',
+          issue === FARM_REFUSAL.notEnoughMoney ? 'moeda' : 'lenha',
+          bag.buttonCentre(),
+          BAG_FULL_NOTE.holdMs,
+        )
+        return
+      }
+      this.busy = sendIfOpen(room, VILLAGE_MSG.planBuild, { what })
+    })
+    this.model = new HouseModel(scene, parts.audio, () => houseTierOf(store.doc) >= KITCHEN_TIER)
+    this.house = houseView(store.doc, now, this.model, order)
+    this.decorations = decorationView(store.doc, now, (id, qty, cell) => this.buy(id, qty, cell))
+    this.views = [this.works, this.house, this.decorations]
     const watch = () => {
       if (this.framed && !this.views.some((view) => bag.isShowing(view))) this.closed()
     }
@@ -138,9 +141,11 @@ export class TioCarpentry {
 
   plankCentre(repair: RepairId): ScreenPoint | undefined {
     const { bag } = this.parts
-    return bag.isShowing(this.views[0]) && bag.selectedEntry()?.itemId === REPAIR_ICON[repair]
-      ? (bag.actionCentre() ?? undefined)
-      : undefined
+    const isOffered =
+      repair === REPAIR_ID.casa
+        ? bag.isShowing(this.house)
+        : bag.isShowing(this.works) && bag.selectedEntry()?.itemId === REPAIR_ICON[repair]
+    return isOffered ? (bag.actionCentre() ?? undefined) : undefined
   }
 
   /** Keep the finish time and seasonal catalogue current without disturbing a held selector. */
@@ -162,9 +167,8 @@ export class TioCarpentry {
   decorationPoint(target: 'tab' | 'buy'): ScreenPoint | undefined {
     const { bag } = this.parts
     if (!this.views.some((view) => bag.isShowing(view))) return
-    return (
-      (target === 'tab' ? bag.tabCentre(1) : bag.isShowing(this.views[1]) ? bag.actionCentre() : undefined) ?? undefined
-    )
+    if (target === 'tab') return bag.tabCentre(this.views.indexOf(this.decorations)) ?? undefined
+    return (bag.isShowing(this.decorations) ? bag.actionCentre() : undefined) ?? undefined
   }
 
   private buy(id: DecorationId, qty: number, from: ScreenPoint): void {
@@ -184,7 +188,7 @@ export class TioCarpentry {
     if (!refusal)
       shopFeedback(
         this.parts,
-        bag.isShowing(this.views[1]) ? from : undefined,
+        bag.isShowing(this.decorations) ? from : undefined,
         reply.id,
         shopPriceFor(store.doc, decorationById(reply.id).reis, store.now(), reply.qty),
         true,
@@ -293,6 +297,7 @@ export class TioCarpentry {
         () => {
           landed++
           audio.playInRow(kind === 'reis' ? SOUND.coin : SOUND.tap)
+          if (bag.isShowing(this.house)) this.model.knock()
           if (landed < count) return
           waiting--
           if (waiting === 0) done()

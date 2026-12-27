@@ -9,6 +9,13 @@ export interface CameraTarget {
   readonly y: number
 }
 
+/** What the view may be centred on in a room (art px): a stretch across it, at one height. */
+export interface ViewStretch {
+  left: number
+  right: number
+  y: number
+}
+
 /** A glide back to the target: from where the view was, eased over `ms`. */
 interface Glide {
   fromX: number
@@ -81,6 +88,16 @@ export class PixelCamera {
     const point = grid ? clampFocus(x, y, grid) : { x, y }
     this.focusX = point.x
     this.focusY = point.y
+    this.apply()
+  }
+
+  /**
+   * Keeps the view on a room, never past its ends: what it is centred on stays between `left` and `right`, at `y`. The
+   * next drag or glide starts from what is shown, so a drag at the end moves the view back at once.
+   */
+  keepWithin({ left, right, y }: ViewStretch): void {
+    this.focusX = Math.max(left, Math.min(right, this.focusX))
+    this.focusY = y
     this.apply()
   }
 

@@ -1,8 +1,8 @@
 # Economy: prices of everything beyond crops
 
-Status: **accepted for now** (Lucas, 2026-12-06): naps and regen, food buffs and cooking skill, the Livro de Ouro as the
-endless sink, and the animal and fruit-tree payback times are decided; the other numbers stay as they are until
-playtests. Builds on `crops-balance.md` (crop ladder, energy 2/1/2, rested XP,
+Status: **accepted for now** (Lucas, 2026-12-06): naps and regen, the Livro de Ouro as the endless sink, and the animal
+and fruit-tree payback times are decided; the other numbers stay as they are until playtests. Food was decided again
+on 2026-12-27 ([cozinha.md](cozinha.md)). Builds on `crops-balance.md` (crop ladder, energy 2/1/2, rested XP,
 section 6 daily progression). Design context: `game-design.md` sections 4, 6e (workshops), 6f (economy), 6g (energy,
 sleep, food), 6h (animals), 7 (village).
 
@@ -115,7 +115,6 @@ See [orchard economics](frutiferas.md) for yields, seasonal returns and actual p
 | olaria | 12 | 8.650 | 30 | 40 | 3.450 | 6.900 | 14.000 |
 | forja | 15 | 20.000 | 30 | 60 | 6.750 | 13.500 | 27.000 |
 | casa de farinha | 30 | 120.000 | 80 | 40 | 48.000 | 96.000 | 192.000 |
-| cozinha | 17 | 19.500 | 40 | 40 | 9.700 | 19.500 | 38.500 |
 
 | Output | Workshop | In | Time | Out |
 |---|---|---|---|---|
@@ -130,7 +129,7 @@ See [orchard economics](frutiferas.md) for yields, seasonal returns and actual p
 | Café torrado | Forno | 1 café | 2 h | 1 |
 | Rapadura | Engenho | 1 cana | 6 h | 2 |
 | Farinha | Casa de farinha | 1 mandioca | 4 h | 3 |
-| Queijo minas | Cozinha | 4 leite | 24 h | 1 |
+| Queijo | Prensa | 1 leite | 4 h | 1 |
 | Doce de leite | Cozinha | 3 leite + 1 rapadura | 6 h | 2 |
 
 ### Materials
@@ -148,45 +147,38 @@ See [orchard economics](frutiferas.md) for yields, seasonal returns and actual p
 
 ### Tio Cedinho's repairs
 
-| Repair | Level | Réis | Wood | Stone | Mané's time |
+| Repair | Level | Réis | Wood | Stone | Tio Cedinho's time |
 |---|---|---|---|---|---|
 | casinha do cachorro (dog) | 8 | 3.500 | 30 | 0 | 2 h |
 | ponte | 18 | 44.000 | 50 | 40 | 8 h |
 | monjolo | 13 | 18.000 | 40 | 60 | 4 h |
+| casa (the kitchen, #201) | 15 | 35.000 | 60 | 40 | 6 h |
 | forno | 16 | 30.000 | 30 | 100 | 6 h |
 | estufa | 25 / 28 / 34 | 150.000 / 170.000 / 270.000 | 60 / 70 / 90 | 50 / 60 / 80 | 12 / 14 / 14 h |
 | engenho | 84 | 180.000 | 120 | 80 | 12 h |
 | viveiro | 33 | 45.000 | 80 | 60 | 6 h |
 | bica | 36 / 40 / 45 | 300.000 / 365.000 / 465.000 | 60 / 80 / 100 | 120 / 150 / 180 | 8 / 10 / 12 h |
 
-The numbers live in shared `REPAIRS` (`constants/repairs.ts`, #271); this table and tools/crops read it. The old poço, celeiro and casa rows are gone (not in the decided list).
+The numbers live in shared `REPAIRS` (`constants/repairs.ts`, #271); this table and tools/crops read it. The old poço and celeiro rows are gone (not in the decided list). `casa` is the farmhouse: one level a renovation, ordered on the tab “Casa” ([cozinha.md](cozinha.md)); the second is #806.
 
-### Food (all known from the start; a dish opens at its reference Nível, #404)
+### Food
 
-| Dish | Nível | Ingredients | Energy | Buff kind | Buff | Lasts |
-|---|---|---|---|---|---|---|
-| Fruta ou legume cru | — | 1 colheita | 5 | — | — | — |
-| Ovo cozido | 3 | 1 ovo | 10 | — | — | — |
-| Pamonha | 3 | 2 milho | 30 | lavoura | plantar e regar −20 % energia | 1 h |
-| Cuscuz | 6 | 2 fubá + 1 ovo | 30 | corte | cortar árvore −20 % energia | 1 h |
-| Caldo de mandioca | 6 | 2 mandioca + 1 couve | 35 | mineração | quebrar pedra −20 % energia | 1 h |
-| Peixe frito | 9 | 2 peixe + 1 fubá | 35 | pesca | janela da fisgada +20 % | 1 h |
-| Bolo de fubá | 9 | 2 fubá + 2 ovo + 1 leite | 45 | xp | +10 % XP de colheita | 2 h |
-| Tutu de feijão | 12 | 3 feijão + 1 farinha | 50 | corte | −30 % energia; 1 em 4 árvores dá +1 madeira | 2 h |
-| Canjica | 12 | 2 milho + 1 leite + 1 rapadura | 40 | sono | cama +0,3× no próximo sono | 8 h |
-| Pão de queijo | 15 | 1 farinha + 1 queijo + 1 ovo | 50 | pesca | fisgada +30 %, anel +10 % | 2 h |
-| Feijão tropeiro | 15 | 2 feijão + 1 farinha + 1 ovo + 1 couve | 60 | mineração | −30 % energia; 1 em 5 pedras dá minério | 2 h |
-| Galinhada | 18 | 1 milho + 2 ovo + 1 cenoura | 55 | lavoura | plantar e regar −30 %; rega dura +20 % | 2 h |
-| Moqueca de peixe | 21 | 3 peixe + 1 tomate + 1 abóbora | 60 | pesca | fisgada +40 %, peixe grande +15 % | 3 h |
-| Café com rapadura | 21 | 1 café torrado + 1 rapadura | 25 | andar | anda 1,3× mais rápido | 2 h |
-| Doce de leite | 24 | 1 doce de leite | 35 | visita | visitas à mesa ganham reputação | 3 h |
-| Queijo com doce de laranja | 27 | 1 queijo + 2 laranja + 1 rapadura | 45 | sorte | +1 chance de colheita ★★ | 2 h |
-| Mesa farta (para 4) | 30 | feijão tropeiro + galinhada + pão de queijo + café | 80 | xp | +15 % XP de tudo para quem comer à mesa | 3 h |
+The dishes of the game, with their ingredients, prices, energy and XP, are in [cozinha.md](cozinha.md) (the kitchen's stove, #803) and [forno-a-lenha.md](forno-a-lenha.md) (the oven, #269). `pnpm exec tsx tools/crops/oven-sim.ts` prints both from the shared `STOVE` and `OVEN`.
 
-| Cooking level | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
-|---|---|---|---|---|---|---|---|---|---|
-| Total cooking XP | 20 | 80 | 180 | 320 | 500 | 720 | 980 | 1280 | 1620 |
-| XP per dish of that level | 10 | 13 | 16 | 19 | 22 | 25 | 28 | 31 | 34 |
+The first plan (2026-12-06) had more dishes, each with a buff. These wait for the crops that left the beta (`AFTER_BETA_RECIPES`, [crops-future.md](crops-future.md)); no buff is approved yet, so their numbers are only the old proposal:
+
+| Dish | Ingredients | Energy | Buff kind | Buff | Lasts |
+|---|---|---|---|---|---|
+| Caldo de mandioca | 2 mandioca + 1 couve | 35 | mineração | quebrar pedra −20 % energia | 1 h |
+| Tutu de feijão | 3 feijão + 1 farinha | 50 | corte | −30 % energia; 1 em 4 árvores dá +1 madeira | 2 h |
+| Canjica | 2 milho + 1 leite + 1 rapadura | 40 | sono | cama +0,3× no próximo sono | 8 h |
+| Pão de queijo | 1 farinha + 1 queijo + 1 ovo | 50 | pesca | fisgada +30 %, anel +10 % | 2 h |
+| Feijão tropeiro | 2 feijão + 1 farinha + 1 ovo + 1 couve | 60 | mineração | −30 % energia; 1 em 5 pedras dá minério | 2 h |
+| Galinhada | 1 milho + 2 ovo + 1 cenoura | 55 | lavoura | plantar e regar −30 %; rega dura +20 % | 2 h |
+| Café com rapadura | 1 café torrado + 1 rapadura | 25 | andar | anda 1,3× mais rápido | 2 h |
+| Doce de leite | 1 doce de leite | 35 | visita | visitas à mesa ganham reputação | 3 h |
+| Queijo com doce de laranja | 1 queijo + 2 laranja + 1 rapadura | 45 | sorte | +1 chance de colheita ★★ | 2 h |
+| Mesa farta (para 4) | feijão tropeiro + galinhada + pão de queijo + café | 80 | xp | +15 % XP de tudo para quem comer à mesa | 3 h |
 
 ### Fair
 
@@ -353,17 +345,12 @@ inputs): they exist for repairs, tools and trade, not for money. The monjolo (#2
 (café torrado, rapadura, farinha, queijo, doce de leite); their capacity is limited by slots, and slots are a
 growing sink (0.4, 0.8, 1.6 DAY).
 
-**Food (decided, Lucas 2026-12-06: dishes give buffs for fishing, woodcutting, mining and the like; recipes exist
-from the start; one Nível since #404).** From day 2 energy is not scarce, so dishes are for their **buffs**, and
-energy is a side gain. Raw produce restores a little. Every recipe shows in the kitchen from day 1 with the Nível it
-opens at (its reference Nível: the old cooking level × 3, never before its ingredients can be had), so players see
-what they are working towards. Cooking a dish gives Nível XP: the side work XP of 0.2 × the energy it restores
-(`levels.md`); its stars follow the garden's rule with care 1 (defaults of #404). Buff kinds: fishing, woodcutting, mining, farming, XP, sleep (adds to the bed), walking, luck (quality),
-visit (reputation); one buff of each kind at a time, a stronger one replaces a weaker one, timers run in real time.
-Ingredients gate the dishes too: rapadura needs the engenho, queijo the cow and kitchen, so the best dishes come
-late and cross biomes (fish from rio, cassava from campo). A dish sells for ×1.3 its ingredients, so cooking pays
-through the buff, not the shop. "Satisfied" cap: at most 100 energy from food every 3 h (decided cap, number
-proposed); buffs are not capped by it. The sim does not model buffs yet.
+**Food (Lucas 2026-12-26 and 27, #803; it replaces the plan of 2026-12-06).** Cooking is a way to earn, not a source of
+buffs: a dish sells for what its ingredients are worth to whoever plants at that Nível plus the work of making it, and
+taking it off the fire gives Nível XP. Every dish of the oven and the stove burns one lenha, which is what holds cooking
+back. Its stars are those of its worst ingredient. Eating gives 10 to 25 energy, then a wait of four hours that every
+dish shares. How the prices were set and what a day of cooking adds at each Nível: [cozinha.md](cozinha.md). The sims of
+this section do not cook; `oven-sim.ts` does.
 
 **Tio Cedinho's repairs.** Coins and materials as in crops-balance.md section 6 (1.5 DAY each); proposed timers from instant
 (fence) to 24 h (house). Mutirão: each friend's hand takes 10 % off, one hand per friend per day, at most half.
@@ -435,7 +422,7 @@ new in the first 30 days; the casual still unlocks the last crop between days 20
 crops or prices, with the other `--check`s.
 
 **What it does not prove yet:** players are perfect shoppers; it ignores trade between players, stealing, quality
-stars, decoration and food buffs; the workshop chains for parts (bars, tiles, glass) are only priced, not simulated
+stars, decoration and cooking (`oven-sim.ts` measures it apart); the workshop chains for parts (bars, tiles, glass) are only priced, not simulated
 (repairs still use wood, stone and coins). The DAY table comes from the casual's measured income; re-measure it if the
 crop ladder changes a lot.
 
@@ -444,5 +431,4 @@ crop ladder changes a lot.
 ## 4. Next
 
 Put these numbers in `packages/shared` as item data next to the crop table, with a Vitest test for the rules that
-`spending-sim.ts --check` asserts (prices rise with level, earners pay back within their window). Model food buffs
-in the sim once fishing, cutting and mining get their own sims.
+`spending-sim.ts --check` asserts (prices rise with level, earners pay back within their window).

@@ -19,6 +19,8 @@ import {
   FOOTPRINT_HALF_SIZE_TILES,
   GROUND_TERRAIN,
   DEFAULT_SPAWN,
+  HOUSE_FILES,
+  INTERIOR_MAP,
   MAP_ID,
   MAP_SPAWN,
   ESTUFA_FILES,
@@ -90,7 +92,13 @@ for (const [id, map] of maps) {
       continue
     }
     // A door into the mine leads to every band's map (the floor picks one): each must have the spawn.
-    const files = door.targetMap === MAP_ID.mine ? MINE_MAP_FILES : [door.targetMap]
+    // The same goes for the farmhouse, whose inside depends on its renovations.
+    const files =
+      door.targetMap === MAP_ID.mine
+        ? MINE_MAP_FILES
+        : door.targetMap === INTERIOR_MAP.house
+          ? HOUSE_FILES
+          : [door.targetMap]
     for (const file of files) {
       const target = maps.get(file)
       if (!target) problems.push(`${id}: door "${door.name}" leads to unknown map "${file}"`)

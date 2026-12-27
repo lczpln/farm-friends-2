@@ -19,12 +19,14 @@ import {
   OVEN,
   parsePlayerCommand,
   priceAtQuality,
+  recipeFor,
   repairsView,
   shipItem,
   shippingValue,
   type GameMap,
 } from '../index'
-import { bake, collectBatch, eatBaked } from './oven'
+import { eatDish } from './meals'
+import { bake, collectBatch } from './oven'
 
 const now = Date.UTC(2026, 11, 25, 22)
 function farm() {
@@ -41,27 +43,20 @@ function farm() {
   return doc
 }
 describe('wood oven', () => {
-  it('gives every dish at least ten energy and keeps the common gain at three réis per minute', () => {
-    for (const recipe of OVEN.recipes) {
-      expect(recipe.energy, recipe.name).toBeGreaterThanOrEqual(10)
-      const costs = itemInfo(recipe.input)!.sellPrice * recipe.units + itemInfo(OVEN.fuel)!.sellPrice
-      expect(recipe.price - costs, recipe.name).toBe(recipe.minutes * 3)
-    }
-  })
   it.each([
-    ['amendoim-torrado', 'amendoim', 5, 16, 260, 10, 2, 2],
-    ['milho-assado', 'milho', 2, 16, 619, 10, 1, 5],
-    ['tilapia-assada', 'peixe-tilapia', 1, 18, 39, 10, 1, 8],
-    ['broa-de-milho', 'fuba', 1, 16, 814, 11, 0, 10],
-    ['batata-assada', 'batata', 2, 18, 789, 11, 2, 15],
-    ['postas-de-dourado', 'peixe-dourado', 1, 21, 239, 11, 2, 20],
-    ['doce-de-abobora', 'abobora', 1, 16, 959, 12, 1, 25],
-    ['file-de-truta', 'peixe-truta', 1, 24, 594, 13, 3, 30],
-    ['tomate-seco', 'tomate', 2, 21, 1019, 12, 3, 45],
-    ['batata-doce-assada', 'batata-doce', 1, 27, 874, 11, 3, 60],
+    ['amendoim-torrado', 'amendoim', 5, 16, 400, 10, 2, 2, 6],
+    ['milho-assado', 'milho', 2, 16, 800, 10, 1, 5, 12],
+    ['tilapia-assada', 'peixe-tilapia', 1, 18, 200, 10, 1, 8, 25],
+    ['broa-de-milho', 'fuba', 1, 16, 950, 11, 0, 10, 25],
+    ['batata-assada', 'batata', 2, 18, 1050, 11, 2, 15, 42],
+    ['postas-de-dourado', 'peixe-dourado', 1, 21, 850, 11, 2, 20, 75],
+    ['doce-de-abobora', 'abobora', 1, 16, 1200, 12, 1, 25, 49],
+    ['file-de-truta', 'peixe-truta', 1, 24, 1700, 13, 3, 30, 117],
+    ['tomate-seco', 'tomate', 2, 21, 2000, 12, 3, 45, 128],
+    ['batata-doce-assada', 'batata-doce', 1, 27, 2400, 11, 3, 60, 160],
   ] as const)(
-    'charges one log and inherits food stars for %s, without changing energy',
-    (product, input, units, level, price, energy, q, minutes) => {
+    'charges one log for %s, inherits the food stars without changing energy, and gives its XP as it is taken out',
+    (product, input, units, level, price, energy, q, minutes, xp) => {
       const ready = now + minutes * MINUTE_MS
       const d = farm()
       d.progress.level = level - 1
@@ -75,24 +70,26 @@ describe('wood oven', () => {
       expect(collectBatch(d, ready - 1)).toBe(FARM_REFUSAL.tooSoon)
       const loaded = cloneDoc(d)
       expect(bake(loaded, product, q, ready)).toBe(FARM_REFUSAL.workBusy)
+      expect(loaded.progress).toMatchObject({ level, xp: 0 })
       expect(collectBatch(loaded, ready)).toBeNull()
       expect(collectBatch(loaded, ready)).toBe(FARM_REFUSAL.locked)
+      expect(loaded.progress).toMatchObject({ level, xp })
       expect(countOf(loaded.inventory, product, q)).toBe(1)
       const sale = cloneDoc(loaded)
       expect(shipItem(sale, product, 1, q, ready)).toBeNull()
       expect(shippingValue(sale)).toBe(priceAtQuality(price, q))
       loaded.energy.current = 10
       loaded.energy.updatedAt = ready
-      expect(eatBaked(loaded, product, q, ready)).toBeNull()
+      expect(eatDish(loaded, product, q, ready)).toBeNull()
       expect(loaded.inventory).toEqual([])
       expect(loaded.energy.current).toBe(10 + energy)
       expect(loaded.satisfiedUntil).toBe(ready + 4 * HOUR_MS)
     },
   )
   it.each([
-    ['tilapia-assada', 'peixe-tilapia', 1, [39, 48, 68, 97]],
-    ['postas-de-dourado', 'peixe-dourado', 1, [239, 298, 418, 597]],
-    ['file-de-truta', 'peixe-truta', 1, [594, 742, 1039, 1485]],
+    ['tilapia-assada', 'peixe-tilapia', 1, [200, 250, 350, 500]],
+    ['postas-de-dourado', 'peixe-dourado', 1, [850, 1062, 1487, 2125]],
+    ['file-de-truta', 'peixe-truta', 1, [1700, 2125, 2975, 4250]],
   ] as const)('pays once for each quality of %s and shares satiety with bread', (dish, fish, units, prices) => {
     for (const [quality, price] of prices.entries()) {
       const doc = farm()
@@ -111,9 +108,9 @@ describe('wood oven', () => {
       addItem(doc.inventory, 'broa-de-milho', 1)
       doc.energy.current = 0
       doc.energy.updatedAt = ready
-      expect(eatBaked(doc, dish, quality, ready)).toBeNull()
+      expect(eatDish(doc, dish, quality, ready)).toBeNull()
       expect(doc.lastMeal).toBe(dish)
-      expect(eatBaked(doc, 'broa-de-milho', 0, ready)).toBe(FARM_REFUSAL.satisfied)
+      expect(eatDish(doc, 'broa-de-milho', 0, ready)).toBe(FARM_REFUSAL.satisfied)
       expect(countOf(doc.inventory, 'broa-de-milho')).toBe(1)
     }
   })
@@ -143,14 +140,14 @@ describe('wood oven', () => {
     expect(collectBatch(loaded, readyAt)).toBeNull()
     expect(countOf(loaded.inventory, 'broa-de-milho', 1)).toBe(1)
   })
-  it('keeps milling more profitable per pair of ears than roasting at every quality', () => {
-    const corn = OVEN.recipes.find(({ product }) => product === 'milho-assado')!
+  it('pays more for a pair of ears milled and then baked than for the same pair roasted, at every quality', () => {
     const fuel = itemInfo(OVEN.fuel)!.sellPrice
     for (let q = 0; q <= MAX_QUALITY; q++) {
-      const raw = priceAtQuality(itemInfo(MONJOLO.input)!.sellPrice, q)
-      const milled = priceAtQuality(MONJOLO.price, q) - raw * MONJOLO.units
-      const roasted = priceAtQuality(corn.price, q) - raw * corn.units - fuel
-      expect(roasted).toBeLessThan(milled)
+      const [corn, bread] = ['milho-assado', 'broa-de-milho'].map(
+        (id) => priceAtQuality(recipeFor(id)!.price, q) - fuel,
+      )
+      expect(MONJOLO.units).toBe(recipeFor('milho-assado')!.units)
+      expect(bread).toBeGreaterThan(corn!)
     }
   })
 
@@ -189,10 +186,10 @@ describe('wood oven', () => {
     addItem(d.inventory, 'broa-de-milho', 1)
     addItem(d.inventory, 'tomate-seco', 1, 3)
     d.energy.current = d.energy.max
-    expect(eatBaked(d, 'broa-de-milho', 0, now)).toBe(FARM_REFUSAL.fullEnergy)
+    expect(eatDish(d, 'broa-de-milho', 0, now)).toBe(FARM_REFUSAL.fullEnergy)
     expect(d.satisfiedUntil).toBe(0)
     d.energy.current -= 2
-    expect(eatBaked(d, 'broa-de-milho', 0, now)).toBeNull()
+    expect(eatDish(d, 'broa-de-milho', 0, now)).toBeNull()
     expect(d.energy.current).toBe(d.energy.max)
     const loaded = cloneDoc(d)
     const ready = now + 4 * HOUR_MS
@@ -200,9 +197,9 @@ describe('wood oven', () => {
     loaded.energy.updatedAt = ready
     expect(loaded.satisfiedUntil).toBe(ready)
     expect(loaded.lastMeal).toBe('broa-de-milho')
-    expect(eatBaked(loaded, 'tomate-seco', 3, ready - 1)).toBe(FARM_REFUSAL.satisfied)
-    expect(eatBaked(loaded, 'tomate-seco', 0, ready)).toBe(FARM_REFUSAL.notEnoughItems)
-    expect(eatBaked(loaded, 'tomate-seco', 3, ready)).toBeNull()
+    expect(eatDish(loaded, 'tomate-seco', 3, ready - 1)).toBe(FARM_REFUSAL.satisfied)
+    expect(eatDish(loaded, 'tomate-seco', 0, ready)).toBe(FARM_REFUSAL.notEnoughItems)
+    expect(eatDish(loaded, 'tomate-seco', 3, ready)).toBeNull()
     expect(loaded.lastMeal).toBe('tomate-seco')
   })
   it('keeps all three commands owner-only and requires proximity for loading and pickup', () => {

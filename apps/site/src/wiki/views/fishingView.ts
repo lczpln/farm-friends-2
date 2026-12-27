@@ -2,9 +2,10 @@
 import { SECTION } from '../constants'
 import { el, icon } from '../dom'
 import { number, percent, reis } from '../format'
+import { GUIDE_SECTION } from '../guideTexts'
 import { baitRows, fishRows, fishingFacts, rodRows, spotRows } from '../model/fishing'
 import { FISHING, SECTION_TEXT } from '../texts'
-import { bullets, heading3, note, paper, table, wikiSection } from './section'
+import { bullets, heading3, note, paper, seeAlso, table, wikiSection } from './section'
 
 const named = (iconId: string, name: string): HTMLElement => el('span', { class: 'wk-nome' }, icon(iconId), name)
 
@@ -56,6 +57,7 @@ export function fishingSection(): HTMLElement {
         FISHING.rain(percent(1 - facts.rainBiteShare)),
         FISHING.facts.piracema(FISHING.month(startDay, startMonth), FISHING.month(endDay, endMonth)),
         FISHING.how.album,
+        seeAlso(FISHING.how.cook, SECTION.cooking, GUIDE_SECTION.cozinha.title),
       ]),
       heading3(FISHING.fishTitle, SECTION_TEXT.pesca.icon),
       note(SECTION_TEXT.pesca.intro),

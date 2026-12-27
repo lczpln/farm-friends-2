@@ -80,7 +80,12 @@ import {
   nextGardenStep,
   FARM_REFUSAL,
   helpBuild,
+  houseFileOf,
+  houseTierOf,
+  isByHouseWork,
   repairOfFrame,
+  REPAIR_ID,
+  type Build,
   PLACE_REFUSAL,
   PIECE_REACH_TILES,
   type BuildHelp,
@@ -187,8 +192,11 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   private world!: FarmWorld
   /** The farm's own ground blockers: the map's, minus the wild pieces its owner cleared away. */
   private collision!: CollisionGrid
-  /** Never mutate the global bedroom shared by all farms. */
-  private bedroomCollision!: CollisionGrid
+  /** Never mutate the global rooms shared by all farms. */
+  private houseCollision!: CollisionGrid
+  private get house() {
+    return this.deps.maps.houses[houseFileOf(houseTierOf(this.farm.doc))]
+  }
   private barnCollision!: CollisionGrid
   private get barn() {
     return this.deps.maps.barns[this.farm.doc.barn.size || 4]
@@ -208,14 +216,14 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   }
   private roomMap(area: string) {
     if (area === INTERIOR_MAP.estufa) return this.estufa
-    return area === INTERIOR_MAP.barn ? this.barn : area === INTERIOR_MAP.coop ? this.coop : this.deps.maps.bedroom
+    return area === INTERIOR_MAP.barn ? this.barn : area === INTERIOR_MAP.coop ? this.coop : this.house
   }
   /** What blocks a step in a building, or on the farm's ground. */
   protected override collisionOf(area: string): CollisionGrid {
     if (area === INTERIOR_MAP.estufa) return this.estufa.collision
     if (area === INTERIOR_MAP.barn) return this.barnCollision
     if (area === INTERIOR_MAP.coop) return this.coopCollision
-    return area === INTERIOR_MAP.house ? this.bedroomCollision : this.collision
+    return area === INTERIOR_MAP.house ? this.houseCollision : this.collision
   }
   /** The farm map as its owner laid it out (#257): every check of where a piece stands reads this one. */
   private map!: GameMap
@@ -264,7 +272,6 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.world = this.deps.worlds.of(doc.farm.biome)
 
     this.farm = {
-      interior: this.deps.maps.bedroom,
       doc,
       ground: this.world.newGround(),
       wilds: this.world.wilds,
@@ -659,6 +666,8 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
         FARM_COMMAND.guardar,
         FARM_COMMAND.deitar,
         FARM_COMMAND.acordar,
+        FARM_COMMAND.cozinhar,
+        FARM_COMMAND.tirarDoFogao,
         FARM_COMMAND.readNote,
         FARM_COMMAND.readForge,
         FARM_COMMAND.readThefts,
@@ -889,13 +898,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     const job = this.farm.doc.builds[0]
     const now = this.deps.now()
     if (!job || job.startedAt !== message.startedAt || job.readyAt <= now) return refuse(FARM_REFUSAL.noBuild)
-    const repair = typeof job.what === 'object' ? job.what.repair : null
-    const second = typeof job.what === 'object' && job.what.garden === 'second'
-    const site =
-      job.place ??
-      this.map.pieces.find((p) => repairOfFrame(p.piece) === repair && (p.id === SECOND_BICA_ID) === second)?.position
-    if (!site || Math.hypot(site.x - farmer.x, site.y - farmer.y) > PIECE_REACH_TILES + POSITION_SLACK_TILES)
-      return refuse(PLACE_REFUSAL.tooFar)
+    if (!this.isByWorkSite(job, farmer)) return refuse(PLACE_REFUSAL.tooFar)
     if (farmer.area !== MAP_ID.farm || seat.traveled) return refuse(PLACE_REFUSAL.tooFar)
     const refusal = helpBuild(this.farm.doc, seat.auth.playerId, now, farmer.name)
     if (refusal) return refuse(refusal)
@@ -910,6 +913,20 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     const owner = this.ownerClient()
     if (owner) this.sendDoc(owner, this.farm.doc)
     this.broadcast(FARM_MSG.buildHelp, { name: farmer.name, startedAt: job.startedAt } satisfies BuildHelp)
+  }
+
+  /** Whether somebody stands near enough to Tio's job to lend him a hand. */
+  private isByWorkSite(job: Build, at: Vec2): boolean {
+    const repair = typeof job.what === 'object' ? job.what.repair : null
+    if (repair === REPAIR_ID.casa) {
+      const house = this.map.pieces.find((p) => p.piece === FARM_PIECE.house)
+      return !!house && isByHouseWork(house, at, POSITION_SLACK_TILES)
+    }
+    const second = typeof job.what === 'object' && job.what.garden === 'second'
+    const site =
+      job.place ??
+      this.map.pieces.find((p) => repairOfFrame(p.piece) === repair && (p.id === SECOND_BICA_ID) === second)?.position
+    return !!site && Math.hypot(site.x - at.x, site.y - at.y) <= PIECE_REACH_TILES + POSITION_SLACK_TILES
   }
 
   private setGardenView(): void {
@@ -1169,8 +1186,12 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.setLivestockView()
     // A bigger garden or a new animal raises the farm's theft ceiling at once (#651).
     this.setTheftView(now)
-    // A repair Tio finished (the tick settles his jobs) swaps its piece for everyone; a mended bridge opens its deck.
-    if (this.setRepairsView()) this.refreshCollision()
+    // A repair Tio finished (the tick settles his jobs) swaps its piece for everyone; a mended bridge opens its deck,
+    // and a renovated house has another room inside.
+    if (this.setRepairsView()) {
+      this.refreshCollision()
+      this.refreshRooms()
+    }
     // A coop or barn Tio made bigger has a new room inside.
     if (outcome.built) {
       if (
@@ -1448,7 +1469,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.barnCollision = roomCollision(this.barn, this.world.map, this.farm.doc.layout)
     this.coopCollision = roomCollision(this.coop, this.world.map, this.farm.doc.layout)
     this.farm.interior = this.roomMap(this.farm.doc.location.mapId)
-    this.bedroomCollision = roomCollision(this.deps.maps.bedroom, this.world.map, this.farm.doc.layout)
+    this.houseCollision = roomCollision(this.house, this.world.map, this.farm.doc.layout)
   }
   private relayout(): void {
     this.refreshRooms()

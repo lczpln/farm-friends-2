@@ -1,0 +1,23 @@
+{
+ "id": "hud-maquete-cozinha",
+ "label": "Carpintaria: maquete da casa, a cozinha que se encaixa",
+ "mode": "screen",
+ "size": [
+  256,
+  192
+ ],
+ "layers": [
+  "peca"
+ ],
+ "items": [
+  {
+   "piece": "maquete-cozinha",
+   "at": [
+    56,
+    86
+   ],
+   "anchor": "foot",
+   "layer": "peca"
+  }
+ ]
+}

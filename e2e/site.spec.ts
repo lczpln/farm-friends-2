@@ -88,7 +88,7 @@ test('the wiki links to the full XP table, navigates subjects and searches acros
   await expect(table).toBeInViewport()
   await expect(rows).toHaveCount(100)
   await expect(rows.last().locator('td').first()).toHaveText('100')
-  await expect(page.locator('#indice a')).toHaveCount(20)
+  await expect(page.locator('#indice a')).toHaveCount(21)
   await expect(page.locator('#indice a[aria-current]')).toHaveAttribute('href', '#xp')
   await expect(page.locator('#xp-tabela')).not.toBeFocused()
   await rows.last().scrollIntoViewIfNeeded()

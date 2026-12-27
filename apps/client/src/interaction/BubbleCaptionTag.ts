@@ -35,8 +35,14 @@ export class BubbleCaptionTag {
       .setVisible(false)
   }
 
-  /** Lays the line out under a bubble centred at (x, y), in world px. */
+  /** Shows the line under a bubble centred at (x, y), in world px. */
   show(caption: BubbleCaption, x: number, y: number): void {
+    this.layOut(caption)
+    this.container.setPosition(x, y).setScale(1).setAlpha(1).setVisible(true)
+  }
+
+  /** Lays the line out about its bubble's middle, and says how wide its tag is. */
+  layOut(caption: BubbleCaption): number {
     const { gap, padX, padY, coinGap, leadGap, durationScale, lockIcon, lockScale, warnColour } = BUBBLE_CAPTION
     const scene = this.container.scene
     const icon = caption.lock
@@ -76,7 +82,7 @@ export class BubbleCaptionTag {
     this.lead.setPosition(-Math.round(this.lead.width / 2), top + padY)
     this.symbol.setPosition(rowLeft, middle)
     this.label.setPosition(rowLeft + symbolWidth, middle - Math.round(this.label.height / 2))
-    this.container.setPosition(x, y).setScale(1).setAlpha(1).setVisible(true)
+    return width
   }
 
   hide(): void {

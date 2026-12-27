@@ -14,6 +14,7 @@ import {
   HOUR_MS,
   isWorkTime,
   hasFarmRepairSite,
+  isHouseRenovation,
   JOB_HELP_MINUTES,
   MINUTE_MS,
   tileToWorld,
@@ -33,7 +34,7 @@ import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
 import { HUD_SCENE } from '../constants/entryArt'
 import { HUD_FONT_KEY } from '../constants/entry'
-import { scaffoldFoot, SCAFFOLD } from '../constants/carpentry'
+import { houseScaffoldFrame, scaffoldFoot, SCAFFOLD } from '../constants/carpentry'
 import { CHARACTER_CYCLE } from '../constants/character'
 import { repairScaffold } from './repairFinish'
 import { Builder, type BuilderParts } from './Builder'
@@ -53,6 +54,7 @@ export const SITE = {
   padX: atDensity(5),
   padY: atDensity(3),
 }
+const THANKS = 'Valeu!'
 type SitePiece = { repair: RepairId; piece: { id: number; position: Vec2 }; image: Phaser.GameObjects.Image }
 interface SiteParts extends BuilderParts {
   ready: () => boolean
@@ -75,6 +77,7 @@ export class WorkSite {
   private located(job: Build) {
     const what = job.what
     if (!hasFarmRepairSite(what)) return job
+    if (isHouseRenovation(what)) return { ...job, place: this.parts.houseSite().place }
     const piece = this.pieces.find(
       (p) =>
         p.repair === what.repair && (p.piece.id === SECOND_BICA_ID) === ('garden' in what && what.garden === 'second'),
@@ -98,7 +101,11 @@ export class WorkSite {
   get scaffold() {
     return this.builder?.scaffold ?? this.waiting
   }
-  update(ms: number) {
+  /** Out of the yard (`inYard` false) its bar and Tio's words are hidden: they would show over the room. */
+  update(ms: number, inYard: boolean) {
+    this.inYard = inYard
+    this.bar?.setVisible(inYard)
+    this.builder?.showWords(inYard)
     if (!this.parts.ready()) return
     const pending = this.parts.delivery()
     if (pending && pending.startedAt !== this.seen && pending.startedAt !== this.waiting?.startedAt)
@@ -136,6 +143,7 @@ export class WorkSite {
   private tio: RemoteFigure | undefined
   private bar: FramedProgressBar | undefined
   private site: Vec2 | undefined
+  private inYard = true
   private minute = -1
   constructor(private parts: SiteParts) {
     const off = onRoomMessage<BuildHelp>(parts.room, FARM_MSG.buildHelp, (answer) => this.hear(answer))
@@ -190,7 +198,9 @@ export class WorkSite {
       const name = isPlacedBuildId(what)
         ? SCAFFOLD[what]
         : what && hasFarmRepairSite(what)
-          ? repairScaffold(what)
+          ? isHouseRenovation(what)
+            ? houseScaffoldFrame(this.parts.houseSite())
+            : repairScaffold(what)
           : undefined
       const frame = name ? this.parts.scene.textures.getFrame(PIECES_ATLAS_KEY, name) : null
       const height = frame
@@ -206,6 +216,15 @@ export class WorkSite {
         HUD_SCENE.progressFill,
       ).setDepth(DEPTH.names + 1)
     }
+  }
+
+  /** The house's scaffold went elsewhere, as the owner moved things about (#201): its bar and Tio go along. */
+  relocate(): void {
+    if (!this.job) return
+    this.job = this.located(this.job)
+    this.place(this.pieces)
+    this.builder?.destroy()
+    this.builder = undefined
   }
 
   private showTio(open: boolean, site: Vec2, now: number): void {
@@ -311,6 +330,7 @@ export class WorkSite {
     impact(this.site)
     const saved = '-' + JOB_HELP_MINUTES + ' min'
     say(answer.name + ' ajudou na obra! ' + saved, DURATION_ICON)
+    if (!this.inYard) return
     const label = scene.add
       .bitmapText(this.bar.x, this.bar.y - SITE.gap, HUD_FONT_KEY, saved)
       .setDepth(DEPTH.names + 2)
@@ -329,12 +349,17 @@ export class WorkSite {
         clock.destroy()
       },
     })
-    const tio = this.builder && !this.builder.gone ? this.builder.figure : this.tio
-    if (tio) {
-      const thanks = new PaperTag(scene, 'Valeu!', DEPTH.names + 2, SITE.padX, SITE.padY)
-      thanks.placeFoot(tio.foot.x, tio.foot.y - FARMER_HEAD_ABOVE_FOOT - SITE.gap)
-      thanks.setAlpha(1)
-      scene.time.delayedCall(SITE.thanksMs, () => thanks.destroy())
-    }
+    this.thank()
+  }
+
+  private thank(): void {
+    if (this.builder && !this.builder.gone) return this.builder.speak(THANKS, SITE.thanksMs)
+    if (!this.tio) return
+    const { scene } = this.parts
+    const { x, y } = this.tio.foot
+    const thanks = new PaperTag(scene, THANKS, DEPTH.names + 2, SITE.padX, SITE.padY)
+    thanks.placeFoot(x, y - FARMER_HEAD_ABOVE_FOOT - SITE.gap)
+    thanks.setAlpha(1)
+    scene.time.delayedCall(SITE.thanksMs, () => thanks.destroy())
   }
 }

@@ -6,7 +6,7 @@ import { villageFacts } from './model/village'
 import {
   BUILD_ID,
   MONJOLO,
-  OVEN,
+  MEAL_WAIT_HOURS,
   HOUR_MS,
   NURSERY_BATCH_MS,
   FRUIT_TREE_SPACING,
@@ -20,6 +20,7 @@ export const GUIDE_SECTION = {
   comeco: { title: 'Como começar', icon: 'broto' },
   fazendas: { title: 'Tipos de fazenda', icon: 'mapa' },
   clima: { title: 'Clima', icon: 'sol-nuvem' },
+  cozinha: { title: 'Cozinha e forno', icon: 'moqueca' },
   construcoes: { title: 'Construções e máquinas', icon: 'desbloqueio-galinheiro' },
   amigos: { title: 'Amigos', icon: 'amigos' },
   lugares: { title: 'Trilha, Morro e rio', icon: 'andar' },
@@ -185,7 +186,7 @@ export const BUILDINGS = {
     `A segunda horta começa com ${cols} × ${rows} canteiros e uma bica quebrada. Toque na placa ao lado de cada horta para ampliá-la.`,
   how: 'Fale com o Tio Cedinho na vila, abra a aba Obras e escolha onde construir na fazenda. O pagamento e os materiais são entregues na hora do pedido.',
   wait: (open: number, close: number): string =>
-    `O tempo de obra só corre das ${open}h às ${close}h, e o Tio Cedinho executa uma obra por vez (incluindo consertos).`,
+    `O tempo de obra só corre das ${open}h às ${close}h, e o Tio Cedinho executa uma obra por vez (incluindo consertos e a reforma da casa).`,
   help: (minutes: number): string =>
     `Amigos que visitarem sua fazenda podem ajudar: ao tocar na obra, o tempo cai ${minutes} minutos. Cada amigo pode ajudar uma vez por obra.`,
   head: ['Obra', 'Nível', 'Preço', 'Materiais', 'Trabalho'],
@@ -209,8 +210,8 @@ export const BUILDINGS = {
 
 /** What each finished repair does for the player; the ones the game does not take orders for have no line. */
 export const REPAIR_USE: Partial<Record<RepairId, string>> = {
-  forno:
-    'Assa pratos para vender ou recuperar energia. Cada fornada gasta uma lenha, pede ingredientes da mesma qualidade e leva o tempo indicado na receita (milho-pipoca não serve para fazer milho assado). Ingredientes com estrelas aumentam o preço de venda do prato, mas não mudam a energia que ele recupera.',
+  casa: 'Aumenta a casa e abre uma cozinha com fogão a lenha ao lado do quarto. Peça na aba Casa da carpintaria. Durante a obra você entra, sai e dorme normalmente, mas não pode mover a casa.',
+  forno: 'Assa pratos no quintal para vender ou recuperar energia.',
   viveiro: `Transforma uma fruta em uma muda da mesma árvore em ${NURSERY_BATCH_MS / HOUR_MS} horas, sem gastar réis (uma por vez). Mudas também podem ser compradas na feira da vila, das ${villageFacts.openHour}h às ${villageFacts.closeHour}h.`,
   monjolo: `Moenda de milho: coloque ${MONJOLO.units} milhos da mesma qualidade e volte em ${MONJOLO.hours} horas para retirar o fubá. Ele mantém as estrelas do milho e vale ${MONJOLO.price} réis sem estrelas no caixote.`,
   casinha: 'Traz o cachorro de guarda, que late para avisar quando alguém tenta roubar sua fazenda.',
@@ -222,10 +223,8 @@ export const REPAIR_USE: Partial<Record<RepairId, string>> = {
 }
 export const REPAIR_USE_TEXT = {
   title: 'Para que serve cada obra',
-  recipes: 'Receitas do forno a lenha',
-  eating: `Na sua fazenda, abra a Bolsa e toque em Comer. Se a energia estiver cheia, o prato fica na Bolsa. Depois de comer, espere ${OVEN.satietyHours} horas para comer de novo, mesmo que escolha outro prato. Toque no ícone do prato abaixo da barra de energia para ver quanto tempo falta.`,
-  ingredient: (name: string, units: number) => (units === 1 ? name : name.replace(/m$/, 'n') + 's'),
-  recipeHead: ['Receita', 'Nível', 'Ingrediente', 'Preparo', 'Energia', 'Venda sem estrelas'],
+  /** Before the link to the subject of the recipes. */
+  recipes: ' Veja as receitas em ',
   orchardTitle: 'Árvores frutíferas',
   orchardTips: [
     `Plante a muda na grama livre, deixando pelo menos ${FRUIT_TREE_SPACING} espaços de distância de outra árvore frutífera. Não precisa regar.`,
@@ -236,6 +235,39 @@ export const REPAIR_USE_TEXT = {
   greenhouse: (sizes: string): string => `Tamanho por etapa: ${sizes} canteiros.`,
   size: (side: number): string => `${side}\u00a0×\u00a0${side}`,
   spout: (hour: number): string => `Liga todo dia às ${hour}h.`,
+} as const
+
+/** Cooking, on the kitchen's stove and in the yard's oven. */
+export const COOKING = {
+  intro:
+    'Cozinhe o que você colhe, pesca e recolhe dos bichos. O prato vende por mais que os ingredientes, dá XP e devolve energia.',
+  placesTitle: 'Onde cozinhar',
+  stove: (level: number): string =>
+    `O fogão a lenha fica na cozinha, a reforma que aumenta a casa. Ela abre no nível ${level}.`,
+  oven: (level: number): string => `O forno a lenha fica no quintal. O conserto dele abre no nível ${level}.`,
+  order: 'Os dois são pedidos ao Tio Cedinho. Veja o preço em ',
+  howTitle: 'Como cozinhar',
+  how: [
+    'Toque no fogão ou no forno, escolha a receita e confirme. Cada prato gasta uma lenha, mas não gasta a sua energia.',
+    'Cabe um prato por vez em cada um. Ele cozinha mesmo com o jogo fechado e espera até você tirar.',
+    'Tirar o prato do fogo dá XP, e receitas mais trabalhosas dão mais. A tabela mostra o XP no nível em que a receita abre, e ele cresce com o seu nível.',
+    'Milho-pipoca não serve no lugar do milho.',
+  ],
+  /** Before the link to the fish and how rare each one is. */
+  fish: 'Onde a receita pede peixe comum, qualquer peixe de raridade comum serve, e o mais barato vai primeiro. Os incomuns e os raros nunca vão para a panela. Veja a raridade de cada um em ',
+  starsTitle: 'Pratos com estrelas',
+  stars: [
+    'Ingredientes com estrelas aumentam o preço de venda do prato, mas não mudam a energia que ele recupera.',
+    'No fogão, o ingrediente com menos estrelas decide as estrelas do prato. Os que têm menos estrelas são usados primeiro.',
+    'No forno, todos os ingredientes do prato precisam ter a mesma qualidade.',
+  ],
+  eatTitle: 'Como comer',
+  eat: `Na sua fazenda, abra a Bolsa e toque em Comer. Se a energia estiver cheia, o prato fica na Bolsa. Depois de comer, espere ${MEAL_WAIT_HOURS} horas para comer de novo, mesmo que escolha outro prato. Toque no ícone do prato abaixo da barra de energia para ver quanto tempo falta.`,
+  stoveRecipes: 'Receitas do fogão',
+  ovenRecipes: 'Receitas do forno',
+  head: ['Receita', 'Nível', 'Ingredientes', 'Preparo', 'Energia', 'XP', 'Venda sem estrelas'],
+  commonFish: (units: number): string => (units === 1 ? 'Peixe comum' : 'Peixes comuns'),
+  ingredient: (name: string, units: number): string => (units === 1 ? name : name.replace(/m$/, 'n') + 's'),
 } as const
 
 export const DECORATE = {

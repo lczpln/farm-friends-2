@@ -1,6 +1,7 @@
 /**
  * What each Nível opens: one list of chips per Nível, built from the modules that own the unlock Níveis (the crop
- * ladder, the energy bar, the garden, the forge, repairs, buildings, machines, animals, the mine, fishing spots and rods). A Nível with nothing has no row.
+ * ladder, the energy bar, the garden, the forge, repairs, buildings, machines, dishes, animals, the mine, fishing
+ * spots and rods). A Nível with nothing has no row.
  */
 import {
   AREA_TOOLS,
@@ -22,6 +23,7 @@ import { FIRST_LEVEL, LAST_LEVEL } from '../constants'
 import { BUILDINGS } from '../guideTexts'
 import { buildRows, machineRows } from './buildings'
 import { carpentryPieces } from './decorations'
+import { ovenDishes, stoveDishes } from './dishes'
 import { OPEN_SPOTS } from './fishing'
 import { repairRows } from './repairs'
 import { CARPENTRY, AREA_SHAPE, AREA_TOOL_LABEL, UNLOCK, toolIcon, toolWithTier } from '../texts'
@@ -78,6 +80,8 @@ function worldUnlocks(level: number): Unlock[] {
     if (build.nivel === level) out.push({ icon: build.icon, label: UNLOCK.build(BUILDINGS.name[build.id]) })
   for (const machine of machineRows())
     if (machine.nivel === level) out.push({ icon: machine.icon, label: UNLOCK.recipe(machine.name) })
+  for (const dish of [...stoveDishes, ...ovenDishes])
+    if (dish.level === level) out.push({ icon: dish.product, label: UNLOCK.dish(dish.name) })
   if (level === COW_NIVEL) out.push({ icon: 'leite', label: UNLOCK.cow })
   if (level === GOAT_NIVEL) out.push({ icon: 'leite-de-cabra', label: UNLOCK.goat })
   for (const offer of FISHING_SHOP) {

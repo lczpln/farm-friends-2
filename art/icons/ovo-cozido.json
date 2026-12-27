@@ -1,0 +1,61 @@
+{
+ "id": "ovo-cozido",
+ "label": "Ovo cozido",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao+2",
+   "B": "@algodao+1",
+   "C": "@algodao+3",
+   "D": "@algodao",
+   "E": "@algodao-1",
+   "F": "@laranja+2",
+   "G": "@laranja+1",
+   "H": "@algodao-2",
+   "I": "@milho+2",
+   "J": "@milho+1",
+   "K": "@laranja",
+   "L": "@milho",
+   "M": "@algodao-3",
+   "N": "@algodao-4"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "....................AAAB........",
+   "...................AAAABB.......",
+   "..................ACAAABBD......",
+   "..................AAAAABBD......",
+   ".................AAAAABBDDE.....",
+   ".................AAAABBDDEE.....",
+   "........BAAAAAD..BAABBBDDEE.....",
+   "......AAAAAAAAAAADBBBBDDEEEE....",
+   "....BAAAAFGGGAAAAAHDDDDEEEEE....",
+   "...BAAAAFIIJJGAAAAAEDDEEEEEE....",
+   "...AAAAFIJABJJKAAAAHHEEEEEEE....",
+   "..BAAAAGJJJJJLKAAAAHHEEEEEEE....",
+   "..BAAAAGJJJJLLKAAAAHEDDEEEE.....",
+   "..DAAAAKGLLLLKKAAAHHEEEEEEEM....",
+   "..DDAAAAAKKKKAAAAHHHHEEEEEHHH...",
+   "..EEDAAAAAAAAAAAHHHNEEEEMMHEEH..",
+   ".EEEEEEAAAAAAAHHHHMMMMMMMHMEHHH.",
+   ".EEHHHEHHHHHHHHHMMMHHHHHHMEEHHH.",
+   "..EEEHHHHHHHHHMMMHHHHHHMMEEHHH..",
+   "...EEEEHHHHNMMMHHHHMMEEEEHHHH...",
+   "....HEEEEEEEEEEEEEEEEEHHHHHH....",
+   ".......HHHHHEHEHHHHHHHHHH.......",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

@@ -73,6 +73,8 @@ export const ACTION = {
   decorate: 'decorate',
   sleep: 'sleep',
   wake: 'wake',
+  /** The kitchen's stove (#803): its recipe book, or the dish that is ready on it. */
+  cook: 'cook',
   /** A visitor at a friend's gate goes back out to the trail (#168, #337). */
   goHome: 'go-home',
   /** A friend's gate on the trail: go in to visit their farm (#337). */
@@ -250,6 +252,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   decorate: 'Usar',
   sleep: 'Dormir',
   wake: 'Acordar',
+  cook: 'Cozinhar',
   'go-home': 'Voltar',
   visit: 'Visitar',
   befriend: 'Adicionar',
@@ -330,6 +333,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   decorate: 'mao',
   sleep: 'lua',
   wake: 'olho',
+  cook: 'desbloqueio-cozinha',
   'go-home': 'casa',
   // A friend's gate offers a visit, any other neighbour's a friend request.
   visit: 'seta-direita',

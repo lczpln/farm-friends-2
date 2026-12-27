@@ -11,7 +11,9 @@
  */
 import type { Biome, CharacterLook } from '../account'
 import type { BarnAnimalKind, BarnSize } from '../constants/barn'
+import type { DishId } from '../constants/dishes'
 import type { OvenProduct } from '../constants/oven'
+import type { StoveProduct } from '../constants/stove'
 import type { MachineId } from '../constants/machines'
 import type { PlacedBuildId } from '../constants/construction'
 import type { BuildId } from '../constants/builds'
@@ -48,7 +50,7 @@ export interface PlayerDoc {
   /** Eating is capped: no food restores energy before this time (design 6g, decided). */
   satisfiedUntil: EpochMs
   /** What to show beside the energy bar while the shared wait lasts. */
-  lastMeal: OvenProduct | null
+  lastMeal: DishId | null
   /** REPUTATION_MIN (Malandro) to REPUTATION_MAX (Gente Boa) as of `reputationDay`; read it with `reputationOf`. */
   reputation: number
   /** The Brasília day (`brazilDay`) `reputation` was last written (version 35, #646): the drift counts from it. */
@@ -91,7 +93,9 @@ export interface PlayerDoc {
   /** Permanent recipes learned from Dona Cida. A finished craft stays on the bench until collected. */
   recipes: MachineId[]
   /** Absent on older farms and whenever a workshop is empty. */
-  oven?: { product: OvenProduct; quality: number; startedAt: EpochMs; readyAt: EpochMs }
+  oven?: CookingDish<OvenProduct>
+  /** The kitchen's stove (#803): the dish stays on it until taken. */
+  stove?: CookingDish<StoveProduct>
   mill?: { quality: number; startedAt: EpochMs; readyAt: EpochMs }
   nursery?: { sapling: string; startedAt: EpochMs; readyAt: EpochMs }
   bench: { machine: MachineId; startedAt: EpochMs; readyAt: EpochMs } | null
@@ -145,6 +149,14 @@ export interface PlayerDoc {
   orders: OrderBoard
   /** The stall before the farm's gate on the trail, and what this player bought at others' (version 39, #756). */
   stall: StallState
+}
+
+/** A dish on the fire, or done and waiting to be taken. */
+export interface CookingDish<Product extends DishId> {
+  product: Product
+  quality: Quality
+  startedAt: EpochMs
+  readyAt: EpochMs
 }
 
 /** A stall (stall/stall.ts). */

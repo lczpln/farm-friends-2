@@ -22,6 +22,8 @@ import {
   FORGE_UPGRADES,
   GOAT_NIVEL,
   GARDEN_STEPS,
+  OVEN,
+  STOVE,
   levelSpan,
   maxEnergyForLevel,
   totalXpToReach,
@@ -166,6 +168,7 @@ describe('timeline', () => {
     for (const offer of FISHING_SHOP) add(offer.nivel, offer.name)
     for (const build of buildRows()) add(build.nivel, UNLOCK.build(BUILDINGS.name[build.id]))
     for (const machine of machineRows()) add(machine.nivel, UNLOCK.recipe(machine.name))
+    for (const dish of [...STOVE.recipes, ...OVEN.recipes]) add(dish.level, UNLOCK.dish(dish.name))
     for (const spot of OPEN_SPOTS) add(spot.level, UNLOCK.spot(spot.name))
     for (const step of CHEST_STEPS) add(step.level, UNLOCK.chest(step.slots))
     add(MINE_OPEN_LEVEL, UNLOCK.mine)
@@ -286,6 +289,12 @@ describe('smart search', () => {
   it('answers nothing to an empty search or to a word that is nowhere', () => {
     expect(searchIndex(index, '   ').scores.size).toBe(0)
     expect(searchIndex(index, 'helicoptero').scores.size).toBe(0)
+  })
+
+  it('does not take a word that says nothing for a form of a synonym, unless it is that very word', () => {
+    const page = buildIndex(['Como começar', 'Toque em Comer', 'Quem é quem'].map((text) => ({ title: '', text })))
+    expect([...searchIndex(page, 'comida').scores.keys()]).toEqual([1])
+    expect([...searchIndex(page, 'npc').scores.keys()]).toEqual([2])
   })
 
   it('writes the synonyms the way words are compared', () => {

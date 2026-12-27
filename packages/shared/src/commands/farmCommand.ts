@@ -1,6 +1,8 @@
 import type { TheftScene } from '../village/theftLetters'
 import { treeForSapling, treeForFruit } from '../items/treeSapling'
+import { isDish, type DishId } from '../constants/dishes'
 import { isOvenProduct, type OvenProduct } from '../constants/oven'
+import { isStoveProduct, type StoveProduct } from '../constants/stove'
 import { GARDEN_STEPS } from '../farming/garden'
 import { isMachineId, type MachineId } from '../constants/machines'
 import { isPlaceableId, type PlaceableId } from '../layout/decoration'
@@ -73,8 +75,12 @@ export const FARM_COMMAND = {
   mover: 'mover',
   bica: 'bica',
   assar: 'assar',
+  /** Eats a dish from the Bolsa, the oven's or the stove's. */
   comerFornada: 'comerFornada',
   retirarFornada: 'retirarFornada',
+  /** Puts a dish on the kitchen's stove (#803): the rules pick the ingredients in the Bolsa. */
+  cozinhar: 'cozinhar',
+  tirarDoFogao: 'tirarDoFogao',
   fazerMuda: 'fazerMuda',
   pegarMuda: 'pegarMuda',
   moerMilho: 'moerMilho',
@@ -306,9 +312,11 @@ export type PlayerCommand =
   | MilkCommand
   | MoveCommand
   | { type: typeof FARM_COMMAND.readBuild; startedAt: number }
-  | { type: typeof FARM_COMMAND.comerFornada; product: OvenProduct; quality: number }
+  | { type: typeof FARM_COMMAND.comerFornada; product: DishId; quality: number }
   | { type: typeof FARM_COMMAND.assar; product: OvenProduct; quality: number }
   | { type: typeof FARM_COMMAND.retirarFornada }
+  | { type: typeof FARM_COMMAND.cozinhar; product: StoveProduct }
+  | { type: typeof FARM_COMMAND.tirarDoFogao }
   | { type: typeof FARM_COMMAND.moerMilho; quality: number }
   | { type: typeof FARM_COMMAND.fazerMuda; fruit: string; quality: number }
   | { type: typeof FARM_COMMAND.pegarMuda; sapling: string }
@@ -408,10 +416,15 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     case FARM_COMMAND.construirMaquina:
       return isMachineId(raw.machine) ? { type: raw.type, machine: raw.machine } : null
     case FARM_COMMAND.comerFornada:
+      return isQuality(raw.quality) && isDish(raw.product)
+        ? { type: raw.type, product: raw.product, quality: raw.quality }
+        : null
     case FARM_COMMAND.assar:
       return isQuality(raw.quality) && isOvenProduct(raw.product)
         ? { type: raw.type, product: raw.product, quality: raw.quality }
         : null
+    case FARM_COMMAND.cozinhar:
+      return isStoveProduct(raw.product) ? { type: raw.type, product: raw.product } : null
     case FARM_COMMAND.moerMilho:
       return isQuality(raw.quality) ? { type: raw.type, quality: raw.quality } : null
     case FARM_COMMAND.fazerMuda:
@@ -423,6 +436,7 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
         ? { type: raw.type, sapling: raw.sapling }
         : null
     case FARM_COMMAND.retirarFornada:
+    case FARM_COMMAND.tirarDoFogao:
     case FARM_COMMAND.pegarFuba:
     case FARM_COMMAND.pegarMaquina:
     case FARM_COMMAND.deitar:

@@ -18,6 +18,7 @@ import {
   placedMapPiece,
   type PlaceableId,
   canMovePiece,
+  isUnderWork,
   guardDogBy,
   pieceOf,
   PLACED_PIECE_FIRST_ID,
@@ -202,8 +203,7 @@ export class MovePiece {
     const index = map.pieces.findIndex((piece) => piece.id === id)
     const piece = map.pieces[index]
     const image = images[index]
-    const job = session.store.doc.builds[0]
-    if (piece && job?.place && same(piece.position, job.place)) {
+    if (piece && isUnderWork(session.store.doc, piece)) {
       this.p.toast.show('Obra em andamento')
       return
     }
@@ -341,7 +341,7 @@ export class MovePiece {
   private farm() {
     const { ground, wilds, fieldOrigin, store } = this.p.session
     return {
-      interior: this.p.interior()?.bedroom,
+      interior: this.p.interior()?.roomMap,
       occupants: [this.p.walker.position, ...this.p.occupants()],
       ground,
       wilds,

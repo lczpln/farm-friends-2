@@ -64,7 +64,7 @@ export const SECTION_TEXT = {
     title: 'Carpintaria',
     icon: 'tora',
     intro: (open: number, close: number) =>
-      `Converse com o Tio Cedinho na vila e abra a aba Obras. Ele faz uma obra por vez e trabalha das ${open}h às ${close}h — o que faltar continua no dia seguinte.`,
+      `Converse com o Tio Cedinho na vila e abra a aba Obras. A reforma da casa fica na aba Casa. Ele faz uma obra por vez e trabalha das ${open}h às ${close}h — o que faltar continua no dia seguinte.`,
   },
   decoracao: {
     title: 'Decoração',
@@ -188,11 +188,12 @@ export const ENERGY = {
   bar: (base: number, step: number, every: number, cap: number, capLevel: number): string =>
     `Arar, plantar, regar, cortar, minerar e pescar gastam energia. Você começa com ${base} pontos e ganha mais ${step} a cada ${every} níveis, até chegar a ${cap} no nível ${capLevel}.`,
   afterCap: (step: number, every: number): string =>
-    `Depois desse nível, o limite continua subindo: mais ${step} pontos a cada ${every} níveis, sem teto.`,
+    `Depois desse nível, o limite continua subindo: mais ${step} ${step === 1 ? 'ponto' : 'pontos'} a cada ${every} níveis, sem teto.`,
   regen: (minutes: string): string => `A energia se recupera sozinha, mesmo com o jogo fechado: ${minutes}.`,
   perPoint: (minutes: number): string => (minutes === 1 ? 'um ponto por minuto' : `um ponto a cada ${minutes} minutos`),
   sleep: (times: string): string =>
     `Para recuperar mais depressa, entre em casa, toque na esteira e escolha Dormir. A energia volta ${times} mais rápido — e continua recuperando mesmo com o jogo fechado.`,
+  eat: 'Comer um prato também devolve energia, na hora. Veja como fazer e quanto cada um recupera em ',
   cast: (energy: number): string => `Cada lançamento da vara de pescar gasta ${energy} de energia.`,
   costs: (till: number, plant: number, water: number, harvest: number): string =>
     harvest === 0
@@ -211,10 +212,11 @@ export const XP = {
   harvest: 'Colher é o que mais dá XP — o valor de cada cultura aparece no cartão dela.',
   side: (share: string): string =>
     `Cortar árvores, quebrar pedras, minerar e pescar também dão XP: cerca de ${share} do que a mesma energia renderia colhendo na horta.`,
+  cooking: 'Cozinhar também dá XP, na hora de tirar o prato do fogo. Veja quanto em ',
   restedTitle: 'XP em dobro (descansado)',
   jar: 'Cada hora fora do jogo — ou dormindo na esteira — junta uma borboleta no pote da varanda (vaga-lumes à noite). Quando você entra na fazenda, elas deixam verde o anel do seu nível.',
   double:
-    'Enquanto o anel estiver verde, suas colheitas dão XP em dobro. O bônus vale só para colheitas: cortar, quebrar pedras, minerar e pescar continuam dando o XP normal.',
+    'Enquanto o anel estiver verde, suas colheitas dão XP em dobro. O bônus vale só para colheitas: cortar, quebrar pedras, minerar, pescar e cozinhar continuam dando o XP normal.',
   rested: (share: string, cap: string, hours: string): string =>
     `Cada hora descansada acumula bônus equivalente a ${share} do XP do seu nível, até o máximo de ${cap} (com ${hours} fora).`,
   restedCap: (spans: number): string => (spans === 1 ? 'um nível inteiro' : `${spans} níveis inteiros`),
@@ -291,6 +293,7 @@ export const CARPENTRY = {
     viveiro: 'Viveiro',
     bica: 'Bica',
     estacao: 'Estação do tempo',
+    casa: 'Cozinha',
   } satisfies Record<RepairId, string>,
   order: (name: string, stage: number) => (stage === 1 ? name : `${name} · etapa ${stage}`),
   pricesTitle: 'Preços e materiais',
@@ -347,6 +350,7 @@ export const UNLOCK = {
   mine: 'A mina abre',
   build: (name: string): string => `Obra: ${name}`,
   recipe: (name: string): string => `Receita: ${name}`,
+  dish: (name: string): string => `Prato: ${name}`,
   cow: 'Vaca no celeiro',
   goat: 'Cabra no celeiro',
   spot: (name: string): string => `Pesca: ${name}`,
@@ -380,6 +384,7 @@ export const FISHING = {
     timing: (day: number, night: number): string =>
       `O clima que conta é o do rio na hora do lançamento. O horário que vale é o da mordida. O dia vai das ${day}h às ${night}h, no horário de Brasília. O resto é noite.`,
     album: 'Os peixes que você já pegou ficam no Álbum de pesca, no seu perfil, com o maior tamanho de cada um.',
+    cook: 'Peixe também vira prato no fogão e no forno. Veja as receitas em ',
   },
   period: { day: 'Dia', night: 'Noite', both: 'Dia e noite' },
   rainLabel: 'com chuva',
@@ -426,7 +431,8 @@ export const WILDS = {
     min === max ? `${min} de ${name.toLowerCase()}` : `${min} a ${max} de ${name.toLowerCase()}`,
   pricesTitle: 'Quanto valem os materiais',
   pricesHead: ['Material', 'Venda'],
-  pricesNote: 'Vale mais a pena guardar a lenha e a pedra: as obras do Tio Cedinho pedem bastante das duas.',
+  pricesNote:
+    'Vale mais a pena guardar a lenha e a pedra: as obras do Tio Cedinho pedem bastante das duas, e cada prato feito no fogão ou no forno gasta uma lenha.',
   factsTitle: 'Árvores, tocos e mato',
   axe: 'As batidas da tabela são com o machado mais simples que corta cada coisa. Cada metal melhor economiza uma batida, até sobrar uma só.',
   stump: (regrow: string, sapling: string): string =>
@@ -464,6 +470,7 @@ export const ANIMALS = {
       : `Cada bicho come ${portions} porções por noite. Lembre de tocar no cocho para encher antes da meia-noite.`,
   streak: (steps: string): string =>
     `Bicho alimentado toda noite produz com mais qualidade: as estrelas sobem após ${steps} noites seguidas. Se passar uma noite sem comer, a contagem recomeça.`,
+  cook: 'Ovo e leite de vaca também são ingredientes do fogão da cozinha. Veja as receitas em ',
   buildLink: 'Preços e materiais das obras estão em ',
   barnTitle: 'Celeiro',
   barnSizes: (sizes: string): string =>
@@ -479,7 +486,7 @@ export const ANIMALS = {
 
 export const VILLAGE = {
   sellTitle: 'Vender',
-  sellSearch: 'vender peixe ovo leite queijo lenha pedra',
+  sellSearch: 'vender peixe ovo leite queijo prato lenha pedra',
   sell: (ratio: string): string =>
     `Coloque sua colheita no caixote da fazenda: o Danilo passa à meia-noite, leva tudo e paga o valor cheio (se mudar de ideia antes disso, retire pela aba “Na caixa”). Precisa do dinheiro na hora? Venda na barraca da Tia Lurdinha, que paga imediatamente, mas ${ratio} do valor.`,
   hours: (open: number, close: number): string =>
@@ -519,7 +526,7 @@ export const VILLAGE = {
     cida: 'É a ferreira da vila. Melhora suas ferramentas, funde minérios em barras e vende as receitas das máquinas.',
     ana: 'Sua prima, dona do Pancho, da Pantufa e da Pandora. Vende varas e iscas e adora contar como ganhou seus prêmios de pesca — a cada história, o peixe cresce.',
     cedinho:
-      'Marido da Tia Lurdinha. Aposentou, mas não para quieto: vive de café e faz a própria cerveja. Na carpintaria, faz obras, vende enfeites e prevê o tempo de amanhã na sua fazenda.',
+      'Marido da Tia Lurdinha. Aposentou, mas não para quieto: vive de café e faz a própria cerveja. Na carpintaria, faz obras, reforma a sua casa, vende enfeites e prevê o tempo de amanhã na sua fazenda.',
   } satisfies Record<VillageNpcId, string>,
   danilo: 'É o entregador. À meia-noite, paga o que está no caixote e deixa as cartas no correio.',
 } as const

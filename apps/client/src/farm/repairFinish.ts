@@ -8,7 +8,7 @@ import {
 } from '@ff2/shared'
 import { REPAIR_UNLOCK_WORDS } from '../constants/carpentry'
 
-type Repair = Exclude<BuildWhat, string>
+export type Repair = Exclude<BuildWhat, string>
 
 const TITLE: Record<RepairUnlock, string> = {
   [REPAIR_UNLOCK.dog]: 'Casinha consertada',
@@ -25,6 +25,7 @@ const TITLE: Record<RepairUnlock, string> = {
   [REPAIR_UNLOCK.baking]: 'Forno consertado',
   [REPAIR_UNLOCK.nursery]: 'Viveiro consertado',
   [REPAIR_UNLOCK.flour]: 'Monjolo consertado',
+  [REPAIR_UNLOCK.kitchen]: 'Cozinha pronta',
   [REPAIR_UNLOCK.soon]: '',
 }
 
@@ -33,6 +34,11 @@ export function repairSealText({ repair, level }: Repair) {
   if (!unlock || unlock === REPAIR_UNLOCK.soon) return
   const detail = unlock === REPAIR_UNLOCK.dog ? 'chegou o cachorro' : REPAIR_UNLOCK_WORDS[unlock]
   return TITLE[unlock] + '\n' + detail
+}
+
+/** The same news on one line, for a toast. */
+export function repairDoneNote(repair: Repair): string {
+  return (repairSealText(repair) ?? '').replace('\n', ': ')
 }
 
 export function repairFinishLine({ repair, level }: Repair, random = Math.random) {

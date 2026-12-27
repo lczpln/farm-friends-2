@@ -158,9 +158,11 @@ function matchesFor(word: string, index: SearchIndex): Map<string, number> {
     else if (known.startsWith(word)) found.set(known, MATCH_WEIGHT.prefix)
   }
   const meanings = SYNONYMS[word] ?? SYNONYMS[Object.keys(SYNONYMS).find((key) => sameForm(key, word)) ?? ''] ?? []
+  // An ignored word counts only when it is the synonym itself: "quem" for "npc", never "como" for "comer".
+  const means = (meaning: string, known: string): boolean =>
+    IGNORED_WORDS.has(known) ? meaning === known : sameForm(meaning, known)
   for (const known of index.vocabulary.keys()) {
-    if (!found.has(known) && meanings.some((meaning) => sameForm(meaning, known)))
-      found.set(known, MATCH_WEIGHT.synonym)
+    if (!found.has(known) && meanings.some((meaning) => means(meaning, known))) found.set(known, MATCH_WEIGHT.synonym)
   }
   return found
 }

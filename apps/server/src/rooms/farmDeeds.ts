@@ -40,6 +40,8 @@ type NothingToSee = (typeof FARM_COMMAND)[
   | 'buySeed'
   | 'equipFishingGear'
   | 'comerFornada'
+  | 'cozinhar'
+  | 'tirarDoFogao'
   | 'cast'
   | 'reel'
   | 'growGarden'

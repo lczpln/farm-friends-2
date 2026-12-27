@@ -1,5 +1,6 @@
 import { CollisionGrid } from '../collision/CollisionGrid'
 import { FOOTPRINT_HALF_SIZE_TILES } from '../constants/movement'
+import { HOUSE_PIECE } from '../constants/reach'
 import { FARM_REFUSAL } from '../farming/plots'
 import type { Vec2 } from '../iso/vector'
 import type { GameMap } from '../maps/GameMap'
@@ -15,6 +16,10 @@ import type { PlacementFarm } from './placement'
 
 /** Same approach point used by the sleep action. The mat may be reachable only on its far side. */
 export const BED_SIDE = { x: 1.5, y: 2.5 }
+/** Where the farmer cooks from (#803): before the fire, whose mouth and pan stay in sight beside him. */
+export const STOVE_SIDE = { x: 7.875, y: 1.5 }
+/** This near it (tiles) he still stands before the fire: a machine may stand right beside him. */
+const STOVE_SIDE_SLACK = 0.3
 
 /** The machines and decorations the owner put in this room. */
 export function roomPlaced(yard: GameMap, layout: FarmLayout, area: string = INTERIOR_MAP.house) {
@@ -72,6 +77,7 @@ export function checkInteriorPlacement(farm: PlacementFarm, ref: MoveRef, positi
   }
   const barn = barnSize(room)
   const size = roomSize(room)
+  const cooks = room.pieces.some(({ piece }) => piece === HOUSE_PIECE.stove)
   if (
     barn
       ? barnStations(barn).some(({ approach }) => !reachesNear(grid, reached, approach, 0.25))
@@ -79,7 +85,8 @@ export function checkInteriorPlacement(farm: PlacementFarm, ref: MoveRef, positi
         ? coopStations(size).some(
             ({ nest, feeder }) => !reachesNear(grid, reached, nest, 1.5) || !reachesNear(grid, reached, feeder, 1.5),
           )
-        : !reachesNear(grid, reached, BED_SIDE, 0.5)
+        : !reachesNear(grid, reached, BED_SIDE, 0.5) ||
+          (cooks && !reachesNear(grid, reached, STOVE_SIDE, STOVE_SIDE_SLACK))
   )
     return FARM_REFUSAL.cutsPath
   if (pieces.some((p) => !reachesNear(grid, reached, p.position, 1))) return FARM_REFUSAL.cutsPath

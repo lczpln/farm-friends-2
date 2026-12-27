@@ -1,3 +1,5 @@
+import { atDensity, HOUSE_PIECE } from '@ff2/shared'
+
 export const DOOR_SHAKE_ART_PX = 1
 export const DOOR_SHAKE_MS = 60
 export const KNOCK_INSIDE_DB = -6
@@ -12,3 +14,42 @@ export const KNOCK_END_MS = KNOCK_SECOND_MS + 90 + 120
 export const DOOR_OPEN_MS = 150
 export const INTERIOR_FADE_OUT_MS = 250
 export const INTERIOR_FADE_IN_MS = 250
+
+/** What a room draws over the dark round it, from its boards up. People, and what they walk round, stand at `people` + y. */
+export const ROOM_LAYER = {
+  boards: 2,
+  shadow: 2.4,
+  againstWall: 2.5,
+  sill: 3,
+  walkTarget: 8,
+  footShadow: 9,
+  people: 10,
+} as const
+
+/** How the farmhouse's pieces stand (by atlas frame); one not named here is its boards, its walls or lies on the floor. */
+export const HOUSE_LOOK = {
+  sill: 'quarto-soleira',
+  /** Hung on the bedroom's wall, this high over its place on the floor. */
+  window: 'janela',
+  windowLift: atDensity(17),
+  freeStanding: new Set<string>(['mesinha', 'banquinho']),
+  /** The kitchen's furniture: nobody ever walks behind it. */
+  againstWall: new Set<string>(['cozinha-armario', HOUSE_PIECE.stove, 'cozinha-pia']),
+  /** The walls' and the sink's shadows would fall outside the room. */
+  castsShadow: new Set<string>(['esteira', 'mesinha', 'banquinho', 'cozinha-armario', HOUSE_PIECE.stove]),
+} as const
+
+/**
+ * The farmhouse seen grown for the first time, from inside: the view opens on the new part (tiles), where the dust of the
+ * work still hangs, and goes back to the farmer after `lookMs`. A phone's view on the farmer would leave it out.
+ */
+export const HOUSE_GROWN = {
+  middle: { x: 8, y: 3 },
+  lookMs: 1_500,
+  dust: [
+    { x: 7, y: 1.5 },
+    { x: 9, y: 2.5 },
+    { x: 7, y: 4 },
+    { x: 9, y: 5 },
+  ],
+} as const

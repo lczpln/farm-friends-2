@@ -153,6 +153,7 @@ export const UNLOCK_ICON: Readonly<Record<BuildingUnlock, string>> = {
   [UNLOCK.celeiro8]: 'desbloqueio-celeiro',
   [UNLOCK.celeiro12]: 'desbloqueio-celeiro',
   [UNLOCK.casinha]: 'casa',
+  [UNLOCK.cozinha]: 'desbloqueio-cozinha',
 }
 
 export const LETTER_TEXT = {
@@ -225,6 +226,7 @@ const UNLOCK_NEWS: Readonly<Record<BuildingUnlock, string>> = {
   [UNLOCK.celeiro8]: 'a ampliação do celeiro para 8 baias',
   [UNLOCK.celeiro12]: 'a ampliação do celeiro para 12 baias',
   [UNLOCK.casinha]: 'a casinha do cachorro',
+  [UNLOCK.cozinha]: 'a cozinha da casa',
 }
 
 /** A tool uses the same name and tier icon as in the forge. */

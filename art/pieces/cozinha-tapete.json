@@ -1,0 +1,106 @@
+{
+ "id": "cozinha-tapete",
+ "label": "Tapete da cozinha",
+ "footprint": false,
+ "parts": [
+  {
+   "id": "pano",
+   "material": "@capacho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     122,
+     3,
+     56
+    ],
+    "at": [
+     0,
+     1.5,
+     0
+    ]
+   },
+   "values": {
+    "brightness": 0.06
+   }
+  },
+  {
+   "id": "faixas",
+   "material": "@telhado",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       12,
+       3.6,
+       56
+      ],
+      "at": [
+       -48,
+       1.5,
+       0
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       12,
+       3.6,
+       56
+      ],
+      "at": [
+       48,
+       1.5,
+       0
+      ]
+     }
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  {
+   "id": "fios",
+   "material": "@agua",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       5,
+       3.6,
+       56
+      ],
+      "at": [
+       -34,
+       1.5,
+       0
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       5,
+       3.6,
+       56
+      ],
+      "at": [
+       34,
+       1.5,
+       0
+      ]
+     }
+    ]
+   },
+   "outline": false
+  }
+ ],
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "As listras são de pano liso, cada uma de uma cor."
+  }
+ ]
+}

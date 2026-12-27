@@ -22,6 +22,8 @@ import {
   INVENTORY,
   TREE_SEED,
   FARM_COMMAND,
+  orderRepair,
+  settleBuilds,
   type PlayerCommand,
 } from '@ff2/shared'
 import { describe, it, expect, vi } from 'vitest'
@@ -29,7 +31,7 @@ import { createBagView, createFarmBagViews, outgoingEntries, gearLock } from './
 import { buyAction } from './shopActions'
 import type { FarmSession } from './FarmSession'
 import { decorationView } from '../village/DecorationGrid'
-import { repairView } from '../village/CarpentrySheet'
+import { houseView, repairView } from '../village/CarpentrySheet'
 
 const at = (month: number) => Date.UTC(2026, month - 1, 10, 12)
 const cell = { x: 110, y: 260 }
@@ -314,6 +316,35 @@ describe('the shared shop receipt', () => {
     ])
     view.actionOf?.(entry)?.run?.(1, cell)
     expect(order).toHaveBeenCalledWith('casinha', cell)
+  })
+  it('offers the farmhouse one room at a time, and nothing past the kitchen (#201)', () => {
+    const doc = player()
+    const order = vi.fn()
+    let now = at(6)
+    const model = { place: vi.fn(), enter: vi.fn(), leave: vi.fn(), target: cell }
+    const view = houseView(doc, () => now, model, order)
+    const room = view.whole!()!
+    expect(view.actionOf?.(room)).toMatchObject({ label: 'Libera no nível 15', disabled: true })
+    doc.progress.level = 15
+    doc.wallet.reis = 35_000
+    addItem(doc.inventory, 'lenha', 60)
+    expect(view.detailsOf?.(room, 1)?.[0]).toEqual([
+      { icon: 'lenha' },
+      { text: '60', warn: false },
+      { icon: 'pedra' },
+      { text: '40', warn: true },
+    ])
+    addItem(doc.inventory, 'pedra', 40)
+    expect(view).toMatchObject({ heading: 'Próximo cômodo' })
+    view.actionOf?.(room)?.run?.(1, cell)
+    expect(order).toHaveBeenCalledWith('casa', cell)
+    expect(orderRepair(doc, 'casa', now, true)).toBeNull()
+    expect(view).toMatchObject({ heading: 'Em obra' })
+    expect(view.actionOf?.(room)).toMatchObject({ label: 'Em andamento', disabled: true })
+    now = doc.builds[0]!.readyAt
+    settleBuilds(doc, now)
+    expect(view).toMatchObject({ heading: 'A casa hoje' })
+    expect(view.actionOf?.(room)).toMatchObject({ label: 'Pronta', disabled: true })
   })
 })
 

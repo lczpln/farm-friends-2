@@ -1,0 +1,188 @@
+{
+ "id": "cozinha-piso",
+ "label": "Piso da cozinha",
+ "footprint": false,
+ "parts": [
+  {
+   "id": "ladrilho",
+   "material": "ladrilho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     339.375,
+     12,
+     543
+    ],
+    "at": [
+     11.3125,
+     -6,
+     0
+    ]
+   },
+   "outline": false
+  },
+  {
+   "id": "trinca",
+   "outline": false,
+   "pixels": {
+    "at": [
+     -60,
+     0,
+     60
+    ],
+    "on": {
+     "part": "ladrilho",
+     "face": "top"
+    },
+    "legend": {
+     "d": "@tijolo-1",
+     "m": "@tijolo",
+     "l": "@tijolo+2"
+    },
+    "rows": [
+     "d.........",
+     ".d........",
+     ".dl.......",
+     "..dd......",
+     "...ldd....",
+     ".....ldd..",
+     ".......ld.",
+     "........d."
+    ]
+   }
+  },
+  {
+   "id": "lasca",
+   "outline": false,
+   "pixels": {
+    "at": [
+     84,
+     0,
+     170
+    ],
+    "on": {
+     "part": "ladrilho",
+     "face": "top"
+    },
+    "legend": {
+     "d": "@tijolo-1",
+     "m": "@tijolo",
+     "l": "@tijolo+2"
+    },
+    "rows": [
+     "mmdd",
+     "mdd.",
+     "dd..",
+     "d..."
+    ]
+   }
+  },
+  {
+   "id": "gasto",
+   "outline": false,
+   "pixels": {
+    "at": [
+     20,
+     0,
+     215
+    ],
+    "on": {
+     "part": "ladrilho",
+     "face": "top"
+    },
+    "legend": {
+     "d": "@tijolo-1",
+     "m": "@tijolo",
+     "l": "@tijolo+2"
+    },
+    "rows": [
+     ".d......",
+     "d.l..d..",
+     "..d.l...",
+     ".l....d."
+    ]
+   }
+  },
+  {
+   "id": "filete",
+   "material": "@tijolo",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "size": [
+       339.375,
+       12.6,
+       6
+      ],
+      "at": [
+       11.3125,
+       -6,
+       268.5
+      ]
+     },
+     {
+      "solid": "box",
+      "size": [
+       6,
+       12.6,
+       543
+      ],
+      "at": [
+       178,
+       -6,
+       0
+      ]
+     }
+    ]
+   },
+   "outline": false,
+   "values": {
+    "brightness": -0.06
+   }
+  },
+  {
+   "id": "soleira",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "size": [
+     22.625,
+     12,
+     543
+    ],
+    "at": [
+     -169.6875,
+     -6,
+     0
+    ]
+   },
+   "values": {
+    "brightness": -0.05
+   }
+  },
+  {
+   "id": "testeira",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     364,
+     14,
+     545
+    ],
+    "at": [
+     0,
+     -9,
+     0
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {
+   "axis": "detail",
+   "why": "O ladrilho é calmo de propósito: quem se destaca são os móveis e quem cozinha."
+  }
+ ]
+}

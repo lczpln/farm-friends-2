@@ -1,0 +1,61 @@
+{
+ "id": "pamonha",
+ "label": "Pamonha",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@grama+2",
+   "B": "@grama-2",
+   "C": "@grama+1",
+   "D": "@grama",
+   "E": "@grama-1",
+   "F": "@milho",
+   "G": "@milho+1",
+   "H": "@algodao",
+   "I": "@algodao+1",
+   "J": "@grama-4",
+   "K": "@palha+1",
+   "L": "@palha-1",
+   "M": "@milho-1",
+   "N": "@grama-3"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "........................AAB.....",
+   "....................AAAACB......",
+   "..................AAADCCEB......",
+   ".................AACCCEEB.......",
+   ".................ACCCEEB........",
+   "................ACCEEEEBFGGF....",
+   "................ACEEDBBFHIIGF...",
+   "................CEEEBBHHGGGIFF..",
+   "............CCDDEJBBFFFGGGGGFF..",
+   ".........CCKLCDEDFGFFGGGGGGFFF..",
+   ".......CCACKLDCDDDFGGGGGGGFFFF..",
+   "......ACADDCKLCDDDFGGGGGGFFFFF..",
+   ".....CCCDCCCKLDDEBEFGGGGFFFFFF..",
+   "....CDDCCCCCKLEEEEEFGGGFFFFFF...",
+   "...CCCCCCCCEEKLEEEBFFFFFFFFF....",
+   "...CCCCCCEEDDKLEEBBBMFFFFFF.....",
+   "...CCCCDEDDDEKLENNBBDCCCCCC.....",
+   "..DDDEEDDDDEEKLNBBBBEDEDDDDCCC..",
+   "...CCDDDDEEBBNKLBBBEEDDDBBBBNN..",
+   "...CDBNEEBBBBBKLBBJNBBBBBEBNN...",
+   "..CDBBNBBEBBBBKLB..NNBBENNN.....",
+   "..CDBNNBBBBBBBBKL....NNN........",
+   "..CNN..BBBBB...KL...............",
+   "..N.............................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

@@ -12,8 +12,9 @@ import { el } from '../dom'
 import { number, percent, times } from '../format'
 import { areaRows } from '../model/tools'
 import { energyFacts, firstBedSpeedup, levelRows } from '../model/levels'
+import { GUIDE_SECTION } from '../guideTexts'
 import { AREA_SHAPE, ENERGY, SECTION_TEXT, XP } from '../texts'
-import { bullets, heading3, note, paper, table, wikiSection } from './section'
+import { bullets, heading3, note, paper, seeAlso, table, wikiSection } from './section'
 import { CAST_ENERGY } from '@ff2/shared'
 
 /** The first Nível at which the energy bar reaches its soft cap. */
@@ -63,6 +64,7 @@ export function xpSection(): HTMLElement {
         ENERGY.afterCap(energyFacts.stepAfterCap, energyFacts.everyLevels),
         ENERGY.regen(ENERGY.perPoint(1 / energyFacts.awakePerMinute)),
         ENERGY.sleep(times(firstBedSpeedup)),
+        seeAlso(ENERGY.eat, SECTION.cooking, GUIDE_SECTION.cozinha.title),
         ENERGY.costs(ENERGY_COST.till, ENERGY_COST.plant, ENERGY_COST.water, ENERGY_COST.harvest),
         ENERGY.cast(CAST_ENERGY),
       ]),
@@ -72,7 +74,15 @@ export function xpSection(): HTMLElement {
     ),
     paper(
       heading3(XP.title, 'estrela'),
-      bullets([XP.curve, XP.harvest, XP.side(percent(SIDE_XP_SHARE))], XP.search),
+      bullets(
+        [
+          XP.curve,
+          XP.harvest,
+          XP.side(percent(SIDE_XP_SHARE)),
+          seeAlso(XP.cooking, SECTION.cooking, GUIDE_SECTION.cozinha.title),
+        ],
+        XP.search,
+      ),
       heading3(XP.restedTitle, 'estrela'),
       bullets(
         [

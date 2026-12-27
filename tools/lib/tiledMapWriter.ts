@@ -16,7 +16,7 @@ import {
 } from '@ff2/shared'
 import { REPO_ROOT } from './paths'
 
-export { cellNoise, cellsOf, inRect, layCells, type CellRect, type Placed } from '@ff2/shared'
+export { cellNoise, cellsOf, inRect, layCells, type CellRect, type MapTilesets, type Placed } from '@ff2/shared'
 
 export const MAPS_DIR = join(REPO_ROOT, 'maps')
 const PIECES_TILESET_FILE = join(MAPS_DIR, ATELIER_TILESET_DIR, 'pecas.tsj')

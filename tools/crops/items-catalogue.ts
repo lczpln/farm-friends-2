@@ -9,7 +9,7 @@
  * also in DAY, against what they cost. They must pay back, but slowly, and add less than crops do.
  */
 import { CASUAL_INCOME_PER_DAY, type EnergyAction } from './economy-rules'
-import { MONJOLO, sideWorkXp } from '@ff2/shared'
+import { MONJOLO, PRESS_BUCKETS, PRESS_HOURS } from '@ff2/shared'
 import { nice } from './ladder'
 
 export const INCOME_LEVELS = [...CASUAL_INCOME_PER_DAY.keys()].sort((a, b) => a - b)
@@ -159,7 +159,7 @@ export const WORKSHOP_OUTPUTS: readonly WorkshopOutput[] = [
   ['Cal', 'Forno', '3 calcário + 1 madeira', 6, 2],
   ['Vidro', 'Forno', '2 quartzo + 1 areia + 2 carvão', 4, 1],
   ['Fubá', 'Monjolo', MONJOLO.units + ' milhos', MONJOLO.hours, 1],
-  ['Queijo minas', 'Cozinha', '4 leite', 24, 1],
+  ['Queijo', 'Prensa', PRESS_BUCKETS + ' leite', PRESS_HOURS, 1],
 ]
 export const MATERIAL_MARKUP = 1.3 // processed building material sells for inputs x this (still low: it is for building)
 export const FOOD_MARKUP = 1.4 // processed food sells for inputs x this (design 6f: processed is worth more)
@@ -174,44 +174,15 @@ export const WORKSHOPS: readonly Workshop[] = [
   ['carvoaria', 8, 0.8, 20, 30],
   ['olaria', 12, 1.0, 30, 40],
   ['forja', 15, 1.2, 30, 60],
-  ['cozinha', 17, 0.8, 40, 40],
 ]
 export const WORKSHOP_SLOT_DAY = 0.4 // each extra slot: this x 2^k DAY at the workshop's level (first comes with it)
 export const WORKSHOP_MAX_SLOTS = 4
 
-// --- Food (design 6g). Energy is not scarce after day 2, so dishes give buffs, not just energy. ---
-export const FOOD_CAP = [100, 3] as const // "satisfeito": at most 100 energy from food every 3 h
-// Cooking (one Nível, #404; defaults of the issue, not yet the owner's): every recipe is known from the start, shown in
-// the kitchen with the Nível it opens at (its reference Nível, the old cooking level x 3, never before its ingredients
-// can be had). Cooking costs no energy and is fed by harvests; a dish gives farm XP when cooked: the side work XP of
-// DISH_XP_ENERGY_SHARE of the energy it restores. Its stars follow the garden's rule with care 1.
-export const DISH_XP_ENERGY_SHARE = 0.2
-// Buffs: one per kind at a time (a stronger one replaces a weaker one); they last real minutes, also offline.
-export const BUFF_KINDS = ['pesca', 'corte', 'mineração', 'lavoura', 'xp', 'sono', 'andar', 'sorte', 'visita'] as const
-type Recipe = readonly [
-  dish: string,
-  level: number, // reference Nível (#404)
-  ingredients: string,
-  energy: number,
-  buffKind: string,
-  buff: string,
-  hours: number,
-]
-export const RECIPES: readonly Recipe[] = [
-  ['Fruta ou legume cru', 0, '1 colheita', 5, '—', '—', 0],
-  ['Ovo cozido', 3, '1 ovo', 10, '—', '—', 0],
-  ['Pamonha', 3, '2 milho', 30, 'lavoura', 'plantar e regar −20 % energia', 1],
-  ['Cuscuz', 6, '2 fubá + 1 ovo', 30, 'corte', 'cortar árvore −20 % energia', 1],
-  ['Peixe frito', 9, '2 peixe + 1 fubá', 35, 'pesca', 'janela da fisgada +20 %', 1],
-  ['Bolo de fubá', 9, '2 fubá + 2 ovo + 1 leite', 45, 'xp', '+10 % XP de colheita', 2],
-  ['Galinhada', 18, '1 milho + 2 ovo + 1 cenoura', 55, 'lavoura', 'plantar e regar −30 %; rega dura +20 %', 2],
-  ['Moqueca de peixe', 21, '3 peixe + 1 tomate + 1 abóbora', 60, 'pesca', 'fisgada +40 %, peixe grande +15 %', 3],
-]
-
 // --- Left out of the beta (#326, owner 2026-12-16) ---
 // Cassava, sugarcane and coffee come back after the beta at Nível 60, 84 and 100 (docs/design/crops-future.md), with the
 // workshops below and the dishes that use them. Bring them back by moving these lines into the lists above; the sims
-// read only the lists above. Nothing replaces them in the beta (the owner: "vamos deixar sem nada").
+// read only the lists above. Nothing replaces them in the beta (the owner: "vamos deixar sem nada"). The dishes the game
+// has are the shared OVEN and STOVE (docs/design/cozinha.md); a dish that comes back is a recipe there.
 export const AFTER_BETA_WORKSHOP_OUTPUTS: readonly WorkshopOutput[] = [
   ['Café torrado', 'Forno', '1 café', 2, 1],
   ['Rapadura', 'Engenho', '1 cana', 6, 2],
@@ -225,6 +196,16 @@ export const AFTER_BETA_PROCESSING: Readonly<Record<string, string>> = {
   Mandioca: 'casa de farinha',
 }
 export const AFTER_BETA_WORKSHOPS: readonly Workshop[] = [['casa de farinha', 30, 1.0, 80, 40]]
+type Recipe = readonly [
+  dish: string,
+  level: number, // reference Nível (#404), older than the Níveis its crops come back at
+  ingredients: string,
+  energy: number,
+  buffKind: string,
+  buff: string,
+  hours: number,
+]
+/** The first plan (2026-12-06), with a buff a dish. No buff is approved yet. */
 export const AFTER_BETA_RECIPES: readonly Recipe[] = [
   ['Caldo de mandioca', 6, '2 mandioca + 1 couve', 35, 'mineração', 'quebrar pedra −20 % energia', 1],
   ['Tutu de feijão', 12, '3 feijão + 1 farinha', 50, 'corte', '−30 % energia; 1 em 4 árvores dá +1 madeira', 2],
@@ -239,6 +220,7 @@ export const AFTER_BETA_RECIPES: readonly Recipe[] = [
     '−30 % energia; 1 em 5 pedras dá minério',
     2,
   ],
+  ['Galinhada', 18, '1 milho + 2 ovo + 1 cenoura', 55, 'lavoura', 'plantar e regar −30 %; rega dura +20 %', 2],
   ['Café com rapadura', 21, '1 café torrado + 1 rapadura', 25, 'andar', 'anda 1,3× mais rápido', 2],
   ['Doce de leite', 24, '1 doce de leite', 35, 'visita', 'visitas à mesa ganham reputação', 3],
   ['Queijo com doce de laranja', 27, '1 queijo + 2 laranja + 1 rapadura', 45, 'sorte', '+1 chance de colheita ★★', 2],
@@ -252,13 +234,6 @@ export const AFTER_BETA_RECIPES: readonly Recipe[] = [
     3,
   ],
 ]
-
-/** Farm XP a dish gives when cooked at a Nível: the side work XP of a share of the energy it restores. */
-export function dishXp(level: number, energy: number): number {
-  return sideWorkXp(level, energy * DISH_XP_ENERGY_SHARE)
-}
-
-export const FOOD_SELL_MARKUP = 1.3 // a dish sells for its ingredients x this; cooking pays for buffs, not for money
 
 // --- Tio Cedinho's big repairs: coins, materials and hours are the shared REPAIRS table (#271) ---
 export const MUTIRAO_CUT = 0.1 // each friend's hand takes 10 % off the timer, one hand per friend per day, at most half

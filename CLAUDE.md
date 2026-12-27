@@ -441,7 +441,7 @@ it was drawn by the same artist as that house.
   or a person's position with `gap` and `reach`. What looks wrong used from any side lists its sides by frame in `USE_SIDES`
   (shared `constants/useSides.ts`: the boards, the ranking sign, the donation box and the mailbox, front only): he goes to the
   nearest place before the middle of one of them, or to any side while they are shut, so nothing stops working. The server judges
-  reach only. Doors, the bed's side and the stalls keep their one spot; "walk" goes where one tapped. Paths keep
+  reach only. Doors, the bed's side, the kitchen's stove and the stalls keep their one spot; "walk" goes where one tapped. Paths keep
   `PATH_CORNER_CLEARANCE_TILES` off corners so he never snags; a blow is only struck within `WILD_REACH_TILES` (`WildWork`
   walks again, then gives up) and stops when the server refuses it.
 - Entry flow (before the farm): Boot -> Title (loads the game) -> Login (Google; a dev button only in dev builds) ->
@@ -546,6 +546,23 @@ it was drawn by the same artist as that house.
   in the mixed Bolsa outside their season. They are placed (#282), never
   sold nor gifted (Lucas 2026-12-26): the gift tab shows them faded and says why (`giftLock`).
   Dev-login `?bolsa=lenha:30,pedra:10` starts the Bolsa with those (`startAs.items`). Map pieces (#272) and the work site (#274) come later. tools/crops reads the same table (`REPAIR_STEPS`), never its own numbers.
+- Farmhouse renovations (#201, Lucas 2026-12-27; docs/design/cozinha.md): the house's tier is `doc.repairs.casa` (`houseTierOf`,
+  shared `repairs/houseWork.ts`), so price, order, clock and dev `?consertos=casa:1` are the repairs' own. The carpentry's tab Casa
+  (`CarpentrySheet.houseView`) shows the next room only, and nothing hints at one that is not decided. Its model of the house
+  stands on the sheet's paper by `BagView.stage` (`village/HouseModel`). Each tier has a room map (`houseFileOf`, written by
+  `tools/make-farm-map.ts --house-only`); a house only grows to +u, as any other way moves the door or shifts every place saved in
+  it. A room bigger than the screen keeps the farm's scale and the view follows the farmer (`farm/roomView`, `farm/HouseRoom`).
+  The work site is worked out from where the house stands (`houseWorkSite`: a scaffold at its right wall, else Tio alone, else the
+  gate). It is a picture: it blocks nothing and never refuses an order; what must not move meanwhile asks `isUnderWork`.
+  Whatever Tio finishes (`farm/Builder`): the view leaves and the bubbles close, his last blow raises dust, the new thing shows
+  behind it with the flash (`revealOf`), then the seal. He says one line at a time, over his own head (`speak`).
+- Cooking (#263, #803, Lucas 2026-12-27; docs/design/cozinha.md, forno-a-lenha.md): the yard's oven and the kitchen's stove follow
+  the same rules. A dish burns one lenha and never energy, has the stars of its worst ingredient, and gives XP as it is taken out
+  (`cookingXp`: the dish's `work` x the XP per energy of the newest seed, no rested bonus); every dish shares one wait between
+  meals. The stove takes the cheapest units first and `COMMON_FISH` is any common fish, never a rarer one. Prices and `work` were
+  approved as a table: change them only with `tools/crops/oven-sim.ts` and the owner. On screen both are one component each,
+  `farm/CookingPlace` (what flies in and out, balloon, caption), `farm/CookingFire` and `ui/RecipeBook`; `Oven`, `Stove` and their
+  books say only what differs. A new place to cook is another pair of those.
 - Online only (Lucas, 2026-12-07): no mode without the server, the farm included; a PWA may cache assets, nothing
   more. Online farm (M3): the server decides everything (Lucas, 2026-12-07, always): the client only sends intents
   (`PlayerCommand` in shared `commands/`), the server checks where the farmer stands (`checkPlace`: field, reach,

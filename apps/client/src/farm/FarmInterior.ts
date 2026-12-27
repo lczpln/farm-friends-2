@@ -5,6 +5,8 @@ import type { Room } from '@colyseus/sdk'
 import {
   ESTUFA_SIDES,
   parseRepairsView,
+  houseTierOf,
+  REPAIR_ID,
   repairWorkingOn,
   GREENHOUSE_UPGRADE_LINE,
   parseFarmLayout,
@@ -32,6 +34,7 @@ import {
   INTERIOR_MAP,
   MAP_ID,
   loadTiledMap,
+  TILE_HALF_WIDTH,
   tileToWorld,
   TRAVEL_MSG,
   vec2,
@@ -43,10 +46,12 @@ import {
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
-import { farmMapKey, PIECES_ATLAS_KEY, FOOT_SHADOW_KEY, SHADOW_FRAME_SUFFIX } from '../constants/assets'
+import { farmMapKey, PIECES_ATLAS_KEY, FOOT_SHADOW_KEY } from '../constants/assets'
 import { BARN_SOUNDS } from '../constants/barn'
 import { SOUND } from '../constants/audio'
+import { CAMERA_RECENTRE_MS } from '../constants/camera'
 import { DEPTH } from '../constants/depth'
+import { EFFECT } from '../constants/effects'
 import { ACTION, BUBBLE_ARC_RADIUS, BUBBLE_RADIUS } from '../constants/interaction'
 import { CHARACTER_CYCLE } from '../constants/character'
 import {
@@ -60,17 +65,19 @@ import {
   KNOCK_SECOND_MS,
   KNOCK_END_MS,
   DOOR_OPEN_MS,
+  HOUSE_GROWN,
   INTERIOR_FADE_IN_MS,
   INTERIOR_FADE_OUT_MS,
+  ROOM_LAYER,
 } from '../constants/interiors'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { DebugOverlay } from '../debug/DebugOverlay'
+import type { GameFeedback } from '../state/GameFeedback'
 import type { WorldLighting } from '../world/WorldLighting'
-import { SHADOW_ALPHA } from '../constants/shadow'
-import { LIGHT_MAP_DEPTH, PIECE_LIGHTS } from '../constants/lighting'
+import { LIGHT_MAP_DEPTH, PIECE_LIGHTS, type PieceLight } from '../constants/lighting'
 import { depthOfPiece } from '../world/depth'
 import { pieceCoversPoint } from '../world/pieceOpacity'
 import { EstufaRoom } from './EstufaRoom'
@@ -80,22 +87,26 @@ import { HeldViews } from './HeldViews'
 import type { OthersDeeds } from './OthersDeeds'
 import { CoopActions } from './CoopActions'
 import type { FarmUi } from './FarmUi'
+import { HouseRoom } from './HouseRoom'
+import { repairDoneNote, type Repair } from './repairFinish'
 import type { WorkEffects } from './WorkEffects'
 import type { ScreenSpace } from './ScreenSpace'
+import type { ViewStretch } from '../view/PixelCamera'
 import { buildingDoor, addPieceImage } from '../world/PieceLayer'
+import { pieceNameOf } from '../world/pieceName'
 import type { WorldWalker } from '../world/WorldWalker'
 import { FarmSleep } from './FarmSleep'
+import { Stove } from './Stove'
 import type { FarmSession } from './FarmSession'
 
 const ROOM_DEPTH = LIGHT_MAP_DEPTH - 1000
-/** Width with the walls and margin, at the atlas density used for the 6x6 bedroom. */
-const ROOM_WIDTH_PX = 416
 
 /** The room covers the yard and its weather, below bubbles and HUD. Both use the same walking player. */
 export class FarmInterior {
   private readonly hiddenYard: Phaser.GameObjects.GameObject[] = []
-  private readonly bed: FarmSleep
-  private readonly house: GameMap
+  /** The farmhouse's own room and the bed in it, while he is in there. */
+  private house?: HouseRoom
+  private bed?: FarmSleep
   estufa?: EstufaRoom
   private lastGlassSide?: number
   private glassDoor?: { panel: Phaser.GameObjects.Image; entry: ReturnType<typeof livestockEntrance> }
@@ -105,8 +116,9 @@ export class FarmInterior {
       : parseRepairsView(this.room.state.repairs).levels
     return ESTUFA_SIDES[(levels.estufa ?? 0) - 1]
   }
-  get bedroom() {
-    return this.estufa?.map ?? this.coop.room?.map ?? this.house
+  /** The map of the room on show; none in the yard. */
+  get roomMap(): GameMap | undefined {
+    return this.estufa?.map ?? this.coop.room?.map ?? this.house?.map
   }
   private readonly yardIndices = new Map<number, number>()
   /** The farm's presses, a friend's as last read from the room. */
@@ -114,6 +126,8 @@ export class FarmInterior {
   private pressesRead = ''
   readonly press: CheesePress
   readonly coop: CoopActions
+  /** The kitchen's stove (#803), wherever the farmer is: it stands in the farmhouse only while he is in there. */
+  readonly stove: Stove
   get area() {
     if (this.estufa) return INTERIOR_MAP.estufa
     return this.inside
@@ -130,22 +144,17 @@ export class FarmInterior {
     this.holds(i),
   )
   private exterior?: { panel: Phaser.GameObjects.Image; size: BuiltCoop; entry: ReturnType<typeof livestockEntrance> }
-  private get roomWidth() {
-    return this.estufa || this.coop.room
-      ? (this.bedroom.widthTiles + this.bedroom.heightTiles) * 32 + 30
-      : ROOM_WIDTH_PX
-  }
   private readonly placed = new Map<number, { piece: MapPiece; image: Phaser.GameObjects.Image }>()
   private readonly door: Phaser.GameObjects.Image
-  private readonly sill: Phaser.GameObjects.Image
   private readonly dark: Phaser.GameObjects.Rectangle
   private readonly veil: Phaser.GameObjects.Rectangle
   private readonly foot: Phaser.GameObjects.Image
   private lights: object[] = []
+  /** The fires lit on the room's pictures. */
+  private readonly glows = new Map<Phaser.GameObjects.Image, readonly PieceLight[]>()
   /** The room's images were drawn again: whoever animates them takes the new ones. */
   onPlaced?: () => void
   private scale = 1
-  private readonly originals = new Map<Phaser.GameObjects.Image, Vec2>()
   private houseAt: Vec2
   /** The reply or a recovered seat resolves the request. Busy stays true until the second fade finishes. */
   private awaiting = false
@@ -153,6 +162,12 @@ export class FarmInterior {
   private step?: { progress: number }
   inside = false
   busy = false
+  private showsNewPart = false
+
+  /** The view was sent to the house's new part and is not back yet: nobody is lost, so the farmer's pin stays away. */
+  get guidesView(): boolean {
+    return this.showsNewPart && this.walker.viewFollows
+  }
 
   constructor(
     private scene: Phaser.Scene,
@@ -170,13 +185,12 @@ export class FarmInterior {
     walkBeside: (place: UsePlace, use: () => void) => boolean,
     ui: FarmUi,
     space: ScreenSpace,
+    feedback: GameFeedback,
     private yardImages: readonly Phaser.GameObjects.Image[],
     private effects: WorkEffects,
     /** What the others do in here. */
     private readonly deeds: OthersDeeds | undefined,
   ) {
-    const data = scene.cache.tilemap.get(farmMapKey(INTERIOR_MAP.house)).data as TiledMap
-    this.house = loadTiledMap(data)
     this.lastGlassSide = this.estufaSide
     this.coop = new CoopActions(scene, session, ui, effects, space, bubbles, player, walk, walkBeside)
     this.press = new CheesePress(
@@ -189,6 +203,8 @@ export class FarmInterior {
       (id) => this.imageOf(id),
       () => this.pressesHere(),
     )
+    const glow = (image: Phaser.GameObjects.Image, spots: readonly PieceLight[]) => this.glow(image, spots)
+    this.stove = new Stove({ scene, session, ui, space, feedback, player, bubbles, walkBeside, glow })
     const house = yard.pieces.find((p) => p.piece === 'casa-pedra')!
     this.houseAt = vec2(house.position.x, house.position.y)
     const at = tileToWorld(house.position.x, house.position.y, vec2())
@@ -205,26 +221,10 @@ export class FarmInterior {
     this.foot = scene.add
       .image(0, 0, FOOT_SHADOW_KEY)
       .setAlpha(0.4)
-      .setDepth(ROOM_DEPTH + 9)
+      .setDepth(ROOM_DEPTH + ROOM_LAYER.footShadow)
       .setVisible(false)
-    for (const piece of this.bedroom.pieces) {
-      const image = addPieceImage(scene, piece)
-      const standing = ['mesinha', 'banquinho'].includes(piece.piece)
-      image.setDepth(ROOM_DEPTH + (standing ? image.y + 10 : 2))
-      if (piece.piece === 'janela') image.y -= 34
-      if (standing || piece.piece === 'esteira') {
-        const shadow = scene.add
-          .image(image.x, image.y, PIECES_ATLAS_KEY, piece.piece + SHADOW_FRAME_SUFFIX)
-          .setDepth(ROOM_DEPTH + 2)
-          .setAlpha(SHADOW_ALPHA)
-        this.originals.set(shadow.setVisible(false), vec2(shadow.x, shadow.y))
-      }
-      this.originals.set(image.setVisible(false), vec2(image.x, image.y))
-    }
-    // The rim renders just below its sprite. Keep it above the floor even along the sill's shared edge.
-    this.sill = [...this.originals.keys()].find((p) => p.name === 'quarto-soleira')!.setDepth(ROOM_DEPTH + 3)
-    this.bed = new FarmSleep(scene, player, session, bubbles, audio, [...this.originals.keys()])
-    audio.load([SOUND.doorOpen, SOUND.doorClose, SOUND.knock])
+    // The room's own sounds too: they must be there before anyone goes in and lies down.
+    audio.load([SOUND.doorOpen, SOUND.doorClose, SOUND.knock, SOUND.lieDown, SOUND.yawn])
     onRoomMessage<Knocked>(room, TRAVEL_MSG.knocked, (event) => this.knocked(event))
     onRoomMessage<EnterReply>(room, TRAVEL_MSG.entered, (r) => this.entered(r))
     const { location, steal } = session.store.doc
@@ -247,7 +247,7 @@ export class FarmInterior {
   }
 
   get visitorView() {
-    return this.estufa || this.coop.room ? { scale: this.scale, depth: ROOM_DEPTH + 10 } : undefined
+    return this.estufa || this.coop.room ? { scale: this.scale, depth: ROOM_DEPTH + ROOM_LAYER.people } : undefined
   }
   get roomScale() {
     return this.scale
@@ -273,18 +273,18 @@ export class FarmInterior {
   syncPlaced() {
     for (const { image } of this.placed.values()) image.destroy()
     this.placed.clear()
-    if (!this.inside || this.estufa) return this.onPlaced?.()
+    const map = this.roomMap
+    if (!map || this.estufa) return this.onPlaced?.()
     const layout = this.session.canWork ? this.session.store.doc.layout : parseFarmLayout(this.room.state.layout)
-    const map = this.bedroom
     map.collision = roomCollision(map, this.yard, layout)
     for (const piece of roomPlaced(this.yard, layout, this.area)) {
       const image = addPieceImage(this.scene, piece)
-      image.setDepth(ROOM_DEPTH + 10 + image.y)
+      image.setDepth(ROOM_DEPTH + ROOM_LAYER.people + image.y)
       this.placed.set(piece.id, { piece, image })
     }
     this.fitPlaced()
     this.light()
-    this.walker.changeArea(map.collision, ROOM_DEPTH + 8)
+    this.walker.changeArea(map.collision, ROOM_DEPTH + ROOM_LAYER.walkTarget)
     this.onPlaced?.()
   }
   private fitPlaced() {
@@ -353,7 +353,7 @@ export class FarmInterior {
     if (!this.inside && this.glassDoor) return this.glassDoor.entry.door
     return !this.inside && this.exterior
       ? this.exterior.entry.door
-      : (this.inside ? this.bedroom : this.yard).doors.find((d) => d.interior)!
+      : (this.roomMap ?? this.yard).doors.find((d) => d.interior)!
   }
 
   moved(at: Vec2) {
@@ -366,7 +366,8 @@ export class FarmInterior {
 
   tap(tile: Vec2, worldX: number, worldY: number) {
     tile = vec2(tile.x / this.scale, tile.y / this.scale)
-    const door = doorAt(this.inside ? this.bedroom : this.yard, tile)
+    const { roomMap } = this
+    const door = doorAt(roomMap ?? this.yard, tile)
     if (!this.inside) {
       this.exterior = undefined
       this.glassDoor = undefined
@@ -439,13 +440,14 @@ export class FarmInterior {
       return true
     }
     if (!this.inside && !pieceCoversPoint(this.door, worldX, worldY) && !door?.interior) return false
-    if (this.inside && this.bed.skip()) return true
+    if (this.bed?.skip()) return true
+    if (!this.resting && this.stove.takeAt(worldX, worldY)) return true
     if (this.inside && !this.resting && this.selectPlaced(worldX, worldY)) return true
     if (this.bubbles.isOpen) this.bubbles.close()
-    else if (this.inside && (this.resting || (!this.estufa && !this.coop.room && this.bed.hit(worldX, worldY))))
-      this.bed.show()
-    else if (door?.interior || !this.inside) this.showDoor()
-    else if (tile.x >= 0 && tile.y >= 0 && tile.x < this.bedroom.widthTiles && tile.y < this.bedroom.heightTiles - 1)
+    else if (this.bed && (this.resting || this.bed.hit(worldX, worldY))) this.bed.show()
+    else if (this.stove.select(worldX, worldY)) return true
+    else if (door?.interior || !roomMap) this.showDoor()
+    else if (tile.x >= 0 && tile.y >= 0 && tile.x < roomMap.widthTiles && tile.y < roomMap.heightTiles - 1)
       this.bubbles.show({
         target: 'ground',
         anchor: tileToWorld(tile.x * this.scale, tile.y * this.scale, vec2()),
@@ -456,27 +458,29 @@ export class FarmInterior {
   }
 
   get changingPose() {
-    return this.bed.animating
+    return this.bed?.animating ?? false
   }
 
   get resting() {
-    return this.inside && this.bed.resting
+    return this.bed?.resting ?? false
   }
 
   rest(sleep: boolean) {
-    if (!sleep) return this.bed.change(false)
-    const { x, y } = this.bed.side
-    if (Math.hypot(x - this.player.position.x, y - this.player.position.y) < 0.1) this.bed.change(true)
-    else this.walk(x, y, () => this.bed.change(true))
+    const { bed } = this
+    if (!bed) return
+    if (!sleep) return bed.change(false)
+    const { x, y } = bed.side
+    if (Math.hypot(x - this.player.position.x, y - this.player.position.y) < 0.1) bed.change(true)
+    else this.walk(x, y, () => bed.change(true))
   }
 
   showDoor() {
-    if (this.resting) return this.bed.show()
+    if (this.bed?.resting) return this.bed.show()
     const door = this.passage
     const tile = doorCentre(door)
     const anchor = tileToWorld(tile.x * this.scale, tile.y * this.scale, vec2())
     const image = this.inside
-      ? (this.coop.room?.sill ?? this.sill)
+      ? (this.coop.room?.sill ?? this.house?.sill ?? this.door)
       : (this.glassDoor?.panel ?? this.exterior?.panel ?? this.door)
     if (!this.inside) {
       const top = image.getTopCenter()
@@ -580,30 +584,80 @@ export class FarmInterior {
           : 'casa-porta_'
     const glass = this.estufa || reply.area === INTERIOR_MAP.estufa
     if (!glass) panel.setFrame(prefix + 'open').setVisible(true)
-    this.scene.tweens.add({
-      targets: this.veil,
-      alpha: 1,
-      delay: DOOR_OPEN_MS,
-      duration: INTERIOR_FADE_OUT_MS,
-      onComplete: () => {
+    this.throughDark(
+      DOOR_OPEN_MS,
+      () => {
         this.place(isInteriorMap(reply.area) ? reply.area : undefined, reply, reply.arrivals)
         this.audio.play(SOUND.doorClose)
-        this.scene.tweens.add({
-          targets: this.veil,
-          alpha: 0,
-          duration: INTERIOR_FADE_IN_MS,
-          onComplete: () => {
-            if (!glass) panel.setFrame(prefix + 'closed').setVisible(panel !== this.door)
-            if (!this.inside) {
-              this.exterior = undefined
-              this.glassDoor = undefined
-            }
-            this.busy = false
-            showFarmSign(this.scene, this.session, reply.area)
-          },
+      },
+      () => {
+        if (!glass) panel.setFrame(prefix + 'closed').setVisible(panel !== this.door)
+        if (!this.inside) {
+          this.exterior = undefined
+          this.glassDoor = undefined
+        }
+        this.busy = false
+        showFarmSign(this.scene, this.session, reply.area)
+      },
+    )
+  }
+
+  /** The view goes dark, `change` puts another place on show, and it opens again on it. */
+  private throughDark(delay: number, change: () => void, opened: () => void) {
+    const veil = (alpha: number, duration: number, delay: number, onComplete: () => void) =>
+      this.scene.tweens.add({ targets: this.veil, alpha, duration, delay, onComplete })
+    veil(1, INTERIOR_FADE_OUT_MS, delay, () => {
+      change()
+      veil(0, INTERIOR_FADE_IN_MS, 0, opened)
+    })
+  }
+
+  private openHouse() {
+    this.house = new HouseRoom(this.scene, houseTierOf(this.session.store.doc), ROOM_DEPTH)
+    const { scene, player, session, bubbles, audio, house } = this
+    this.bed = new FarmSleep(scene, player, session, bubbles, audio, house.images)
+    this.stove.show(house.stove)
+  }
+
+  private closeHouse() {
+    this.stove.show(undefined)
+    this.bed?.destroy()
+    this.house?.destroy()
+    this.bed = this.house = undefined
+  }
+
+  /**
+   * Tio Cedinho finished while the owner was in here, awake or asleep (#201): a moment of dark, and the room has its new
+   * part, still in the dust of the work. His show outside waits until the owner goes out.
+   */
+  private growHouse(done: Repair) {
+    this.busy = true
+    this.bubbles.close()
+    this.throughDark(
+      0,
+      () => {
+        this.place(INTERIOR_MAP.house, this.player.position)
+        this.audio.play(SOUND.buildDone)
+        for (const { x, y } of HOUSE_GROWN.dust) {
+          const at = tileToWorld(x, y, vec2())
+          const depth = ROOM_DEPTH + ROOM_LAYER.people + at.y
+          this.effects.burst(EFFECT.constructionDust, at, { depth, fromFrame: 0, flipX: false })
+        }
+        const { x, y } = tileToWorld(HOUSE_GROWN.middle.x, HOUSE_GROWN.middle.y, vec2())
+        this.walker.cutTo(x, y)
+        this.showsNewPart = true
+      },
+      () => {
+        this.busy = false
+        this.say(repairDoneNote(done))
+        const { house, walker } = this
+        this.scene.time.delayedCall(HOUSE_GROWN.lookMs, () => {
+          // A player who dragged the view keeps it where they put it.
+          if (this.house === house && walker.viewFollows) walker.recentre()
+          this.scene.time.delayedCall(CAMERA_RECENTRE_MS, () => (this.showsNewPart = false))
         })
       },
-    })
+    )
   }
 
   private place(area: InteriorId | undefined, at: Vec2, arrivals?: EnterReply['arrivals']) {
@@ -645,7 +699,9 @@ export class FarmInterior {
     this.coop.clear()
     this.coop.room?.destroy()
     this.coop.room = undefined
-    if (area === INTERIOR_MAP.estufa) {
+    this.closeHouse()
+    if (area === INTERIOR_MAP.house) this.openHouse()
+    else if (area === INTERIOR_MAP.estufa) {
       this.estufa = new EstufaRoom(
         this.scene,
         this.estufaSide ?? 3,
@@ -701,8 +757,7 @@ export class FarmInterior {
       )
     }
     this.inside = inside
-    if (this.session.canWork)
-      this.session.enterArea?.({ mapId: area ?? MAP_ID.farm, x: at.x, y: at.y }, inside ? this.bedroom : undefined)
+    if (this.session.canWork) this.session.enterArea?.({ mapId: area ?? MAP_ID.farm, x: at.x, y: at.y }, this.roomMap)
     this.syncPlaced()
     this.fit()
     if (this.estufa) {
@@ -712,22 +767,37 @@ export class FarmInterior {
       }
       this.lastGlassSide = this.estufa.side
     }
-    this.overlay.draw(inside ? this.bedroom : this.yard, this.scale)
+    const map = this.roomMap ?? this.yard
+    this.overlay.draw(map, this.scale)
     this.dark.setVisible(inside)
     this.foot.setVisible(inside)
-    for (const image of this.originals.keys()) image.setVisible(inside && !this.coop.room && !this.estufa)
-    this.walker.changeArea((inside ? this.bedroom : this.yard).collision, inside ? ROOM_DEPTH + 8 : DEPTH.groundMarkers)
+    this.walker.changeArea(map.collision, inside ? ROOM_DEPTH + ROOM_LAYER.walkTarget : DEPTH.groundMarkers)
     this.player.placeAt(at.x, at.y)
     this.player.face(at.x, at.y + (inside ? -1 : 1))
     if (!inside) this.player.setRaised(undefined)
     this.walker.snapCamera()
   }
 
+  /** The size the room on show is drawn at: an animals' room shrinks to fit a narrow phone. */
+  private scaleFor(viewWidth: number): number {
+    const map = this.roomMap
+    if (!map) return 1
+    if (this.house) return this.house.scaleFor(viewWidth)
+    return Math.min(1, viewWidth / ((map.widthTiles + map.heightTiles) * TILE_HALF_WIDTH + 30))
+  }
+
+  /** The house's room is followed across; an animals' room is seen whole, so the view rests on its middle. */
+  private viewStretch(viewWidth: number): ViewStretch {
+    if (this.house) return this.house.viewStretch(viewWidth, this.scale)
+    const { widthTiles = 0, heightTiles = 0 } = this.roomMap ?? {}
+    const middle = (widthTiles - heightTiles + 1) * 16 * this.scale
+    return { left: middle, right: middle, y: 60 * this.scale }
+  }
+
   /** Shrink only the room on narrow phones. The HUD stays at the same scale, and walking still uses local tiles. */
   private fit() {
-    this.scale = this.inside ? Math.min(1, this.scene.cameras.main.width / this.roomWidth) : 1
-    for (const [image, point] of this.originals)
-      image.setScale(this.scale).setPosition(point.x * this.scale, point.y * this.scale)
+    this.scale = this.scaleFor(this.scene.cameras.main.width)
+    this.house?.fit(this.scale)
     this.fitPlaced()
     this.coop.room?.fit(this.scale)
     this.estufa?.fit(this.scale)
@@ -736,29 +806,36 @@ export class FarmInterior {
     this.light()
   }
 
-  /** The room's own lights: the bedroom's window and every lamp the owner stood inside. */
+  /** The room's own lights: the farmhouse's windows, every lamp the owner stood inside and the fires that burn. */
   private light() {
     for (const light of this.lights) this.lighting.removeLight(light)
-    this.lights = []
-    if (this.inside && !this.coop.room && !this.estufa) {
-      const pane = [...this.originals.keys()].find((p) => p.name === 'janela')!
-      this.lights.push(
-        this.lighting.addLight(pane.x, pane.y - 39 * this.scale, 'window'),
-        this.lighting.addLight(pane.x + 24 * this.scale, pane.y + 12 * this.scale, 'windowGround'),
-      )
-    }
-    for (const { image, piece } of this.placed.values())
-      for (const spot of PIECE_LIGHTS[piece.piece] ?? [])
-        this.lights.push(
-          this.lighting.addLight(image.x + spot.x * this.scale, image.y + spot.y * this.scale, spot.kind),
-        )
+    const pictures = [...(this.house?.images ?? []), ...[...this.placed.values()].map(({ image }) => image)]
+    this.lights = pictures.flatMap((image) =>
+      [...(PIECE_LIGHTS[pieceNameOf(image)] ?? []), ...(this.glows.get(image) ?? [])].map(({ x, y, kind }) =>
+        this.lighting.addLight(image.x + x * this.scale, image.y + y * this.scale, kind),
+      ),
+    )
     this.lighting.setInterior(this.inside ? this.lights : undefined)
+  }
+
+  /** A fire on one of the room's pictures lights it until the returned call. */
+  private glow(image: Phaser.GameObjects.Image, spots: readonly PieceLight[]): () => void {
+    this.glows.set(image, spots)
+    this.light()
+    return () => {
+      this.glows.delete(image)
+      this.light()
+    }
   }
 
   update() {
     this.press.update()
     if (this.estufa && !this.busy && (this.estufaSide ?? 0) > this.estufa.side)
       this.place(INTERIOR_MAP.estufa, this.player.position)
+    if (this.house && !this.busy && !this.changingPose) {
+      const level = houseTierOf(this.session.store.doc)
+      if (level > this.house.tier) this.growHouse({ repair: REPAIR_ID.casa, level })
+    }
     if (this.step) {
       const foot = this.door.getBottomCenter()
       this.player.stepOnto(foot.x - KNOCK_STEP_LEFT, foot.y - KNOCK_STEP_UP, this.step.progress)
@@ -770,26 +847,17 @@ export class FarmInterior {
       if (panel.width !== camera.width + 2 || panel.height !== camera.height + 2)
         panel.setPosition(camera.width / 2, camera.height / 2).setSize(camera.width + 2, camera.height + 2)
     if (!this.inside) return
-    if (this.scale !== Math.min(1, camera.width / this.roomWidth)) {
+    if (this.scale !== this.scaleFor(camera.width)) {
       this.fit()
-      this.overlay.draw(this.bedroom, this.scale)
+      this.overlay.draw(this.roomMap ?? this.yard, this.scale)
     }
     const { x, y } = this.player.sprite
-    this.player.setRaised(ROOM_DEPTH + 10 + y / this.scale)
-    // Follow within the room, keeping its sill and furniture on screen even on phones.
-    const dx = Math.min(32, Math.max(0, camera.width / 2 - (this.roomWidth / 2) * this.scale))
-    camera.setScroll(
-      Math.round(
-        (this.estufa || this.coop.room
-          ? (this.bedroom.widthTiles - this.bedroom.heightTiles + 1) * 16 * this.scale
-          : Math.max(-dx, Math.min(dx, camera.scrollX + camera.width / 2))) -
-          camera.width / 2,
-      ),
-      Math.round(60 * this.scale - camera.height / 2),
-    )
-    if (this.estufa) this.estufa.update()
-    else if (this.coop.room) this.coop.room.update(this.lighting.hour.minute, this.scale)
-    else this.bed.update()
-    this.foot.setPosition(x, y).setVisible(!this.bed.covered)
+    this.player.setRaised(ROOM_DEPTH + ROOM_LAYER.people + y / this.scale)
+    this.walker.keepViewWithin(this.viewStretch(camera.width))
+    this.estufa?.update()
+    this.coop.room?.update(this.lighting.hour.minute, this.scale)
+    this.bed?.update()
+    this.stove.update()
+    this.foot.setPosition(x, y).setVisible(!this.bed?.covered)
   }
 }

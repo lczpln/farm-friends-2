@@ -17,14 +17,15 @@ export function hasJobRunning(doc: PlayerDoc): boolean {
 }
 
 // Only queue a reveal where the farm has a physical target. The bridge (#275) and the
-// greenhouse's interior upgrades (#276) don't have a site on today's maps.
+// greenhouse's interior upgrades (#276) don't have a site on today's maps; the house has its own (`houseWorkSite`).
 export function hasFarmRepairSite(
   what: BuildWhat,
-): what is { repair: 'casinha' | 'bica' | 'estacao'; level: number } | { repair: 'estufa'; level: 1 } {
+): what is { repair: 'casinha' | 'bica' | 'estacao' | 'casa'; level: number } | { repair: 'estufa'; level: 1 } {
   return (
     typeof what === 'object' &&
     (what.repair === 'estacao' ||
       what.repair === 'casinha' ||
+      what.repair === 'casa' ||
       what.repair === 'bica' ||
       (what.repair === 'estufa' && what.level === 1))
   )

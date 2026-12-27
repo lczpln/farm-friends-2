@@ -33,6 +33,7 @@ import { ShopInput } from './bag/ShopInput'
 import { priceFor, shopPages, quantityFor } from './bag/shopModel'
 import { BagButton } from './bag/BagButton'
 import { BagSheet } from './bag/BagSheet'
+import type { SheetStage } from './bag/SheetStage'
 import { footerContent, type Deal, type FooterContent } from './bag/footerDeal'
 import { iconFrame } from './icons'
 import { CountBadge, type CountBadgeLook, ensurePressedSlotTexture } from './kit/pressedSlot'
@@ -117,6 +118,8 @@ export interface BagView {
   shop?: boolean
   /** A single enlarged offer instead of a grid, like the weekly fair. */
   featured?: boolean
+  /** Drawn on the paper instead of a grid: the view then has no entries, and its receipt is about `whole`. */
+  stage?: SheetStage
   heading?: string
   families?: readonly string[]
   /**
@@ -173,6 +176,9 @@ export interface BagView {
   /** Keep both directions of a Baú transfer labelled, even on the inactive tab. */
   keepTitle?: boolean
 }
+
+/** The middle of what a view draws instead of a grid, on the shops' paper: between the heading and the receipt. */
+const STAGE = { x: 146, y: 149 } as const
 
 /** Opaque pixels in the 32px cadeado frame start at (5, 2). Keep the shackle inside the drawn slot. */
 const LOCK = { left: 5, top: 2, inset: 4, scale: 0.56 } as const
@@ -254,6 +260,8 @@ export class BagPanel {
   private qty?: number
   private price?: number
   private shopDeal?: FooterContent
+  /** What the open view draws instead of cells. */
+  private stage?: SheetStage
   private readonly input: ShopInput
   private get shop() {
     return this.views[this.viewIndex]?.shop === true
@@ -298,7 +306,7 @@ export class BagPanel {
       price: () => this.selectedPrice,
       page: (dir) => this.changePage(dir),
       quick: () => this.views[this.viewIndex]?.quick?.run(),
-      centre: () => this.cellCentre(this.selected) ?? this.heroCentre(),
+      centre: () => this.stage?.target ?? this.cellCentre(this.selected) ?? this.heroCentre(),
       dismiss: () => {
         if (this.shop && this.isOpen) this.close()
       },
@@ -319,6 +327,7 @@ export class BagPanel {
         this.controls.hide()
         for (const c of this.cells) this.setCellShown(c, false)
         this.selectionRim.setVisible(false)
+        this.setStage(undefined)
       },
     )
     this.selectionRim = scene.add
@@ -750,7 +759,7 @@ export class BagPanel {
       ? shopRows
       : Math.min(this.maxRows(), Math.max(fewest, Math.ceil(this.entries.length / columns)))
     // An empty view shows no grid, only its faded icon and one line.
-    this.slots = empty ? 0 : view.featured ? 1 : (pageSlots ?? rows * columns)
+    this.slots = empty || view.stage ? 0 : view.featured ? 1 : (pageSlots ?? rows * columns)
     this.shown = Math.min(this.entries.length, this.slots)
     if (this.closeUp?.from.length !== this.shown) this.closeUp = undefined
     this.selected = Math.min(this.selected, this.shown - 1)
@@ -792,7 +801,7 @@ export class BagPanel {
     }))
     this.sheet.setEmpty(empty ? { iconId: view.emptyIcon ?? view.tabIcon, text: view.emptyTitle } : undefined)
     this.nameSelected()
-    return this.sheet.show(
+    const opening = this.sheet.show(
       tabs,
       this.viewIndex,
       view.shop
@@ -808,6 +817,7 @@ export class BagPanel {
           const m = this.metrics
           this.grid = { left: left + m.x, top: top + m.y, alpha }
           for (let i = 0; i < this.slots; i++) this.placeCell(i)
+          view.stage?.place(left + STAGE.x, top + STAGE.y, alpha)
         },
         onTap: (x, y) => this.onGridTap(x, y),
         onPointerDown: (x, y) => {
@@ -817,6 +827,15 @@ export class BagPanel {
         onPointerCancel: () => this.input.cancel(),
       },
     )
+    this.setStage(view.stage)
+    return opening
+  }
+
+  private setStage(stage: SheetStage | undefined): void {
+    if (stage === this.stage) return
+    this.stage?.leave()
+    this.stage = stage
+    stage?.enter()
   }
 
   /** Follow the same stack through reordering. A replacement stack uses its own default quantity. */
