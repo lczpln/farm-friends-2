@@ -304,7 +304,7 @@ const DRESSING: readonly Placed[] = [
   ['tufo_flor', 27, 22],
   // The fair square's edges.
   ['caixote', 28.8, 17.3],
-  ['barril', 24.6, 18.3],
+  ['barril', 23.2, 16.6],
   ['tufo_m', 15.6, 22.8],
   ['florzinhas_p', 22.8, 22.6],
   // Verges along the streets.
