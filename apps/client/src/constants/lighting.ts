@@ -127,6 +127,8 @@ export const FLICKER_HZ = [1.7, 4.3] as const
 /** Fireflies' cold lime light: the porch jar's (#206), a slow breath rather than a flame. */
 const FIREFLY_POOL = { colour: 0xc6e858, flicker: 0.05, flickerSpeed: 0.3 }
 
+const CHAPEL_CANDLES = { colour: 0xffb000, strength: 0.66, flicker: 0, flickerSpeed: 1 }
+
 const LAMP_POOL = {
   radiusX: atDensity(36),
   radiusY: atDensity(18),
@@ -180,6 +182,12 @@ export const LIGHT_LOOK = {
     flicker: 0,
     flickerSpeed: 1,
   },
+  /**
+   * The restored chapel's glass by candlelight: gold, never white, on walls so pale that a house window's glow would
+   * burn out (critic 2026-12-27). The nave's windows are tall, the facade's is round.
+   */
+  chapelWindow: { ...CHAPEL_CANDLES, radiusX: atDensity(11), radiusY: atDensity(17) },
+  chapelOculus: { ...CHAPEL_CANDLES, radiusX: atDensity(10), radiusY: atDensity(10) },
   /** The light a window or a door throws on the ground in front of the house. */
   groundPool: {
     radiusX: atDensity(40),
@@ -433,6 +441,14 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
     { kind: 'groundPool', x: -78, y: 22 },
   ],
   // Vila do Sino: the ruins (capela, torre, coreto) stay dark until they are restored.
+  capela_restaurada: [
+    // In the order they are lit as the chapel is restored, each window with its light on the grass.
+    { kind: 'chapelOculus', x: -81, y: -92 },
+    { kind: 'chapelWindow', x: 44, y: -33 },
+    { kind: 'windowGround', x: 58, y: 46 },
+    { kind: 'chapelWindow', x: 95, y: -59 },
+    { kind: 'windowGround', x: 109, y: 20 },
+  ],
   venda: [
     { kind: 'window', x: 98, y: -52 },
     { kind: 'window', x: -109, y: -34 },

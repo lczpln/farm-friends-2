@@ -1,11 +1,20 @@
-import { VILLAGE_MSG, type GameMap, type VillageGoalId, type VillageRestorations } from '@ff2/shared'
+import {
+  CHAPEL_LAMP,
+  VILLAGE_MSG,
+  vec2,
+  type GameMap,
+  type MapPiece,
+  type VillageGoalId,
+  type VillageRestorations,
+} from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
-import { LANDMARKS, RESTORATION } from '../constants/donation'
+import { CHAPEL_LAMP_PIECE, LANDMARKS, RESTORATION } from '../constants/donation'
 import { ICONS_KEY } from '../constants/entry'
+import { PIECE_LIGHTS } from '../constants/lighting'
 import { FEEL } from '../constants/ui'
 import { BIOME_SIGN } from '../constants/trail'
 import { onRoomMessage } from '../net/onRoomMessage'
@@ -13,7 +22,8 @@ import { sendIfOpen } from '../net/sendIfOpen'
 import { iconFrame } from '../ui/icons'
 import type { Toast } from '../ui/kit/Toast'
 import type { GroundShadows } from '../world/GroundShadows'
-import { shadowStampOf } from '../world/PieceLayer'
+import { addPieceImage, shadowStampOf } from '../world/PieceLayer'
+import type { WorldLighting } from '../world/WorldLighting'
 import type { WorldWalker } from '../world/WorldWalker'
 import type { DonationBox } from './DonationBox'
 
@@ -23,6 +33,7 @@ interface Parts {
   map: GameMap
   images: Phaser.GameObjects.Image[]
   shadows: GroundShadows
+  lighting: WorldLighting
   walker: WorldWalker
   audio: GameAudio
   toast: Toast
@@ -88,7 +99,7 @@ export class VillageRestoration {
       return
     }
     donation.close()
-    walker.lookAt(image.x, image.y - image.displayHeight * 0.45, RESTORATION.glideMs)
+    walker.lookAt(image.x + RESTORATION.viewShiftPx[goal], image.y - image.displayHeight * 0.45, RESTORATION.glideMs)
     scene.time.delayedCall(RESTORATION.glideMs, () => {
       this.restore(goal, true)
       audio.play(RESTORATION.jingle, 0)
@@ -105,10 +116,10 @@ export class VillageRestoration {
     if (!piece || !image || image.name === frame) return
     image.setFrame(frame).setName(frame)
     shadows.replace(piece.id, shadowStampOf(scene.textures.get(PIECES_ATLAS_KEY), frame, piece, image.x, image.y))
+    if (goal === 'capela') this.lightChapel(piece, image, celebrate)
     if (!celebrate) return
     // Atelier's aparecer: grow from the foot with a small overshoot.
-    image.setScale(0.6)
-    scene.tweens.add({ targets: image, scale: 1, duration: RESTORATION.appearMs, ease: 'Back.Out' })
+    this.appear(image)
     for (let i = 0; i < RESTORATION.sparkles; i++) {
       const angle = (2 * Math.PI * i) / RESTORATION.sparkles
       const spark = scene.add
@@ -127,5 +138,39 @@ export class VillageRestoration {
         onComplete: () => spark.destroy(),
       })
     }
+  }
+
+  private appear(image: Phaser.GameObjects.Image): void {
+    image.setScale(0.6)
+    this.parts.scene.tweens.add({ targets: image, scale: 1, duration: RESTORATION.appearMs, ease: 'Back.Out' })
+  }
+
+  /** The lamp and the lit windows come with the restored chapel, never before (Lucas 2026-12-10); in turns if watched. */
+  private lightChapel(chapel: MapPiece, image: Phaser.GameObjects.Image, celebrate: boolean): void {
+    const { scene, lighting } = this.parts
+    if (!celebrate) {
+      this.addChapelLamp(chapel)
+      lighting.addPieceLights([image])
+      return
+    }
+    scene.time.delayedCall(RESTORATION.lampAfterMs, () => this.appear(this.addChapelLamp(chapel)))
+    let window = -1
+    for (const { kind, x, y } of PIECE_LIGHTS[image.name] ?? []) {
+      // A window's light on the grass comes with it.
+      if (kind !== 'windowGround') window++
+      const wait = RESTORATION.windowsAfterMs + window * RESTORATION.windowStepMs
+      scene.time.delayedCall(wait, () => lighting.addLight(image.x + x, image.y + y, kind))
+    }
+  }
+
+  private addChapelLamp(chapel: MapPiece): Phaser.GameObjects.Image {
+    const { scene, shadows, lighting } = this.parts
+    const { id, frame } = CHAPEL_LAMP_PIECE
+    const position = vec2(chapel.position.x + CHAPEL_LAMP.u, chapel.position.y + CHAPEL_LAMP.v)
+    const lamp = addPieceImage(scene, { id, piece: frame, position, footprint: [] })
+    const atlas = scene.textures.get(PIECES_ATLAS_KEY)
+    shadows.replace(id, shadowStampOf(atlas, frame, { footprint: [] }, lamp.x, lamp.y))
+    lighting.addPieceLights([lamp])
+    return lamp
   }
 }
