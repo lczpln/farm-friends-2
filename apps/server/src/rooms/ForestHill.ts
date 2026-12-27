@@ -14,6 +14,8 @@ import {
   TREE_PLANT_ENERGY,
   STUMP_SAPLING_LAST_MS,
   stumpRegrowMs,
+  stumpSaplingOf,
+  seedSaplingOf,
   WILD_FRAME,
   checkPlace,
   cutWild,
@@ -134,13 +136,13 @@ export class ForestHill {
         tree.hits = 0
         changed = true
       } else if (tree.stage === WILD_FRAME.stump && now >= tree.regrowAt - STUMP_SAPLING_LAST_MS) {
-        tree.stage = WILD_FRAME.stumpSapling
+        tree.stage = stumpSaplingOf(tree.tree)
         changed = true
       } else if (
         tree.stage === WILD_FRAME.seedHole &&
         now >= tree.regrowAt - TREE_SEED_GROWTH[treeSeedOf(tree.tree)].growMs + DAY_MS
       ) {
-        tree.stage = WILD_FRAME.seedSapling
+        tree.stage = seedSaplingOf(tree.tree)
         changed = true
       }
     }

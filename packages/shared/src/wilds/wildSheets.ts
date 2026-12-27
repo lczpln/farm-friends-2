@@ -30,12 +30,16 @@ export const WILD_FRAME = {
   stump: 'toco',
   /** A stump with a sapling growing from it: about 2 days before it is a tree again (#149, art #151). */
   stumpSapling: 'toco_muda',
+  /** A pine's stump: a little pine grows from it (Lucas 2026-12-27). */
+  pineStumpSapling: 'toco_muda-pinheiro',
   /** A tree seed just planted on grass (#150, art #151): a mound with the seed's top showing. */
   seedHole: 'arvore-cova',
   /** The planted seed's sprout: more than 2 days before it is a tree (#150). */
   seedSprout: 'arvore-broto',
   /** The planted seed's sapling: about 2 days before it is a tree, the same cue as a stump's (#150). */
   seedSapling: 'arvore_muda',
+  /** A planted pine's sapling, already a little pine. */
+  pineSapling: 'pinheiro_muda',
   twigs: 'gravetos',
   smallRock: 'rocha_pequena',
   bigRock: 'rocha_grande',
@@ -244,6 +248,7 @@ export const WILD_SHEETS: ReadonlyMap<string, WildSheet> = new Map<string, WildS
   [WILD_FRAME.smallTree, SMALL_TREE],
   [WILD_FRAME.stump, STUMP],
   [WILD_FRAME.stumpSapling, STUMP],
+  [WILD_FRAME.pineStumpSapling, STUMP],
   [WILD_FRAME.twigs, TWIGS],
   ...Object.values(FORAGE).map(
     (itemId) => [forageFrame(itemId), { ...TWIGS, drops: { ...TWIGS.drops, itemId } }] as const,
@@ -285,6 +290,24 @@ export function stumpSheetOf(tree: string): WildSheet {
  */
 export function stumpRegrowMs(tree: string, pace: BiomePace = COMMON_PACE): number {
   return isBigTreeFrame(tree) ? pace.stumpRegrowMs.big : pace.stumpRegrowMs.small
+}
+
+/** A planted tree's sapling: a pine is a little pine from the start. */
+export function seedSaplingOf(tree: string): string {
+  return tree === WILD_FRAME.pine ? WILD_FRAME.pineSapling : WILD_FRAME.seedSapling
+}
+
+/** The same sapling growing from the tree's stump. */
+export function stumpSaplingOf(tree: string): string {
+  return tree === WILD_FRAME.pine ? WILD_FRAME.pineStumpSapling : WILD_FRAME.stumpSapling
+}
+
+export function isSeedSapling(frame: string | null): boolean {
+  return frame === WILD_FRAME.seedSapling || frame === WILD_FRAME.pineSapling
+}
+
+export function isStumpSapling(frame: string | null): boolean {
+  return frame === WILD_FRAME.stumpSapling || frame === WILD_FRAME.pineStumpSapling
 }
 
 /** The seed a tree comes from. */

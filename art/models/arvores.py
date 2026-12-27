@@ -3,7 +3,7 @@
 Pick one with an argument after the script: `mlab blender arvores.py arvore --out arvore.glb`
 (arvore, arvore-larga, arvore-cipos, arvore-alta, arvore-pequena, arvore-nova-alta, arvore-nova-larga,
 arvore-nova-torta, arvore-nova-dupla, arvore-torta, arvore-dupla, arvore-cipos-alta, arvore-cipos-torta,
-arvore-muda, arbusto, arvore-caida, and the names in PINES and ARAUCARIAS).
+arvore-muda, pinheiro-muda, arbusto, arvore-caida, and the names in PINES and ARAUCARIAS).
 arvore-caida is the big arvore blown down by a storm: lying on the grass toward the front, its root plate standing up.
 Bark is slot "casca"; every clump of leaves is its own slot ("copa-1", "copa-2"...), so the piece draws a line where
 two clumps meet and the wind can move each one on its own.
@@ -208,8 +208,8 @@ TREES = {
 def model_name():
     rest = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     names = [a for i, a in enumerate(rest) if not a.startswith("--") and (i == 0 or rest[i - 1] != "--out")]
-    if not names or names[0] not in TREES and names[0] not in (*PINES, *ARAUCARIAS, FALLEN):
-        raise SystemExit(f"arvores.py needs a model name: {', '.join([*TREES, *PINES, *ARAUCARIAS])}, {FALLEN}")
+    if not names or names[0] not in TREES and names[0] not in (*PINES, PINE_SAPLING, *ARAUCARIAS, FALLEN):
+        raise SystemExit(f"arvores.py needs a model name: {', '.join([*TREES, *PINES, PINE_SAPLING, *ARAUCARIAS])}, {FALLEN}")
     return names[0]
 
 
@@ -295,8 +295,9 @@ def roots(count, foot, bark, rng):
                           (foot * 0.15, tuple(out * foot * 1.8 + Vector((0, 0, -0.3))))], bark, rng)
 
 
-def skirt(slot, at, radius, height, rng, segments=16, ragged=0.12):
-    """A skirt of needles around `at` (its foot's middle): an underside dish, the rim, then the cone up to its tip."""
+def skirt(name, at, radius, height, rng, segments=16, ragged=0.12, slot=None):
+    """A skirt of needles around `at` (its foot's middle): an underside dish, the rim, then the cone up to its tip.
+    Its slot is its name unless given."""
     bm = bmesh.new()
     lump = [1 + ragged * (2 * rng.random() - 1) for _ in range(segments)]
     x, y, z = at
@@ -315,7 +316,7 @@ def skirt(slot, at, radius, height, rng, segments=16, ragged=0.12):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     for f in bm.faces:
         f.smooth = True
-    mesh_object(slot, bm, material(slot, (0.25, 0.4, 0.2)))
+    mesh_object(name, bm, material(slot or name, (0.25, 0.4, 0.2)))
 
 
 # Each pine: its dice, the trunk's height and its skirts of needles, bottom to top: (foot z, radius, height, how far
@@ -331,6 +332,10 @@ PINES = {
     "pinheiro-velho": {"seed": 23, "top": 76, "tiers": [(33, 17, 17, 2), (47, 12.5, 15, -3), (58, 13, 16, 3), (71, 8.5, 15, -1),
                                                         (81, 5, 14, 2)]},
 }
+# The pine's sapling, as tall as the broadleaf one (arvore-muda): a thin stem under three little skirts, already a
+# point, so whoever plants a pine sees a pine grow. Its needles are one slot "agulhas" (finer than a grown pine's).
+PINE_SAPLING = "pinheiro-muda"
+PINE_SAPLING_SPEC = {"seed": 1, "stem": (1.9, 0.9, 24), "tiers": [(10, 7.4, 6.5, 0.5), (16, 5.6, 6.5, -0.5), (22, 3.6, 7.5, 0)]}
 
 
 def pine(name, bark):
@@ -340,6 +345,15 @@ def pine(name, bark):
     tube("tronco", [(4.4, (0, 0, 0)), (3.4, (0, 0, 2.5)), (2.8, (0, 0, 24)), (1.4, (0, 0, spec["top"]))], bark, rng)
     for k, (z, r, h, right) in enumerate(spec["tiers"]):
         skirt(f"copa-{k + 1}", seen(right, 0, z), r, h, rng)
+
+
+def pine_sapling(bark):
+    """The little pine at the origin, on its own or on a stump (madeira.py)."""
+    foot, tip, top = PINE_SAPLING_SPEC["stem"]
+    rng = random.Random(PINE_SAPLING_SPEC["seed"])
+    tube("tronco", [(foot, (0, 0, 0)), (tip, (0, 0, top))], bark, rng)
+    for k, (z, r, h, right) in enumerate(PINE_SAPLING_SPEC["tiers"]):
+        skirt(f"agulhas-{k + 1}", seen(right, 0, z), r, h, rng, slot="agulhas")
 
 
 def lichen(spots, rng):
@@ -487,6 +501,8 @@ if __name__ == "__main__":  # frutiferas.py and madeira.py import the helpers ab
     bark = material("casca", (0.3, 0.17, 0.12))
     if name in PINES:
         pine(name, bark)
+    elif name == PINE_SAPLING:
+        pine_sapling(bark)
     elif name in ARAUCARIAS:
         araucaria(name, bark)
     elif name == FALLEN:

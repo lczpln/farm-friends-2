@@ -18,7 +18,14 @@ import { cloneDoc } from '../player/PlayerDoc'
 import { blockLaidOutGround } from '../layout/layoutGround'
 import { TREE_PLANT_ENERGY } from './treePlanting'
 import { GROWN_WILD_FIRST_ID } from './wildIds'
-import { TREE_SEED_GROWTH, TREE_SEED_TREE, stumpRegrowMs, WILD_FRAME } from './wildSheets'
+import {
+  TREE_SEED_GROWTH,
+  TREE_SEED_TREE,
+  seedSaplingOf,
+  stumpRegrowMs,
+  stumpSaplingOf,
+  WILD_FRAME,
+} from './wildSheets'
 import { wildNow, wildSpotOf, wildSpotsOf } from './wildSpots'
 import { cutWild } from './wilds'
 
@@ -111,8 +118,8 @@ describe('planting a tree seed (#150)', () => {
       expect(stageAt(state, id, T0 + sproutAtMs - 1)).toBe(WILD_FRAME.seedHole)
       expect(stageAt(state, id, T0 + sproutAtMs)).toBe(WILD_FRAME.seedSprout)
       expect(stageAt(state, id, T0 + saplingAtMs - 1)).toBe(WILD_FRAME.seedSprout)
-      expect(stageAt(state, id, T0 + saplingAtMs)).toBe(WILD_FRAME.seedSapling)
-      expect(stageAt(state, id, T0 + growMs - 1)).toBe(WILD_FRAME.seedSapling)
+      expect(stageAt(state, id, T0 + saplingAtMs)).toBe(seedSaplingOf(tree))
+      expect(stageAt(state, id, T0 + growMs - 1)).toBe(seedSaplingOf(tree))
       expect(stageAt(state, id, T0 + growMs)).toBe(tree)
     },
   )
@@ -135,7 +142,11 @@ describe('planting a tree seed (#150)', () => {
       const grown = T0 + growMs
       expect(chop(grown)).toMatchObject({ stage: tree, standing: WILD_FRAME.stump })
       const back = grown + stumpRegrowMs(tree)
+      expect(stageAt(state, id, back - 1)).toBe(stumpSaplingOf(tree))
       expect(stageAt(state, id, back)).toBe(tree)
+      // The screen, the collision and the forest's count read the spot itself.
+      const frameAt = (now: number) => wildSpotOf(state.doc, wilds, id, now)!.frame
+      expect([grown, back - 1, back].map(frameAt)).toEqual([WILD_FRAME.stump, stumpSaplingOf(tree), tree])
       chop(back)
       state.doc.energy.current = 100
       expect(chop(back).drops).toContainEqual({ itemId: seed, qty: 1 })

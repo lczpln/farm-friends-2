@@ -16,7 +16,7 @@ import { createPlayerDoc } from '../player/createPlayerDoc'
 import { blockFarmGround } from './wildCollision'
 import { isSellableItem, itemInfo } from '../items/catalogue'
 import { BIG_TREE_SEED, PINE_SEED, TREE_SEED } from '../items/treeSeed'
-import { STUMP_SAPLING_LAST_MS, stumpRegrowMs, TWIGS_REGROW_MS, WILD_FRAME } from './wildSheets'
+import { STUMP_SAPLING_LAST_MS, stumpRegrowMs, stumpSaplingOf, TWIGS_REGROW_MS, WILD_FRAME } from './wildSheets'
 import { placedSpot, wildIdsTimeChanges, wildNow, wildSpotsInCell, wildSpotsOf } from './wildSpots'
 import { addRockMark, rockMarkAge } from './rockMarks'
 import { cutWild, type CutResult } from './wilds'
@@ -223,8 +223,8 @@ describe('stumps growing back and the tree seed (#149)', () => {
     ] as const) {
       const back = stumpRegrowMs(tree)
       expect(stageAt(ctx, id, back - STUMP_SAPLING_LAST_MS - 1)).toBe(WILD_FRAME.stump)
-      expect(stageAt(ctx, id, back - STUMP_SAPLING_LAST_MS)).toBe(WILD_FRAME.stumpSapling)
-      expect(stageAt(ctx, id, back - 1)).toBe(WILD_FRAME.stumpSapling)
+      expect(stageAt(ctx, id, back - STUMP_SAPLING_LAST_MS)).toBe(stumpSaplingOf(tree))
+      expect(stageAt(ctx, id, back - 1)).toBe(stumpSaplingOf(tree))
       expect(stageAt(ctx, id, back)).toBe(tree)
     }
     expect(stumpRegrowMs('pinheiro')).toBeGreaterThan(stumpRegrowMs(WILD_FRAME.smallTree))

@@ -1,7 +1,7 @@
 """Cut wood: a stump with roots, and the firewood stack. Art units, atelier axes via common.art_*.
 
-Pick one with an argument after the script: `mlab blender madeira.py toco --out toco.glb` (toco, toco-muda, lenha,
-tora, feixe). toco-muda is the stump coming back: arvores.py's sapling (arvore-muda) growing from its cut top.
+Pick one with an argument after the script: `mlab blender madeira.py toco --out toco.glb` (toco, toco-muda, toco-muda-pinheiro, lenha,
+tora, feixe). toco-muda is the stump coming back: arvores.py's sapling (arvore-muda) growing from its cut top; toco-muda-pinheiro, the pine's.
 The stump's bark is slot "casca", its cut top "corte" (the piece stamps the rings); the firewood's logs come from
 toras.py (bark grain and ringed ends as small pictures, slots "casca-N" and "ponta-N").
 """
@@ -15,7 +15,7 @@ import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import export, material, mesh_object, reset  # noqa: E402
-from arvores import tree  # noqa: E402
+from arvores import pine_sapling, tree  # noqa: E402
 from toras import log  # noqa: E402
 
 BARK_BUMP = 0.08     # how far the bark strays from round, part of the radius
@@ -23,7 +23,7 @@ SEGMENTS = 14
 LOG_RADIUS = 3.3    # firewood about 1.3x true size beside the house, so the rings reach 2 art px
 LOG_LENGTH = 13.0
 LOG_TONES = (0.0, 0.12, -0.1, 0.06, -0.05, 0.1)  # each log's bark a little lighter or darker
-MODELS = ("toco", "toco-muda", "lenha", "tora", "feixe")
+MODELS = ("toco", "toco-muda", "toco-muda-pinheiro", "lenha", "tora", "feixe")
 STUMP_TOP = 9.0  # the stump's cut top, where a sapling grows from when it comes back
 SHOOT_AT = (1.2, 1.0)  # the shoot's foot on the cut, off its middle toward the back right (x, y toward the back)
 # tora: one log off a felled tree (dropped, flying to the bag); feixe: a small bundle, the bag's lenha icon
@@ -96,8 +96,8 @@ def root(name, a, b, r1, r2, bark):
 
 reset()
 name = model_name()
-rng = random.Random({"toco": 7, "toco-muda": 7, "lenha": 11, "tora": 3, "feixe": 5}[name])
-if name in ("toco", "toco-muda"):
+rng = random.Random({"toco": 7, "toco-muda": 7, "toco-muda-pinheiro": 7, "lenha": 11, "tora": 3, "feixe": 5}[name])
+if name.startswith("toco"):
     bark = material("casca", (0.3, 0.17, 0.12))
     # the old SDF stump: trunk r 4.6 to 9 high, a flare r 5.6 at the foot, three roots, a pale cut top
     cut = material("corte", (0.6, 0.53, 0.38))
@@ -105,10 +105,13 @@ if name in ("toco", "toco-muda"):
     for k, (a, b, r1, r2) in enumerate([((4, 1, 3), (8.5, 0.0, 5), 1.4, 0.7), ((-4, 1, 2), (-8, 0.0, 4.5), 1.3, 0.6),
                                         ((1, 1, -4), (2, 0.0, -8), 1.3, 0.6)]):
         root(f"raiz{k}", a, b, r1, r2, bark)
-    if name == "toco-muda":
+    if name != "toco":
         # the same sapling as a planted tree's, so both read as the same stage (2 days left)
         before = set(bpy.data.objects)
-        tree("arvore-muda", bark)
+        if name == "toco-muda":
+            tree("arvore-muda", bark)
+        else:
+            pine_sapling(bark)
         for obj in set(bpy.data.objects) - before:
             obj.location = (SHOOT_AT[0], SHOOT_AT[1], STUMP_TOP - 0.3)
 elif name == "lenha":

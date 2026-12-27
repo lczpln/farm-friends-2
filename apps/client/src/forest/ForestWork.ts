@@ -13,6 +13,7 @@ import {
   wildSheetOf,
   isGrownWildId,
   isBigTreeFrame,
+  isSeedSapling,
   isTreeFrame,
   tileToWorld,
   vec2,
@@ -255,7 +256,7 @@ export class ForestWork implements ChoreClearing {
       if (initial || !stage) continue
       const { image, spot } = root
       if (isTreeFrame(stage)) this.look.treeGrew(image, spot.position)
-      else if (stage === WILD_FRAME.seedHole || stage === WILD_FRAME.seedSapling)
+      else if (stage === WILD_FRAME.seedHole || isSeedSapling(stage))
         this.look.appear(image, spot.position, stage)
     }
     this.synced = true
