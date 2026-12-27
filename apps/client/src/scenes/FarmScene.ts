@@ -796,15 +796,11 @@ export class FarmScene extends Phaser.Scene {
     const oven = this.repairPieces.imageOf(REPAIR_ID.forno)
     if (oven)
       this.oven = new Oven(
-        this,
-        session,
-        this.ui,
-        this.space,
+        { scene: this, session, ui: this.ui, space: this.space, feedback: this.feedback },
         oven,
         this.map.pieces[pieceImages.indexOf(oven)]!.id,
         this.look.lighting,
         () => this.repairsNow().oven,
-        () => this.feedback.emit('bagFull', { toast: true }),
       )
     const nursery = this.repairPieces.imageOf(REPAIR_ID.viveiro)
     if (nursery)
@@ -1017,6 +1013,7 @@ export class FarmScene extends Phaser.Scene {
       (place, use) => this.walkBeside(place, use),
       this.ui,
       this.space,
+      this.feedback,
       pieceImages,
       this.workEffects,
       this.remoteFarmers?.deeds,

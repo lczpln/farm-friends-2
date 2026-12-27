@@ -15,11 +15,10 @@ export type PieceSide = (typeof PIECE_SIDE)[keyof typeof PIECE_SIDE]
  * read from behind, a mailbox opened from its back. A piece not listed is used from whichever side is nearest.
  */
 export const USE_SIDES: Readonly<Partial<Record<string, readonly PieceSide[]>>> = {
-  // Their papers, the painted tree, the cross and the stove's fire face down-left; the mailbox's door faces down-right.
+  // Their papers, the painted tree and the cross face down-left; the mailbox's door faces down-right.
   mural: [PIECE_SIDE.downLeft],
   'placa-mata': [PIECE_SIDE.downLeft],
   'caixa-doacao': [PIECE_SIDE.downLeft],
-  fogao: [PIECE_SIDE.downLeft],
   'caixa-correio': [PIECE_SIDE.downRight],
 }
 

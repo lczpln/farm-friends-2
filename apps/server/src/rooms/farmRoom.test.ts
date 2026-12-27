@@ -14,6 +14,7 @@ import {
   type Vec2,
   USE_DECORATION,
   STOP_DECORATION,
+  STOVE_SIDE,
   type DecorationNotice,
   shipItem,
   shippingValue,
@@ -1089,15 +1090,14 @@ describe('farm room', () => {
       const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
       room.send(FARM_MSG.command, { seq: 1, command: { type: 'cozinhar', product: 'pamonha' } })
       expect(await refused.next()).toMatchObject({ seq: 1, refusal: PLACE_REFUSAL.tooFar })
-      const beforeTheStove = { x: 8, y: 1.375 }
       const { farmers } = matchMaker.getLocalRoomById(room.roomId).state as unknown as RoomState
-      Object.assign(farmers.get(room.sessionId)!, beforeTheStove)
+      Object.assign(farmers.get(room.sessionId)!, STOVE_SIDE)
       room.send(FARM_MSG.command, { seq: 2, command: { type: 'cozinhar', product: 'pamonha' } })
       await until(() => doc.stove?.product === 'pamonha')
       await room.leave()
 
       room = await joinRoom(cookie)
-      const back = { ...beforeTheStove, area: INTERIOR_MAP.house }
+      const back = { ...STOVE_SIDE, area: INTERIOR_MAP.house }
       await until(() => stateOf(room!).farmers?.size === 1)
       expect(stateOf(room).farmers.get(room.sessionId)).toMatchObject(back)
       clockShiftMs = doc.stove!.readyAt - Date.now()

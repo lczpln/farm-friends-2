@@ -117,6 +117,16 @@ export const SUN_DUST = {
   lifeMs: { min: 3500, max: 6500 },
 } as const
 
+/** Texture keys drawn in code. */
+export const AMBIENT_TEXTURE = {
+  smoke: 'ar-fumaca',
+  steam: 'ar-vapor',
+  butterfly: 'ar-borboleta',
+  firefly: 'ar-vagalume',
+  fireflyHalo: 'ar-vagalume-halo',
+  dust: 'ar-poeira',
+} as const
+
 /** Where the smoke leaves each building with a hearth: art px from the piece's foot to the chimney's mouth. */
 export const CHIMNEYS: Readonly<Record<string, { x: number; y: number }>> = {
   'casa-pedra': { x: 60, y: -168 },
@@ -125,6 +135,30 @@ export const CHIMNEYS: Readonly<Record<string, { x: number; y: number }>> = {
   forja: { x: 61, y: -137 },
   forno_quebrada: { x: 14, y: -60 },
   forno_consertado: { x: 14, y: -60 },
+  fogao: { x: -3, y: -103 },
+}
+
+/** A loop of round puffs drawn once in code (`world/puffShape`). */
+export interface PuffLook {
+  texture: string
+  frame: { width: number; height: number }
+  frames: number
+  frameMs: number
+  puffs: number
+  /** The mouth in the frame, and how far above it the last puff fades (px). */
+  mouth: { x: number; y: number }
+  rise: number
+  /** A puff's radius at the mouth, and how much it gains by the top. */
+  radius: number
+  growth: number
+  /** How far the plume drifts aside by the top, and how it winds on the way. */
+  drift: number
+  winding: number
+  /** Opacity by age, in hard steps (youngest first). */
+  alphas: readonly number[]
+  /** Lit from the upper left, body, and shaded. */
+  tones: { light: number; body: number; shade: number }
+  alpha: number
 }
 
 /**
@@ -132,22 +166,19 @@ export const CHIMNEYS: Readonly<Record<string, { x: number; y: number }>> = {
  * mouth, and grows, drifts aside and thins as it rises. A pixel shows only its youngest puff, so they never pile up.
  */
 export const CHIMNEY_SMOKE = {
+  texture: AMBIENT_TEXTURE.smoke,
   frame: { width: 64, height: 112 },
   frames: 12,
   frameMs: 143,
   puffs: 8,
-  /** The mouth in the frame, and how far above it the last puff fades (px). */
   mouth: { x: 20, y: 107 },
   rise: 88,
-  /** A puff's radius at the mouth, and how much it gains by the top. */
   radius: 3.5,
   growth: 8.5,
-  /** How far the plume drifts aside by the top, and how it winds on the way. */
   drift: 18,
   winding: 3.2,
-  /** Opacity by age, in hard steps (youngest first). */
   alphas: [0.92, 0.86, 0.76, 0.64, 0.5, 0.36, 0.22, 0.1],
-  /** Lit from the upper left, body, and shaded: warm greys of the art's palette. */
+  /** Warm greys of the art's palette. */
   tones: { light: 0xf3ebdc, body: 0xdcd1c2, shade: 0xbcb0a2 },
   alpha: 0.9,
   /** The plume leans with the wind: its share of its height at `fullKmh`, plus a slow waver. */
@@ -155,7 +186,25 @@ export const CHIMNEY_SMOKE = {
   fullKmh: 30,
   waver: 0.05,
   waverMs: 10_500,
-} as const
+} as const satisfies PuffLook & Record<string, unknown>
+
+/** The steam over the kitchen's pan while a dish cooks (#803): thinner than smoke, and gone before it reaches the wall's top. */
+export const PAN_STEAM = {
+  texture: AMBIENT_TEXTURE.steam,
+  frame: { width: 32, height: 48 },
+  frames: 12,
+  frameMs: 120,
+  puffs: 5,
+  mouth: { x: 14, y: 44 },
+  rise: 34,
+  radius: 2,
+  growth: 4.5,
+  drift: 4,
+  winding: 3,
+  alphas: [0.9, 0.84, 0.7, 0.5, 0.3, 0.14],
+  tones: { light: 0xffffff, body: 0xf7f1e8, shade: 0xe6dccf },
+  alpha: 0.85,
+} as const satisfies PuffLook
 
 /** Butterflies by day over the flowers and ripe sunflowers in view (Lucas 2026-12-24). Three at most: one to follow, not a swarm. */
 export const BUTTERFLIES = {
@@ -179,13 +228,4 @@ export const BUTTERFLIES = {
   /** Wings: open, half, closed, half. */
   wingFrames: [0, 1, 2, 1],
   wingMs: 110,
-} as const
-
-/** Texture keys drawn in code. */
-export const AMBIENT_TEXTURE = {
-  smoke: 'ar-fumaca',
-  butterfly: 'ar-borboleta',
-  firefly: 'ar-vagalume',
-  fireflyHalo: 'ar-vagalume-halo',
-  dust: 'ar-poeira',
 } as const

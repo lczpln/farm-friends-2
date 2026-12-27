@@ -1,4 +1,7 @@
-import { countOf, itemInfo, OVEN, QUALITY_NAMES, QUALITY_TIERS, type PlayerDoc } from '@ff2/shared'
+import { countOf, itemInfo, OVEN, QUALITY_TIERS, type PlayerDoc } from '@ff2/shared'
+import { COOKING_PLACE, COOKING_TEXT } from '../constants/cooking'
+import { firstToCook } from '../ui/RecipeBook'
+import { cookLabel } from './cookLabel'
 
 export type OvenRecipe = (typeof OVEN.recipes)[number]
 
@@ -12,35 +15,20 @@ export function ovenRecipes(doc: Pick<PlayerDoc, 'inventory' | 'progress'>) {
     const have = stocks[quality] ?? Math.max(...stocks)
     const ingredient = itemInfo(recipe.input)!.name
     const reason = !wood
-      ? 'Falta lenha'
+      ? COOKING_TEXT.noFuel
       : quality >= 0
         ? undefined
         : stocks.reduce((sum, n) => sum + n, 0) >= recipe.units
           ? 'Use a mesma qualidade'
-          : 'Falta ' + ingredient.toLowerCase()
+          : COOKING_TEXT.missing(ingredient)
     return { recipe, ingredient, have, wood, locked, quality, reason, available: !locked && !reason }
   })
 }
 
 export function firstRecipe(rows: ReturnType<typeof ovenRecipes>) {
-  const ready = rows.find((row) => row.available && row.quality === 0) ?? rows.find((row) => row.available)
-  return ready?.recipe ?? rows[0]!.recipe
+  return firstToCook(rows).recipe
 }
 
-const feminineIngredients = new Set<OvenRecipe['input']>([
-  'batata',
-  'batata-doce',
-  'abobora',
-  'peixe-tilapia',
-  'peixe-truta',
-])
-
-/** Special ingredients are named on the final tap, before anything leaves the bag. */
 export function bakeLabel({ quality, ingredient, recipe, reason }: ReturnType<typeof ovenRecipes>[number]) {
-  if (reason) return reason
-  if (!quality) return 'Assar'
-  const adjective = feminineIngredients.has(recipe.input)
-    ? ['', 'boa', 'ótima', 'perfeita'][quality]
-    : QUALITY_NAMES[quality]!.toLowerCase()
-  return 'Assar · ' + ingredient.toLowerCase() + ' ' + adjective
+  return reason ?? cookLabel(COOKING_PLACE.oven.verb, { itemId: recipe.input, name: ingredient }, quality)
 }

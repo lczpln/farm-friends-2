@@ -248,6 +248,11 @@ export class Player implements NameNeighbour {
     this.syncSprites(false)
   }
 
+  /** Whether he is still at this work cycle: a step ends it. */
+  isDoing(cycle: CharacterCycle): boolean {
+    return this.working === cycle
+  }
+
   areaScale = 1
   setCollision(grid: CollisionGrid) {
     this.grid = grid

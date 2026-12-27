@@ -740,7 +740,10 @@ export class ActionBubbles {
     this.puff(vec2(paper.x, paper.y))
   }
 
-  /** Slides the whole arc so every bubble stays inside the camera's view (a tap near the screen's edge), below the top inset. */
+  /**
+   * Slides the whole arc so every bubble and the line under it stay inside the camera's view (a tap near the screen's
+   * edge), below the top inset.
+   */
   private keepOnScreen(count: number, countdown: boolean): void {
     const { worldView: view, zoom } = this.scene.cameras.main
     const origin = this.open!.anchor
@@ -760,7 +763,9 @@ export class ActionBubbles {
     let dy = 0
     for (let i = 0; i < count; i++) {
       const { x, y } = this.centres[i]!
-      const side = this.options[i]!.rowText === undefined ? margin : rowMargin
+      const { rowText, caption } = this.options[i]!
+      const line = caption ? this.bubbles[i]!.caption.layOut(caption) / 2 + BUBBLE_SCREEN_MARGIN_PX : 0
+      const side = Math.max(rowText === undefined ? margin : rowMargin, line)
       dx = Math.max(dx, left + side - x)
       dx = Math.min(dx, right - side - x)
       dy = Math.max(dy, top + this.topInset() + margin - y)

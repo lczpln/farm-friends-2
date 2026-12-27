@@ -475,7 +475,8 @@ export class FarmTouch {
   /** A bubble was chosen. */
   onAction(choice: ChosenAction): void {
     const p = this.parts
-    if (p.interior?.press.choose(choice) || p.interior?.coop.choose(choice)) {
+    const { interior } = p
+    if (interior?.press.choose(choice) || interior?.coop.choose(choice) || interior?.stove.choose(choice)) {
       this.lastAction = undefined
       return
     }

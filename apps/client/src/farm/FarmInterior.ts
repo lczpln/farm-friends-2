@@ -74,8 +74,9 @@ import type { ActionBubbles } from '../interaction/ActionBubbles'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { DebugOverlay } from '../debug/DebugOverlay'
+import type { GameFeedback } from '../state/GameFeedback'
 import type { WorldLighting } from '../world/WorldLighting'
-import { LIGHT_MAP_DEPTH, PIECE_LIGHTS } from '../constants/lighting'
+import { LIGHT_MAP_DEPTH, PIECE_LIGHTS, type PieceLight } from '../constants/lighting'
 import { depthOfPiece } from '../world/depth'
 import { pieceCoversPoint } from '../world/pieceOpacity'
 import { EstufaRoom } from './EstufaRoom'
@@ -94,6 +95,7 @@ import { buildingDoor, addPieceImage } from '../world/PieceLayer'
 import { pieceNameOf } from '../world/pieceName'
 import type { WorldWalker } from '../world/WorldWalker'
 import { FarmSleep } from './FarmSleep'
+import { Stove } from './Stove'
 import type { FarmSession } from './FarmSession'
 
 const ROOM_DEPTH = LIGHT_MAP_DEPTH - 1000
@@ -123,6 +125,8 @@ export class FarmInterior {
   private pressesRead = ''
   readonly press: CheesePress
   readonly coop: CoopActions
+  /** The kitchen's stove (#803), wherever the farmer is: it stands in the farmhouse only while he is in there. */
+  readonly stove: Stove
   get area() {
     if (this.estufa) return INTERIOR_MAP.estufa
     return this.inside
@@ -145,6 +149,8 @@ export class FarmInterior {
   private readonly veil: Phaser.GameObjects.Rectangle
   private readonly foot: Phaser.GameObjects.Image
   private lights: object[] = []
+  /** The fires lit on the room's pictures. */
+  private readonly glows = new Map<Phaser.GameObjects.Image, readonly PieceLight[]>()
   /** The room's images were drawn again: whoever animates them takes the new ones. */
   onPlaced?: () => void
   private scale = 1
@@ -172,6 +178,7 @@ export class FarmInterior {
     walkBeside: (place: UsePlace, use: () => void) => boolean,
     ui: FarmUi,
     space: ScreenSpace,
+    feedback: GameFeedback,
     private yardImages: readonly Phaser.GameObjects.Image[],
     private effects: WorkEffects,
     /** What the others do in here. */
@@ -189,6 +196,8 @@ export class FarmInterior {
       (id) => this.imageOf(id),
       () => this.pressesHere(),
     )
+    const glow = (image: Phaser.GameObjects.Image, spots: readonly PieceLight[]) => this.glow(image, spots)
+    this.stove = new Stove({ scene, session, ui, space, feedback, player, bubbles, walkBeside, glow })
     const house = yard.pieces.find((p) => p.piece === 'casa-pedra')!
     this.houseAt = vec2(house.position.x, house.position.y)
     const at = tileToWorld(house.position.x, house.position.y, vec2())
@@ -425,9 +434,11 @@ export class FarmInterior {
     }
     if (!this.inside && !pieceCoversPoint(this.door, worldX, worldY) && !door?.interior) return false
     if (this.bed?.skip()) return true
+    if (!this.resting && this.stove.takeAt(worldX, worldY)) return true
     if (this.inside && !this.resting && this.selectPlaced(worldX, worldY)) return true
     if (this.bubbles.isOpen) this.bubbles.close()
     else if (this.bed && (this.resting || this.bed.hit(worldX, worldY))) this.bed.show()
+    else if (this.stove.select(worldX, worldY)) return true
     else if (door?.interior || !roomMap) this.showDoor()
     else if (tile.x >= 0 && tile.y >= 0 && tile.x < roomMap.widthTiles && tile.y < roomMap.heightTiles - 1)
       this.bubbles.show({
@@ -598,9 +609,11 @@ export class FarmInterior {
     this.house = new HouseRoom(this.scene, houseTierOf(this.session.store.doc), ROOM_DEPTH)
     const { scene, player, session, bubbles, audio, house } = this
     this.bed = new FarmSleep(scene, player, session, bubbles, audio, house.images)
+    this.stove.show(house.stove)
   }
 
   private closeHouse() {
+    this.stove.show(undefined)
     this.bed?.destroy()
     this.house?.destroy()
     this.bed = this.house = undefined
@@ -777,16 +790,26 @@ export class FarmInterior {
     this.light()
   }
 
-  /** The room's own lights: the farmhouse's windows and every lamp the owner stood inside. */
+  /** The room's own lights: the farmhouse's windows, every lamp the owner stood inside and the fires that burn. */
   private light() {
     for (const light of this.lights) this.lighting.removeLight(light)
     const pictures = [...(this.house?.images ?? []), ...[...this.placed.values()].map(({ image }) => image)]
     this.lights = pictures.flatMap((image) =>
-      (PIECE_LIGHTS[pieceNameOf(image)] ?? []).map(({ x, y, kind }) =>
+      [...(PIECE_LIGHTS[pieceNameOf(image)] ?? []), ...(this.glows.get(image) ?? [])].map(({ x, y, kind }) =>
         this.lighting.addLight(image.x + x * this.scale, image.y + y * this.scale, kind),
       ),
     )
     this.lighting.setInterior(this.inside ? this.lights : undefined)
+  }
+
+  /** A fire on one of the room's pictures lights it until the returned call. */
+  private glow(image: Phaser.GameObjects.Image, spots: readonly PieceLight[]): () => void {
+    this.glows.set(image, spots)
+    this.light()
+    return () => {
+      this.glows.delete(image)
+      this.light()
+    }
   }
 
   update() {
@@ -818,6 +841,7 @@ export class FarmInterior {
     this.estufa?.update()
     this.coop.room?.update(this.lighting.hour.minute, this.scale)
     this.bed?.update()
+    this.stove.update()
     this.foot.setPosition(x, y).setVisible(!this.bed?.covered)
   }
 }

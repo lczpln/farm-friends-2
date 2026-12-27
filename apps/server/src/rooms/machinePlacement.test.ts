@@ -104,7 +104,7 @@ it('takes machines in the kitchen but never one that shuts off the stove (#803)'
   expect(placeDecoration(farm, 'moedor', { x: 9.5, y: 5.5 })).toBeNull()
   expect(placeDecoration(farm, 'moedor', { x: 9.5, y: 0.5 })).toBe(FARM_REFUSAL.spotTaken)
   expect(placeDecoration(farm, 'moedor', { x: 7.5, y: 1.5 })).toBe(FARM_REFUSAL.cutsPath)
-  for (const x of [6.5, 9.5]) expect(placeDecoration(farm, 'moedor', { x, y: 1.5 })).toBeNull()
+  for (const x of [6.5, 8.5, 9.5]) expect(placeDecoration(farm, 'moedor', { x, y: 1.5 })).toBeNull()
 })
 it('rejects the final machine when a wall of machines would cut the approach to the bed', () => {
   const farm = inside()

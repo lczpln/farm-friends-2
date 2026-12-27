@@ -1,13 +1,16 @@
 import type Phaser from 'phaser'
-import { AMBIENT_TEXTURE, CHIMNEY_SMOKE as SMOKE, CHIMNEYS } from '../constants/ambient'
+import { CHIMNEY_SMOKE as SMOKE, CHIMNEYS } from '../constants/ambient'
 import { leaningOf, type Leaning } from './leaningImage'
 import { pieceNameOf } from './pieceName'
-import { paintSmoke } from './smokeShape'
+import { puffsTexture } from './RisingPuffs'
 
 /** Where the mouth is in the picture, as shares of it. */
 const MOUTH = { x: SMOKE.mouth.x / SMOKE.frame.width, y: SMOKE.mouth.y / SMOKE.frame.height }
 /** The plume draws just over its own building and under what stands in front of it. */
 const OVER_BUILDING = 0.5
+/** Where dishes cook (by the start of the piece's name): no smoke but while its flames are on. A house's hearth never goes out. */
+const COOKS = /^(forno_|fogao)/
+const FLAMES = '_chama'
 
 interface Plume {
   building: Phaser.GameObjects.Image
@@ -30,7 +33,7 @@ export class ChimneySmoke {
     for (const building of pieces) {
       const mouth = CHIMNEYS[pieceNameOf(building)]
       if (!mouth) continue
-      const image = scene.add.image(0, 0, smokeTexture(scene), 0)
+      const image = scene.add.image(0, 0, puffsTexture(scene, SMOKE), 0)
       this.plumes.push({ building, mouth, image, leaning: leaningOf(image) })
     }
   }
@@ -41,7 +44,7 @@ export class ChimneySmoke {
     const share = Math.max(-1, Math.min(1, wind / SMOKE.fullKmh))
     for (let i = 0; i < this.plumes.length; i++) {
       const { building, mouth, image, leaning } = this.plumes[i]!
-      const lit = !building.name.startsWith('forno_') || building.frame.name.startsWith('forno_chama')
+      const lit = !COOKS.test(building.name) || building.frame.name.includes(FLAMES)
       image.setVisible(lit && building.visible && storm < 1)
       if (!image.visible) continue
       const side = building.flipX ? -1 : 1
@@ -58,28 +61,8 @@ export class ChimneySmoke {
       if (leaning) leaning.lean = share * SMOKE.lean + waver
     }
   }
-}
 
-/** The smoke loop's sheet, painted once per game. */
-function smokeTexture(scene: Phaser.Scene): string {
-  const key = AMBIENT_TEXTURE.smoke
-  if (scene.textures.exists(key)) return key
-  const { width, height } = SMOKE.frame
-  const sheet = scene.textures.createCanvas(key, width * SMOKE.frames, height)!
-  const pixels = sheet.context.createImageData(width, height)
-  for (let frame = 0; frame < SMOKE.frames; frame++) {
-    pixels.data.fill(0)
-    paintSmoke(frame, (x, y, colour, alpha) => {
-      if (x < 0 || y < 0 || x >= width || y >= height) return
-      const at = (y * width + x) * 4
-      pixels.data[at] = colour >> 16
-      pixels.data[at + 1] = (colour >> 8) & 0xff
-      pixels.data[at + 2] = colour & 0xff
-      pixels.data[at + 3] = Math.round(alpha * 0xff)
-    })
-    sheet.context.putImageData(pixels, frame * width, 0)
-    sheet.add(frame, 0, frame * width, 0, width, height)
+  destroy(): void {
+    for (const { image } of this.plumes) image.destroy()
   }
-  sheet.refresh()
-  return key
 }
