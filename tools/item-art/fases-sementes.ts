@@ -84,14 +84,21 @@ function flaxFlower(c: Canvas, [x, y]: Pt, tone: number): void {
   )
 }
 
-/** A ripe flax ball: a round golden capsule with its short point and the stub it stands on. */
-function flaxBall(c: Canvas, [x, y]: Pt, tone: number): void {
-  setOff(c, (layer) => {
-    ball(layer, x + 0.5, y + 0.5, 3.4, 3.4, 'palha', { base: tone, range: 2, dither: false, glint: ['algodao', 2] })
-    put(layer, x, y - 4, 'palha', 0) // its short point
-    put(layer, x, y - 5, 'palha', -1)
-    for (const dy of [-1, 0, 1, 2]) put(layer, x + 1, y + dy, 'palha', tone - 3) // the seam between two of its rooms
-  })
+/** A ripe flax ball, 5 px across: a round golden capsule, its seams, its short point. */
+const FLAX_BALL: Stamp = {
+  rows: ['..p..', '..m..', '.LsM.', 'LLsMD', 'LMsDD', '.MsD.', '..k..'],
+  legend: {
+    p: ['palha', -1],
+    m: ['palha', 1],
+    L: ['palha', 2],
+    M: ['palha', 1],
+    D: ['palha', -1],
+    s: ['palha', -3],
+    k: ['folha-clara', 0],
+  },
+}
+function flaxBall(c: Canvas, [x, y]: Pt): void {
+  setOff(c, (layer) => stamp(layer, FLAX_BALL, x - 2, y - 4))
 }
 
 function linhaca(): Stage[] {
@@ -100,8 +107,8 @@ function linhaca(): Stage[] {
   const f = flax(46, 42, 34, FLAX_STEMS, 'folha-clara', 'folha-clara', (c, tip, tone, i) => {
     if (i % 4 !== 3) flaxFlower(c, [Math.round(tip[0]), Math.round(tip[1])], tone)
   })
-  const m = flax(52, 48, 38, FLAX_STEMS, 'folha-clara', 'folha-clara', (c, tip, tone, i) => {
-    if (i % 5 !== 3) flaxBall(c, [Math.round(tip[0]), Math.round(tip[1])], tone)
+  const m = flax(52, 48, 38, FLAX_STEMS, 'folha-clara', 'folha-clara', (c, tip) => {
+    flaxBall(c, [Math.round(tip[0]), Math.round(tip[1])])
   })
   return [
     seedStage(),
@@ -167,44 +174,46 @@ const CHICKPEA_PODS: readonly (readonly [dx: number, up: number, open: boolean])
   [-8, 16, false],
   [3, 18, true],
 ]
-/** A chickpea pod hanging by its cap, a letter a px: a short inflated purse with a beak. L lit, M mid, D dark, G its
- *  cap; split (second one), its one round pea: P lit, p shaded, with the pea's own small nose N. */
+/** A chickpea pod hanging by its cap, a letter a px: a short inflated purse with a beak. L lit, M mid, D dark, d its
+ *  beak, G its cap; split (second one), its one round pea: P lit, p shaded, N the pea's own small nose, x the dark round
+ *  it. */
 const CHICKPEA_POD = {
   closed: [
-    '..GG.....',
-    '.GGgg....',
-    '.LLMM....',
-    'LLLMMM...',
-    'LLMMMMD..',
-    'LMMMMMD..',
-    'LMMMMDD..',
-    '.MMMDDD..',
-    '..MDDDDD.',
-    '....DD.DD',
+    '..GG......',
+    '.GLMg.....',
+    '.LLMM.....',
+    'LLMMMD....',
+    'LLMMMD....',
+    'LMMMMDD...',
+    '.MMMMDD...',
+    '..MMDDDd..',
+    '.....dddd.',
+    '........d.',
   ],
   open: [
-    '..GG.....',
-    '.GGgg....',
-    '.LLMMD...',
-    'LLNPPDD..',
-    'LNPPPpD..',
-    'LPPPppD..',
-    'LPPpppD..',
-    '.LppqDD..',
-    '..MDDDDD.',
-    '....DD.DD',
+    '...GGg....',
+    '..Gxxxg...',
+    '.LxNPPxM..',
+    'LxNPPPpxD.',
+    'LxPPPPpxD.',
+    'LxPPPppxD.',
+    'LLxpppxDD.',
+    '.LMxxxDDd.',
+    '..MMMDDddd',
+    '.........d',
   ],
 } as const
 const CHICKPEA_TONES: Readonly<Record<string, readonly [family: string, tone: number]>> = {
   L: ['palha', 1],
   M: ['palha', 0],
-  D: ['palha', -3],
+  D: ['palha', -1],
+  d: ['palha', -2],
+  x: ['palha', -5],
   G: ['folha-clara', 1],
   g: ['folha-clara', -1],
-  N: ['milho', 3],
-  P: ['milho', 2],
-  p: ['milho', 0],
-  q: ['milho', -1],
+  N: ['algodao', 3],
+  P: ['palha', 3],
+  p: ['palha', 2],
 }
 
 /** A chickpea pod hung with its cap at (x, y). */
@@ -267,30 +276,33 @@ const LENTIL_ARCHES: readonly Arch[] = [
   [-23, 0.56, 1],
   [23, 0.5, 0],
 ]
-/** Where the ripe pods hang: x off the middle and y above the foot, by their short stalk. */
-const LENTIL_PODS: readonly Pt[] = [
-  [-6, 30],
-  [6, 28],
-  [-17, 25],
-  [16, 23],
-  [-1, 20],
-  [-23, 13],
-  [22, 12],
-  [-11, 14],
-  [10, 13],
+/** Where the ripe pods hang: x off the middle, y above the foot (their short stalk), whether it has split. */
+const LENTIL_PODS: readonly (readonly [dx: number, up: number, open: boolean])[] = [
+  [-6, 31, true],
+  [5, 28, false],
+  [-17, 26, false],
+  [15, 24, true],
+  [-3, 20, false],
+  [-24, 15, true],
+  [23, 13, false],
+  [-13, 13, false],
+  [8, 14, true],
 ]
-/** A lentil's flat pod, a letter a px: a coin of pale straw, its two orange lentils side by side, a dark rim to each. */
-const LENTIL_POD: Stamp = {
-  rows: ['....s....', '..LLsMM..', '.LLLLMMM.', 'LOOxLOOxM', 'LOoxLOoxM', 'LoxxMoxxD', '.MMMMMDD.', '..MMDDD..'],
-  legend: {
-    s: ['palha', -2],
-    L: ['palha', 3],
-    M: ['palha', 1],
-    D: ['palha', -1],
-    O: ['laranja', 1],
-    o: ['laranja', 0],
-    x: ['laranja', -3],
-  },
+/** A lentil's flat pod, a letter a px, hung aslant by its stalk s: a short lozenge of pale straw with a point. Split, it
+ *  shows its two flat orange lentils, one over the other. */
+const LENTIL_POD: Readonly<Record<'closed' | 'open', readonly string[]>> = {
+  closed: ['.s.......', '.LLL.....', 'LLMMMM...', 'LMMdMMM..', '.MMMMdMD.', '..MMMMMDD', '....DDDDD', '........d'],
+  open: ['.s.......', '.LLL.....', 'LOOoxM...', 'LOooxOo..', '.xxxOooxD', '..MMOooxD', '....DxxDD', '........d'],
+}
+const LENTIL_TONES: Stamp['legend'] = {
+  s: ['palha', -3],
+  L: ['palha', 2],
+  M: ['palha', 1],
+  D: ['palha', -1],
+  d: ['palha', -3],
+  O: ['laranja', 2],
+  o: ['laranja', 0],
+  x: ['laranja', -4],
 }
 
 function lentil(
@@ -338,7 +350,10 @@ function lentilha(): Stage[] {
       put(c, Math.round(x) + dx, Math.round(y) - 2 + dy, 'algodao', t)
   })
   const m = lentil(56, 38, 21, LENTIL_ARCHES, (i) => (i % 2 ? ['palha', -1] : ['grama', 0]))
-  for (const [dx, up] of LENTIL_PODS) setOff(m, (layer) => stamp(layer, LENTIL_POD, 28 + dx - 4, m.H - 2 - up))
+  for (const [dx, up, open] of LENTIL_PODS) {
+    const rows = LENTIL_POD[open ? 'open' : 'closed'].map((row) => (dx > 0 ? [...row].reverse().join('') : row))
+    setOff(m, (layer) => stamp(layer, { rows, legend: LENTIL_TONES }, 28 + dx - 4, m.H - 2 - up))
+  }
   return [
     seedStage(),
     stage('broto', 'Broto', sprout(14, 12, 'folha-clara', 3)),

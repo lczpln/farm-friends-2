@@ -107,7 +107,7 @@ export const CROPS: readonly CropPiece[] = [
   [
     'mandioca',
     'Mandioca',
-    'Crop: cassava by stage (stem cutting in its mound, sprout, young shrub, tall shrub with hand-shaped leaves on red stalks, ripe with the soil heaved by its roots). One plant per plot tile.',
+    'Crop: cassava by stage (stem cutting in its mound, sprout, young shrub, tall shrub with hand-shaped leaves on red stalks, ripe with its lower leaves dry over the soil its roots raise). One plant per plot tile.',
     mandioca(),
   ],
   [

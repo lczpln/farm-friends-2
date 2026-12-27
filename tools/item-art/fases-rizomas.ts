@@ -9,45 +9,48 @@ import type { Canvas } from './painter'
 
 // ---------- Gengibre: reeds with narrow leaves in two ranks, dry and bent over the soil its root raises ----------
 
-/** A ginger reed: x of its foot and its top off the middle, height share, tone, dry or not. Back ones first. */
-type Reed = readonly [foot: number, top: number, height: number, tone: number, dry?: boolean]
+/** A ginger reed: x of its foot and its top off the middle, height share, tone, and up to where (share) its leaves are
+ *  dry, all of it when 1. Back ones first. */
+type Reed = readonly [foot: number, top: number, height: number, tone: number, dryTo?: number]
 const GINGER_REEDS: readonly Reed[] = [
   [1, 1, 1, -1],
   [-3, -13, 0.84, 0],
   [4, 14, 0.72, -1],
 ]
-/** The ripe clump: one reed still up and green, the others dried and bent down to the sides. */
+/** The ripe clump: the middle reed still green at its top, the outer ones dry and leaning out. */
 const GINGER_RIPE: readonly Reed[] = [
-  [1, 3, 0.96, -1],
-  [-2, -17, 0.62, 0, true],
-  [3, 18, 0.52, -1, true],
+  [1, 2, 1, -1, 0.6],
+  [3, 17, 0.62, -2, 1],
+  [-3, -17, 0.74, -1, 1],
 ]
-/** Art px between two leaves up a reed. */
+/** Art px between two leaves up a green reed, and up one with dry leaves. */
 const GINGER_STEP = 7.5
+const GINGER_DRY_STEP = 5.6
 const GINGER_RIB = ['grama', 3] as const
 const GINGER_MOUND: RipeMound = { half: 16, height: 9, crown: 6, look: 'twoLumps' }
 
-/** The ginger's reeds from their foot (cx, foot), the tallest `tall` px, their narrow leaves `size` long. */
+/** The ginger's reeds from their foot (cx, foot), the tallest `tall` px, their narrow leaves `size` long. A dry leaf
+ *  droops. */
 function ginger(c: Canvas, cx: number, foot: number, reeds: readonly Reed[], tall: number, size: number): void {
-  for (const [from, to, height, tone, dry] of reeds) {
+  for (const [from, to, height, tone, dryTo = 0] of reeds) {
     const rise = tall * height
-    const lean = dry ? 1.9 : 1.3
-    const at = (t: number): Pt => [cx + from + (to - from) * t ** lean, foot - rise * t]
+    const at = (t: number): Pt => [cx + from + (to - from) * t ** 1.3, foot - rise * t]
     const n = Math.ceil(rise)
     for (let k = 0; k <= n; k++) {
       const [x, y] = at(k / n)
-      ;[2, 0, -2].forEach((t, i) => put(c, x + i, y, dry ? 'palha' : 'folha-clara', tone + t - (dry ? 1 : 0)))
+      ;[2, 0, -2].forEach((t, i) => put(c, x + i, y, dryTo === 1 ? 'palha' : 'folha-clara', tone + t))
     }
-    const count = Math.floor((rise * 0.72) / GINGER_STEP)
+    const count = Math.floor((rise * 0.72) / (dryTo > 0 ? GINGER_DRY_STEP : GINGER_STEP))
     for (let i = 0; i <= count; i++) {
       const t = 0.28 + (0.72 * i) / Math.max(1, count)
       const side = i % 2 ? 1 : -1
       const last = i === count
-      // a dry leaf hangs from its reed
-      const deg = last ? -90 + (dry ? Math.sign(to) * 70 : side * 12) : dry ? 90 - side * 48 : side < 0 ? -138 : -42
-      broadLeaf(c, at(t), deg, size * (last ? 0.85 : dry ? 0.8 : 1), size * 0.32, LANCE, dry ? 'palha' : 'folha', {
+      const dry = t <= dryTo
+      const lift = dry ? -24 : 42
+      const deg = last ? -90 + (dry ? Math.sign(to) * 105 : side * 12) : side < 0 ? -180 + lift : -lift
+      broadLeaf(c, at(t), deg, size * (last ? 0.85 : 1), size * 0.32, LANCE, dry ? 'palha' : 'folha', {
         base: tone + (side < 0 ? 1 : 0),
-        rib: dry ? ['palha', 2] : GINGER_RIB,
+        rib: dry ? ['palha', tone + 3] : GINGER_RIB,
         bend: last ? 0 : size * 0.3,
       })
     }
@@ -73,7 +76,7 @@ function gengibre(): Stage[] {
     stage('broto', 'Broto', b),
     stage('jovem', 'Jovem', gingerPlant(30, 30, GINGER_REEDS.slice(0, 2), 11)),
     stage('crescida', 'Crescida', gingerPlant(50, 54, GINGER_REEDS, 15)),
-    ripeUnderground(56, 52, GINGER_MOUND, (c, cx, foot) => ginger(c, cx, foot, GINGER_RIPE, 38, 14)),
+    ripeUnderground(60, 56, GINGER_MOUND, (c, cx, foot) => ginger(c, cx, foot, GINGER_RIPE, 38, 14)),
   ]
 }
 
