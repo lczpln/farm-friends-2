@@ -24,6 +24,8 @@ import { computeViewport } from './view/viewport'
 import { installWholeTextureNumber } from './view/wholeTextureNumber'
 import { keepAudioRunning } from './audio/audioResume'
 import { keepMediaChannel } from './audio/mediaUnlock'
+import { browserPush } from './push/browserPush'
+import { PushAlerts } from './push/PushAlerts'
 import { VoiceChat } from './voice/VoiceChat'
 import { SILENT_CLIP_URL } from './constants/mediaUnlock'
 import { SoundPrefs } from './state/SoundPrefs'
@@ -76,6 +78,7 @@ if (game.sound instanceof Phaser.Sound.WebAudioSoundManager) {
   const channel = keepMediaChannel(SoundPrefs.of(game), versionedUrl(SILENT_CLIP_URL, versions))
   VoiceChat.install(game, game.sound, channel)
 }
+PushAlerts.install(game, browserPush)
 exposeEntryDebugApi(game)
 
 /**

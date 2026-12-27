@@ -22,6 +22,7 @@ Written ahead of M3 (2026-12-06) and merged with it. Code: `apps/server` (Node +
 | `farms` | One per player: `name` + unique `name_key`, `biome`, `world_x`, `world_y` (fixed in-game world point), indexed for nearest-neighbour queries | at farm creation |
 | `friendships` | Mutual pair stored once, `player_a < player_b` | when friends are made (M5) |
 | `friend_invites` | Invite link codes with expiry | when a link is made (M5) |
+| `push_devices` | Phones and browsers that take a player's notifications: `endpoint` (key), `player_id`, `p256dh`, `auth`, `seen_at`; 10 per player | when a player turns them on, and at each launch |
 | `world_docs` | Server-wide JSONB docs by key (village restoration, the day's fair, weather grid), versioned | by the flush |
 
 Mirror columns are copies for SQL reads (rankings, admin, profiles); the game never reads them back.

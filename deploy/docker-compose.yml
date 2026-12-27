@@ -32,6 +32,10 @@ services:
       CLIENT_ORIGIN: ${CLIENT_ORIGIN:-https://farm-friends.pellisonlabs.com}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?GOOGLE_CLIENT_ID is required}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?GOOGLE_CLIENT_SECRET is required}
+      # Phone notifications (Web Push); without them the game runs with none
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
     ports:
       - '127.0.0.1:${APP_PORT:-2567}:2567'
     stop_grace_period: 30s

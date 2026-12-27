@@ -26,6 +26,9 @@ import { SoundButton } from './SoundButton'
 import { VolumeRow } from './VolumeRow'
 import { MIC_LIGHT, MIC_LIGHT_OFF, MIC_OPEN } from '../../constants/micPictures'
 import { VoiceChat } from '../../voice/VoiceChat'
+import { ALERTS_OFF, ALERTS_ON } from '../../constants/alertPictures'
+import { ALERTS_TEXT } from '../../constants/push'
+import { PushAlerts } from '../../push/PushAlerts'
 import { iconPicture } from '../icons'
 import { ensurePixelTexture } from '../kit/pixelTexture'
 
@@ -87,6 +90,12 @@ export class GameMenu {
   /** Turns the voice chat on (to listen, the microphone stays muted) or off altogether. */
   private readonly voiceButton: SoundButton | undefined
   private readonly voiceWord: Phaser.GameObjects.BitmapText | undefined
+  /** Notifications on this device; no switch where there can be none. */
+  private readonly alerts: PushAlerts | undefined
+  private readonly alertsButton: SoundButton
+  private readonly alertsWord: Phaser.GameObjects.BitmapText
+  /** Why the switch does nothing here, and what to do about it. */
+  private readonly alertsHint: Phaser.GameObjects.BitmapText
   private readonly soundWord: Phaser.GameObjects.BitmapText
   private readonly rows: { group: SoundGroup; row: VolumeRow }[]
   private readonly prefs: SoundPrefs
@@ -212,6 +221,19 @@ export class GameMenu {
         this.voice.watch(() => this.showSettings()),
       )
     }
+    this.alerts = PushAlerts.of(scene.game)
+    for (const picture of [ALERTS_ON, ALERTS_OFF]) ensurePixelTexture(scene, picture)
+    this.alertsButton = new SoundButton(scene, { on: ALERTS_ON, off: ALERTS_OFF }, () => void this.toggleAlerts())
+    const word = (text: string) => addScreenText(scene, LABEL_FONT_KEY, text).setDepth(UI_DEPTH + MENU_LAYER.content)
+    this.alertsWord = word(ALERTS_TEXT.setting)
+    this.alertsHint = word('')
+    if (this.alerts) {
+      scene.events.once(
+        'shutdown',
+        this.alerts.watch(() => this.showSettings()),
+      )
+      void this.alerts.start()
+    }
     this.setContentVisible(false)
   }
 
@@ -235,6 +257,7 @@ export class GameMenu {
       this.logout.owns(gameObject) ||
       this.soundButton.owns(gameObject) ||
       this.voiceButton?.owns(gameObject) ||
+      this.alertsButton.owns(gameObject) ||
       this.rows.some(({ row }) => row.owns(gameObject))
     )
   }
@@ -314,6 +337,7 @@ export class GameMenu {
     this.signingOut = true
     this.logout.setLabel('Saindo...')
     try {
+      await this.alerts?.leave()
       await accountGateway().signOut()
       window.location.replace(window.location.pathname)
     } catch {
@@ -349,6 +373,23 @@ export class GameMenu {
     this.play(SOUND.tap)
   }
 
+  private async toggleAlerts(): Promise<void> {
+    if (!this.alerts) return
+    this.play(SOUND.tap)
+    if (this.alerts.state === 'on') await this.alerts.turnOff()
+    else await this.alerts.turnOn()
+  }
+
+  /** The switch and its words, where this device can have notifications. */
+  private showAlerts(visible: boolean): void {
+    const state = this.alerts?.state ?? 'none'
+    const shown = visible && state !== 'none'
+    this.alertsButton.show(state === 'on')
+    this.alertsButton.setVisible(shown)
+    this.alertsWord.setVisible(shown)
+    this.alertsHint.setText(state === 'install' || state === 'blocked' ? ALERTS_TEXT.hint[state] : '').setVisible(shown)
+  }
+
   private setLevel(group: SoundGroup, level: number): void {
     this.prefs.set(withLevel(this.prefs.settings, group, level))
     this.play(SOUND.tap, level)
@@ -359,6 +400,7 @@ export class GameMenu {
     this.soundButton.show(on)
     this.voiceButton?.show(this.voice?.isOn === true)
     for (const { group, row } of this.rows) row.setLevel(levels[group])
+    this.showAlerts(this.isOpen && this.page === 'settings')
     if (this.isOpen) this.sheet.layout()
   }
 
@@ -387,6 +429,7 @@ export class GameMenu {
     this.voiceButton?.setVisible(sound)
     this.voiceWord?.setVisible(sound)
     for (const { row } of this.rows) row.setVisible(sound)
+    this.showAlerts(sound)
   }
 
   /** Lays the paper's content out with the frame's top left at (x, y), at the motion's fade. */
@@ -458,5 +501,14 @@ export class GameMenu {
       row.setTopLeft(left, top, alpha * (heard ? 1 : MENU.volume.mutedAlpha))
       top += MENU.volume.row + MENU.volume.rowGap
     }
+
+    const wordsLeft = left + this.alertsButton.size + MENU.sound.iconGap
+    // Alone the word stands at the button's middle; a hint goes on under it, towards the empty foot of the page.
+    const wordTop = this.alertsHint.text ? 0 : Math.round((this.alertsButton.size - this.alertsWord.height) / 2)
+    this.alertsButton.setTopLeft(left, top, alpha)
+    this.alertsWord.setPosition(wordsLeft, top + wordTop).setAlpha(alpha)
+    this.alertsHint
+      .setPosition(wordsLeft, this.alertsWord.y + this.alertsWord.height)
+      .setAlpha(alpha * MENU.card.farmAlpha)
   }
 }

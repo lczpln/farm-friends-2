@@ -24,6 +24,7 @@ import { loadFarmSpawn } from './farmSpawn'
 import { registerClientErrorRoute } from './http/clientErrorRoute'
 import { createHttpApp } from './http/createHttpApp'
 import { registerMailRoutes } from './http/mailRoutes'
+import { registerPushRoutes } from './http/pushRoutes'
 import { registerGiftRoute } from './http/friendRoutes'
 import { registerTrailRoute } from './http/trailRoute'
 import { attachGameRooms } from './rooms/attachGameRooms'
@@ -34,6 +35,9 @@ import { loadTrailMapBuilder } from './rooms/trailMaps'
 import { registerTrailRoomRoute } from './rooms/trailRoomRoute'
 import { registerVillageRoomRoute } from './rooms/villageRoomRoute'
 import { loadWorldMaps, type WorldMaps } from './rooms/worldMaps'
+import { createPushSender } from './push/createPushSender'
+import { PushDevices } from './push/PushDevices'
+import { PushService } from './push/PushService'
 import { startFlushLoop } from './store/flushLoop'
 import { GameStore } from './store/GameStore'
 import { createPostgresPersistence } from './store/postgresPersistence'
@@ -108,6 +112,18 @@ export async function startGameServer(
   const http = createHttpApp({ auth, accounts, friends, onError })
   registerMailRoutes(http, auth, store)
   registerGiftRoute(http, auth, new GiftService({ friends, store, notices, now: clock.now }))
+  const devices = new PushDevices(db)
+  registerPushRoutes(http, { auth, store, devices, key: config.push?.publicKey ?? null })
+  const push = config.push
+    ? new PushService({
+        devices,
+        send: createPushSender(config.push),
+        isPlaying: (id) => notices.isConnected(id),
+        now: clock.now,
+        onError,
+      })
+    : undefined
+  if (!push) console.warn('[server] no VAPID keys: notifications are off')
   const trails = new TrailService({
     db,
     store,
@@ -125,6 +141,7 @@ export async function startGameServer(
     random: Math.random,
     notices,
     weather,
+    push,
     buildTrailMap: await loadTrailMapBuilder(),
   })
   registerFarmRoomRoute(http, {
