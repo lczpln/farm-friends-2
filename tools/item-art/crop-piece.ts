@@ -29,8 +29,9 @@ export interface StageOptions {
   own?: boolean
   outline?: boolean
   shade?: number
-  /** a layer behind the drawing with no outline (the raised soil of a ripe root crop), the same size as it */
-  soil?: Pick<Drawing, 'rows' | 'legend'>
+  /** a layer behind the drawing with no outline, the same size as it: a ripe root crop's raised soil, bristles too fine
+   *  for a line round them */
+  behind?: Pick<Drawing, 'rows' | 'legend'>
   /** art px of the drawing that lie below the plant's foot (none by default) */
   below?: number
 }
@@ -71,14 +72,14 @@ function checkRows(cid: string, sid: string, rows: readonly string[]): void {
   })
 }
 
-/** The part behind a stage's plant that holds its soil: shown with it, not outlined. */
-function soilPart(plant: ReadonlyMap<string, JsonValue>, soil: Drawing, at: number[], shade: number): JsonValue {
+/** The part behind a stage's plant: shown with it, not outlined. */
+function partBehind(plant: ReadonlyMap<string, JsonValue>, drawing: Drawing, at: number[], shade: number): JsonValue {
   return new Map<string, JsonValue>([
-    ['id', `${String(plant.get('id'))}-terra`],
+    ['id', `${String(plant.get('id'))}-atras`],
     ['if', plant.get('if')!],
     ['relief', false],
     ['outline', false],
-    ['pixels', { at, shade, legend: new Map(entriesOf(soil.legend)), rows: [...soil.rows] }],
+    ['pixels', { at, shade, legend: new Map(entriesOf(drawing.legend)), rows: [...drawing.rows] }],
   ])
 }
 
@@ -115,7 +116,7 @@ export function piece(
     ])
     if (opts.outline === false) part.set('outline', false)
     const at = drawingAt(opts.below ?? 0)
-    if (opts.soil) parts.push(soilPart(part, opts.soil, at, opts.shade ?? shade))
+    if (opts.behind) parts.push(partBehind(part, opts.behind, at, opts.shade ?? shade))
     part.set('pixels', { at, shade: opts.shade ?? shade, legend: leg, rows })
     parts.push(part)
   })
