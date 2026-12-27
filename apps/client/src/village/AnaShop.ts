@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import {
+  FARM_MSG,
   FISHING_SHOP,
   openFishingOrder,
   parcelDay,
@@ -11,7 +12,6 @@ import {
   ownsRod,
   shopPriceFor,
   type BuyFishingGearRequest,
-  type EquipFishingGearRequest,
   type FishingGearReply,
   type PlayerDoc,
 } from '@ff2/shared'
@@ -23,7 +23,6 @@ import { levelLock } from '../ui/bag/shopModel'
 import { fishingHint, SHOP_TEXT } from '../constants/shop'
 import { buyAction } from '../farm/shopActions'
 import { shopFeedback } from '../farm/shopFeedback'
-import { equipMessage } from '../farm/bagViews'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { BagPoint, BagView } from '../ui/BagPanel'
@@ -35,12 +34,12 @@ import { npcLine } from './npcLine'
 
 const offer = (id: string) => FISHING_SHOP.find((row) => row.itemId === id)!
 
-/** The room checks Ana's position and opening hours. Equipping from the Bolsa is independent of her schedule. */
+/** The room checks Ana's position and opening hours. Changing gear from the Bolsa is `fishing/GearSwitch`'s. */
 export class AnaShop {
   private readonly flying: FlyingIcons
   private readonly views: readonly [BagView, BagView]
   private readonly board: readonly [BagView, BagView]
-  private pending?: BagPoint | 'equip'
+  private pending?: BagPoint
   private framed = false
   constructor(
     private readonly parts: LurdinhaStallParts & { frame(order: boolean): void; unframe(): void; cheer(): void },
@@ -61,7 +60,7 @@ export class AnaShop {
     }
     scene.events.on(Phaser.Scenes.Events.UPDATE, watch)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, watch))
-    onRoomMessage<FishingGearReply>(parts.room, VILLAGE_MSG.fishingGearResult, (reply) => this.result(reply))
+    onRoomMessage<FishingGearReply>(parts.room, FARM_MSG.fishingGearResult, (reply) => this.result(reply))
   }
 
   open(order = false) {
@@ -87,14 +86,6 @@ export class AnaShop {
     }
     if (head) this.flying.fly(ANA_SHOP.can, head, () => bag.buttonMouth(), 1, land)
     else land()
-  }
-
-  equip(itemId: string) {
-    if (
-      !this.pending &&
-      sendIfOpen(this.parts.room, VILLAGE_MSG.equipFishingGear, { itemId } satisfies EquipFishingGearRequest)
-    )
-      this.pending = 'equip'
   }
 
   private view(kind: 'rod' | 'bait', order = false): BagView {
@@ -181,6 +172,7 @@ export class AnaShop {
   private result(reply: FishingGearReply) {
     const { bag, toast, audio, store } = this.parts
     const { refusal, itemId, qty, action } = reply
+    if (action === 'equip') return
     const pending = this.pending
     this.pending = undefined
     Object.assign(store.doc, reply.doc)
@@ -203,7 +195,7 @@ export class AnaShop {
       audio.play(SOUND.buy)
       toast.showAbove(bag.isOpen ? bag.sheetTop : Infinity, ANA_SHOP.orderedToast, itemId)
       bag.tradeDone()
-      if (pending && pending !== 'equip' && this.board.some((view) => bag.isShowing(view)) && !prefersReducedMotion()) {
+      if (pending && this.board.some((view) => bag.isShowing(view)) && !prefersReducedMotion()) {
         let left = Math.min(FEEL.maxCoinsFlying, qty)
         this.flying.fly(
           COIN_ICON,
@@ -217,12 +209,9 @@ export class AnaShop {
           MONEY_FLIGHT,
         )
       }
-    } else if (action === 'equip') {
-      audio.play(SOUND.toolTaken)
-      toast.showAbove(bag.isOpen ? bag.sheetTop : Infinity, equipMessage(store.doc, itemId), itemId)
     } else {
       const showing = bag.isShowing(this.views[offer(itemId).kind === 'rod' ? 0 : 1])
-      const cell = showing && pending !== 'equip' ? pending : undefined
+      const cell = showing ? pending : undefined
       shopFeedback(this.parts, cell, itemId, this.priceOf(itemId, qty), true)
       if (cell) this.parts.cheer()
       const line = ANA_SHOP.lines[itemId]

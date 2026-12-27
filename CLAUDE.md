@@ -315,7 +315,10 @@ it was drawn by the same artist as that house.
   the fish and its size (none = got away). `FARM_MSG.hooked` is looks only, believed around the bite; the `reel` still decides. Client
   `fishing/OthersFishing` (cast, hold and haul with their own rod, `OthersCatch` for the fish); the ring and bar are only for who plays.
   A line's drawing is `fishing/FishingLine`, one's own and others'. A new map with fishing needs both, and its figures the fishing cycles.
-- Visiting a friend's farm (#405): a visitor only fishes (and steals, #191). `FarmRoom` runs a visitor's `cast`/`reel`
+- Rod and bait (Lucas 2026-12-27): changed from the Bolsa on every map, one's own or not; never lock them to a place. Where a
+  `FarmSession` plays (any farm, the river) it is the command `equipFishingGear`; elsewhere `MapRoom` answers
+  `FARM_MSG.equipFishingGear` and the scene gives its Bolsa `fishing/GearSwitch`.
+- Visiting a friend's farm (#405): a visitor only fishes (and steals, #191). `FarmRoom` runs a visitor's `cast`/`reel`/`equipFishingGear`
   (shared `isVisitorCommand`) on their own doc with the farm's water (`FarmState.waterBiome` -> `fishingSpotOf`; spots
   open by the visitor's Nível); every other command from a visitor is refused. Client: `VisitorFarmSession` plays its
   own doc through `net/PredictedPlay` (shared with the owner's session) on a ground of its own; clearing bubbles show

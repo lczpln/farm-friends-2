@@ -58,6 +58,7 @@ import { reportClientError } from '../debug/errorReporter'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { Player } from '../entities/Player'
 import { createBagView } from '../farm/bagViews'
+import { GearSwitch } from '../fishing/GearSwitch'
 import { WorkEffects } from '../farm/WorkEffects'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
@@ -135,6 +136,7 @@ export class ForestScene extends Phaser.Scene {
   private villagePin: VillagePin | undefined
   private minePin: MinePin | undefined
   private bag!: BagPanel
+  private gear!: GearSwitch
   private gifts!: GiftFlow
   private toast!: Toast
   private occlusion!: OcclusionFade
@@ -331,6 +333,7 @@ export class ForestScene extends Phaser.Scene {
     this.hud.updateTheftNews(this.store.now())
     this.bag = new BagPanel(this, [this.bagView()], (id) => this.audio.play(id), this.store)
     this.toast = new Toast(this)
+    this.gear = new GearSwitch(room, { store: this.store, bag: this.bag, toast: this.toast, audio: this.audio })
     this.voice = new SceneVoice(this, {
       room,
       farmers: this.remote,
@@ -691,7 +694,7 @@ export class ForestScene extends Phaser.Scene {
 
   /** The Bolsa, where the tree seeds are the only ones that can be planted on the hill. */
   private bagView(): BagView {
-    const view = createBagView(this.store.doc)
+    const view = createBagView(this.store.doc, undefined, (id) => this.gear.equip(id))
     return {
       ...view,
       actionOf: (entry) => {

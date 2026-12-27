@@ -2,6 +2,7 @@ import { CloseCode, Deferred, Room, type Client } from '@colyseus/core'
 import type { MapSchema } from '@colyseus/schema'
 import {
   FACINGS,
+  equipFishingGear,
   readCauso,
   FARM_CLOSE,
   FARM_MSG,
@@ -10,6 +11,7 @@ import {
   StepBudget,
   type CollisionGrid,
   type DocMessage,
+  type FishingGearReply,
   type PlayerDoc,
   type PlayerId,
   type Vec2,
@@ -20,7 +22,7 @@ import type { VoicePairs } from '../voice/VoicePairs'
 import { MAX_MESSAGES_PER_SECOND, SEAT_HOLD_SECONDS, SEAT_RESERVATION_SECONDS, STEP_OFF_REACH_TILES } from './constants'
 import { FarmerState } from './FarmRoomState'
 import { seatClosed, seatOpened } from './presence'
-import { isFreeSpot, nearestFreeSpot } from './walking'
+import { isFreeSpot, isRecord, nearestFreeSpot } from './walking'
 
 /** Who holds a seat, decided by the HTTP route from the session (never by the client). */
 export interface SeatAuth {
@@ -88,6 +90,21 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
       this.deps.store.markPlayerDirty(doc.id)
       this.sendDoc(client, doc)
     })
+    this.onMessage(FARM_MSG.equipFishingGear, (client, message) => this.onEquipGear(client, message))
+  }
+
+  /** The rod and the bait are the player's own, so they change them wherever they are (Lucas 2026-12-27). */
+  private onEquipGear(client: SeatClient, message: unknown): void {
+    const seat = client.userData
+    if (!seat || seat.replaced || seat.traveled || !isRecord(message) || typeof message.itemId !== 'string') return
+    const doc = this.deps.store.getPlayer(seat.auth.playerId)
+    if (!doc) return
+    const { itemId } = message
+    const serverTime = this.deps.now()
+    const refusal = equipFishingGear(doc, itemId, serverTime) ?? undefined
+    if (!refusal) this.deps.store.markPlayerDirty(doc.id)
+    const reply: FishingGearReply = { action: 'equip', doc, itemId, qty: 1, serverTime, refusal }
+    client.send(FARM_MSG.fishingGearResult, reply)
   }
 
   protected abstract readonly deps: MapRoomDeps

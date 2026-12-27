@@ -231,7 +231,7 @@ function bagTipOf(itemId: string): string | undefined {
   return ANA_SHOP.tip[itemId]?.toUpperCase()
 }
 
-/** Only the owner can take a seed from the Bolsa into the hand. */
+/** Only the owner can take a seed from the Bolsa into the hand; a visitor still changes their rod and bait. */
 export function createFarmBagViews(
   session: FarmSession,
   play: PlaySound,
@@ -253,7 +253,7 @@ export function createFarmBagViews(
   const bag = createBagView(
     doc,
     session.canWork ? holdSeed : undefined,
-    session.canWork ? equip : undefined,
+    equip,
     session.canWork ? place : undefined,
     onLockedSeed,
     session.canWork ? eat : undefined,

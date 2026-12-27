@@ -121,7 +121,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     this.lines.moved(client)
   }
 
-  /** Commands come in order like on a farm (seq); only fishing is done here, on the player's own doc. */
+  /** Commands come in order like on a farm (seq); only fishing and changing rod or bait is done here, on the player's own doc. */
   private onCommand(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const seat = client.userData
@@ -147,7 +147,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     this.deps.store.markPlayerDirty(doc.id)
     client.send(FARM_MSG.applied, applied satisfies AppliedCommand)
     if (command.type === FARM_COMMAND.cast) this.lines.cast(client, outcome.cast!, command, doc.tools)
-    else this.lines.ended(client, outcome.catch!)
+    else if (command.type === FARM_COMMAND.reel) this.lines.ended(client, outcome.catch!)
   }
 
   /** A refusal carries the player's whole doc, to start again from. */
