@@ -25,7 +25,7 @@ const CURD_GAP = { px: 0.8, tone: -3 } as const
 /** How a curd is painted, ripe and young: its colour, and steps lighter its lumps and the shade between them are. */
 const CURD_LOOK = {
   ripe: { family: 'algodao', lumps: 0, gap: 0 },
-  young: { family: 'grama', lumps: 2, gap: 3 },
+  young: { family: 'grama', lumps: 2, gap: 2 },
 } as const
 
 /** A curd: big smooth lumps packed close, a soft shade between them; white when ripe, pale green before. */
@@ -62,7 +62,7 @@ function couveFlor(): Stage[] {
   const j = plant(34, 24, (c, cx, foot) => broccoliLeaves(c, [cx, foot - 3], 16))
   const h = plant(48, 34, (c, cx, foot) => {
     broccoliLeaves(c, [cx, foot - 6], 23, CUP_BACK)
-    curd(c, cx, foot - 11, 6, 5, 'young')
+    curd(c, cx, foot - 11, 6.5, 5.5, 'young')
     broccoliLeaves(c, [cx, foot - 3], 21, CUP_FRONT)
   })
   const m = plant(58, 42, (c, cx, foot) => {

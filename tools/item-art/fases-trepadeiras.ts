@@ -117,16 +117,34 @@ const COWPEA_LEAVES: readonly BushLeaf[] = [
   [-0.44, 0.24, -20, 1],
   [0.46, 0.2, 20, 0],
 ]
-/** A pod stalk: x of its top off the middle, its height above the foot, how long its pods are. */
-const COWPEA_STALKS: readonly (readonly [dx: number, up: number, len: number])[] = [
-  [1, 45, 25],
-  [-17, 39, 23],
-  [19, 37, 22],
-]
-/** The pair of pods off one stalk's top: which side each falls to, how far out, its length share, tone. */
-const COWPEA_PAIR: readonly (readonly [side: -1 | 1, out: number, len: number, tone: number])[] = [
-  [1, 6, 0.8, -1],
-  [-1, 5, 1, 0],
+/** A pod off its stalk's top: which side it falls to, how far out, its length, tone. Back one first. */
+type CowpeaPod = readonly [side: -1 | 1, out: number, len: number, tone: number]
+/** A pod stalk: x of its top off the middle, its height above the foot, its pair of pods, no two pairs alike. */
+const COWPEA_STALKS: readonly (readonly [dx: number, up: number, pods: readonly CowpeaPod[]])[] = [
+  [
+    1,
+    45,
+    [
+      [1, 7, 21, -1],
+      [-1, 4, 27, 0],
+    ],
+  ],
+  [
+    -17,
+    39,
+    [
+      [1, 4, 24, -1],
+      [-1, 6, 18, 0],
+    ],
+  ],
+  [
+    18,
+    35,
+    [
+      [-1, 5, 19, 0],
+      [1, 6, 24, -1],
+    ],
+  ],
 ]
 
 function cowpeaBush(c: Canvas, cx: number, foot: number, half: number, tall: number, size: number): void {
@@ -143,18 +161,19 @@ function cowpeaStalks(c: Canvas, cx: number, foot: number): void {
     })
 }
 
-/** How a cowpea pod falls: how soon it swings out from its stalk (1 evenly, less sooner), and its green neck (art px). */
-const COWPEA_FALL = { swing: 0.75, neck: 3 } as const
+/** How a cowpea pod falls: how soon it swings out from its stalk (1 evenly, less sooner), how far round it bows
+ *  (radians, past a right angle its tip comes back in), and its green neck (art px). */
+const COWPEA_FALL = { swing: 0.85, bow: 2.1, neck: 3 } as const
 
-/** Two very long smooth pods falling from one point, leaning apart, air between them. */
-export function podBunch(c: Canvas, [x, y]: Pt, len: number): void {
-  for (const [side, out, k, tone] of COWPEA_PAIR)
+/** Two very long smooth pods falling from one point, bowed apart, air between them. */
+export function podBunch(c: Canvas, [x, y]: Pt, pods: readonly CowpeaPod[]): void {
+  for (const [side, out, n, tone] of pods)
     setOff(
       c,
       (layer) => {
-        const n = Math.round(len * k)
         for (let i = 0; i <= n; i++) {
-          const px = Math.round(x + side * (1 + out * (i / n) ** COWPEA_FALL.swing))
+          // out from the stalk, then its tip bowing back in
+          const px = Math.round(x + side * (1 + out * Math.sin((i / n) ** COWPEA_FALL.swing * COWPEA_FALL.bow)))
           const family = i < COWPEA_FALL.neck ? 'grama' : 'palha'
           put(layer, px, y + i, family, tone + 2)
           put(layer, px + 1, y + i, family, tone + 1)
@@ -168,11 +187,11 @@ export function podBunch(c: Canvas, [x, y]: Pt, len: number): void {
 function feijaoDeCorda(): Stage[] {
   const bush = (w: number, h: number, half: number, tall: number, size: number): Canvas =>
     plant(w, h, (c, cx, foot) => cowpeaBush(c, cx, foot, half, tall, size))
-  const tallBush = (draw: (c: Canvas, at: Pt, len: number) => void): Canvas =>
+  const tallBush = (draw: (c: Canvas, at: Pt, pods: readonly CowpeaPod[]) => void): Canvas =>
     plant(62, 52, (c, cx, foot) => {
       cowpeaStalks(c, cx, foot)
       cowpeaBush(c, cx, foot, 21, 17, 8)
-      for (const [dx, up, len] of COWPEA_STALKS) draw(c, [cx + dx, foot - up], len)
+      for (const [dx, up, pods] of COWPEA_STALKS) draw(c, [cx + dx, foot - up], pods)
     })
   return [
     seedStage(),
