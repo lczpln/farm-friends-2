@@ -96,11 +96,11 @@ export const BIG_CHICKPEA: Stamp = {
 /** The heap's peas, back ones first: the top left of each. */
 const CHICKPEAS: readonly Pt[] = [
   [11, 2],
-  [5, 11],
-  [16, 11],
-  [0, 20],
-  [11, 20],
-  [21, 20],
+  [6, 11],
+  [15, 11],
+  [1, 20],
+  [10, 20],
+  [20, 20],
 ]
 
 /** A heap of six chickpeas. */

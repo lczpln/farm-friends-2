@@ -16,7 +16,7 @@ function stalkUp(c: Canvas, from: Pt, to: Pt, family: string): void {
 
 /** The bunches of the icon's sorghum head, widest halfway up: x and height off its foot, radius. Back ones first. */
 const SORGHUM_BUNCHES: readonly Bunch[] = [
-  [3.4, 23.6, 1.4],
+  [3.4, 22.6, 1.4],
   [0.2, 20.6, 1.9],
   [5.6, 18.4, 1.8],
   [-3, 16.6, 2],
@@ -33,8 +33,8 @@ const SORGHUM_BUNCHES: readonly Bunch[] = [
 /** A loose sorghum head on its bare cane, one strap leaf hanging from it. */
 function sorgo(): Canvas {
   const c = canvas()
-  stalkUp(c, [13, 30], [15, 20], 'folha-clara')
-  broadLeaf(c, [14, 29], -30, 15, 4.6, LANCE, 'folha-clara', { base: 0, rib: ['grama', 3], bend: 5 })
+  stalkUp(c, [13, 29], [15, 20], 'folha-clara')
+  broadLeaf(c, [14, 28], -30, 15, 4.6, LANCE, 'folha-clara', { base: 0, rib: ['grama', 3], bend: 5 })
   grainHead(c, 14.5, 24.8, SORGHUM_BUNCHES, 'tijolo', 1)
   return c
 }
