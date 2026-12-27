@@ -22,6 +22,8 @@ export const VILLAGE_MAP_KEY = 'vila'
 export const VILLAGE_MAP_URL = 'vila.tmj'
 /** A Lavra's floor maps, one per band (@ff2/shared MINE_MAP_FILES), all loaded at boot: the room says the floor. */
 export const mineMapKey = (file: string): string => `mine-map:${file}`
+/** A band's map with no way out, for its floors below the entrance (shared withoutWayOut). */
+export const closedMineMapKey = (file: string): string => `mine-map-closed:${file}`
 export const mineMapUrl = (file: string): string => `${file}.tmj`
 /**
  * The trail's map is built at run time from the player's gates (#337): it needs atelier's two Tiled tilesets (under

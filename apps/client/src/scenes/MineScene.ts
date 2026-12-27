@@ -9,6 +9,7 @@ import {
   loadTiledMap,
   MAP_ID,
   mineMapFileOfFloor,
+  MINE_ENTRANCE_FLOOR,
   readGround,
   tileToWorld,
   vec2,
@@ -29,6 +30,7 @@ import {
   MINE_CART_PIECE,
   MINE_MSG,
   PASSAGE_ROCK,
+  withoutWayOut,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
@@ -36,7 +38,7 @@ import { GameAudio } from '../audio/GameAudio'
 import { MINE_UI_SOUNDS } from '../audio/sceneSounds'
 import { SceneChores } from '../chores/SceneChores'
 import { torchFlames } from '../chores/torchFlames'
-import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, mineMapKey } from '../constants/assets'
+import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, closedMineMapKey, mineMapKey } from '../constants/assets'
 import { SOUND } from '../constants/audio'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS } from '../constants/input'
@@ -46,6 +48,7 @@ import { watchMapRoom, type ConnectionWatch } from '../net/watchMapRoom'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { PAPER_PANEL_KEY } from '../constants/ui'
+import { FOREST_PIN } from '../constants/village'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { reportClientError } from '../debug/errorReporter'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
@@ -56,6 +59,7 @@ import { FarmFeel } from '../farm/FarmFeel'
 import { ScreenSpace } from '../farm/ScreenSpace'
 import { WorkEffects } from '../farm/WorkEffects'
 import { MineBats } from '../mine/MineBats'
+import { CartPin } from '../mine/CartPin'
 import { MineCart } from '../mine/MineCart'
 import { MineCrystals } from '../mine/MineCrystals'
 import { MineMining } from '../mine/MineMining'
@@ -64,7 +68,7 @@ import { MineRocks } from '../mine/MineRocks'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
-import { ActionBubbles } from '../interaction/ActionBubbles'
+import { ActionBubbles, type ActionExtras } from '../interaction/ActionBubbles'
 import type { BubbleOption, ChosenAction, Interactable } from '../interaction/Interactable'
 import { Interactions } from '../interaction/Interactions'
 import { ClockSync } from '../net/ClockSync'
@@ -88,6 +92,8 @@ import { BagFullNote } from '../ui/BagFullNote'
 import { PaperNote } from '../ui/kit/PaperNote'
 import { BagPanel } from '../ui/BagPanel'
 import { FarmHud } from '../ui/FarmHud'
+import type { PlacePin } from '../trail/PlacePin'
+import type { FreeBand } from '../ui/EdgePin'
 import { FarmerPin } from '../ui/FarmerPin'
 import { GiftFlow } from '../ui/friends/GiftFlow'
 import { FloatingLabels } from '../ui/kit/FloatingLabels'
@@ -110,6 +116,7 @@ import { litGroundOfMap, worldBoundsOf } from '../world/worldBounds'
 import { WorldLighting } from '../world/WorldLighting'
 import { WorldWalker } from '../world/WorldWalker'
 import { SceneVoice } from '../voice/SceneVoice'
+import { ForestPin } from '../village/ForestPin'
 
 /** What the room said on joining: the player's own doc, where they stand, the floor and its rocks. */
 interface Arrival {
@@ -142,12 +149,14 @@ function rocksOfState(state: MineStateView): MineRock[] {
 
 /**
  * A floor of A Lavra (#180): the floor's band map on the dark stone, the bank under its front edges, the room's rocks
- * (gravel where this player broke one today), the ledge back to the village, and a
+ * (gravel where this player broke one today), the ledge back to the forest, and a
  * fixed light per floor: no day and night underground, torches always lit (Lucas 2026-12-17). Online only: the mine
  * room decides where each player stands and every pickaxe blow (#181, `mine/MineMining`); the day's rocks come from
  * the room and change at 05:00 while the floor is on screen (`mine/MineRocks`).
  */
 const WALK_BUBBLE: BubbleOption = { action: ACTION.walk, iconId: ACTION_ICONS.walk }
+/** The way out leads to the forest, so its bubble wears the tree that points there from the village (Lucas 2026-12-27). */
+const WAY_OUT_LOOK: ActionExtras = { [ACTION.travel]: { iconId: FOREST_PIN.icon } }
 
 export class MineScene extends Phaser.Scene {
   private map!: GameMap
@@ -165,6 +174,9 @@ export class MineScene extends Phaser.Scene {
   private pan!: CameraPan
   private hud!: FarmHud
   private farmerPin!: FarmerPin
+  /** The way out to the forest, on the first floor only (Lucas 2026-12-27). */
+  /** Points at the way back from off the screen: the forest's tree on the first floor, the cart on every other. */
+  private wayBackPin: PlacePin | undefined
   private bag!: BagPanel
   private gifts!: GiftFlow
   private toast!: Toast
@@ -276,7 +288,7 @@ export class MineScene extends Phaser.Scene {
   /** The floor's map, read from its band's Tiled file (the day's rocks are MineRocks', not the map's). */
   private layFloor(arrival: Arrival): { key: string; ground: Ground } {
     this.floor = arrival.floor
-    const key = mineMapKey(mineMapFileOfFloor(this.floor))
+    const key = this.mapKeyOfFloor()
     const tiled = this.cache.tilemap.get(key).data as TiledMap
     const map = loadTiledMap(tiled)
     const tileset = new GroundTileset(this.cache.json.get(GROUND_TILESET_INFO_KEY) as GroundTilesetData)
@@ -285,6 +297,19 @@ export class MineScene extends Phaser.Scene {
     if (problems.length > 0) throw new Error(`mine ground:\n- ${problems.join('\n- ')}`)
     this.map = map
     return { key, ground }
+  }
+
+  /** The Tiled map this floor is drawn from: its band's file, or that file without the way out (shared withoutWayOut). */
+  private mapKeyOfFloor(): string {
+    const file = mineMapFileOfFloor(this.floor)
+    const bandKey = mineMapKey(file)
+    if (this.floor === MINE_ENTRANCE_FLOOR) return bandKey
+    const key = closedMineMapKey(file)
+    if (!this.cache.tilemap.exists(key)) {
+      const band = this.cache.tilemap.get(bandKey) as { format: number; data: TiledMap }
+      this.cache.tilemap.add(key, { ...band, data: withoutWayOut(band.data) })
+    }
+    return key
   }
 
   private build(arrival: Arrival): void {
@@ -431,15 +456,11 @@ export class MineScene extends Phaser.Scene {
       others: this.remote,
       flames: torchFlames(pieceImages),
     })
-    this.farmerPin = new FarmerPin(
-      this,
-      this.player.sprite,
-      () => ({ top: this.hud.bottom, bottom: this.voice.top }),
-      () => {
-        this.audio.play(SOUND.tap)
-        walker.recentre()
-      },
-    )
+    this.farmerPin = new FarmerPin(this, this.player.sprite, this.pinBand, () => {
+      this.audio.play(SOUND.tap)
+      walker.recentre()
+    })
+    this.wayBackPin = exit ? this.pinTheWayOut(exit, walker) : this.pinTheCart(walker)
     this.pan = new CameraPan(
       this,
       (over) => !this.startsOnUi(over),
@@ -559,9 +580,31 @@ export class MineScene extends Phaser.Scene {
     this.mining.docArrived(arrival.doc)
   }
 
-  /** Only the first floor is near enough the surface: a little daylight falls round the entrance. */
+  /** While the way out is off the screen, a tree on the edge points at it; a tap glides the view there. */
+  private pinTheWayOut(exit: MapDoor, walker: WorldWalker): ForestPin {
+    const centre = doorCentre(exit)
+    const foot = tileToWorld(centre.x, centre.y, vec2())
+    return new ForestPin(this, foot, this.farmerPin, this.pinBand, () => {
+      this.audio.play(SOUND.tap)
+      walker.lookAtRoadEnd(foot)
+    })
+  }
+
+  /** While the cart is off the screen, it stands on the edge pointing at itself; a tap glides the view there. */
+  private pinTheCart(walker: WorldWalker): CartPin | undefined {
+    if (!this.cart.foot) return undefined
+    const foot = tileToWorld(this.cart.foot.x, this.cart.foot.y, vec2())
+    return new CartPin(this, foot, this.farmerPin, this.pinBand, () => {
+      this.audio.play(SOUND.tap)
+      walker.track(foot)
+    })
+  }
+
+  /** Where the edge pins may stand: between the HUD and the buttons. */
+  private readonly pinBand: FreeBand = () => ({ top: this.hud.bottom, bottom: this.voice.top })
+
+  /** A little daylight falls round the way out, which only the first floor has. */
   private addDaylightDownTheWayIn(): void {
-    if (this.floor !== 1) return
     for (const door of this.map.doors) {
       const centre = doorCentre(door)
       const world = tileToWorld(centre.x, centre.y, this.scratch)
@@ -591,6 +634,7 @@ export class MineScene extends Phaser.Scene {
     }
     this.bats.update(deltaMs, this.player.position)
     this.farmerPin.update(this.time.now)
+    this.wayBackPin?.update(this.time.now, this.riding)
     this.remote.update()
     this.voice.update(performance.now(), deltaMs)
     this.remote.quietNamesNear(this.passage.hitAt, PASSAGE_BAR.quietNamesTiles)
@@ -605,7 +649,12 @@ export class MineScene extends Phaser.Scene {
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
     return over.some(
       (o) =>
-        this.bubbles.owns(o) || this.hud.owns(o) || this.bag.owns(o) || this.gifts.owns(o) || this.farmerPin.owns(o),
+        this.bubbles.owns(o) ||
+        this.hud.owns(o) ||
+        this.bag.owns(o) ||
+        this.gifts.owns(o) ||
+        this.farmerPin.owns(o) ||
+        this.wayBackPin?.owns(o) === true,
     )
   }
 
@@ -658,7 +707,7 @@ export class MineScene extends Phaser.Scene {
   private showBubbles(target: Interactable): void {
     if (this.riding) return
     if (target.target === MINE_CART_TARGET) this.bubbles.showArc(target, this.cartArc())
-    else this.bubbles.show(this.queue?.taps.offered(target) ?? target)
+    else this.bubbles.show(this.queue?.taps.offered(target) ?? target, {}, WAY_OUT_LOOK)
     this.audio.play(SOUND.bubbles)
   }
 
@@ -754,7 +803,7 @@ export class MineScene extends Phaser.Scene {
     if (!this.walker.walkBeside(cart, ask)) ask()
   }
 
-  /** The way up: walk onto the ledge, the room lets the player through, the village opens. */
+  /** The way up: walk onto the ledge, the room lets the player through, the Morro opens. */
   private goThrough(door: MapDoor | undefined): void {
     const room = this.room
     if (!door || !room || !this.walker) return

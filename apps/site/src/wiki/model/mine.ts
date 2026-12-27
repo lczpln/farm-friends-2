@@ -2,6 +2,7 @@
 import {
   FORGE_UPGRADES,
   MINE_CART_STOPS,
+  MINE_ENTRANCE_FLOOR,
   MINE_ENERGY_PER_HIT,
   MINE_FLOORS,
   MINE_FLOOR_PLAYERS,
@@ -71,6 +72,7 @@ function firstFloorOf(ore: MineOre): number {
 export const mineFacts = {
   openLevel: MINE_OPEN_LEVEL,
   floors: MINE_FLOORS,
+  entranceFloor: MINE_ENTRANCE_FLOOR,
   cartStops: MINE_CART_STOPS,
   rocks: MINE_ROCKS_PER_FLOOR,
   bigShare: MINE_BIG_ROCK_SHARE,
