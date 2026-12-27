@@ -319,7 +319,7 @@ export class FarmTouch {
     }
     // A tap beside open bubbles only closes them (Lucas, 2026-12-10): the next tap opens new ones.
     if (p.bubbles.isOpen) {
-      p.bubbles.close()
+      if (!p.bubbles.isTurning) p.bubbles.close()
       return
     }
     if (estufa) {

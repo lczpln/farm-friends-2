@@ -73,14 +73,13 @@ export function seedBubbleOptions(
   })
 }
 
-/** Turns the planting arc to its next page; it keeps the last place of every page, under the same finger. */
+/** Turns the planting arc to its next page; it is the last bubble of every page. */
 const TURN: BubbleOption = {
   action: ACTION.moreSeeds,
   iconId: ACTION_ICONS[ACTION.moreSeeds],
   label: ACTION_LABELS[ACTION.moreSeeds],
   opensList: true,
 }
-const NO_SEED: BubbleOption = { action: ACTION.plant, iconId: '', blank: true }
 
 /**
  * The seeds as pages of the planting arc: one page while they all fit, else pages of one seed less, each ending in the
@@ -89,9 +88,8 @@ const NO_SEED: BubbleOption = { action: ACTION.plant, iconId: '', blank: true }
 export function seedArcPages(seeds: readonly BubbleOption[]): BubbleOption[][] {
   if (seeds.length <= SEED_ARC_PLACES) return [[...seeds]]
   const perPage = SEED_ARC_PLACES - 1
-  return Array.from({ length: Math.ceil(seeds.length / perPage) }, (_, page) => {
-    const shown = seeds.slice(page * perPage, (page + 1) * perPage)
-    const gaps = Array.from({ length: perPage - shown.length }, () => NO_SEED)
-    return [...shown, ...gaps, TURN]
-  })
+  return Array.from({ length: Math.ceil(seeds.length / perPage) }, (_, page) => [
+    ...seeds.slice(page * perPage, (page + 1) * perPage),
+    TURN,
+  ])
 }

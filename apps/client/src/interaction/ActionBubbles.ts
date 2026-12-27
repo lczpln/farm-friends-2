@@ -29,7 +29,7 @@ import { iconFrame } from '../ui/icons'
 import { ensurePipTexture } from '../ui/kit/Pip'
 import { bubbleAnchors } from '../view/keepScreensFixed'
 import { BubbleRowText } from './BubbleRowText'
-import { layoutBubbles, layoutList, wheelSeat } from './bubbleLayout'
+import { arcAnchor, lastPlaceOn, layoutBubbles, layoutList, wheelSeat } from './bubbleLayout'
 import { paperPillTexture } from './paperBubbleTexture'
 import type { ActionId } from '../constants/interaction'
 import { BubbleCaptionTag } from './BubbleCaptionTag'
@@ -298,15 +298,22 @@ export class ActionBubbles {
 
   /**
    * The open arc turns like a wheel to `options`: its bubbles ride out past the left end and the new ones ride in from
-   * under the last bubble, which turned it and stays under the finger. A tap while it turns goes straight on.
+   * under the last bubble, which turned it. That one stays under the finger, but for a page with fewer seeds, laid out as
+   * any arc of so many (Lucas 2026-12-27): there it slides to its new place. A tap on it while it turns goes straight on.
    */
   turn(options: readonly BubbleOption[]): void {
     const target = this.open
     if (!target) return
     const turning = this.wheel !== undefined
     const arrive = () => {
+      const before = this.options.length
+      const stood = arcAnchor(this.centres, before)
       this.showOptions(target, [...options], 'arc', 'wheel')
-      if (!prefersReducedMotion()) this.ride(this.options.length - 1, 0, BUBBLE_WHEEL.inMs, BUBBLE_WHEEL.inEase)
+      if (prefersReducedMotion()) return
+      const places = this.options.length
+      const stands = arcAnchor(this.centres, places)
+      const moved = vec2(stood.x - stands.x, stood.y - stands.y)
+      this.ride(lastPlaceOn(places, before), 0, BUBBLE_WHEEL.inMs, BUBBLE_WHEEL.inEase, moved)
     }
     if (turning || prefersReducedMotion()) {
       arrive()
@@ -317,25 +324,37 @@ export class ActionBubbles {
       this.stopRefusal(bubble)
       this.scene.tweens.killTweensOf([paper, icon, count, lock])
     }
-    this.ride(0, -(this.options.length - 1), BUBBLE_WHEEL.outMs, BUBBLE_WHEEL.outEase, arrive)
+    this.ride(0, -(this.options.length - 1), BUBBLE_WHEEL.outMs, BUBBLE_WHEEL.outEase, vec2(), arrive)
   }
 
-  /** The seeds of the open arc ride it from `from` to `to` places beside their own; the last bubble stands still. */
-  private ride(from: number, to: number, duration: number, ease: string, onDone?: () => void): void {
+  /**
+   * The seeds of the open arc ride it from `from` to `to` places beside their own. As they come in, the last bubble goes
+   * from where it stood, at place `from`, to its own, and the whole arc settles from `moved` beside where it belongs.
+   */
+  private ride(from: number, to: number, duration: number, ease: string, moved: Vec2, onDone?: () => void): void {
     const places = this.options.length
+    const last = places - 1
     const wheel = { turned: from }
     const seat = () => {
-      for (let i = 0; i < places - 1; i++) {
-        if (this.options[i]!.blank) continue
+      // The share of the way in still to go; riding out, only the seeds move.
+      const left = from > 0 ? wheel.turned / from : 0
+      const button = last + (from - last) * left
+      for (let i = 0; i < places; i++) {
         const { paper, icon, count, lock, homeX, iconX, countX, lockX } = this.bubbles[i]!
-        const { dx, dy, scale } = wheelSeat(places, i, i + wheel.turned)
+        const at = wheelSeat(places, i, i === last ? button : i + wheel.turned, button)
+        const dx = Math.round(at.dx + moved.x * left)
+        const dy = Math.round(at.dy + moved.y * left)
         // Everything on the bubble goes along with its paper.
         const down = this.centres[i]!.y + dy - paper.y
         for (const part of [paper, icon, count, lock]) part.y += down
-        paper.setX(homeX + dx).setScale(scale)
-        icon.setX(iconX + dx).setScale(scale)
-        count.setX(countX + dx).setAlpha(scale < 1 ? 0 : this.countAlpha(i))
-        lock.setX(lockX + dx).setAlpha(scale < 1 ? 0 : 1)
+        paper.setX(homeX + dx)
+        icon.setX(iconX + dx)
+        // The last one keeps its size: it is only pressed in (`pressIn`).
+        if (i === last) continue
+        paper.setScale(at.scale)
+        icon.setScale(at.scale)
+        count.setX(countX + dx).setAlpha(at.scale < 1 ? 0 : this.countAlpha(i))
+        lock.setX(lockX + dx).setAlpha(at.scale < 1 ? 0 : 1)
       }
     }
     // The counts and padlocks land with the wheel, not when a bubble that springs up would show them.
@@ -353,6 +372,11 @@ export class ActionBubbles {
         onDone?.()
       },
     })
+  }
+
+  /** The arc is turning to other seeds: a tap beside it was meant for the bubble that turns it, so it closes nothing. */
+  get isTurning(): boolean {
+    return this.wheel !== undefined
   }
 
   /** A seed passing under the finger as the arc turns: a tap in a hurry must not plant it, nor close the arc. */
@@ -557,7 +581,7 @@ export class ActionBubbles {
     this.outline.show(interactable.outline)
     this.bubbles.forEach((bubble, i) => {
       const { paper, icon, mark, count, caption, lock, rowText } = bubble
-      const option = this.options[i]?.blank ? undefined : this.options[i]
+      const option = this.options[i]
       this.stopRefusal(bubble)
       this.scene.tweens.killTweensOf([paper, icon, mark, count, lock, caption.container, rowText.container])
       // Hidden images get no input, so unused bubbles cannot be tapped.

@@ -115,9 +115,9 @@ describe('the seeds Plantar offers first', () => {
     const seeds = (kinds: number) => seedBubbleOptions(bag.slice(0, kinds), 99)
     expect(seedArcPages(seeds(6))).toEqual([seeds(6)])
     const pages = seedArcPages(seeds(7))
-    expect(pages.map((page) => page.map(({ action, blank }) => (blank ? '-' : action)))).toEqual([
+    expect(pages.map((page) => page.map(({ action }) => action))).toEqual([
       ['plant', 'plant', 'plant', 'plant', 'plant', 'more-seeds'],
-      ['plant', 'plant', '-', '-', '-', 'more-seeds'],
+      ['plant', 'plant', 'more-seeds'],
     ])
     expect(pages.flat().flatMap(({ seedId }) => seedId ?? [])).toEqual(seeds(7).map(({ seedId }) => seedId))
   })

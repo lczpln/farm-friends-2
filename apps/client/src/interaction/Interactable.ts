@@ -56,8 +56,6 @@ export interface BubbleOption {
   label?: string
   /** A tap leaves the bubbles open, so this one can turn into a list (`morph`, #649) or turn the arc (`turn`). */
   opensList?: boolean
-  /** An empty place: nothing is drawn there and no tap lands on it (the last page of a planting arc). */
-  blank?: boolean
 }
 
 /** How bubbles are laid out: the usual arc, or a list of rows (#649). */
