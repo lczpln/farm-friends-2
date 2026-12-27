@@ -157,7 +157,7 @@ const STREETS: readonly CellRect[] = [
     [31, 15],
   ]),
   ...street([
-    [28, 15],
+    [27, 15],
     [31, 15],
   ]),
   ...street([
@@ -185,8 +185,8 @@ const BUILDINGS: readonly (readonly [piece: Placed, lot: CellRect])[] = [
   // The bandstand has a square of its own, so the chapel's forecourt stays open (critic, 2026-12-10).
   [['coreto_ruina', 22.6, 4.6], { u0: 21, v0: 3, u1: 24, v1: 6 }],
   [['banco', 22.6, 8.4], { u0: 21, v0: 8, u1: 24, v1: 8 }],
-  // The board at the forge door, where night tool orders go (#171).
-  [['mural', 28.7, 14.6], { u0: 27, v0: 14, u1: 28, v1: 14 }],
+  // The board at the forge door, where night tool orders go (#171): clear of Dona Cida, or a tap on it opens hers.
+  [['mural', 27.6, 14.2], { u0: 26, v0: 14, u1: 28, v1: 14 }],
   // Far enough right of the fountain's corner for a farmer to walk between them to Tia Lurdinha (Lucas 2026-12-24).
   [['banca-animais', 27.4, 17.6], { u0: 26, v0: 16, u1: 29, v1: 18 }],
   [['banca-feira', 18.5, 17.6], { u0: 17, v0: 17, u1: 19, v1: 18 }],
@@ -209,7 +209,7 @@ const NPC_SPOTS: Readonly<Record<VillageNpcId, { casa: readonly [number, number]
   {
     patricia: { casa: CEDINHO_DOOR, posto: [27.1, 19.4] },
     lurdinha: { casa: CEDINHO_DOOR, posto: [20.3, 17.7] },
-    cida: { casa: [31.25, 14.47], posto: [30.45, 15.57] },
+    cida: { casa: [31.25, 14.47], posto: [31, 15.7] },
     ana: { casa: [6.4, 26.33], posto: [6, 27.33] },
     cedinho: { casa: CEDINHO_DOOR, posto: [17.13, 31.2] },
   }
@@ -243,7 +243,7 @@ const DRESSING: readonly Placed[] = [
   // By the doors.
   ['caixote', 23.7, 15.6],
   ['barril', 17.5, 15.5],
-  ['balde', 28, 13.6],
+  ['balde', 28.9, 14.6],
   ['lenha', 20.4, 29],
   ['caixote', 20.3, 27.8],
   ['mural', 9.6, 25.2], // Ana's fishing orders, beside her front door (#328).
@@ -346,7 +346,6 @@ const TREES: readonly Placed[] = [
   ['arvore', 11.2, 18.6],
   ['arbusto', 7.6, 18.4],
   ['arbusto', 22, 26],
-  ['arbusto', 23.8, 27.4],
   ['arbusto', 32, 24],
   ['pinheiro', 31, 27.6],
   ['pinheiro', 17, 1.6],

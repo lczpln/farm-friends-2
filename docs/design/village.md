@@ -28,7 +28,7 @@ The sketches show positions only, not art. The real map is a Tiled `.tmj` with a
 - **The werewolf's dance** is drawn left of the bandstand's steps (`danceSpot`): keep that ground free of props
   (`BandstandDance.test.ts` checks it).
 - **Exits:** farms (bottom), forest/mata (right, from the fair square). The lane at the top right ends in a rest corner (bench, lamp, flowers); the mine it led to moved to the Morro (Lucas 2026-12-26).
-- **Walk from the gate** (3.2 tiles/s): carpentry 7 s, Patricia 7 s, order board 8 s, fair 8 s, forge 9 s, Ana 10 s, bandstand
+- **Walk from the gate** (3.2 tiles/s): order board 4 s, carpentry 7 s, Patricia 7 s, fair 8 s, forge 9 s, Ana 10 s, bandstand
   12 s, chapel 13 s.
 - **First visit:** the bell tower is not on the arrival screen, so the camera pans up to it once and comes back.
 - **Entry beat** *(proposed)*: every entry shows the village name card for 1.5 s; on the first visit Tio Cedinho

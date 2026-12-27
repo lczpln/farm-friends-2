@@ -477,7 +477,7 @@ test('dev: Cida upgrades the can, smelts a chosen quantity and takes a hoe order
   await owner.keyboard.press('Escape')
   await owner.waitForFunction(() => !window.__ff2world!.bagCellOnPage(0))
   // The board at the forge door in maps/vila.tmj.
-  await openVillageShop(owner, { u: 38.7, v: 24.6 }, 'forge-order')
+  await openVillageShop(owner, { u: 37.6, v: 24.2 }, 'forge-order')
   const hoe = await settled(owner, (i) => window.__ff2world!.bagCellOnPage(i), 1)
   await owner.mouse.click(hoe.x, hoe.y)
   await pressShopAction(owner)
