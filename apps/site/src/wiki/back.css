@@ -1,0 +1,216 @@
+/*
+ * Back to where a link was tapped (navigation.ts): a signpost of the game's wood, its arrow on a round plate like the
+ * subjects' planks. It stands where it hides nothing: at the thumb on a phone, on a bar of its own; in the place of
+ * the link to the home page, over the subjects, where there is room.
+ */
+.wk-voltar {
+  --lift: 4px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 54px;
+  padding: 0 12px 0 0;
+  border: 0;
+  background: none;
+  color: #fff4d7;
+  font: inherit;
+  text-align: left;
+  text-shadow: 0 2px #4a1d08;
+  cursor: pointer;
+  animation: wk-voltar-chega 200ms steps(6);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wk-voltar[hidden] {
+  display: none;
+}
+
+/* The plank, from behind the middle of the round plate to the right end. */
+.wk-voltar::before {
+  content: '';
+  position: absolute;
+  inset: 3px 2px 3px 22px;
+  z-index: -1;
+  border-radius: 4px;
+  /* Darker than the game's plank, so the light letters read on it. */
+  background:
+    linear-gradient(#7e3410a6, #7e3410a6),
+    url('../../../client/public/assets/atelier/cenas/hud-placa-bioma.png') center / 108% 130%;
+  image-rendering: pixelated;
+  box-shadow:
+    inset 0 2px #f3ac6c,
+    inset 0 -3px #8a3f18,
+    0 0 0 2px #321606,
+    0 var(--lift) 0 0 #6b2a10,
+    0 var(--lift) 0 2px #321606;
+}
+
+.wk-voltar-seta {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  background: url('/arte/hud-medalha.png') center / 100% 100%;
+  image-rendering: pixelated;
+}
+
+.wk-voltar-seta svg {
+  width: 24px;
+  height: 18px;
+  fill: currentColor;
+  shape-rendering: crispEdges;
+  filter: drop-shadow(0 2px #4a1d08);
+}
+
+.wk-voltar .icone {
+  flex: none;
+  filter: drop-shadow(0 2px #4a1d0899);
+}
+
+.wk-voltar-destino {
+  flex: 1;
+  line-height: 1.12;
+}
+
+.wk-voltar-destino > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wk-voltar small {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.wk-voltar b {
+  padding-bottom: 2px;
+  font-size: 18px;
+  font-weight: 850;
+}
+
+.wk-voltar:active {
+  --lift: 0px;
+  transform: translateY(4px);
+}
+
+.wk-voltar:focus-visible {
+  outline: 3px solid #ffdf68;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (hover: hover) {
+  .wk-voltar:hover {
+    filter: brightness(1.1);
+  }
+}
+
+@keyframes wk-voltar-chega {
+  from {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+}
+
+/* Beside the search, over the subjects. */
+@media (min-width: 880px) {
+  .wrap:has(.wk-voltar:not([hidden])) .back {
+    display: none;
+  }
+
+  .no-jogo .wrap:has(.wk-voltar:not([hidden])) {
+    grid-template-columns: 254px minmax(0, 1fr);
+  }
+
+  .wk-voltar b {
+    font-size: 15px;
+  }
+
+  /* Two rows for a long name: the plank is as wide as the subjects. */
+  .wk-voltar-destino b {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    line-height: 1;
+  }
+
+  .wk-voltar small {
+    font-size: 11px;
+    line-height: 1;
+  }
+}
+
+/* At the thumb, on a bar like the one at the top; the page ends before it. */
+@media (max-width: 879px) {
+  .wk-voltar {
+    position: fixed;
+    inset: auto 0 0;
+    height: auto;
+    padding: 8px calc(3% + 12px) calc(13px + env(safe-area-inset-bottom)) 3%;
+    border-top: 3px solid #17230e;
+    background: var(--green);
+    animation-name: wk-voltar-sobe;
+  }
+
+  .wk-voltar::before {
+    inset: 11px calc(3% + 2px) calc(16px + env(safe-area-inset-bottom)) calc(3% + 22px);
+  }
+
+  .wk-voltar:active {
+    transform: none;
+  }
+
+  .wk-voltar:active > *,
+  .wk-voltar:active::before {
+    transform: translateY(4px);
+  }
+
+  .wk-voltar:focus-visible {
+    outline-offset: -4px;
+  }
+
+  body:has(.wk-voltar:not([hidden])) {
+    padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+
+  .no-jogo .wk-voltar {
+    border-top-color: #30140f;
+    background: #5b2a12;
+  }
+
+  /* The list of subjects comes over the page as far down as it needs. */
+  .toolbar:has(#menu[aria-expanded='true']) .wk-voltar {
+    display: none;
+  }
+
+  @keyframes wk-voltar-sobe {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+
+/* The longest subject still fits the smallest phones. */
+@media (max-width: 370px) {
+  .wk-voltar {
+    gap: 5px;
+  }
+
+  .wk-voltar b {
+    font-size: 15.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wk-voltar {
+    animation: none;
+  }
+}

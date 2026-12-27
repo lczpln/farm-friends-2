@@ -1,3 +1,4 @@
+import { placeIcons } from '../icons'
 import { GUIDE } from './constants'
 import { IN_GAME } from './inGame'
 import { itemId } from './itemLinks'
@@ -5,14 +6,21 @@ import { PAGE } from './texts'
 
 /** Worn for a moment by the thing a link led to. */
 const POINTED_OUT = 'wk-apontada'
+const SEARCH_ICON = 'lupa'
 
 /** What was on the screen: how far down, under which search and at which address. */
 interface Place {
   y: number
   query: string
   hash: string
-  /** What the way back to it says. */
+  sign: Sign
+}
+
+/** What the way back to a place says: "Voltar para" over its name, beside its picture. */
+interface Sign {
+  label: string
   name: string
+  icon: string
 }
 
 /** Keep the compact drawer attached to the sticky toolbar without forcing a page scroll. */
@@ -122,17 +130,30 @@ export function bindNavigation(sections: HTMLElement[], input: HTMLInputElement,
   const back = document.getElementById('voltar')!
   /** Where the links to things were tapped, for the game's drawer: there the browser keeps no pages to go back to. */
   const tapped: Place[] = []
-  /** Shows the way back, or hides it; it moves the page, so always before going to a place in it. */
+  /** Shows the way back, or hides it. */
   function showBack(): void {
-    const from: string | undefined = IN_GAME ? tapped.at(-1)?.name : history.state?.from
+    const from: Sign | undefined = IN_GAME ? tapped.at(-1)?.sign : history.state?.from
     back.hidden = !from
-    back.textContent = from ?? ''
+    if (!from) return
+    document.getElementById('voltar-rotulo')!.textContent = from.label
+    document.getElementById('voltar-nome')!.textContent = from.name
+    document.getElementById('voltar-icone')!.dataset.icone = from.icon
+    void placeIcons(back)
+  }
+  function signOfHere(): Sign {
+    if (input.value) return { label: PAGE.backToSearch, name: input.value, icon: SEARCH_ICON }
+    const subject = currentLink()
+    return {
+      label: PAGE.backTo,
+      name: subject?.textContent.trim() ?? '',
+      icon: subject?.querySelector<HTMLElement>('[data-icone]')?.dataset.icone ?? SEARCH_ICON,
+    }
   }
   const here = (): Place => ({
     y: scrollY,
     query: input.value,
     hash: location.hash,
-    name: input.value ? PAGE.backToSearch(input.value) : PAGE.backTo(currentLink()?.textContent.trim() ?? ''),
+    sign: signOfHere(),
   })
   /** Follows a link inside the page and remembers where it was tapped. */
   function follow(hash: string, keyboard: boolean): void {
@@ -147,7 +168,7 @@ export function bindNavigation(sections: HTMLElement[], input: HTMLInputElement,
       history.replaceState(null, '', hash)
     } else {
       history.replaceState({ ...history.state, place }, '')
-      history.pushState({ from: place.name }, '', hash)
+      history.pushState({ from: place.sign }, '', hash)
     }
     search('')
     showBack()

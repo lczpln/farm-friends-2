@@ -161,7 +161,7 @@ test('the wiki links to the full XP table, navigates subjects and searches acros
   await bars.click()
   await expect(page.locator('#item-barra-cobre')).toBeInViewport()
   await expect(page.locator('main section:visible')).toHaveCount(1)
-  await expect(page.locator('#voltar')).toContainText('estacao do tempo')
+  await expect(page.locator('#voltar')).toContainText('Voltar para a busca estacao do tempo')
   await page.locator('#voltar').click()
   await expect(page.locator('#q')).toHaveValue('estacao do tempo')
   await expect(bars).toBeInViewport()
