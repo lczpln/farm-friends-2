@@ -1191,8 +1191,12 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.setLivestockView()
     // A bigger garden or a new animal raises the farm's theft ceiling at once (#651).
     this.setTheftView(now)
-    // A repair Tio finished (the tick settles his jobs) swaps its piece for everyone; a mended bridge opens its deck.
-    if (this.setRepairsView()) this.refreshCollision()
+    // A repair Tio finished (the tick settles his jobs) swaps its piece for everyone; a mended bridge opens its deck,
+    // and a renovated house has another room inside.
+    if (this.setRepairsView()) {
+      this.refreshCollision()
+      this.refreshRooms()
+    }
     // A coop or barn Tio made bigger has a new room inside.
     if (outcome.built) {
       if (
