@@ -588,7 +588,6 @@ export const THEFT_GUIDE = {
       'Fora do jogo, seu aparelho avisa na hora em que uma colheita, um ovo ou o leite fica pronto, de dia ou de noite, para você chegar antes do ladrão. Ligue em Menu > Configurações > Notificações.',
     pace: (first: string, between: string, unanswered: number): string =>
       `Nada chega nos primeiros ${first} depois que você sai, e entre dois avisos passam pelo menos ${between}. Depois de ${unanswered} avisos sem você abrir o jogo, eles param até você voltar.`,
-    off: 'Para receber as outras notificações sem essas, desligue só Colheitas, logo abaixo de Notificações.',
   },
   /** What people may type to find each block. */
   search: {

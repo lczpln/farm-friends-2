@@ -1,5 +1,5 @@
 import type Phaser from 'phaser'
-import { causoMemories, PUSH_EVENT, witnessedPandora, type CausoId, type EpochMs, type PlayerDoc } from '@ff2/shared'
+import { causoMemories, witnessedPandora, type CausoId, type EpochMs, type PlayerDoc } from '@ff2/shared'
 import { accountGateway } from '../../account/gateway'
 import { FRIENDS_ICON } from '../../constants/friends'
 import { WIKI_ICON, WIKI_TEXT } from '../../constants/wiki'
@@ -26,7 +26,7 @@ import { SoundButton } from './SoundButton'
 import { VolumeRow } from './VolumeRow'
 import { MIC_LIGHT, MIC_LIGHT_OFF, MIC_OPEN } from '../../constants/micPictures'
 import { VoiceChat } from '../../voice/VoiceChat'
-import { ALERT_STROKE, ALERTS_OFF, ALERTS_ON } from '../../constants/alertPictures'
+import { ALERTS_OFF, ALERTS_ON } from '../../constants/alertPictures'
 import { ALERTS_TEXT } from '../../constants/push'
 import { PushAlerts } from '../../push/PushAlerts'
 import { iconPicture } from '../icons'
@@ -96,9 +96,6 @@ export class GameMenu {
   private readonly alertsWord: Phaser.GameObjects.BitmapText
   /** Why the switch does nothing here, and what to do about it. */
   private readonly alertsHint: Phaser.GameObjects.BitmapText
-  /** The harvests' own switch, there while the notifications are on. */
-  private readonly harvestsButton: SoundButton
-  private readonly harvestsWord: Phaser.GameObjects.BitmapText
   private readonly soundWord: Phaser.GameObjects.BitmapText
   private readonly rows: { group: SoundGroup; row: VolumeRow }[]
   private readonly prefs: SoundPrefs
@@ -226,18 +223,11 @@ export class GameMenu {
       )
     }
     this.alerts = PushAlerts.of(scene.game)
-    for (const picture of [ALERTS_ON, ALERTS_OFF, ALERT_STROKE]) ensurePixelTexture(scene, picture)
+    for (const picture of [ALERTS_ON, ALERTS_OFF]) ensurePixelTexture(scene, picture)
     this.alertsButton = new SoundButton(scene, { on: ALERTS_ON, off: ALERTS_OFF }, () => void this.toggleAlerts())
     const word = (text: string) => addScreenText(scene, LABEL_FONT_KEY, text).setDepth(UI_DEPTH + MENU_LAYER.content)
     this.alertsWord = word(ALERTS_TEXT.setting)
     this.alertsHint = word('')
-    const basket = iconPicture(scene, MENU_ICON.harvests)
-    this.harvestsButton = new SoundButton(
-      scene,
-      { on: basket, off: basket, stroke: ALERT_STROKE },
-      () => void this.toggleHarvests(),
-    )
-    this.harvestsWord = word(ALERTS_TEXT.harvests)
     if (this.alerts) {
       scene.events.once(
         'shutdown',
@@ -269,7 +259,6 @@ export class GameMenu {
       this.soundButton.owns(gameObject) ||
       this.voiceButton?.owns(gameObject) ||
       this.alertsButton.owns(gameObject) ||
-      this.harvestsButton.owns(gameObject) ||
       this.rows.some(({ row }) => row.owns(gameObject))
     )
   }
@@ -399,11 +388,6 @@ export class GameMenu {
     else await this.alerts.turnOn()
   }
 
-  private async toggleHarvests(): Promise<void> {
-    this.play(SOUND.tap)
-    await this.alerts?.toggle(PUSH_EVENT.harvest)
-  }
-
   /** The switch and its words, where this device can have notifications. */
   private showAlerts(visible: boolean): void {
     const state = this.alerts?.state ?? 'none'
@@ -412,9 +396,6 @@ export class GameMenu {
     this.alertsButton.setVisible(shown)
     this.alertsWord.setVisible(shown)
     this.alertsHint.setText(state === 'install' || state === 'blocked' ? ALERTS_TEXT.hint[state] : '').setVisible(shown)
-    this.harvestsButton.setVisible(visible && state === 'on')
-    this.harvestsButton.show(this.alerts?.wants(PUSH_EVENT.harvest) === true)
-    this.harvestsWord.setVisible(visible && state === 'on')
   }
 
   private setLevel(group: SoundGroup, level: number): void {
@@ -538,14 +519,5 @@ export class GameMenu {
     this.alertsHint
       .setPosition(wordsLeft, this.alertsWord.y + this.alertsWord.height)
       .setAlpha(alpha * MENU.card.farmAlpha)
-    top += this.alertsButton.size + MENU.volume.rowGap
-    // Under the word, not the button: it is a part of the notifications.
-    this.harvestsButton.setTopLeft(wordsLeft, top, alpha)
-    this.harvestsWord
-      .setPosition(
-        wordsLeft + this.harvestsButton.size + MENU.sound.iconGap,
-        top + Math.round((this.harvestsButton.size - this.harvestsWord.height) / 2),
-      )
-      .setAlpha(alpha)
   }
 }

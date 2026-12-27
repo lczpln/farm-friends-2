@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { isPushSignUp, isPushEndpoint } from './pushProtocol'
+import { isPushDevice, isPushEndpoint } from './pushProtocol'
 
 const endpoint = 'https://web.push.apple.com/QOy'
 const keys = { p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) }
@@ -26,11 +26,9 @@ it('takes the browsers’ own push services and no other address the server coul
     expect(isPushEndpoint(bad), String(bad)).toBe(false)
 })
 
-it('needs both keys at the sizes the standard sets, and knows the news a device mutes', () => {
-  expect(isPushSignUp({ endpoint, keys })).toBe(true)
-  expect(isPushSignUp({ endpoint, keys: { ...keys, auth: 'curta' } })).toBe(false)
-  expect(isPushSignUp({ endpoint })).toBe(false)
-  expect(isPushSignUp({ endpoint, keys, muted: ['harvest'] })).toBe(true)
-  expect(isPushSignUp({ endpoint, keys, muted: ['outra'] })).toBe(false)
-  expect(isPushSignUp(null)).toBe(false)
+it('needs both keys at the sizes the standard sets', () => {
+  expect(isPushDevice({ endpoint, keys })).toBe(true)
+  expect(isPushDevice({ endpoint, keys: { ...keys, auth: 'curta' } })).toBe(false)
+  expect(isPushDevice({ endpoint })).toBe(false)
+  expect(isPushDevice(null)).toBe(false)
 })

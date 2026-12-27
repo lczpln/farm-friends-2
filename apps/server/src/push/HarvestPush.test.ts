@@ -38,7 +38,7 @@ beforeEach(() => {
   push = new HarvestPush({
     store: { getPlayer: (id) => (id === owner.id ? owner : undefined) },
     push: { tell },
-    devices: { playersWanting: async () => new Set([owner.id, 'ninguem']) },
+    devices: { players: async () => new Set([owner.id, 'ninguem']) },
     isPlaying: () => playing,
     worlds: { of: () => ({}) as FarmWorld },
     weather: {

@@ -46,22 +46,9 @@ it('tells every device of a player who is away, and nobody who is playing', asyn
   expect(send).not.toHaveBeenCalled()
   playing = false
   await push.tell(OWNER, PUSH_EVENT.dogBark)
+  expect(await devices.players()).toEqual(new Set([OWNER, OTHER]))
   expect(told()).toEqual([device('celular').endpoint, device('tablet').endpoint])
   expect(send).toHaveBeenCalledWith(device('celular'), sheet)
-})
-
-it('leaves out a device that does not want this news, and tells who does want it', async () => {
-  await devices.add(OWNER, { ...device('celular'), muted: [PUSH_EVENT.harvest] })
-  await devices.add(OTHER, device('vizinha'))
-  expect(await devices.playersWanting(PUSH_EVENT.harvest)).toEqual(new Set([OTHER]))
-  const push = service()
-  await push.tell(OWNER, PUSH_EVENT.harvest)
-  expect(send).not.toHaveBeenCalled()
-  await push.tell(OWNER, PUSH_EVENT.dogBark)
-  expect(told()).toEqual([device('celular').endpoint])
-  // Turned on again there.
-  await devices.add(OWNER, device('celular'))
-  expect(await devices.playersWanting(PUSH_EVENT.harvest)).toEqual(new Set([OWNER, OTHER]))
 })
 
 it('says the same news once in a while, but news about somebody else at once', async () => {
@@ -87,23 +74,23 @@ it('drops a device that is gone, keeps one that only failed, and never throws', 
   })
   await service().tell(OWNER, PUSH_EVENT.dogBark)
   expect(onError.mock.calls).toEqual([[failure]])
-  const kept = (await devices.of(OWNER, PUSH_EVENT.dogBark)).map(({ endpoint }) => endpoint).sort()
+  const kept = (await devices.of(OWNER)).map(({ endpoint }) => endpoint).sort()
   expect(kept).toEqual([device('falho').endpoint, device('vivo').endpoint])
 })
 
 it('gives a device to whoever signed in there last, and keeps a player’s latest few', async () => {
   await devices.add(OWNER, device('celular'))
   await devices.add(OTHER, device('celular'))
-  expect(await devices.of(OWNER, PUSH_EVENT.dogBark)).toEqual([])
+  expect(await devices.of(OWNER)).toEqual([])
   await devices.remove(OWNER, device('celular').endpoint)
-  expect(await devices.of(OTHER, PUSH_EVENT.dogBark)).toEqual([device('celular')])
+  expect(await devices.of(OTHER)).toEqual([device('celular')])
   vi.useFakeTimers({ toFake: ['Date'] })
   for (let i = 0; i <= MAX_DEVICES; i++) {
     vi.setSystemTime(i * MINUTE_MS)
     await devices.add(OWNER, device(`n${i}`))
   }
   vi.useRealTimers()
-  const kept = await devices.of(OWNER, PUSH_EVENT.dogBark)
+  const kept = await devices.of(OWNER)
   expect(kept).toHaveLength(MAX_DEVICES)
   expect(kept).not.toContainEqual(device('n0'))
 })

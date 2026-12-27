@@ -1,4 +1,4 @@
-import type { PushDevice, PushEvent, PushSignUp } from '@ff2/shared'
+import type { PushDevice } from '@ff2/shared'
 import type Phaser from 'phaser'
 
 const REGISTRY_KEY = 'pushAlerts'
@@ -27,11 +27,9 @@ export interface PushPort {
   subscribe(key: string): Promise<PushDevice>
   /** Ends it in the browser and tells which one it was. */
   unsubscribe(): Promise<string | undefined>
-  save(device: PushSignUp): Promise<void>
+  save(device: PushDevice): Promise<void>
   forget(endpoint: string): Promise<void>
   choice: PushChoice
-  /** The news the player does not want on this device. */
-  muted: readonly PushEvent[]
 }
 
 /** The game's notifications on this device, one for the whole game: a paper asks as it opens, the menu turns them on and off. */
@@ -63,20 +61,6 @@ export class PushAlerts {
   /** They did not yet, and there is something to ask. */
   get mayAsk(): boolean {
     return !this.isAnswered && (this.current === 'off' || this.current === 'install')
-  }
-
-  /** This device takes this news while its notifications are on. */
-  wants(event: PushEvent): boolean {
-    return !this.port.muted.includes(event)
-  }
-
-  /** From its own switch, while the notifications are on. It moves once the server knows. */
-  async toggle(event: PushEvent): Promise<void> {
-    if (this.current !== 'on' || this.working) return
-    const { muted } = this.port
-    await this.work(async () => {
-      await this.subscribe(this.wants(event) ? [...muted, event] : muted.filter((each) => each !== event))
-    })
   }
 
   /** The player answered the question with a no, or read what to do. */
@@ -133,9 +117,8 @@ export class PushAlerts {
     return () => this.listeners.delete(listener)
   }
 
-  private async subscribe(muted = this.port.muted): Promise<void> {
-    await this.port.save({ ...(await this.port.subscribe(this.key!)), muted: [...muted] })
-    this.port.muted = muted
+  private async subscribe(): Promise<void> {
+    await this.port.save(await this.port.subscribe(this.key!))
     this.become('on')
   }
 

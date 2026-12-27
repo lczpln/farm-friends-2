@@ -47,7 +47,7 @@ export class PushService implements PlayerPush {
       const deliver = async (device: PushDevice) => {
         if (!(await send(device, sheet))) gone.push(device.endpoint)
       }
-      const results = await Promise.allSettled((await devices.of(playerId, event)).map(deliver))
+      const results = await Promise.allSettled((await devices.of(playerId)).map(deliver))
       for (const result of results) if (result.status === 'rejected') onError(result.reason)
       if (gone.length > 0) await devices.forget(gone)
     } catch (error) {

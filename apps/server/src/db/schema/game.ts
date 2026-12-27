@@ -6,7 +6,7 @@
  *   columns are mirrors of the doc, refreshed by the same flush, never read back into the game.
  * - friendships, friend_invites: social graph, written when it changes (not game state).
  */
-import type { CharacterLook, PlayerDoc, PushEvent, ReadMail, VersionedDoc, WeatherHour } from '@ff2/shared'
+import type { CharacterLook, PlayerDoc, ReadMail, VersionedDoc, WeatherHour } from '@ff2/shared'
 import { sql } from 'drizzle-orm'
 import {
   check,
@@ -142,8 +142,6 @@ export const pushDevices = pgTable(
       .references(() => players.id, { onDelete: 'cascade' }),
     p256dh: text('p256dh').notNull(),
     auth: text('auth').notNull(),
-    /** The news this device does not want. */
-    muted: text('muted').array().$type<PushEvent[]>().notNull().default([]),
     /** When the game last opened there with notifications on. */
     seenAt: timestamp('seen_at', { withTimezone: true }).defaultNow().notNull(),
   },

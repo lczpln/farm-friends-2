@@ -13,9 +13,6 @@ export const PUSH_EVENT = {
 } as const
 export type PushEvent = (typeof PUSH_EVENT)[keyof typeof PUSH_EVENT]
 
-const EVENTS = new Set<unknown>(Object.values(PUSH_EVENT))
-export const isPushEvent = (value: unknown): value is PushEvent => EVENTS.has(value)
-
 /** One notification as the service worker shows it. */
 export interface PushMessage {
   title: string

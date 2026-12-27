@@ -62,7 +62,6 @@ export function theftSection(): HTMLElement {
             duration(HARVEST_ALERT.betweenMs),
             HARVEST_ALERT.unanswered,
           ),
-          alert.off,
         ],
         search.alert,
       ),

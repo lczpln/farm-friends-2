@@ -1,4 +1,4 @@
-import { isPushSignUp, isPushEndpoint, PUSH_ROUTES, type PushKeyReply } from '@ff2/shared'
+import { isPushDevice, isPushEndpoint, PUSH_ROUTES, type PushKeyReply } from '@ff2/shared'
 import type { FastifyInstance } from 'fastify'
 import type { Auth } from '../auth/createAuth'
 import type { PushDevices } from '../push/PushDevices'
@@ -19,7 +19,7 @@ export function registerPushRoutes(app: FastifyInstance, { auth, store, devices,
   app.get(PUSH_ROUTES.key, async () => ({ key }) satisfies PushKeyReply)
   registerWithSession(app, auth, (scope) => {
     scope.put(PUSH_ROUTES.devices, async (request, reply) => {
-      if (!isPushSignUp(request.body))
+      if (!isPushDevice(request.body))
         return reply.status(HTTP_STATUS.badRequest).send({ error: HTTP_ERROR_CODE.invalidDevice })
       if (!store.getPlayer(request.userId))
         return reply.status(HTTP_STATUS.notFound).send({ error: HTTP_ERROR_CODE.notFound })

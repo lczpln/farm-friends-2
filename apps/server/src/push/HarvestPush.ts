@@ -20,7 +20,7 @@ import type { PlayerPush } from './PushService'
 export interface HarvestPushDeps {
   store: Pick<GameStore, 'getPlayer'>
   push: PlayerPush
-  devices: Pick<PushDevices, 'playersWanting'>
+  devices: Pick<PushDevices, 'players'>
   isPlaying: (playerId: PlayerId) => boolean
   worlds: Pick<FarmWorlds, 'of'>
   weather: SoilSource
@@ -57,7 +57,7 @@ export class HarvestPush implements AwayCheck {
     const at = now()
     const lastLook = this.lookedAt
     this.lookedAt = at
-    const players = await devices.playersWanting(PUSH_EVENT.harvest)
+    const players = await devices.players()
     for (const id of this.away.keys()) if (!players.has(id) || isPlaying(id)) this.away.delete(id)
     for (const id of players) {
       const doc = store.getPlayer(id)

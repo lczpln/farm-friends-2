@@ -320,7 +320,8 @@ it was drawn by the same artist as that house.
   guard dog's bark as a theft starts, only for a farm with the dog (`hasGuardDog`). Devices are the table `push_devices`, never the
   PlayerDoc; `isPushEndpoint` lists the only hosts the server may send to. No `VAPID_*` keys, no notifications and no question.
   Client `push/PushAlerts`: the title asks (`askAboutAlerts`) at every opening until yes or no, then the switch in Configurações;
-  permission is asked straight from the tap. An iPhone only gets them from the Home Screen, so its browser shows how.
+  permission is asked straight from the tap. One switch turns every event on or off, never one of them alone (Lucas 2026-12-27).
+  An iPhone only gets them from the Home Screen, so its browser shows how.
 - Mail on the phone (Lucas 2026-12-27, event `mail`): what comes by night, letters, orders and gifts, is told once at 08:00 Brasília
   (`push/quietHours.ts`: quiet from 22:00 to 08:00, for the mail alone), a friend's gift by day as it comes.
   One notification says all that waits unseen (`mailWords`), so a newer one takes the older one's place; no reminders. A gift's
@@ -335,8 +336,6 @@ it was drawn by the same artist as that house.
   crops, eggs and milk on a copy, by the tick's own rules (`farming/settleField`), with the weather rows the server's
   `push/HarvestPush` loads; a new thing that can be stolen joins it. What nobody can steal (oven, stove, press...) never rings, it is
   one line in the words (`push/harvestWords.ts`, no gender needed: "Hora de colher ...").
-- A device can turn off one event alone (`push_devices.muted`, `PushDevices.of(playerId, event)`; client `PushAlerts.toggle`): "Colheitas"
-  in Configurações, shown while Notificações is on. Another event's switch needs only its button.
 - Tio Cedinho's jobs on the phone (Lucas 2026-12-27, event `build`): a friend's help and a finished job are told at once, at any hour (the
   mail's quiet hours are not for them), one notification at a time. `push/buildWords.ts` has the words of every building and repair
   level: a new one does not compile, or fails its test, without them. Help is told by the farm room (`onHelpBuild`), a finished job by server

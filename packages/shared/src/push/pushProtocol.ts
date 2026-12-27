@@ -1,5 +1,3 @@
-import { isPushEvent, type PushEvent } from './pushEvents'
-
 /** The key a browser needs to subscribe, and the player's devices. */
 export const PUSH_ROUTES = { key: '/api/push/key', devices: '/api/push/devices' } as const
 
@@ -12,11 +10,6 @@ export interface PushKeyReply {
 export interface PushDevice {
   endpoint: string
   keys: { p256dh: string; auth: string }
-}
-
-/** What a device tells the server: its address, and the news it does not want. */
-export interface PushSignUp extends PushDevice {
-  muted?: PushEvent[]
 }
 
 /**
@@ -34,15 +27,13 @@ export function isPushEndpoint(value: unknown): value is string {
   return typeof value === 'string' && value.length <= MAX_ENDPOINT_LENGTH && PUSH_ENDPOINT.test(value)
 }
 
-export function isPushSignUp(value: unknown): value is PushSignUp {
-  const { endpoint, keys, muted = [] } = (value ?? {}) as Partial<PushSignUp>
+export function isPushDevice(value: unknown): value is PushDevice {
+  const { endpoint, keys } = (value ?? {}) as Partial<PushDevice>
   return (
     isPushEndpoint(endpoint) &&
     typeof keys?.p256dh === 'string' &&
     typeof keys.auth === 'string' &&
     P256DH.test(keys.p256dh) &&
-    AUTH.test(keys.auth) &&
-    Array.isArray(muted) &&
-    muted.every(isPushEvent)
+    AUTH.test(keys.auth)
   )
 }
