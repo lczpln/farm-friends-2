@@ -32,6 +32,8 @@ export const MINE_UI_SOUNDS = [
   SOUND.notification,
   SOUND.pickaxe,
   SOUND.rockBreaks,
+  SOUND.crystalTall,
+  SOUND.crystalLow,
   ...Object.values(CART_SOUND),
 ]
 

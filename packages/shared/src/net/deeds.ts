@@ -56,6 +56,8 @@ export const THING_DEED = {
   useChest: 'useChest',
   /** Coins in the chapel's box. */
   donate: 'donate',
+  /** A crystal of the mine's wall rung by a tap, from wherever they stand. */
+  ringCrystal: 'ringCrystal',
 } as const
 export type ThingDeedAction = (typeof THING_DEED)[keyof typeof THING_DEED]
 

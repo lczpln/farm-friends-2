@@ -210,6 +210,9 @@ it was drawn by the same artist as that house.
   the ore (#182, shared `pickaxeForOre`: silver bronze Nível 10, gold and amethyst prata Nível 22, topaz and diamond ouro Nível 41) spends nothing: the pickaxe bounces back
   (`WEAK_PICKAXE_FEEL`, `Player.bounceBack`), the rock jolts, and the feedback event `toolMissing` shows a `ui/kit/PaperNote`
   'Precisa de cobre|prata|ouro' (as the trees, Lucas 2026-12-18) with the pickaxe's icon over the rock, shrinking away.
+- Mine wall crystals (Lucas 2026-12-26, shared `mine/crystals.ts`, client `mine/MineCrystals`, floors 16-30): a tap rings one at the finger, from anywhere, with a
+  note of its own (`CRYSTAL_NOTES`, pentatonic from left to right) and a glint on its points; no bubbles, nothing gained. `MINE_MSG.ring` only
+  tells the others, as the deed `ringCrystal` (`isFromAfar`: their body has no part in it). New crystals go in `crystalOf`.
 - Mine, A Lavra (#179, docs/design/mine.md): `MineRoom` per floor copy (`POST /api/rooms/mine`, seated only when the doc
   is on map `mina`), the first shared room that takes commands (`mine-hit {seq, rockId}`, farm-style seq, `refused` with
   the doc). Rocks are the same for everyone, blows and ore each player's own: `PlayerDoc.mine` (v7) keeps the mine day

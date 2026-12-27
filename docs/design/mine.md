@@ -77,7 +77,8 @@ A small rock (Lucas 2026-12-26: the harder the ore the more hits, and a better p
   The slate and stalagmites have no footprint: the back wall band and a blocker under each outcrop stop movement.
   Brown stone is what breaks, blue-grey stone is the cave: no brown boulder may stand there as scenery.
   Tall stalagmites block, low ones do not. The deep bands' crystals (`zona-mina-ametista|topazio|diamante`) grow only at
-  the foot of the wall and glow (`PIECE_LIGHTS`); on the open floor they would read as gems to break. The cart and track share
+  the foot of the wall and glow (`PIECE_LIGHTS`); on the open floor they would read as gems to break. A tap rings one (Lucas 2026-12-26):
+  a note of its own and a glint, from anywhere, no bubbles, nothing gained; the others on the floor hear it (`mine-ring`). The cart and track share
   `mina-cacamba.glb`, with the wheels drawn over static two-tile rail sections running towards the wall along -u.
   Shared `mineMapFileOfFloor` picks the file. Dev-login builds can enter with `?debug&mina=<floor>`.
 - Light (Lucas 2026-12-17): no day and night underground. Each floor has one fixed light (client `constants/mine.ts`
