@@ -15,7 +15,7 @@ import type { GameMap } from '../maps/GameMap'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { blockFarmGround } from './wildCollision'
 import { isSellableItem, itemInfo } from '../items/catalogue'
-import { BIG_TREE_SEED, TREE_SEED } from '../items/treeSeed'
+import { BIG_TREE_SEED, PINE_SEED, TREE_SEED } from '../items/treeSeed'
 import { STUMP_SAPLING_LAST_MS, stumpRegrowMs, TWIGS_REGROW_MS, WILD_FRAME } from './wildSheets'
 import { placedSpot, wildIdsTimeChanges, wildNow, wildSpotsInCell, wildSpotsOf } from './wildSpots'
 import { addRockMark, rockMarkAge } from './rockMarks'
@@ -200,16 +200,16 @@ describe('stumps growing back and the tree seed (#149)', () => {
     expect(countOf(unlucky.doc.inventory, TREE_SEED.id)).toBe(0)
   })
 
-  it("gives a big tree's seed for a big tree's stump, with the same odds, and never the common one (Lucas 2026-12-27)", () => {
+  it("gives a pine's seed for a pine's stump, with the same odds, and never another (Lucas 2026-12-27)", () => {
     const pull = (roll: number) => {
       const ctx = at(farm(), 0, () => roll)
       ctx.doc.tools.tiers.machado = 1
       fell(ctx, BIG_TREE)
       fell(ctx, BIG_TREE)
-      return [BIG_TREE_SEED.id, TREE_SEED.id].map((id) => countOf(ctx.doc.inventory, id))
+      return [PINE_SEED.id, BIG_TREE_SEED.id, TREE_SEED.id].map((id) => countOf(ctx.doc.inventory, id))
     }
-    expect(pull(0.49)).toEqual([1, 0])
-    expect(pull(0.5)).toEqual([0, 0])
+    expect(pull(0.49)).toEqual([1, 0, 0])
+    expect(pull(0.5)).toEqual([0, 0, 0])
   })
 
   it('shows the stump, then its sapling for the last 2 days, then the same tree: a big one later (Lucas 2026-12-27)', () => {

@@ -166,6 +166,40 @@ function bigTreeSeedPacket(): Canvas {
   return labelledPacket(BIG_TREE_SEED.band, picture, false, true)
 }
 
+/**
+ * The pine's seed: the packet with the pine on its label, three tiers of dark needles narrowing to a point, and a band
+ * in the pine's own dark green, so its outline alone tells it from the round crown.
+ */
+const PINE_SEED = {
+  band: 'couve',
+  trunk: { left: 15, right: 16, top: 20, bottom: 21 },
+  /** Bottom to top: the tier's first and last row and its half width at the foot. */
+  tiers: [
+    { top: 15, foot: 19, reach: 5 },
+    { top: 12, foot: 16, reach: 4 },
+    { top: 9, foot: 13, reach: 3 },
+  ],
+} as const
+
+function pineSeedPacket(): Canvas {
+  const picture = canvas()
+  const { trunk, tiers } = PINE_SEED
+  for (let y = trunk.top; y <= trunk.bottom; y++)
+    for (let x = trunk.left; x <= trunk.right; x++) put(picture, x, y, 'madeira', x === trunk.left ? -2 : -4)
+  for (const { top, foot, reach } of tiers) {
+    for (let y = top; y <= foot; y++) {
+      const half = Math.max(1, Math.round((reach * (y - top + 1)) / (foot - top + 1)))
+      for (let x = trunk.right - half; x < trunk.right + half; x++) {
+        const across = (x + 0.5 - trunk.right) / half
+        const tone = across < -0.4 ? 1 : across < 0.2 ? -1 : -3
+        // The foot of a tier is in shade: it reads as boughs, not as one cone.
+        put(picture, x, y, 'folha', y >= foot ? tone - 1 : tone)
+      }
+    }
+  }
+  return labelledPacket(PINE_SEED.band, picture, false, true)
+}
+
 export const ICONS: readonly Icon[] = [
   ...Object.entries(CROPS).map(([crop, [label, band]]): Icon => [
     `semente-${crop}`,
@@ -174,4 +208,5 @@ export const ICONS: readonly Icon[] = [
   ]),
   ['semente-arvore', 'Semente de aroeira', treeSeedPacket],
   ['semente-arvore-grande', 'Semente de jequitibá', bigTreeSeedPacket],
+  ['semente-pinheiro', 'Semente de pinheiro', pineSeedPacket],
 ]

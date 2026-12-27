@@ -421,6 +421,7 @@ export const WILDS = {
     twigs: 'Gravetos',
     smallTree: 'Aroeira (árvore pequena)',
     bigTree: 'Jequitibá (árvore grande)',
+    pine: 'Pinheiro (árvore grande)',
     stump: 'Toco',
     fallenTree: 'Tronco caído',
     smallRock: 'Pedra pequena',
@@ -438,18 +439,19 @@ export const WILDS = {
     'Vale mais a pena guardar a lenha e a pedra: as obras do Tio Cedinho pedem bastante das duas, e cada prato feito no fogão ou no forno gasta uma lenha.',
   factsTitle: 'Árvores, tocos e mato',
   axe: 'As batidas da tabela são com o machado mais simples que corta cada coisa. Cada metal melhor economiza uma batida, até sobrar uma só.',
-  stump: (small: string, big: string, sapling: string): string =>
-    `Se você deixar o toco no chão, a árvore volta: a aroeira em ${small} e o jequitibá em ${big} (a muda aparece ${sapling} antes).`,
+  seedsTitle: 'Sementes de árvore',
+  seedsIntro:
+    'Cada árvore dá a sua própria semente. A semente e a muda não precisam de água. Aroeira, jequitibá e pinheiro são árvores de lenha: não dão fruta.',
+  seedsHead: ['Semente', 'Árvore', 'Brota em', 'Vira muda em', 'Fica adulta em', 'Se deixar o toco, volta em', 'Venda'],
+  stump: (sapling: string): string =>
+    `Se você deixar o toco no chão, a mesma árvore volta sozinha, mais rápido do que plantando de novo. A muda aparece no toco ${sapling} antes. Na fazenda do tipo Mata, o toco volta ainda mais cedo.`,
   stumpSeed: (odds: string): string =>
-    `Se arrancar o toco, a árvore não volta, mas você tem ${odds} de chance de ganhar uma semente: de aroeira no toco da árvore pequena, de jequitibá no da grande.`,
+    `Para conseguir a semente, derrube a árvore e arranque o toco: há ${odds} de chance de vir a semente daquela árvore. Sem o toco, ela não volta sozinha.`,
   weedsSeed: (odds: string): string =>
-    `Ao roçar mato, há ${odds} de chance de encontrar uma semente de aroeira, a árvore pequena.`,
+    `Ao roçar mato, há ${odds} de chance de encontrar uma semente de alguma planta da horta que você já liberou.`,
   plant: (energy: number): string =>
     `Para plantar uma árvore, escolha a semente na Bolsa, toque em Plantar e depois na grama livre (gasta ${energy} de energia). Ela precisa de espaço nas laterais — não pode encostar em outra árvore, em pedra nem bloquear passagem — mas pode tocar outra árvore na diagonal ou ficar perto de mato. No Morro funciona igual.`,
-  plantGrow: (sprout: string, sapling: string, full: string): string =>
-    `A aroeira brota em ${sprout}, vira muda em ${sapling} e fica adulta em ${full}. Não precisa regar. Ela e o jequitibá são árvores de lenha: não dão fruta.`,
-  plantBig: (full: string): string =>
-    `O jequitibá se planta do mesmo jeito, mas leva ${full} até virar uma árvore grande.`,
+  plantGrow: 'Jequitibá e pinheiro demoram mais para crescer que a aroeira, mas rendem muito mais lenha.',
   storm: (min: number, max: number, odds: string): string =>
     `Depois de uma tempestade, procure gravetos pelo chão: caem de ${min} a ${max} (ou mais, se você plantou árvores). Em ${odds} das tempestades, o vento também derruba um jequitibá, que rende bastante lenha.`,
   regrow: (twigs: string): string =>

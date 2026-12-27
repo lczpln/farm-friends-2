@@ -24,6 +24,7 @@ import {
   MAP_SPAWN,
   TREE_PLANT_ENERGY,
   BIG_TREE_SEED,
+  PINE_SEED,
   TREE_SEED,
   TREE_SEED_GROWTH,
   type TreeSeedId,
@@ -120,13 +121,29 @@ describe('Morro de todos (#320)', () => {
     for (let seq = 1; seq <= wildSheetOf(WILD_FRAME.stump)!.hits; seq++)
       hill.work(doc, spot.position, { pieceId: spot.id, seq, stage: WILD_FRAME.stump }, now)
     expect(countOf(doc.inventory, TREE_SEED.id)).toBe(1)
-    expect(countOf(doc.inventory, BIG_TREE_SEED.id)).toBe(0)
+    expect(countOf(doc.inventory, PINE_SEED.id)).toBe(0)
+  })
+  it('grows the tree of the seed a player plants, whatever big tree the map had in that place', () => {
+    const hill = build(new GameStore(memory()), () => 0)
+    const doc = samplePlayerDoc('Lua')
+    const roots = [...hill.spots.all()]
+    const sow = (frame: string, seedId: TreeSeedId) => {
+      const spot = roots.find((s) => s.frame === frame)!
+      hill.doc.trees[spot.id]!.stage = null
+      addItem(doc.inventory, seedId, 1)
+      expect(hill.plant(doc, spot.position, { u: spot.u, v: spot.v, seedId }, now)).toBe(spot.id)
+      return hill.doc.trees[spot.id]!.tree
+    }
+    expect(sow(WILD_FRAME.pine, BIG_TREE_SEED.id)).toBe(WILD_FRAME.bigTree)
+    expect(sow('arvore_alta', PINE_SEED.id)).toBe(WILD_FRAME.pine)
+    // A seed of the kind that stood there brings that very shape back.
+    expect(sow('arvore_larga', BIG_TREE_SEED.id)).toBe('arvore_larga')
   })
   it('checks distance, axe tier and seed, spends only on the vacant root and never edits the farm trees', () => {
     const doc = samplePlayerDoc('Lua')
     const original = structuredClone(doc.wilds)
     const hill = build(new GameStore(memory()), () => 0)
-    const spot = [...hill.spots.all()].find((s) => s.frame !== WILD_FRAME.smallTree)!
+    const spot = [...hill.spots.all()].find((s) => s.frame === WILD_FRAME.pine)!
     const tree = hill.doc.trees[spot.id]!
     const chop = (at = spot.position) => hill.work(doc, at, { pieceId: spot.id, seq: 1, stage: tree.stage! }, now)
     expect(typeof chop({ x: 0, y: 0 })).toBe('string')
@@ -140,13 +157,13 @@ describe('Morro de todos (#320)', () => {
     const stumpBlows = blowsToCut(wildSheetOf(WILD_FRAME.stump)!, doc.tools.tiers.machado)
     for (let i = 0; i < stumpBlows; i++) expect(typeof chop()).toBe('object')
     expect(tree.stage).toBeNull()
-    // A big tree's stump gives a big tree's seed, which brings the very tree back.
+    // A pine's stump gives a pine's seed, which brings the very tree back.
     expect(countOf(doc.inventory, TREE_SEED.id)).toBe(0)
-    expect(countOf(doc.inventory, BIG_TREE_SEED.id)).toBe(1)
+    expect(countOf(doc.inventory, PINE_SEED.id)).toBe(1)
     expect(plant()).toBe(FARM_REFUSAL.noSeed)
-    seedId = BIG_TREE_SEED.id
+    seedId = PINE_SEED.id
     expect(plant()).toBe(spot.id)
-    expect(countOf(doc.inventory, BIG_TREE_SEED.id)).toBe(0)
+    expect(countOf(doc.inventory, PINE_SEED.id)).toBe(0)
     expect(hill.treesStandingOnHill(now)).toBe(200)
     addItem(doc.inventory, seedId, 1)
     expect(plant()).toBe(FARM_REFUSAL.noRoomForTree)

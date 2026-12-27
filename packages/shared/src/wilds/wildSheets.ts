@@ -2,7 +2,7 @@ import { treeForFrame } from '../items/treeSapling'
 import { COMMON_PACE, type BiomePace } from '../constants/biomePace'
 import { DAY_MS } from '../constants/time'
 import { forageFrame, FORAGE, MATERIAL_ID, type MaterialId } from '../items/materials'
-import { BIG_TREE_SEED, TREE_SEED, type TreeSeedId } from '../items/treeSeed'
+import { BIG_TREE_SEED, PINE_SEED, TREE_SEED, type TreeSeedId } from '../items/treeSeed'
 import type { ToolId } from '../player/PlayerDoc'
 import { FALLEN_TREES, isFallenTree } from './fallenTrees'
 
@@ -25,6 +25,8 @@ export const WILD_FRAME = {
   smallTree: 'arvore_nova',
   /** The big tree a big tree's seed grows into; the maps have it in other shapes too (BIG_TREE_FRAMES). */
   bigTree: 'arvore',
+  /** The other big tree, with a seed of its own (Lucas 2026-12-27). */
+  pine: 'pinheiro',
   stump: 'toco',
   /** A stump with a sapling growing from it: about 2 days before it is a tree again (#149, art #151). */
   stumpSapling: 'toco_muda',
@@ -92,8 +94,11 @@ export interface TreeSeedGrowth {
   saplingAtMs: number
 }
 
+/** A big tree's wait, whichever tree it is. */
+const BIG_TREE_GROWTH = { growMs: 8 * DAY_MS, sproutAtMs: 3 * DAY_MS, saplingAtMs: 6 * DAY_MS } as const
+
 /**
- * The common seed is a small tree, the one the starting axe fells, a big tree's takes longer
+ * The common seed is a small tree, the one the starting axe fells; a big tree's takes longer
  * for about three times the wood. Each is 2 days later than its stump left in the ground (Lucas 2026-12-27). The sapling shows for the last 2 days, as on a stump.
  */
 export const TREE_SEED_GROWTH: Readonly<Record<TreeSeedId, TreeSeedGrowth>> = {
@@ -103,20 +108,16 @@ export const TREE_SEED_GROWTH: Readonly<Record<TreeSeedId, TreeSeedGrowth>> = {
     sproutAtMs: 2 * DAY_MS,
     saplingAtMs: 4 * DAY_MS,
   },
-  [BIG_TREE_SEED.id]: {
-    tree: WILD_FRAME.bigTree,
-    growMs: 8 * DAY_MS,
-    sproutAtMs: 3 * DAY_MS,
-    saplingAtMs: 6 * DAY_MS,
-  },
+  [BIG_TREE_SEED.id]: { tree: WILD_FRAME.bigTree, ...BIG_TREE_GROWTH },
+  [PINE_SEED.id]: { tree: WILD_FRAME.pine, ...BIG_TREE_GROWTH },
 }
 /** The common seed's tree: what stands for any planted tree where only its room counts. */
 export const TREE_SEED_TREE = TREE_SEED_GROWTH[TREE_SEED.id].tree
 /** The tree a stump the farm map starts with grows into (it had no tree felled before it). */
 export const MAP_STUMP_TREE = WILD_FRAME.smallTree
 /**
- * Half the stumps pulled out give a tree seed; felling gives none (#149: seeds no longer pile up). A big tree's stump has
- * the same odds of its own seed (Lucas 2026-12-27).
+ * Half the stumps pulled out give a tree seed; felling gives none (#149: seeds no longer pile up). Every tree's stump has
+ * the same odds, of its own seed (Lucas 2026-12-27).
  */
 export const STUMP_TREE_SEED_ODDS = 0.5
 /** Dry twigs fall again under the trees (Lucas 2026-12-10: "Catar à mão: 1 lenha, voltam"). */
@@ -171,10 +172,15 @@ const STUMP: WildSheet = {
   after: { stage: null, regrowMs: null },
 }
 
-/** The stump of a big tree gives a big tree's seed instead (Lucas 2026-12-27). */
-const BIG_STUMP: WildSheet = {
+/** The stump of each tree gives that tree's own seed (Lucas 2026-12-27). */
+const stumpGiving = (seedId: TreeSeedId): WildSheet => ({
   ...STUMP,
-  drops: { ...STUMP.drops, extra: { itemId: BIG_TREE_SEED.id, odds: STUMP_TREE_SEED_ODDS } },
+  drops: { ...STUMP.drops, extra: { itemId: seedId, odds: STUMP_TREE_SEED_ODDS } },
+})
+const STUMP_BY_SEED: Readonly<Record<TreeSeedId, WildSheet>> = {
+  [TREE_SEED.id]: STUMP,
+  [BIG_TREE_SEED.id]: stumpGiving(BIG_TREE_SEED.id),
+  [PINE_SEED.id]: stumpGiving(PINE_SEED.id),
 }
 
 /**
@@ -230,7 +236,7 @@ const BIG_TREE_FRAMES = [
   'arvore_galhos-c',
   'arvore_larga',
   'arvore_alta',
-  'pinheiro',
+  WILD_FRAME.pine,
 ] as const
 
 export const WILD_SHEETS: ReadonlyMap<string, WildSheet> = new Map<string, WildSheet>([
@@ -252,7 +258,7 @@ export const WILD_SHEETS: ReadonlyMap<string, WildSheet> = new Map<string, WildS
  * The big trees a storm can blow down (#305): the `arvore` variants, whose lying picture the art has (#308). The pine
  * stands: a broadleaf trunk would not read as it.
  */
-const STORM_FELLED_TREES: ReadonlySet<string> = new Set(BIG_TREE_FRAMES.filter((frame) => frame !== 'pinheiro'))
+const STORM_FELLED_TREES: ReadonlySet<string> = new Set(BIG_TREE_FRAMES.filter((frame) => frame !== WILD_FRAME.pine))
 
 /** Whether a frame is a big tree standing. */
 export function isBigTreeFrame(frame: string): boolean {
@@ -268,9 +274,9 @@ export function wildSheetOf(frame: string): WildSheet | undefined {
   return WILD_SHEETS.get(frame)
 }
 
-/** The sheet of a stump by the tree it was: big trees' and small trees' look the same and give different seeds. */
+/** The sheet of a stump by the tree it was: they all look the same and give different seeds. */
 export function stumpSheetOf(tree: string): WildSheet {
-  return isBigTreeFrame(tree) ? BIG_STUMP : STUMP
+  return STUMP_BY_SEED[treeSeedOf(tree)]
 }
 
 /**
@@ -283,6 +289,7 @@ export function stumpRegrowMs(tree: string, pace: BiomePace = COMMON_PACE): numb
 
 /** The seed a tree comes from. */
 export function treeSeedOf(tree: string): TreeSeedId {
+  if (tree === WILD_FRAME.pine) return PINE_SEED.id
   return isBigTreeFrame(tree) ? BIG_TREE_SEED.id : TREE_SEED.id
 }
 

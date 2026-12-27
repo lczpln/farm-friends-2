@@ -3,7 +3,7 @@ import { BIOME_TEXT, type WildTool } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { capitalized, duration, listed, number, percent, reis } from '../format'
 import { GUIDE_SECTION } from '../guideTexts'
-import { materialRows, wildFacts, wildRows } from '../model/wilds'
+import { materialRows, treeSeedRows, wildFacts, wildRows } from '../model/wilds'
 import { SECTION_TEXT, TIER_NAME, WILDS, toolIcon } from '../texts'
 import { named } from './materials'
 import { bullets, heading3, note, paper, seeAlso, table, wikiSection } from './section'
@@ -40,20 +40,36 @@ export function wildsSection(): HTMLElement {
       heading3(WILDS.factsTitle, 'tora'),
       bullets([
         WILDS.axe,
-        WILDS.stump(
-          duration(facts.stumpRegrowMs.small),
-          duration(facts.stumpRegrowMs.big),
-          duration(facts.stumpSaplingMs),
-        ),
         WILDS.regrow(duration(facts.twigsRegrowMs)),
         seeAlso(WILDS.pace, SECTION.farms, GUIDE_SECTION.fazendas.title),
-        WILDS.stumpSeed(percent(facts.stumpSeedOdds)),
         WILDS.weedsSeed(percent(facts.weedsSeedOdds)),
-        WILDS.plant(facts.plantEnergy),
-        WILDS.plantGrow(duration(facts.seed.sproutAtMs), duration(facts.seed.saplingAtMs), duration(facts.seed.growMs)),
-        WILDS.plantBig(duration(facts.bigSeed.growMs)),
         WILDS.storm(facts.stormTwigsMin, facts.stormTwigsMax, percent(facts.stormTreeOdds)),
       ]),
+    ),
+    paper(
+      heading3(WILDS.seedsTitle, 'semente-arvore'),
+      note(WILDS.seedsIntro),
+      table(
+        WILDS.seedsHead,
+        treeSeedRows().map((seed) => [
+          named(seed.id, seed.name),
+          WILDS.name[seed.tree] ?? seed.tree,
+          duration(seed.sproutAtMs),
+          duration(seed.saplingAtMs),
+          duration(seed.growMs),
+          duration(seed.stumpMs),
+          reis(seed.sellPrice),
+        ]),
+        { stack: true, about: treeSeedRows().map((seed) => seed.id) },
+      ),
+      bullets([
+        WILDS.stumpSeed(percent(facts.stumpSeedOdds)),
+        WILDS.plant(facts.plantEnergy),
+        WILDS.plantGrow,
+        WILDS.stump(duration(facts.stumpSaplingMs)),
+      ]),
+    ),
+    paper(
       heading3(WILDS.pricesTitle, 'moeda'),
       table(
         WILDS.pricesHead,

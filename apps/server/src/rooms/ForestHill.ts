@@ -21,7 +21,6 @@ import {
   removeItem,
   spendEnergy,
   forestStanding,
-  isBigTreeFrame,
   isTreeFrame,
   treeSeedOf,
   blockForest,
@@ -147,13 +146,12 @@ export class ForestHill {
     }
     return changed
   }
-  /** Puts a seed in the ground; a big one brings back the very tree the map has there, when that is a big one. */
+  /** Puts a seed in the ground; it brings back the very tree the map has there when that tree is of the seed's kind. */
   private sow(tree: ForestTree, seedId: TreeSeedId, now: number, root?: WildSpot) {
     const growth = TREE_SEED_GROWTH[seedId]
-    const isBig = isBigTreeFrame(growth.tree)
     tree.stage = WILD_FRAME.seedHole
     tree.regrowAt = now + growth.growMs
-    tree.tree = isBig && root && isBigTreeFrame(root.frame) ? root.frame : growth.tree
+    tree.tree = root && treeSeedOf(root.frame) === seedId ? root.frame : growth.tree
     tree.hits = 0
   }
   /** Catch up at each missed Brasília midnight. A seed landing today cannot seed another spot on the same day. */
@@ -174,7 +172,7 @@ export class ForestHill {
         if (this.roll() < (0.15 * count) / 8 + 0.002) sown.push(id)
       }
       for (const id of sown) {
-        // Birds bring the seed of the tree the place had: a big tree's place gets a big one back (Lucas 2026-12-27).
+        // Birds bring the seed of the tree the place had: a big tree's place gets it back (Lucas 2026-12-27).
         const root = this.spots.get(id)!
         this.sow(this.doc.trees[id]!, treeSeedOf(root.frame), midnight, root)
       }

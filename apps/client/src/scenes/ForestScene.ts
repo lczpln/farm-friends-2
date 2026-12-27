@@ -645,7 +645,7 @@ export class ForestScene extends Phaser.Scene {
     this.audio.play(SOUND.bubbles)
   }
 
-  /** Plantar on a free place: at once, or with both kinds of tree seed in the Bolsa a bubble for each. */
+  /** Plantar on a free place: at once, or with more than one kind of tree seed in the Bolsa a bubble for each. */
   private plantAt({ tile, seedId }: ChosenAction): void {
     const seeds = treeSeedOptions(this.store.doc.inventory)
     if (!seedId && seeds.length > 1 && this.tapped) {
