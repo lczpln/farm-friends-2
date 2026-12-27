@@ -19,8 +19,8 @@ The sketches show positions only, not art. The real map is a Tiled `.tmj` with a
 - **Middle (the slope):** the road from the farms enters at the bottom and climbs to the fair square (Tia Lurdinha's
   venda and fair stall, a bench and the fountain, off the walking line, room for about 10 players) and on
   to the chapel square with the ruined chapel and its tall bell tower.
-- **Order board:** by the road at the arrival, between the carpentry and the village's sign, so everyone passes it (Lucas
-  2026-12-27).
+- **Order board:** by the road at the arrival, between the carpentry and the village's sign, with a lamp beside it (Lucas
+  2026-12-27). The sign stands across the lane, left of the road, clear of the edge pins.
 - **West side:** a lane left of the arrival leads to Tio Cedinho's carpentry; past it a loop goes by Ana's house and Tio
   Cedinho's house and comes out at the chapel square.
 - **East side:** along the road to the forest, Patricia's stall and Dona Cida's forge with its yard. Above them the

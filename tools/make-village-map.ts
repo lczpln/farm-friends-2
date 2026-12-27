@@ -225,15 +225,43 @@ const STROLL_LOOP: readonly (readonly [number, number])[] = [
 const ROAD_OUT: CellRect = { u0: 28, v0: MAP_SIZE_TILES, u1: 29, v1: MAP_SIZE_TILES + BORDER_TILES - 1 }
 const GATE: CellRect = { u0: ROAD_OUT.u0, v0: ROAD_OUT.v1 + 1, u1: ROAD_OUT.u1 + 1, v1: ROAD_OUT.v1 + 1 }
 const ARRIVAL_TILE = [ROAD_OUT.u0 + 1, ROAD_OUT.v1] as const
-/** Keep the village sign at the inner end of the road. */
-const VILLAGE_SIGN: Placed = ['placa-vila', 31.4, 30.6]
+/**
+ * The village's sign, left of the road and across the lane from the order board: seen on arrival, and clear of the pins
+ * on the screen's edge as one walks by (critic 2026-12-27).
+ */
+const VILLAGE_SIGN: Placed = ['placa-vila', 26.6, 35.6]
 /**
  * Border cells this close to the village's edge get only low plants, so the canopy never covers the village. Tall
  * crowns reach up the screen, so the two edges nearest the camera (bottom left and bottom right) keep them farther.
  */
 const LOW_EDGE_TILES = 2.5
 const LOW_FRONT_EDGE_TILES = 7
-const LOW_PLANTS: readonly string[] = ['arbusto', 'tufo_g', 'arbusto', 'tufo_m']
+/**
+ * They grow in clumps with open grass between, never in even rows (critic 2026-12-27): one clump per square of
+ * CLUMP_SPACING tiles, each plant at its place from the clump's middle.
+ */
+const CLUMP_SPACING = 5
+const CLUMPS: readonly (readonly Placed[])[] = [
+  [
+    ['arbusto', 0, 0],
+    ['arbusto', 1.1, 0.1],
+    ['arbusto', 0.5, 1],
+    ['tufo_flor', 1.8, 1],
+  ],
+  [
+    ['arbusto', 0, 0],
+    ['arbusto', 0.2, 1.2],
+    ['tufo_capim', 1.1, 0.8],
+    ['tufo_g', -0.9, 0.9],
+  ],
+  [
+    ['arbusto', 0, 0],
+    ['arbusto', 1, -0.5],
+    ['arbusto', 1.4, 0.6],
+    ['arbusto', 0.2, 1.1],
+    ['tufo_g', 2, 1.4],
+  ],
+]
 
 /**
  * What makes the village lived in: things by the doors, flowers and tufts on the verges, a fence run, and pebbles on
@@ -276,11 +304,10 @@ const DRESSING: readonly Placed[] = [
   ['tufo_flor', 27, 22],
   // The fair square's edges.
   ['caixote', 28.8, 17.3],
-  ['barril', 25.9, 18.2],
+  ['barril', 24.6, 18.3],
   ['tufo_m', 15.6, 22.8],
   ['florzinhas_p', 22.8, 22.6],
   // Verges along the streets.
-  ['tufo_g', 27.4, 30.2],
   ['tufo_m', 30.3, 27.6],
   ['tufo_p', 26.6, 26.8],
   ['florzinhas_m', 24.2, 24.8],
@@ -289,18 +316,15 @@ const DRESSING: readonly Placed[] = [
   ['florzinhas_p', 12.6, 12.9],
   ['tufo_m', 5.4, 4.2],
   ['tufo_p', 12.4, 6],
-  ['tufo_g', 24.5, 18.3],
   ['tufo_m', 28.8, 21.2],
   // More grass in clumps beside the verge tufts (Lucas 2026-12-10): tall grass, a flowering tuft, sparse blades.
   ['tufo_capim', 27.9, 30.5],
-  ['tufo_ralo', 27, 29.8],
   ['tufo_flor', 30.7, 27.2],
   ['tufo_ralo', 26.2, 27.2],
   ['tufo_capim', 15.1, 13.9],
   ['tufo_flor', 18.8, 16],
   ['tufo_ralo', 5.2, 4.6],
   ['tufo_capim', 12.8, 6.5],
-  ['tufo_ralo', 24.1, 18.6],
   ['tufo_flor', 29.2, 21.3],
   ['tufo_ralo', 16.2, 23.1],
   // Pebbles on the dirt.
@@ -319,7 +343,7 @@ const DRESSING: readonly Placed[] = [
  * gets its lamp only when the chapel is restored (Lucas, 2026-12-10): restoring it brings light to the square.
  */
 const LAMPS: readonly Placed[] = [
-  ['poste', 30.4, 28.6], // Arrival, by the FAZENDA sign.
+  ['poste', 27.3, 29.9], // Arrival, by the order board.
   ['poste', 21.21, 22.39], // The fair square, at the bench's end: beside the fountain it closed the way to the stalls (Lucas 2026-12-24).
   ['poste', 8, 28.8], // Ana's lane.
   ['poste', 32.6, 16.6], // The forge's yard.
@@ -339,8 +363,7 @@ const TREES: readonly Placed[] = [
   ['arvore', 1, 22.5],
   ['pinheiro', 1.2, 25],
   ['arvore', 2, 31],
-  ['pinheiro', 6, 31.8],
-  ['pinheiro', 8.4, 32],
+  ['pinheiro', 4.6, 32.2],
   ['arbusto', 13.4, 32],
   ['arbusto', 3.6, 30.2],
   ['arvore', 11.2, 18.6],
@@ -395,36 +418,55 @@ function layGround(): Ground {
   return ground
 }
 
-/** The forest around the village (map coordinates): trees on a jittered grid, off the roads. */
-function borderTrees(ground: Ground): Placed[] {
-  const trees: Placed[] = []
-  const inside = (u: number, v: number) =>
+/** Whether the forest around the village (map coordinates) may grow here: off the roads, the exits and the rest corner. */
+function isForest(ground: Ground, u: number, v: number): boolean {
+  const inside =
     u > BORDER_TILES - 1 &&
     v > BORDER_TILES - 1 &&
     u < BORDER_TILES + MAP_SIZE_TILES + 1 &&
     v < BORDER_TILES + MAP_SIZE_TILES + 1
+  if (u >= forestDoor.u0 || inside) return false
+  if (u >= eastRoad.u0 && v > laneV - 2.5 && v < laneV + 5) return false
+  // Leave the passage clear of trunks and foreground canopies on both sides.
+  const byRoad = u > BORDER_TILES + ROAD_OUT.u0 - 1.5 && u < BORDER_TILES + ROAD_OUT.u1 + 5
+  if (v >= MAP_SIZE_TILES + BORDER_TILES && byRoad) return false
+  if (inRect(shiftRect(REST_CORNER_LOT), u, v)) return false
+  return ground.terrainOf(Math.floor(u), Math.floor(v)) !== GROUND_TERRAIN.path
+}
+
+/** Whether a tall crown here would cover the village. */
+function isLowEdge(u: number, v: number): boolean {
+  const front = u > BORDER_TILES + MAP_SIZE_TILES || v > BORDER_TILES + MAP_SIZE_TILES
+  return edgeDistance(u, v) < (front ? LOW_FRONT_EDGE_TILES : LOW_EDGE_TILES)
+}
+
+/** The forest around the village (map coordinates): trees on a jittered grid, low clumps nearest the village. */
+function borderTrees(ground: Ground): Placed[] {
+  const trees: Placed[] = []
   for (let v = 0.8; v < WORLD_SIZE_TILES; v += BORDER_TREE_SPACING) {
     for (let u = 0.8; u < WORLD_SIZE_TILES; u += BORDER_TREE_SPACING) {
       const noise = cellNoise(Math.round(u * 10), Math.round(v * 10))
       const at: [number, number] = [u + ((noise % 9) - 4) / 10, v + ((noise % 7) - 3) / 10]
-      if (at[0] >= forestDoor.u0 || inside(at[0], at[1])) continue
-      if (at[0] >= eastRoad.u0 && at[1] > laneV - 2.5 && at[1] < laneV + 5) continue
-      // Leave the passage clear of trunks and foreground canopies on both sides.
-      if (
-        at[1] >= MAP_SIZE_TILES + BORDER_TILES &&
-        at[0] > BORDER_TILES + ROAD_OUT.u0 - 1.5 &&
-        at[0] < BORDER_TILES + ROAD_OUT.u1 + 5
-      )
-        continue
-      if (inRect(shiftRect(REST_CORNER_LOT), at[0], at[1])) continue
-      if (ground.terrainOf(Math.floor(at[0]), Math.floor(at[1])) === GROUND_TERRAIN.path) continue
-      const front = at[0] > BORDER_TILES + MAP_SIZE_TILES || at[1] > BORDER_TILES + MAP_SIZE_TILES
-      const low = edgeDistance(at[0], at[1]) < (front ? LOW_FRONT_EDGE_TILES : LOW_EDGE_TILES)
-      const kinds = low ? LOW_PLANTS : BORDER_TREES
-      trees.push([kinds[noise % kinds.length]!, at[0], at[1]])
+      if (isForest(ground, ...at) && !isLowEdge(...at)) trees.push([BORDER_TREES[noise % BORDER_TREES.length]!, ...at])
     }
   }
-  return trees
+  return [...trees, ...lowClumps(ground)]
+}
+
+function lowClumps(ground: Ground): Placed[] {
+  const plants: Placed[] = []
+  for (let v = 0; v < WORLD_SIZE_TILES; v += CLUMP_SPACING) {
+    for (let u = 0; u < WORLD_SIZE_TILES; u += CLUMP_SPACING) {
+      const noise = cellNoise(u, v)
+      const [middleU, middleV] = [u + 1 + (noise % 5) * 0.5, v + 1 + (noise % 7) * 0.35]
+      for (const [frame, du, dv] of CLUMPS[noise % CLUMPS.length]!) {
+        const at: [number, number] = [middleU + du, middleV + dv]
+        if (at[0] < WORLD_SIZE_TILES && at[1] < WORLD_SIZE_TILES && isForest(ground, ...at) && isLowEdge(...at))
+          plants.push([frame, ...at])
+      }
+    }
+  }
+  return plants
 }
 
 /** How far a map point is from the walkable village square (0 inside it). */
