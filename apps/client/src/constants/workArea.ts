@@ -40,8 +40,8 @@ export const AREA_SLOT = {
     block: { rows: [2, 2], stepX: 3, stepY: 2 },
   } as Readonly<Record<WorkAreaShape, { rows: readonly number[]; stepX: number; stepY: number }>>,
   /**
-   * The fan above the chip: one slot per shape, this far apart, this high over the chip's top. Five of them are just as
-   * wide as the hoe's chip (Lucas 2026-12-27: the shapes line up with the chip).
+   * The fan above the chip and centred over it (Lucas 2026-12-27): one slot per shape, this far apart, this high over the
+   * chip's top.
    */
   fanStep: atDensity(18),
   fanLift: atDensity(12),
