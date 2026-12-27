@@ -41,7 +41,7 @@ import { SOUND } from '../constants/audio'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS } from '../constants/input'
 import { ACTION, ACTION_ICONS, MINE_CART_TARGET, MINE_ROCK_TARGET, BUBBLE_LOCKED } from '../constants/interaction'
-import { MINE_LIGHT_MINUTE, PASSAGE_BAR, mineFloorName, mineLightOfFloor } from '../constants/mine'
+import { MINE_ENTRANCE_FLOOR, MINE_LIGHT_MINUTE, PASSAGE_BAR, mineFloorName, mineLightOfFloor } from '../constants/mine'
 import { watchMapRoom, type ConnectionWatch } from '../net/watchMapRoom'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
@@ -111,6 +111,7 @@ import { litGroundOfMap, worldBoundsOf } from '../world/worldBounds'
 import { WorldLighting } from '../world/WorldLighting'
 import { WorldWalker } from '../world/WorldWalker'
 import { SceneVoice } from '../voice/SceneVoice'
+import { ForestPin } from '../village/ForestPin'
 
 /** What the room said on joining: the player's own doc, where they stand, the floor and its rocks. */
 interface Arrival {
@@ -168,6 +169,8 @@ export class MineScene extends Phaser.Scene {
   private pan!: CameraPan
   private hud!: FarmHud
   private farmerPin!: FarmerPin
+  /** The way out to the forest, on the first floor only (Lucas 2026-12-27). */
+  private forestPin: ForestPin | undefined
   private bag!: BagPanel
   private gifts!: GiftFlow
   private toast!: Toast
@@ -443,6 +446,7 @@ export class MineScene extends Phaser.Scene {
         walker.recentre()
       },
     )
+    this.forestPin = this.isEntranceFloor && exit ? this.pinTheWayOut(exit, walker) : undefined
     this.pan = new CameraPan(
       this,
       (over) => !this.startsOnUi(over),
@@ -562,9 +566,25 @@ export class MineScene extends Phaser.Scene {
     this.mining.docArrived(arrival.doc)
   }
 
+  /** The floor one comes in on from the forest. */
+  private get isEntranceFloor(): boolean {
+    return this.floor === MINE_ENTRANCE_FLOOR
+  }
+
+  /** While the way out is off the screen, a tree on the edge points at it; a tap glides the view there. */
+  private pinTheWayOut(exit: MapDoor, walker: WorldWalker): ForestPin {
+    const centre = doorCentre(exit)
+    const foot = tileToWorld(centre.x, centre.y, vec2())
+    const freeBand = () => ({ top: this.hud.bottom, bottom: this.voice.top })
+    return new ForestPin(this, foot, this.farmerPin, freeBand, () => {
+      this.audio.play(SOUND.tap)
+      walker.lookAtRoadEnd(foot)
+    })
+  }
+
   /** Only the first floor is near enough the surface: a little daylight falls round the entrance. */
   private addDaylightDownTheWayIn(): void {
-    if (this.floor !== 1) return
+    if (!this.isEntranceFloor) return
     for (const door of this.map.doors) {
       const centre = doorCentre(door)
       const world = tileToWorld(centre.x, centre.y, this.scratch)
@@ -594,6 +614,7 @@ export class MineScene extends Phaser.Scene {
     }
     this.bats.update(deltaMs, this.player.position)
     this.farmerPin.update(this.time.now)
+    this.forestPin?.update(this.time.now)
     this.remote.update()
     this.voice.update(performance.now(), deltaMs)
     this.remote.quietNamesNear(this.passage.hitAt, PASSAGE_BAR.quietNamesTiles)
@@ -608,7 +629,12 @@ export class MineScene extends Phaser.Scene {
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
     return over.some(
       (o) =>
-        this.bubbles.owns(o) || this.hud.owns(o) || this.bag.owns(o) || this.gifts.owns(o) || this.farmerPin.owns(o),
+        this.bubbles.owns(o) ||
+        this.hud.owns(o) ||
+        this.bag.owns(o) ||
+        this.gifts.owns(o) ||
+        this.farmerPin.owns(o) ||
+        this.forestPin?.owns(o) === true,
     )
   }
 
