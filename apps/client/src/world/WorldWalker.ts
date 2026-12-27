@@ -8,7 +8,7 @@ import type { KeyboardDirection } from '../input/KeyboardDirection'
 import { tapsOnly } from '../input/tapsOnly'
 import { keepScreensFixed } from '../view/keepScreensFixed'
 import { clampZoom, pivotShift } from '../view/worldZoom'
-import { PixelCamera } from '../view/PixelCamera'
+import { PixelCamera, type ViewStretch } from '../view/PixelCamera'
 
 const preferences = new WeakMap<Phaser.Game, number>()
 
@@ -189,6 +189,11 @@ export class WorldWalker {
   /** A drag of this many art pixels moves the view (the world slides with the finger). */
   panBy(dx: number, dy: number): void {
     this.view.panBy(dx, dy, this.indoors ? undefined : this.collision)
+  }
+
+  /** Keeps the view on the room on show, once a frame after `update` (`farm/roomView`). */
+  keepViewWithin(stretch: ViewStretch): void {
+    this.view.keepWithin(stretch)
   }
 
   /** Move from one screen-space pivot to another, accounting for zoom before and after the gesture. */

@@ -1,4 +1,4 @@
-import { MAP_ID, BARN_FILES, COOP_FILES, ESTUFA_FILES, INTERIOR_MAP, FARM_MAP_FILES, MINE_MAP_FILES } from '@ff2/shared'
+import { MAP_ID, BARN_FILES, COOP_FILES, ESTUFA_FILES, HOUSE_FILES, FARM_MAP_FILES, MINE_MAP_FILES } from '@ff2/shared'
 import Phaser from 'phaser'
 import {
   ATELIER_PACK_JSON_KEY,
@@ -63,7 +63,7 @@ export function queueGameAssets(load: Phaser.Loader.LoaderPlugin, data: AssetPac
   load.setPath(MAPS_PATH)
   for (const file of [
     ...FARM_MAP_FILES,
-    INTERIOR_MAP.house,
+    ...HOUSE_FILES,
     ...Object.values(COOP_FILES),
     ...Object.values(BARN_FILES),
     ...Object.values(ESTUFA_FILES),

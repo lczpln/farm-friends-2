@@ -1865,7 +1865,7 @@ export class FarmScene extends Phaser.Scene {
 
   /** Whether a straight step between two ground points (tiles) meets nothing, in the yard or in the room he is in. */
   private isStepClear(from: Vec2, to: Vec2): boolean {
-    return isLineClear(this.interior?.inside ? this.interior.bedroom.collision : this.map.collision, from, to)
+    return isLineClear((this.interior?.roomMap ?? this.map).collision, from, to)
   }
 
   private dropWork(): void {

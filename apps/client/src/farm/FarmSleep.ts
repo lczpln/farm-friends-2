@@ -37,7 +37,7 @@ export class FarmSleep {
     private session: FarmSession,
     private bubbles: ActionBubbles,
     private audio: GameAudio,
-    images: Phaser.GameObjects.Image[],
+    images: readonly Phaser.GameObjects.Image[],
   ) {
     this.mat = images.find((i) => i.name === 'esteira')!
     this.blanket = images.find((i) => i.name === FOLDED)!
@@ -54,11 +54,17 @@ export class FarmSleep {
         .setDepth(LIGHT_MAP_DEPTH + 2)
         .setVisible(false),
     )
-    audio.load([SOUND.lieDown, SOUND.yawn])
   }
 
   get resting() {
     return this.asleep || this.animating
+  }
+
+  /** The room is taken down: its mat and blanket go with it, and the dark and the marks drawn here go too. */
+  destroy() {
+    this.scene.tweens.killTweensOf(this.shade)
+    this.shade.destroy()
+    for (const mark of this.marks) mark.destroy()
   }
 
   hit(x: number, y: number) {

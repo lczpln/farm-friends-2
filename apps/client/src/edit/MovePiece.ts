@@ -341,7 +341,7 @@ export class MovePiece {
   private farm() {
     const { ground, wilds, fieldOrigin, store } = this.p.session
     return {
-      interior: this.p.interior()?.bedroom,
+      interior: this.p.interior()?.roomMap,
       occupants: [this.p.walker.position, ...this.p.occupants()],
       ground,
       wilds,

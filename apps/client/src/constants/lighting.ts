@@ -405,6 +405,15 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
     { kind: 'window', x: 0, y: -54 },
     { kind: 'windowGround', x: 0, y: 3 },
   ],
+  // In the farmhouse: the bedroom's window, and the kitchen's over the sink with its light on the boards before it.
+  janela: [
+    { kind: 'window', x: 0, y: -39 },
+    { kind: 'windowGround', x: 24, y: 12 },
+  ],
+  'cozinha-parede': [
+    { kind: 'window', x: 140, y: -78 },
+    { kind: 'windowGround', x: 102, y: -6 },
+  ],
   'casa-pedra': [
     { kind: 'window', x: -68, y: -92 },
     { kind: 'window', x: -76, y: -30 },
