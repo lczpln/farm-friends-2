@@ -309,6 +309,11 @@ export class ForestScene extends Phaser.Scene {
       play: (id) => this.audio.play(id),
     })
     this.hud = new FarmHud(this, this.store, {
+      room,
+      causos: {
+        feet: () => space.toScreen(this.player.sprite),
+        blocked: () => this.sign.sheet.isOpen || this.bag.isOpen,
+      },
       playerName: () => ownFarmerName(this.room),
       play: (id, semitones, gain) => this.audio.play(id, semitones, gain),
       onMenuOpen: () => {

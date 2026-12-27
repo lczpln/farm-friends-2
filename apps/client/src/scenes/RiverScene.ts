@@ -326,6 +326,8 @@ export class RiverScene extends Phaser.Scene {
     })
     const fishingBusy = () => !!this.fishing?.ownsTap
     this.hud = new FarmHud(this, this.store, {
+      room,
+
       panelsBlocked: fishingBusy,
       playerName: () => ownFarmerName(this.room),
       play: (id, semitones, gain) => this.audio.play(id, semitones, gain),
