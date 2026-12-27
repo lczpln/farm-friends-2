@@ -3472,7 +3472,7 @@ describe('village rooms', () => {
         for (const board of [forgeBoardOf(maps.village)!, orderBoardOf(maps.village)!]) {
           doc.location = { mapId: MAP_ID.village, x: board.position.x, y: board.position.y + 1 }
           const far = await joinRoom(fisher.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
-          const results = inbox<FishingGearReply>(far, VILLAGE_MSG.fishingGearResult)
+          const results = inbox<FishingGearReply>(far, FARM_MSG.fishingGearResult)
           far.send(VILLAGE_MSG.orderFishingGear, request)
           expect((await results.next()).refusal).toBe('away')
           await far.leave()
@@ -3480,7 +3480,7 @@ describe('village rooms', () => {
         const board = fishingBoardOf(maps.village)!
         doc.location = { mapId: MAP_ID.village, x: board.position.x, y: board.position.y + 1 }
         const room = await joinRoom(fisher.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
-        const answers = inbox<FishingGearReply>(room, VILLAGE_MSG.fishingGearResult)
+        const answers = inbox<FishingGearReply>(room, FARM_MSG.fishingGearResult)
         room.send(VILLAGE_MSG.buyFishingGear, request)
         expect((await answers.next()).refusal).toBe('away')
         room.send(VILLAGE_MSG.orderFishingGear, request)
@@ -3585,14 +3585,14 @@ describe('village rooms', () => {
         const arrival = maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!
         doc.location = { mapId: MAP_ID.village, ...arrival }
         const far = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
-        const distant = inbox<FishingGearReply>(far, VILLAGE_MSG.fishingGearResult)
+        const distant = inbox<FishingGearReply>(far, FARM_MSG.fishingGearResult)
         far.send(VILLAGE_MSG.buyFishingGear, { itemId, qty: 1, atPost: true })
         expect((await distant.next()).refusal).toBe('away')
         await far.leave()
         const post = maps.village.spawns.get(npcSpawn('ana', 'posto'))!
         doc.location = { mapId: MAP_ID.village, x: post.x, y: post.y + 1 }
         const room = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
-        const answers = inbox<FishingGearReply>(room, VILLAGE_MSG.fishingGearResult)
+        const answers = inbox<FishingGearReply>(room, FARM_MSG.fishingGearResult)
         const speech = inbox<NpcSaidReply>(room, VILLAGE_MSG.said)
         room.send(VILLAGE_MSG.talk, { npc: 'ana', tip: true })
         expect((await speech.next()).primeiraLata).toBeUndefined()
@@ -3603,7 +3603,7 @@ describe('village rooms', () => {
         expect((await answers.next()).doc.wallet.reis).toBe(5000)
         room.send(VILLAGE_MSG.buyFishingGear, { itemId, qty: 1 })
         expect((await answers.next()).refusal).toBe('owned')
-        room.send(VILLAGE_MSG.equipFishingGear, { itemId })
+        room.send(FARM_MSG.equipFishingGear, { itemId })
         expect((await answers.next()).doc.tools.tiers.vara).toBe(1)
         room.send(VILLAGE_MSG.buyFishingGear, { itemId: 'isca-viva', qty: 5 })
         expect((await answers.next()).doc.wallet.reis).toBe(4985)
@@ -3620,7 +3620,7 @@ describe('village rooms', () => {
         await again.leave()
         clockShiftMs = untilBrazilHour(21)
         const night = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
-        const late = inbox<FishingGearReply>(night, VILLAGE_MSG.fishingGearResult)
+        const late = inbox<FishingGearReply>(night, FARM_MSG.fishingGearResult)
         night.send(VILLAGE_MSG.buyFishingGear, { itemId: 'isca-viva', qty: 1, atPost: true })
         expect((await late.next()).refusal).toBe('away')
         await night.leave()
@@ -5206,6 +5206,69 @@ function oddSpot(grid: CollisionGrid): Vec2 {
     }
   throw new Error('nowhere to stand')
 }
+
+describe('changing the rod and the bait (Lucas 2026-12-27)', () => {
+  const ROD = 'ferramenta-vara-bronze'
+  const BAIT = 'isca-minhoca'
+  const fisher = async (name: string) => {
+    const player = await newFarmer(`Isca ${name}`, `Anzol ${name}`)
+    const doc = store.getPlayer(player.id)!
+    doc.progress.level = 12
+    addItem(doc.inventory, ROD, 1)
+    addItem(doc.inventory, BAIT, 2)
+    return { player, doc }
+  }
+
+  it.each(PLACES)(
+    'works wherever the player is: %s',
+    async (area) => {
+      const { player, doc } = await fisher(area.slice(0, 6).replace('-', ' '))
+      buildEverything(doc)
+      if (SEAT_PATH[area] !== FARM_ROOM_JOIN_PATH) doc.location = { ...doc.location, mapId: area }
+      const game = await openGame(player.cookie)
+      const answers = inbox<FishingGearReply>(game, FARM_MSG.fishingGearResult)
+      game.send(FARM_MSG.equipFishingGear, { itemId: ROD })
+      expect((await answers.next()).doc.tools.tiers.vara).toBe(1)
+      game.send(FARM_MSG.equipFishingGear, { itemId: BAIT })
+      expect((await answers.next()).doc.fishing.bait).toBe(BAIT)
+      game.send(FARM_MSG.equipFishingGear, { itemId: BAIT })
+      expect((await answers.next()).doc.fishing.bait).toBeUndefined()
+      // Not in the Bolsa: the server says no and nothing changes.
+      game.send(FARM_MSG.equipFishingGear, { itemId: 'isca-viva' })
+      expect((await answers.next()).refusal).toBe('missing')
+      expect(doc.fishing.bait).toBeUndefined()
+      await game.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    "changes a visitor's own gear on a friend's farm and on the river, never the owner's",
+    async () => {
+      const { player, doc } = await fisher('visita')
+      const owner = await newFarmer('Dona da Isca', 'Casa da Isca')
+      const visit = await openGame(player.cookie, 'Casa da Isca')
+      const applied = inbox<AppliedCommand>(visit, FARM_MSG.applied)
+      visit.send(FARM_MSG.command, { seq: 1, command: { type: 'equipFishingGear', itemId: ROD } })
+      await applied.next()
+      visit.send(FARM_MSG.command, { seq: 2, command: { type: 'equipFishingGear', itemId: BAIT } })
+      await applied.next()
+      expect(doc.tools.tiers.vara).toBe(1)
+      expect(doc.fishing.bait).toBe(BAIT)
+      expect(store.getPlayer(owner.id)!.tools.tiers.vara).toBe(0)
+      await visit.leave()
+
+      doc.location = { mapId: MAP_ID.river, ...bankOf(maps.river) }
+      const river = await joinRoom(player.cookie, undefined, RIVER_ROOM_JOIN_PATH)
+      const onBank = inbox<AppliedCommand>(river, FARM_MSG.applied)
+      river.send(FARM_MSG.command, { seq: 1, command: { type: 'equipFishingGear', itemId: BAIT } })
+      await onBank.next()
+      expect(doc.fishing.bait).toBeUndefined()
+      await river.leave()
+    },
+    TIMEOUT_MS,
+  )
+})
 
 describe('leaving the game and coming back', () => {
   it.each([

@@ -77,6 +77,7 @@ import { Player } from '../entities/Player'
 import { heldToolsKey } from '../entities/heldTools'
 import { SHOP_TEXT } from '../constants/shop'
 import { createBagView } from '../farm/bagViews'
+import { GearSwitch } from '../fishing/GearSwitch'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
@@ -181,6 +182,7 @@ export class VillageScene extends Phaser.Scene {
   private forestPin: ForestPin | undefined
   private trailPin: TrailPin | undefined
   private bag!: BagPanel
+  private gear!: GearSwitch
   private gifts!: GiftFlow
   private occlusion!: OcclusionFade
   private grass!: GrassBends
@@ -437,7 +439,7 @@ export class VillageScene extends Phaser.Scene {
         createBagView(
           this.store.doc,
           undefined,
-          (id) => this.fishingShop.equip(id),
+          (id) => this.gear.equip(id),
           undefined,
           (level, seedId) => this.toast.show(SHOP_TEXT.plantLocked(level), seedId),
         ),
@@ -446,6 +448,7 @@ export class VillageScene extends Phaser.Scene {
       this.store,
     )
     this.toast = new Toast(this)
+    this.gear = new GearSwitch(room, { store: this.store, bag: this.bag, toast: this.toast, audio: this.audio })
     this.voice = new SceneVoice(this, {
       room,
       farmers: this.remote,
