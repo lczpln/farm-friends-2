@@ -67,8 +67,7 @@ export class OrderTicket {
     ensurePressedSlotTexture(scene, slot.key, slot.size)
     const item = scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, order.itemId))
     this.slot = scene.add.container(slot.x, slot.y, [scene.add.image(0, 0, slot.key), item])
-    this.itemName = addScreenText(scene, LABEL_FONT_KEY, (itemInfo(order.itemId)?.name ?? order.itemId).toLowerCase())
-    this.itemName.setPosition(ask.x, ask.nameY)
+    this.itemName = this.writeName(itemInfo(order.itemId)?.name ?? order.itemId)
     this.bar = new FramedProgressBar(scene, 0, ask.barY, HUD_SCENE.progress, HUD_SCENE.progressFill)
     this.bar.setX(ask.x + this.bar.width / 2)
     this.count = addScreenText(scene, LABEL_FONT_KEY).setPosition(ask.x + this.bar.width + ask.countGap, ask.countY)
@@ -105,6 +104,15 @@ export class OrderTicket {
     this.root
       .setInteractive(wholePaper, Phaser.Geom.Rectangle.Contains)
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.missing.visible && onPress())
+  }
+
+  /** A long name goes in the small capitals, whole: never squeezed, never a word less. */
+  private writeName(name: string): Phaser.GameObjects.BitmapText {
+    const { ask, ticket } = ORDERS_LOOK
+    const text = addScreenText(this.scene, LABEL_FONT_KEY, name.toLowerCase()).setPosition(ask.x, ask.nameY)
+    if (ask.x + text.width <= ticket.bodyWidth) return text
+    text.destroy()
+    return addScreenText(this.scene, NAME_FONT_KEY, name.toLocaleUpperCase('pt-BR')).setPosition(ask.x, ask.longNameY)
   }
 
   /** The stamp is on it and nothing on it moves any more. */

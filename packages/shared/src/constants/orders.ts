@@ -26,6 +26,12 @@ export const ORDERS = {
   /** Leave trophy catches off daily boards: require at least one bite in ten on average with the equipped rod. */
   minBiteShare: 0.1,
   maxMaterials: 20,
+  /** Most units of each ore Dona Cida asks (Lucas 2026-12-27): about what one good day in the mine gives. */
+  maxOre: { copper: 10, silver: 8, gold: 2 },
+  /** How often Dona Cida asks for ore instead of stone or wood, from a player who can dig it. */
+  oreShare: 0.5,
+  /** She asks an ore only once a floor the player reached holds it in at least this share of its rocks. */
+  minRockShare: 0.1,
   /**
    * An NPC picks among the items whose order would pay at least this share of their best-paying one, so a Nível 20
    * player is not asked for 8 beans when tomatoes fit the day's share.

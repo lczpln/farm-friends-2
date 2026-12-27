@@ -8,7 +8,7 @@ import { ORE_ITEM_IDS, ORE_ITEM_NAMES, ORE_SELL_PRICE } from '../mine/ores'
 import { MATERIALS } from './materials'
 import { ORCHARD } from './treeSapling'
 import { TREE_SEEDS } from './treeSeed'
-import { BAR_ITEM_IDS, BAR_ITEM_NAMES } from './bars'
+import { BAR_ITEM_IDS, BAR_ITEM_NAMES, BAR_SELL_PRICE } from './bars'
 import { COOP_ITEM_ID } from './coop'
 import { EGG_BASE_PRICE } from '../constants/coop'
 import { BARN_ANIMAL, MILK_BASE_PRICE, type BarnAnimalKind } from '../constants/barn'
@@ -60,10 +60,10 @@ for (const t of ORCHARD) {
 for (const { id, name, sellPrice } of TREE_SEEDS) items.set(id, { id, kind: ITEM_KIND.treeSeed, name, sellPrice })
 
 for (const id of ORE_ITEM_IDS) {
-  items.set(id, { id, kind: ITEM_KIND.ore, name: ORE_ITEM_NAMES[id]!, sellPrice: ORE_SELL_PRICE[id] ?? 0 })
+  items.set(id, { id, kind: ITEM_KIND.ore, name: ORE_ITEM_NAMES[id]!, sellPrice: ORE_SELL_PRICE[id]! })
 }
 for (const id of BAR_ITEM_IDS) {
-  items.set(id, { id, kind: ITEM_KIND.bar, name: BAR_ITEM_NAMES[id]!, sellPrice: 0 })
+  items.set(id, { id, kind: ITEM_KIND.bar, name: BAR_ITEM_NAMES[id]!, sellPrice: BAR_SELL_PRICE[id]! })
 }
 
 for (const { product, name, price } of [...OVEN.recipes, ...STOVE.recipes])
@@ -107,12 +107,7 @@ export function itemInfo(id: string): ItemInfo | undefined {
 export function isSellableItem(id: string): boolean {
   const info = items.get(id)
   if (info === undefined) return false
-  // Ores sell only when they have a price (gold in the beta, #181); the rest go to bars.
-  return (
-    (info.kind === ITEM_KIND.rod && info.sellPrice > 0) ||
-    SELLABLE_KINDS.includes(info.kind) ||
-    (info.kind === ITEM_KIND.ore && info.sellPrice > 0)
-  )
+  return (info.kind === ITEM_KIND.rod && info.sellPrice > 0) || SELLABLE_KINDS.includes(info.kind)
 }
 
 /** Seeds a player of this level can buy and plant, in ladder order. */

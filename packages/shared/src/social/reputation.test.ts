@@ -149,8 +149,5 @@ describe('reputation (#646)', () => {
     expect(stallUnitPrice({ itemId: 'rabanete', quality: 0 })).toBe(1)
     expect([1, 10].map((qty) => sold(-100, 'rabanete', qty))).toEqual([1, 13])
     expect([0, 100].map((score) => sold(score, 'rabanete', 10))).toEqual([10, 10])
-    // Ana's tools have one resale price.
-    const rod = FISHING_SHOP.find((offer) => isRodItem(offer.itemId) && offer.price > 0)!.itemId
-    expect(stallQuote([{ itemId: rod, qty: 1, quality: 0 }], 0.65)).toBe(itemInfo(rod)!.sellPrice)
   })
 })

@@ -42,6 +42,8 @@ export const SELLABLE_KINDS: readonly ItemKind[] = [
   ITEM_KIND.flour,
   ITEM_KIND.baked,
   ITEM_KIND.cheese,
+  ITEM_KIND.ore,
+  ITEM_KIND.bar,
 ]
 export type ItemKind = (typeof ITEM_KIND)[keyof typeof ITEM_KIND]
 

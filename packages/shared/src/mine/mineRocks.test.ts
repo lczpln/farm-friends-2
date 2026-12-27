@@ -4,7 +4,6 @@ import { HOUR_MS } from '../constants/time'
 import { energyAt } from '../energy/energy'
 import { countOf } from '../inventory/inventory'
 import { fillBag } from '../inventory/testBag'
-import { isSellableItem, itemInfo } from '../items/catalogue'
 import { MATERIAL_ID } from '../items/materials'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import type { PlayerDoc } from '../player/PlayerDoc'
@@ -125,13 +124,6 @@ describe('hitting a mine rock', () => {
     }
     expect(itemOfOre(MINE_ORE.stone)).toBe(MATERIAL_ID.pedra)
     expect(itemOfOre(MINE_ORE.copper)).toBe(ORE_ITEM_ID.copper)
-  })
-
-  it('keeps copper and silver ore out of the shipping box in the beta (they are only smelted)', () => {
-    for (const id of [ORE_ITEM_ID.copper, ORE_ITEM_ID.silver]) {
-      expect(itemInfo(id)).toBeDefined()
-      expect(isSellableItem(id)).toBe(false)
-    }
   })
 
   it('gives side-work XP for each blow', () => {

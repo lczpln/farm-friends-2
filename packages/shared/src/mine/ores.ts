@@ -14,9 +14,15 @@ export const ORE_ITEM_ID = {
 export const ORE_ITEM_IDS: readonly string[] = Object.values(ORE_ITEM_ID)
 
 /**
- * Gold ore sells in the beta (owner 2026-12-17, #181): it opens at Nível 22 with the prata pickaxe and nothing spends
- * gold before the gold tools at Nível 35, so `minerio-ouro` sells well at the village. Copper and silver ore stay
- * unsold (they go to bars, #173). Rule: from Nível 22 to 35 a mine trip for gold pays fewer réis per energy than a
+ * Copper and silver ore sell too (Lucas 2026-12-27). Copper pays a little more per energy than plain stone with every
+ * pickaxe, and both stay far under the garden, so they never compete with it (orePrice.test.ts).
+ */
+export const COPPER_ORE_SELL_PRICE = 15
+export const SILVER_ORE_SELL_PRICE = 50
+
+/**
+ * Gold ore sells since the beta (owner 2026-12-17, #181): it opens at Nível 22 with the prata pickaxe and nothing spends
+ * gold before the gold tools at Nível 35, so `minerio-ouro` sells well. Rule: from Nível 22 to 35 a mine trip for gold pays fewer réis per energy than a
  * plain harvest of the newest seed (`newestSeedReisPerEnergy`), so the garden stays the main income
  * (orePrice.ts, orePrice.test.ts check it at Nível 22, 26, 30 and 35).
  */
@@ -29,10 +35,10 @@ export const GOLD_ORE_SELL_PRICE = 2_000
  */
 export const GEM_SELL_PRICE = { amethyst: 2_400, topaz: 3_600, diamond: 8_000 } as const
 
-/** Danilo's price of each ore: gold and the gems sell, copper and silver only make bars. */
+/** Danilo's price of each ore and gem. */
 export const ORE_SELL_PRICE: Readonly<Record<string, number>> = {
-  [ORE_ITEM_ID.copper]: 0,
-  [ORE_ITEM_ID.silver]: 0,
+  [ORE_ITEM_ID.copper]: COPPER_ORE_SELL_PRICE,
+  [ORE_ITEM_ID.silver]: SILVER_ORE_SELL_PRICE,
   [ORE_ITEM_ID.gold]: GOLD_ORE_SELL_PRICE,
   [ORE_ITEM_ID.amethyst]: GEM_SELL_PRICE.amethyst,
   [ORE_ITEM_ID.topaz]: GEM_SELL_PRICE.topaz,

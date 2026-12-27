@@ -7,7 +7,7 @@ import { STALL_TEXT } from '../constants/village'
 import { buyDeal, saleDeal } from '../ui/bag/perkPrice'
 import { levelLock } from '../ui/bag/shopModel'
 import { seedHint, SHOP_TEXT } from '../constants/shop'
-import { lockedAction, saleList } from '../farm/bagViews'
+import { lockedAction, lurdinhaLock, saleList } from '../farm/bagViews'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { BagPanel, BagView } from '../ui/BagPanel'
 import type { FarmHud } from '../ui/FarmHud'
@@ -56,9 +56,9 @@ export class LurdinhaStall {
         tabIcon: BAG_TAB_ICON.toShip,
         title: () => STALL_TEXT.sellTab,
         emptyTitle: STALL_TEXT.emptySell,
-        ...saleList(store.doc, (entry, qty) => saleDeal(store.doc, entry, store.now(), qty)),
+        ...saleList(store.doc, (entry, qty) => saleDeal(store.doc, entry, store.now(), qty), lurdinhaLock),
         actionOf: ({ itemId, quality, qty: max }) =>
-          lockedAction(store.doc, itemId) ?? {
+          lockedAction(store.doc, itemId, lurdinhaLock) ?? {
             label: SHOP_TEXT.sell,
             max,
             startMax: true,

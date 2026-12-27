@@ -37,8 +37,8 @@ export interface OreRow {
   yield: { min: number; max: number }
   /** Pickaxe tier it asks for: 0 iron, 1 bronze, 2 prata, 3 ouro. */
   pickaxeTier: number
-  /** What one sells for; undefined where it does not sell (it becomes a bar). */
-  price: number | undefined
+  /** What Danilo pays for one. */
+  price: number
 }
 
 export function oreRows(): OreRow[] {
@@ -51,7 +51,7 @@ export function oreRows(): OreRow[] {
     ),
     yield: MINE_YIELD[ore],
     pickaxeTier: MINE_ORE_MIN_PICKAXE_TIER[ore],
-    price: itemInfo(itemOfOre(ore))?.sellPrice || undefined,
+    price: itemInfo(itemOfOre(ore))!.sellPrice,
   }))
 }
 

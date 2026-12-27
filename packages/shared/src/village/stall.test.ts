@@ -3,6 +3,9 @@ import { defaultStarterLook } from '../account'
 import { INVENTORY } from '../constants/inventory'
 import { FARM_REFUSAL } from '../farming/plots'
 import { addItem, countOf } from '../inventory/inventory'
+import { catalogueItems, isSellableItem } from '../items/catalogue'
+import { MATERIAL_ID } from '../items/materials'
+import { collectShipping, shipItem } from '../farming/shipping'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { newBarnAnimal, takeBarnArrivalCalls } from '../barn/barn'
 import {
@@ -12,6 +15,7 @@ import {
   buyHen,
   buySeedAtStall,
   isStallOpenAt,
+  lurdinhaBuys,
   sellAtStall,
   stallQuote,
   stallUnitPrice,
@@ -48,8 +52,29 @@ describe("Tia Lurdinha's stall", () => {
     // 120 Batata-doce ★★★ (Danilo 1.725 each) -> 863 each -> 103.560, the receipt "120 X 863".
     expect(stallUnitPrice({ itemId: 'batata-doce', quality: 3 })).toBe(863)
     expect(stallQuote([{ itemId: 'batata-doce', qty: 120, quality: 3 }])).toBe(120 * 863)
-    // Unchanged by the per-unit rule: Lenha 4 -> 2.
-    expect(stallUnitPrice({ itemId: 'lenha', quality: 0 })).toBe(2)
+  })
+
+  it('buys only what is planted or picked, whatever the client asks, and Danilo buys all the rest (Lucas 2026-12-27)', () => {
+    const sellable = catalogueItems().filter(({ id }) => isSellableItem(id))
+    const kindsOf = (items: typeof sellable) => [...new Set(items.map(({ kind }) => kind))].sort()
+    const bought = sellable.filter(({ id }) => lurdinhaBuys(id))
+    expect(kindsOf(bought)).toEqual(['crop', 'flour', 'fruit', 'material', 'treeSeed'])
+    const { capim, pequi, pinhao, cogumelo } = MATERIAL_ID
+    expect(bought.filter(({ kind }) => kind === 'material').map(({ id }) => id)).toEqual([
+      capim,
+      pequi,
+      pinhao,
+      cogumelo,
+    ])
+    for (const { id: itemId, sellPrice } of sellable.filter(({ id }) => !lurdinhaBuys(id))) {
+      const d = doc()
+      addItem(d.inventory, itemId, 1)
+      const refused = { reis: 0, refusal: FARM_REFUSAL.notSellable }
+      expect(sellAtStall(d, [{ itemId, qty: 1, quality: 0 }], brazilAt(10)), itemId).toEqual(refused)
+      expect(shipItem(d, itemId, 1, 0, brazilAt(10)), itemId).toBeNull()
+      expect(collectShipping(d, brazilAt(24)), itemId).toBe(sellPrice)
+      expect(sellPrice, itemId).toBeGreaterThan(0)
+    }
   })
 
   it('is open 05:00 to 19:00 Brasília and refuses stall-closed outside those hours or away from post', () => {
