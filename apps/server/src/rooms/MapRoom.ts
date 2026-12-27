@@ -20,6 +20,8 @@ import type { PlayerNotices } from '../social/PlayerNotices'
 import type { GameStore } from '../store/GameStore'
 import type { VoicePairs } from '../voice/VoicePairs'
 import { MAX_MESSAGES_PER_SECOND, SEAT_HOLD_SECONDS, SEAT_RESERVATION_SECONDS, STEP_OFF_REACH_TILES } from './constants'
+import { tryLightning } from './lightning'
+import { SKY_CHECK_MS, type SkyFeed, type TrailSkyFeed } from './skyFeed'
 import { FarmerState } from './FarmRoomState'
 import { seatClosed, seatOpened } from './presence'
 import { isFreeSpot, isRecord, nearestFreeSpot } from './walking'
@@ -59,6 +61,7 @@ export interface Place extends Vec2 {
 }
 
 export interface MapRoomDeps {
+  random?: () => number
   store: GameStore
   now: () => number
   /** Where the server tells a player something wherever they play (a friend request). */
@@ -91,6 +94,26 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
       this.sendDoc(client, doc)
     })
     this.onMessage(FARM_MSG.equipFishingGear, (client, message) => this.onEquipGear(client, message))
+  }
+
+  /** Only outdoor rooms have a sky feed. Joining or requesting a new doc never triggers a roll. */
+  protected watchSky(feed: SkyFeed | TrailSkyFeed, publish: () => void): void {
+    this.clock.setInterval(() => {
+      publish()
+      const now = this.deps.now()
+      for (const client of this.clients) {
+        const seat = client.userData
+        if (!seat || seat.waiting || seat.replaced || seat.traveled) continue
+        const farmer = this.state.farmers.get(client.sessionId)
+        const doc = this.deps.store.getPlayer(seat.auth.playerId)
+        if (!farmer || !doc) continue
+        const hit = tryLightning(doc, farmer.area, feed.readingAt(farmer.x), now, this.deps.random ?? Math.random)
+        if (!hit) continue
+        this.deps.store.markPlayerDirty(doc.id)
+        client.send(FARM_MSG.lightning, hit)
+        this.sendDoc(client, doc)
+      }
+    }, SKY_CHECK_MS)
   }
 
   /** The rod and the bait are the player's own, so they change them wherever they are (Lucas 2026-12-27). */

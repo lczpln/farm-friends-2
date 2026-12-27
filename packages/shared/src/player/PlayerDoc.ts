@@ -624,6 +624,8 @@ export interface DailyCount {
 }
 
 export interface StoryProgress {
+  /** Follows a struck player across rooms, reconnects and server restarts. */
+  lastLightningAt?: EpochMs
   /** The name the dog carried to the porch, from the owner's seat. */
   dogPlaque?: string
   /** Only newly earned pages wait for a first reading. Pre-album saves start with no badges. */

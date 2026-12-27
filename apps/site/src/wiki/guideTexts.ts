@@ -327,8 +327,8 @@ export const FRIENDS = {
     `Suas ações movem a barra de reputação no perfil, que vai de Malandro (-${max}) a Gente Boa (+${max}). Todo mundo começa no zero e só você vê a sua barra — toque nela para conferir os bônus ativos e como pontuar.`,
   good: (gift: number, tree: number, help: number, order: number): string =>
     `Para subir (Gente Boa): envie presente a um amigo (+${gift}, uma vez por dia por amigo), plante uma árvore no Morro (+${tree}), ajude em uma obra (+${help}) ou entregue uma encomenda do mural (+${order}).`,
-  bad: (theft: number, tree: number): string =>
-    `Para descer (Malandro): roube de um amigo (-${theft}) ou corte uma árvore no Morro (-${tree}). Roubos recuperados pelo dono e árvores cortadas na sua própria fazenda não tiram pontos.`,
+  bad: (theft: number, tree: number, stump: number): string =>
+    `Para descer (Malandro): roube de um amigo (-${theft}), corte uma árvore no Morro (-${tree}) ou arranque um toco de lá (-${stump}), mesmo que outra pessoa tenha cortado a árvore. Roubos recuperados pelo dono e o que você corta ou arranca na sua própria fazenda não tiram pontos.`,
   drift: (slow: number, fast: number): string =>
     `Toda noite a reputação recua um pouco em direção ao zero: ${slow} pontos quando está perto do neutro e até ${fast} pontos perto dos extremos.`,
   goodPerks: (discount: string, bonus: string): string =>
@@ -376,6 +376,8 @@ export const PLACES = {
     full: (trees: number): string => `A mata atinge o máximo de chuva quando a soma chega a ${trees} árvores.`,
     sign: (rows: number): string =>
       `A placa na entrada mostra o ranking: os ${rows} jogadores que mais plantaram e os que mais cortaram árvores ali no Morro. O que você faz na sua fazenda não conta. Arrancar tocos e roçar mato não entram no ranking.`,
+    reputation: (tree: number, stump: number, planted: number): string =>
+      `As árvores dali mexem na sua reputação: cortar (-${tree}), arrancar um toco (-${stump}) e plantar (+${planted}). Se você deixar o toco no chão, a árvore volta sozinha.`,
   },
   riverTitle: 'Rio da estrada',
   river: {

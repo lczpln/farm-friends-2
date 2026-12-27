@@ -1,0 +1,26 @@
+import { atDensity } from '@ff2/shared'
+
+export const LUCKY_STRIKE = {
+  chargeMs: 570,
+  dim: 0x151335,
+  dimAlpha: 0.34,
+  lightAlpha: 0.25,
+  lightMs: 490,
+  boltMs: 310,
+  arcAside: atDensity(32),
+  halo: 0x52abff,
+  glow: 0xffce35,
+  spark: 0xfff6b6,
+  sparks: 22,
+  reach: atDensity(38),
+  scatterMs: 760,
+  shakePx: atDensity(2),
+  shakeMs: 165,
+  hop: { height: atDensity(8), upMs: 115, downMs: 190 },
+  rewardMs: 370,
+  aboveHead: atDensity(12),
+  holdMs: 455,
+  flyMs: 430,
+  stillMs: 1150,
+  edge: atDensity(48),
+} as const
