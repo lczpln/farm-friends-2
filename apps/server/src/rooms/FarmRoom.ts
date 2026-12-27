@@ -23,6 +23,7 @@ import {
   roomPlaced,
   type EnterReply,
   FARM_COMMAND,
+  type SkyMessage,
   isLayoutCommand,
   MALFORMED_COMMAND_REFUSAL,
   FARM_MSG,
@@ -342,14 +343,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.onMessage(TRAVEL_MSG.enter, (client, message) => this.enterArea(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.sky = new SkyFeed(this.deps.weather, doc.farm.world)
-    this.clock.setInterval(
-      () =>
-        this.sky.tick((type, message) => {
-          this.broadcast(type, message)
-          this.sendGauges(this.ownerClient())
-        }),
-      SKY_CHECK_MS,
-    )
+    this.clock.setInterval(() => this.sky.tick(this.broadcastSky), SKY_CHECK_MS)
     this.onMessage(FARM_MSG.helpBuild, (client, message) => this.onHelpBuild(client, message))
     this.onMessage(FARM_MSG.steal, (client, message) => this.onSteal(client, message))
     this.onMessage(FARM_MSG.catchThief, (client, message) => this.onCatchThief(client, message))
@@ -697,7 +691,8 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       return
     }
     // The sky over the water is the server's to read (#305): a cast in the rain gets a bite sooner.
-    const command = parsed.type === FARM_COMMAND.cast ? { ...parsed, rain: this.sky.isRaining() } : parsed
+    const command =
+      parsed.type === FARM_COMMAND.cast ? { ...parsed, rain: this.sky.rainForCast(this.broadcastSky) } : parsed
     if (!farmer.owner) {
       this.runForVisitor(client, command as VisitorCommand, message.seq)
       return
@@ -1222,6 +1217,11 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     client.send(FARM_MSG.doc, message)
     this.sky.join(client)
     if (owner) this.sendGauges(client)
+  }
+
+  private readonly broadcastSky = (type: string, message: SkyMessage) => {
+    this.broadcast(type, message)
+    this.sendGauges(this.ownerClient())
   }
 
   /** What the farm's weather instruments read, to its owner (#306): only the readings of the instruments standing on it. */

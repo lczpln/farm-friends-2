@@ -31,9 +31,10 @@ import {
 import { describe, expect, it } from 'vitest'
 import { carpentryPieces } from './model/decorations'
 import { repairRows } from './model/repairs'
-import { CARPENTRY, AREA_SHAPE, AREA_TOOL_LABEL, UNLOCK, toolWithTier } from './texts'
+import { CARPENTRY, AREA_SHAPE, AREA_TOOL_LABEL, TIER_NAME, UNLOCK, toolIcon, toolWithTier } from './texts'
 import { FIRST_LEVEL, LAST_LEVEL, XP_LAST_LEVEL } from './constants'
 import { OPEN_FISH, OPEN_SPOTS, baitRows, fishRows, rodRows } from './model/fishing'
+import { farmRows } from './model/farms'
 import { cropCards, sortCrops } from './model/crops'
 import { levelRows } from './model/levels'
 import { timeline, unlocksAt } from './model/timeline'
@@ -209,6 +210,11 @@ it('shows every available repair stage and its live costs in level order', () =>
 })
 
 describe('fishing and animals', () => {
+  it('shows Serra without a home fishing spot and keeps its fish at the public river', () => {
+    expect(farmRows().find((row) => row.biome === 'serra')?.spot).toBeNull()
+    expect(fishRows().find((row) => row.id === 'cascudo')?.spots).toEqual(['Rio da estrada'])
+  })
+
   it('publishes the price, icon and level of every item in Ana’s shop', () => {
     const rods = rodRows()
     const baits = baitRows()
@@ -224,6 +230,10 @@ describe('fishing and animals', () => {
   it('lists every fish a player can reach with its price, and never the boat that is not in the game', () => {
     expect(OPEN_SPOTS.some((spot) => spot.id === 'barco')).toBe(false)
     const rows = fishRows()
+    expect(rows).toHaveLength(22)
+    expect(rows.find((r) => r.id === 'piau')).toMatchObject({ rain: true, period: 'night' })
+    expect(rows.find((r) => r.id === 'matrinxa')).toMatchObject({ rain: false, period: 'both' })
+    expect(rows.find((r) => r.id === 'canivete')).toMatchObject({ rain: true, period: 'day' })
     expect(rows.map((row) => row.id)).toEqual(OPEN_FISH.map((fish) => fish.id))
     for (const row of rows) expect(row.price).toBe(OPEN_FISH.find((fish) => fish.id === row.id)?.price)
   })
@@ -291,4 +301,10 @@ describe('smart search', () => {
 it('keeps the readable duration text for both hour and multi-day clocks', () => {
   expect(duration(2 * HOUR_MS)).toBe('2 h')
   expect(duration(48 * HOUR_MS)).toBe('2 dias')
+})
+
+it('finds the picture of every tool at every tier, copper included (its icon id is still bronze)', () => {
+  const sheet = readFileSync(join(WIKI_DIR, '../../public/arte/icones.json'), 'utf8')
+  const icons = new Set((JSON.parse(sheet) as { icons: { id: string }[] }).icons.map((icon) => icon.id))
+  for (const tool of FORGE_TOOLS) TIER_NAME.forEach((_, tier) => expect(icons).toContain(toolIcon(tool, tier)))
 })

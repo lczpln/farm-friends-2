@@ -40,7 +40,7 @@ import {
   type FarmContext,
 } from '@ff2/shared'
 import { loadFarmWorlds, type FarmWorld } from '../../apps/server/src/rooms/farmWorld'
-import { reisPerEnergy } from '../fish/fish-catalogue'
+import { reisPerEnergy, WINDOWS } from '../fish/fish-catalogue'
 import { isMain } from '../lib/cli'
 
 const repair = REPAIRS.viveiro[0]!
@@ -194,10 +194,11 @@ function activity(level: number) {
   const energy = ENERGY_COST.plant + ENERGY_COST.harvest + Math.ceil(crop.growMs / WET_FLOOR_MS) * ENERGY_COST.water
   const garden = crop.sellPrice * crop.units - crop.seedPrice
   const catches = SPOTS.filter((s) => !s.afterBeta && s.level <= level).flatMap((s) =>
-    [false, true].map((night) => ({
+    WINDOWS.map(({ night, rain }) => ({
       spot: s.id,
       night,
-      rate: reisPerEnergy(s.id, rod.id, night, NO_BAIT, { fish: FISH, level }),
+      rain,
+      rate: reisPerEnergy(s.id, rod.id, night, NO_BAIT, { fish: FISH, level, rain }),
     })),
   )
   const best = catches.reduce((a, b) => (a.rate >= b.rate ? a : b))
@@ -212,6 +213,7 @@ function activity(level: number) {
     rod: rod.id,
     spot: best.spot,
     night: best.night,
+    rain: best.rain,
     cast: round(best.rate * CAST_ENERGY),
     fishPerEnergy: round(best.rate),
   }

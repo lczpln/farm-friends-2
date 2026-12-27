@@ -2,15 +2,9 @@ import { npcSpawn, tileToWorld, vec2, type GameMap, type VillageNpcId } from '@f
 import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
 import { HUD_FONT_KEY } from '../constants/entry'
-import {
-  NPC_HOME_PIECE,
-  CLOSED_PLAQUE,
-  CLOSED_PLAQUE_DOOR_X,
-  CLOSED_PLAQUE_TEXT,
-  NIGHT_ZZZ,
-} from '../constants/village'
+import { NPC_HOME_PIECE, HANGING_PLAQUE, CLOSED_PLAQUE_NAIL, NIGHT_ZZZ } from '../constants/village'
 import { depthOfFoot } from '../world/depth'
-import { HangingPlaque } from './HangingPlaque'
+import { plaqueTexture } from './HangingPlaque'
 
 const SLEEP_LETTER = 'Z'
 
@@ -20,30 +14,27 @@ const SLEEP_LETTER = 'Z'
  * Tia Lurdinha's hangs on the venda, though she sleeps at home.
  */
 export class ClosedHomes {
-  private readonly plaques = new Map<VillageNpcId, HangingPlaque>()
+  private readonly plaques = new Map<VillageNpcId, Phaser.GameObjects.Image>()
   private readonly doors = new Map<VillageNpcId, { x: number; y: number }>()
 
   constructor(
     private readonly scene: Phaser.Scene,
     map: GameMap,
   ) {
+    const texture = plaqueTexture(scene, 'closed')
     for (const npc of new Set(Object.values(NPC_HOME_PIECE))) {
       const shop = map.spawns.get(npcSpawn(npc, 'loja'))
       const door = shop ?? map.spawns.get(npcSpawn(npc, 'casa'))
-      if (!door) continue
+      const nail = CLOSED_PLAQUE_NAIL[npc]
+      if (!door || !nail) continue
       const at = tileToWorld(door.x, door.y, vec2())
-      const doorX = at.x + (CLOSED_PLAQUE_DOOR_X[npc] ?? 0)
-      // sorted with the door's ground spot: over its own building, under the night's light and anyone in front
-      const plaque = new HangingPlaque(
-        scene,
-        CLOSED_PLAQUE_TEXT,
-        doorX,
-        at.y - CLOSED_PLAQUE.nailAboveDoor,
-        depthOfFoot(at.y),
-      )
+      const x = Math.round(at.x + nail.x)
+      const y = Math.round(at.y + nail.y)
+      // Sort at the door's foot so the building is behind and passers-by can stand in front.
+      const plaque = scene.add.image(x, y, texture).setOrigin(0.5, 0).setDepth(depthOfFoot(at.y)).setVisible(false)
       this.plaques.set(npc, plaque)
       // Nobody sleeps in a shop: it only closes.
-      if (!shop) this.doors.set(npc, { x: doorX, y: plaque.top })
+      if (!shop) this.doors.set(npc, { x, y: y + HANGING_PLAQUE.drop })
     }
   }
 

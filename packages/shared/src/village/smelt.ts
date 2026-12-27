@@ -6,11 +6,18 @@ import { mineDay } from '../mine/mineRocks'
 import type { EpochMs, ItemStack, PlayerDoc, SmeltOrder } from '../player/PlayerDoc'
 import { FORGE_REFUSAL, isForgeOpenAt, type ForgeRefusal } from './forge'
 
-/** Smelting at Dona Cida's forge (#173): no fee and no charcoal in the beta. */
+/** Smelting at Dona Cida's forge (#173): ore and a small fee in réis, no charcoal. */
 export const SMELT = {
   /** Ores of one metal that make one bar. */
   oresPerBar: 2,
 } as const
+
+/** What Dona Cida asks for each bar, by ore, in réis: small beside the price of the tool (Lucas 2026-12-26). */
+export const SMELT_FEE: Readonly<Record<string, number>> = {
+  [ORE_ITEM_ID.copper]: 20,
+  [ORE_ITEM_ID.silver]: 100,
+  [ORE_ITEM_ID.gold]: 500,
+}
 
 /** The bar each ore smelts into. */
 export const BAR_OF_ORE: Readonly<Record<string, string>> = {
@@ -44,6 +51,16 @@ export function barsFromOre(doc: PlayerDoc, oreId: string): number {
   return Math.floor(countOf(doc.inventory, oreId) / SMELT.oresPerBar)
 }
 
+/** What Dona Cida asks to smelt `bars` bars from this ore, in réis. */
+export function smeltPrice(oreId: string, bars: number): number {
+  return (SMELT_FEE[oreId] ?? 0) * bars
+}
+
+/** Bars the player can have smelted now: their ore makes them and their réis pay for them. */
+export function barsAffordable(doc: PlayerDoc, oreId: string): number {
+  return Math.min(barsFromOre(doc, oreId), Math.floor(doc.wallet.reis / smeltPrice(oreId, 1)))
+}
+
 function placeRefusal(place: SmeltPlace, now: EpochMs): ForgeRefusal | null {
   if (place.kind === 'board') return place.atBoard ? null : FORGE_REFUSAL.farFromBoard
   return place.atPost && isForgeOpenAt(now) ? null : FORGE_REFUSAL.closed
@@ -61,11 +78,12 @@ export function checkSmelt(
   if (refusal) return refusal
   if (!isSmeltableOre(oreId)) return SMELT_REFUSAL.notOre
   if (!Number.isInteger(bars) || bars < 1 || bars > barsFromOre(doc, oreId)) return SMELT_REFUSAL.notEnoughOre
+  if (doc.wallet.reis < smeltPrice(oreId, bars)) return FORGE_REFUSAL.notEnoughReis
   return null
 }
 
 /**
- * Leaves the ore with Dona Cida (#173): it leaves the Bolsa at once and the bars come at the next 05:00 Brasília (the
+ * Leaves the ore with Dona Cida (#173): the ore and her fee are taken at once and the bars come at the next 05:00 Brasília (the
  * mine's day, `deliverSmelts` in the farm's tick). Returns the refusal and changes nothing when it cannot.
  */
 export function smeltOre(
@@ -77,6 +95,7 @@ export function smeltOre(
 ): SmeltRefusal | null {
   const refusal = checkSmelt(doc, oreId, bars, now, place)
   if (refusal) return refusal
+  doc.wallet.reis -= smeltPrice(oreId, bars)
   removeItem(doc.inventory, oreId, bars * SMELT.oresPerBar)
   const itemId = BAR_OF_ORE[oreId]!
   const day = mineDay(now)

@@ -213,6 +213,7 @@ export const AREA_SHAPE: Record<WorkAreaShape, string> = {
   one: 'Um canteiro',
   line: `Linha de ${workArea(0, 0, { shape: 'line', axis: 'u' }).length}`,
   cross: `Cruz de ${workArea(0, 0, { shape: 'cross', axis: 'u' }).length}`,
+  block: `Quadrado de ${workArea(0, 0, { shape: 'block', axis: 'u' }).length} canteiros`,
   square: `Quadrado de ${workArea(0, 0, { shape: 'square', axis: 'u' }).length} canteiros`,
 }
 
@@ -224,12 +225,13 @@ export const TOOL_NAME: Record<ForgeTool, string> = {
 }
 export const AREA_TOOL_LABEL: Record<AreaTool, string> = { enxada: 'Enxada', regador: 'Regador' }
 /** Tier names by tier number: 0 is the start tool. */
-export const TIER_NAME = ['ferro', 'bronze', 'prata', 'ouro'] as const
+export const TIER_NAME = ['ferro', 'cobre', 'prata', 'ouro', 'diamante'] as const
 export const toolWithTier = (tool: ForgeTool, tier: number): string =>
   `${TOOL_NAME[tool]} de ${TIER_NAME[tier] ?? ''}`.trim()
-/** Icon id of a tool at a tier (the start tier has no suffix). */
-export const toolIcon = (tool: ForgeTool, tier: number): string =>
-  tier === 0 ? `ferramenta-${tool}` : `ferramenta-${tool}-${TIER_NAME[tier]}`
+/** How each tier's icon id ends: the start tool has no ending, and copper keeps the id `bronze` it had. */
+const TIER_ICON_SUFFIX = ['', '-bronze', '-prata', '-ouro', '-diamante'] as const
+/** Icon id of a tool at a tier. */
+export const toolIcon = (tool: ForgeTool, tier: number): string => `ferramenta-${tool}${TIER_ICON_SUFFIX[tier] ?? ''}`
 
 export const GARDEN = {
   title: 'Horta cercada',
@@ -249,12 +251,19 @@ export const FORGE = {
   title: 'Forja da Dona Cida',
   intro: (open: string, close: string): string =>
     `Converse com a Dona Cida das ${open} às ${close} e a ferramenta fica pronta na hora. Com a forja fechada, faça o pedido no mural da porta: o Danilo entrega à meia-noite.`,
-  head: ['Ferramenta', 'Bronze', 'Prata', 'Ouro'],
-  cell: (level: number, reis: string, bars: number, barName: string): string =>
-    `Nível ${level} · ${reis} · ${unbroken(`${bars} ${barName.toLowerCase().replace(/^barra /, 'barras ')}`)}`,
+  head: ['Ferramenta', 'Cobre', 'Prata', 'Ouro', 'Diamante'],
+  cell: (level: number, reis: string, qty: number, material: string): string =>
+    `Nível ${level} · ${reis} · ${unbroken(
+      `${qty} ${material
+        .toLowerCase()
+        .replace(/^barra /, 'barras ')
+        .replace(/^diamante$/, 'diamantes')}`,
+    )}`,
   barsTitle: 'Barras',
-  smelt: (ores: number, bars: readonly string[], goldPrice: string): string =>
-    `Junte ${ores} minérios do mesmo metal e peça à Dona Cida para fundir. Eles viram uma barra, pronta na manhã seguinte (${bars.join(', ').toLowerCase()}). As barras servem para ferramentas, obras e máquinas. O minério de ouro também pode ser vendido por ${goldPrice}.`,
+  smeltFee: (barName: string, fee: string): string => `${fee} a ${barName.toLowerCase()}`,
+  /** `fees`: what each bar costs to smelt, by `smeltFee`. */
+  smelt: (ores: number, fees: readonly string[], goldPrice: string): string =>
+    `Junte ${ores} minérios do mesmo metal e peça para fundir na forja. Eles viram uma barra, pronta na manhã seguinte. A Dona Cida cobra ${fees.join(', ')}. As barras servem para ferramentas, obras e máquinas. O minério de ouro também pode ser vendido por ${goldPrice}.`,
 } as const
 
 export const CARPENTRY = {
@@ -306,7 +315,7 @@ export const MINE = {
   oddsNote:
     'De cada cem pedras do andar, quantas têm cada minério. As que faltam para cem, nos andares fundos, têm gemas.',
   gems: (floors: { amethyst: number; topaz: number; diamond: number }): string =>
-    `Lá no fundo aparecem gemas: ametista a partir do andar ${floors.amethyst}, topázio imperial a partir do ${floors.topaz} e diamante a partir do ${floors.diamond}. Elas servem para vender.`,
+    `Lá no fundo aparecem gemas: ametista a partir do andar ${floors.amethyst}, topázio imperial a partir do ${floors.topaz} e diamante a partir do ${floors.diamond}. Todas podem ser vendidas, e com o diamante a Dona Cida forja as melhores ferramentas.`,
   gemOddsTitle: 'Chance de cada gema por andar',
   gemOddsHead: ['Andar', 'Ametista', 'Topázio', 'Diamante'],
   pickaxe: (tier: string, level: number | undefined): string =>
@@ -341,10 +350,11 @@ export const FISHING = {
     stars:
       'Para ganhar estrelas, acerte os toques e não caia nas fintas. Seu nível também ajuda. As iscas não mudam as estrelas.',
     piracema: (from: string, to: string): string =>
-      `De ${from} a ${to} é piracema, a época em que os peixes sobem o rio para se reproduzir. Os peixes marcados na tabela ainda mordem e dão XP, mas voltam para a água.`,
+      `De ${from} a ${to} é piracema. A soltura dos peixes marcados na tabela ainda não está ativa no jogo.`,
   },
-  rain: (faster: string): string => `Na chuva os peixes mordem mais cedo: a espera fica ${faster} menor.`,
-  fishHead: ['Peixe', 'Vara indicada', 'Tamanho', 'Venda', 'Onde', 'Raridade'],
+  rain: (faster: string): string =>
+    `Chuva e tempestade atraem as mesmas espécies. Nas duas, a espera fica ${faster} menor.`,
+  fishHead: ['Peixe', 'Quando', 'Onde', 'Venda', 'Vara indicada', 'Tamanho', 'Raridade'],
   howTitle: 'Como pescar',
   fishTitle: 'Peixes',
   how: {
@@ -352,10 +362,13 @@ export const FISHING = {
     fight:
       'Aí começa a disputa: toque na hora em que os dois aros se juntam. Cada acerto enche a barra, e com ela cheia o peixe é seu.',
     feint: 'Aro vermelho é finta do peixe. Não toque nele.',
-    night: (fish: string): string => `Alguns peixes só mordem à noite: ${fish}.`,
+    timing: (day: number, night: number): string =>
+      `Vale o clima do rio quando você lança a linha e a hora da mordida. O dia vai das ${day}h às ${night}h, no horário de Brasília. O resto é noite.`,
     album: 'Os peixes que você já pegou ficam no Álbum de pesca, no seu perfil, com o maior tamanho de cada um.',
   },
-  nightTag: 'só à noite',
+  period: { day: 'Dia', night: 'Noite', both: 'Dia e noite' },
+  rainLabel: 'com chuva',
+  dryLabel: 'sem chuva',
   size: (min: number, max: number): string => `${min} a ${max} cm`,
   piracemaTag: 'piracema',
   exoticTag: 'livre na piracema',
@@ -364,7 +377,7 @@ export const FISHING = {
   starter: 'Inicial',
   shop: (count: number) =>
     `A Ana vende varas e iscas na vila. Na primeira conversa, ela dá uma lata com ${count} minhocas. À noite, peça no mural dela e a encomenda chega pelo correio à meia-noite.`,
-  bait: 'Escolha a vara ou a isca na Bolsa e toque em Usar. Dá para pescar sem isca. Ela só é gasta quando você pega um peixe.',
+  bait: 'Escolha a vara ou a isca na Bolsa e toque em Usar. Dá para pescar sem isca. A isca não muda o horário nem o clima de cada espécie. Se nenhum dos peixes que ela atrai puder morder, você guarda a isca. A minhoca reduz a espera em qualquer condição.',
   spotsTitle: 'Onde pescar',
   spotsHead: ['Ponto', 'Nível', 'Onde fica'],
   baitsTitle: 'Iscas',
@@ -374,10 +387,8 @@ export const FISHING = {
     rio: 'Na sua fazenda, se ela for de Beira do rio.',
     estrada:
       'Do outro lado da ponte da sua fazenda, depois de consertada. É um rio público, onde você pesca com outros jogadores.',
-    corredeira: 'Na sua fazenda, se ela for de Serra.',
-    lagoa: 'Na sua fazenda, se ela for de Mata.',
   } as Record<string, string>,
-  spotFriend: 'Na fazenda de um amigo você também pode pescar na água dele. O nível do lugar vale para você.',
+  spotFriend: 'Você também pode pescar no quintal de um amigo de Beira do rio.',
   month: (day: number, month: number): string => `${day}/${month}`,
 } as const
 
@@ -402,6 +413,7 @@ export const WILDS = {
   pricesHead: ['Material', 'Venda'],
   pricesNote: 'Vale mais guardar a lenha e a pedra: as obras do Tio Cedinho pedem bastante das duas.',
   factsTitle: 'Árvores, tocos e mato',
+  axe: 'As batidas da tabela são com o machado mais simples que corta cada coisa. Cada metal melhor economiza uma batida, até sobrar uma só.',
   stump: (regrow: string, sapling: string): string =>
     `Se você deixar o toco no chão, ele vira árvore de novo em ${regrow}. A muda aparece ${sapling} antes.`,
   stumpSeed: (odds: string): string =>

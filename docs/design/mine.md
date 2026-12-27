@@ -17,15 +17,15 @@ Status: **numbers approved by the owner, 2026-12-15** (issue #178). The code rea
 
 A small rock (Lucas 2026-12-26: the harder the ore the more hits, and a better pickaxe needs fewer):
 
-| | ferro | bronze | prata | ouro | Yield | Pickaxe |
-|---|---|---|---|---|---|---|
-| Stone | 2 | 1 | 1 | 1 | 1 to 3 | ferro |
-| Copper | 3 | 2 | 1 | 1 | 1 to 2 | ferro |
-| Silver | - | 4 | 3 | 2 | 1 to 2 | bronze (Nível 10) |
-| Gold | - | - | 5 | 4 | 1 | prata (Nível 22) |
-| Amethyst | - | - | 6 | 5 | 1 | prata (Nível 22) |
-| Imperial topaz | - | - | - | 7 | 1 | ouro (Nível 41) |
-| Diamond | - | - | - | 12 | 1 | ouro (Nível 41) |
+| | ferro | bronze | prata | ouro | diamante | Yield | Pickaxe |
+|---|---|---|---|---|---|---|---|
+| Stone | 2 | 1 | 1 | 1 | 1 | 1 to 3 | ferro |
+| Copper | 3 | 2 | 1 | 1 | 1 | 1 to 2 | ferro |
+| Silver | - | 4 | 3 | 2 | 1 | 1 to 2 | bronze (Nível 10) |
+| Gold | - | - | 5 | 4 | 3 | 1 | prata (Nível 22) |
+| Amethyst | - | - | 6 | 5 | 4 | 1 | prata (Nível 22) |
+| Imperial topaz | - | - | - | 7 | 6 | 1 | ouro (Nível 41) |
+| Diamond | - | - | - | 12 | 11 | 1 | ouro (Nível 41) |
 
 - `hitsToBreak`: the ore's hits (`MINE_ORE_HITS`) less one per pickaxe tier above the weakest that breaks it, never
   below 1. A **big rock** always adds 2 hits and gives 1 unit more (`MINE_BIG_ROCK_ADDS`).
@@ -35,13 +35,15 @@ A small rock (Lucas 2026-12-26: the harder the ore the more hits, and a better p
 - **2 energy per hit**; walking in the mine is free.
 - XP per hit follows the game's side-work rule (`sideWorkXp`), as trees and farm rocks do: more hits give
   more XP and the XP grows with the Nível. There is no XP table.
-- Copper and silver ore do not sell in the beta: they are only smelted into bars (#173). **Gold ore sells** (owner
+- Copper and silver ore do not sell in the beta: they are only smelted into bars (#173), for Dona Cida's small fee per bar
+  (`SMELT_FEE`, Lucas 2026-12-26). **Gold ore sells** (owner
   2026-12-17, #181): it opens at Nível 22 with the prata pickaxe and nothing spends gold before the gold tools at
   Nível 35, so `minerio-ouro` sells for `GOLD_ORE_SELL_PRICE` (proposed 2,000 réis). Rule: from Nível 22 to 35 the
   best mine trip for gold (only big gold rocks, 7 blows of 2 energy for 2 ores = 286 réis per energy; 333 with the ouro pickaxe) pays less per energy
   than a plain harvest of the newest seed (`newestSeedReisPerEnergy`: Nível 22 tomate 457, 26 morango 547,
   30 milho-pipoca 590, 35 cebola 613). `orePrice.test.ts` checks it.
-- **Gems are only for selling for now** (Lucas 2026-12-26): amethyst 2,400, imperial topaz 3,600, diamond 8,000
+- **Diamonds forge the diamond tools** (Lucas 2026-12-27: 5 each, economy-balance.md); the pickaxe, Nível 50, opens no new
+  ore. **All gems sell, amethyst and topaz only that for now** (Lucas 2026-12-26): amethyst 2,400, imperial topaz 3,600, diamond 8,000
   (`GEM_SELL_PRICE`). The same rule holds for the best rock of each (a big diamond with the ouro pickaxe: 28 energy for
   16,000 = 571 per energy, against 637 for the garden at Nível 41), and clearing a band alone pays at most a third of a
   casual day: floors 26-30 take 117 energy for 18,800 réis at Nível 22 (30 % of the day) and 158 for 38,100 at Nível 41
@@ -77,7 +79,8 @@ A small rock (Lucas 2026-12-26: the harder the ore the more hits, and a better p
   The slate and stalagmites have no footprint: the back wall band and a blocker under each outcrop stop movement.
   Brown stone is what breaks, blue-grey stone is the cave: no brown boulder may stand there as scenery.
   Tall stalagmites block, low ones do not. The deep bands' crystals (`zona-mina-ametista|topazio|diamante`) grow only at
-  the foot of the wall and glow (`PIECE_LIGHTS`); on the open floor they would read as gems to break. The cart and track share
+  the foot of the wall and glow (`PIECE_LIGHTS`); on the open floor they would read as gems to break. A tap rings one (Lucas 2026-12-26):
+  a note of its own and a glint, from anywhere, no bubbles, nothing gained; the others on the floor hear it (`mine-ring`). The cart and track share
   `mina-cacamba.glb`, with the wheels drawn over static two-tile rail sections running towards the wall along -u.
   Shared `mineMapFileOfFloor` picks the file. Dev-login builds can enter with `?debug&mina=<floor>`.
 - Light (Lucas 2026-12-17): no day and night underground. Each floor has one fixed light (client `constants/mine.ts`

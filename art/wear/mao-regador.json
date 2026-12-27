@@ -118,7 +118,35 @@
      }
     }
    }
+  },
+  "diamante": {
+   "colors": {
+    "corpo": {
+     "material": "plain",
+     "values": {
+      "color": "@diamante",
+      "amplitude": 0.03,
+      "brightness": -0.05
+     }
+    },
+    "alca": {
+     "material": "plain",
+     "values": {
+      "color": "@diamante",
+      "amplitude": 0.03,
+      "brightness": -0.35
+     }
+    },
+    "crivo": {
+     "material": "plain",
+     "values": {
+      "color": "@diamante",
+      "amplitude": 0.03,
+      "brightness": 0.35
+     }
+    }
+   }
   }
  },
- "note": "The tool held in its work cycle (characters homem/mulher \"tools\"), its own layer so the game lays the metal of the tier the player owns (#420): the base is ferro (the start), the variants bronze, prata, ouro swap the metal as the tier icons do (art/icons/ferramenta-*.json)."
+ "note": "The tool held in its work cycle (characters homem/mulher \"tools\"), its own layer so the game lays the metal of the tier the player owns (#420): the base is ferro (the start), the variants bronze, prata, ouro, diamante swap the metal as the tier icons do (art/icons/ferramenta-*.json)."
 }

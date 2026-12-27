@@ -11,8 +11,8 @@ export const AREA_TOOL_OF: Partial<Record<ActionId, AreaTool>> = {
 export const AREA_FEEL = {
   /** Between one cell's effect and the next, from the centre out. */
   staggerMs: 40,
-  /** Screen shake per shape index (line, cross, 3x3), in screen art px; a single plot shakes nothing. */
-  shakePx: [0, 2, 3, 4] as readonly number[],
+  /** Screen shake per shape index (line, cross, 3x3, 5x5), in screen art px; a single plot shakes nothing. */
+  shakePx: [0, 2, 3, 4, 5] as readonly number[],
   shakeMs: 90,
   /** Each step up in size plays the tap this many semitones higher (back to the base on one plot). */
   semitonesPerSize: 2,
@@ -37,9 +37,13 @@ export const AREA_SLOT = {
     line: { rows: [2, 6, 10, 6, 2], stepX: 7, stepY: 4 },
     cross: { rows: [2, 6, 10, 6, 2], stepX: 7, stepY: 4 },
     square: { rows: [2, 6, 2], stepX: 5, stepY: 3 },
+    block: { rows: [2, 2], stepX: 3, stepY: 2 },
   } as Readonly<Record<WorkAreaShape, { rows: readonly number[]; stepX: number; stepY: number }>>,
-  /** The fan above the chip: one slot per shape, this far apart, this high over the chip's top. */
-  fanStep: atDensity(19),
+  /**
+   * The fan above the chip and centred over it (Lucas 2026-12-27): one slot per shape, this far apart, this high over the
+   * chip's top.
+   */
+  fanStep: atDensity(18),
   fanLift: atDensity(12),
   fanPopMs: 140,
   /**
@@ -70,6 +74,6 @@ export const AREA_PREVIEW = {
   /** A worked cell's inside, faint. */
   fillAlpha: 0.4,
   skippedAlpha: 0.55,
-  /** Cells at most (the 3x3). */
-  pool: 9,
+  /** Cells at most (the 5x5). */
+  pool: 25,
 } as const

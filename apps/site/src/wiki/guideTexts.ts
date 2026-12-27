@@ -85,14 +85,15 @@ export const FARMS = {
     'Ao criar a fazenda, o jogo sorteia um destes quatro tipos. O tipo vale para sempre, e cada um tem o seu jeito.',
   head: ['Fazenda', 'Pesca', 'Terra molhada', 'Para catar', 'Temperatura'],
   spot: (name: string, level: number): string => `${name}, nível ${level}`,
-  noSpot: 'Só no Rio da estrada',
+  noSpot: 'Sem pesca no quintal',
   soil: ['Dura mais', 'Dura bem', 'Normal', 'Seca mais rápido'],
   climate: (min: number, max: number): string => `${min} a ${max} °C`,
   aboutTitle: 'Como é cada tipo',
   about: {
     rio: 'O melhor começo para quem gosta de pescar: o riacho passa no quintal e a terra segura bem a água.',
-    mata: 'Cercada de árvores, com uma lagoa que só ela tem. Suas tardes são mais frescas que as do Campo.',
-    serra: 'A mais fria de todas. É ótima para hortaliças de clima fresco, mas é onde a geada mais aparece.',
+    mata: 'A lagoa da Mata é poluída e não dá para pescar nela. Suas tardes são mais frescas que as do Campo.',
+    serra:
+      'A mais fria de todas. É ótima para hortaliças de clima fresco, mas é onde a geada mais aparece. Para pescar, visite um amigo com rio ou vá ao Rio da estrada.',
     campo:
       'A mais quente, boa para culturas de calor. A terra seca mais depressa e não há água para pescar no quintal.',
   } satisfies Record<Biome, string>,
@@ -292,7 +293,7 @@ export const FRIENDS = {
   visitTitle: 'Visitar um amigo',
   visit:
     'Siga a Trilha até a porteira dele, toque nela ou na placa com o nome e escolha Visitar. A viagem é de graça, e ele não precisa estar jogando.',
-  fish: 'Pesque na água da fazenda dele. O peixe é seu.',
+  fish: 'Se a fazenda for de Beira do rio, você pode pescar lá. O peixe é seu.',
   help: (minutes: number): string =>
     `Ajude na obra do Tio Cedinho: toque nela durante o dia e o trabalho fica ${minutes} minutos mais curto. Cada amigo ajuda uma vez por obra.`,
   theftLead: 'Pegue parte da colheita, se tiver coragem. Para saber como funciona e como proteger a sua, veja ',
@@ -361,7 +362,7 @@ export const PLACES = {
   river: {
     open: (level: number): string =>
       `No nível ${level}, peça ao Tio Cedinho para consertar a ponte da sua fazenda. Cada jogador conserta a sua.`,
-    fish: 'Do outro lado, todos pescam no mesmo rio, a qualquer hora. Ali vivem os peixes das águas de todas as fazendas.',
+    fish: 'Do outro lado, todos pescam no mesmo rio, a qualquer hora. Ali vivem todas as espécies, mas cada uma tem seu horário e clima.',
     show: 'Quando alguém pega um peixe, ele aparece em cima da cabeça da pessoa para todos verem.',
   },
 } as const

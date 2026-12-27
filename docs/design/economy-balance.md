@@ -267,7 +267,8 @@ At one DAY each, Nível 15, 25, 36 and 40 move at most a day in the spending sim
 
 **Tools.** No durability (decided); four tiers. Lucas 2026-12-11: every farmer starts with iron tools (wooden tools
 make no sense) and climbs bronze, prata, ouro (more may follow); the tier numbers in code are 0 = ferro, 1 = bronze,
-2 = prata, 3 = ouro. Which bars each tier's forge recipe takes is still open (the costs above are the old ladder's). The blacksmith sells for coins
+2 = prata, 3 = ouro. Players read tier 1 as "cobre", the name of the ore and bar it is made of (Lucas
+2026-12-26); `bronze` stays as its id in code, saves and art. Which bars each tier's forge recipe takes is still open (the costs above are the old ladder's). The blacksmith sells for coins
 only; with your own forge you pay a third of the coins and bring iron bars and charcoal, which makes the forge (and
 trade with serra and mata players) worth it. A tier never cuts a work's energy (owner 2026-12-17, #401: the old
 ×0.85, ×0.7, ×0.55 cut is dropped); it opens content: the bronze axe fells big trees and the bronze pickaxe breaks big
@@ -284,10 +285,12 @@ tapping them one by one, so the better tool pays off by reach (code: `WORK_AREA_
 | Enxada | 3 in a line | bronze | 3 | 5 | 1.67 | 17% |
 | Enxada | 5 in a cross | prata | 5 | 7 | 1.4 | 30% |
 | Enxada | 3×3 | ouro | 9 | 11 | 1.22 | 39% |
+| Enxada | 5×5 | diamante | 25 | 18 | 0.72 | 64% |
 | Regador | 1 plot | ferro | 1 | 1 | 1 | |
 | Regador | 3 in a line | bronze | 3 | 2 | 0.67 | 33% |
 | Regador | 5 in a cross | prata | 5 | 3 | 0.6 | 40% |
 | Regador | 3×3 | ouro | 9 | 5 | 0.56 | 44% |
+| Regador | 5×5 | diamante | 25 | 8 | 0.32 | 68% |
 
 A tap costs min(table, one plot's cost × plots worked); skipped plots are not paid; an area that works no plot costs
 nothing; when the bar can't pay the whole area nothing is worked. The can spends one charge per plot, centre out.
@@ -303,6 +306,21 @@ ouro moved up so the forge keeps selling past Nível 28 and the gold tiers fill 
 | Enxada | 8, 1.500, 3 cobre | 19, 14.000, 6 prata | 37, 90.000, 10 ouro |
 | Picareta | 10, 2.500, 3 cobre | 22, 17.000, 6 prata | 41, 100.000, 10 ouro |
 | Machado | 11, 3.000, 3 cobre | 25, 20.000, 6 prata | 43, 110.000, 10 ouro |
+
+**Diamond tools (Lucas 2026-12-27: "5 diamantes cada (20 no total)").** The fourth tier takes 5 diamonds each and no
+bars, so the mine's last floors feed it: floors 26 to 30 give about 1 diamond a day, a tool every 5 or 6 visits. The
+diamonds still sell at the same price. Ana's rod has no diamond tier.
+
+| Tool | Nível | Réis | What it brings |
+|---|---|---|---|
+| Regador | 45 | 200.000 | 5×5, 160 charges |
+| Enxada | 47 | 220.000 | 5×5 |
+| Picareta | 50 | 250.000 | one hit less on every rock of the mine, never the last one |
+| Machado | 52 | 280.000 | a big tree in 2 blows |
+
+**A better axe fells sooner (same day).** Prata and ouro used to add nothing over the bronze axe. Each tier above the
+weakest that cuts a tree, a stump or a fallen trunk now saves one blow, never the last one (`blowsToCut` in
+`packages/shared/src/wilds/wildSheets.ts`): a big tree takes 5, 4, 3 or 2 blows from bronze to diamante.
 
 **Beds and naps (Lucas 2026-12-06: "you can sleep during the day to refill, that is the idea").** Lying in bed at
 any hour (night, a daytime nap, or logged out in bed) brings energy back at **1 per minute × the bed** (mat 1.1,

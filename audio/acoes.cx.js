@@ -235,6 +235,26 @@ sfx("tabuas_rangem", { norm: -11, fx: [reverb({ size: 0.6, damp: 0.5, mix: 0.3 }
   at(0.02, rangido(120, 95, 0.32, { cutoff: 600, vol: 0.32 })),
   at(0.2, rangido(85, 70, 0.3, { cutoff: 420, vol: 0.2 })))
 
+// A crystal of the deep floors rung by a tap: clear and glassy, ringing on in the cave. The tall cluster is struck once
+// and a smaller point answers; the low one is a quick "tlin-tlin". The game tunes each crystal to a note of its own
+// (client CRYSTAL_NOTES, up to 7 semitones either way), so any tapped in a row make a tune: keep the roots, C and G.
+const CRISTAL_HZ = { C6: 1046.5, E6: 1318.5, G6: 1568, B6: 1975.5, D7: 2349.3 }
+const cristal = (f, seed, o = {}) => {
+  const vol = o.vol ?? 1, ring = o.ring ?? 0.9, pan = o.pan ?? 0
+  return [
+    tone({ wave: "sine", freq: f, dur: 0.01, env: [0.001, ring, 0, ring * 0.5], vol: vol * 0.62, pan }),
+    tone({ wave: "sine", freq: f * 1.003, dur: 0.01, env: [0.004, ring * 0.8, 0, ring * 0.4], vol: vol * 0.2, pan }),
+    tone({ wave: "sine", freq: f * 2.32, dur: 0.01, env: [0.0008, ring * 0.32, 0, ring * 0.2], vol: vol * 0.2, pan }),
+    tone({ wave: "sine", freq: f * 4.25, dur: 0.01, env: [0.0005, ring * 0.1, 0, 0.05], vol: vol * 0.08, pan }),
+    noise({ dur: 0.003, env: [0.0005, 0.008, 0, 0.006], filter: { type: "bp", cutoff: 5200, q: 1.5 }, vol: vol * 0.1, pan, seed }),
+  ]
+}
+const GRUTA = () => reverb({ size: 0.72, damp: 0.4, mix: 0.26 })
+;[[CRISTAL_HZ.E6, 0.1], [CRISTAL_HZ.G6, 0.13]].forEach(([answer, t], i) => sfx("cristal_alto_" + (i + 1), { norm: -11, fx: [GRUTA()] },
+  cristal(CRISTAL_HZ.C6, 1050 + i, { ring: 1 }), at(t, cristal(answer, 1052 + i, { ring: 0.6, vol: 0.34, pan: 0.18 }))))
+;[[CRISTAL_HZ.D7, 0.07], [CRISTAL_HZ.B6, 0.09]].forEach(([answer, t], i) => sfx("cristal_baixo_" + (i + 1), { norm: -13, fx: [GRUTA()] },
+  cristal(CRISTAL_HZ.G6, 1054 + i, { ring: 0.55 }), at(t, cristal(answer, 1056 + i, { ring: 0.4, vol: 0.45, pan: -0.18 }))))
+
 // ---- the trail (#337) ------------------------------------------------------------------------
 // The biome sign (client BIOME_SIGN, 2.9 s): it drops on two cords for 0.4 s, jolts to a stop (cords snap taut, the
 // plank knocks), swings out and back (soft cord creaks at the turns), and much later placa_sobe as it rises away.

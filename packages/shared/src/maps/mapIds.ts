@@ -29,7 +29,7 @@ export type MapId = InteriorId | (typeof MAP_ID)[keyof typeof MAP_ID]
 
 /**
  * The farm map is drawn per biome (Lucas, 2026-12-09): rio farms have a stream crossing the yard (their home fishing
- * spot); the others have no water until their own is drawn (the serra's rapids, the mata's pond). Every variant keeps
+ * spot); Campo and Serra stay dry, and Mata reserves space for a pond. Every variant keeps
  * the same spawns, doors and field, so the rules and travel read any of them alike. File names in maps/ without .tmj.
  */
 export const FARM_MAP_FILE = { plain: 'farm', river: 'farm-rio', mountain: 'farm-serra', forest: 'farm-mata' } as const

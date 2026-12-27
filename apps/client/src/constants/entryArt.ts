@@ -50,6 +50,8 @@ export const HUD_SCENE = {
   toolChipShort: 'hud-chip-curto',
   /** The can's chip with the work area slot beside its drops (#401). */
   toolChipWide: 'hud-chip-largo',
+  /** The hoe with its work area slot. */
+  toolChipMedium: 'hud-chip-medio',
   doneButton: 'hud-ok',
   /** The bag sheet's folder tab (paper, stretched sideways only) and its round wood close button. */
   sheetTab: 'hud-aba',

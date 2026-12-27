@@ -128,7 +128,7 @@ export class OthersDeeds implements NameNeighbour {
       else this.landsPlainly(deed, blow, deed.sessionId)
     }
     if (notice.isBeginning) this.setsAbout(notice, begins)
-    else this.play(notice.sessionId, notice, lands, begins)
+    else this.play(DEED_LOOK[notice.action].isFromAfar ? undefined : notice.sessionId, notice, lands, begins)
   }
 
   /** The player on this seat does it: they swing, and `lands` runs as the tool bites. */

@@ -277,6 +277,8 @@ export class FishingSpot {
       if (this.state === FISHING_STATE.waiting && sinceBite >= 0) this.bite()
       if (this.state === FISHING_STATE.bite && sinceBite > BITE_WINDOW_MS) this.reel(Math.ceil(sinceBite))
     }
+    // The fish left just now and the line came out with it: drawn again here, it would stay on the water for good.
+    if (!this.active) return
     const biting = this.state === FISHING_STATE.bite
     const biteAge = biting && line ? this.serverNow() - line.biteAt : null
     const tip = this.hooks.angler.rodTip()

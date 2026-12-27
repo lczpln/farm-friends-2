@@ -133,6 +133,8 @@ The landing stays below harvest (`colher`, -10 dBFS). Reuse `ui_negado` for a re
 | `carrinho_sai` | The mine cart rolls out (#184): rail clacks speeding up over 400 ms (5 tiles, a joint every 0.35), fading as it leaves | v1 |
 | `carrinho_chega` | The cart rolls in: clacks slowing over 400 ms, growing nearer | v1 |
 | `carrinho_baque` | The cart stops: an iron tub thud and a chain rattle | v1 |
+| `cristal_alto_1..2` | A tall crystal cluster of the deep mine's wall tapped (floors 16-30): one clear glassy strike and a softer answer, ringing in the cave. The client gives each crystal its own note (`CRYSTAL_NOTES`), so keep the root C | v1 |
+| `cristal_baixo_1..2` | A low cluster tapped: a quick, higher "tlin-tlin" (root G) | v1 |
 | `tabuas_rangem` | A step at the boarded mine mouth (#184): the planks knock twice and creak, with `ui_negado` | v1 |
 | `martelo_1..2` | Repair, carpentry | v1 |
 | `serrote` | Workbench | v1 |

@@ -113,17 +113,17 @@ reduz o valor de uma fruta em função do tamanho do pomar.
 
 A horta usa a última semente liberada, fruto comum e venda líquida da semente. Uma rodada em um canteiro
 já arado gasta duas energias de plantio e uma de rega. A água dura pelo menos 24 horas e pode servir a outras
-rodadas. A pesca usa o melhor ponto e horário acessível entre os pontos da versão atual, inclusive em fazendas
+rodadas. A pesca usa o melhor ponto e horário entre os pontos do catálogo base, inclusive em fazendas
 de amigos, sem isca e fora da piracema. Cada lance custa duas energias. A média inclui falhas e estrelas do
-[modelo da pesca](fishing-balance.md). A corredeira venceu com bronze e a lagoa com prata, ambas de dia.
+[modelo da pesca](fishing-balance.md). No modelo, o rio do quintal obteve a maior média com as varas de cobre e de prata.
 
 | Nível | DAY | Barra de energia | Horta por rodada | Horta por energia | Pesca por lance | Pesca por energia |
 |---|---:|---:|---|---:|---:|---:|
-| 12 | 8.897 | 110 | Girassol 220 | 73,33 | 43,44 | 21,72 |
-| 18 | 29.957 | 115 | Batata 920 | 306,67 | 44,59 | 22,29 |
-| 22 | 61.663 | 120 | Tomate 1.370 | 456,67 | 45,35 | 22,68 |
-| 28 | 112.000 | 125 | Batata-doce 1.700 | 566,67 | 338,72 | 169,36 |
-| 33 | 170.000 | 130 | Cebola 1.840 | 613,33 | 348,91 | 174,46 |
+| 12 | 8.897 | 110 | Girassol 220 | 73,33 | 38,95 | 19,48 |
+| 18 | 29.957 | 115 | Batata 920 | 306,67 | 39,84 | 19,92 |
+| 22 | 61.663 | 120 | Tomate 1.370 | 456,67 | 40,46 | 20,23 |
+| 28 | 112.000 | 125 | Batata-doce 1.700 | 566,67 | 216,22 | 108,11 |
+| 33 | 170.000 | 130 | Cebola 1.840 | 613,33 | 222,29 | 111,14 |
 
 O custo do pomar em energia é inicial. Dividir renda recorrente por uma coleta gratuita daria um indicador
 sem utilidade. No nível 33, 12 árvores, três de cada espécie, custam 24 energias de plantio e rendem

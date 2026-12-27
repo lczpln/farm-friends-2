@@ -1,0 +1,17 @@
+{
+ "id": "hud-chip-medio",
+ "label": "HUD: chip da enxada com a área (ícone, área, ✓)",
+ "mode": "screen",
+ "size": [
+  276,
+  104
+ ],
+ "layers": [
+  "fundo"
+ ],
+ "background": {
+  "material": "papel",
+  "preset": "Etiqueta"
+ },
+ "items": []
+}

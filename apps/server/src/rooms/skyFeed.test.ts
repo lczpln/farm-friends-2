@@ -32,6 +32,34 @@ describe('SkyFeed', () => {
     expect(broadcasts).toEqual([FARM_MSG.sky])
   })
 
+  it.each([
+    [0.19, 0, false],
+    [0.2, 0, true],
+    [0.2, 1, true],
+  ] as const)('matches the HUD at %s mm/h, storm %s', (rainMm, storm, expected) => {
+    const source = { hour: 10, skyAt: () => ({ ...READING, rainMm, storm }), rainChanceAt: () => undefined }
+    const feed = new SkyFeed(source, { x: 0, y: 0 })
+    expect(feed.rainForCast(() => {})).toBe(expected)
+    expect(feed.isRaining()).toBe(false)
+  })
+
+  it('broadcasts the new hourly sky before a cast between checks, exactly once', () => {
+    const source = {
+      hour: 10,
+      skyAt: () => ({ ...READING, rainMm: source.hour === 11 ? 1 : 0 }),
+      rainChanceAt: () => undefined,
+    }
+    const feed = new SkyFeed(source, { x: 0, y: 0 })
+    const events: unknown[] = []
+    const show = (_type: string, message: unknown) => events.push(message)
+    expect(feed.rainForCast(show)).toBe(false)
+    source.hour++
+    events.push(feed.rainForCast(show))
+    expect(feed.rainForCast(show)).toBe(true)
+    feed.tick(show)
+    expect(events).toEqual([{ hour: 11, sky: READING }, true])
+  })
+
   it('tells nothing without a weather source', () => {
     const feed = new SkyFeed(undefined, { x: 0, y: 0 })
     const sent: unknown[] = []

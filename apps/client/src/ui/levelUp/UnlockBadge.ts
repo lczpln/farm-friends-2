@@ -36,8 +36,7 @@ export function unlockLook(unlock: LevelUnlock): { iconId: string; name: string;
   }
   if (unlock.kind === 'spot') {
     // A familiar catch until the float icon lands (#406).
-    const iconId = unlock.spotId === 'corredeira' ? 'peixe-cascudo' : 'peixe-tilapia'
-    return { iconId, name: spotOf(unlock.spotId).name, home: 'place' }
+    return { iconId: 'peixe-tilapia', name: spotOf(unlock.spotId).name, home: 'place' }
   }
   return { iconId: unlock.seedId, name: cropOfSeed(unlock.seedId)?.name ?? unlock.seedId, home: 'bag' }
 }

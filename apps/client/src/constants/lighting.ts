@@ -162,6 +162,15 @@ const CRYSTAL_GLOW = {
 } as const
 
 export const LIGHT_LOOK = {
+  /** Ana's pufferfish lantern. A warm spill on the board, leaving the eyes dark. */
+  pufferLamp: {
+    radiusX: atDensity(19),
+    radiusY: atDensity(18),
+    colour: 0xffae58,
+    strength: 0.58,
+    flicker: 0,
+    flickerSpeed: 1,
+  },
   /** The glass of a lit window: a small warm glow around the pane. */
   window: {
     radiusX: atDensity(14),

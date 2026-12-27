@@ -2078,7 +2078,8 @@
       null,
       "bronze",
       "prata",
-      "ouro"
+      "ouro",
+      "diamante"
      ],
      "atlas": "personagens/mulher/mao-enxada.png",
      "sheet": "personagens/mulher/mao-enxada.json"
@@ -2095,7 +2096,8 @@
       null,
       "bronze",
       "prata",
-      "ouro"
+      "ouro",
+      "diamante"
      ],
      "atlas": "personagens/mulher/mao-machado.png",
      "sheet": "personagens/mulher/mao-machado.json"
@@ -2112,7 +2114,8 @@
       null,
       "bronze",
       "prata",
-      "ouro"
+      "ouro",
+      "diamante"
      ],
      "atlas": "personagens/mulher/mao-picareta.png",
      "sheet": "personagens/mulher/mao-picareta.json"
@@ -2129,7 +2132,8 @@
       null,
       "bronze",
       "prata",
-      "ouro"
+      "ouro",
+      "diamante"
      ],
      "atlas": "personagens/mulher/mao-regador.png",
      "sheet": "personagens/mulher/mao-regador.json"

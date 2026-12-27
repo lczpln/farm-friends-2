@@ -71,7 +71,7 @@ export interface WildSheet {
   tool: WildTool | null
   /** The least tier of the tool that cuts it. */
   minTier: number
-  /** Blows to bring it down; each blow costs `energyPerHit`. */
+  /** Blows to bring it down with the weakest tool that cuts it (`blowsToCut`); each blow costs `energyPerHit`. */
   hits: number
   energyPerHit: number
   drops: WildDrops
@@ -239,6 +239,15 @@ export function isStormFelledTree(frame: string): boolean {
 
 export function wildSheetOf(frame: string): WildSheet | undefined {
   return WILD_SHEETS.get(frame)
+}
+
+/**
+ * Blows a thing takes from a tool of this tier. A better axe fells sooner, as a better pickaxe does in the mine (Lucas
+ * 2026-12-27): each tier above the weakest that cuts it saves a blow, never the last one.
+ */
+export function blowsToCut(sheet: WildSheet, toolTier: number): number {
+  if (sheet.tool !== WILD_TOOL.machado) return sheet.hits
+  return Math.max(1, sheet.hits - Math.max(0, toolTier - sheet.minTier))
 }
 
 /** Whether a frame is a standing tree (felling it leaves a stump); a tree lying blown down is not (#305). */

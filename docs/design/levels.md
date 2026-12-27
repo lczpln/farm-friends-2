@@ -60,12 +60,10 @@ Day 3 is the only day past the 2× fairness target (one level, rounding); `MAX_L
 | Spot | Nível | Who |
 |---|---|---|
 | Rio do quintal | 1 | rio farms |
-| Corredeira | 5 | serra farms |
-| Lagoa | 12 | mata farms (with the vara de bronze) |
-| Rio da estrada | 18 | everyone, with the bridge (#275); every fish of its table at once |
+| Rio da estrada | 18 | everyone, with the bridge (#275); seven species per weather/time window |
 | Barco | 30 | after the beta (#329) |
 
-A campo farm has no water of its own and fishes from Nível 18. A locked spot greys the Pescar bubble with "Nível N"
+Only Rio farms support fishing. Players can fish on visits or at the public river from Nível 18. A locked spot greys the Pescar bubble with "Nível N"
 under it; a tap on it shakes it and says "Abre no Nível N.". Village fish orders follow the same Nível.
 
 ## 4. Stars, one rule

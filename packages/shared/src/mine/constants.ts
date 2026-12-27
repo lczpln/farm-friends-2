@@ -80,7 +80,7 @@ export const MINE_YIELD: Readonly<Record<MineOre, { min: number; max: number }>>
 /** Energy per pickaxe hit; walking in the mine is free. */
 export const MINE_ENERGY_PER_HIT = 2
 
-/** Pickaxe tier (0 iron, 1 bronze, 2 prata, 3 ouro) a rock's ore asks for: iron breaks stone and copper. */
+/** Pickaxe tier (0 iron, 1 bronze, 2 prata, 3 ouro; 4 diamante opens nothing new) a rock's ore asks for: iron breaks stone and copper. */
 export const MINE_ORE_MIN_PICKAXE_TIER: Readonly<Record<MineOre, number>> = {
   stone: 0,
   copper: 0,
@@ -105,7 +105,7 @@ export function yieldOfRock({ ore, size }: { ore: MineOre; size: MineRockSize })
   return { min: min + more, max: max + more }
 }
 
-/** The Nível each pickaxe tier (1 bronze, 2 prata, 3 ouro) opens at: Dona Cida's forge table, never a copy (#407). */
+/** The Nível each pickaxe tier (1 bronze, 2 prata, 3 ouro, 4 diamante) opens at: Dona Cida's forge table, never a copy (#407). */
 export const PICKAXE_TIER_LEVEL: Readonly<Record<number, number>> = Object.fromEntries(
   FORGE_UPGRADES.picareta.map((step, i) => [i + 1, step.level]),
 )

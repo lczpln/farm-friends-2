@@ -23,6 +23,8 @@ export const ORDERS = {
    */
   maxHarvests: 2,
   maxFish: 3,
+  /** Leave trophy catches off daily boards: require at least one bite in ten on average with the equipped rod. */
+  minBiteShare: 0.1,
   maxMaterials: 20,
   /**
    * An NPC picks among the items whose order would pay at least this share of their best-paying one, so a Nível 20

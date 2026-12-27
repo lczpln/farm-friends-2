@@ -460,7 +460,7 @@ export class MineMining implements ChoreClearing {
 
   /**
    * The pickaxe is too weak for the rock (#182): it clangs and bounces back, the rock jolts, no energy is spent, and the
-   * paper over the rock says which pickaxe it asks for, as the trees do ("Precisa de bronze").
+   * paper over the rock says which pickaxe it asks for, as the trees do ("Precisa de cobre").
    */
   private glancedOff(rock: MineRock, spot: WildSpot): void {
     const { audio, player, rocks, feedback } = this.parts

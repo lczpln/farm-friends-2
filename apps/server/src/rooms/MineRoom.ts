@@ -18,6 +18,7 @@ import {
   TRAVEL_MSG,
   checkCartRide,
   checkDescend,
+  crystalOf,
   isNearPiece,
   reachFloor,
   drawMineRocks,
@@ -106,6 +107,7 @@ export abstract class MineRoom extends MapRoom<MineRoomState> {
     this.onMessage(MINE_MSG.passageHit, (client, message) => this.onPassageHit(client, message))
     this.onMessage(MINE_MSG.descend, (client) => this.onDescend(client))
     this.onMessage(MINE_MSG.cart, (client, message) => this.onCart(client, message))
+    this.onMessage(MINE_MSG.ring, (client, message) => this.onRing(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
   }
@@ -249,6 +251,14 @@ export abstract class MineRoom extends MapRoom<MineRoomState> {
       return
     }
     this.moveToFloor(client, doc, message.to as number, MAP_SPAWN.mineFromCart, MINE_CART_DOOR)
+  }
+
+  /** A crystal of the wall rung by a tap, from anywhere on the floor: only a sound and a glint, so no doc changes. */
+  private onRing(client: SeatClient, message: unknown): void {
+    if (!isRecord(message)) return
+    const crystal = this.map.pieces.find(({ id }) => id === message.pieceId)
+    if (!crystal || !crystalOf(crystal)) return
+    this.showDeed(client, { action: DEED.ringCrystal, at: crystal.position, pieceId: crystal.id })
   }
 
   /** Moves the player's doc to another floor at that floor's spawn and lets the client go there. */
