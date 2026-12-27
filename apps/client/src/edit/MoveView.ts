@@ -77,12 +77,14 @@ export class MoveView {
     private readonly image: Phaser.GameObjects.Image | Phaser.GameObjects.Container,
     private readonly shadows: GroundShadows,
     {
+      uncover = false,
       fresh = false,
       construction = false,
       roomScale,
       attachment,
       built = piece,
     }: {
+      uncover?: boolean
       fresh?: boolean
       construction?: boolean
       roomScale?: number
@@ -138,7 +140,7 @@ export class MoveView {
         .setAlpha(SHADOW_ALPHA)
     }
     image.setDepth(depth)
-    scene.tweens.add({ targets: this.lift, y: MOVE.liftPx, duration: MOVE.liftMs, ease: 'Quad.easeOut' })
+    scene.tweens.add({ targets: this.lift, y: uncover ? 44 : MOVE.liftPx, duration: MOVE.liftMs, ease: 'Quad.easeOut' })
     this.update()
   }
 
@@ -172,7 +174,9 @@ export class MoveView {
     }
     const { x, y } = this.foot
     this.image.setPosition(Math.round(x + this.shake.x), Math.round(y - this.lift.y))
-    this.shadow?.setPosition(x, y).setScale(1 - ((1 - MOVE.shadowScale) * this.lift.y) / MOVE.liftPx)
+    this.shadow
+      ?.setPosition(x, y)
+      .setScale(1 - ((1 - MOVE.shadowScale) * Math.min(this.lift.y, MOVE.liftPx)) / MOVE.liftPx)
     const r = this.ok.width / 2,
       gap = MOVE.gapPx
     const mid = Math.max(2 * r + gap, Math.min(width - 2 * r - gap, (x + this.offset.x - worldView.x) * zoom))

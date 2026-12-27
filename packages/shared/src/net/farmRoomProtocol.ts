@@ -29,6 +29,8 @@ export const ROOMS_WS_PATH = '/rooms'
 export const MOVE_SEND_INTERVAL_MS = 100
 
 export const FARM_MSG = {
+  petDog: 'carinho-cao',
+  uncoverPlaque: 'virar-placa',
   bica: 'bica',
   /** Owner -> server -> owner: claim a visible crossing for this evening. Only an accepted claim is echoed. */
   werewolf: 'lobisomem',

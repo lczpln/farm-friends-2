@@ -1,6 +1,7 @@
 import type Phaser from 'phaser'
 import { atDensity, GUARD_DOG_SPOT, parseRepairsView, repairFrame, type Vec2 } from '@ff2/shared'
 import type { GameAudio } from '../audio/GameAudio'
+import { DogStory, type DogStoryParts } from './DogStory'
 import { DogPlaque } from './DogPlaque'
 import type { Player } from '../entities/Player'
 import { WILD_SWING } from '../constants/wilds'
@@ -31,17 +32,21 @@ export class GuardDog {
   private repairs?: string
   private plaque?: DogPlaque
 
+  readonly story: DogStory
   constructor(
     private scene: Phaser.Scene,
     private house: Phaser.GameObjects.Image,
     private audio: GameAudio,
     /** The ground under his house while the owner carries it; undefined while it stands. */
     private groundUnderHouse: () => Vec2 | undefined,
+    parts: DogStoryParts,
   ) {
+    this.story = new DogStory(scene, house, groundUnderHouse, audio, parts)
     scene.events.once('shutdown', () => {
       this.closed = true
       this.sprite?.destroy()
       this.shadow?.destroy()
+      this.story.destroy()
       this.plaque?.destroy()
       this.release?.()
     })
@@ -83,7 +88,8 @@ export class GuardDog {
     this.repairs = repairs
     let celebrate = false
     if (changed) {
-      const name = parseRepairsView(repairs).dogName
+      const { dogName: name, dogPlaque } = parseRepairsView(repairs)
+      this.story.confirm(dogPlaque)
       if (name) {
         this.plaque ??= new DogPlaque(this.scene)
         celebrate = this.plaque.write(name) && renamed
@@ -97,6 +103,7 @@ export class GuardDog {
       if (!this.loading && now >= this.retryAt && this.active) void this.load()
       return
     }
+    if (this.story.update(this.sprite, this.shadow!)) return
     const landed = this.sitByHouse(this.sprite, this.shadow!)
     if (arrived || landed || celebrate) {
       this.wag()
@@ -125,6 +132,7 @@ export class GuardDog {
     player.startWork(cycle)
     this.scene.time.delayedCall(impactMs, () => {
       if (!player.isDoing(cycle)) return
+      this.story.pet()
       this.wag()
       this.audio.play(SOUND.dogHappy)
     })

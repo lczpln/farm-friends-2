@@ -599,7 +599,7 @@ export class FarmScene extends Phaser.Scene {
       (cell, action) => this.workFlow.worksCell(cell, action),
     )
     this.ui = new FarmUi(this, {
-      fishingBusy: () => !!this.fishing?.ownsTap,
+      fishingBusy: () => !!this.fishing?.ownsTap || !!this.thefts?.dog?.story.busy,
       session,
       store: this.store,
       room: this.room,
@@ -822,6 +822,12 @@ export class FarmScene extends Phaser.Scene {
           keepNamesOffBar: (bounds, id) => this.remoteFarmers?.keepNamesOffBar(bounds, id),
           localGesture: (gesture) => this.player.setTheft(gesture),
           doghouse,
+          story: {
+            home: pieceImages.find((image) => image.name === FARM_PIECE.house),
+            store: session.store,
+            collision: () => this.map.collision,
+            walker: () => this.walker,
+          },
           doghouseGround: () => doghouse && this.mover?.groundUnder(doghouse),
           position: () => this.player.position,
           walk: (x, y) => this.walkTo(x, y),
@@ -1156,8 +1162,9 @@ export class FarmScene extends Phaser.Scene {
             if (!farmer.owner) yield farmer
           }
         },
-        lift: () => {
-          if (!hasVisitor()) return sendIfOpen(room, FARM_MSG.beginEdit)
+        uncover: (id, x, y) => this.thefts?.dog?.story.uncover(id, x, y) ?? false,
+        lift: (id) => {
+          if (!hasVisitor()) return sendIfOpen(room, FARM_MSG.beginEdit, id)
           this.ui.toast.show(FRIENDS_TEXT.hasVisitor)
           return false
         },
@@ -1803,6 +1810,7 @@ export class FarmScene extends Phaser.Scene {
   /** Pause normal play while disconnected or a farm edit is in progress. */
   private get playBlocked(): boolean {
     return (
+      this.thefts?.dog?.story.busy ||
       this.dogNameSheet?.busy ||
       this.invitation?.isOpen ||
       this.bench?.open ||

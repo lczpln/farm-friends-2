@@ -622,6 +622,8 @@ export interface DailyCount {
 }
 
 export interface StoryProgress {
+  /** The name the dog carried to the porch, from the owner's seat. */
+  dogPlaque?: string
   /** Only newly earned pages wait for a first reading. Pre-album saves start with no badges. */
   unreadCausos?: CausoId[]
   chapter: number

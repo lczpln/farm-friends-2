@@ -27,6 +27,10 @@ import {
   isLayoutCommand,
   MALFORMED_COMMAND_REFUSAL,
   FARM_MSG,
+  digForPlaque,
+  dogStoryStage,
+  guardDogBy,
+  uncoverPlaque,
   readInvitation,
   rememberWolf,
   CAUSO_MEMORY,
@@ -311,10 +315,50 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.refreshPlots()
 
     this.voice = openRoomVoice(this, this.state.farmers, this.deps)
-    this.onMessage(FARM_MSG.beginEdit, (client) => {
+    this.onMessage(FARM_MSG.petDog, (client) => {
+      if (!this.isCurrentOwner(client) || this.state.arrumando) return
+      const farmer = this.state.farmers.get(client.sessionId)
+      if (!farmer || farmer.area !== MAP_ID.farm) return
+      const doc = this.farm.doc
+      const house = this.map.pieces.find((piece) => piece.piece === FARM_PIECE.doghouse)
+      const dog = house && guardDogBy(doc, house)
+      if (
+        !dog ||
+        Math.hypot(farmer.x - dog.position.x, farmer.y - dog.position.y) > PIECE_REACH_TILES + POSITION_SLACK_TILES ||
+        !digForPlaque(doc)
+      )
+        return
+      this.deps.store.markPlayerDirty(this.ownerId)
+      this.sendDoc(client, doc)
+    })
+    // The hidden board is only available during the owner's current lift of this specific piece.
+    let liftedDoghouse: number | undefined
+    this.onMessage(FARM_MSG.beginEdit, (client, id: unknown) => {
       if (!this.isCurrentOwner(client) || this.state.arrumando) return
       if (this.hasVisitor()) client.send(FARM_MSG.editDenied, {})
-      else this.state.arrumando = true
+      else {
+        this.state.arrumando = true
+        liftedDoghouse =
+          dogStoryStage(this.farm.doc) === 'lift'
+            ? this.map.pieces.find((piece) => piece.id === id && piece.piece === FARM_PIECE.doghouse)?.id
+            : undefined
+      }
+    })
+    this.onMessage(FARM_MSG.uncoverPlaque, (client, id: unknown) => {
+      if (
+        !this.isCurrentOwner(client) ||
+        !this.state.arrumando ||
+        liftedDoghouse === undefined ||
+        liftedDoghouse !== id
+      )
+        return
+      const farmer = this.state.farmers.get(client.sessionId)
+      const { doc } = this.farm
+      if (!farmer || farmer.area !== MAP_ID.farm || !uncoverPlaque(doc, farmer.name)) return
+      liftedDoghouse = undefined
+      this.setRepairsView()
+      this.deps.store.markPlayerDirty(this.ownerId)
+      this.sendDoc(client, doc)
     })
     this.onMessage(FARM_MSG.readInvitation, (client) => {
       if (!this.isCurrentOwner(client) || this.state.arrumando) return

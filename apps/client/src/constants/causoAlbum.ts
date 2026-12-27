@@ -26,6 +26,12 @@ interface Memory {
 
 /** The album keeps the ending. Neither the index nor these notes explain how to find another story. */
 export const CAUSO_PAGES: Record<CausoId, Memory> = {
+  cao: {
+    title: 'A outra plaquinha',
+    where: 'Na fazenda',
+    place: 'cachorro-latido',
+    lines: ['Eu dei um nome pra ele.', 'Ele também quis dar', 'um pra mim.', '', 'Agora somos família.'],
+  },
   lobo: {
     title: 'O último baile',
     where: 'Coreto da vila',
@@ -59,6 +65,7 @@ export const CAUSO_PAGES: Record<CausoId, Memory> = {
 }
 
 export const CAUSO_STAMPS: Record<Exclude<CausoId, 'bilu'>, { icon: string; tilt: number; ink?: number }> = {
+  cao: { icon: 'pegada-lobo', tilt: -7, ink: 0x592a14 },
   lobo: { icon: 'laco-xadrez', tilt: -7 },
   pandora: { icon: 'pegada-pandora', tilt: -12, ink: 0xc28452 },
   cida: { icon: 'maos-da-serra', tilt: 2, ink: 0xa7492a },
