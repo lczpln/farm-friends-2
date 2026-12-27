@@ -1,0 +1,60 @@
+{
+ "id": "sorgo",
+ "label": "Sorgo",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@tijolo+2",
+   "B": "@tijolo",
+   "C": "@tijolo+3",
+   "D": "@tijolo+1",
+   "E": "@tijolo-3",
+   "F": "@tijolo-2",
+   "G": "@tijolo-1",
+   "H": "@terra-4",
+   "I": "@folha-clara+1",
+   "J": "@folha-clara+2",
+   "K": "@folha-clara-1",
+   "L": "@grama+3",
+   "M": "@folha-clara-2"
+  },
+  "rows": [
+   "................................",
+   "................AAB.............",
+   "................BABB............",
+   "............CDCDEBFF............",
+   "............DGCDDFFE............",
+   "............CDDGGEABAB..........",
+   "...........EDGCDE.BABF..........",
+   ".........CDCDEDGE.ABFAB.........",
+   ".........DGCDD.EECDABBF.........",
+   ".........CDDGGCDEDGBF...........",
+   ".........DGCDEDGCDCDABAB........",
+   "..........EDGECDDGDGBFBFE.......",
+   "......CACA....DGCDE.ABABB.......",
+   "......ABABECDECDDG..BFBFF.......",
+   ".....CACACADGEDG.EEEEEBF........",
+   ".....ABABAEEECDEEABEAB..........",
+   "......EABEECDDGDEBABBF..........",
+   "...........DGCDGABBFAB..........",
+   ".......CACA.EDGEBFABBF..........",
+   ".......ABABE.CDCDEBFE...........",
+   "......CACACAEDGDGEABE...........",
+   "......ABABABCDCDEEBFAB..........",
+   ".......ECAE.DGDGCABABF..........",
+   "........AB..EECDDBFBFB..........",
+   ".............HDG..EBBF..........",
+   ".............IH.JJHHHHJJJ.......",
+   ".............IKJJILLLLLLLL......",
+   ".............IJILLLKKMMM........",
+   "............IKLLKKMMM...........",
+   "............IK.MM...............",
+   "............IK..................",
+   "................................"
+  ]
+ }
+}

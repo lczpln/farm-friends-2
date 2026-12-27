@@ -1,0 +1,61 @@
+{
+ "id": "amaranto",
+ "label": "Amaranto",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@rabanete+1",
+   "B": "@rabanete-1",
+   "C": "@rabanete+3",
+   "D": "@rabanete",
+   "E": "@rabanete-2",
+   "F": "@rabanete+2",
+   "G": "@rabanete-3",
+   "H": "@rabanete-4",
+   "I": "@folha+3",
+   "J": "@folha+2",
+   "K": "@folha+1",
+   "L": "@folha-1",
+   "M": "@folha-2",
+   "N": "@folha"
+  },
+  "rows": [
+   "................................",
+   "...............AAB..............",
+   "..............CDBE..............",
+   "..............FABE..............",
+   "..............DBAD..............",
+   "..............FDDE..............",
+   "..............ADEA..............",
+   "..............BBEE..............",
+   "..............AAADB.............",
+   "........FADDFAABBB.DDADB........",
+   "........DBEEFBDBEDEDBBEG........",
+   ".........EEAEFEEDBEGGEG.........",
+   "...........BBFFBBEGG............",
+   ".............FADBDBGBGDE........",
+   "........ADDCABDBBBEBEDBBEH......",
+   "......DBDBBEFABBBEAABGGEHD......",
+   "......EADGGEABCAEABDE..BEE......",
+   "......BGE....FBDABEE...EH.......",
+   "......GDE.AAAADFADDBD....H......",
+   ".......EGCAADBBADBBBADE.........",
+   ".........AADEBFBBBEEABG.........",
+   ".........DDBFFADDEE.BEDE........",
+   "....IIIIIG.EAABBBEE..DGJJJJJ....",
+   "..AAJJJJJIII.DDDBB..JJJKKKKKAA..",
+   "...LAAAJJJJJI.BBBG.JKKKKKAAAM...",
+   "...LLNAAAJJJJI.ABGJKKKKAAALMM...",
+   "....LLNNNAAAJI.ABGJKAAALLLMM....",
+   ".....LLNNNNAAA.ABGAAALLLLMM.....",
+   "......LLLNNNNL.ABGALLLLMMM......",
+   "........LLLL...ABG..MMMM........",
+   "................................",
+   "................................"
+  ]
+ }
+}

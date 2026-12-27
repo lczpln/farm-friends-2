@@ -1,0 +1,61 @@
+{
+ "id": "berinjela",
+ "label": "Berinjela",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@grama+1",
+   "B": "@grama",
+   "C": "@grama-2",
+   "D": "@grama+2",
+   "E": "@uva",
+   "F": "@grama-1",
+   "G": "@uva+1",
+   "H": "@flor",
+   "I": "@uva-3",
+   "J": "@flor-1",
+   "K": "@uva-1",
+   "L": "@flor+2",
+   "M": "@uva-4",
+   "N": "@uva-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "............................A...",
+   "...........................ABC..",
+   "...................AAAA..AABC...",
+   "..................AADAABDABC....",
+   "..................AAAAADABCC....",
+   ".................EAFFAAABCC.....",
+   "................AFFBBBBBFCC.....",
+   "..............EEGEEBBBBFFFCC....",
+   ".............EEHEEEIFAFFFCCC....",
+   "............GEHJEEEKAFFCCCCC....",
+   ".........EEGELJEEEKAFMCCCCC.....",
+   ".......EEEGELJEEEKAFNIMMAF......",
+   "......EGEGELJEEEKKNNIII.AF......",
+   ".....EGEGELJEEEKKNNIIIIAF.......",
+   "....EEEGELJEEEKKNNNIII.AF.......",
+   "...EEEGEEJEEEKKNNNIII...........",
+   "...EEGEEEEEEKKKNNIIII...........",
+   "..EEGEEEEEEKKKNNNIII............",
+   "..EGEEEEEEKKKNNNIIII............",
+   "..EEEEEEEKKKNNNIIIII............",
+   "..KEEEEEKKKNNNIIIIII............",
+   "..KEEEEKKKKNNIIIIII.............",
+   "..KEEEKKKKNNIIIIIII.............",
+   "..NEEKKKKNNIIIIIII..............",
+   "...NKKKKNNIIIIIII...............",
+   "...INKKNNNIIIIII................",
+   "....IINNNIIIIII.................",
+   "......IIIIIII...................",
+   "................................",
+   "................................"
+  ]
+ }
+}

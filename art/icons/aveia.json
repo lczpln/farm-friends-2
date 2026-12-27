@@ -1,0 +1,56 @@
+{
+ "id": "aveia",
+ "label": "Aveia",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@grama+1",
+   "B": "@palha-1",
+   "C": "@grama-1",
+   "D": "@palha",
+   "E": "@palha+1",
+   "F": "@palha+3",
+   "G": "@palha+2",
+   "H": "@palha-3",
+   "I": "@palha-2"
+  },
+  "rows": [
+   "................................",
+   "....................AAABA.......",
+   "..................AABCCCBC......",
+   "................AAACBC...BB.....",
+   "...............AACCC.B.....BD...",
+   "....E.....BBBBBACC...B.....EED..",
+   "...FGEHBBB....BCC.....E...EEEH..",
+   "..GGGI.......A.B.....GGE..EEEHI.",
+   "..GGEIB.....AACB....GGGI..EEDHI.",
+   "..GGEIB.....ACCB....GGGIB.DDDHI.",
+   "..EEEIB.....AC.B....GGEIB.BDBHI.",
+   "..EEDIB....B.C..G...EEEIB..BBHI.",
+   "...DDIB..BBAC..FFG..DEDIB..III..",
+   "...BBB.BB..BC.FFFB...DDIB...I...",
+   "...GHBB...A.BBFFGBD..BBB....B...",
+   "..FFG.....AC..BFGBD...B.........",
+   ".FFFB.....AC..GBBBD...D.........",
+   ".FFGBD....AC..GGEBD.............",
+   ".FFGBD....AC...EEBBBE...........",
+   ".GGGBD...AAC...DDD.GGE..........",
+   ".GGEBD...ACC....D.GGGI..........",
+   "..EEBD...AC.....E.GGGIB.........",
+   "..DDD....AC.......GGEIB.........",
+   "...D.....AC.......EEEIB.........",
+   "...E.....AC.......DEDIB.........",
+   ".........AC........DDIB.........",
+   ".........AC........BBB..........",
+   ".........AC.........B...........",
+   ".........AC.........D...........",
+   "..........C.....................",
+   "................................",
+   "................................"
+  ]
+ }
+}

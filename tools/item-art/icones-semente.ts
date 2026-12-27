@@ -6,6 +6,7 @@ import type { Icon } from './icons-build'
 import { type Pt, canvas, half, leaf, line, paste, put, tiltedBall } from './icon-kit'
 import type { Canvas } from './painter'
 import { ICONS as HARVEST } from './icones-colheita'
+import { LABEL_PICTURES } from './rotulos'
 
 /** The crops sold as seed, with their name and the colour of the packet's band. */
 const CROPS: Readonly<Record<string, readonly [label: string, band: string]>> = {
@@ -29,6 +30,30 @@ const CROPS: Readonly<Record<string, readonly [label: string, band: string]>> = 
   'milho-pipoca': ['Milho-pipoca', 'fruta'],
   cebola: ['Cebola', 'madeira'],
   algodao: ['Algodão', 'flor'],
+  brocolis: ['Brócolis', 'couve'],
+  arroz: ['Arroz', 'milho'],
+  jilo: ['Jiló', 'laranja'],
+  amaranto: ['Amaranto', 'rabanete'],
+  'ora-pro-nobis': ['Ora-pro-nóbis', 'folha'],
+  'ervilha-seca': ['Ervilha seca', 'grama'],
+  inhame: ['Inhame', 'terra'],
+  pimentao: ['Pimentão', 'fruta'],
+  aveia: ['Aveia', 'palha'],
+  alho: ['Alho', 'flor'],
+  mamona: ['Mamona', 'tijolo'],
+  berinjela: ['Berinjela', 'uva'],
+  soja: ['Soja', 'madeira'],
+  araruta: ['Araruta', 'folha-clara'],
+  sorgo: ['Sorgo', 'tijolo'],
+  linhaca: ['Linhaça', 'diamante'],
+  'grao-de-bico': ['Grão-de-bico', 'palha'],
+  gengibre: ['Gengibre', 'milho'],
+  'cara-do-ar': ['Cará-do-ar', 'folha'],
+  lentilha: ['Lentilha', 'laranja'],
+  quinoa: ['Quinoa', 'laranja'],
+  curcuma: ['Cúrcuma', 'madeira'],
+  cevada: ['Cevada', 'palha'],
+  cara: ['Cará', 'terra'],
 }
 /** What is planted: seeds, or a cutting (maniva, tolete), a slip (rama) or a seedling (muda) for some crops. */
 const KIND: Readonly<Record<string, string>> = {
@@ -37,12 +62,22 @@ const KIND: Readonly<Record<string, string>> = {
   morango: 'Muda de',
   'batata-doce': 'Rama de',
   cafe: 'Muda de',
+  'ora-pro-nobis': 'Estaca de',
+  inhame: 'Muda de',
+  alho: 'Dente de',
+  araruta: 'Rizoma de',
+  gengibre: 'Rizoma de',
+  curcuma: 'Rizoma de',
+  'cara-do-ar': 'Muda de',
+  cara: 'Muda de',
 }
 /** Potato is planted from seed potatoes, which have their own name. */
 const OWN_LABEL: Readonly<Record<string, string>> = { batata: 'Batata-semente' }
 
 /** Crops whose harvest is pale on the pale label: their picture gets a dark line round it. */
-const PALE_HARVEST: ReadonlySet<string> = new Set(['algodao'])
+const PALE_HARVEST: ReadonlySet<string> = new Set(['algodao', 'alho', 'araruta', 'grao-de-bico', 'cevada'])
+/** Crops whose harvest icon is too busy to be shrunk onto the label: one big thing drawn at the label's size. */
+const OWN_PICTURE: Readonly<Record<string, () => Canvas>> = LABEL_PICTURES
 /** The line round a pale picture on the label. */
 const LABEL_LINE = ['madeira-escura', -1] as const
 
@@ -77,6 +112,8 @@ export function packet(band: string): Canvas {
 }
 
 function seedPacket(crop: string, band: string): Canvas {
+  const own = OWN_PICTURE[crop]
+  if (own) return labelledPacket(band, own(), PALE_HARVEST.has(crop), true)
   const draw = HARVEST.find(([id]) => id === crop || id === `fruta-${crop}`)?.[2]
   if (!draw) throw new Error(`no harvest icon for ${crop}`)
   return labelledPacket(band, draw(), PALE_HARVEST.has(crop))

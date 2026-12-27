@@ -5,8 +5,8 @@ import {
   blade,
   blossom,
   bud,
+  buriedStage,
   fan,
-  mound,
   plant,
   seedMound,
   seedStage,
@@ -17,7 +17,8 @@ import {
   stem,
   toward,
 } from './fases-kit'
-import { type LeafOptions, type Pt, ball, leaf, line, put, tube } from './icon-kit'
+import { MOUND_FRONT, heavedSoil } from './heaved-soil'
+import { type LeafOptions, type Pt, ball, canvas, leaf, line, put, tube } from './icon-kit'
 import type { Canvas } from './painter'
 
 /** The ripe sunflower's height: the most a drawn piece may be (one ground tile, 64 art px). */
@@ -262,59 +263,64 @@ function tassel(c: Canvas, cx: number, top: number, s = TASSEL): void {
   stamp(c, s, cx - 5, top - s.rows.length + 1)
 }
 
-/** An ear leaning on the stalk: a long green husk, the kernels' yellow just showing at its tip under a tan silk tuft
- *  (its foot at the bottom middle). */
+/** An ear leaning out from the stalk, its husk opened down the front so the yellow kernels show, a tuft of dry silk at
+ *  its tip (its foot at the bottom, towards the stalk). */
 const EAR: Stamp = {
   rows: [
-    '..ss.',
-    '.sSs.',
-    '..ky.',
-    '.hgG.',
-    'hhgGH',
-    'hLgGH',
-    'hLgGH',
-    'hhgGH',
-    '.hgGH',
-    '.hgH.',
-    '..gH.',
-    '..G..',
-    '.G...',
+    '.ss.....',
+    'sSs.....',
+    '.kYk....',
+    'kYkYy...',
+    'hkYkyH..',
+    'hYkYyH..',
+    'hhYkyGH.',
+    '.hkYyGH.',
+    '.hLhygGH',
+    '..hLgGGH',
+    '..hhgGGH',
+    '...hgGH.',
+    '....gGG.',
+    '.....GG.',
   ],
   legend: {
-    s: ['palha', 1],
-    S: ['palha', -1],
+    s: ['madeira', 1],
+    S: ['madeira', -2],
     k: ['milho', 1],
-    y: ['milho', -1],
-    h: ['folha', 1],
+    Y: ['milho', -1],
+    y: ['milho', -2],
+    h: ['folha', 2],
     L: ['grama', 1],
     g: ['folha', 0],
     G: ['folha', -1],
     H: ['folha', -2],
   },
 }
-/** The ripe plant's big ear: 1.5 times the size, the kernels' yellow showing more, the silk dried dark brown. */
+/** The ripe plant's big ear, its husk open lower. */
 const EAR_BIG: Stamp = {
   rows: [
-    '...ss..',
-    '..sSSs.',
-    '..sSs..',
-    '...ky..',
-    '..kKy..',
-    '.hgggH.',
-    'hhggGGH',
-    'hLggGGH',
-    'hLggGGH',
-    'hLggGGH',
-    'hhggGGH',
-    'hhggGGH',
-    '.hggGH.',
-    '.hggGH.',
-    '..gGH..',
-    '..gG...',
-    '...G...',
-    '..G....',
+    '..ss......',
+    '.sSsS.....',
+    '..sSs.....',
+    '..kYk.....',
+    '.kYkYy....',
+    '.YkYky....',
+    '.kYkYyy...',
+    'hYkYkYyH..',
+    'hkYkYkyHH.',
+    'hhYkYkyGH.',
+    '.hkYkYyGH.',
+    '.hhYkYyGGH',
+    '.hLkYkygGH',
+    '..hhYkygGH',
+    '..hLhYygGH',
+    '..hLLhggGH',
+    '...hLggGGH',
+    '...hhgGGH.',
+    '....hgGGH.',
+    '.....gGG..',
+    '......GGG.',
   ],
-  legend: { ...EAR.legend, s: ['madeira', 0], S: ['madeira', -2], K: ['milho', 0] },
+  legend: EAR.legend,
 }
 function ear(c: Canvas, x: number, y: number, side: number, s = EAR): void {
   const w = s.rows[0]!.length
@@ -527,54 +533,56 @@ function woodyStem(c: Canvas, from: Pt, to: Pt): void {
 /** Art px between the leaf scars of a cassava stem. */
 const CASSAVA_SCAR = 4
 
+/** A cassava shrub's leaves up its stem below the fork: share of the way down to the foot, side, dry on the ripe one. */
+type StemLeaf = readonly [down: number, side: -1 | 1, dry?: boolean]
+const CASSAVA_GREEN: readonly StemLeaf[] = [
+  [0.3, -1],
+  [0.52, 1],
+]
+/** The ripe shrub: its lower leaves yellow and hang. */
+const CASSAVA_RIPE: readonly StemLeaf[] = [
+  [0.1, 1, true],
+  [0.32, -1, true],
+  [0.58, 1, true],
+]
+
 /**
- * The cassava shrub: a woody stem forking unevenly near the top (the left arm longer and higher), a leaf at each
- * branch tip and leaves out along the stem, the lower ones darker; `size` is a leaflet's length.
+ * The cassava shrub from its foot (cx, foot): a woody stem forking unevenly near the top (the left arm longer and
+ * higher), a leaf at each branch tip and leaves out along the stem, the lower ones darker; `size` is a leaflet's length.
  */
-function cassava(w: number, h: number, size: number, heave: boolean, fork: boolean): Canvas {
-  return plant(w, h, (c, cx, foot) => {
-    const top: Pt = [cx, Math.round(size * 1.2)]
-    const forkAt: Pt = [cx + 1, Math.round(top[1] + (foot - top[1]) * 0.32)]
-    woodyStem(c, [cx, foot], fork ? forkAt : top)
-    const tips: Pt[] = fork
-      ? [
-          [cx - Math.round(w * 0.24), top[1]],
-          [cx + Math.round(w * 0.14), top[1] + 7],
-        ]
-      : [top]
-    if (fork) for (const t of tips) woodyStem(c, forkAt, t)
-    // the leaves along the stem first (behind), then the crown
-    const along = fork ? 2 : 1
-    for (let i = 0; i < along; i++) {
-      const y = Math.round(forkAt[1] + (foot - forkAt[1]) * (0.3 + i * 0.22))
-      const side = i % 2 === 0 ? -1 : 1
-      // a ripe plant's lowest leaf yellows: the harvest signal
-      const yellow = heave && i === along - 1
-      palmLeaf(c, [cx, y], side < 0 ? 200 : -25, size * 0.8, -2, undefined, yellow ? 'palha' : 'couve')
-    }
-    tips.forEach((t, i) => palmLeaf(c, t, -90 + (i === 0 ? -30 : 20) * (fork ? 1 : 0), size, i === 0 ? 0 : -1))
-    if (fork) palmLeaf(c, [forkAt[0], forkAt[1] - 2], -80, size * 0.8, -1)
-    if (heave) {
-      // the soil cracked open by the roots
-      for (const [dx, t] of [
-        [-8, 1],
-        [-7, -1],
-        [7, 0],
-        [8, -2],
-      ] as const)
-        put(c, cx + dx, foot, 'terra-arada', t)
-    }
-  })
+function cassava(c: Canvas, cx: number, foot: number, size: number, fork: boolean, below = CASSAVA_GREEN): void {
+  const top: Pt = [cx, Math.round(size * 1.2)]
+  const forkAt: Pt = [cx + 1, Math.round(top[1] + (foot - top[1]) * 0.32)]
+  woodyStem(c, [cx, foot], fork ? forkAt : top)
+  const tips: Pt[] = fork
+    ? [
+        [cx - Math.round(c.W * 0.24), top[1]],
+        [cx + Math.round(c.W * 0.14), top[1] + 7],
+      ]
+    : [top]
+  if (fork) for (const t of tips) woodyStem(c, forkAt, t)
+  // the leaves along the stem first (behind), then the crown
+  for (const [down, side, dry] of fork ? below : below.slice(0, 1)) {
+    const y = Math.round(forkAt[1] + (foot - forkAt[1]) * down)
+    const tone = dry ? side * -1 : -2
+    palmLeaf(c, [cx, y], side < 0 ? 200 : -25, size * 0.8, tone, undefined, dry ? 'palha' : 'couve')
+  }
+  tips.forEach((t, i) => palmLeaf(c, t, -90 + (i === 0 ? -30 : 20) * (fork ? 1 : 0), size, i === 0 ? 0 : -1))
+  if (fork) palmLeaf(c, [forkAt[0], forkAt[1] - 2], -80, size * 0.8, -1)
 }
 
-/** The ripe plant's root shoulders at the mound: x and half width (art px). */
-const CASSAVA_SHOULDERS: readonly (readonly [number, number])[] = [
-  [14, 3],
-  [32, 2.6],
-  [36, 2],
-]
-/** The ripe plant's foot row (its canvas is 60 tall; plant() puts the foot 2 px above the bottom). */
-const MANDIOCA_FOOT = 58
+const cassavaPlant = (w: number, h: number, size: number, fork: boolean): Canvas =>
+  plant(w, h, (c, cx, foot) => cassava(c, cx, foot, size, fork))
+
+/** The ripe shrub: its roots stay in the soil they raise. */
+function ripeCassava(): Stage {
+  const [w, h] = [48, 64]
+  const c = canvas(w, h)
+  cassava(c, w / 2, h - 1 - MOUND_FRONT - CASSAVA_CROWN, 12, true, CASSAVA_RIPE)
+  return buriedStage('madura', 'Madura', c, heavedSoil(w, h, 18, 9, 'threeLumps'))
+}
+/** Art px from the mound's front up to where the cassava stands on it. */
+const CASSAVA_CROWN = 6
 
 export function mandioca(): Stage[] {
   const maniva = seedMound()
@@ -584,17 +592,12 @@ export function mandioca(): Stage[] {
     tube(c, [cx, foot], [cx, foot - 5], 1.2, 1.2, 'madeira', { base: 0, range: 1 })
     palmLeaf(c, [cx, foot - 5], -90, 5, 0, 1)
   })
-  const madura = cassava(48, 60, 12, true, true)
-  mound(madura, 22, 10)
-  // the roots' tan shoulders breaking the mound
-  for (const [x, rx] of CASSAVA_SHOULDERS)
-    ball(madura, x, MANDIOCA_FOOT - 1, rx, 2.2, 'pele-morena', { base: 0, range: 1, dither: false })
   return [
     stage('semente', 'Maniva', maniva),
     stage('broto', 'Broto', b),
-    stage('jovem', 'Jovem', cassava(30, 30, 10, false, false)),
-    stage('crescida', 'Crescida', cassava(42, 50, 11, false, true)),
-    stage('madura', 'Madura', madura),
+    stage('jovem', 'Jovem', cassavaPlant(30, 30, 10, false)),
+    stage('crescida', 'Crescida', cassavaPlant(42, 50, 11, true)),
+    ripeCassava(),
   ]
 }
 

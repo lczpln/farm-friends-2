@@ -1,0 +1,332 @@
+{
+ "id": "ervilha-seca",
+ "label": "Ervilha seca",
+ "note": "Crop: dry pea by stage (seed mound, sprout, low tangle, tangle in white flower, the vine dried to straw with split pods showing green peas). One plant per plot tile.",
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "planta pequena em pixels planos: poucos tons por folha, como milho, tomate e batata"
+  },
+  {
+   "axis": "spread",
+   "why": "folhas lisas de 2-3 tons, como as outras culturas; o contraste vem do contorno"
+  },
+  {
+   "axis": "flat",
+   "why": "lâminas de folha e caule em tom chapado de propósito, igual ao milho"
+  }
+ ],
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "fase",
+   "label": "Fase",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Fase",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Semente"
+      ],
+      [
+       "1",
+       "Broto"
+      ],
+      [
+       "2",
+       "Jovem"
+      ],
+      [
+       "3",
+       "Flor"
+      ],
+      [
+       "4",
+       "Maduro"
+      ]
+     ],
+     "default": "4"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Semente": {
+   "fase": "0"
+  },
+  "Broto": {
+   "fase": "1"
+  },
+  "Jovem": {
+   "fase": "2"
+  },
+  "Flor": {
+   "fase": "3"
+  },
+  "Maduro": {
+   "fase": "4"
+  }
+ },
+ "parts": [
+  {
+   "id": "ervilha-seca-0",
+   "if": "$fase == 0",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@terra-arada+3",
+     "B": "@terra-arada-1",
+     "C": "@terra-arada-2",
+     "D": "@palha+1",
+     "E": "@palha-1",
+     "F": "@terra-arada+2",
+     "G": "@terra-arada-3",
+     "H": "@terra-arada+1",
+     "I": "@terra-arada"
+    },
+    "rows": [
+     "......ABC..DE...",
+     "..FADEFGGCHHII..",
+     "FFFFFFFFHHHIIIIB",
+     "HFFFFFHHHHIIIBBB"
+    ]
+   }
+  },
+  {
+   "id": "ervilha-seca-1",
+   "if": "$fase == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@folha-fria-1",
+     "B": "@folha-fria+3",
+     "C": "@folha-fria+2",
+     "D": "@folha-fria-2",
+     "E": "@folha-fria+1",
+     "F": "@folha-fria",
+     "G": "@terra-arada+2",
+     "H": "@terra-arada+3",
+     "I": "@terra-arada+1",
+     "J": "@terra-arada",
+     "K": "@terra-arada-1"
+    },
+    "rows": [
+     ".ABBB.CCD.",
+     "..AAC.EDD.",
+     "...AAFDD..",
+     ".....FD...",
+     ".....FD...",
+     ".GHGGGIIJ.",
+     "GGHGGGIIIK",
+     "GGGIIIJJKK"
+    ]
+   }
+  },
+  {
+   "id": "ervilha-seca-2",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@folha-fria",
+     "B": "@folha-fria-1",
+     "C": "@folha-fria+1",
+     "D": "@folha-fria-2",
+     "E": "@folha-fria-3",
+     "F": "@folha-fria+2",
+     "G": "@folha-fria+3",
+     "H": "@folha-clara-2",
+     "I": "@folha-clara-1",
+     "J": "@folha-clara-3",
+     "K": "@folha-clara+1",
+     "L": "@folha-clara",
+     "M": "@terra-arada+2",
+     "N": "@terra-arada+3",
+     "O": "@terra-arada+1",
+     "P": "@terra-arada",
+     "Q": "@terra-arada-1"
+    },
+    "rows": [
+     ".......AA.....AB................",
+     ".......A.ACAAAABB...BBD.BB......",
+     ".........CAAABBAABBBBDDB.B......",
+     "........AAAABBBBBBDDDDEE........",
+     "..CC...AABBBBBABBDDEEEEDDBB.....",
+     "..C.CFCACCAABAABBDBBBBDDDBBB.AA.",
+     "...CCCCACAABBAABBBBDCCAAABBBA.A.",
+     "CC.CCCCAABBBAAABBBBDAAAABBBDD..A",
+     "C.CFCFFFFFFFFCCDBBBAAAAAACCCBBA.",
+     "..FFFFFFFFFFCCCA.FFCCCCAAECCBB..",
+     "..CCFAFFFFFFCCCAAFFCCAACADDCCD..",
+     "..AAAAGGFFCCCCAFFFFFCCCCAADDCD..",
+     ".....FFFFCCCCAACCCFCCCAAABB.....",
+     "......FFCCAAAABCCACCAAAABBH.....",
+     ".......CC.H..I.JAAAAAAJ.........",
+     "..........K..LKI.JHH..I.........",
+     "..............K.ILL.............",
+     "...............KIL..............",
+     "...........MNMMMMOOOP...........",
+     ".........MMMMMMMOOOOOPQ.........",
+     ".........MMMMOOOOOPPPQQ........."
+    ]
+   }
+  },
+  {
+   "id": "ervilha-seca-3",
+   "if": "$fase == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@algodao+2",
+     "B": "@folha-fria",
+     "C": "@algodao",
+     "D": "@folha-fria-1",
+     "E": "@folha-fria+1",
+     "F": "@flor",
+     "G": "@folha-fria-2",
+     "H": "@folha-fria-3",
+     "I": "@folha-clara-3",
+     "J": "@folha-clara-2",
+     "K": "@folha-clara-1",
+     "L": "@folha-clara-4",
+     "M": "@folha-fria+2",
+     "N": "@folha-fria+3",
+     "O": "@folha-clara",
+     "P": "@folha-clara+1",
+     "Q": "@terra-arada+2",
+     "R": "@terra-arada+3",
+     "S": "@terra-arada+1",
+     "T": "@terra-arada",
+     "U": "@terra-arada-1"
+    },
+    "rows": [
+     ".................A..........................",
+     "...........BB...AACD.......A................",
+     "...........B.BEEBFDDDG....AACG..DD..........",
+     ".............EEBBDDDDG.BBDDFGGGD.D..........",
+     ".............BBBDDDGGG.BDDDGGGHH............",
+     "..............DDDIIG...DDDGGGHHH............",
+     ".........A...BD..JK.DD..GGGLL...............",
+     "...EE...AACB.B.BEBDDDDD...GGG.DD...A........",
+     "...E.EEEEFBBBBBBBBDDGBBDDDGGGDGG.DAAC...BB..",
+     ".....MMEBBBBBDDBDDDDGDDDBBDDDGGGEBBBDDDB.B..",
+     "....EEEEBBBBDDDDDDGGGDDDDDDDGGGGBBBBDDDG....",
+     ".....EEBBDDDDGGBL.GI..GGDDDGHHHBBBDDDGGG....",
+     "EE.....EBBDDBBBBBD.J.....GGGL.ABDDDDGGG....B",
+     "E.EMMEEEMMDMMBABEE.K.....IEEEAABGGEEEGBBDDB.",
+     "..EEEEBBMMMMMMFEEEB.K...J.BMEEEBBBEEEDDDDD..",
+     "..EEEBBDDMMMMEEEEBBBJ...J.MMEEEBBBDDDDDDDG..",
+     "...BBBMM..MEEEEEEBBBE...J.EEEBBBBDDDDEEGGG..",
+     "......M.MNMMMEEEBBBBB..MMEEEMMEBBBBBE.E.....",
+     "......O.MMMMEEEBBBBBB..MEEBMMEEBBBBD..K.....",
+     "........MMEEBBBBBBB.J..EEBBEEEEBBBDD..K.....",
+     "..........E.O....O...K.IBBB.BBBDDDD.........",
+     "............P.....P..K.J...K....K...........",
+     "..................P..K.J..O.....O...........",
+     "...................P.K.J.O..................",
+     "...................OPK.J.O..................",
+     "....................PK.JO...................",
+     ".....................P.OK...................",
+     ".................QRQQQQSSST.................",
+     "...............QQQQQQQSSSSSTU...............",
+     "...............QQQQSSSSSTTTUU..............."
+    ]
+   }
+  },
+  {
+   "id": "ervilha-seca-4",
+   "if": "$fase == 4",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+2",
+     "B": "@grama+1",
+     "C": "@grama",
+     "D": "@terra-4",
+     "E": "@grama-1",
+     "F": "@palha",
+     "G": "@palha-1",
+     "H": "@palha+2",
+     "I": "@palha+1",
+     "J": "@palha-2",
+     "K": "@terra-arada+3",
+     "L": "@terra-arada+2",
+     "M": "@terra-arada+1",
+     "N": "@terra-arada",
+     "O": "@terra-arada-1"
+    },
+    "rows": [
+     "................AB............................",
+     "...............AABC.........AB................",
+     "............ABDABAE........AABC...............",
+     ".......AB.DAABDDDDEF.......BBADDAB............",
+     "......AABCDABADDDDDGG.....HHDDDDABCD.AB.......",
+     "......BBADDDDDEFFFGG.....HHHDDDABADDAABC......",
+     "......DDDEIIDDFFGGGG......IHHHHBDDDDABAE......",
+     "......IDDIIFFFGGGGD........IIIIIDDFFBDDD......",
+     "......FFFFFGGGGG.D.G........FFFFFFFFGDDG......",
+     "........GGGGG....G.G........D.GGGGGGGGGG......",
+     ".................G.D........J.D..GGGGGG.......",
+     ".................DAB..AB..ABD.J...............",
+     ".................AABDAABDAABC.J...............",
+     "...AB...F.......DABADABADABADDD...............",
+     "..AABC.D.FFF...IDBDDDDDDDDDDEGG.......G..AB...",
+     "..BBADDDB...D..IIIDDIIDDFFDDGGG....GGD.DAABC..",
+     ".HHDDDDABCD.AB..FIIIFFFFFGGGGGD...G..ABDABAE..",
+     "HHHDDDABADDAABC...GGGGGGGGGG..J.AB.DAABDDDDEF.",
+     ".IHHHHBDDDDABADD.....D....D....AABCDABADDDDDGG",
+     "..IIIIIDDFFBDDDD.....G...J.....BBADDDDDEFFGGG.",
+     "...FFFFFFFFGDDG.I....G...J.....DDDEIIDDFFGGG..",
+     ".....GGGGGGGGGG..I...G...J...FDDDDIIFFFGGGG...",
+     "........GGGGGG....I...G.J....F.FFFFFFGGGG.....",
+     "............D......I..G.J...F...GGGGGG........",
+     "...................I..G.J..FG.....D...........",
+     "....................I.G.J.FG..................",
+     "....................FIG.J.F...................",
+     ".....................IG.JFG...................",
+     "......................I.FG....................",
+     "..................KLKLLLLMMN..................",
+     "................LLKLLLLLLMNNOO................",
+     "................LLLLLMMMMNNOOO................"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "id": "gengibre",
+ "label": "Gengibre",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@palha",
+   "B": "@palha+1",
+   "C": "@rabanete+1",
+   "D": "@palha-1",
+   "E": "@palha-2",
+   "F": "@palha-3",
+   "G": "@palha-4",
+   "H": "@milho+2",
+   "I": "@milho+1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   ".........................AA.....",
+   ".....BBCA..............AAAAC....",
+   "....BBBBAD............AAAADEF...",
+   "....BBBBAD...........EEAADEFF...",
+   "....BBBBAAD.........AAAAFEEF....",
+   "....BBBDDED........AAAADDGFF....",
+   "....BBDBBAE.......EEEADDEGF.....",
+   ".....DBBBAAD.....AAAAFFEFF......",
+   ".....BBBBBAD....AAAADDGGGF......",
+   ".....BBBDDEED...AAGGGGGBDDEE....",
+   ".....BBDBBAAG..GGGBDBBBDDHHHE...",
+   ".....BDGGGGGBBBBDBBBDBBDHHIHF...",
+   "......GDBBBBDBBBDDBBBDBDHIIHHF..",
+   "...BBBBBDBBBBDBBBDBBBEEHHIIHHF..",
+   "..BBBBBBBDBBBDBBBEEAAAEHHIIHF...",
+   ".BBBBBBBBDBBAAEAAAEAADFEHIHHF...",
+   ".BBBBBBAAAEAAAEAADFDDDFFHHHFF...",
+   ".BBAAAAAAAEAADFDDDFDEEGEFFFF....",
+   ".AAAAAAADDFDDDFEEEGEEGEEE.......",
+   ".AAADDDDDDFEEEGEEEEEEG..........",
+   ".DDDDDDEEEGEEEGEEGGGGE..........",
+   "..DEEEEEEEGEE.GGGFDDDEG.........",
+   "...EEEEEE......EDDDDDFE.........",
+   "...GGGGG........DDDDDFEE........",
+   "..BBAADE.........FFFFDDE........",
+   "..BBADEE.........EDDDDDE........",
+   "...BADE...........EDDDDD........",
+   "....AD.............DDDD.........",
+   "................................",
+   "................................"
+  ]
+ }
+}

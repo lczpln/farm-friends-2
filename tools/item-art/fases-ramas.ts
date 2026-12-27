@@ -1,11 +1,12 @@
 /** Vine crops by stage, drawn at density 2: runners lying on the soil with leaves standing up from them. */
 import type { Stage } from './crop-piece'
-import { mound, plant, seedStage, sprout, stage, stem, toward } from './fases-kit'
-import { type Pt, ball, leaf, line, put, tube } from './icon-kit'
+import { buriedStage, plant, seedStage, sprout, stage, stem, toward } from './fases-kit'
+import { MOUND_FRONT, heavedSoil } from './heaved-soil'
+import { type Pt, ball, canvas, leaf, line, put, tube } from './icon-kit'
 import type { Canvas } from './painter'
 
 /** How a vine crop's leaf is drawn: from its stalk end, pointing toward `deg`. */
-type LeafPainter = (c: Canvas, at: Pt, deg: number, size: number, tone: number) => void
+type LeafPainter = (c: Canvas, at: Pt, deg: number, size: number, tone: number, family?: string) => void
 
 interface Runner {
   /** where the runner ends, from the foot, in art px */
@@ -187,51 +188,112 @@ export function abobora(): Stage[] {
 
 // ---------- Batata-doce: heart leaves on purple stems, the rose-purple root out of the soil ----------
 
-const heartLeaf: LeafPainter = (c, at, deg, size, tone) =>
-  leaf(c, at, toward(at, deg, size), size * 0.95, 'folha', { base: tone, rib: 'grama', fullness: 0.45, shadow: 1 })
+const heartLeaf: LeafPainter = (c, at, deg, size, tone, family = 'folha') =>
+  leaf(c, at, toward(at, deg, size), size * 0.95, family, { base: tone, rib: 'grama', fullness: 0.45, shadow: 1 })
 
 /** The golden angle (radians): leaves placed by it fill the mat evenly with no rows. */
 const GOLDEN_ANGLE = 2.39996
 
 /**
- * The sweet potato's spreading mat: `count` heart leaves overlapping over an oval `rx` x `ry` round the foot, each
+ * The sweet potato's spreading leaves: `count` heart leaves overlapping over an oval `rx` x `ry` round the foot, each
  * at its own angle and size, the back ones darker, drawn back to front; a purple stem peeks under a few.
  */
-function sweetPotatoMat(w: number, h: number, rx: number, ry: number, count: number): Canvas {
-  return plant(w, h, (c, cx, foot) => {
-    const leaves = Array.from({ length: count }, (_, i) => {
-      const r = Math.sqrt((i + 0.5) / count)
-      const a = i * GOLDEN_ANGLE
-      const at: Pt = [cx + Math.cos(a) * rx * r, foot - 1 - ry - Math.sin(a) * ry * r]
-      return { at, i, back: Math.sin(a) * r }
-    }).sort((p, q) => p.at[1] - q.at[1])
-    for (const { at, i, back } of leaves) {
-      // each leaf leans out from the middle, turned its own way, lying low
-      const deg = -90 + ((at[0] - cx) / rx) * 65 + (((i * 47) % 50) - 25)
-      const size = 6 + ((i * 3) % 3)
-      if (i % 3 === 0) stem(c, [at[0], at[1] + 2], toward([at[0], at[1] + 2], deg + 180, 3), 'uva', 0)
-      heartLeaf(c, at, deg, size, (back > 0.3 ? -1 : 0) + (at[0] < cx ? 1 : 0))
-    }
-  })
+function sweetPotatoLeaves(
+  c: Canvas,
+  cx: number,
+  foot: number,
+  rx: number,
+  ry: number,
+  count: number,
+  dry: (i: number) => boolean = () => false,
+): void {
+  const leaves = Array.from({ length: count }, (_, i) => {
+    const r = Math.sqrt((i + 0.5) / count)
+    const a = i * GOLDEN_ANGLE
+    const at: Pt = [cx + Math.cos(a) * rx * r, foot - 1 - ry - Math.sin(a) * ry * r]
+    return { at, i, back: Math.sin(a) * r }
+  }).sort((p, q) => p.at[1] - q.at[1])
+  for (const { at, i, back } of leaves) {
+    // each leaf leans out from the middle, turned its own way, lying low
+    const deg = -90 + ((at[0] - cx) / rx) * 65 + (((i * 47) % 50) - 25)
+    const size = 6 + ((i * 3) % 3)
+    if (i % 3 === 0) stem(c, [at[0], at[1] + 2], toward([at[0], at[1] + 2], deg + 180, 3), 'uva', 0)
+    heartLeaf(c, at, deg, size, (back > 0.3 ? -1 : 0) + (at[0] < cx ? 1 : 0), dry(i) ? 'palha' : 'folha')
+  }
+}
+
+/** The growing sweet potato: its leaves on the common mound. */
+const sweetPotatoMat = (w: number, h: number, rx: number, ry: number, count: number): Canvas =>
+  plant(w, h, (c, cx, foot) => sweetPotatoLeaves(c, cx, foot, rx, ry, count))
+
+/** The ripe sweet potato's mound (half its width, its height) and how far up it the vine leaves the soil, in art px. */
+const SWEET_POTATO_MOUND = { half: 17, height: 8, crown: 5 } as const
+/** Its two runners, lying out over the soil to both sides: broken lines off the crown (up is negative), and the leaves
+ *  along them: where (0..1), degrees, size, yellow or not. */
+const SWEET_POTATO_RUNNERS: readonly {
+  path: readonly Pt[]
+  leaves: readonly (readonly [t: number, deg: number, size: number, dry: boolean])[]
+}[] = [
+  {
+    path: [
+      [-3, 0],
+      [-10, 1],
+      [-17, 5],
+      [-22, 6],
+    ],
+    leaves: [
+      [0.42, -120, 8, false],
+      [0.78, -80, 8, true],
+      [1, -145, 8, false],
+    ],
+  },
+  {
+    path: [
+      [3, 0],
+      [10, 1],
+      [16, 5],
+      [22, 7],
+    ],
+    leaves: [
+      [0.42, -60, 8, true],
+      [0.74, -100, 8, false],
+      [1, -40, 8, false],
+    ],
+  },
+]
+
+/** The point `t` (0..1) along a broken line. */
+function alongPath(path: readonly Pt[], t: number): Pt {
+  const at = Math.min(t, 0.999) * (path.length - 1)
+  const [a, b] = [path[Math.floor(at)]!, path[Math.floor(at) + 1]!]
+  const k = at - Math.floor(at)
+  return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]
+}
+
+/** The ripe sweet potato: a low, yellowing crown with runners lying over the raised, cracked soil that hides the
+ *  roots. */
+function ripeSweetPotato(): Stage {
+  const c = canvas(60, 28)
+  const crown: Pt = [c.W / 2, c.H - 1 - MOUND_FRONT - SWEET_POTATO_MOUND.crown]
+  sweetPotatoLeaves(c, crown[0], crown[1], 12, 4, 11, (i) => i % 4 === 1)
+  for (const { path, leaves } of SWEET_POTATO_RUNNERS) {
+    const on = ([x, y]: Pt): Pt => [crown[0] + x, crown[1] + y]
+    path.slice(1).forEach((to, i) => stem(c, on(path[i]!), on(to), 'uva', 0))
+    for (const [t, deg, size, dry] of leaves)
+      heartLeaf(c, on(alongPath(path, t)), deg, size, path[1]![0] < 0 && !dry ? 1 : 0, dry ? 'palha' : 'folha')
+  }
+  const soil = heavedSoil(c.W, c.H, SWEET_POTATO_MOUND.half, SWEET_POTATO_MOUND.height, 'leftLump')
+  return buriedStage('maduro', 'Maduro', c, soil)
 }
 
 export function batataDoce(): Stage[] {
   const j = sweetPotatoMat(26, 16, 8, 3, 6)
   const rama = sweetPotatoMat(40, 22, 14, 5, 12)
-  const m = sweetPotatoMat(44, 24, 16, 5, 14)
-  // the root's back, rose-purple, heaving the soil
-  const cx = 24
-  // the root tapers at both ends, lit along its top
-  const ry = m.H - 4
-  tube(m, [cx - 9, ry + 1], [cx, ry], 1, 3.2, 'rabanete', { base: 0, range: 2 })
-  tube(m, [cx, ry], [cx + 8, ry + 1], 3.2, 0.8, 'rabanete', { base: -1, range: 2 })
-  for (const dx of [-3, -2, -1, 1]) put(m, cx + dx, ry - 3, 'rabanete', 2)
-  mound(m, cx - 9, 3)
   return [
     seedStage(),
     stage('broto', 'Broto', sprout(14, 12, 'grama', 4)),
     stage('jovem', 'Jovem', j),
     stage('rama', 'Rama', rama),
-    stage('maduro', 'Maduro', m),
+    ripeSweetPotato(),
   ]
 }
