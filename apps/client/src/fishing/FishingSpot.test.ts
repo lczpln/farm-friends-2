@@ -203,7 +203,7 @@ describe('confirmed fishing feedback', () => {
     now.mockReturnValue(cast.biteAt + BITE_WINDOW_MS + 1)
     spot.update(16)
     expect(mark.mock.calls).toEqual([[true], [false]])
-    const next = { ...cast, spot: 'lagoa', castAt: now(), biteAt: now() + 3000 }
+    const next = { ...cast, spot: 'estrada', castAt: now(), biteAt: now() + 3000 }
     expect(start()).toBe(true)
     events.emit('answered', { type: FARM_COMMAND.cast }, { refusal: null, cast: next })
     spot.update(16)

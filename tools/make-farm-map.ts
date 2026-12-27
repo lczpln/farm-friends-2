@@ -458,8 +458,8 @@ function bankDecor(water: readonly [number, number][], others: readonly Placed[]
   return decor
 }
 
-// The low western grass beside the yard (u 5–8, v 16–34) frames the future
-// Corredeira in Serra and Lagoa in Mata. Only the banks are drawn; neither is water yet.
+// The low western grass beside the yard (u 5–8, v 16–34) holds rocky outcrops
+// in Serra and frames the future Lagoa in Mata.
 // Keep the expansion area east of the gate free for buildings.
 const GROVES: readonly Placed[] = [
   ['arvore_larga', 3.1, 33],

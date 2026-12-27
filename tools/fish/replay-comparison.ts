@@ -13,17 +13,13 @@ import {
 import { simulateFights } from '../../packages/shared/src/fishing/fairPlayer'
 import { isMain } from '../lib/cli'
 
-// Fixed replay of da09f072. Same seeds and tap profile, using that commit's fight,
-// bitePool and sizeQuality(rolls(), fight.clean). Only spots open at the rod unlock.
+// Fixed replay of c5930d684. Same fight, seeds and tap profile, using that commit's
+// bite pools without weather filtering. Only spots open at the rod unlock.
 const BEFORE = [
-  ['bambu', 'rio', [6.42990875, 9.81388875]],
-  ['bronze', 'rio', [7.9399, 10.74417609223301]],
-  ['bronze', 'corredeira', [10.957863855421687, 9.675267424242426]],
-  ['bronze', 'lagoa', [12.795608333333334, 19.314630681818183]],
-  ['prata', 'rio', [7.975339684466019, 10.7846177184466]],
-  ['prata', 'corredeira', [11.023907680722893, 9.71794678030303]],
-  ['prata', 'lagoa', [183.65797800925924, 170.125453125]],
-  ['prata', 'estrada', [84.69900357142856, 63.57241981653404]],
+  ['bambu', 'rio', [6.285722178101995, 8.923389991654178]],
+  ['bronze', 'rio', [23.477806612095126, 22.982537532071287]],
+  ['prata', 'rio', [124.00586420792081, 122.0670087719298]],
+  ['prata', 'estrada', [99.65281911023054, 84.7081160763889]],
 ] as const
 
 const FIGHTS = 40_000
@@ -49,27 +45,31 @@ export function comparison() {
     const income = new Map(FISH.filter((f) => f.spots.estrada).map((f) => [f, replay(f, id)]))
     for (const [rod, spot, prior] of BEFORE) {
       if (rod !== id) continue
-      for (const night of [false, true]) {
-        const old = prior[Number(night)]!
-        const current = bitePool(spot, id, night).reduce((sum, [f, w]) => sum + w * income.get(f)!, 0)
-        const pct = (fraction: number) => (100 * fraction).toFixed(2) + '%'
-        result.push(
-          '| ' +
-            [
-              id,
-              spot,
-              night ? 'night' : 'day',
-              old.toFixed(2),
-              current.toFixed(2),
-              (current - old).toFixed(2),
-              pct(current / old - 1),
-              farm.toFixed(2),
-              pct(old / farm),
-              pct(current / farm),
-            ].join(' | ') +
-            ' |',
-        )
-      }
+      for (const rain of [false, true])
+        for (const night of [false, true]) {
+          const old = prior[Number(night)]!
+          const current = bitePool(spot, id, night, undefined, rain).reduce(
+            (sum, [f, w]) => sum + w * income.get(f)!,
+            0,
+          )
+          const pct = (fraction: number) => (100 * fraction).toFixed(2) + '%'
+          result.push(
+            '| ' +
+              [
+                id,
+                spot,
+                (night ? 'night' : 'day') + (rain ? ' rain' : ' dry'),
+                old.toFixed(2),
+                current.toFixed(2),
+                (current - old).toFixed(2),
+                pct(current / old - 1),
+                farm.toFixed(2),
+                pct(old / farm),
+                pct(current / farm),
+              ].join(' | ') +
+              ' |',
+          )
+        }
     }
   }
   return result.join('\n')

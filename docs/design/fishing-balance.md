@@ -1,6 +1,6 @@
 # Fishing: species, spots, rods, quality, baits, prices and XP
 
-#399 expands the beta to 17 species. Arraia and pirarucu remain in the boat model outside the beta.
+The two rivers host 22 species. Arraia and pirarucu remain in the boat model outside the beta.
 The prices from #406 and Ana's shop from #328 still apply.
 
 Builds on `game-design.md` section 8 (rhythm minigame), `economy-balance.md` (rod tiers, fish dishes) and `levels.md`
@@ -34,51 +34,57 @@ remain in the model for #329, outside the beta shop. Rod groups multiply the wei
 | Bronze | 12 | +15% | 0.8 | 1 | 0.12 |
 | Prata | 24 | +30% | 0.64 | 0.8 | 1 |
 
-The final weights for pacu, pintado and tucunaré are 30% of the #399 draft at home and 20% at the public
-river. This preserves existing prices including tucunaré at 4,300. Averaging four spots equally by day and
-night, the three groups account for 94.6/4.8/0.6% on bamboo, 69.0/28.9/2.1% on bronze and 58.1/24.4/17.5%
-on silver. The original 50/21/29% silver mix would exceed the farming-share ceiling at these prices.
+Averaging both rivers and all four weather/time windows equally, the group percentages are
+95.2/4.4/0.4 on bamboo, 73.2/25.4/1.5 on bronze and 64.2/22.7/13.1 on silver (rounded).
 
 ## Spots
 
 | Spot | Nível | Who fishes there |
 |---|---|---|
 | Rio do quintal | 1 | rio farms, in their own yard from day 1 |
-| Rio da estrada | 18 | everyone: the public river on the map outside the farm, reached after the bridge repair (Nível 18, #275). Mixes the river's fish with the corredeira's and the lagoa's, all from the day it opens |
-| Corredeira | 5 | serra farms, on their own land |
-| Lagoa | 12 | mata farms, on their own land |
+| Rio da estrada | 18 | everyone: the public river on the map outside the farm, reached after the bridge repair (Nível 18, #275). All 22 species are available, seven per window |
 | Barco da Ana | 30 | after the beta (#329): everyone, from the village dock; group boat for 2–4 players. The pirarucu needs two at once |
 
 A player can also fish at a friend's farm with the owner's ok: Nível XP as at home, and the fish belongs
-to whoever caught it (it is not stealing). Campo farms have no water of their own and fish at the public river, from Nível 18.
+to whoever caught it (it is not stealing). Campo, Mata and Serra farms have no home fishing spot and fish at the public river, from Nível 18.
 
 ## Species
 
-Weights are the odds at a spot, by day / by night (0 never bites then). At the public river, a fish of the corredeira
-or the lagoa bites there as soon as the river opens (Nível 18). Price is at quality Comum. Fight kinds: `calm`, `deep`, `jump`,
+The server uses the sky over the water when casting. Rain and storms both start at the HUD threshold
+of 0.2 mm/h. Day is 06:00 inclusive to 18:00 exclusive in Brasília at the bite. Weather and time filter
+before rods or bait. Village orders use the home river at the time of drawing, capped at the equipped rod
+group and limited to species with a bite share of at least 10%. Boat weights are independent of rain.
+
+Weights are the odds at a spot, by day / by night (0 never bites then). All public river species
+can bite as soon as the river opens (Nível 18). Price is at quality Comum. Fight kinds: `calm`, `deep`, `jump`,
 `vanish`, `heavy` are the prototype's; `nibble` and `strike` are new. Each is a rhythm pattern (section "Minigame").
 
-| Peixe | Raridade | Onde (dia / noite) | Briga | Dificuldade | Grupo da vara | Tamanho | Preço Comum | XP extra ao pescar (× do lance) |
-|---|---|---|---|---|---|---|---|---|
-| Lambari | comum | rio 40/10, corredeira 40/25, estrada 40/12.5 | calm | 1 | bambu | 8–15 cm | 6 | +0 |
-| Tilápia | comum | rio 30/10, lagoa 35/20, estrada 30/10 | calm | 1 | bambu | 20–35 cm | 11 | +0 |
-| Cará | comum | rio 10/5, lagoa 35/25, estrada 17.5/12.5 | nibble | 1 | bambu | 10–20 cm | 10 | +0 |
-| Piau | comum | rio 20/15, corredeira 25/15, estrada 20/15, barco 25/15 | nibble | 2 | bambu | 20–40 cm | 14 | +0.1 |
-| Cascudo | comum | corredeira 35/40, estrada 17.5/20 | deep | 2 | bambu | 15–30 cm | 16 | +0.1 |
-| Bagre | comum | rio 0/35, estrada 0/35, barco 0/30 | deep | 2 | bambu | 30–60 cm | 18 | +0.1 |
-| Mandi | comum | rio 0/25, estrada 0/25 | nibble | 2 | bambu | 15–30 cm | 17 | +0.1 |
-| Jeju | comum | lagoa 20/35, estrada 10/17.5 | deep | 2 | bambu | 15–30 cm | 15 | +0.1 |
-| Traíra | incomum | rio 20/28, lagoa 20/30, estrada 10/15 | strike | 3 | bronze | 30–60 cm | 65 | +0.3 |
-| Dourado | raro | rio 12/6, corredeira 14/6, estrada 7/3, barco 4/2 | jump | 4 | bronze | 50–100 cm | 175 | +0.5 |
-| Piabanha | incomum | corredeira 20/22, estrada 10/11 | jump | 3 | bronze | 30–60 cm | 90 | +0.3 |
-| Piranha | incomum | lagoa 15/10, estrada 7.5/5 | strike | 3 | bronze | 15–35 cm | 70 | +0.3 |
-| Pacu | raro | rio 6.6/4.8, lagoa 7.2/7.2, estrada 2.4/2.4 | heavy | 3 | prata | 30–60 cm | 1800 | +0.3 |
-| Pintado | raro | rio 4.8/6.6, estrada 1.6/2.2 | heavy | 4 | prata | 80–150 cm | 2000 | +0.5 |
-| Tucunaré | raro | lagoa 5.4/2.4, estrada 1.8/0.8 | strike | 4 | prata | 30–70 cm | 4300 | +0.5 |
-| Truta | raro | corredeira 22/12, estrada 11/6 | jump | 4 | prata | 25–50 cm | 500 | +0.5 |
-| Piracanjuba | raro | corredeira 16/22, estrada 8/11 | heavy | 4 | prata | 40–70 cm | 560 | +0.5 |
-| Arraia | muito raro | barco 0.6/1 | vanish | 5 | prata | 50–100 cm | 6200 | +0.8 |
-| Pirarucu | lendário | barco 0.08/0.08 | heavy | 5 | ouro | 150–300 cm | 88000 | +0.8 |
+| Peixe | Raridade | Clima nos rios | Onde (dia / noite) | Briga | Dificuldade | Grupo da vara | Tamanho | Preço Comum | XP extra ao pescar (× do lance) |
+|---|---|---|---|---|---|---|---|---|---|
+| Lambari | comum | seco | rio 15.8613/0, estrada 10.3696/0 | calm | 1 | bambu | 8–15 cm | 6 | +0 |
+| Canivete | comum | chuva | rio 40/0, estrada 29.0823/0 | calm | 1 | bambu | 8–16 cm | 7 | +0 |
+| Tilápia | comum | seco | rio 29.6273/0, estrada 45.6018/0 | calm | 1 | bambu | 20–35 cm | 11 | +0 |
+| Cará | comum | seco | rio 0/10.921, estrada 0/15.1724 | nibble | 1 | bambu | 10–20 cm | 10 | +0 |
+| Piau | comum | chuva | rio 0/37.5923, estrada 0/34.6587, barco 25/15 | nibble | 2 | bambu | 20–40 cm | 14 | +0.1 |
+| Curimba | comum | chuva | rio 24.1246/0, estrada 35.3212/0 | nibble | 2 | bambu | 30–60 cm | 14 | +0.1 |
+| Cascudo | comum | seco | estrada 0/13.4064 | deep | 2 | bambu | 15–30 cm | 16 | +0.1 |
+| Bagre | comum | chuva | rio 0/31.8679, estrada 0/18.3862, barco 0/30 | deep | 2 | bambu | 30–60 cm | 18 | +0.1 |
+| Mandi | comum | seco | rio 0/25, estrada 0/13.2153 | nibble | 2 | bambu | 15–30 cm | 17 | +0.1 |
+| Jeju | comum | chuva | estrada 0/17.5 | deep | 2 | bambu | 15–30 cm | 15 | +0.1 |
+| Sarapó | comum | seco | estrada 0/17.2826 | deep | 2 | bambu | 20–45 cm | 16 | +0.1 |
+| Traíra | incomum | seco | rio 30.0236/18.769, estrada 23.5432/21.286 | strike | 3 | bronze | 30–60 cm | 65 | +0.3 |
+| Dourado | raro | chuva | rio 10.3933/7.6562, estrada 4.6922/3.5942, barco 4/2 | jump | 4 | bronze | 50–100 cm | 175 | +0.5 |
+| Piabanha | incomum | chuva | estrada 6.1801/0 | jump | 3 | bronze | 30–60 cm | 90 | +0.3 |
+| Piranha | incomum | seco | estrada 3.2056/0 | strike | 3 | bronze | 15–35 cm | 70 | +0.3 |
+| Pacu | raro | seco | rio 1.6302/2.3712, estrada 0.8246/1.5218 | heavy | 3 | prata | 30–60 cm | 1800 | +0.3 |
+| Pintado | raro | chuva | rio 4.032/3.7163, estrada 1.4307/1.2388 | heavy | 4 | prata | 80–150 cm | 2000 | +0.5 |
+| Tucunaré | raro | seco | estrada 0.8551/0 | strike | 4 | prata | 30–70 cm | 4300 | +0.5 |
+| Truta | raro | chuva | estrada 16.4101/0 | jump | 4 | prata | 25–50 cm | 500 | +0.5 |
+| Matrinxã | raro | seco | rio 5.5429/2.4932, estrada 2.95/2.9694 | jump | 4 | prata | 35–65 cm | 1900 | +0.5 |
+| Piracanjuba | raro | chuva | estrada 0/11 | heavy | 4 | prata | 40–70 cm | 560 | +0.5 |
+| Jaú | muito raro | chuva | rio 1.1821/1.3559, estrada 0.5091/0.2882 | heavy | 5 | prata | 100–190 cm | 4600 | +0.8 |
+| Arraia | muito raro | — | barco 0.6/1 | vanish | 5 | prata | 50–100 cm | 6200 | +0.8 |
+| Pirarucu | lendário | — | barco 0.08/0.08 | heavy | 5 | ouro | 150–300 cm | 88000 | +0.8 |
 
 ## Quality and size
 
@@ -98,35 +104,33 @@ one and two ranks above the held rod. See the separate replay below for outcomes
 | Nível do peixe +5 | 76.3% | 15.4% | 7.4% | 0.9% |
 | Nível do peixe +10 | 68.4% | 20.5% | 9.9% | 1.2% |
 
-## What it pays: réis per energy (day / night)
+## What it pays: réis per energy (dry day / dry night / rainy day / rainy night)
 
 A cast costs 2 energy. These estimates include quality and use no bait. The spot's Nível is in brackets.
 For the beta rods, `tools/crops/energy-sim.ts --table` gives the newest crop's profit divided by the cost of a
 cycle. At Nível 12 girassol earns 220 / 3 ≈ 73 réis per energy. At Nível 24 morango earns 1,640 / 3 ≈ 547.
 Gold retains the post-beta model's reference until the boat returns.
 
-| Lugar (Nível) | Vara de bambu (Nível 1) | Vara de bronze (Nível 12) | Vara de prata (Nível 24) | Vara de ouro (Nível 30) |
+| Lugar (Nível) | Vara de bambu (Nível 1) | Vara de cobre (Nível 12) | Vara de prata (Nível 24) | Vara de ouro (Nível 30) |
 |---|---|---|---|---|
-| Rio do quintal (1) | 6 / 8 | 19 / 19 | 106 / 104 | 112 / 110 |
-| Rio da estrada (18) | 6 / 8 | 17 / 16 | 85 / 72 | 91 / 77 |
-| Corredeira (5) | 7 / 7 | 22 / 21 | 75 / 80 | 80 / 86 |
-| Lagoa (12) | 7 / 7 | 20 / 19 | 165 / 122 | 176 / 129 |
-| Barco da Ana (30) | 8 / 9 | 22 / 16 | 136 / 113 | 334 / 240 |
+| Rio do quintal (1) | 5.7 / 7.9 / 5.7 / 8.3 | 19.4 / 19.5 / 19.2 / 19.1 | 105.4 / 103.6 / 105.7 / 103.9 | 112.4 / 110.0 / 114.3 / 112.4 |
+| Rio da estrada (18) | 5.8 / 7.6 / 6.0 / 7.7 | 17.0 / 16.5 / 17.1 / 14.2 | 83.8 / 72.1 / 85.4 / 72.5 | 89.3 / 76.6 / 91.9 / 77.9 |
+| Barco da Ana (30) | 8.1 / 8.7 / 8.1 / 8.7 | 22.3 / 16.2 / 22.3 / 16.2 | 136.3 / 112.6 / 136.3 / 112.6 | 333.8 / 240.2 / 333.8 / 240.2 |
 | Lavoura no Nível da vara | 3 | 73 | 547 | 1370 |
 
 The rule, at the best spot open at the rod's Nível (a friend's or the public one counts):
 
 | Vara | Nível | Melhor lugar aberto | Réis por energia | % da lavoura no nível | XP por energia (% da horta) |
 |---|---|---|---|---|---|
-| Vara de bambu | 1 | Rio do quintal (noite) | 7.9 | 263% | 37% |
-| Vara de bronze | 12 | Corredeira | 21.7 | 30% | 39% |
-| Vara de prata | 24 | Lagoa | 165.3 | 30% | 39% |
+| Vara de bambu | 1 | Rio do quintal (noite) (chuva) | 8.3 | 277% | 38% |
+| Vara de cobre | 12 | Rio do quintal (noite) | 19.5 | 27% | 40% |
+| Vara de prata | 24 | Rio do quintal (chuva) | 105.7 | 19% | 39% |
 | Vara de ouro | 30 | Barco da Ana | 333.8 | 24% | 40% |
 
-## Replay against da09f072
+## Replay against c5930d684
 
 Run `pnpm exec tsx tools/fish/replay-comparison.ts` for this table. The fixed prior column used the
-same profile on da09f072 with its size roll and clean-catch bonus. Each run uses 40,000 fights per
+same profile on c5930d684 with the previous all-weather pools. Each run uses 40,000 fights per
 species and rod, fight seeds 7919n + 1 starting at n = 0, tap seed 1000 × difficulty + base hits, and
 quality or size seed 100 per species, drawn on landing. We weight by the exact bite pool, charge two
 energy per cast, use no bait and include only open spots at each rod's unlock. This models taps and
@@ -136,37 +140,41 @@ use unrounded values.
 
 | Rod | Spot | Time | Prior | Now | Δ | Change | Crop | Prior / crop | Now / crop |
 |---|---|---|---|---|---|---|---|---|---|
-| bambu | rio | day | 6.43 | 6.29 | -0.14 | -2.24% | 1.33 | 482.24% | 471.43% |
-| bambu | rio | night | 9.81 | 8.92 | -0.89 | -9.07% | 1.33 | 736.04% | 669.25% |
-| bronze | rio | day | 7.94 | 23.48 | 15.54 | 195.69% | 73.33 | 10.83% | 32.02% |
-| bronze | rio | night | 10.74 | 22.98 | 12.24 | 113.91% | 73.33 | 14.65% | 31.34% |
-| bronze | corredeira | day | 10.96 | 24.47 | 13.51 | 123.33% | 73.33 | 14.94% | 33.37% |
-| bronze | corredeira | night | 9.68 | 23.70 | 14.03 | 144.98% | 73.33 | 13.19% | 32.32% |
-| bronze | lagoa | day | 12.80 | 21.59 | 8.79 | 68.73% | 73.33 | 17.45% | 29.44% |
-| bronze | lagoa | night | 19.31 | 22.70 | 3.38 | 17.51% | 73.33 | 26.34% | 30.95% |
-| prata | rio | day | 7.98 | 124.01 | 116.03 | 1454.87% | 546.67 | 1.46% | 22.68% |
-| prata | rio | night | 10.78 | 122.07 | 111.28 | 1031.86% | 546.67 | 1.97% | 22.33% |
-| prata | corredeira | day | 11.02 | 88.99 | 77.96 | 707.24% | 546.67 | 2.02% | 16.28% |
-| prata | corredeira | night | 9.72 | 95.12 | 85.40 | 878.77% | 546.67 | 1.78% | 17.40% |
-| prata | lagoa | day | 183.66 | 189.56 | 5.90 | 3.21% | 546.67 | 33.60% | 34.68% |
-| prata | lagoa | night | 170.13 | 139.72 | -30.41 | -17.87% | 546.67 | 31.12% | 25.56% |
-| prata | estrada | day | 84.70 | 99.65 | 14.95 | 17.66% | 546.67 | 15.49% | 18.23% |
-| prata | estrada | night | 63.57 | 84.71 | 21.14 | 33.25% | 546.67 | 11.63% | 15.50% |
+| bambu | rio | day dry | 6.29 | 6.37 | 0.08 | 1.29% | 1.33 | 471.43% | 477.53% |
+| bambu | rio | night dry | 8.92 | 9.12 | 0.19 | 2.15% | 1.33 | 669.25% | 683.66% |
+| bambu | rio | day rain | 6.29 | 5.78 | -0.51 | -8.04% | 1.33 | 471.43% | 433.54% |
+| bambu | rio | night rain | 8.92 | 8.94 | 0.02 | 0.19% | 1.33 | 669.25% | 670.50% |
+| bronze | rio | day dry | 23.48 | 21.96 | -1.52 | -6.48% | 73.33 | 32.02% | 29.94% |
+| bronze | rio | night dry | 22.98 | 23.06 | 0.08 | 0.35% | 73.33 | 31.34% | 31.45% |
+| bronze | rio | day rain | 23.48 | 20.63 | -2.85 | -12.14% | 73.33 | 32.02% | 28.13% |
+| bronze | rio | night rain | 22.98 | 20.17 | -2.82 | -12.26% | 73.33 | 31.34% | 27.50% |
+| prata | rio | day dry | 124.01 | 122.72 | -1.28 | -1.03% | 546.67 | 22.68% | 22.45% |
+| prata | rio | night dry | 122.07 | 120.24 | -1.83 | -1.50% | 546.67 | 22.33% | 21.99% |
+| prata | rio | day rain | 124.01 | 124.10 | 0.10 | 0.08% | 546.67 | 22.68% | 22.70% |
+| prata | rio | night rain | 122.07 | 121.37 | -0.70 | -0.57% | 546.67 | 22.33% | 22.20% |
+| prata | estrada | day dry | 99.65 | 96.92 | -2.73 | -2.74% | 546.67 | 18.23% | 17.73% |
+| prata | estrada | night dry | 84.71 | 83.76 | -0.95 | -1.12% | 546.67 | 15.50% | 15.32% |
+| prata | estrada | day rain | 99.65 | 99.83 | 0.18 | 0.18% | 546.67 | 18.23% | 18.26% |
+| prata | estrada | night rain | 84.71 | 85.93 | 1.22 | 1.44% | 546.67 | 15.50% | 15.72% |
 
 ## Home spot or public river
 
-At Nível 24 the public river by day pays 15.6% of farming in the reference model (target 14–22%).
+At Nível 24 the public river by rainy day pays 15.6% of farming in the reference model (target 14–22%).
 
-The table gives the average number of casts per prize fish.
+The table gives expected casts per selected prize fish in its matching weather.
 
-| Peixe | Pesqueiro de casa: 1 em N lances | Rio da estrada: 1 em N lances |
-|---|---|---|
-| Cascudo | Corredeira: 3 | 9 |
-| Dourado | Corredeira: 12 | 30 |
-| Pacu | Lagoa: 16 | 68 |
-| Tucunaré | Lagoa: 25 | 106 |
+| Peixe | Período | Pesqueiro de casa: 1 em N lances | Rio da estrada: 1 em N lances |
+|---|---|---|---|
+| Dourado | dia | Rio do quintal: 9 | 20 |
+| Dourado | noite | Rio do quintal: 12 | 25 |
+| Pacu | dia | Rio do quintal: 44 | 89 |
+| Pacu | noite | Rio do quintal: 21 | 46 |
+| Pintado | dia | Rio do quintal: 19 | 65 |
+| Pintado | noite | Rio do quintal: 20 | 67 |
+| Jaú | dia | Rio do quintal: 75 | 218 |
+| Jaú | noite | Rio do quintal: 67 | 341 |
 
-Serra farms get the corredeira at Nível 5, with piabanha, truta and piracanjuba in the pool.
+Piranha, tucunaré, sarapó, cascudo, piabanha, truta, jeju and piracanjuba are found only at the public river.
 
 ## Bait
 
@@ -178,32 +186,43 @@ The shop reads `FISHING_SHOP` and the bite pool reads `BAITS` in shared `fishing
 | Bait | Nível | Réis per unit | Effect |
 |---|---|---|---|
 | Minhoca | 1 | 1 | 20% shorter wait |
-| Massa de fubá | 5 | 2 | tilápia, piau, pacu ×1.5 |
+| Massa de fubá | 5 | 2 | tilápia, piau, curimba, pacu ×1.5 |
 | Isca viva | 10 | 3 | traíra, dourado ×2 |
-| Isca boa | 18 | 25 | pacu, tucunaré, traíra, dourado ×1.5 |
+| Isca boa | 18 | 25 | pacu, matrinxã, tucunaré, traíra, dourado ×1.5 |
 | Isca de tucunaré | 18 | 40 | tucunaré ×2.5 |
-| Isca de fruta | — | outside the shop | pacu ×1.6, piau ×1.5 |
+| Isca de fruta | — | outside the shop | pacu ×1.6, piau and curimba ×1.5 |
+
+At the first level each rod and spot can be used together, each column picks the best time and weather.
+Only baits available at that level compete with unbaited casts. Fruit is modelled separately.
+
+| Ponto | Vara | Nível | Sem isca | Melhor opção disponível | Isca de fruta (simulação) |
+|---|---|---|---|---|---|
+| Rio do quintal | Vara de bambu | 1 | 8.32 | Sem isca 8.32 | 8.04 |
+| Rio do quintal | Vara de cobre | 12 | 19.48 | Isca viva 24.49 | 20.43 |
+| Rio do quintal | Vara de prata | 24 | 105.68 | Massa de fubá 121.90 | 126.50 |
+| Rio da estrada | Vara de bambu | 18 | 8.21 | Sem isca 8.21 | 8.08 |
+| Rio da estrada | Vara de cobre | 18 | 17.44 | Isca viva 19.51 | 17.66 |
+| Rio da estrada | Vara de prata | 24 | 85.40 | Isca de tucunaré 98.22 | 89.57 |
 
 The table compares each bait with fishing unbaited at the same rod's best open spot, after deducting bait cost
 per landed fish. Values are réis per energy. Shorter waits save time without changing the number of casts per
 energy. Each rod uses the spots available at its unlock level, including hypothetical comparisons with baits
 sold at higher levels.
 
-| Isca | Vara de bambu: melhor lugar | Vara de bronze: melhor lugar | Vara de prata: melhor lugar | Vara de ouro: melhor lugar |
+| Isca | Vara de bambu: melhor lugar | Vara de cobre: melhor lugar | Vara de prata: melhor lugar | Vara de ouro: melhor lugar |
 |---|---|---|---|---|
-| Sem isca | 8 (+0.0%) | 22 (+0.0%) | 165 (+0.0%) | 334 (+0.0%) |
-| Minhoca (1 réis) | 7 (-5.6%) | 21 (-2.0%) | 165 (-0.3%) | 333 (-0.1%) |
-| Massa de fubá (2 réis) | 7 (-12.5%) | 20 (-9.2%) | 169 (+2.4%) | 239 (-28.3%) |
-| Isca viva (3 réis) | 7 (-12.9%) | 25 (+15.3%) | 145 (-12.2%) | 297 (-11.1%) |
-| Isca boa (25 réis) | -3 (-134.3%) | 13 (-37.9%) | 202 (+22.1%) | 304 (-9.0%) |
-| Isca de tucunaré (40 réis) | 8 (+0.0%) | 22 (+0.0%) | 263 (+59.2%) | 334 (+0.0%) |
-| Isca de fruta | 8 (+0.1%) | 21 (-5.2%) | 193 (+16.6%) | 240 (-28.0%) |
+| Sem isca | 8 (+0.0%) | 19 (+0.0%) | 106 (+0.0%) | 334 (+0.0%) |
+| Minhoca (1 réis) | 8 (-5.3%) | 19 (-2.3%) | 105 (-0.4%) | 333 (-0.1%) |
+| Massa de fubá (2 réis) | 7 (-14.1%) | 19 (-0.4%) | 122 (+15.3%) | 239 (-28.3%) |
+| Isca viva (3 réis) | 7 (-12.0%) | 24 (+25.7%) | 100 (-5.3%) | 297 (-11.1%) |
+| Isca boa (25 réis) | -2 (-128.4%) | 12 (-39.5%) | 114 (+7.5%) | 304 (-9.0%) |
+| Isca de tucunaré (40 réis) | 8 (+0.0%) | 19 (+0.0%) | 106 (+0.0%) | 334 (+0.0%) |
+| Isca de fruta | 8 (-3.4%) | 20 (+4.9%) | 126 (+19.7%) | 240 (-28.0%) |
 
-On silver at Nível 24 the lagoon by day pays 165.28 without bait and 263.20 after the tucunaré lure
-(40 per landing from Nível 18), +59.2% compared with the old model's +58.0%. This is about 48% of
-morango. The 15–35% target applies to unbaited fishing. On bronze at Nível 18 that lure now activates
-in the lagoon and public river. It cuts lagoon income by day from 20.45 to 8.53 and can cost more
-than the sale proceeds on the public river at night.
+On silver in the home river the best available bait (massa) rises from 111.08 to 121.90 réis per energy
+compared with c5930d684. The hypothetical fruit lure rises from 125.29 to 126.50.
+The tucunaré lure activates only at the public river by day without rain. At Nível 24 with silver
+it raises the return from 83.76 to 98.22 réis per energy after bait costs.
 
 ## Prizes: rare fish are rare and worth it
 
@@ -213,15 +232,17 @@ pending stock. Paid receipts and orders already drawn keep their recorded amount
 
 | Peixe | Lugar, vara | 1 em N lances | Preço Comum | Energia de lavoura | Dias de renda (DAY) |
 |---|---|---|---|---|---|
-| Traíra | lagoa, bronze | 7 | 65 | 0.9 | 0.01 |
-| Dourado | corredeira, bronze | 12 | 175 | 2.4 | 0.02 |
-| Piabanha | corredeira, bronze | 7 | 90 | 1.2 | 0.01 |
-| Piranha | lagoa, bronze | 9 | 70 | 1.0 | 0.01 |
-| Pacu | lagoa, prata | 16 | 1800 | 3.3 | 0.02 |
-| Pintado | rio, prata | 29 | 2000 | 3.7 | 0.02 |
-| Tucunaré | lagoa, prata | 25 | 4300 | 7.9 | 0.05 |
-| Truta | corredeira, prata | 8 | 500 | 0.9 | 0.01 |
-| Piracanjuba | corredeira, prata | 11 | 560 | 1.0 | 0.01 |
+| Traíra | rio, bronze | 3 | 65 | 0.9 | 0.01 |
+| Dourado | rio, bronze | 9 | 175 | 2.4 | 0.02 |
+| Piabanha | estrada, bronze | 13 | 90 | 1.2 | 0.01 |
+| Piranha | estrada, bronze | 27 | 70 | 1.0 | 0.01 |
+| Pacu | rio, prata | 44 | 1800 | 3.3 | 0.02 |
+| Pintado | rio, prata | 19 | 2000 | 3.7 | 0.02 |
+| Tucunaré | estrada, prata | 99 | 4300 | 7.9 | 0.05 |
+| Truta | estrada, prata | 6 | 500 | 0.9 | 0.01 |
+| Matrinxã | rio, prata | 15 | 1900 | 3.5 | 0.02 |
+| Piracanjuba | estrada, prata | 8 | 560 | 1.0 | 0.01 |
+| Jaú | rio, prata | 75 | 4600 | 8.4 | 0.05 |
 | Arraia | barco, prata | 54 | 6200 | 11.3 | 0.07 |
 | Pirarucu | barco, ouro | 190 | 88000 | 64.2 | 0.73 |
 
@@ -252,13 +273,16 @@ be kept, as under the real law.
 | Peixe | Piracema (1/nov–28/fev) | Concurso da semana |
 |---|---|---|
 | Lambari | pode levar | sim |
+| Canivete | pode levar | sim |
 | Tilápia | pode levar (de fora) | sim |
 | Cará | pode levar | sim |
 | Piau | soltar | sim |
+| Curimba | pode levar | sim |
 | Cascudo | soltar | sim |
 | Bagre | pode levar | sim |
 | Mandi | soltar | sim |
 | Jeju | pode levar | sim |
+| Sarapó | pode levar | sim |
 | Traíra | pode levar | sim |
 | Dourado | soltar | sim |
 | Piabanha | soltar | sim |
@@ -267,12 +291,14 @@ be kept, as under the real law.
 | Pintado | soltar | sim |
 | Tucunaré | pode levar (de fora) | sim |
 | Truta | pode levar (de fora) | sim |
+| Matrinxã | pode levar | sim |
 | Piracanjuba | soltar | sim |
+| Jaú | pode levar | sim |
 | Arraia | pode levar | — |
 | Pirarucu | pode levar | — |
 
-The design simulation assigns no sale value to released fish. Bronze still earns 17.77 réis per energy
-and silver 105.45 at their best open spots, above the 15% floor. This models a future release rule.
+The design simulation assigns no sale value to released fish. Bronze still earns 18.54 réis per energy
+and silver 83.30 at their best open spots, above the 15% floor. This models a future release rule.
 
 ## Minigame: rhythm
 

@@ -3,7 +3,7 @@ import { DAY_MS, HOUR_MS } from '../constants/time'
 import { REPUTATION_POINTS } from '../constants/reputation'
 import { addReputation, orderPayFor } from '../social/reputation'
 import { bitePool } from '../fishing/bitePool'
-import { fishItemId } from '../fishing/catalogue'
+import { fishItemId, rodRank } from '../fishing/catalogue'
 import { homeSpotOf, rodOfDoc, spotLockedUntil } from '../fishing/fishing'
 import { addItem, removeItem, totalOf, type ItemUnits } from '../inventory/inventory'
 import { fitsInBag } from '../inventory/bag'
@@ -16,7 +16,7 @@ import type { EpochMs, ItemStack, PlayerDoc, VillageOrder } from '../player/Play
 import { awardXp } from '../progress/awardXp'
 import { dayIncomeAt } from '../progress/dayIncome'
 import { levelSpan } from '../progress/level'
-import { BRAZIL_UTC_OFFSET_MS, brazilDayFrom } from '../time/brazilTime'
+import { BRAZIL_UTC_OFFSET_MS, brazilDayFrom, isBrazilNight } from '../time/brazilTime'
 import { VILLAGE_NPC, type VillageNpcId } from './villageNpcs'
 
 /**
@@ -67,25 +67,25 @@ interface Candidate {
 }
 
 /** Items this player can produce now for what an NPC wants, each with its cap. */
-function candidatesFor(doc: PlayerDoc, want: (typeof WANTS)[OrderNpc][number]): Candidate[] {
+function candidatesFor(doc: PlayerDoc, want: (typeof WANTS)[OrderNpc][number], fish: readonly string[]): Candidate[] {
   if (want === 'crops') {
     return seedsUnlockedAt(doc.progress.level).map((crop) => ({
       itemId: crop.id,
       maxQty: crop.units * ORDERS.maxHarvests,
     }))
   }
-  if (want === 'fish') return catchableFish(doc).map((itemId) => ({ itemId, maxQty: ORDERS.maxFish }))
+  if (want === 'fish') return fish.map((itemId) => ({ itemId, maxQty: ORDERS.maxFish }))
   return [{ itemId: want, maxQty: ORDERS.maxMaterials }]
 }
 
-/** Fish the farm's own water gives this player's rod, by day or by night, once their Nível opens it; none without water. */
-function catchableFish(doc: PlayerDoc): string[] {
+/** Fish the farm's own water gives this player's rod, at the time and weather of the draw, once their Nível opens it; none without water. */
+function catchableFish(doc: PlayerDoc, night: boolean, rain: boolean): string[] {
   const spot = homeSpotOf(doc)
   if (!spot || spotLockedUntil(doc, spot) !== null) return []
   const rod = rodOfDoc(doc).id
-  const ids = new Set<string>()
-  for (const night of [false, true]) for (const [fish] of bitePool(spot, rod, night)) ids.add(fishItemId(fish))
-  return [...ids]
+  return bitePool(spot, rod, night, undefined, rain)
+    .filter(([fish, share]) => rodRank(fish.rod) <= rodRank(rod) && share >= ORDERS.minBiteShare)
+    .map(([fish]) => fishItemId(fish))
 }
 
 /** An order's pay for `qty` units of an item: the factor over the box's plain price, in whole réis. */
@@ -104,17 +104,24 @@ export function orderBudget(level: number): number {
 }
 
 /** Draws a board day's orders: 2 or 3 NPCs, each asking one affordable item in as many units as their share allows. */
-export function drawOrders(doc: PlayerDoc, random: () => number): VillageOrder[] {
+export function drawOrders(doc: PlayerDoc, random: () => number, night = false, rain = false): VillageOrder[] {
   const { min, max } = ORDERS.perDay
   const count = min + Math.floor(random() * (max - min + 1))
   const share = orderBudget(doc.progress.level) / count
   const npcs = shuffled(ORDER_NPCS, random).slice(0, count)
+  // If both post orders, leave wood to Cedinho when he cannot ask for a fish.
+  const fish = npcs.includes(VILLAGE_NPC.cedinho) ? catchableFish(doc, night, rain) : []
+  const reserveWood =
+    npcs.includes(VILLAGE_NPC.cedinho) &&
+    npcs.includes(VILLAGE_NPC.cida) &&
+    !fish.some((id) => orderPay(id, 1) <= share)
   const orders: VillageOrder[] = []
   for (const npc of npcs) {
     // Two NPCs never ask for the same item on one day (Dona Cida and Tio Cedinho both burn firewood).
     const asked = new Set(orders.map((order) => order.itemId))
+    if (reserveWood && npc === VILLAGE_NPC.cida) asked.add(MATERIAL_ID.lenha)
     const sized = WANTS[npc]
-      .flatMap((want) => candidatesFor(doc, want))
+      .flatMap((want) => candidatesFor(doc, want, fish))
       .filter((candidate) => !asked.has(candidate.itemId))
       .filter((candidate) => orderPay(candidate.itemId, 1) > 0 && orderPay(candidate.itemId, 1) <= share)
       .map((candidate) => sizedOrder(npc, candidate, share))
@@ -152,10 +159,10 @@ function sizedOrder(npc: OrderNpc, candidate: Candidate, share: number): Village
 }
 
 /** Today's board: drawn again when the board day turned since it was last drawn. Returns whether it was redrawn. */
-export function settleOrders(doc: PlayerDoc, now: EpochMs, random: () => number): boolean {
+export function settleOrders(doc: PlayerDoc, now: EpochMs, random: () => number, rain = false): boolean {
   const day = orderDay(now)
   if (doc.orders.day === day) return false
-  doc.orders = { day, list: drawOrders(doc, random) }
+  doc.orders = { day, list: drawOrders(doc, random, isBrazilNight(now), rain) }
   return true
 }
 
