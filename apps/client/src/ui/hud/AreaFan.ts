@@ -42,7 +42,7 @@ export class AreaFan {
     return this.slots.some((s) => s.slot === gameObject)
   }
 
-  /** Opens the fan centred over a point (the chip's area slot), its slots popping in. */
+  /** Opens the fan centred over the chip (Lucas 2026-12-27: lined up with it, clear of the microphone), its slots popping in. */
   open(choices: readonly AreaChoice[], centreX: number, bottomY: number): void {
     this.close()
     ensurePressedSlotTexture(this.scene, AREA_SLOT.key, AREA_SLOT.size)

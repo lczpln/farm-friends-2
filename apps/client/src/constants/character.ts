@@ -137,4 +137,10 @@ export const HELD_TOOL_WEAR: Readonly<Partial<Record<ToolId, string>>> = {
   vara: 'mao-vara',
 }
 /** The wear variant of each tier (index = tier): the start is the item's own colours (iron; the bamboo rod). */
-export const HELD_TOOL_TIER_VARIANT: readonly (string | undefined)[] = [undefined, 'bronze', 'prata', 'ouro']
+export const HELD_TOOL_TIER_VARIANT: readonly (string | undefined)[] = [
+  undefined,
+  'bronze',
+  'prata',
+  'ouro',
+  'diamante',
+]

@@ -48,6 +48,8 @@ export class FarmFeel {
       /** The paper naming the tool a thing asks for (#182). */
       toolNote: PaperNote
       audio: GameAudio
+      /** The player's own can, in its metal; only a farm has watering. */
+      canIcon?: () => string
       screen: () => ScreenSize
       /** The farmer on the screen: his middle and the top of his head (answers never sit on his face). */
       farmer: () => { x: number; headTop: number }
@@ -66,7 +68,7 @@ export class FarmFeel {
     feedback.on('levelUp', (event) => this.levelUp(event))
     feedback.on('worked', (event) => this.worked(event))
     feedback.on('canEmptied', (event) => this.canEmptied(event))
-    feedback.on('canRefused', () => this.parts.toast.show(CAN_FEEL.emptyHint, CAN_FEEL.icon))
+    feedback.on('canRefused', () => this.parts.toast.show(CAN_FEEL.emptyHint, this.canIcon()))
     feedback.on('canFilled', (event) => this.canFilled(event))
     feedback.on('noEnergy', () => {
       this.parts.audio.play(SOUND.denied)
@@ -214,15 +216,19 @@ export class FarmFeel {
     this.parts.hud.pulseEnergy()
   }
 
+  private canIcon(): string {
+    return this.parts.canIcon?.() ?? CAN_FEEL.icon
+  }
+
   /** The last drops: a low sputter and "Regador vazio" over the farmer. */
   private canEmptied(event: FeedbackEvents['canEmptied']): void {
-    this.parts.labels.rise(CAN_FEEL.empty, this.above(event), CAN_FEEL.icon, CAN_FEEL.labelMs)
+    this.parts.labels.rise(CAN_FEEL.empty, this.above(event), this.canIcon(), CAN_FEEL.labelMs)
     this.parts.audio.play(SOUND.drawWater, CAN_FEEL.lastDropsSemitones)
   }
 
   /** Water pours into the can: its sound and "Regador cheio" right over the farmer's hat (the event's point). */
   private canFilled(event: FeedbackEvents['canFilled']): void {
-    this.parts.labels.rise(CAN_FEEL.full, { x: event.screenX, y: event.screenY }, CAN_FEEL.icon, CAN_FEEL.labelMs)
+    this.parts.labels.rise(CAN_FEEL.full, { x: event.screenX, y: event.screenY }, this.canIcon(), CAN_FEEL.labelMs)
     this.parts.audio.play(SOUND.water)
     this.parts.audio.play(SOUND.drawWater)
   }

@@ -9,10 +9,10 @@ import type { AreaTool, ForgeTool, RepairId, VillageNpcId, WaterNeed, WorkAreaSh
 /** Keeps an amount and its unit on one line. */
 const unbroken = (text: string): string => text.replace(/ /g, '\u00a0')
 
-/** Formats a metal bar name in singular or plural according to its count. */
-const barLabel = (count: number, name: string): string => {
+/** Formats a forge material name in singular or plural according to its count. */
+const forgeMaterial = (count: number, name: string): string => {
   const lower = name.toLowerCase()
-  return count === 1 ? lower : lower.replace(/^barra /, 'barras ')
+  return count === 1 ? lower : lower.replace(/^barra /, 'barras ').replace(/^diamante$/, 'diamantes')
 }
 
 export const PAGE = {
@@ -227,6 +227,7 @@ export const AREA_SHAPE: Record<WorkAreaShape, string> = {
   one: 'Um canteiro',
   line: `Linha de ${workArea(0, 0, { shape: 'line', axis: 'u' }).length}`,
   cross: `Cruz de ${workArea(0, 0, { shape: 'cross', axis: 'u' }).length}`,
+  block: `Quadrado de ${workArea(0, 0, { shape: 'block', axis: 'u' }).length} canteiros`,
   square: `Quadrado de ${workArea(0, 0, { shape: 'square', axis: 'u' }).length} canteiros`,
 }
 
@@ -238,11 +239,11 @@ export const TOOL_NAME: Record<ForgeTool, string> = {
 }
 export const AREA_TOOL_LABEL: Record<AreaTool, string> = { enxada: 'Enxada', regador: 'Regador' }
 /** Tier names by tier number: 0 is the start tool. */
-export const TIER_NAME = ['ferro', 'cobre', 'prata', 'ouro'] as const
+export const TIER_NAME = ['ferro', 'cobre', 'prata', 'ouro', 'diamante'] as const
 export const toolWithTier = (tool: ForgeTool, tier: number): string =>
   `${TOOL_NAME[tool]} de ${TIER_NAME[tier] ?? ''}`.trim()
 /** How each tier's icon id ends: the start tool has no ending, and copper keeps the id `bronze` it had. */
-const TIER_ICON_SUFFIX = ['', '-bronze', '-prata', '-ouro'] as const
+const TIER_ICON_SUFFIX = ['', '-bronze', '-prata', '-ouro', '-diamante'] as const
 /** Icon id of a tool at a tier. */
 export const toolIcon = (tool: ForgeTool, tier: number): string => `ferramenta-${tool}${TIER_ICON_SUFFIX[tier] ?? ''}`
 
@@ -266,13 +267,15 @@ export const CAN = {
 export const FORGE = {
   title: 'Forja da Dona Cida',
   intro: (open: string, close: string): string =>
-    `Fale com a Dona Cida das ${open} às ${close} para melhorar sua ferramenta na hora. Se a forja estiver fechada, deixe o pedido no mural da porta: o Danilo entrega à meia-noite.`,
-  head: ['Ferramenta', 'Cobre', 'Prata', 'Ouro'],
-  cell: (level: number, reis: string, bars: number, barName: string): string =>
-    `Nível ${level} · ${reis} · ${unbroken(`${bars} ${barLabel(bars, barName)}`)}`,
+    `Converse com a Dona Cida das ${open} às ${close} e a ferramenta fica pronta na hora. Com a forja fechada, faça o pedido no mural da porta: o Danilo entrega à meia-noite.`,
+  head: ['Ferramenta', 'Cobre', 'Prata', 'Ouro', 'Diamante'],
+  cell: (level: number, reis: string, qty: number, material: string): string =>
+    `Nível ${level} · ${reis} · ${unbroken(`${qty} ${forgeMaterial(qty, material)}`)}`,
   barsTitle: 'Barras',
-  smelt: (ores: number, bars: readonly string[], goldPrice: string): string =>
-    `Junte ${ores} minérios do mesmo metal e peça à Dona Cida para fundir. Eles viram uma barra (${bars.join(', ').toLowerCase()}), pronta na manhã seguinte. As barras são usadas em ferramentas, obras e máquinas. O minério de ouro também pode ser vendido por ${goldPrice}.`,
+  smeltFee: (barName: string, fee: string): string => `${fee} a ${barName.toLowerCase()}`,
+  /** `fees`: what each bar costs to smelt, by `smeltFee`. */
+  smelt: (ores: number, fees: readonly string[], goldPrice: string): string =>
+    `Junte ${ores} minérios do mesmo metal e peça para fundir na forja. Eles viram uma barra, pronta na manhã seguinte. A Dona Cida cobra ${fees.join(', ')}. As barras servem para ferramentas, obras e máquinas. O minério de ouro também pode ser vendido por ${goldPrice}.`,
 } as const
 
 export const CARPENTRY = {
@@ -327,7 +330,7 @@ export const MINE = {
   oddsNote:
     'Mostra, em porcentagem, a chance de cada pedra do andar conter aquele minério. Nos andares mais fundos, a diferença restante corresponde às gemas (veja a tabela abaixo).',
   gems: (floors: { amethyst: number; topaz: number; diamond: number }): string =>
-    `Nos andares mais fundos aparecem gemas, que servem para vender: ametista a partir do andar ${floors.amethyst}, topázio imperial a partir do ${floors.topaz} e diamante a partir do ${floors.diamond}.`,
+    `Lá no fundo aparecem gemas: ametista a partir do andar ${floors.amethyst}, topázio imperial a partir do ${floors.topaz} e diamante a partir do ${floors.diamond}. Todas podem ser vendidas, e com o diamante a Dona Cida forja as melhores ferramentas.`,
   gemOddsTitle: 'Chance de cada gema por andar',
   gemOddsHead: ['Andar', 'Ametista', 'Topázio', 'Diamante'],
   pickaxe: (tier: string, level: number | undefined): string =>
@@ -361,23 +364,26 @@ export const FISHING = {
     stars:
       'Para pegar peixes com estrelas, acerte bem os toques e não caia nas fintas. Seu nível também ajuda — as iscas não alteram as estrelas.',
     piracema: (from: string, to: string): string =>
-      `De ${from} a ${to} é época de piracema, quando os peixes sobem o rio para se reproduzir. As espécies marcadas na tabela ainda mordem e dão XP, mas são devolvidas à água.`,
+      `De ${from} a ${to} é piracema. A soltura dos peixes marcados na tabela ainda não está ativa no jogo.`,
   },
-  rain: (faster: string): string => `Na chuva, os peixes mordem mais depressa: a espera cai ${faster}.`,
-  fishHead: ['Peixe', 'Vara indicada', 'Tamanho', 'Venda', 'Onde', 'Raridade'],
+  rain: (faster: string): string =>
+    `Chuva e tempestade atraem as mesmas espécies. Nas duas, a espera fica ${faster} menor.`,
+  fishHead: ['Peixe', 'Quando', 'Onde', 'Venda', 'Vara indicada', 'Tamanho', 'Raridade'],
   howTitle: 'Como pescar',
   tipsTitle: 'Varas, estrelas e piracema',
   fishTitle: 'Peixes',
   how: {
     cast: 'Toque na água e escolha Pescar. Quando a boia afundar, toque rápido para fisgar.',
     fight:
-      'Na disputa com o peixe, toque no momento em que os dois aros se juntarem. Cada acerto enche a barra — quando completar, o peixe é seu.',
-    feint: 'Aro vermelho é finta do peixe: não toque.',
-    night: (fish: string): string => `Estes peixes só mordem à noite: ${fish}.`,
-    album:
-      'Todos os peixes que você já pescou ficam registrados no Álbum de pesca, no seu perfil, junto com o maior tamanho de cada um.',
+      'Na disputa, toque quando os dois aros se juntarem. Cada acerto enche a barra. Quando ela ficar cheia, o peixe é seu.',
+    feint: 'Aro vermelho é finta do peixe. Não toque nele.',
+    timing: (day: number, night: number): string =>
+      `O clima que conta é o do rio na hora do lançamento. O horário que vale é o da mordida. O dia vai das ${day}h às ${night}h, no horário de Brasília. O resto é noite.`,
+    album: 'Os peixes que você já pegou ficam no Álbum de pesca, no seu perfil, com o maior tamanho de cada um.',
   },
-  nightTag: 'só à noite',
+  period: { day: 'Dia', night: 'Noite', both: 'Dia e noite' },
+  rainLabel: 'com chuva',
+  dryLabel: 'sem chuva',
   size: (min: number, max: number): string => `${min} a ${max} cm`,
   piracemaTag: 'piracema',
   exoticTag: 'livre na piracema',
@@ -385,8 +391,8 @@ export const FISHING = {
   rodsHead: ['Vara', 'Nível', 'Preço'],
   starter: 'Inicial',
   shop: (count: number) =>
-    `A Ana vende varas e iscas na vila e, na primeira conversa, dá de presente uma lata com ${count} minhocas. À noite, você pode encomendar pelo mural dela e receber pelo correio à meia-noite.`,
-  bait: 'Selecione a vara ou a isca na Bolsa e toque em Usar. Dá para pescar sem isca; quando usar, ela só é consumida se você conseguir puxar um peixe.',
+    `A Ana vende varas e iscas na vila. Na primeira conversa, ela dá uma lata com ${count} minhocas. À noite, peça no mural dela e a encomenda chega pelo correio à meia-noite.`,
+  bait: 'Escolha a vara ou a isca na Bolsa e toque em Usar. Dá para pescar sem isca. A isca não muda o horário nem o clima de cada espécie. Se nenhum dos peixes que ela atrai puder morder, você guarda a isca. A minhoca reduz a espera em qualquer condição.',
   spotsTitle: 'Onde pescar',
   spotsHead: ['Ponto', 'Nível', 'Onde fica'],
   baitsTitle: 'Iscas',
@@ -396,10 +402,8 @@ export const FISHING = {
     rio: 'Na sua fazenda, se ela for de Beira do rio.',
     estrada:
       'Do outro lado da ponte da sua fazenda, depois de consertada. É um rio público, onde você pesca com outros jogadores.',
-    corredeira: 'Na sua fazenda, se ela for de Serra.',
-    lagoa: 'Na sua fazenda, se ela for de Mata.',
   } as Record<string, string>,
-  spotFriend: 'Você também pode pescar nas águas da fazenda de um amigo, respeitando o nível exigido pelo local.',
+  spotFriend: 'Você também pode pescar no quintal de um amigo de Beira do rio.',
   month: (day: number, month: number): string => `${day}/${month}`,
 } as const
 
@@ -424,6 +428,7 @@ export const WILDS = {
   pricesHead: ['Material', 'Venda'],
   pricesNote: 'Vale mais a pena guardar a lenha e a pedra: as obras do Tio Cedinho pedem bastante das duas.',
   factsTitle: 'Árvores, tocos e mato',
+  axe: 'As batidas da tabela são com o machado mais simples que corta cada coisa. Cada metal melhor economiza uma batida, até sobrar uma só.',
   stump: (regrow: string, sapling: string): string =>
     `Se você deixar o toco no chão, a árvore volta a crescer em ${regrow} (a muda aparece ${sapling} antes).`,
   stumpSeed: (odds: string): string =>
@@ -586,5 +591,5 @@ export const BAG = {
     'Selecione um item e use os botões de menos e mais para escolher a quantidade. Toque no número para alternar direto entre uma unidade e o máximo.',
   bamboo:
     'A vara de bambu ocupa um espaço na Bolsa. Se estiver usando outra vara, você pode guardá-la no Baú, mas não pode vendê-la nem enviá-la de presente.',
-  tabs: 'Na aba Bolsa, toque em Guardar para mover itens ao Baú; na aba Baú, toque em Retirar para trazê-los de volta. Se a Bolsa tiver itens que já existem no Baú com a mesma qualidade, aparece um botão redondo no topo para guardar todos iguais de uma vez.',
+  tabs: 'Na aba Bolsa, toque em Guardar para levar itens ao Baú. Na aba Baú, toque em Retirar para trazê-los de volta. Se já houver itens iguais e da mesma qualidade no Baú, aparece um botão redondo no topo da aba Bolsa. Toque nele para guardar todos os iguais de uma vez, até onde couber.',
 } as const

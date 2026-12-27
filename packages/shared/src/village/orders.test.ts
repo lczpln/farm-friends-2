@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
+import { seededRandom } from '../fishing/rhythm'
 import { ORDERS } from '../constants/orders'
 import { HOUR_MS } from '../constants/time'
 import type { Biome } from '../account/biomes'
@@ -89,17 +90,59 @@ describe('the village order board', () => {
   })
 
   it("asks for fish of the farm's own water only once the Nível opens it (#404)", () => {
-    const fishOrdered = (level: number) => {
-      const doc = player(level, 'serra')
+    const fishOrdered = (level: number, biome: Biome) => {
+      const doc = player(level, biome)
       doc.tools.tiers.vara = 1
       return Array.from({ length: 80 }, (_, i) => drawOrders(doc, dice(i + 1))).some((orders) =>
         orders.some((order) => itemInfo(order.itemId)!.kind === 'fish'),
       )
     }
-    // The serra farm's corredeira opens at Nível 5.
-    expect(fishOrdered(4)).toBe(false)
-    expect(fishOrdered(5)).toBe(true)
+    expect(fishOrdered(5, 'serra')).toBe(false)
+    expect(fishOrdered(24, 'serra')).toBe(false)
+    expect(fishOrdered(11, 'mata')).toBe(false)
+    expect(fishOrdered(12, 'mata')).toBe(false)
+    expect(fishOrdered(12, 'rio')).toBe(true)
   })
+
+  it.each([
+    [false, false, ['lambari', 'tilapia']],
+    [true, true, ['bagre', 'piau']],
+  ] as const)('draws fish orders available now at home, night=%s rain=%s', (night, rain, ids) => {
+    const doc = player(12)
+    const fish = Array.from({ length: 80 }, (_, i) => drawOrders(doc, dice(i + 1), night, rain))
+      .flat()
+      .filter((o) => o.itemId.startsWith('peixe-'))
+    expect(fish.length).toBeGreaterThan(0)
+    for (const order of fish) expect(ids).toContain(order.itemId.slice(6))
+  })
+
+  it('leaves rare fish and higher rod groups off the board', () => {
+    const doc = player(22)
+    expect(drawOrders(doc, seededRandom(7), false, true).map((o) => o.itemId)).not.toContain('peixe-jau')
+    for (let tier = 0; tier < 3; tier++) {
+      doc.tools.tiers.vara = tier
+      for (let seed = 1; seed <= 120; seed++) {
+        const orders = drawOrders(doc, seededRandom(seed), false, true)
+        for (const o of orders)
+          if (o.itemId.startsWith('peixe-'))
+            expect(['peixe-canivete', 'peixe-curimba', ...(tier ? ['peixe-dourado'] : [])]).toContain(o.itemId)
+      }
+    }
+  })
+
+  it.each(['rio', 'mata', 'serra', 'campo'] as const)(
+    'reserves firewood for Cedinho on %s farms when he has no other option',
+    (biome) => {
+      for (const level of [1, 12, 22, 36]) {
+        const doc = player(level, biome)
+        for (let seed = 1; seed <= 100; seed++) {
+          const orders = drawOrders(doc, seededRandom(seed), false, true)
+          expect([2, 3]).toContain(orders.length)
+          expect(new Set(orders.map((o) => o.itemId)).size).toBe(orders.length)
+        }
+      }
+    },
+  )
 
   it('caps the units: variety, not volume', () => {
     for (let seed = 1; seed <= 40; seed++) {

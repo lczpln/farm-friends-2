@@ -2,6 +2,7 @@
 import {
   BAR_ITEM_NAMES,
   SMELT,
+  smeltPrice,
   BAR_OF_ORE,
   GOLD_ORE_SELL_PRICE,
   VILLAGE_CLOSE_MINUTE,
@@ -36,7 +37,7 @@ function forgeTable(): HTMLElement {
         'span',
         {},
         el('i', { class: `wk-ponto wk-ponto-${step.tier}` }),
-        FORGE.cell(step.level, reis(step.reis), step.bars, step.barName),
+        FORGE.cell(step.level, reis(step.reis), step.qty, step.materialName),
       ),
     ),
   ])
@@ -44,7 +45,9 @@ function forgeTable(): HTMLElement {
 }
 
 export function toolsSection(): HTMLElement {
-  const smelt = Object.entries(BAR_OF_ORE).map(([, barId]) => BAR_ITEM_NAMES[barId] ?? barId)
+  const fees = Object.entries(BAR_OF_ORE).map(([oreId, barId]) =>
+    FORGE.smeltFee(BAR_ITEM_NAMES[barId] ?? barId, reis(smeltPrice(oreId, 1))),
+  )
   return wikiSection(
     SECTION.tools,
     SECTION_TEXT.ferramentas.title,
@@ -58,7 +61,7 @@ export function toolsSection(): HTMLElement {
       el('p', {}, FORGE.intro(hourOf(VILLAGE_OPEN_MINUTE), hourOf(VILLAGE_CLOSE_MINUTE))),
       forgeTable(),
       heading3(FORGE.barsTitle, 'barra-cobre'),
-      el('p', {}, FORGE.smelt(SMELT.oresPerBar, smelt, reis(GOLD_ORE_SELL_PRICE))),
+      el('p', {}, FORGE.smelt(SMELT.oresPerBar, fees, reis(GOLD_ORE_SELL_PRICE))),
     ),
   )
 }

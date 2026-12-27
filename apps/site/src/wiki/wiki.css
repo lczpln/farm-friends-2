@@ -695,9 +695,16 @@ tr:last-child td {
     font-size: 14px;
   }
 
-  .wk-compacta td:nth-child(5) {
+  .wk-compacta td:nth-child(2),
+  .wk-compacta td:nth-child(3) {
     flex-basis: 100%;
+    padding-right: 0;
+  }
+
+  .wk-compacta td:nth-child(4) {
     order: 4;
+    margin-left: auto;
+    padding-right: 0;
   }
 
   .wk-empilha thead {
@@ -767,6 +774,10 @@ tr:last-child td {
 
 .wk-ponto-3 {
   --metal: #e0b030;
+}
+
+.wk-ponto-4 {
+  --metal: #a4dcf0;
 }
 
 /* The section chips run past the edge: a fade says there is more to scroll. */

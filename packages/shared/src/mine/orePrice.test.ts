@@ -9,14 +9,15 @@ import { GEM_SELL_PRICE, GOLD_ORE_SELL_PRICE, ORE_ITEM_ID } from './ores'
 
 const PRATA = 2
 const OURO = 3
+const DIAMANTE = 4
 /** From the prata pickaxe (Nível 22), which opens the first ore that sells, to the last seed's. */
-const LEVELS = [22, 26, 30, 35, 41]
+const LEVELS = [22, 26, 30, 35, 41, 50]
 const SOLD = [MINE_ORE.gold, MINE_ORE.amethyst, MINE_ORE.topaz, MINE_ORE.diamond]
 
 describe('prices of the ores that sell (#181, Lucas 2026-12-26)', () => {
   it('pays less per energy than the newest seed, even for the best rock, with every pickaxe that opens it', () => {
     for (const ore of SOLD) {
-      for (const tier of [PRATA, OURO].filter((t) => t >= MINE_ORE_MIN_PICKAXE_TIER[ore])) {
+      for (const tier of [PRATA, OURO, DIAMANTE].filter((t) => t >= MINE_ORE_MIN_PICKAXE_TIER[ore])) {
         for (const level of LEVELS.filter((l) => l >= PICKAXE_TIER_LEVEL[tier]!)) {
           expect(oreReisPerEnergy(ore, tier), `${ore}, pickaxe ${tier}, Nível ${level}`).toBeLessThan(
             newestSeedReisPerEnergy(level),
@@ -41,6 +42,7 @@ describe('prices of the ores that sell (#181, Lucas 2026-12-26)', () => {
       [PRATA, PICKAXE_TIER_LEVEL[PRATA]!],
       [PRATA, 30],
       [OURO, PICKAXE_TIER_LEVEL[OURO]!],
+      [DIAMANTE, PICKAXE_TIER_LEVEL[DIAMANTE]!],
     ] as const) {
       for (let band = 0; band < MINE_BANDS; band++) {
         const { reis, energy } = bandIncome(band, tier)

@@ -81,15 +81,15 @@ export const FARMS = {
     'Ao criar sua fazenda, o jogo sorteia um destes quatro tipos. A escolha é permanente, e cada bioma tem suas vantagens.',
   head: ['Fazenda', 'Pesca', 'Terra molhada', 'Para catar', 'Temperatura'],
   spot: (name: string, level: number): string => `${name}, nível ${level}`,
-  noSpot: 'Só no Rio da estrada',
+  noSpot: 'Sem pesca no quintal',
   soil: ['Dura mais', 'Dura bem', 'Normal', 'Seca mais rápido'],
   climate: (min: number, max: number): string => `${min} a ${max} °C`,
   aboutTitle: 'Como é cada tipo',
   about: {
-    rio: 'Ótima para quem gosta de pescar: tem um riacho passando no quintal e a terra segura bem a umidade.',
-    mata: 'Cercada de árvores e com uma lagoa exclusiva. As tardes são mais frescas do que no Campo.',
+    rio: 'Ótima para quem gosta de pescar. O riacho passa no quintal e a terra segura bem a umidade.',
+    mata: 'A lagoa da Mata é poluída e não dá para pescar nela. Suas tardes são mais frescas que as do Campo.',
     serra:
-      'A mais fria de todas. Excelente para hortaliças de clima ameno, mas é onde a geada aparece com mais frequência.',
+      'A mais fria de todas. É ótima para hortaliças de clima fresco, mas é onde a geada mais aparece. Para pescar, visite um amigo com rio ou vá ao Rio da estrada.',
     campo:
       'A mais quente, ideal para culturas de calor. Em compensação, a terra seca mais rápido e não há água para pescar no quintal.',
   } satisfies Record<Biome, string>,
@@ -223,7 +223,7 @@ export const REPAIR_USE: Partial<Record<RepairId, string>> = {
 export const REPAIR_USE_TEXT = {
   title: 'Para que serve cada obra',
   recipes: 'Receitas do forno a lenha',
-  eating: `Para comer um prato, abra a Bolsa na sua fazenda e toque em Comer (se a energia já estiver cheia, o prato não é gasto). Depois de comer, é preciso aguardar ${OVEN.satietyHours} horas para comer novamente, mesmo que seja outro prato — toque no ícone de prato abaixo da barra de energia para ver quanto tempo falta.`,
+  eating: `Na sua fazenda, abra a Bolsa e toque em Comer. Se a energia estiver cheia, o prato fica na Bolsa. Depois de comer, espere ${OVEN.satietyHours} horas para comer de novo, mesmo que escolha outro prato. Toque no ícone do prato abaixo da barra de energia para ver quanto tempo falta.`,
   ingredient: (name: string, units: number) => (units === 1 ? name : name.replace(/m$/, 'n') + 's'),
   recipeHead: ['Receita', 'Nível', 'Ingrediente', 'Preparo', 'Energia', 'Venda sem estrelas'],
   orchardTitle: 'Árvores frutíferas',
@@ -274,8 +274,8 @@ export const FRIENDS = {
     `Envie presentes pela lista de amigos: até ${perDay} itens por dia no total (enfeites não podem ser enviados). O presente fica aguardando no correio até a pessoa abrir.`,
   visitTitle: 'Visitar um amigo',
   visit:
-    'Siga pela Trilha até a porteira do amigo, toque nela (ou na placa com o nome) e escolha Visitar. A visita é gratuita e funciona mesmo quando ele está offline.',
-  fish: 'Você pode pescar nas águas da fazenda dele — e o peixe fica com você.',
+    'Siga a Trilha até a porteira dele, toque nela ou na placa com o nome e escolha Visitar. A viagem é de graça, e ele não precisa estar jogando.',
+  fish: 'Se a fazenda for de Beira do rio, você pode pescar lá. O peixe é seu.',
   help: (minutes: number): string =>
     `Durante o dia, toque em uma obra do Tio Cedinho para acelerar o trabalho em ${minutes} minutos (cada amigo pode ajudar uma vez por obra).`,
   theftLead: 'Se tiver coragem, dá até para roubar parte da colheita. Entenda as regras e como se proteger em ',
@@ -345,8 +345,8 @@ export const PLACES = {
   riverTitle: 'Rio da estrada',
   river: {
     open: (level: number): string =>
-      `A partir do nível ${level}, peça ao Tio Cedinho para consertar a ponte da sua fazenda (cada jogador conserta a própria).`,
-    fish: 'Do outro lado da ponte, todos pescam no mesmo rio a qualquer hora — lá vivem espécies de todas as fazendas.',
-    show: 'Sempre que alguém fisga um peixe, ele aparece acima da cabeça do personagem para todos verem.',
+      `A partir do nível ${level}, peça ao Tio Cedinho para consertar a ponte da sua fazenda. Cada jogador conserta a sua.`,
+    fish: 'Do outro lado, todos pescam no mesmo rio, a qualquer hora. Ali vivem todas as espécies, mas cada uma tem seu horário e clima.',
+    show: 'Quando alguém pega um peixe, ele aparece em cima da cabeça da pessoa para todos verem.',
   },
 } as const

@@ -39,7 +39,8 @@ describe('work area shapes (#401)', () => {
     expect(shapesForTier(0)).toEqual(['one'])
     expect(shapesForTier(1)).toEqual(['one', 'line'])
     expect(shapesForTier(2)).toEqual(['one', 'line', 'cross'])
-    expect(shapesForTier(3)).toEqual([...WORK_AREA_SHAPES])
+    expect(shapesForTier(3)).toEqual(['one', 'line', 'cross', 'square'])
+    expect(shapesForTier(4)).toEqual([...WORK_AREA_SHAPES])
   })
 
   it('lays each shape around the centre, centre first', () => {
@@ -69,6 +70,19 @@ describe('tilling and watering an area (#401)', () => {
     const worked = tillArea(ctx, 3, 3, SQUARE)
     expect(worked).toHaveLength(9)
     expect(ctx.doc.energy.current).toBe(100 - 11)
+  })
+
+  it('works a 5x5 with the diamond tools: 18 energy to till, 8 energy and 25 charges to water', () => {
+    const ctx = farm(4)
+    const block: WorkArea = { shape: 'block', axis: 'u' }
+    const tilled = tillArea(ctx, 3, 3, block) as { u: number; v: number }[]
+    expect(new Set(keys(tilled)).size).toBe(25)
+    expect(ctx.doc.energy.current).toBe(100 - 18)
+    expect(waterArea(ctx, 3, 3, block)).toHaveLength(25)
+    expect(ctx.doc.energy.current).toBe(100 - 18 - 8)
+    expect(ctx.doc.tools.canCharges).toBe(80 - 25)
+    // Short of water it works the inner plots first.
+    expect(keys(tilled).slice(0, 9).sort()).toEqual(keys(workArea(3, 3, SQUARE)).sort())
   })
 
   it('skips plots already tilled and pays only for the rest', () => {

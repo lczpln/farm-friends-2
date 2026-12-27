@@ -23,7 +23,8 @@ export const ORE_ITEM_IDS: readonly string[] = Object.values(ORE_ITEM_ID)
 export const GOLD_ORE_SELL_PRICE = 2_000
 
 /**
- * The gems, only for selling for now (Lucas 2026-12-26). Same rule as gold: the best rock of each pays less per energy
+ * The gems (Lucas 2026-12-26): amethyst and topaz are only for selling, the diamond also makes the forge's last tools
+ * (Lucas 2026-12-27). Same rule as gold: the best rock of each pays less per energy
  * than a harvest of the newest seed at the Nível its pickaxe opens (orePrice.test.ts).
  */
 export const GEM_SELL_PRICE = { amethyst: 2_400, topaz: 3_600, diamond: 8_000 } as const

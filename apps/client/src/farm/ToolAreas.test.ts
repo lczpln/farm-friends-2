@@ -26,6 +26,7 @@ describe('ToolAreas (#401)', () => {
       { shape: 'line' },
       { shape: 'cross', lockedUntil: 16 },
     ])
-    expect(areas.choices('enxada', 3).every((c) => c.lockedUntil === undefined)).toBe(true)
+    expect(areas.choices('enxada', 3).at(-1)).toEqual({ shape: 'block', lockedUntil: 47 })
+    expect(areas.choices('enxada', 4).every((c) => c.lockedUntil === undefined)).toBe(true)
   })
 })

@@ -1,19 +1,17 @@
 import type { Biome } from '../account/biomes'
 import { ROD_GROUP_WEIGHT, SIZE_BANDS, FISH, NO_BAIT, type Bait, type Fish, type RodId, type SpotId } from './catalogue'
 
-/**
- * A farm's own water fishes its biome's home spot (Lucas, 2026-12-09): rio the yard river, serra the corredeira (opens
- * at Nível 5), mata the lagoa (Nível 12; spots open by Nível, #404). Campo farms have no water; they fish at the public river once it exists.
- */
+/** Only Rio has a fishable river. Everybody can fish on visits and at the public river. */
 export const HOME_SPOT_BY_BIOME: Readonly<Record<Biome, SpotId | null>> = {
   rio: 'rio',
-  serra: 'corredeira',
-  mata: 'lagoa',
+  serra: null,
+  mata: null,
   campo: null,
 }
 
 /** The weight of one fish's bites at a spot (0 = never bites there then). */
-export function biteWeight(f: Fish, spot: SpotId, rod: RodId, night: boolean, bait: Bait): number {
+export function biteWeight(f: Fish, spot: SpotId, rod: RodId, night: boolean, bait: Bait, rain = false): number {
+  if (spot !== 'barco' && f.rain !== rain) return 0
   const w = f.spots[spot]
   if (!w) return 0
   return w[night ? 1 : 0] * (bait.attracts[f.id] ?? 1) * ROD_GROUP_WEIGHT[rod][f.rod]
@@ -25,9 +23,10 @@ export function bitePool(
   rod: RodId,
   night = false,
   bait: Bait = NO_BAIT,
+  rain = false,
   fishList: readonly Fish[] = FISH,
 ): [Fish, number][] {
-  const weighted = fishList.map((f): [Fish, number] => [f, biteWeight(f, spot, rod, night, bait)])
+  const weighted = fishList.map((f): [Fish, number] => [f, biteWeight(f, spot, rod, night, bait, rain)])
   const total = weighted.reduce((s, [, w]) => s + w, 0)
   return total ? weighted.filter(([, w]) => w).map(([f, w]) => [f, w / total]) : []
 }

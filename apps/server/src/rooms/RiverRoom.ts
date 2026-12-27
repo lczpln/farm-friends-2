@@ -111,7 +111,9 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     if (placeRefusal) return this.refuse(client, doc, message.seq, placeRefusal)
     // The sky over the water is the server's to read (#305): a cast in the rain gets a bite sooner.
     const command: VisitorCommand =
-      parsed.type === FARM_COMMAND.cast ? { ...parsed, rain: this.sky.isRaining() } : parsed
+      parsed.type === FARM_COMMAND.cast
+        ? { ...parsed, rain: this.sky.rainForCast((type, sky) => this.broadcast(type, sky)) }
+        : parsed
     const state = { doc, ground: this.deps.maps.riverGround.clone(), spot: RIVER_SPOT }
     const { outcome, applied } = executeFarmCommand(state, command, this.deps.now(), message.seq, this.deps.random)
     if (outcome.refusal) return this.refuse(client, doc, message.seq, outcome.refusal)

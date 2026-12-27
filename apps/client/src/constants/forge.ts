@@ -14,7 +14,8 @@ export const FORGE_TEXT = {
   heading: 'Ferramentas',
   orderHeading: 'Entrega à meia-noite',
   lowBalance: 'Faltam réis',
-  needBars: 'Faltam barras',
+  /** What the tier is made of is short: bars, or the diamond tools' gems. */
+  needMaterial: (itemId: string) => (itemId === ORE_ITEM_ID.diamond ? 'Faltam diamantes' : 'Faltam barras'),
   /** "Regador de cobre": the tool at a tier. */
   toolAt: (tool: ForgeTool, tier: number) => `${FORGE_TOOL_NAMES[tool]} de ${TIER_NAMES[tier] ?? TIER_NAMES.at(-1)}`,
   forge: 'Forjar',
@@ -60,15 +61,15 @@ export const FORGE_REFUSAL_TEXT: Readonly<Record<ForgeRefusal, string>> = {
   'no-maximo': FORGE_TEXT.maxed,
   nivel: 'Ainda não',
   'faltam-reis': 'Faltam réis',
-  'faltam-barras': 'Faltam barras',
+  'falta-material': 'Falta material',
   encomendada: 'Já encomendada',
   'longe-do-quadro': 'Chegue mais perto do quadro',
 }
 
 /** The upgrade's feel: coins and bars fly to Dona Cida, her hammer beats, then the new tool flies into the Bolsa. */
 export const FORGE_FEEL = {
-  /** Bars that fly (never more than FEEL.maxCoinsFlying). */
-  maxBarsFlying: 3,
+  /** Bars or gems that fly (never more than FEEL.maxCoinsFlying). */
+  maxMaterialFlying: 3,
   /** Hammer beats on the anvil, this far apart (the issue's martelo x3). */
   beats: 3,
   beatMs: 180,
@@ -106,6 +107,7 @@ export const SMELT_TEXT = {
   ready: 'Entrega às 5h',
   working: 'Em andamento',
   notEnough: 'Falta minério',
+  lowBalance: FORGE_TEXT.lowBalance,
   emptyTitle: 'Sem minério',
   /** The footer: "6 DÃO 3 BARRAS" (capitals font). */
   bars: 'BARRAS',
@@ -135,10 +137,12 @@ export const SMELT_REFUSAL_TEXT: Readonly<Record<SmeltRefusal, string>> = {
   'falta-minerio': SMELT_TEXT.oneShortToast,
 }
 
-/** The smelt's feel: ore flies from its slot into the forge's fire, the fire flares, the bellows then the anvil. */
+/** The smelt's feel: coins and ore fly into the forge's fire, the fire flares, the bellows then the anvil. */
 export const SMELT_FEEL = {
   /** Ores that fly (FEEL.maxCoinsFlying at most). */
   maxOresFlying: 6,
+  /** Coins that fly to pay her: one per bar, up to this many. */
+  maxCoinsFlying: 5,
   /** The fire's flare once the ore is in (the issue's 400 ms). */
   flareMs: 400,
   /** The anvil's ring comes this long after the bellows. */
