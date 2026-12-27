@@ -43,6 +43,14 @@ export const CLOUD_SHADOW = {
 
 /** Bloom: a small additive halo on lit glass and flames, over the light map, at night only. */
 export const BLOOM_LOOK = {
+  pufferLamp: {
+    radiusX: atDensity(11),
+    radiusY: atDensity(11),
+    colour: 0xffb45c,
+    strength: 0.12,
+    flicker: 0,
+    flickerSpeed: 1,
+  },
   window: {
     radiusX: atDensity(9),
     radiusY: atDensity(9),

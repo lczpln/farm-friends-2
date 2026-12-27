@@ -210,6 +210,9 @@ it was drawn by the same artist as that house.
   the ore (#182, shared `pickaxeForOre`: silver bronze Nível 10, gold and amethyst prata Nível 22, topaz and diamond ouro Nível 41) spends nothing: the pickaxe bounces back
   (`WEAK_PICKAXE_FEEL`, `Player.bounceBack`), the rock jolts, and the feedback event `toolMissing` shows a `ui/kit/PaperNote`
   'Precisa de cobre|prata|ouro' (as the trees, Lucas 2026-12-18) with the pickaxe's icon over the rock, shrinking away.
+- Mine wall crystals (Lucas 2026-12-26, shared `mine/crystals.ts`, client `mine/MineCrystals`, floors 16-30): a tap rings one at the finger, from anywhere, with a
+  note of its own (`CRYSTAL_NOTES`, pentatonic from left to right) and a glint on its points; no bubbles, nothing gained. `MINE_MSG.ring` only
+  tells the others, as the deed `ringCrystal` (`isFromAfar`: their body has no part in it). New crystals go in `crystalOf`.
 - Mine, A Lavra (#179, docs/design/mine.md): `MineRoom` per floor copy (`POST /api/rooms/mine`, seated only when the doc
   is on map `mina`), the first shared room that takes commands (`mine-hit {seq, rockId}`, farm-style seq, `refused` with
   the doc). Rocks are the same for everyone, blows and ore each player's own: `PlayerDoc.mine` (v7) keeps the mine day
@@ -511,7 +514,7 @@ it was drawn by the same artist as that house.
 - One Nível (#404, Lucas 2026-12-17, PlayerDoc v19): no crafts. Cut, break, mine and cast give `sideWorkXp` (shared
   `progress/sideWork.ts`, `SIDE_XP_SHARE` 0.35 of the newest seed's XP per energy); a landed fish adds `catchXp`
   (difficulty share of the cast, first catch = 10 energy's worth). Fishing spots open by `Spot.level` (`spotLockedUntil`:
-  rio 1, corredeira 5, lagoa 12, estrada 18, barco 30); a locked spot greys the Pescar bubble ("Nível N", refusal
+  rio 1, estrada 18, barco 30); a locked spot greys the Pescar bubble ("Nível N", refusal
   `spot-locked`). Every command's outcome carries `xpGain`; the client sums side work per moment (`farm/XpTally`: a
   tree or rock falls, a fish flies to the bag) and shows the harvest's "+N XP" (`earned` feedback event).
 - Sky (#300, Lucas 2026-12-16): the weather is one physical simulation, never scripted. `packages/shared/src/weather/` holds the pure `stepWeather` (ported from docs/design/prototypes/clima-mapa.html plus the terms of #300; constants in `weatherConstants.ts`, the approved sky of #301), `setTreeCover` (held cells for the Morro), `weatherAt` (bilinear over the 4 nearest cell centres, so close farms share rain), `forecastWeather` and the hourly `WeatherHour` history. Rain falls only when the model steps it: no rain flag, event or setter exists, and trees act only through the model's `tr`, `fl`, ground cooling and `kq` terms. `apps/server/src/weather/WeatherService` steps the one world state once per game hour (checked every minute), keeps it as the world doc `weather` (flushed with the store), writes one `weather_hours` row per hour (60 days) and a forecast each hour; rooms tell players the sky at their point (`FARM_MSG.sky`, `rooms/skyFeed.ts`).

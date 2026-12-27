@@ -12,7 +12,7 @@
  * - Harder fish escape more often and pay more, so a rare catch feels like a prize.
  * - The harvest roll uses fight care and levels above the species. Quality determines the length band.
  * - One Nível (#404): fishing XP is side work, and the garden gives at least GARDEN_XP_LEAD times its XP per energy.
- * - The public river (Rio da estrada) mixes the fish of the river, the corredeira and the lagoa, so a home spot's
+ * - The public river (Rio da estrada) mixes all 22 starting species, so a home spot's
  *   advantage is that it filters the pool: the public river pays less than the home spot of the same group.
  * - Compare the net income from targeted baits against no bait, including the post-beta boat.
  * - Piracema: native migratory fish are released (no sale), yet fishing still pays the rule's floor.
@@ -93,6 +93,7 @@ export const FARM_BAIT_MAX_GAIN = 1.34 // a farm-made bait never adds more than 
 
 /** Everything a value calculation depends on; the piracema check swaps the fish list. */
 interface Ctx {
+  rain?: boolean
   level?: number
   fish: readonly Fish[]
 }
@@ -132,7 +133,7 @@ export function pool(
   bait: Bait = NO_BAIT,
   ctx: Ctx = CATALOGUE,
 ): [Fish, number][] {
-  return bitePool(spot, rod, night, bait, ctx.fish)
+  return bitePool(spot, rod, night, bait, ctx.rain, ctx.fish)
 }
 
 /** Average réis per energy: price x quality x landing, minus the bait spent on each landed fish. */
@@ -157,8 +158,8 @@ export function reisPerEnergy(
  * Fishing's Nível XP per energy as a share of the garden's (the newest seed's XP per energy): each cast's side share,
  * plus each landed fish's difficulty bonus on its cast (#404). First catches are left out: once per species.
  */
-export function xpShareOfGarden(spot: SpotId, rod: RodId, night = false): number {
-  const bonus = pool(spot, rod, night).reduce(
+export function xpShareOfGarden(spot: SpotId, rod: RodId, night = false, rain = false): number {
+  const bonus = pool(spot, rod, night, NO_BAIT, { fish: FISH, rain }).reduce(
     (s, [f, share]) => s + share * CATCH_BONUS_BY_DIFFICULTY[f.difficulty]! * landRate(f, rod),
     0,
   )
@@ -166,26 +167,28 @@ export function xpShareOfGarden(spot: SpotId, rod: RodId, night = false): number
 }
 
 export function castsPerCatch(f: Fish, spot: SpotId, rod: RodId, night = false): number | undefined {
-  const share = pool(spot, rod, night).find(([g]) => g.id === f.id)?.[1] ?? 0
+  const share = pool(spot, rod, night, NO_BAIT, { fish: FISH, rain: f.rain }).find(([g]) => g.id === f.id)?.[1] ?? 0
   return share ? 1 / (share * landRate(f, rod)) : undefined
 }
 
-/** Better of day and night at a spot. */
+export const WINDOWS = [false, true].flatMap((rain) => [false, true].map((night) => ({ night, rain })))
+
+/** Best of all four windows at a spot. */
 export function best(spot: SpotId, rod: RodId, bait: Bait = NO_BAIT): number {
-  return Math.max(reisPerEnergy(spot, rod, false, bait), reisPerEnergy(spot, rod, true, bait))
+  return Math.max(...WINDOWS.map(({ night, rain }) => reisPerEnergy(spot, rod, night, bait, { fish: FISH, rain })))
 }
 
 /** Best spot open at a Nível (any farm: a friend's or the public one counts), with day or night. */
-export function bestSpot(rod: RodId, nivel: number, ctx: Ctx = CATALOGUE): [SpotId, boolean] {
-  let found: [SpotId, boolean] | undefined
+export function bestSpot(rod: RodId, nivel: number, ctx: Ctx = CATALOGUE): [SpotId, boolean, boolean] {
+  let found: [SpotId, boolean, boolean] | undefined
   let bestValue = -Infinity
   for (const s of SPOTS) {
     if (s.level > nivel) continue
-    for (const night of [false, true]) {
-      if (!pool(s.id, rod, night, NO_BAIT, ctx).length) continue
-      const value = reisPerEnergy(s.id, rod, night, NO_BAIT, ctx)
+    for (const { night, rain } of WINDOWS) {
+      if (!pool(s.id, rod, night, NO_BAIT, { ...ctx, rain }).length) continue
+      const value = reisPerEnergy(s.id, rod, night, NO_BAIT, { ...ctx, rain })
       if (value > bestValue) {
-        found = [s.id, night]
+        found = [s.id, night, rain]
         bestValue = value
       }
     }
@@ -200,15 +203,15 @@ export const farmAt = (nivel: number): number => FARM_REIS_PER_ENERGY[nivel]!
 
 function speciesTable(): string[] {
   const lines = [
-    '| Peixe | Raridade | Onde (dia / noite) | Briga | Dificuldade | Grupo da vara | Tamanho | Preço Comum | XP extra ao pescar (× do lance) |',
-    '|---|---|---|---|---|---|---|---|---|',
+    '| Peixe | Raridade | Clima nos rios | Onde (dia / noite) | Briga | Dificuldade | Grupo da vara | Tamanho | Preço Comum | XP extra ao pescar (× do lance) |',
+    '|---|---|---|---|---|---|---|---|---|---|',
   ]
   for (const f of FISH) {
     const where = Object.entries(f.spots)
       .map(([s, [d, n]]) => `${s} ${general(d)}/${general(n)}`)
       .join(', ')
     lines.push(
-      `| ${f.name} | ${f.rarity} | ${where} | ${f.kind} | ${f.difficulty} | ${f.rod} | ${f.size[0]}–` +
+      `| ${f.name} | ${f.rarity} | ${f.spots.estrada ? (f.rain ? 'chuva' : 'seco') : '—'} | ${where} | ${f.kind} | ${f.difficulty} | ${f.rod} | ${f.size[0]}–` +
         `${f.size[1]} cm | ${f.price} | +${general(CATCH_BONUS_BY_DIFFICULTY[f.difficulty]!)} |`,
     )
   }
@@ -230,8 +233,10 @@ function spotMatrix(): string[] {
     `|---|${'---|'.repeat(RODS.length)}`,
   ]
   for (const s of SPOTS) {
-    const cells = RODS.map(
-      (r) => `${fixed(reisPerEnergy(s.id, r.id, false), 0)} / ${fixed(reisPerEnergy(s.id, r.id, true), 0)}`,
+    const cells = RODS.map((r) =>
+      WINDOWS.map(({ night, rain }) => fixed(reisPerEnergy(s.id, r.id, night, NO_BAIT, { fish: FISH, rain }), 1)).join(
+        ' / ',
+      ),
     )
     lines.push(`| ${s.name} (${s.level}) | ${cells.join(' | ')} |`)
   }
@@ -245,11 +250,11 @@ function ruleTable(): string[] {
     '|---|---|---|---|---|---|',
   ]
   for (const r of RODS) {
-    const [spot, night] = bestSpot(r.id, r.nivel)
-    const value = reisPerEnergy(spot, r.id, night)
+    const [spot, night, rain] = bestSpot(r.id, r.nivel)
+    const value = reisPerEnergy(spot, r.id, night, NO_BAIT, { fish: FISH, rain })
     lines.push(
-      `| ${r.name} | ${r.nivel} | ${spotOf(spot).name}${night ? ' (noite)' : ''} | ${fixed(value, 1)} | ` +
-        `${percent(value / farmAt(r.nivel))} | ${percent(xpShareOfGarden(spot, r.id, night))} |`,
+      `| ${r.name} | ${r.nivel} | ${spotOf(spot).name}${night ? ' (noite)' : ''}${rain ? ' (chuva)' : ''} | ${fixed(value, 1)} | ` +
+        `${percent(value / farmAt(r.nivel))} | ${percent(xpShareOfGarden(spot, r.id, night, rain))} |`,
     )
   }
   return lines
@@ -260,22 +265,58 @@ function ruleTable(): string[] {
  * filters the pool, so they bite far more often at home.
  */
 export const HOME_PRIZE_FISH: Readonly<Record<string, SpotId>> = {
-  cascudo: 'corredeira',
-  dourado: 'corredeira',
-  pacu: 'lagoa',
-  tucunare: 'lagoa',
+  dourado: 'rio',
+  pacu: 'rio',
+  pintado: 'rio',
+  jau: 'rio',
 }
 const groupHomeOf = (f: Fish): SpotId | undefined => (f.spots[PUBLIC_SPOT] ? HOME_PRIZE_FISH[f.id] : undefined)
 
 function homeVsPublic(): string[] {
-  const lines = ['| Peixe | Pesqueiro de casa: 1 em N lances | Rio da estrada: 1 em N lances |', '|---|---|---|']
+  const lines = [
+    '| Peixe | Período | Pesqueiro de casa: 1 em N lances | Rio da estrada: 1 em N lances |',
+    '|---|---|---|---|',
+  ]
   for (const f of FISH) {
     const home = groupHomeOf(f)
     if (!home) continue
-    lines.push(
-      `| ${f.name} | ${spotOf(home).name}: ${fixed(castsPerCatch(f, home, f.rod)!, 0)} | ` +
-        `${fixed(castsPerCatch(f, PUBLIC_SPOT, f.rod)!, 0)} |`,
-    )
+    for (const night of [false, true])
+      lines.push(
+        `| ${f.name} | ${night ? 'noite' : 'dia'} | ${spotOf(home).name}: ${fixed(castsPerCatch(f, home, f.rod, night)!, 0)} | ` +
+          `${fixed(castsPerCatch(f, PUBLIC_SPOT, f.rod, night)!, 0)} |`,
+      )
+  }
+  return lines
+}
+
+/** At the first level both the rod and water are available. The fruit lure is a design-only scenario. */
+function liveBaitTable(): string[] {
+  const lines = [
+    '| Ponto | Vara | Nível | Sem isca | Melhor opção disponível | Isca de fruta (simulação) |',
+    '|---|---|---|---|---|---|',
+  ]
+  for (const spot of SPOTS.filter((s) => !s.afterBeta)) {
+    for (const rod of RODS.filter((r) => !r.afterBeta)) {
+      const level = Math.max(spot.level, rod.nivel)
+      const value = (bait: Bait) =>
+        Math.max(
+          ...WINDOWS.map(({ night, rain }) => reisPerEnergy(spot.id, rod.id, night, bait, { fish: FISH, level, rain })),
+        )
+      const active = [NO_BAIT, ...BAITS.filter((b) => b.nivel !== undefined && b.nivel <= level)]
+      const winner = active.map((b) => ({ name: b.name, rate: value(b) })).sort((a, b) => b.rate - a.rate)[0]!
+      lines.push(
+        '| ' +
+          [
+            spot.name,
+            rod.name,
+            level,
+            fixed(value(NO_BAIT), 2),
+            winner.name + ' ' + fixed(winner.rate, 2),
+            fixed(value(baitOf('fruta')), 2),
+          ].join(' | ') +
+          ' |',
+      )
+    }
   }
   return lines
 }
@@ -308,7 +349,9 @@ function prizes(): string[] {
     if (f.difficulty < 3) continue
     const nivel = rodOf(f.rod).nivel
     const homes = (Object.entries(f.spots) as [SpotId, readonly [number, number]][]).filter(([s]) => s !== PUBLIC_SPOT)
-    const [spot] = homes.reduce((a, b) => (b[1][0] + b[1][1] > a[1][0] + a[1][1] ? b : a))
+    const [spot] = homes.length
+      ? homes.reduce((a, b) => (b[1][0] + b[1][1] > a[1][0] + a[1][1] ? b : a))
+      : [PUBLIC_SPOT]
     const n = castsPerCatch(f, spot, f.rod) ?? castsPerCatch(f, spot, f.rod, true)!
     lines.push(
       `| ${f.name} | ${spot}, ${f.rod} | ${fixed(n, 0)} | ${f.price} | ${fixed(f.price / farmAt(nivel), 1)} | ` +
@@ -329,7 +372,17 @@ function seasonsTable(): string[] {
 }
 
 export function tables(): string[] {
-  const parts = [speciesTable, qualityTable, spotMatrix, ruleTable, homeVsPublic, baitTable, prizes, seasonsTable]
+  const parts = [
+    speciesTable,
+    qualityTable,
+    spotMatrix,
+    ruleTable,
+    homeVsPublic,
+    liveBaitTable,
+    baitTable,
+    prizes,
+    seasonsTable,
+  ]
   return parts.flatMap((table) => [...table(), ''])
 }
 
@@ -340,8 +393,8 @@ export function check(): string[] {
   const [minShare, maxShare] = FARM_SHARE
   let prev = 0
   for (const r of RODS) {
-    const [spot, night] = bestSpot(r.id, r.nivel)
-    const value = reisPerEnergy(spot, r.id, night)
+    const [spot, night, rain] = bestSpot(r.id, r.nivel)
+    const value = reisPerEnergy(spot, r.id, night, NO_BAIT, { fish: FISH, rain })
     const share = value / farmAt(r.nivel)
     if (r.nivel > 1 && !(minShare <= share && share <= maxShare))
       errors.push(`${r.name}: best open spot pays ${percent(share)} of farming (want 15-35 %)`)
@@ -352,9 +405,9 @@ export function check(): string[] {
   // One Nível (#404): at every spot and rod the garden gives GARDEN_XP_LEAD times fishing's XP per energy.
   for (const s of SPOTS) {
     for (const r of RODS) {
-      for (const night of [false, true]) {
-        if (!pool(s.id, r.id, night).length) continue
-        const share = xpShareOfGarden(s.id, r.id, night)
+      for (const { night, rain } of WINDOWS) {
+        if (!pool(s.id, r.id, night, NO_BAIT, { fish: FISH, rain }).length) continue
+        const share = xpShareOfGarden(s.id, r.id, night, rain)
         if (share * GARDEN_XP_LEAD > 1)
           errors.push(`${s.name}, ${r.name}: fishing gives ${percent(share)} of the garden's XP per energy`)
       }
@@ -367,16 +420,18 @@ export function check(): string[] {
   if (!(PUBLIC_SHARE[0] <= publicShare && publicShare <= PUBLIC_SHARE[1]))
     errors.push(`public river with ${prata.name} pays ${percent(publicShare)} of farming (want 14-22 %)`)
   for (const r of RODS.slice(rank('prata'))) {
-    if (best(PUBLIC_SPOT, r.id) >= best('lagoa', r.id))
-      errors.push(`public river pays as much as the lagoa with the ${r.name}`)
+    if (best(PUBLIC_SPOT, r.id) >= best('rio', r.id))
+      errors.push(`public river pays as much as the home river with the ${r.name}`)
   }
   for (const f of FISH) {
     const home = groupHomeOf(f)
     if (!home) continue
-    const atHome = castsPerCatch(f, home, f.rod)!
-    const atPublic = castsPerCatch(f, PUBLIC_SPOT, f.rod)!
-    if (atHome * HOME_FILTER > atPublic)
-      errors.push(`${f.name}: bites under ${HOME_FILTER}x as often at the ${home} as at the public river`)
+    for (const night of [false, true]) {
+      const atHome = castsPerCatch(f, home, f.rod, night)
+      const atPublic = castsPerCatch(f, PUBLIC_SPOT, f.rod, night)
+      if (!atHome || !atPublic || atHome * HOME_FILTER > atPublic)
+        errors.push(`${f.name}: below ${HOME_FILTER}x home advantage by ${night ? 'night' : 'day'}`)
+    }
   }
 
   // Harder pays more.
@@ -395,7 +450,7 @@ export function check(): string[] {
     ['isca-boa', 'prata', true],
     ['isca-boa', 'ouro', false],
   ] as const) {
-    const [spot] = bestSpot(rod, rodOf(rod).nivel)
+    const spot = id === 'isca-tucunare' ? PUBLIC_SPOT : bestSpot(rod, rodOf(rod).nivel)[0]
     const bait = baitOf(id)
     const pays = best(spot, rod, bait) > best(spot, rod)
     if (pays !== shouldPay)
@@ -424,8 +479,8 @@ export function check(): string[] {
   // In the piracema released fish sell for nothing, yet fishing still pays the rule's floor.
   const piracema: Ctx = { fish: FISH.map((f) => (PIRACEMA_FISH.has(f.id) ? { ...f, price: 0 } : f)) }
   for (const r of RODS.slice(1)) {
-    const [spot, night] = bestSpot(r.id, r.nivel, piracema)
-    const share = reisPerEnergy(spot, r.id, night, NO_BAIT, piracema) / farmAt(r.nivel)
+    const [spot, night, rain] = bestSpot(r.id, r.nivel, piracema)
+    const share = reisPerEnergy(spot, r.id, night, NO_BAIT, { ...piracema, rain }) / farmAt(r.nivel)
     if (share < minShare) errors.push(`piracema: ${r.name} pays ${percent(share)} of farming (floor 15 %)`)
   }
   if (contestSpecies().some((f) => f.rarity === 'lendário'))

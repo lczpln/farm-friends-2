@@ -3,7 +3,7 @@ import type Phaser from 'phaser'
 import { ORE_GLINT, ORE_GLINT_TINT } from '../constants/mine'
 
 /** Draws the glint's star once as a texture, from its pixel rows. */
-function glintTexture(scene: Phaser.Scene, tint: number): string {
+export function glintTexture(scene: Phaser.Scene, tint: number): string {
   const key = `${ORE_GLINT.key}-${tint.toString(16)}`
   if (scene.textures.exists(key)) return key
   const g = scene.make.graphics({}, false)

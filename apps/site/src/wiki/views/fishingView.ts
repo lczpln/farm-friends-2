@@ -1,8 +1,8 @@
 /** "Pesca": the fish, rods, spots and baits, from the fishing catalogue. */
 import { SECTION } from '../constants'
 import { el, icon } from '../dom'
-import { listed, number, percent, reis } from '../format'
-import { baitRows, fishRows, fishingFacts, nightFish, rodRows, spotRows } from '../model/fishing'
+import { number, percent, reis } from '../format'
+import { baitRows, fishRows, fishingFacts, rodRows, spotRows } from '../model/fishing'
 import { FISHING, SECTION_TEXT } from '../texts'
 import { bullets, heading3, note, paper, table, wikiSection } from './section'
 
@@ -14,16 +14,12 @@ export function fishingSection(): HTMLElement {
   const [endMonth, endDay] = facts.piracemaEnd
   const fish = fishRows().map((row) => [
     named(row.icon, row.name),
+    [FISHING.period[row.period], row.rain ? FISHING.rainLabel : FISHING.dryLabel].join(' '),
+    row.spots.join(', '),
+    reis(row.price),
     row.rod,
     FISHING.size(row.sizeMin, row.sizeMax),
-    reis(row.price),
-    row.spots.join(', '),
-    [
-      row.rarity,
-      row.piracema ? FISHING.piracemaTag : '',
-      row.exotic ? FISHING.exoticTag : '',
-      row.nightOnly ? FISHING.nightTag : '',
-    ]
+    [row.rarity, row.piracema ? FISHING.piracemaTag : '', row.exotic ? FISHING.exoticTag : '']
       .filter(Boolean)
       .join(', '),
   ])
@@ -53,7 +49,7 @@ export function fishingSection(): HTMLElement {
         FISHING.facts.first(facts.firstCatchEnergy),
         FISHING.facts.rods,
         FISHING.facts.stars,
-        FISHING.how.night(listed(nightFish())),
+        FISHING.how.timing(facts.dayStart, facts.nightStart),
         FISHING.how.album,
         FISHING.facts.piracema(FISHING.month(startDay, startMonth), FISHING.month(endDay, endMonth)),
         FISHING.rain(percent(1 - facts.rainBiteShare)),

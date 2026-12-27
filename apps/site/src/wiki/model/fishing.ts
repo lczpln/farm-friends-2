@@ -1,5 +1,7 @@
 /** Fish, rods, baits and spots, read from the fishing catalogue. */
 import {
+  DAY_START_HOUR,
+  NIGHT_START_HOUR,
   BAITS,
   FISHING_SHOP,
   MAX_BAIT_QTY,
@@ -32,7 +34,8 @@ export interface FishRow {
   rarity: string
   piracema: boolean
   exotic: boolean
-  nightOnly: boolean
+  period: 'day' | 'night' | 'both'
+  rain: boolean
 }
 
 /** The spots a player can reach today, and the fish that bite in them. */
@@ -41,9 +44,10 @@ const isOpen = (id: string): boolean => OPEN_SPOTS.some((spot) => spot.id === id
 const openSpotsOf = (fish: Fish): SpotId[] => (Object.keys(fish.spots) as SpotId[]).filter(isOpen)
 export const OPEN_FISH = FISH.filter((fish) => openSpotsOf(fish).length > 0)
 
-/** Whether a fish never bites by day. */
-const isNightOnly = (fish: Fish): boolean => Object.values(fish.spots).every(([day]) => day === 0)
-export const nightFish = (): string[] => OPEN_FISH.filter(isNightOnly).map((fish) => fish.name.toLowerCase())
+function periodOf(fish: Fish): FishRow['period'] {
+  const [day, night] = fish.spots.estrada!
+  return day && night ? 'both' : day ? 'day' : 'night'
+}
 
 const spotName = (id: SpotId): string => SPOTS.find((spot) => spot.id === id)?.name ?? id
 
@@ -60,7 +64,8 @@ export function fishRows(): FishRow[] {
     rarity: fish.rarity,
     piracema: PIRACEMA_FISH.has(fish.id),
     exotic: EXOTIC_FISH.has(fish.id),
-    nightOnly: isNightOnly(fish),
+    period: periodOf(fish),
+    rain: fish.rain,
   }))
 }
 
@@ -80,6 +85,8 @@ export const spotRows = (): { id: SpotId; name: string; level: number }[] =>
   OPEN_SPOTS.map((spot) => ({ id: spot.id, name: spot.name, level: spot.level }))
 
 export const fishingFacts = {
+  dayStart: DAY_START_HOUR,
+  nightStart: NIGHT_START_HOUR,
   castEnergy: CAST_ENERGY,
   wormWaitShare: WORM_WAIT_SHARE,
   can: MAX_BAIT_QTY,

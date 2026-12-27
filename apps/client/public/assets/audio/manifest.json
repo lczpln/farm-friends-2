@@ -620,6 +620,42 @@
         "audio/sfx/compra.m4a"
       ]
     },
+    "cristal_alto_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/cristal_alto_1.ogg",
+        "audio/sfx/cristal_alto_1.m4a"
+      ]
+    },
+    "cristal_alto_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/cristal_alto_2.ogg",
+        "audio/sfx/cristal_alto_2.m4a"
+      ]
+    },
+    "cristal_baixo_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/cristal_baixo_1.ogg",
+        "audio/sfx/cristal_baixo_1.m4a"
+      ]
+    },
+    "cristal_baixo_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/cristal_baixo_2.ogg",
+        "audio/sfx/cristal_baixo_2.m4a"
+      ]
+    },
     "deitar": {
       "kind": "sfx",
       "loop": false,
@@ -2312,6 +2348,14 @@
       "colher_1",
       "colher_2",
       "colher_3"
+    ],
+    "cristal_alto": [
+      "cristal_alto_1",
+      "cristal_alto_2"
+    ],
+    "cristal_baixo": [
+      "cristal_baixo_1",
+      "cristal_baixo_2"
     ],
     "enxada": [
       "enxada_1",

@@ -20,7 +20,7 @@ import {
 import type { Canvas } from './painter'
 
 type Tone = readonly [family: string, tone: number]
-type TailShape = 'fork' | 'round' | 'square' | 'lunate'
+type TailShape = 'none' | 'fork' | 'round' | 'square' | 'lunate'
 type DorsalShape = 'soft' | 'spiny' | 'sail' | 'round'
 
 /** Half heights of the body above and below its middle line, as shares of `height`, from snout (t 0) to tail (t 1). */
@@ -62,6 +62,8 @@ interface FishSpec {
   /** the anal fin along the belly (t) and its height */
   anal?: readonly [from: number, to: number, height: number]
   adipose?: boolean
+  visibleGlint?: boolean
+  lowBarbels?: boolean
   barbels?: number
   eye?: 2 | 3
   /** iris colour round the pupil */
@@ -158,7 +160,7 @@ function fish(s: FishSpec): Canvas {
     else if (s.tail === 'round') reach = tl * (1 - 0.3 * off * off)
     tailRays.push([a, [a[0] + reach, cy + off * spread * (s.tail === 'round' ? 0.85 : 1)]])
   }
-  finFan(c, tailRays, s.tailTone, s.tailEdge)
+  if (s.tail !== 'none') finFan(c, tailRays, s.tailTone, s.tailEdge)
 
   if (s.dorsal) {
     const [d0, d1, h] = s.dorsal
@@ -284,14 +286,17 @@ function fish(s: FishSpec): Canvas {
   for (let k = 0; k < (s.mouth ?? 2); k++) if (at(from + k, my)) put(c, from + k, my, s.back[0], s.back[1] - 3)
   if (s.barbels) {
     const b = s.barbels
-    line(
-      [from + 1, my - 1],
-      [from + b * 0.9, my - 2 - b * 0.3],
-      (x, y, k) => k > 0 && put(c, x, y - (k > 3 ? 1 : 0), 'contorno', 0),
-    )
+    if (s.lowBarbels) line([from + 1, my], [from + b, my + 1], (x, y) => put(c, x, y, 'contorno', 0))
+    else
+      line(
+        [from + 1, my - 1],
+        [from + b * 0.9, my - 2 - b * 0.3],
+        (x, y, k) => k > 0 && put(c, x, y - (k > 3 ? 1 : 0), 'contorno', 0),
+      )
     line([from + 1, my + 1], [from + b * 0.55, my + 3], (x, y) => put(c, x, y, 'contorno', 0))
     line([from + 2, my + 2], [from + b * 0.8, my + 4], (x, y) => put(c, x, y, s.back[0], s.back[1] - 3))
   }
+  if (s.visibleGlint) put(c, ex, ey, 'algodao', 3)
   return c
 }
 
@@ -311,6 +316,122 @@ const bars =
   (family: string, tone: number, ts: readonly number[], width: number, below = 0.85) =>
   (x: number, _y: number, p: BodyPx): boolean =>
     p.v < below && ts.some((t) => Math.abs(p.t - t) * 25 < width / 2) && (x + _y) % 5 !== 0
+
+// Narrow silver body with one dark lateral stripe, yellow fins and a forked tail.
+const canivete = (): Canvas =>
+  fish({
+    from: 2,
+    to: 24,
+    cy: 16,
+    height: 3.6,
+    back: ['ardosia', 1],
+    belly: ['algodao', 1],
+    bellyFrom: 0.55,
+    tail: 'fork',
+    tailLength: 6,
+    tailTone: ['milho', 0],
+    tailEdge: ['palha', -2],
+    dorsal: [0.49, 0.63, 4],
+    finTone: ['milho', -1],
+    anal: [0.68, 0.8, 2],
+    mouth: 1,
+    iris: ['milho', 1],
+    marks: spots('ardosia', -3, (_x, y, p) => p.t > 0.21 && y === 16),
+  })
+
+const curimba = (): Canvas =>
+  fish({
+    from: 3,
+    to: 23,
+    cy: 16,
+    height: 5,
+    up: DEEP_UP,
+    back: ['ardosia', 1],
+    belly: ['algodao', 0],
+    bellyFrom: 0.53,
+    tail: 'fork',
+    tailTone: ['ardosia', 0],
+    tailEdge: ['ardosia', -3],
+    dorsal: [0.35, 0.57, 5],
+    dorsalShape: 'sail',
+    finTone: ['ardosia', -1],
+    anal: [0.72, 0.85, 3],
+    adipose: true,
+    lateral: true,
+    scales: true,
+    mouth: 1,
+    iris: ['milho', 1],
+    marks: spots('folha-fria', 1, (x, y, p) => p.t > 0.22 && p.v < 0.33 && (x + y * 2) % 4 < 2),
+  })
+
+// A knifefish's long ribbon fin runs under the body, with no dorsal fin.
+const sarapo = (): Canvas =>
+  fish({
+    from: 2,
+    to: 29,
+    cy: 15,
+    height: 4,
+    up: [0.28, 0.76, 1, 0.8, 0.55, 0.25, 0.11],
+    down: [0.26, 0.72, 1, 1, 0.7, 0.27, 0.12],
+    back: ['rocha-funda', 0],
+    belly: ['pedra', -1],
+    bellyFrom: 0.77,
+    tail: 'none',
+    tailTone: ['rocha-funda', -1],
+    anal: [0.2, 0.88, 3.5],
+    finTone: ['ardosia', -1],
+    iris: ['palha', 2],
+    mouth: 2,
+    marks: spots('palha', 1, (x, y, p) => p.t > 0.2 && (x + Math.floor(y / 2)) % 5 === 0),
+  })
+
+const matrinxa = (): Canvas =>
+  fish({
+    from: 2,
+    to: 23,
+    cy: 16,
+    height: 5.5,
+    back: ['ardosia', 0],
+    belly: ['algodao', 1],
+    bellyFrom: 0.54,
+    tail: 'lunate',
+    tailTone: ['rocha-funda', 0],
+    tailEdge: ['ardosia', -3],
+    dorsal: [0.41, 0.62, 5],
+    finTone: ['fruta', 0],
+    anal: [0.59, 0.84, 4],
+    lateral: true,
+    adipose: true,
+    scales: true,
+    iris: ['milho', 1],
+    marks: spots('ardosia', -2, (x, y) => Math.abs(x - 9) + Math.abs(y - 14) <= 1),
+  })
+
+const jau = (): Canvas =>
+  fish({
+    from: 2,
+    to: 23,
+    cy: 16,
+    height: 6.5,
+    up: FLAT_HEAD_UP,
+    down: DEEP_DOWN,
+    back: ['madeira-escura', -1],
+    belly: ['algodao', 0],
+    bellyFrom: 0.55,
+    tail: 'fork',
+    tailLength: 7,
+    tailTone: ['madeira', -1],
+    tailEdge: ['madeira-escura', -2],
+    dorsal: [0.34, 0.56, 6],
+    dorsalShape: 'sail',
+    finTone: ['madeira', -1],
+    adipose: true,
+    iris: ['milho', 0],
+    barbels: 10,
+    lowBarbels: true,
+    mouth: 5,
+    marks: spots('madeira', 0, (x, y, p) => p.v < 0.5 && p.t > 0.25 && speck(x, y, 2, 9)),
+  })
 
 const lambari = (): Canvas =>
   fish({
@@ -599,6 +720,7 @@ const cascudo = (): Canvas =>
     dorsalShape: 'sail',
     finTone: ['madeira-escura', -1],
     barbels: 3,
+    visibleGlint: true,
     marks: (c, at) => {
       // armour plates in rows, and pale spots
       spots(
@@ -947,6 +1069,11 @@ function lataMinhoca(): Canvas {
 }
 
 export const ICONS: readonly Icon[] = [
+  ['peixe-canivete', 'Canivete', canivete],
+  ['peixe-curimba', 'Curimba', curimba],
+  ['peixe-sarapo', 'Sarapó', sarapo],
+  ['peixe-matrinxa', 'Matrinxã', matrinxa],
+  ['peixe-jau', 'Jaú', jau],
   ['peixe-lambari', 'Lambari', lambari],
   ['peixe-tilapia', 'Tilápia', tilapia],
   ['peixe-cara', 'Cará', cara],

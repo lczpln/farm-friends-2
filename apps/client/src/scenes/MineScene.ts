@@ -1,4 +1,5 @@
 import {
+  DEED,
   doorAt,
   doorCentre,
   FARM_MSG,
@@ -21,9 +22,11 @@ import {
   type MapDoor,
   type MineRock,
   type MinePassageView,
+  type MineRingRequest,
   type MineRockView,
   type TiledMap,
   MINE_CART_PIECE,
+  MINE_MSG,
   PASSAGE_ROCK,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
@@ -52,6 +55,7 @@ import { FarmFeel } from '../farm/FarmFeel'
 import { ScreenSpace } from '../farm/ScreenSpace'
 import { WorkEffects } from '../farm/WorkEffects'
 import { MineCart } from '../mine/MineCart'
+import { MineCrystals } from '../mine/MineCrystals'
 import { MineMining } from '../mine/MineMining'
 import { MinePassage } from '../mine/MinePassage'
 import { MineRocks } from '../mine/MineRocks'
@@ -74,6 +78,7 @@ import { PositionReporter } from '../net/PositionReporter'
 import { mineCyclesOf, RemoteFarmers } from '../net/RemoteFarmers'
 import { requestCartRide, requestDescend, requestTravel } from '../net/requestTravel'
 import { waitForDoc } from '../net/roomLoad'
+import { sendIfOpen } from '../net/sendIfOpen'
 import { GameClock } from '../state/GameClock'
 import { GameFeedback } from '../state/GameFeedback'
 import { PlayerStore } from '../state/PlayerStore'
@@ -169,6 +174,8 @@ export class MineScene extends Phaser.Scene {
   private rocks!: MineRocks
   private mining!: MineMining
   private passage!: MinePassage
+  /** The wall's crystals, which ring when tapped (floors 16 to 30). */
+  private crystals!: MineCrystals
   /** What the farmer was told to break, in order. */
   private queue: SceneChores | undefined
   /** The floor's cart (#184). */
@@ -333,6 +340,11 @@ export class MineScene extends Phaser.Scene {
     this.audio = new GameAudio(this)
     this.audio.load(MINE_UI_SOUNDS)
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
+    this.crystals = new MineCrystals(this, this.map, pieceImages, {
+      play: (id, semitones, gain) => this.audio.play(id, semitones, gain),
+      rung: (pieceId) => sendIfOpen(room, MINE_MSG.ring, { pieceId } satisfies MineRingRequest),
+    })
+    this.remote.deeds.shows(DEED.ringCrystal, ({ pieceId }, { loudness }) => this.crystals.ring(pieceId, loudness))
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
     this.gifts = new GiftFlow({
       scene: this,
@@ -589,7 +601,7 @@ export class MineScene extends Phaser.Scene {
     )
   }
 
-  /** A tap opens bubbles where it landed, "walk" first; a drag that panned is not a tap. */
+  /** A tap opens bubbles where it landed, "walk" first, or rings a crystal; a drag that panned is not a tap. */
   private onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
     if (this.pan.consumedGesture || this.startsOnUi(over)) return
     if (this.bag.isOpen) {
@@ -609,10 +621,29 @@ export class MineScene extends Phaser.Scene {
       this.showBubbles(numbered)
       return
     }
+    const drawn = this.crystals.drawnAt({ x: worldX, y: worldY }, over)
+    if (drawn !== undefined) {
+      this.crystals.tap(drawn)
+      return
+    }
+    const target = this.targetAt(worldX, worldY, over)
+    if (target) {
+      this.showBubbles(target)
+      return
+    }
+    const near = this.crystals.near(over)
+    if (near !== undefined) this.crystals.tap(near)
+  }
+
+  /** What a tap offers there; undefined on blocked ground and past the floor's front edge. */
+  private targetAt(
+    worldX: number,
+    worldY: number,
+    over: readonly Phaser.GameObjects.GameObject[],
+  ): Interactable | undefined {
     const tile = worldToTile(worldX, worldY, this.scratch)
-    if (tile.y >= this.map.heightTiles - 1 && !doorAt(this.map, tile)) return
-    const target = this.interactions.at(tile, over)
-    if (target) this.showBubbles(target)
+    if (tile.y >= this.map.heightTiles - 1 && !doorAt(this.map, tile)) return undefined
+    return this.interactions.at(tile, over)
   }
 
   /** A thing's bubbles; the cart's arc ends in its own bubble (#184). */
