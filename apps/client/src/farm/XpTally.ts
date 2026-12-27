@@ -24,10 +24,11 @@ export class XpTally {
 
   /** Shows what was summed rising from a screen point (px), then starts over. */
   flush(at: { x: number; y: number }): void {
-    if (this.xp > 0) this.feedback.emit('earned', { xp: this.xp, screenX: at.x, screenY: at.y })
+    // The new Nível first: with a sheet open the XP lands at once, and its show starts as it does.
     if (this.levelsGained > 0) {
       this.feedback.emit('levelUp', { from: this.level - this.levelsGained, to: this.level })
     }
+    if (this.xp > 0) this.feedback.emit('earned', { xp: this.xp, screenX: at.x, screenY: at.y })
     this.clear()
   }
 

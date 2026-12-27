@@ -50,6 +50,8 @@ export const XP_RING = {
   fillMs: 420,
   /** A new Nível: the ring flashes bright, stars fly off its rim, the new number pops in from this scale. */
   levelUpFlashMs: 260,
+  /** Back from a new Nível's show the ring lands full, as it flew, then runs down to the new level's XP. */
+  drainMs: 200,
   levelUpFlash: 0x806030,
   numberPopScale: 1.3,
   numberPopMs: 320,
