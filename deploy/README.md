@@ -52,6 +52,8 @@ You also need non-empty `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` because `N
    CLIENT_ORIGIN=https://farm-friends.pellisonlabs.com
    GOOGLE_CLIENT_ID=<google oauth client id>
    GOOGLE_CLIENT_SECRET=<google oauth client secret>
+   VAPID_PUBLIC_KEY=<public key of the notifications, optional>
+   VAPID_PRIVATE_KEY=<its private key>
    ```
 4. Click **Deploy** and wait for the build (`pnpm build:deploy`) and Postgres health check to pass.
 5. Verify locally on the homelab host:

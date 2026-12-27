@@ -132,6 +132,22 @@ export const weatherHours = pgTable('weather_hours', {
   data: jsonb('data').$type<WeatherHour>().notNull(),
 })
 
+/** The browsers a player lets notify them (Web Push), one row per device; whoever signed in there last has it. */
+export const pushDevices = pgTable(
+  'push_devices',
+  {
+    endpoint: text('endpoint').primaryKey(),
+    playerId: text('player_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    p256dh: text('p256dh').notNull(),
+    auth: text('auth').notNull(),
+    /** When the game last opened there with notifications on. */
+    seenAt: timestamp('seen_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index('push_devices_player_idx').on(table.playerId)],
+)
+
 /** Archived only in the same transaction that removes it from the player's inbox. */
 export const readMail = pgTable(
   'read_mail',

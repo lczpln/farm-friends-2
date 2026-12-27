@@ -201,6 +201,7 @@ import {
   VISITOR_EVENT,
   type VisitorNotice,
   visitorEntry,
+  PUSH_EVENT,
   THEFT_EVENT,
   THEFT_REFUSAL,
   THEFT_SCENE,
@@ -233,6 +234,7 @@ import { createHttpApp } from '../http/createHttpApp'
 import { registerGiftRoute } from '../http/friendRoutes'
 import { FriendService } from '../social/FriendService'
 import { GiftService } from '../social/GiftService'
+import type { PlayerPush } from '../push/PushService'
 import { PlayerNotices } from '../social/PlayerNotices'
 import { TrailService } from '../social/TrailService'
 import { GameStore } from '../store/GameStore'
@@ -297,6 +299,8 @@ let stop: () => Promise<void>
 let clockShiftMs = 0
 /** What the farm seat route allows: dev builds visit any farm; a test turns that off to play as production does. */
 const routeFlags = { allowVisits: true }
+/** Hears what the server would notify players of on their phones. */
+const tellAway = vi.fn(async (..._news: Parameters<PlayerPush['tell']>) => {})
 /** The server's dice: 0 unless a test needs another roll (most rules give the least on 0). */
 let diceRoll = 0
 
@@ -331,6 +335,7 @@ beforeAll(async () => {
     now: () => Date.now() + clockShiftMs,
     random: () => diceRoll,
     notices,
+    push: { tell: tellAway },
     buildTrailMap: await loadTrailMapBuilder(),
   })
   registerFarmRoomRoute(app, {
@@ -1592,6 +1597,8 @@ describe('farm room', () => {
       // The transfer must recheck both levels even after the server started a bar.
       steal()
       expect((await heard.next()).event).toBe(THEFT_EVENT.started)
+      expect(tellAway).not.toHaveBeenCalled()
+      doc.repairs.casinha = 1
       expect((await thiefHears.next()).event).toBe(THEFT_EVENT.started)
       visitingDoc.progress.level = 7
       expect((await heard.next()).event).toBe(THEFT_EVENT.stopped)
@@ -1607,6 +1614,8 @@ describe('farm room', () => {
         name: 'Matilde',
         sessionId: visit.sessionId,
       })
+      // Now a guard dog lives here: he barks, and the owner's phone may hear it.
+      expect(tellAway.mock.calls).toEqual([[owner.id, PUSH_EVENT.dogBark, thief.id]])
       ownerRoom.send(FARM_MSG.catchThief, { sessionId: visit.sessionId })
       // Round trip on the owner socket proves the remote catch didn't win.
       const ticks = inbox<{ clientTime: number }>(ownerRoom, FARM_MSG.time)
