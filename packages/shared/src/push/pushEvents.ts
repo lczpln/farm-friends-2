@@ -6,6 +6,8 @@ export const PUSH_EVENT = {
   dogBark: 'dog-bark',
   /** Letters or gifts in the mailbox (`mailWords`). */
   mail: 'mail',
+  /** Something a friend could take is ready on the farm (`harvestWords`). */
+  harvest: 'harvest',
   /** Tio Cedinho's job on the farm: a friend helped, or it is done (`buildWords`). */
   build: 'build',
 } as const
@@ -53,6 +55,20 @@ export const PUSH_SHEETS: Readonly<Record<PushEvent, PushSheet>> = {
     keepMs: DAY_MS,
     urgent: false,
     // Every notification tells all the mail that waits, so a newer one is never old news.
+    quietMs: 0,
+  },
+  [PUSH_EVENT.harvest]: {
+    // Each harvest brings its own words (`harvestWords`).
+    message: {
+      title: 'Hora de colher!',
+      body: 'Tem coisa pronta na sua fazenda.',
+      icon: 'colheita-192.png',
+      tag: PUSH_EVENT.harvest,
+    },
+    keepMs: 6 * HOUR_MS,
+    // It races a thief.
+    urgent: true,
+    // How often is `HARVEST_ALERT`'s to say.
     quietMs: 0,
   },
   [PUSH_EVENT.build]: {

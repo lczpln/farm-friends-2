@@ -585,12 +585,20 @@ export const THEFT_GUIDE = {
     bark: 'Ele late na hora em que alguém começa a roubar. Se você estiver na fazenda (mesmo dentro de casa), o retrato dele aparece com “Au! Au! Au!”. Se estiver fora do jogo, o aviso chega como notificação no seu aparelho: ligue em Menu > Configurações > Notificações. No iPhone, adicione antes o jogo à Tela de Início.',
     only: 'O cachorro só avisa: quem corre atrás do ladrão é você. Sem ele, os roubos funcionam do mesmo jeito, só não há alerta.',
   },
+  alert: {
+    title: 'Aviso de colheita',
+    ready:
+      'Fora do jogo, seu aparelho avisa na hora em que uma colheita, um ovo ou o leite fica pronto, de dia ou de noite, para você chegar antes do ladrão. Ligue em Menu > Configurações > Notificações.',
+    pace: (first: string, between: string, unanswered: number): string =>
+      `Nada chega nos primeiros ${first} depois que você sai, e entre dois avisos passam pelo menos ${between}. Depois de ${unanswered} avisos sem você abrir o jogo, eles param até você voltar.`,
+  },
   /** What people may type to find each block. */
   search: {
     all: 'roubo roubar ladrão máscara',
     limits: 'roubo roubar ladrão proteção proteger',
     recover: 'roubo roubar ladrão recuperar pegar de volta',
     dog: 'roubo roubar ladrão cachorro cão latido latir proteção casinha notificação notificações aviso',
+    alert: 'roubo roubar ladrão notificação notificações aviso avisar celular colheita pronta madura ovo leite',
   },
 } as const
 

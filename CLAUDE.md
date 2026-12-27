@@ -320,7 +320,8 @@ it was drawn by the same artist as that house.
   guard dog's bark as a theft starts, only for a farm with the dog (`hasGuardDog`). Devices are the table `push_devices`, never the
   PlayerDoc; `isPushEndpoint` lists the only hosts the server may send to. No `VAPID_*` keys, no notifications and no question.
   Client `push/PushAlerts`: the title asks (`askAboutAlerts`) at every opening until yes or no, then the switch in Configurações;
-  permission is asked straight from the tap. An iPhone only gets them from the Home Screen, so its browser shows how.
+  permission is asked straight from the tap. One switch turns every event on or off, never one of them alone (Lucas 2026-12-27).
+  An iPhone only gets them from the Home Screen, so its browser shows how.
 - Mail on the phone (Lucas 2026-12-27, event `mail`): told as it comes, at any hour, with no quiet hours (Lucas): the NPCs' news at 00:00
   Brasília and orders at 05:00 (`mail/mailRound.ts`), a friend's gift at once.
   One notification says all that waits unseen (`mailWords`), so a newer one takes the older one's place; no reminders. A gift's
@@ -329,6 +330,12 @@ it was drawn by the same artist as that house.
   `push/MailPush` looks every minute. News that comes with the clock is one more `AwayCheck` (`push/awayChecks`), with its words
   given to `push.tell`. Letters say the same on paper and phone: `mail/letterNews.ts`. Faces `public/pwa/<npc>-192.png` are the game's
   baked heads, cut at the shoulders, at 7x; an iPhone shows the game's icon whatever is sent, so the title names who wrote.
+- Harvests on the phone (Lucas 2026-12-27, event `harvest`; it is there to stop thefts): told the moment something a friend could take
+  is ready, at any hour and to every Nível. `HARVEST_ALERT` (shared `push/awayHarvest.ts`) has the pace: nothing in the first 5 min
+  away, 30 min between two, none after 3 with the game not opened; what is ready within 10 min goes along. `awayHarvests` works out
+  crops, eggs and milk on a copy, by the tick's own rules (`farming/settleField`), with the weather rows the server's
+  `push/HarvestPush` loads; a new thing that can be stolen joins it. What nobody can steal (oven, stove, press...) never rings, it is
+  one line in the words (`push/harvestWords.ts`, no gender needed: "Hora de colher ...").
 - Tio Cedinho's jobs on the phone (Lucas 2026-12-27, event `build`): a friend's help and a finished job are told at once, at any hour,
   one notification at a time. `push/buildWords.ts` has the words of every building and repair
   level: a new one does not compile, or fails its test, without them. Help is told by the farm room (`onHelpBuild`), a finished job by server

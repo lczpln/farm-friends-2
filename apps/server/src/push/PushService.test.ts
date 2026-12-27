@@ -46,6 +46,7 @@ it('tells every device of a player who is away, and nobody who is playing', asyn
   expect(send).not.toHaveBeenCalled()
   playing = false
   await push.tell(OWNER, PUSH_EVENT.dogBark)
+  expect(await devices.players()).toEqual(new Set([OWNER, OTHER]))
   expect(told()).toEqual([device('celular').endpoint, device('tablet').endpoint])
   expect(send).toHaveBeenCalledWith(device('celular'), sheet)
 })
