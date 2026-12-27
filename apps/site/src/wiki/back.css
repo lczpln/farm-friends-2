@@ -132,14 +132,36 @@
     font-size: 15px;
   }
 
-  /* Two rows for a long name: the plank is as wide as the subjects. */
+  /* Its depth hangs below it: with this it looks centred on the bar. */
+  .wk-voltar {
+    margin-bottom: 4px;
+  }
+
+  /*
+   * The plank is as wide as the subjects, so a long name takes two rows and there is no room over it for "Voltar
+   * para": filled from the bottom, the column sends the label to a next one, out of sight but still read aloud.
+   */
+  .wk-voltar-destino {
+    display: flex;
+    flex-flow: column-reverse wrap;
+    justify-content: center;
+    height: 36px;
+    overflow: hidden;
+  }
+
+  .wk-voltar-destino > * {
+    width: 100%;
+  }
+
   .wk-voltar-destino b {
+    order: -1;
     display: -webkit-box;
     white-space: normal;
+    overflow-wrap: anywhere;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
-    line-height: 1;
+    line-height: 1.05;
   }
 
   .wk-voltar small {
@@ -148,20 +170,26 @@
   }
 }
 
+/* The page reaches the screen's edges, so the bar at the thumb can go under an iPhone's home line; the rest keeps off the notch. */
+:root:not(.no-jogo) body {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
 /* At the thumb, on a bar like the one at the top; the page ends before it. */
 @media (max-width: 879px) {
   .wk-voltar {
+    --side: calc(3vw + max(env(safe-area-inset-left), env(safe-area-inset-right)));
     position: fixed;
     inset: auto 0 0;
     height: auto;
-    padding: 8px calc(3% + 12px) calc(13px + env(safe-area-inset-bottom)) 3%;
+    padding: 8px calc(var(--side) + 12px) calc(13px + env(safe-area-inset-bottom)) var(--side);
     border-top: 3px solid #17230e;
     background: var(--green);
     animation-name: wk-voltar-sobe;
   }
 
   .wk-voltar::before {
-    inset: 11px calc(3% + 2px) calc(16px + env(safe-area-inset-bottom)) calc(3% + 22px);
+    inset: 11px calc(var(--side) + 2px) calc(16px + env(safe-area-inset-bottom)) calc(var(--side) + 22px);
   }
 
   .wk-voltar:active {
