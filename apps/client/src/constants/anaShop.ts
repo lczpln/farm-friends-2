@@ -1,5 +1,5 @@
 export const ANA_SHOP = {
-  lessons: { name: 'Ana', subject: 'Aulas de pesca', x: 50, y: -60, width: 72, height: 30 },
+  lessons: { name: 'Ana', subject: 'Aulas de pesca', x: 52, y: -64, width: 72, height: 32 },
   medals: {
     // colete-pesca on the idle woman: the medals are hidden in the back and profile views.
     chestX: { down: 3, 'down-left': -2, 'down-right': 3 } as Readonly<Record<string, number | undefined>>,
@@ -14,7 +14,9 @@ export const ANA_SHOP = {
     hopScale: 1.12,
     hopMs: 120,
   },
-  boardMark: { icon: 'peixe-dourado', scale: 1, aboveCentre: 0.12 },
+  // From the board centre to the left post bracket, then from the bracket to the hanging lantern.
+  bracket: { icon: 'suporte-baiacu', x: -39, y: -19 },
+  boardMark: { icon: 'luminaria-baiacu', x: -8, y: 18 },
   order: 'Encomendar',
   ordered: 'Encomendada',
   orderedQty: (qty: number) => 'Encomenda: ' + qty,
