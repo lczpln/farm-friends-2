@@ -4,6 +4,7 @@ import { ICONS_KEY, NAME_FONT_KEY, RECEIPT_FONT_KEY } from '../constants/entry'
 import { COIN_ICON, LABEL_FONT_KEY, QUALITY_STAR_ICON } from '../constants/ui'
 import { formatReis } from '../ui/formatReis'
 import { iconFrame } from '../ui/icons'
+import { wrapWords } from '../ui/wrapWords'
 import type { Slip } from './slips'
 
 const ROW = 38
@@ -12,6 +13,8 @@ const FOOTER = 106
 const INK = 0x412d20
 const FADED = 0x796043
 const GREEN = 0x355d35
+/** Between the two lines of a long name: both stay inside their row. */
+const NAME_LINE_SPACING = -4
 const PAPER = 0xfff9e4
 
 /** The slip of a sale, on a pinned note (Danilo's payment, the stall's sales #765). Coordinates are art pixels from its top left. Only whole rows move. */
@@ -145,6 +148,13 @@ export class SaleSlip {
     return text
   }
 
+  /** An item's name, on two lines when one has no room for it. */
+  private printName(y: number, name: string, room: number): void {
+    const text = this.print(50, y, '', NAME_FONT_KEY, room, 0, INK, this.rows).setLineSpacing(NAME_LINE_SPACING)
+    text.setText(wrapWords(name, (line) => text.setText(line).width <= room).join('\n'))
+    if (text.width > room) text.setScale(room / text.width, 1)
+  }
+
   private drawRows(): void {
     this.rows.removeAll(true)
     const { rows, columns } = this.slip
@@ -160,7 +170,7 @@ export class SaleSlip {
       }
       const firstFigure = columns[1]!.x
       const room = firstFigure - 80
-      this.print(50, y - 1, name, NAME_FONT_KEY, room, 0, INK, this.rows)
+      this.printName(y - 1, name, room)
       figures.forEach((figure, f) => {
         const { x } = columns[f + 1]!
         const isTotal = f === figures.length - 1

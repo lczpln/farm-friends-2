@@ -3,6 +3,7 @@ import {
   AREA_TOOLS,
   BAR_ITEM_NAMES,
   BAR_OF_ORE,
+  BAR_SELL_PRICE,
   ORE_ITEM_NAMES,
   SMELT,
   itemInfo,
@@ -99,6 +100,8 @@ export interface SmeltRow {
   ore: Material
   /** What Dona Cida asks to smelt one bar. */
   fee: number
+  /** What Danilo pays for the bar. */
+  price: number
 }
 
 export const smeltRows = (): SmeltRow[] =>
@@ -106,4 +109,5 @@ export const smeltRows = (): SmeltRow[] =>
     bar: { icon: materialIcon(barId), name: BAR_ITEM_NAMES[barId] ?? barId },
     ore: { icon: oreId, name: ORE_ITEM_NAMES[oreId] ?? oreId, qty: SMELT.oresPerBar },
     fee: smeltPrice(oreId, 1),
+    price: BAR_SELL_PRICE[barId]!,
   }))
