@@ -15,7 +15,7 @@ import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import export, material, mesh_object, reset  # noqa: E402
-from arvores import pine_sapling, tree  # noqa: E402
+from arvores import pine_sapling, seen, tree  # noqa: E402
 from toras import log  # noqa: E402
 
 BARK_BUMP = 0.08     # how far the bark strays from round, part of the radius
@@ -26,6 +26,8 @@ LOG_TONES = (0.0, 0.12, -0.1, 0.06, -0.05, 0.1)  # each log's bark a little ligh
 MODELS = ("toco", "toco-muda", "toco-muda-pinheiro", "lenha", "tora", "feixe")
 STUMP_TOP = 9.0  # the stump's cut top, where a sapling grows from when it comes back
 SHOOT_AT = (1.2, 1.0)  # the shoot's foot on the cut, off its middle toward the back right (x, y toward the back)
+PINE_SHOOT_AT = (1.4, 1.6)  # the little pine's foot on the cut (to the right as seen, toward the viewer): well on it, its rings still in sight
+PINE_SHOOT_LIFT = 0.5  # more of its stem in sight between the cut and the skirt
 # tora: one log off a felled tree (dropped, flying to the bag); feixe: a small bundle, the bag's lenha icon
 ICON_RIM = 0.88  # icon logs: a 1 px bark rim at 32 px
 BUNDLE = [(-3.4, 2.8), (3.4, 2.8), (0.0, 8.8)]  # (x, height) per log
@@ -109,11 +111,13 @@ if name.startswith("toco"):
         # the same sapling as a planted tree's, so both read as the same stage (2 days left)
         before = set(bpy.data.objects)
         if name == "toco-muda":
+            foot = SHOOT_AT
             tree("arvore-muda", bark)
         else:
-            pine_sapling(bark)
+            foot = seen(*PINE_SHOOT_AT, 0)[:2]
+            pine_sapling(bark, PINE_SHOOT_LIFT)
         for obj in set(bpy.data.objects) - before:
-            obj.location = (SHOOT_AT[0], SHOOT_AT[1], STUMP_TOP - 0.3)
+            obj.location = (*foot, STUMP_TOP - 0.3)
 elif name == "lenha":
     # three logs, two on them, one on top, front ends toward the eye; lengths, shifts and a small swing vary so
     # the ends do not line up like a wall

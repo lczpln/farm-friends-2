@@ -93,7 +93,7 @@
     "jitter": 0.5
    }
   },
-  "agulhas": {
+  "*": {
    "material": "plain",
    "values": {
     "color": "@folha",
@@ -113,23 +113,23 @@
     ],
     "shape": 1,
     "shares": [
-     0.45,
+     0.37,
      0.35,
-     0.2,
-     0
+     0.25,
+     0.03
     ],
     "rim": [
      1,
      1
     ],
-    "top": 0.8,
-    "under": 1,
+    "top": 2.2,
+    "under": 0.5,
     "cast": [
      2,
      0
     ],
     "grade": 0.6,
-    "hang": 4,
+    "hang": 2,
     "fan": 55,
     "dome": 2
    }

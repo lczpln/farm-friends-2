@@ -1,7 +1,7 @@
 {
  "id": "pinheiro",
  "label": "pinheiro",
- "note": "Conifer from art/models/arvores.py (Blender): five skirts of needles, each its own slot copa-N (bottom to top), over a straight trunk. Preset Muda: the sapling, three small skirts of finer needles (slot agulhas).",
+ "note": "Conifer from art/models/arvores.py (Blender): five skirts of needles, each its own slot copa-N (bottom to top), over a straight trunk. Preset Muda: the sapling, three small skirts of finer needles (slots agulhas-N).",
  "glb": {
   "file": "models/pinheiro.glb",
   "unit": 2,
@@ -19,7 +19,7 @@
     "amplitude": 0.2
    }
   },
-  "agulhas": {
+  "agulhas-1": {
    "material": "plain",
    "values": {
     "color": "@folha",
@@ -39,23 +39,105 @@
     ],
     "shape": 1,
     "shares": [
-     0.45,
+     0.37,
      0.35,
-     0.2,
-     0
+     0.25,
+     0.03
     ],
     "rim": [
      1,
      1
     ],
-    "top": 0.8,
-    "under": 1,
+    "top": 2.2,
+    "under": 0.5,
     "cast": [
      2,
      0
     ],
     "grade": 0.6,
-    "hang": 4,
+    "hang": 2,
+    "fan": 55,
+    "dome": 2
+   }
+  },
+  "agulhas-2": {
+   "material": "plain",
+   "values": {
+    "color": "@folha",
+    "amplitude": 0.2
+   },
+   "masses": {
+    "tones": 3,
+    "round": 1,
+    "size": 0,
+    "amount": 0,
+    "detail": 1
+   },
+   "scales": {
+    "size": [
+     4,
+     6
+    ],
+    "shape": 1,
+    "shares": [
+     0.37,
+     0.35,
+     0.25,
+     0.03
+    ],
+    "rim": [
+     1,
+     1
+    ],
+    "top": 2.2,
+    "under": 0.5,
+    "cast": [
+     2,
+     0
+    ],
+    "grade": 0.6,
+    "hang": 2,
+    "fan": 55,
+    "dome": 2
+   }
+  },
+  "agulhas-3": {
+   "material": "plain",
+   "values": {
+    "color": "@folha",
+    "amplitude": 0.2
+   },
+   "masses": {
+    "tones": 3,
+    "round": 1,
+    "size": 0,
+    "amount": 0,
+    "detail": 1
+   },
+   "scales": {
+    "size": [
+     4,
+     6
+    ],
+    "shape": 1,
+    "shares": [
+     0.37,
+     0.35,
+     0.25,
+     0.03
+    ],
+    "rim": [
+     1,
+     1
+    ],
+    "top": 2.2,
+    "under": 0.5,
+    "cast": [
+     2,
+     0
+    ],
+    "grade": 0.6,
+    "hang": 2,
     "fan": 55,
     "dome": 2
    }

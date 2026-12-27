@@ -295,9 +295,8 @@ def roots(count, foot, bark, rng):
                           (foot * 0.15, tuple(out * foot * 1.8 + Vector((0, 0, -0.3))))], bark, rng)
 
 
-def skirt(name, at, radius, height, rng, segments=16, ragged=0.12, slot=None):
-    """A skirt of needles around `at` (its foot's middle): an underside dish, the rim, then the cone up to its tip.
-    Its slot is its name unless given."""
+def skirt(name, at, radius, height, rng, segments=16, ragged=0.12):
+    """A skirt of needles around `at` (its foot's middle): an underside dish, the rim, then the cone up to its tip."""
     bm = bmesh.new()
     lump = [1 + ragged * (2 * rng.random() - 1) for _ in range(segments)]
     x, y, z = at
@@ -316,7 +315,7 @@ def skirt(name, at, radius, height, rng, segments=16, ragged=0.12, slot=None):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     for f in bm.faces:
         f.smooth = True
-    mesh_object(name, bm, material(slot or name, (0.25, 0.4, 0.2)))
+    mesh_object(name, bm, material(name, (0.25, 0.4, 0.2)))
 
 
 # Each pine: its dice, the trunk's height and its skirts of needles, bottom to top: (foot z, radius, height, how far
@@ -333,7 +332,8 @@ PINES = {
                                                         (81, 5, 14, 2)]},
 }
 # The pine's sapling, as tall as the broadleaf one (arvore-muda): a thin stem under three little skirts, already a
-# point, so whoever plants a pine sees a pine grow. Its needles are one slot "agulhas" (finer than a grown pine's).
+# point, so whoever plants a pine sees a pine grow. Each skirt is a slot of its own ("agulhas-N", finer needles than a
+# grown pine's), so each has its lit edge above and its shade below.
 PINE_SAPLING = "pinheiro-muda"
 PINE_SAPLING_SPEC = {"seed": 1, "stem": (1.9, 0.9, 24), "tiers": [(10, 7.4, 6.5, 0.5), (16, 5.6, 6.5, -0.5), (22, 3.6, 7.5, 0)]}
 
@@ -347,13 +347,13 @@ def pine(name, bark):
         skirt(f"copa-{k + 1}", seen(right, 0, z), r, h, rng)
 
 
-def pine_sapling(bark):
-    """The little pine at the origin, on its own or on a stump (madeira.py)."""
+def pine_sapling(bark, lift=0):
+    """The little pine at the origin, on its own or on a stump (madeira.py); `lift` shows more stem under its skirts."""
     foot, tip, top = PINE_SAPLING_SPEC["stem"]
     rng = random.Random(PINE_SAPLING_SPEC["seed"])
-    tube("tronco", [(foot, (0, 0, 0)), (tip, (0, 0, top))], bark, rng)
+    tube("tronco", [(foot, (0, 0, 0)), (tip, (0, 0, top + lift))], bark, rng)
     for k, (z, r, h, right) in enumerate(PINE_SAPLING_SPEC["tiers"]):
-        skirt(f"agulhas-{k + 1}", seen(right, 0, z), r, h, rng, slot="agulhas")
+        skirt(f"agulhas-{k + 1}", seen(right, 0, z + lift), r, h, rng)
 
 
 def lichen(spots, rng):

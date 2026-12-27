@@ -4892,10 +4892,10 @@
    <property name="variant" value="Muda"/>
    <property name="frame" value="pinheiro_muda"/>
   </properties>
-  <image source="pecas/pinheiro_muda.png" width="38" height="106"/>
+  <image source="pecas/pinheiro_muda.png" width="40" height="108"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="19" y="53">
-    <polygon points="-3.67,-2.18 1.23,0.27 -2.08,1.92 -6.98,-0.53"/>
+   <object id="1" name="pegada" x="20" y="54">
+    <polygon points="-2.23,-1.71 1.76,0.28 -2.1,2.21 -6.09,0.22"/>
    </object>
   </objectgroup>
  </tile>
@@ -5689,10 +5689,10 @@
    <property name="variant" value="Muda Pinheiro"/>
    <property name="frame" value="toco_muda-pinheiro"/>
   </properties>
-  <image source="pecas/toco_muda-pinheiro.png" width="44" height="134"/>
+  <image source="pecas/toco_muda-pinheiro.png" width="44" height="136"/>
   <objectgroup draworder="index">
-   <object id="1" name="pegada" x="22" y="67">
-    <polygon points="-2.63,-10.49 20.33,0.99 1.32,10.49 -21.64,-0.99"/>
+   <object id="1" name="pegada" x="22" y="68">
+    <polygon points="-2.95,-11.53 20.68,0.28 2.01,9.61 -21.62,-2.2"/>
    </object>
   </objectgroup>
  </tile>
