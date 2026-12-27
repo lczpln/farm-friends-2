@@ -9,10 +9,9 @@ import {
   MAP_SPAWN,
   MORRO_POINT,
   FOREST_MSG,
-  flagCauso,
+  advanceCauso,
   FOREST_RAIN_SKETCH,
   FOREST_VISITOR_SEEN,
-  meetsCausoRequirements,
   rainSketchUnlocked,
   visitorFaceInView,
   visitorNight,
@@ -237,19 +236,16 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
 
   private finishSketch(client: SeatClient): void {
     const doc = this.reader(client)
-    if (
-      !doc ||
-      !meetsCausoRequirements(doc, { seen: [FOREST_VISITOR_SEEN] }) ||
-      doc.story.seen.includes(FOREST_RAIN_SKETCH)
-    )
-      return
-    flagCauso(doc, 'bilu')
-    this.remember(client, doc, FOREST_RAIN_SKETCH)
+    if (doc) this.remember(client, doc, FOREST_RAIN_SKETCH)
   }
 
   /** Personal story only. No reward, tree, weather change or ranking event. */
-  private remember(client: SeatClient, doc: PlayerDoc, beat: string): void {
-    doc.story.seen.push(beat)
+  private remember(
+    client: SeatClient,
+    doc: PlayerDoc,
+    beat: typeof FOREST_RAIN_SKETCH | typeof FOREST_VISITOR_SEEN,
+  ): void {
+    if (!advanceCauso(doc, 'bilu', beat)) return
     this.deps.store.markPlayerDirty(doc.id)
     this.sendDoc(client, doc)
   }

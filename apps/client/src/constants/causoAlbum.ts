@@ -26,6 +26,12 @@ interface Memory {
 
 /** The album keeps the ending. Neither the index nor these notes explain how to find another story. */
 export const CAUSO_PAGES: Record<CausoId, Memory> = {
+  sino: {
+    title: 'O sino do fundo',
+    where: 'Vila do Sino',
+    place: 'vila',
+    lines: ['A vila dormia.', 'A outra, não.', '', 'Alguém me deu boa-noite', 'do fundo da fonte.'],
+  },
   cao: {
     title: 'A outra plaquinha',
     where: 'Na fazenda',
@@ -65,6 +71,7 @@ export const CAUSO_PAGES: Record<CausoId, Memory> = {
 }
 
 export const CAUSO_STAMPS: Record<Exclude<CausoId, 'bilu'>, { icon: string; tilt: number; ink?: number }> = {
+  sino: { icon: 'sino', tilt: 180 },
   cao: { icon: 'pegada-lobo', tilt: -7, ink: 0x592a14 },
   lobo: { icon: 'laco-xadrez', tilt: -7 },
   pandora: { icon: 'pegada-pandora', tilt: -12, ink: 0xc28452 },

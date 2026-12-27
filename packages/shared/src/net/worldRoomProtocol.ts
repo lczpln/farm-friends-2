@@ -82,6 +82,8 @@ export function isOnOtherMapReply(value: unknown): value is OnOtherMapReply {
 
 /** The village's people (stage 4): talking to one and trading at Tia Lurdinha's stall. */
 export const VILLAGE_MSG = {
+  heardFountain: 'heard-fountain',
+  inspectFountain: 'inspect-fountain',
   sawBow: 'saw-bandstand-bow',
   landmarksReady: 'landmarks-ready',
   restorations: 'restorations',
@@ -161,6 +163,7 @@ export interface NpcSaidReply extends NpcTalkRequest {
   pandoraEnding?: true
   cedinhoRehearsal?: true
   dogClue?: true
+  fountain?: 'hint' | 'ending'
   prediction?: string
   primeiraLata?: boolean
   doc?: PlayerDoc

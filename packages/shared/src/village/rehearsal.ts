@@ -1,5 +1,5 @@
 import { brazilDayFrom, DAY_START_HOUR } from '../time/brazilTime'
-import { CAUSO_MEMORY } from '../causoMemories'
+import { CAUSO_MEMORY, CAUSOS, advanceCauso } from '../causoMemories'
 import type { GameMap } from '../maps/GameMap'
 import { vec2, type Vec2 } from '../iso/vector'
 import { meetsCausoRequirements } from '../player/causo'
@@ -8,8 +8,8 @@ import type { PlayerDoc } from '../player/PlayerDoc'
 export const DANCE = {
   reach: 0.55,
   radius: 1.5,
-  note: 'coreto:bilhete',
-  heard: 'coreto:ensaio',
+  note: CAUSOS.lobo.steps[0],
+  heard: CAUSOS.lobo.steps[1],
   lines: [
     'Tinha um moço que vinha ensaiar de laço xadrez.',
     'Numa noite de lua cheia, a música parou no meio.',
@@ -56,15 +56,12 @@ export function readInvitation(doc: PlayerDoc, farmer: Vec2, entrance: Vec2, now
   if (!invitationReady(doc, now) || doc.energy.sleep) return false
   const spot = rehearsalSpot(entrance)
   if (Math.hypot(spot.x - farmer.x, spot.y - farmer.y) > DANCE.reach) return false
-  doc.story.seen.push(DANCE.note)
-  return true
+  return advanceCauso(doc, 'lobo', DANCE.note)
 }
 
 /** Only a normal, in-person conversation calls this. Keep the uncle's next ordinary line for later. */
 export function tellRehearsal(doc: PlayerDoc): boolean {
-  if (!meetsCausoRequirements(doc, { seen: [DANCE.note] }) || doc.story.seen.includes(DANCE.heard)) return false
-  doc.story.seen.push(DANCE.heard)
-  return true
+  return advanceCauso(doc, 'lobo', DANCE.heard)
 }
 
 export function danceUnlocked(doc: PlayerDoc): boolean {

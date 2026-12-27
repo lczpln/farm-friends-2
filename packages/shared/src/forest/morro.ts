@@ -1,3 +1,4 @@
+import { CAUSOS } from '../causoMemories'
 import { createDocUpgrader } from '../docs/upgradeDoc'
 import type { TreeSeedId } from '../items/treeSeed'
 import { atDensity } from '../constants/world'
@@ -12,11 +13,11 @@ export const FOREST_ROOM_JOIN_PATH = '/api/rooms/forest'
 export const FOREST_DOC_KEY = 'morro'
 export const FOREST_NAME = 'Morro de todos'
 /** Personal keepsake on the back of the sign. Never a tree, a weather change or a visitor sighting. */
-export const FOREST_RAIN_SKETCH = 'morro:plantar-chuva'
-export const FOREST_VISITOR_SEEN = 'morro:vi-bilu'
+export const FOREST_RAIN_SKETCH = CAUSOS.bilu.ending
+export const FOREST_VISITOR_SEEN = CAUSOS.bilu.steps[0]
 /** The earlier keepsake is itself proof of access, including on an old save. */
 export function rainSketchUnlocked(seen: readonly string[]): boolean {
-  return seen.includes(FOREST_VISITOR_SEEN) || seen.includes(FOREST_RAIN_SKETCH)
+  return seen.includes(FOREST_RAIN_SKETCH) ? CAUSOS.bilu.replay : seen.includes(FOREST_VISITOR_SEEN)
 }
 export const FOREST_MSG = {
   work: 'forest-work',

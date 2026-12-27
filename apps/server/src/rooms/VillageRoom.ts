@@ -1,9 +1,14 @@
 import { VillageBell } from './villageBell'
 import {
   DEED,
-  cidaMemory,
-  cedinhoStory,
-  pandoraReply,
+  taleReply,
+  FOUNTAIN,
+  canSeeReflection,
+  fountainNight,
+  towerRestored,
+  fountainInView,
+  tileToWorld,
+  vec2,
   forecastForFarm,
   claimRestorations,
   restoredCount,
@@ -15,7 +20,7 @@ import {
   MAP_SPAWN,
   PLACE_REFUSAL,
   CAUSO_MEMORY,
-  flagCauso,
+  advanceCauso,
   DANCE,
   danceUnlocked,
   danceSpot,
@@ -171,8 +176,59 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       if (Math.hypot(farmer.x - rehearsal.x, farmer.y - rehearsal.y) > DANCE.radius + POSITION_SLACK_TILES) return
       const doc = this.ownDoc(client)
       if (!doc || !danceUnlocked(doc)) return
-      doc.story.seen.push(CAUSO_MEMORY.lobo)
-      flagCauso(doc, 'lobo')
+      if (!advanceCauso(doc, 'lobo', CAUSO_MEMORY.lobo)) return
+      this.deps.store.markPlayerDirty(doc.id)
+      this.sendDoc(client, doc)
+    })
+    this.onMessage(VILLAGE_MSG.heardFountain, (client, message: unknown) => {
+      const seat = client.userData
+      const farmer = this.state.farmers.get(client.sessionId)
+      if (!seat || seat.traveled || seat.replaced || seat.waiting || farmer?.area !== MAP_ID.village) return
+      if (!towerRestored(this.state.donated) || !isRecord(message) || !isRecord(message.view)) return
+      const doc = this.ownDoc(client)
+      if (!doc || doc.location.mapId !== MAP_ID.village || doc.id !== farmer.playerId) return
+      const night = fountainNight(doc.id, this.deps.now())
+      if (night === undefined || night !== message.night) return
+      const fountain = this.deps.maps.village.pieces.find((p) => p.piece === VILLAGE_PIECE.fountain)
+      if (
+        !fountain ||
+        Math.hypot(fountain.position.x - farmer.x, fountain.position.y - farmer.y) >
+          FOUNTAIN.reach + POSITION_SLACK_TILES
+      )
+        return
+      const { left, right, top, bottom } = message.view
+      if (
+        typeof left !== 'number' ||
+        typeof right !== 'number' ||
+        typeof top !== 'number' ||
+        typeof bottom !== 'number' ||
+        ![left, right, top, bottom].every(Number.isFinite)
+      )
+        return
+      const foot = tileToWorld(fountain.position.x, fountain.position.y, vec2())
+      if (!fountainInView(foot, { left, right, top, bottom }) || !advanceCauso(doc, 'sino', FOUNTAIN.heard)) return
+      this.deps.store.markPlayerDirty(doc.id)
+      this.sendDoc(client, doc)
+    })
+    this.onMessage(VILLAGE_MSG.inspectFountain, (client) => {
+      const seat = client.userData
+      const farmer = this.state.farmers.get(client.sessionId)
+      if (!seat || seat.traveled || seat.replaced || seat.waiting || farmer?.area !== MAP_ID.village) return
+      const doc = this.ownDoc(client)
+      if (
+        !doc ||
+        !canSeeReflection(doc, this.state.donated, {
+          map: MAP_ID.village,
+          minute: brazilMinuteOfDay(this.deps.now()),
+          raining: this.sky.isRaining(VISIBLE_RAIN_MM),
+        })
+      )
+        return
+      if (
+        !isNearPiece(this.deps.maps.village, { x: farmer.x, y: farmer.y }, VILLAGE_PIECE.fountain, POSITION_SLACK_TILES)
+      )
+        return
+      if (!advanceCauso(doc, 'sino', FOUNTAIN.reflection)) return
       this.deps.store.markPlayerDirty(doc.id)
       this.sendDoc(client, doc)
     })
@@ -305,32 +361,24 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     const line = this.npcs.talk(message.npc, at, now, seen, tip, Math.random, this.momentsOf(doc, now))
     const heard = typeof line === 'number'
     const primeiraLata = heard && message.npc === 'ana' && !tip && giveFirstCan(doc)
-    const tale = heard && !forecast && message.npc === 'cedinho' && cedinhoStory(doc)
-    const memory = heard && message.npc === 'cida' ? cidaMemory(doc) : undefined
-    const ana = heard && message.npc === 'ana' && !tip && !primeiraLata ? pandoraReply(doc, seen) : undefined
-    if (tale === 'dog') this.sendDoc(client, doc)
-    if (memory === 'ending' || ana === 'ending') flagCauso(doc, memory === 'ending' ? 'cida' : 'pandora')
+    const tale =
+      heard && !forecast && !tip && !primeiraLata ? taleReply(message.npc, doc, seen, this.state.donated) : undefined
     if (heard && !forecast) {
-      if (!primeiraLata && !memory && !tale && ana === undefined) doc.story.seen = seen
+      if (!primeiraLata && !tale) doc.story.seen = seen
       this.deps.store.markPlayerDirty(doc.id)
     }
     client.send(VILLAGE_MSG.said, {
       npc: message.npc,
-      line: typeof ana === 'number' ? ana : line,
+      line,
       tip,
       ...(forecast && typeof line === 'number'
         ? { prediction: forecastForFarm(this.deps.weather?.forecast, doc.farm.world, doc.farm.biome) }
         : {}),
       ...(primeiraLata ? { primeiraLata, doc } : {}),
-      ...(memory ? { cidaMemory: memory } : {}),
-      ...(tale === 'dance' ? { cedinhoRehearsal: true, doc } : {}),
-      ...(tale === 'dog' ? { dogClue: true } : {}),
-      ...(ana === 'ending' ? { pandoraEnding: true } : {}),
+      ...tale,
     } satisfies NpcSaidReply)
-    // Send the new album entry after the speech starts. The client waits for the final line to close.
-    if (memory === 'ending' || ana === 'ending') {
-      this.sendDoc(client, doc)
-    }
+    // A completion must reach the album after the speech starts, never over its first line.
+    if (tale && !tale.doc) this.sendDoc(client, doc)
   }
 
   private momentsOf(doc: PlayerDoc, now: number): VillagerMoment[] {
