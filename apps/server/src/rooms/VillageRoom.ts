@@ -58,6 +58,7 @@ import {
   donate,
   deliverOrder,
   settleOrders,
+  orderDay,
   ORDER_LINES,
   ORDER_NOTES,
   isDonationAmount,
@@ -77,6 +78,7 @@ import {
   type GoldenBookReply,
   type OrdersReply,
   FROST_SHARE,
+  VISIBLE_RAIN_MM,
   villagerMoments,
   type VillagerMoment,
   type PlayerDoc,
@@ -465,10 +467,16 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
   }
 
   /** The order board on the mural (#194): today's orders, drawn with the server's dice on the first read of the day. */
+  private settleBoard(doc: PlayerDoc, now: number): boolean {
+    if (doc.orders.day === orderDay(now)) return false
+    const rain = (this.deps.weather?.skyAt(doc.farm.world).rainMm ?? 0) >= VISIBLE_RAIN_MM
+    return settleOrders(doc, now, this.deps.random, rain)
+  }
+
   private onReadOrders(client: SeatClient): void {
     const doc = this.ownDoc(client)
     if (!doc) return
-    if (settleOrders(doc, this.deps.now(), this.deps.random)) this.deps.store.markPlayerDirty(doc.id)
+    if (this.settleBoard(doc, this.deps.now())) this.deps.store.markPlayerDirty(doc.id)
     client.send(VILLAGE_MSG.orders, { doc, serverTime: this.deps.now() } satisfies OrdersReply)
   }
 
@@ -480,7 +488,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     const index = message.index as number
     const now = this.deps.now()
     // A board left open over 05:00 delivers nothing of yesterday's: the new day's orders come back instead.
-    if (settleOrders(doc, now, this.deps.random)) this.deps.store.markPlayerDirty(doc.id)
+    if (this.settleBoard(doc, now)) this.deps.store.markPlayerDirty(doc.id)
     const atBoard = isNearOrderBoard(this.deps.maps.village, { x: farmer.x, y: farmer.y }, POSITION_SLACK_TILES)
     const result = atBoard ? deliverOrder(doc, index, now) : PLACE_REFUSAL.tooFar
     if (typeof result === 'string') {

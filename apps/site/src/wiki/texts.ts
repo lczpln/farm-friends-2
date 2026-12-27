@@ -339,10 +339,11 @@ export const FISHING = {
     stars:
       'Para ganhar estrelas, acerte os toques e não caia nas fintas. Seu nível também ajuda. As iscas não mudam as estrelas.',
     piracema: (from: string, to: string): string =>
-      `De ${from} a ${to} é piracema, a época em que os peixes sobem o rio para se reproduzir. Os peixes marcados na tabela ainda mordem e dão XP, mas voltam para a água.`,
+      `De ${from} a ${to} é piracema. A soltura dos peixes marcados na tabela ainda não está ativa no jogo.`,
   },
-  rain: (faster: string): string => `Na chuva os peixes mordem mais cedo: a espera fica ${faster} menor.`,
-  fishHead: ['Peixe', 'Vara indicada', 'Tamanho', 'Venda', 'Onde', 'Raridade'],
+  rain: (faster: string): string =>
+    `Chuva e tempestade atraem as mesmas espécies. Nas duas, a espera fica ${faster} menor.`,
+  fishHead: ['Peixe', 'Quando', 'Onde', 'Venda', 'Vara indicada', 'Tamanho', 'Raridade'],
   howTitle: 'Como pescar',
   fishTitle: 'Peixes',
   how: {
@@ -350,10 +351,13 @@ export const FISHING = {
     fight:
       'Aí começa a disputa: toque na hora em que os dois aros se juntam. Cada acerto enche a barra, e com ela cheia o peixe é seu.',
     feint: 'Aro vermelho é finta do peixe. Não toque nele.',
-    night: (fish: string): string => `Alguns peixes só mordem à noite: ${fish}.`,
+    timing: (day: number, night: number): string =>
+      `Vale o clima do rio quando você lança a linha e a hora da mordida. O dia vai das ${day}h às ${night}h, no horário de Brasília. O resto é noite.`,
     album: 'Os peixes que você já pegou ficam no Álbum de pesca, no seu perfil, com o maior tamanho de cada um.',
   },
-  nightTag: 'só à noite',
+  period: { day: 'Dia', night: 'Noite', both: 'Dia e noite' },
+  rainLabel: 'com chuva',
+  dryLabel: 'sem chuva',
   size: (min: number, max: number): string => `${min} a ${max} cm`,
   piracemaTag: 'piracema',
   exoticTag: 'livre na piracema',
@@ -362,7 +366,7 @@ export const FISHING = {
   starter: 'Inicial',
   shop: (count: number) =>
     `A Ana vende varas e iscas na vila. Na primeira conversa, ela dá uma lata com ${count} minhocas. À noite, peça no mural dela e a encomenda chega pelo correio à meia-noite.`,
-  bait: 'Escolha a vara ou a isca na Bolsa e toque em Usar. Dá para pescar sem isca. Ela só é gasta quando você pega um peixe.',
+  bait: 'Escolha a vara ou a isca na Bolsa e toque em Usar. Dá para pescar sem isca. A isca não muda o horário nem o clima de cada espécie. Se nenhum dos peixes que ela atrai puder morder, você guarda a isca. A minhoca reduz a espera em qualquer condição.',
   spotsTitle: 'Onde pescar',
   spotsHead: ['Ponto', 'Nível', 'Onde fica'],
   baitsTitle: 'Iscas',
@@ -372,10 +376,8 @@ export const FISHING = {
     rio: 'Na sua fazenda, se ela for de Beira do rio.',
     estrada:
       'Do outro lado da ponte da sua fazenda, depois de consertada. É um rio público, onde você pesca com outros jogadores.',
-    corredeira: 'Na sua fazenda, se ela for de Serra.',
-    lagoa: 'Na sua fazenda, se ela for de Mata.',
   } as Record<string, string>,
-  spotFriend: 'Na fazenda de um amigo você também pode pescar na água dele. O nível do lugar vale para você.',
+  spotFriend: 'Você também pode pescar no quintal de um amigo de Beira do rio.',
   month: (day: number, month: number): string => `${day}/${month}`,
 } as const
 
