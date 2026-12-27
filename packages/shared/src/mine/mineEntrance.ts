@@ -2,7 +2,7 @@ import { letterOpens, queueLetter, UNLOCK } from '../mail/letters'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
 import { VILLAGE_NPC } from '../village/villageNpcs'
 import { isRiverOpen, RIVER_DOOR, RIVER_REFUSAL, type RiverRefusal } from '../river/riverRoad'
-import { MINE_CART_STOPS, MINE_FLOORS, MINE_OPEN_LEVEL } from './constants'
+import { MINE_CART_STOPS, MINE_ENTRANCE_FLOOR, MINE_FLOORS, MINE_OPEN_LEVEL } from './constants'
 
 /**
  * The way into A Lavra (#184): the mouth in a clearing past the Morro's bridge (Lucas 2026-12-26), boarded until the player reads
@@ -61,7 +61,7 @@ export function doorRefusal(doc: PlayerDoc, door: string): MineEntranceRefusal |
 
 /** Through the mouth, the player starts on the first floor. */
 export function enterMineByMouth(doc: PlayerDoc): void {
-  reachFloor(doc, 1)
+  reachFloor(doc, MINE_ENTRANCE_FLOOR)
 }
 
 /** The player now stands on this floor; the deepest reached grows with it. */

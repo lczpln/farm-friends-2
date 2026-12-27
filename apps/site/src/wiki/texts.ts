@@ -308,6 +308,8 @@ export const MINE = {
     `Ao chegar ao nível ${level}, a Dona Cida envia uma carta. Leia a carta no correio para liberar a mina — a entrada fica no Morro de todos, numa clareira depois da ponte.`,
   floors: (floors: number, stops: string): string =>
     `A mina tem ${floors} andares. A caçamba leva direto aos andares ${stops}, desde que você já tenha chegado lá a pé.`,
+  wayOut: (floor: number): string =>
+    `A saída para o Morro fica só no andar ${floor}. Para voltar de um andar mais fundo, pegue a caçamba, que está em todos os andares.`,
   rocks: (rocks: number, bigShare: string): string =>
     `Cada andar tem ${rocks} pedras, entre pequenas e grandes (${bigShare} são grandes). Qualquer minério pode aparecer nos dois tamanhos.`,
   hits: 'Quanto mais valioso o minério dentro da pedra, mais batidas ela aguenta. Picaretas melhores reduzem o número de batidas.',

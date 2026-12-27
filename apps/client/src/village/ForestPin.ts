@@ -5,8 +5,9 @@ import type { FreeBand } from '../ui/EdgePin'
 import type { FarmerPin } from '../ui/FarmerPin'
 
 /**
- * The way to the Morro in Vila do Sino (Lucas 2026-12-25): while the end of the forest road is off the screen, the edge
- * pin wears a tree and points at it, like the village's own pin on the trail; a tap glides the view there.
+ * The way to the Morro in Vila do Sino (Lucas 2026-12-25) and on the mine's first floor (Lucas 2026-12-27): while the end
+ * of the forest road, or the mine's way out, is off the screen, the edge pin wears a tree and points at it, like the
+ * village's own pin on the trail; a tap glides the view there.
  */
 export class ForestPin extends PlacePin {
   constructor(
