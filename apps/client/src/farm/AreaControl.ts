@@ -29,6 +29,8 @@ export interface AreaControlParts {
   costTag: EnergyCostTag
   /** The tool chip shows the new pick. */
   refreshChip: () => void
+  /** Where the fan must stop on the right (the microphone's left edge). */
+  fanRight: () => number
 }
 
 /**
@@ -83,7 +85,7 @@ export class AreaControl {
     const hand = this.toolInHand()
     if (!hand) return
     this.parts.audio.play(SOUND.bubbles)
-    this.fan.open(this.parts.areas.choices(hand.tool, hand.tier), centreX, chipTop)
+    this.fan.open(this.parts.areas.choices(hand.tool, hand.tier), centreX, chipTop, this.parts.fanRight())
   }
 
   closeFan(): void {

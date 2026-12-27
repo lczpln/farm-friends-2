@@ -1,5 +1,6 @@
 import { HOUR_MS, MINUTE_MS, OVEN, levelSpan, type LevelProgress, type PlayerDoc } from '@ff2/shared'
 import { CLOCK, ENERGY_PER_SEGMENT, RESTED_RING, RING_LIGHT_STEPS, XP_RING, XP_RING_COLOURS } from '../../constants/hud'
+import { AREA_SLOT } from '../../constants/workArea'
 
 /**
  * How the energy bar shows `energy` of `max`: its segments, how many are full, and how much of the next one is. A bar
@@ -22,6 +23,17 @@ export function energySegments(energy: number, max: number): EnergySegments {
   const holds = full === count - 1 ? lastHolds : ENERGY_PER_SEGMENT
   const partial = full >= count ? 0 : (clamped - full * ENERGY_PER_SEGMENT) / holds
   return { count, full, partial, lastShare: lastHolds / ENERGY_PER_SEGMENT }
+}
+
+/**
+ * Where the fan of work areas starts (its first slot's middle): over `centreX`, or moved left as a whole when its last
+ * slot would come nearer to `rightX` than the slots stand to each other.
+ */
+export function fanFirstX(slots: number, centreX: number, rightX: number): number {
+  const { fanStep, size } = AREA_SLOT
+  const reach = (slots - 1) * fanStep
+  const lastX = Math.min(centreX + reach / 2, rightX - (fanStep - size) - size / 2)
+  return lastX - reach
 }
 
 /** One segment's place inside the bar's fill: its left edge and width, whole pixels. */

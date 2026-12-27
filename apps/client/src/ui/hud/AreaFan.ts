@@ -7,6 +7,7 @@ import type { AreaChoice } from '../../farm/ToolAreas'
 import { ensurePressedSlotTexture } from '../kit/pressedSlot'
 import { PaperLabel } from '../kit/PaperLabel'
 import { ensureAreaGlyph } from './areaGlyphs'
+import { fanFirstX } from './hudMath'
 import { LOCK_BADGE } from '../../constants/interaction'
 import { createLockBadgeTexture } from '../../interaction/lockBadgeTexture'
 
@@ -42,12 +43,12 @@ export class AreaFan {
     return this.slots.some((s) => s.slot === gameObject)
   }
 
-  /** Opens the fan centred over a point (the chip's area slot), its slots popping in. */
-  open(choices: readonly AreaChoice[], centreX: number, bottomY: number): void {
+  /** Opens the fan over a point (the chip's area slot), moved left where it would reach `rightX`; its slots pop in. */
+  open(choices: readonly AreaChoice[], centreX: number, bottomY: number, rightX: number): void {
     this.close()
     ensurePressedSlotTexture(this.scene, AREA_SLOT.key, AREA_SLOT.size)
     const depth = UI_DEPTH + HUD_LAYER.icon + 1
-    const firstX = centreX - ((choices.length - 1) * AREA_SLOT.fanStep) / 2
+    const firstX = fanFirstX(choices.length, centreX, rightX)
     const y = Math.round(bottomY - AREA_SLOT.fanLift - AREA_SLOT.size / 2)
     this.slots = choices.map((choice, i) => {
       const x = Math.round(firstX + i * AREA_SLOT.fanStep)

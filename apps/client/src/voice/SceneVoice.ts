@@ -76,6 +76,11 @@ export class SceneVoice {
     return this.button?.top ?? this.parts.bag.buttonTop
   }
 
+  /** The microphone's left edge on the screen, or undefined without voice. */
+  get left(): number | undefined {
+    return this.button?.left
+  }
+
   update(now: number, deltaMs: number): void {
     const { voice } = this
     if (!voice) return
