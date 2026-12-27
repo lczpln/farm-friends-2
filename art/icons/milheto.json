@@ -1,0 +1,62 @@
+{
+ "id": "milheto",
+ "label": "Milheto",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@capacho+3",
+   "B": "@capacho+1",
+   "C": "@capacho+2",
+   "D": "@capacho",
+   "E": "@capacho-2",
+   "F": "@capacho-1",
+   "G": "@capacho-3",
+   "H": "@madeira-escura-2",
+   "I": "@palha+2",
+   "J": "@palha+1",
+   "K": "@palha-1",
+   "L": "@palha",
+   "M": "@palha-3",
+   "N": "@palha+3",
+   "O": "@palha-2"
+  },
+  "rows": [
+   "................................",
+   ".................ABCAB..........",
+   "................ACDCCDB.........",
+   "................BDEDDEF.........",
+   "..............CAABCABCCDB.......",
+   "..............BAADCCDCBFB.......",
+   "...............BBEDDEDFG........",
+   "......ABCAD...AACCABCADBC.......",
+   ".....AADCCFB..AABCCDCCFBB.......",
+   "......BEDDG....BFDDEDDGF........",
+   "....AACCABBCD.ACAABCABBCD.......",
+   "....AABCCDBBF.ABACDCCDBBF.......",
+   ".....BFDDEFF...FBDEDDEFF........",
+   "....ACAABCCDB.CAABCABCCDB.......",
+   "....ABACDCBFB.BAADCCDCBFB.......",
+   ".....FBDEDFG...BBEDDEDFG........",
+   "....CAABCADBC.AACCABCADBC.......",
+   "....BAADCCFBB.AABCCDCCFBB.......",
+   ".....BBEDDGF...BFDDEDDGF........",
+   "....AACCABBCD.ACAABCABBCD.......",
+   "....AABCCDBBF..BACDCCDBB........",
+   "......FDDEF.....BDEDDEF.........",
+   ".....CAABCCD....................",
+   ".......HHH.......IJK............",
+   "........JJJ.....IILK............",
+   "........LJJL....ILK.............",
+   ".........LJJL..IJK...JJJJJM.....",
+   "....KKNNNNNNNKIJJJJJJLMMM.......",
+   "......KKKLLIIIILLLOOMM..........",
+   ".........KKLLJJKOOMM............",
+   "...........KK...MM..............",
+   "................................"
+  ]
+ }
+}

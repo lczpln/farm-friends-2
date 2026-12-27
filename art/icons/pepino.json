@@ -1,0 +1,56 @@
+{
+ "id": "pepino",
+ "label": "Pepino",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha-fria-1",
+   "B": "@grama+2",
+   "C": "@grama+1",
+   "D": "@grama",
+   "E": "@grama-1",
+   "F": "@folha-fria-2",
+   "G": "@grama+3",
+   "H": "@folha-fria-3",
+   "I": "@algodao+3"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   ".......................AAAAABB..",
+   "....................AAAAAAABBCA.",
+   "..................AAAAAAAAACDEF.",
+   "................AAAAAAAAAGCEEFF.",
+   "..............FAAAAAGCAAAAAAFFH.",
+   ".............AAAAAAAAAAAAFFFFH..",
+   "............AAAAAAAAAAAGCFFH....",
+   "..........FAAAAAAAAAAFFFFH......",
+   ".........AAAAAAGCGCAFFFH........",
+   "........AAAAAAAAAAAFFFH.........",
+   ".......AAAAAAAAAFFFFH...........",
+   "......FAAAAAAAAFFFFH............",
+   ".....FAAAAAAAAFFFH..............",
+   ".....AAAAAGCAGCFH...............",
+   "....AAAAAAAAFFH......AAA........",
+   "...AAAAAAAFFFH.....AAGGGAA......",
+   "..AAAAAAAFFF......AGGGGGGGA.....",
+   "..AAAAAFFFH......AGGGBBBGGGA....",
+   ".AAAAAFFFH......AGGGIBBBIGGGA...",
+   ".AAAAFFH........AGGBBIBIBBGGA...",
+   "..AAAAH.........AGGBBBBBBBGGA...",
+   "...AA...........AGGIIBDBIIGGA...",
+   "................AGGBBIBIBBGGA...",
+   "................AGGGIBBBIGGGA...",
+   ".................AGGGBBBGGGA....",
+   "..................AGGGGGGGA.....",
+   "...................AAGGGAA......",
+   ".....................AAA........",
+   "................................",
+   "................................"
+  ]
+ }
+}

@@ -4,6 +4,7 @@
 import { ICONS as EARS } from './colheita-espigas'
 import { ICONS as FRUIT } from './colheita-frutos'
 import { ICONS as GRAINS } from './colheita-graos'
+import { ICONS as FIRST } from './colheita-primeiras'
 import { ICONS as ROOTS } from './colheita-raizes'
 import { ICONS as BUNCHES } from './colheita-macos'
 import { ICONS as PODS } from './colheita-trepadeiras'
@@ -657,6 +658,7 @@ export const ICONS: readonly Icon[] = [
   ['fruta-jabuticaba', 'Jabuticaba', jabuticaba],
   ['fruta-laranja', 'Laranja', laranja],
   ['fruta-manga', 'Manga', manga],
+  ...FIRST,
   ...GREENS,
   ...GRAINS,
   ...FRUIT,

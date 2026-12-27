@@ -1,0 +1,59 @@
+{
+ "id": "painco",
+ "label": "Painço",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@milho+1",
+   "B": "@milho",
+   "C": "@milho-1",
+   "D": "@milho-2",
+   "E": "@milho-3",
+   "F": "@milho-4",
+   "G": "@madeira-escura-2",
+   "H": "@palha+1",
+   "I": "@palha-1",
+   "J": "@palha+2",
+   "K": "@palha-2",
+   "L": "@palha"
+  },
+  "rows": [
+   "................................",
+   "............AABB..BBC...........",
+   ".........BBAAABABBCBCD..........",
+   ".......BBBBAABBBBCCECAAA........",
+   ".......BBBBBBBCBCCDEAAABC.......",
+   ".....BBBCCDCCCDCDDEEBAABCD......",
+   "....BBBCCDDEDDDEEEBBBCECDD......",
+   "....BBBCEEEECFFE..BBCCEDD.......",
+   "....CCCDDECCDDD...BCCDEDBBC.....",
+   "....ADDDEECDDE....CDDEEBBBCD....",
+   "...AAAEEECDDEE.....EEE.BBCDE....",
+   "...BBBBCFFEEE........AABCDDE....",
+   "....BCCDD.E.........AAABDEEE....",
+   "....DDDDD...........ABBCDE......",
+   ".......GG...........BBCDDBBC....",
+   ".......HI...........DDBDBBBCD...",
+   ".......HI...........BBBCDBCDE...",
+   "......HHI...........BBCDEAABE...",
+   "......JHI...........CBBCAAABD...",
+   "......JHI...........BBBCEBBCD...",
+   "......JHI...........BBCDBBBCE...",
+   "......JHI...........DAABBBCDE...",
+   "......JHI...........AABCDABCE...",
+   "......JHI........J..BBBCBBBCE...",
+   "......JHI....JJJK...BBBCECADE...",
+   "......JH.JJJJHK.....CCCDEAAB....",
+   "......JJJHHIKK.......DDEAABCD...",
+   "......JIHIIKK.........E..BCD....",
+   "......JLIKK...............D.....",
+   "......JL.K......................",
+   "................................",
+   "................................"
+  ]
+ }
+}

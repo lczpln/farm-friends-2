@@ -19,6 +19,9 @@ import { CROPS as RHIZOMES } from './fases-rizomas'
 import { CROPS as ROSETTES } from './fases-rosetas'
 import { CROPS as SEEDS } from './fases-sementes'
 import { CROPS as CLIMBERS } from './fases-trepadeiras'
+import { CROPS as MILLETS } from './fases-milhetos'
+import { CROPS as CUCUMBERS } from './fases-pepinos'
+import { CROPS as SALADS } from './fases-saladas'
 import { CROPS as ROUND_ROOTS } from './fases-redondas'
 import { CROPS as STEMS } from './fases-hastes'
 import { CROPS as UPRIGHT_FRUIT } from './fases-pimentas'
@@ -166,6 +169,9 @@ export const CROPS: readonly CropPiece[] = [
   ...ROUND_ROOTS,
   ...STEMS,
   ...UPRIGHT_FRUIT,
+  ...SALADS,
+  ...MILLETS,
+  ...CUCUMBERS,
 ]
 
 /**

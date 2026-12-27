@@ -1,0 +1,57 @@
+{
+ "id": "manjericao",
+ "label": "Manjericão",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha-clara+3",
+   "B": "@grama+2",
+   "C": "@folha-clara+2",
+   "D": "@folha-clara",
+   "E": "@folha-clara-1",
+   "F": "@grama+1",
+   "G": "@grama",
+   "H": "@pinho-4",
+   "I": "@folha-clara+1",
+   "J": "@folha-clara-2"
+  },
+  "rows": [
+   "................................",
+   "...............AB...............",
+   ".............ACCBDE.............",
+   "............ACCCBDDE............",
+   "............AFCCBDDG............",
+   "...........ACCFCBDGDE...........",
+   "...........ACCCFBGDDE...........",
+   "........AA.HHCCCBDDHH.CC........",
+   ".....AAAFAAAAHFCBDHCCIIIFCC.....",
+   "....BAAAFAAAFAHFBHCIFIIIFIIB....",
+   "....IBBBFAAAFAAHHCIIFIIIBBBE....",
+   "....IIIBBFAAFAAHHCIIFIIBBEEE....",
+   "....DIIIGBBBAFAAHIIFBBBGGEEJ....",
+   "....DGGGIIIBBFA..IIBBEEEEGGG....",
+   ".....DIIIIIIGBBHHHBGGEEEEEJ.....",
+   "......DDIIGGIIHABDHEEGGEJJ......",
+   "........GGDDD.AABIDHJJJG........",
+   ".............AAABIID............",
+   "......AAAAAA.AAFBGGDHCCCCC......",
+   "....AAFAAAFAHAAFBIIGHIFIIIFC....",
+   "..AAAAFAAAFAHAFABFIDHIFIIIFIIC..",
+   "..AAAAAFAAAFHAAABIGDHFIIIFIIII..",
+   ".DBBBBBBBBAFAHAABIGDHFBBBBBBBBJ.",
+   "..IIIIIIFBBBBHAFBIDHBBBEGEEEEE..",
+   "..DIIIIGIIIGIIHABIDHEGEEEGEEEJ..",
+   "...DIGGIIIGIII.HADHEEEGEEEGGJ...",
+   "....GDIIIGIID..BH..JEEEGEEJJ....",
+   "......DDGDDD...FG...JJJJGJ......",
+   "...............BG...............",
+   "...............FG...............",
+   "................................",
+   "................................"
+  ]
+ }
+}

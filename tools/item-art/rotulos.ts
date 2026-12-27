@@ -10,6 +10,7 @@ import { bigWheatEar } from './colheita-graos'
 import { type Curve, okra, roundPod } from './colheita-trepadeiras'
 import { parsleyFrond } from './fases-ervas'
 import { type Stamp, setOff, stamp } from './fases-kit'
+import { grainCandle } from './fases-milhetos'
 import { type Pt, ball, canvas, line, put, tiltedBall, tube } from './icon-kit'
 import type { Canvas } from './painter'
 
@@ -299,6 +300,67 @@ function gergelim(): Canvas {
   return c
 }
 
+/** One lobed rocket leaf, a letter a px, its rib light. */
+const LABEL_ROCKET = {
+  rows: [
+    '...GGGGg...',
+    '..GGGrggd..',
+    '..GGGrggd..',
+    '...GGrgd...',
+    '....Grg....',
+    '.GG.Grg.gg.',
+    '.GGGGrgggd.',
+    '..GGGrggd..',
+    '....Grg....',
+    'GGG.Grg.ggd',
+    'GGGGGrggggd',
+    '.GGG.r.ggd.',
+    '.....r.....',
+  ],
+  legend: { G: ['folha', 1], g: ['folha', 0], d: ['folha', -2], r: ['grama', 3] },
+} as const satisfies Stamp
+
+function rucula(): Canvas {
+  const c = canvas()
+  stamp(c, LABEL_ROCKET, 10, 10)
+  return c
+}
+
+/** The tip of a basil sprig, a letter a px: a pointed top leaf over two broad ones that cup down. */
+const LABEL_BASIL = {
+  rows: [
+    '......G......',
+    '.....GGg.....',
+    '....GGrgg....',
+    '....GGrgg....',
+    '....GGrgg....',
+    '..GG.Grg.gg..',
+    '.GGGG.r.gggg.',
+    'GGGrrGrgrrggd',
+    'GGrGGGrgggrgd',
+    'GGGGG.r.ggggd',
+    '.GGG..r..ggd.',
+    '..G...r...d..',
+    '......r......',
+  ],
+  legend: { G: ['folha-clara', 1], g: ['folha-clara', 0], d: ['folha-clara', -2], r: ['grama', 3] },
+} as const satisfies Stamp
+
+function manjericao(): Canvas {
+  const c = canvas()
+  stamp(c, LABEL_BASIL, 9, 10)
+  return c
+}
+
+/** One grain candle on its stem, a leaf to each side. */
+function milheto(): Canvas {
+  const c = canvas()
+  tube(c, [15.5, 19], [15.5, 23], 1, 1, 'palha', { base: 0, range: 0 })
+  for (const side of [-1, 1]) broadLeaf(c, [15.5, 23], side < 0 ? -155 : -25, 6, 2.4, LANCE, 'palha', { base: 0 })
+  grainCandle(c, [15, 20], [11, 2], 'capacho', 1)
+  return c
+}
+
 export const LABEL_PICTURES: Readonly<Record<string, () => Canvas>> = {
   arroz,
   soja,
@@ -316,4 +378,7 @@ export const LABEL_PICTURES: Readonly<Record<string, () => Canvas>> = {
   'couve-flor': couveFlor,
   trigo,
   gergelim,
+  rucula,
+  manjericao,
+  milheto,
 }

@@ -1,0 +1,63 @@
+{
+ "id": "semente-milheto",
+ "label": "Semente de milheto",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@capacho-1",
+   "B": "@capacho-2",
+   "C": "@capacho",
+   "D": "@capacho-3",
+   "E": "@capacho+2",
+   "F": "@capacho+1",
+   "G": "@algodao+1",
+   "H": "@algodao",
+   "I": "@algodao-1",
+   "J": "@algodao-2",
+   "K": "@algodao+2",
+   "L": "@capacho+3",
+   "M": "@palha+2",
+   "N": "@palha-2",
+   "O": "@madeira-escura-2",
+   "P": "@palha+1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "......A.A.A.A.A.A.A.A.A.B.......",
+   "......ACACACACACACACACACBB......",
+   "......BABABABABABABABABADD......",
+   "......EFFFFFFFFFFFFFFFFFCA......",
+   "......CAAAAAAAAAAAAAAAAABD......",
+   "......GHHHHHHHHHHHHHHHHHIJ......",
+   "......GHJJJJJJJJJJJJJJJJIJ......",
+   "......GHJKKKKKKKKKKKKKKHIJ......",
+   "......GHJKKKKKLAEKKKKKKHIJ......",
+   "......GHJKKKKLCEEDKKKKKHIJ......",
+   "......GHJKKKKLCEEDKKKKKHIJ......",
+   "......GHJKKKKCLEACKKKKKHIJ......",
+   "......GHJKKKKCLEACKKKKKHIJ......",
+   "......GHJKKKKLLAECKKKKKHIJ......",
+   "......GHJKKKKLLAECKKKKKHIJ......",
+   "......GHJKKKKLCEEDKKKKKHIJ......",
+   "......GHJKKKKLCEEDKKKKKHIJ......",
+   "......GHJKKKKCLEACKKKKKHIJ......",
+   "......GHJKMMKKLEAKKMMKKHIJ......",
+   "......GHJKKNMMOOOMMNKKKHIJ......",
+   "......GHJKKKNNPMPNNKKKKHIJ......",
+   "......GHJHHHHHHHHHHHHHHHIJ......",
+   "......GHHHHHHHHHHHHHHHHHIJ......",
+   "......GHHHHHHHHHHHHHHHHHIJ......",
+   "......EFFFFFFFFFFFFFFFFFCA......",
+   "......CAAAAAAAAAAAAAAAAABD......",
+   "......CAAAAAAAAAAAAAAAAABD......",
+   "......CAAAAAAAAAAAAAAAAABD......",
+   "................................",
+   "................................"
+  ]
+ }
+}

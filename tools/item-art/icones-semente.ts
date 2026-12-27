@@ -73,6 +73,15 @@ const CROPS: Readonly<Record<string, readonly [label: string, band: string]>> = 
   pimenta: ['Pimenta', 'fruta'],
   'couve-flor': ['Couve-flor', 'couve'],
   trigo: ['Trigo', 'milho'],
+  abobrinha: ['Abobrinha', 'grama'],
+  milheto: ['Milheto', 'capacho'],
+  manjericao: ['Manjericão', 'folha-clara'],
+  pepino: ['Pepino', 'folha-fria'],
+  mostarda: ['Mostarda', 'milho'],
+  nabo: ['Nabo', 'flor'],
+  maxixe: ['Maxixe', 'grama'],
+  rucula: ['Rúcula', 'folha'],
+  painco: ['Painço', 'milho'],
 }
 /** What is planted: seeds, or a cutting (maniva, tolete), a slip (rama) or a seedling (muda) for some crops. */
 const KIND: Readonly<Record<string, string>> = {

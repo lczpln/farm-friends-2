@@ -1,0 +1,56 @@
+{
+ "id": "rucula",
+ "label": "Rúcula",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha+3",
+   "B": "@folha+1",
+   "C": "@folha",
+   "D": "@grama+2",
+   "E": "@folha+2",
+   "F": "@folha-1",
+   "G": "@folha-3",
+   "H": "@folha-2",
+   "I": "@pinho-4"
+  },
+  "rows": [
+   "................................",
+   "..............AABC..............",
+   "............AAAADBBC............",
+   "............AAAADBBC............",
+   "...........AAAAADBBBC...........",
+   "............AAAADBBC............",
+   "............AAAADBBC............",
+   "...ECCCF......AADC..............",
+   "..EECCCCF...AAAADBBC...BBCCCG...",
+   ".AEEDCCCF....AAADBC....BCCCDHG..",
+   ".AEEEDCCF.....AADC.....BCCDHHH..",
+   ".AEEEDCF.F...AAADBC....BCCDHHH..",
+   "..AEEEDCC...AAAADBBC..BCCDHHHG..",
+   ".....EDDF...AAAADBBC...CDDHGG...",
+   "...AAEEDCCFIAAAADBBC..BBDHH.....",
+   "......ADDCCF.AAADBC.BCCDDGGG....",
+   ".....AEEDCCC..AADC.BCCCDHG......",
+   ".....AEEDDCF..AADC..CCDDHH......",
+   ".....AEEEDCF.AAADBC.BCDHHH......",
+   "......AAEDDIAAAADBBC.DDHHG......",
+   ".........ADIAAAADBBCIDGG........",
+   ".........EEDIAAADBCIDHG.........",
+   "........AEEDCIAADCICDHG.........",
+   ".........AEEDC.ADICDHHG.........",
+   ".........AAEDIAADCIDHGG.........",
+   "............ADIADIDG............",
+   "............ADIADIDG............",
+   ".............AIADI..............",
+   "..............IADI..............",
+   "...............AD...............",
+   "................................",
+   "................................"
+  ]
+ }
+}

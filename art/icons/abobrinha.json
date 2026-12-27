@@ -1,0 +1,59 @@
+{
+ "id": "abobrinha",
+ "label": "Abobrinha",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@grama+3",
+   "B": "@grama+2",
+   "C": "@grama+1",
+   "D": "@grama",
+   "E": "@folha-1",
+   "F": "@grama-1",
+   "G": "@folha",
+   "H": "@pinho-4",
+   "I": "@milho+1",
+   "J": "@milho-1",
+   "K": "@laranja",
+   "L": "@laranja-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "........................AAA.....",
+   ".......................AAAAB....",
+   "......................AAAABCD...",
+   "...................BAAAAABCCD...",
+   "..................BABBABBCCDD...",
+   ".................BABBBCBCCDD....",
+   "................BABEBCCCCDD.....",
+   "...............BBBEECCCDFD......",
+   "..............ABEEECCCDFFF......",
+   ".............ABEEECCCGGFFF......",
+   "............ABEEECCCGGFFF.......",
+   "...........ABEEECCCGGFFF........",
+   ".........BABEEECCCGGGFF.........",
+   "........BABEEECCCGGGFF..........",
+   ".......BABEEECCCGGGFF...........",
+   "......BABEEECCCGGGFF............",
+   ".....BABEEECCCGGGFF.............",
+   "....BABEEECCCGGGFF..............",
+   "...BABBEECCCGGGFF...............",
+   "...ABBBBCCCGGGFFF...............",
+   "...BBHBCHCGGGFFF................",
+   "..IHHIHHJHGGFFF.................",
+   "..IIHIIHJHFFFF..................",
+   "..IIIKIJJHFFF...................",
+   "...IIKJJHFFF....................",
+   "...IIJJLHFF.....................",
+   "....IJL.........................",
+   "....DDD.........................",
+   "................................",
+   "................................"
+  ]
+ }
+}
