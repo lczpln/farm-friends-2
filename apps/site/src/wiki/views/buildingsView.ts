@@ -45,6 +45,7 @@ export function buildingsSection(): HTMLElement {
         BUILDINGS.garden(GARDEN_START.cols, GARDEN_START.rows),
         BUILDINGS.wait(villageFacts.openHour, villageFacts.closeHour),
         BUILDINGS.help(JOB_HELP_MINUTES),
+        BUILDINGS.alerts,
       ]),
       table(BUILDINGS.head, builds, { stack: true }),
     ),

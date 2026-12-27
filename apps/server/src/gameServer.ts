@@ -37,6 +37,7 @@ import { registerVillageRoomRoute } from './rooms/villageRoomRoute'
 import { loadWorldMaps, type WorldMaps } from './rooms/worldMaps'
 import { createPushSender } from './push/createPushSender'
 import { startAwayChecks } from './push/awayChecks'
+import { BuildPush } from './push/BuildPush'
 import { MailPush } from './push/MailPush'
 import { PushDevices } from './push/PushDevices'
 import { PushService } from './push/PushService'
@@ -126,7 +127,7 @@ export async function startGameServer(
     : undefined
   if (!push) console.warn('[server] no VAPID keys: notifications are off')
   const mailPush = push && new MailPush({ store, push, now: clock.now })
-  const awayTimer = startAwayChecks(mailPush ? [mailPush] : [], onError)
+  const awayTimer = startAwayChecks(mailPush ? [mailPush, new BuildPush({ store, push, now: clock.now })] : [], onError)
   const onGiftLeft = mailPush && ((id: string) => void mailPush.giftLeft(id))
   registerGiftRoute(http, auth, new GiftService({ friends, store, notices, now: clock.now, onGiftLeft }))
   const trails = new TrailService({

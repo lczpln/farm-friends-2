@@ -1533,7 +1533,11 @@ describe('farm room', () => {
           seats.farmers.get(visit.sessionId)!,
           world.map.pieces.find((p) => p.piece === 'casinha-cachorro_quebrada')!.position,
         )
+        tellAway.mockClear()
         expect(await help()).toEqual({ name: 'Juca', startedAt })
+        // The owner's phone hears of it too, when they are away.
+        const words = expect.objectContaining({ title: 'Juca deu uma mãozinha!' })
+        expect(tellAway.mock.calls).toEqual([[owner.id, PUSH_EVENT.build, '', words]])
         expect(await notices.next()).toEqual({ name: 'Juca', startedAt })
         await until(() => JSON.parse(stateOf(visit).job)?.helpers.length === 1)
         expect(JSON.parse(stateOf(visit).job)).toMatchObject({
@@ -1541,6 +1545,7 @@ describe('farm room', () => {
           readyAt: readyAt - JOB_HELP_MINUTES * MINUTE_MS,
         })
         expect(await help()).toEqual({ refusal: FARM_REFUSAL.alreadyHelped })
+        expect(tellAway).toHaveBeenCalledTimes(1)
         // Only the help that counted moves the helper's reputation (#646); the owner's stays.
         expect(store.getPlayer(helper.id)!.reputation).toBe(REPUTATION_POINTS.buildHelp)
         expect(doc.reputation).toBe(0)

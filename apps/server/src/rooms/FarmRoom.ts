@@ -83,6 +83,7 @@ import {
   type GrowGardenCommand,
   nextGardenStep,
   FARM_REFUSAL,
+  buildHelpWords,
   helpBuild,
   houseFileOf,
   houseTierOf,
@@ -972,6 +973,8 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     const owner = this.ownerClient()
     if (owner) this.sendDoc(owner, this.farm.doc)
     this.broadcast(FARM_MSG.buildHelp, { name: farmer.name, startedAt: job.startedAt } satisfies BuildHelp)
+    const words = buildHelpWords(job, now)
+    if (words) void this.deps.push?.tell(this.ownerId, PUSH_EVENT.build, '', words)
   }
 
   /** Whether somebody stands near enough to Tio's job to lend him a hand. */
