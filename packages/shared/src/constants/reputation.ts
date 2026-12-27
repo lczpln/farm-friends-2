@@ -5,9 +5,13 @@
 export const REPUTATION_POINTS = {
   /** Once per different friend per Brasília day, however many gifts or units. */
   gift: 1,
-  /** Every tree on the shared Morro, with no daily cap; trees on one's own farm count nothing. */
-  forestPlanted: 1,
+  /**
+   * Every tree on the shared Morro, with no daily cap; trees on one's own farm count nothing. Pulling the stump is what
+   * ends a tree, so it costs again, whoever felled it, and a seed gives back what both take (Lucas 2026-12-27).
+   */
+  forestPlanted: 2,
   forestFelled: -1,
+  forestStumpPulled: -1,
   /** Per plot, nest or animal, once the thief leaves with it. */
   theft: -3,
   buildHelp: 2,

@@ -100,7 +100,7 @@ import {
 } from '@ff2/shared'
 import { NPC_TICK_MS } from './constants'
 import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoom'
-import { SKY_CHECK_MS, SkyFeed, type SkySource } from './skyFeed'
+import { SkyFeed, type SkySource } from './skyFeed'
 import { answerTravel } from './travel'
 import { VillageCat } from './villageCat'
 import { NpcState, VillageRoomState } from './VillageRoomState'
@@ -156,7 +156,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     })
     this.cat = new VillageCat(this.deps.maps.village, this.state.cat, this.deps.now())
     this.sky = new SkyFeed(this.deps.weather, VILLAGE_POINT)
-    this.clock.setInterval(() => this.sky.tick((type, message) => this.broadcast(type, message)), SKY_CHECK_MS)
+    this.watchSky(this.sky, () => this.sky.tick((type, message) => this.broadcast(type, message)))
     this.state.donated = villageDocOf(this.deps.store).donated
     this.bell = new VillageBell(this.deps.now())
     this.onMessage(VILLAGE_MSG.landmarksReady, (client) => {

@@ -26,6 +26,12 @@ interface Memory {
 
 /** The album keeps the ending. Neither the index nor these notes explain how to find another story. */
 export const CAUSO_PAGES: Record<CausoId, Memory> = {
+  'raio-de-sorte': {
+    title: 'Um raio de sorte',
+    where: 'Na tempestade',
+    place: 'tempestade-dia',
+    lines: ['O raio caiu em mim.', 'Saí numa carreira só.', '', 'O trovão só me alcançou', 'lá na curva da estrada.'],
+  },
   sino: {
     title: 'O sino do fundo',
     where: 'Vila do Sino',
@@ -71,6 +77,7 @@ export const CAUSO_PAGES: Record<CausoId, Memory> = {
 }
 
 export const CAUSO_STAMPS: Record<Exclude<CausoId, 'bilu'>, { icon: string; tilt: number; ink?: number }> = {
+  'raio-de-sorte': { icon: 'energia', tilt: 8 },
   sino: { icon: 'sino', tilt: 180 },
   cao: { icon: 'pegada-lobo', tilt: -7, ink: 0x592a14 },
   lobo: { icon: 'laco-xadrez', tilt: -7 },

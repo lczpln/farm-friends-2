@@ -39,7 +39,7 @@ import { forestRankingFor, tallyTree } from './forestRanking'
 import type { FarmRoomDeps } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
 import { MapRoom, type Place, type SeatClient } from './MapRoom'
-import { SKY_CHECK_MS, SkyFeed } from './skyFeed'
+import { SkyFeed } from './skyFeed'
 import { answerTravel } from './travel'
 import { applyMove, isRecord } from './walking'
 import { openRoomVoice } from '../voice/roomVoice'
@@ -67,7 +67,7 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
     this.sync()
     this.clock.setInterval(() => this.sync(), 1000)
     this.sky = new SkyFeed(this.deps.weather, MORRO_POINT)
-    this.clock.setInterval(() => this.sky.tick((type, message) => this.broadcast(type, message)), SKY_CHECK_MS)
+    this.watchSky(this.sky, () => this.sky.tick((type, message) => this.broadcast(type, message)))
     this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FOREST_MSG.work, (client, message) => this.work(client, message))
@@ -143,7 +143,7 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
     worker.session.lastSeq = seq
     const result = this.hill.work(doc, farmer, { seq, pieceId, stage }, this.deps.now())
     if (typeof result !== 'string') {
-      if (result.felled && isTreeFrame(result.stage)) this.tally(worker, FOREST_TALLY.felled)
+      if (result.felled) this.broughtDown(worker, result.stage)
       this.worked(client, worker, { pieceId, cut: result })
     }
     client.send(FOREST_MSG.result, { seq, refusal: typeof result === 'string' ? result : null } satisfies ForestResult)
@@ -176,6 +176,12 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
     const doc = this.deps.store.getPlayer(session.auth.playerId)
     if (!doc || doc.location.mapId !== MAP_ID.morro) return undefined
     return { farmer, session, doc, seq }
+  }
+
+  /** The last blow: a tree goes on the sign, a stump only costs its points (the sign counts each tree once). */
+  private broughtDown(worker: Worker, stage: string): void {
+    if (isTreeFrame(stage)) this.tally(worker, FOREST_TALLY.felled)
+    else addReputation(worker.doc, REPUTATION_POINTS.forestStumpPulled, this.deps.now())
   }
 
   private tally({ doc, session: { auth } }: Worker, tally: ForestTally): void {

@@ -599,6 +599,7 @@ export class FarmScene extends Phaser.Scene {
       (cell, action) => this.workFlow.worksCell(cell, action),
     )
     this.ui = new FarmUi(this, {
+      interiorBusy: () => !!this.interior?.busy || !!this.interior?.inside,
       fishingBusy: () => !!this.fishing?.ownsTap || !!this.thefts?.dog?.story.busy,
       session,
       store: this.store,

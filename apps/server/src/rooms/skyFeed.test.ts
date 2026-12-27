@@ -16,6 +16,27 @@ const READING: SkyReading = {
 }
 
 describe('SkyFeed', () => {
+  it('uses the blended rain over the walker, not a nearby storm across the trail border', () => {
+    const source = {
+      hour: 3,
+      skyAt: (point: WorldPoint) => ({
+        ...READING,
+        storm: point.y === trailSkyPoint('mata').y ? 1 : 0,
+      }),
+      rainChanceAt: () => undefined,
+    }
+    const feed = new TrailSkyFeed(
+      source,
+      ['serra', 'mata'],
+      [
+        { biome: 'serra', from: 0, to: 30 },
+        { biome: 'mata', from: 30, to: 60 },
+      ],
+    )
+    expect(feed.readingAt(31)!.storm).toBeLessThan(0.5)
+    expect(feed.readingAt(45)!.storm).toBe(1)
+  })
+
   it('tells a joining player the sky at the room point and everyone only when the game hour changes', () => {
     const source = { hour: 10, skyAt: () => READING, rainChanceAt: () => undefined }
     const feed = new SkyFeed(source, { x: 1, y: 2 })

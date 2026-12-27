@@ -28,7 +28,14 @@ export const ROOMS_WS_PATH = '/rooms'
 /** How often the client reports its position while walking, in ms (~10 Hz). */
 export const MOVE_SEND_INTERVAL_MS = 100
 
+/** Whole points gained on the HUD after regeneration and the energy cap. */
+export interface LightningNotice {
+  energy: number
+}
+
 export const FARM_MSG = {
+  /** Server -> struck player only, followed by the updated doc. */
+  lightning: 'lightning',
   petDog: 'carinho-cao',
   uncoverPlaque: 'virar-placa',
   bica: 'bica',
