@@ -1,10 +1,11 @@
 import type Phaser from 'phaser'
-import type { PuffLook } from '../constants/ambient'
+import { PUFF_FADE_MS, type PuffLook } from '../constants/ambient'
 import { paintPuffs } from './puffShape'
 
 /** A loop of soft puffs rising from a point, such as the steam over a pan. */
 export class RisingPuffs {
   private readonly image: Phaser.GameObjects.Image
+  private readonly fade = new PuffFade()
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -14,23 +15,35 @@ export class RisingPuffs {
     this.image = scene.add
       .image(0, 0, puffsTexture(scene, look), 0)
       .setOrigin(mouth.x / frame.width, mouth.y / frame.height)
-      .setVisible(false)
   }
 
-  /** Once a frame: where it rises from (world px), while it does. */
+  /** Once a frame: whether it rises, and from where (world px). */
   update(rising: boolean, x: number, y: number, depth: number): void {
-    this.image.setVisible(rising)
-    if (!rising) return
+    const { time, game } = this.scene
     const { frameMs, frames, alpha } = this.look
     this.image
       .setPosition(x, y)
       .setDepth(depth)
-      .setAlpha(alpha)
-      .setFrame(Math.floor(this.scene.time.now / frameMs) % frames)
+      .setAlpha(alpha * this.fade.update(rising, game.loop.delta))
+      .setFrame(Math.floor(time.now / frameMs) % frames)
   }
 
   destroy(): void {
     this.image.destroy()
+  }
+}
+
+/** How much of a column of puffs there is, 0 to 1: it thickens as the fire catches and thins away once it is out. */
+export class PuffFade {
+  private share?: number
+
+  /** Once a frame. The first time, it is taken as if it had always been so. */
+  update(rising: boolean, deltaMs: number): number {
+    const target = Number(rising)
+    const step = deltaMs / PUFF_FADE_MS
+    const share = this.share ?? target
+    this.share = share + Math.max(-step, Math.min(step, target - share))
+    return this.share
   }
 }
 

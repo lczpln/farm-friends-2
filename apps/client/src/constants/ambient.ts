@@ -161,6 +161,9 @@ export interface PuffLook {
   alpha: number
 }
 
+/** A column of puffs thickens in this long as its fire catches, and thins away in as long once it is out. */
+export const PUFF_FADE_MS = 1_400
+
 /**
  * Chimney smoke (Lucas 2026-12-24): a loop of round puffs drawn once in code. Each is born small and solid at the
  * mouth, and grows, drifts aside and thins as it rises. A pixel shows only its youngest puff, so they never pile up.
