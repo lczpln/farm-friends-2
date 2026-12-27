@@ -16,7 +16,7 @@ import {
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { CHARACTER_CYCLE, FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
-import { buildingCentre, finishView } from '../constants/carpentry'
+import { buildingCentre, finishView, revealOf } from '../constants/carpentry'
 import { DEPTH } from '../constants/depth'
 import { RemoteFigure } from '../net/RemoteFarmers'
 import { RepairSeal } from '../ui/repair/RepairSeal'
@@ -36,6 +36,10 @@ export interface BuilderParts {
   walker: () => WorldWalker
   carryLights: CarryLights
   impact: (at: Vec2) => void
+  /** The view leaves for the finished work: what the farmer had open about it is out of date. */
+  closeBubbles: () => void
+  /** Tio's last blow raises the dust that the finished work comes out of (`reveal`). */
+  lastBlow: (job: Build) => void
   reveal: (job: Build) => void
   say: (text: string) => void
 }
@@ -72,6 +76,11 @@ function edge({ map, gate, houseSite }: BuilderParts, site: Vec2, job: Build) {
 
 type Phase = 'arrive' | 'work' | 'show' | 'leave' | 'fade' | 'gone'
 
+/** How long his greeting stays over his head as he sets to work. */
+const GREETING_MS = 2100
+/** When his last blow lands, from the start of the show. */
+const LAST_BLOW_MS = 680
+
 export class Builder {
   readonly figure: RemoteFigure
   private body
@@ -82,11 +91,15 @@ export class Builder {
   private seal?: PaperTag
   private repairSeal?: RepairSeal
   private thanked = false
+  /** What he says now, over his head, and for how much longer. */
   private label?: PaperTag
+  private labelMs = 0
+  private wordsShown = true
   private focus = false
   private zoom = 1
   private revealed = false
   private swung = false
+  private struck = false
   private accelerated = false
   private readonly stand: Vec2
   private readonly site: Vec2
@@ -135,18 +148,31 @@ export class Builder {
     this.figure.take(this.body, now)
     this.figure.draw(now, this.path.walking)
     this.lantern?.follow()
+    this.placeLabel()
+  }
+
+  private placeLabel() {
     this.label?.placeFoot(this.figure.foot.x, this.figure.foot.y - FARMER_HEAD_ABOVE_FOOT - 10)
   }
 
   /** His words over his head, but where a room covers the yard he is in. */
   showWords(shown: boolean) {
+    this.wordsShown = shown
     this.label?.setAlpha(shown ? 1 : 0)
   }
 
-  private tag(line: string) {
-    this.label?.destroy()
+  /** Says one thing at a time: it takes the place of what he was saying, and goes along with him as he walks. */
+  speak(line: string, ms = Infinity) {
+    this.hush()
     this.label = new PaperTag(this.p.scene, line, DEPTH.names + 4, 8, 5)
-    this.label.setAlpha(1)
+    this.labelMs = ms
+    this.placeLabel()
+    this.showWords(this.wordsShown)
+  }
+
+  private hush() {
+    this.label?.destroy()
+    this.label = undefined
   }
 
   finish(job: Build) {
@@ -156,8 +182,8 @@ export class Builder {
     this.path.setOff([])
     this.phase = 'show'
     this.elapsed = 0
-    this.label?.destroy()
-    this.label = undefined
+    this.hush()
+    this.p.closeBubbles()
     const house = this.p.map.pieces.find(({ piece }) => piece === FARM_PIECE.house)!
     const view = finishView(job.what, this.site, house.position)
     this.p.walker().lookAt(view.x, view.y)
@@ -192,7 +218,7 @@ export class Builder {
         look: JSON.stringify({ ...look, wearing: [...look.wearing, { item: 'lampiao' }] }),
       })
       this.lantern = new DaniloLantern(this.p.scene, this.figure, this.p.carryLights)
-      this.tag('Até amanhã!')
+      this.speak('Até amanhã!')
     } else {
       this.p.scene.cameras.main.zoomTo(this.zoom, 460, 'Sine.easeInOut', true)
       this.focus = true
@@ -200,8 +226,7 @@ export class Builder {
       this.seal = undefined
       this.repairSeal?.destroy()
       this.repairSeal = undefined
-      this.label?.destroy()
-      this.label = undefined
+      this.hush()
       this.p.walker().track(this.figure.foot)
     }
     this.path.setOff([this.p.exit])
@@ -210,6 +235,8 @@ export class Builder {
   update(ms: number) {
     if (this.gone) return
     this.elapsed += ms
+    this.labelMs -= ms
+    if (this.labelMs <= 0) this.hush()
     if (this.phase === 'fade') {
       this.figure.sprite.setAlpha(Math.max(0, 1 - this.elapsed / 300))
       if (this.elapsed >= 300) this.destroy()
@@ -221,7 +248,12 @@ export class Builder {
         this.swung = true
         this.figure.strike()
       }
-      if (this.elapsed >= 680 && !this.revealed) {
+      if (this.elapsed >= LAST_BLOW_MS && !this.struck) {
+        this.struck = true
+        this.p.lastBlow(this.job)
+      }
+      const revealAt = LAST_BLOW_MS + revealOf(this.job.what).dustMs
+      if (this.elapsed >= revealAt && !this.revealed) {
         this.revealed = true
         this.p.reveal(this.job)
         this.body.facing = 'down'
@@ -257,7 +289,7 @@ export class Builder {
           this.p.say(completionLine(this.job.helperNames ?? []))
         }
       }
-      this.repairSeal?.update(this.elapsed - 680)
+      this.repairSeal?.update(this.elapsed - revealAt)
       if (this.repairSeal && !this.thanked && this.elapsed >= 3280 && this.job.helperNames?.length) {
         this.thanked = true
         this.p.say(completionLine(this.job.helperNames))
@@ -268,7 +300,7 @@ export class Builder {
         if (this.phase === 'arrive') {
           this.phase = 'work'
           this.elapsed = 0
-          this.tag('Deixa com o tio!')
+          this.speak('Deixa com o tio!', GREETING_MS)
         } else {
           this.draw()
           this.p.crossGate()
@@ -277,9 +309,6 @@ export class Builder {
           return
         }
       }
-    } else if (this.phase === 'work' && this.elapsed > 2100 && this.label) {
-      this.label.destroy()
-      this.label = undefined
     }
     this.draw()
   }
@@ -290,7 +319,7 @@ export class Builder {
     this.focus = false
     this.phase = 'gone'
     this.lantern?.destroy()
-    this.label?.destroy()
+    this.hush()
     this.seal?.destroy()
     this.repairSeal?.destroy()
     this.figure.destroy()

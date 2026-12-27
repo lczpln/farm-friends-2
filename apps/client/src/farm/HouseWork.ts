@@ -52,6 +52,13 @@ export class HouseWork {
     return this.scaffold?.image ?? images[map.pieces.indexOf(this.house)]!
   }
 
+  /** Where dust hides the scaffold as it goes: a cloud a tile of it, or one where Tio hammers without it. */
+  get dust(): Vec2[] {
+    const { place, scaffold } = this.site
+    const clouds = scaffold?.y ?? 1
+    return Array.from({ length: clouds }, (_, i) => ({ x: place.x, y: place.y + i - (clouds - 1) / 2 }))
+  }
+
   private get house(): MapPiece {
     return this.parts.map.pieces.find(({ piece }) => piece === FARM_PIECE.house)!
   }

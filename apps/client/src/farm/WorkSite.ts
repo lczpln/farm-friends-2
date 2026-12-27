@@ -54,6 +54,7 @@ export const SITE = {
   padX: atDensity(5),
   padY: atDensity(3),
 }
+const THANKS = 'Valeu!'
 type SitePiece = { repair: RepairId; piece: { id: number; position: Vec2 }; image: Phaser.GameObjects.Image }
 interface SiteParts extends BuilderParts {
   ready: () => boolean
@@ -348,12 +349,17 @@ export class WorkSite {
         clock.destroy()
       },
     })
-    const tio = this.builder && !this.builder.gone ? this.builder.figure : this.tio
-    if (tio) {
-      const thanks = new PaperTag(scene, 'Valeu!', DEPTH.names + 2, SITE.padX, SITE.padY)
-      thanks.placeFoot(tio.foot.x, tio.foot.y - FARMER_HEAD_ABOVE_FOOT - SITE.gap)
-      thanks.setAlpha(1)
-      scene.time.delayedCall(SITE.thanksMs, () => thanks.destroy())
-    }
+    this.thank()
+  }
+
+  private thank(): void {
+    if (this.builder && !this.builder.gone) return this.builder.speak(THANKS, SITE.thanksMs)
+    if (!this.tio) return
+    const { scene } = this.parts
+    const { x, y } = this.tio.foot
+    const thanks = new PaperTag(scene, THANKS, DEPTH.names + 2, SITE.padX, SITE.padY)
+    thanks.placeFoot(x, y - FARMER_HEAD_ABOVE_FOOT - SITE.gap)
+    thanks.setAlpha(1)
+    scene.time.delayedCall(SITE.thanksMs, () => thanks.destroy())
   }
 }

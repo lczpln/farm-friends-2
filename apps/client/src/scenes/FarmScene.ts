@@ -177,7 +177,7 @@ import { GroundLayer } from '../world/GroundLayer'
 import { SkyWatch } from '../world/SkyWatch'
 import { DEBUG_SKY } from '../debug/debugFlags'
 import { bicaView } from '../village/CarpentrySheet'
-import { REVEAL_FROM, SCAFFOLD, scaffoldFoot } from '../constants/carpentry'
+import { REVEAL_MS, revealOf, SCAFFOLD, scaffoldFoot } from '../constants/carpentry'
 import { addPieceImage, createPieceLayer } from '../world/PieceLayer'
 import { farmPieceArtFrame } from '../world/pieceName'
 import type { GroundShadows } from '../world/GroundShadows'
@@ -738,28 +738,34 @@ export class FarmScene extends Phaser.Scene {
             carryLights: (target, lights) => this.look.lighting.carryLights(target, lights),
             ready: () => this.mapIn && !this.interior?.inside && !this.interior?.busy && !this.mover?.active,
             delivery: () => (session.canWork ? session.store.doc.buildDeliveries?.[0] : undefined),
+            closeBubbles: () => this.bubbles.close(),
+            lastBlow: (job: Build) => {
+              this.ui.audio.play(SOUND.fenceKnock)
+              this.workEffects.shake(2, 140)
+              const clouds = isHouseRenovation(job.what) ? houseWork.dust : [job.place!]
+              for (const { x, y } of clouds) this.workEffects.playAtPoint(EFFECT.constructionDust, x, y, 2)
+            },
             reveal: (job: Build) => {
               const at = job.place!
               const isHouse = isHouseRenovation(job.what)
+              const look = revealOf(job.what)
               const index = this.map.pieces.findIndex(({ piece, position }) =>
                 isHouse
                   ? piece === FARM_PIECE.house
                   : position.x === at.x && position.y === at.y && isBuildingFrame(piece),
               )
               this.ui.audio.play(SOUND.buildDone)
-              this.ui.audio.play(SOUND.fenceKnock)
-              this.workEffects.shake(2, 140)
+              this.cameras.main.flashEffect.alpha = look.flash
               this.cameras.main.flash(330, 255, 213, 137)
-              this.workEffects.playAtPoint(EFFECT.constructionDust, at.x, at.y, 2)
               this.workEffects.playAtPoint(EFFECT.sparkle, at.x, at.y, 1.4)
               const image = pieceImages[index]
               if (image) {
-                image.setScale(isHouse ? REVEAL_FROM.house : REVEAL_FROM.building)
+                image.setScale(look.from)
                 this.tweens.add({
                   targets: image,
                   scaleX: 1,
                   scaleY: 1,
-                  duration: REVEAL_FROM.ms,
+                  duration: REVEAL_MS,
                   ease: 'Back.easeOut',
                 })
               }

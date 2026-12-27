@@ -47,7 +47,7 @@ function costs(row: CarpentryRow, now: number): readonly BagLine[] {
       : when.days === 1
         ? CARPENTRY_TEXT.ready.tomorrow
         : CARPENTRY_TEXT.ready.inDays(when.days)
-  const finish = day + ' ' + when.hour + 'h' + String(when.minute).padStart(2, '0')
+  const finish = day + ' ' + when.hour + 'h' + (when.minute ? String(when.minute).padStart(2, '0') : '')
   if (job) {
     const left = timeLeft(now, job.readyAt)
     return [[unlock], [{ icon: DURATION_ICON }, left.hours + ' h ' + left.minutes + ' min'], [finish]]

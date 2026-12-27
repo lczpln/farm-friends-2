@@ -38,7 +38,7 @@ export function buildingCentre(what: unknown, at: Vec2) {
 }
 
 /** The view of a finished work, in art px: how far over its foot, and how far off the seal over it may be at a side. */
-const FINISH_VIEW = { above: { barn: atDensity(33), house: atDensity(38), other: atDensity(21) }, aside: atDensity(36) }
+const FINISH_VIEW = { above: { barn: atDensity(33), house: atDensity(38), other: atDensity(21) }, aside: atDensity(34) }
 
 /**
  * What the view rests on as Tio finishes a work, given its place (tiles). The farmhouse's place is only where he worked on
@@ -72,8 +72,20 @@ export function houseScaffoldFrame({ scaffold }: HouseWorkSite): string | undefi
   return scaffold ? `andaime_${scaffold.x}x${scaffold.y}` : undefined
 }
 
-/** A finished work springs up from this much of its size; the farmhouse was there all along and only gives a start. */
-export const REVEAL_FROM = { building: 0.85, house: 0.96, ms: 460 } as const
+/**
+ * How a finished work shows after Tio's last blow: it springs up `from` this much of its size, out of the blow's dust and
+ * a flash this strong. The farmhouse was there all along and fills the view, so it only gives a start under half the
+ * flash, and the change waits `dustMs` for the dust to hide it.
+ */
+const REVEAL = {
+  building: { from: 0.85, flash: 1, dustMs: 0 },
+  house: { from: 0.96, flash: 0.5, dustMs: 220 },
+} as const
+export const REVEAL_MS = 460
+
+export function revealOf(what: BuildWhat) {
+  return isHouseRenovation(what) ? REVEAL.house : REVEAL.building
+}
 
 /** The Consertos tab and what a carpentry row says (#273). In-game text in pt-BR. */
 export const CARPENTRY_TEXT = {
