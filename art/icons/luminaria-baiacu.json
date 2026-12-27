@@ -1,0 +1,63 @@
+{
+ "id": "luminaria-baiacu",
+ "label": "Luminária de baiacu",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "k": "@contorno",
+   "b": "@ferro-1",
+   "s": "@ferro+1",
+   "l": "@palha+2",
+   "a": "@laranja",
+   "d": "@laranja-2",
+   "o": "@laranja+1",
+   "t": "@laranja-1",
+   "y": "@milho",
+   "p": "@milho+1",
+   "f": "@milho+2",
+   "w": "@algodao+3",
+   "c": "@janela+2",
+   "m": "@janela",
+   "h": "@janela-1",
+   "r": "@fruta+1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..............ssb...............",
+   ".............s..bb..............",
+   ".............b...b..............",
+   "............bsllybb.............",
+   "...........kbbdddbbk............",
+   "......p...ppppppyyyy..a.........",
+   "......pp.pppppppyyyyyaa.........",
+   ".......ppwwfpppppyyooat.........",
+   ".......pwffpfppppyoyoa..........",
+   "......ppffpfpppppyyyooa.........",
+   ".....ppppkkfpppkkpyyoaa..o......",
+   ".....pppkwkpppkwkkyyaaooaat.....",
+   ".....fppkkkpppkkkkyoodtaatt.....",
+   ".....yppkkkpppkkkkyooddattd.....",
+   "......yrrckcckmrroyppyaaatd.....",
+   "......hcccckkccmmmootta..dt.....",
+   ".......ccccccccmmmmhhad.........",
+   "......cmcmmmmmmmmhhhoat.........",
+   "......mmhmmmmmmhmhhh..t.........",
+   "..........hhhhhhhhh.............",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

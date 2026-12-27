@@ -137,7 +137,7 @@ import { PatriciaShop } from '../village/PatriciaShop'
 import { LurdinhaStall } from '../village/LurdinhaStall'
 import { NpcTalk } from '../village/NpcTalk'
 import { type NpcTagContext, VillageNpcFigures } from '../village/VillageNpcFigures'
-import { HangingPlaque } from '../village/HangingPlaque'
+import { plaqueTexture } from '../village/HangingPlaque'
 import { ClosedHomes } from '../village/ClosedHomes'
 import { DEBUG_HOUR, DEBUG_SKY } from '../debug/debugFlags'
 import { SkyWatch } from '../world/SkyWatch'
@@ -214,6 +214,7 @@ export class VillageScene extends Phaser.Scene {
   /** Tio Cedinho's carpentry (#273). */
   private carpentry!: TioCarpentry
   /** The boards by Ana’s and Cida’s doors take orders independently of shop hours. */
+  private fishingLamp: Phaser.GameObjects.Image | undefined
   private fishingBoard: Phaser.GameObjects.Image | undefined
   private forgeBoard: Phaser.GameObjects.Image | undefined
   /** The chapel's donation box on the map (#174), where the farmer walks to give. */
@@ -370,14 +371,19 @@ export class VillageScene extends Phaser.Scene {
     this.addForgeBoard(pieceImages)
     const board = fishingBoardOf(this.map)
     this.fishingBoard = board ? pieceImages[this.map.pieces.indexOf(board)] : undefined
+    this.fishingLamp = undefined
     if (board && this.fishingBoard) {
       this.interactions.addPiece(board, this.fishingBoard, FISHING_BOARD_TARGET)
-      const mark = ANA_SHOP.boardMark
+      const { bracket, boardMark } = ANA_SHOP
       const { x, y } = this.fishingBoard.getCenter()
-      const badge = addIcon(this, x, y - this.fishingBoard.displayHeight * mark.aboveCentre, mark.icon)
-        .setScale(mark.scale)
-        .setDepth(this.fishingBoard.depth)
-      this.lighting.addLight(badge.x, badge.y, 'window')
+      const arm = addIcon(this, Math.round(x + bracket.x), Math.round(y + bracket.y), bracket.icon).setDepth(
+        this.fishingBoard.depth,
+      )
+      const badge = addIcon(this, arm.x + boardMark.x, arm.y + boardMark.y, boardMark.icon)
+        .setDepth(arm.depth)
+        .setInteractive({ pixelPerfect: true })
+      this.fishingLamp = badge
+      this.lighting.addLight(badge.x, badge.y, 'pufferLamp')
     }
     this.bubbles = new ActionBubbles(this, {
       onChoose: (choice) => this.onAction(choice),
@@ -731,7 +737,8 @@ export class VillageScene extends Phaser.Scene {
       return
     }
     this.answerIfAsleep(over)
-    const target = this.interactions.at(tile, over)
+    const lamp = this.fishingLamp && over.includes(this.fishingLamp)
+    const target = this.interactions.at(tile, lamp && this.fishingBoard ? [this.fishingBoard] : over)
     if (!target) return
     this.bubbles.show(target, {}, { [ACTION.fishingOrder]: { caption: { text: ACTION_LABELS[ACTION.fishingOrder] } } })
     this.audio.play(SOUND.bubbles)
@@ -785,7 +792,10 @@ export class VillageScene extends Phaser.Scene {
       this.homes.set(image, npc)
       if (npc === 'ana') {
         const sign = ANA_SHOP.lessons
-        new HangingPlaque(this, sign.name, image.x + sign.x, image.y + sign.y, image.depth, sign).setVisible(true)
+        this.add
+          .image(Math.round(image.x + sign.x), Math.round(image.y + sign.y), plaqueTexture(this, 'lessons'))
+          .setOrigin(0.5, 0)
+          .setDepth(image.depth)
       }
     })
   }
