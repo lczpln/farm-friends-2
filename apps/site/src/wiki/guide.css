@@ -658,8 +658,17 @@ body.buscando :is(.wk-secao, .wk-papel):not([hidden]) {
   flex-direction: column;
 }
 
+/* Margins do not collapse in a column, so the gap between blocks is this one alone. */
 body.buscando .wk-papel {
-  row-gap: 12px;
+  row-gap: 28px;
+}
+
+body.buscando .wk-papel > [data-grupo] > :first-child {
+  margin-top: 0;
+}
+
+body.buscando .wk-papel > [data-grupo] > :last-child {
+  margin-bottom: 0;
 }
 
 body.buscando .wk-cabeca {

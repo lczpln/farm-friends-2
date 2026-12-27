@@ -10,6 +10,9 @@ import { heading3, note, pair, paper, table, wikiSection } from './section'
 
 const hourOf = (minute: number): string => `${number(minute / (HOUR_MS / MINUTE_MS))}h`
 
+/** A tool that stands for all its metals always shows the first one, iron (Lucas 2026-12-27). */
+const FIRST_TIER = 0
+
 function gardenTable(): HTMLElement {
   const rows = gardenRows().map((row) => [
     String(row.level),
@@ -37,7 +40,7 @@ function smeltTable(): HTMLElement {
 
 function forgeTable(): HTMLElement {
   const rows = forgeRows().map((row) => [
-    named(toolIcon(row.tool, row.steps.length), TOOL_NAME[row.tool]),
+    named(toolIcon(row.tool, FIRST_TIER), TOOL_NAME[row.tool]),
     ...row.steps.map(forgeCell),
   ])
   return table(FORGE.head, rows, { stack: true })
@@ -50,10 +53,10 @@ export function toolsSection(): HTMLElement {
     SECTION_TEXT.ferramentas.icon,
     pair(
       paper(heading3(GARDEN.title, 'cerca'), gardenTable(), note(GARDEN.note)),
-      paper(heading3(CAN.title, 'ferramenta-regador-ouro'), el('p', {}, CAN.charges(canCharges()))),
+      paper(heading3(CAN.title, 'ferramenta-regador'), el('p', {}, CAN.charges(canCharges()))),
     ),
     paper(
-      heading3(FORGE.title, 'ferramenta-picareta-ouro'),
+      heading3(FORGE.title, 'ferramenta-picareta'),
       el('p', {}, FORGE.intro(hourOf(VILLAGE_OPEN_MINUTE), hourOf(VILLAGE_CLOSE_MINUTE))),
       forgeTable(),
       heading3(FORGE.barsTitle, 'barra-cobre'),

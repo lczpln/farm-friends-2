@@ -49,7 +49,7 @@ export const SECTION_TEXT = {
   },
   ferramentas: {
     title: 'Horta e ferramentas',
-    icon: 'ferramenta-enxada-prata',
+    icon: 'ferramenta-enxada',
   },
   carpintaria: {
     title: 'Carpintaria',
