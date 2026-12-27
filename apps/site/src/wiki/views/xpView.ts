@@ -12,8 +12,9 @@ import { el } from '../dom'
 import { number, percent, times } from '../format'
 import { areaRows } from '../model/tools'
 import { energyFacts, firstBedSpeedup, levelRows } from '../model/levels'
+import { GUIDE_SECTION } from '../guideTexts'
 import { AREA_SHAPE, ENERGY, SECTION_TEXT, XP } from '../texts'
-import { bullets, heading3, note, paper, table, wikiSection } from './section'
+import { bullets, heading3, note, paper, seeAlso, table, wikiSection } from './section'
 import { CAST_ENERGY } from '@ff2/shared'
 
 /** The first Nível at which the energy bar reaches its soft cap. */
@@ -77,6 +78,7 @@ export function xpSection(): HTMLElement {
           XP.curve,
           XP.harvest,
           XP.side(percent(SIDE_XP_SHARE)),
+          seeAlso(XP.cooking, SECTION.cooking, GUIDE_SECTION.cozinha.title),
           XP.jar,
           XP.double,
           XP.rested(percent(RESTED_SHARE_PER_HOUR), XP.restedCap(RESTED_CAP_SPANS), `${JAR_MAX_HOURS} horas`),

@@ -21,6 +21,7 @@ export const GUIDE_SECTION = {
   comeco: { title: 'Como começar', icon: 'broto' },
   fazendas: { title: 'Tipos de fazenda', icon: 'mapa' },
   clima: { title: 'Clima', icon: 'sol-nuvem' },
+  cozinha: { title: 'Cozinha e forno', icon: 'moqueca' },
   construcoes: { title: 'Construções e máquinas', icon: 'desbloqueio-galinheiro' },
   amigos: { title: 'Amigos', icon: 'amigos' },
   lugares: { title: 'Trilha, Morro e rio', icon: 'andar' },
@@ -206,8 +207,8 @@ export const BUILDINGS = {
 
 /** What each finished repair does for the player; the ones the game does not take orders for have no line. */
 export const REPAIR_USE: Partial<Record<RepairId, string>> = {
-  forno:
-    'Cada fornada usa uma lenha. O tempo de preparo varia conforme a receita. Use ingredientes da mesma qualidade. Milho-pipoca não serve para fazer milho assado. As estrelas aumentam o preço de venda. A energia de cada prato independe das estrelas.',
+  casa: 'A casa ganha uma cozinha ao lado do quarto, com fogão a lenha. Peça na aba Casa da carpintaria. Durante a obra você entra, sai e dorme normalmente. Só não dá para mover a casa.',
+  forno: 'Assa pratos no quintal para comer ou vender.',
   viveiro: `Compre mudas na feira da vila, das ${villageFacts.openHour}h às ${villageFacts.closeHour}h. Com o viveiro consertado, uma fruta vira uma muda da mesma espécie em ${NURSERY_BATCH_MS / HOUR_MS} horas, sem gastar réis. Prepare uma de cada vez. Plante na grama, a pelo menos ${FRUIT_TREE_SPACING} casas de outra frutífera em uma das direções do terreno. Não precisa regar. A primeira colheita é garantida. Fora da safra, as próximas levam ${FRUIT_OFF_MULTIPLIER} vezes o tempo da safra e os frutos chegam a ${SEASON_STAR_CAP} estrelas. ${ORCHARD.map((t) => t.name + ' no nível ' + t.level + ' por ' + t.fair + ' réis na feira. Primeira colheita em ' + t.first + ' dias.').join(' ')}`,
   monjolo: `Ponha ${MONJOLO.units} milhos da mesma qualidade e volte em ${MONJOLO.hours} horas para pegar o fubá. Ele conserva as estrelas do milho e vale ${MONJOLO.price} réis sem estrelas no caixote.`,
   casinha: 'Traz o cachorro de guarda, que late quando alguém tenta roubar.',
@@ -218,13 +219,43 @@ export const REPAIR_USE: Partial<Record<RepairId, string>> = {
 }
 export const REPAIR_USE_TEXT = {
   title: 'Para que serve cada obra',
-  recipes: 'Receitas do forno a lenha',
-  eating: `Na sua fazenda, abra a Bolsa e toque em Comer. Com a energia cheia, a comida fica na Bolsa. Depois de comer, espere ${MEAL_WAIT_HOURS} horas para comer de novo, mesmo que escolha outro prato. Toque no prato abaixo da barra de energia para ver quanto tempo falta.`,
-  ingredient: (name: string, units: number) => (units === 1 ? name : name.replace(/m$/, 'n') + 's'),
-  recipeHead: ['Receita', 'Nível', 'Ingrediente', 'Preparo', 'Energia', 'Venda sem estrelas'],
+  /** Before the link to the subject of the recipes. */
+  recipes: ' Veja as receitas em ',
   greenhouse: (sizes: string): string => `São ${sizes} canteiros, conforme a etapa.`,
   size: (side: number): string => `${side}\u00a0×\u00a0${side}`,
   spout: (hour: number): string => `Funciona todo dia às ${hour}h.`,
+} as const
+
+/** Cooking, on the kitchen's stove and in the yard's oven. */
+export const COOKING = {
+  intro:
+    'Cozinhe o que você colhe, pesca e recolhe dos bichos. O prato vende por mais que os ingredientes, dá XP e devolve energia.',
+  placesTitle: 'Onde cozinhar',
+  stove: (level: number): string =>
+    `O fogão a lenha fica na cozinha, a primeira reforma da casa. Ela abre no nível ${level}.`,
+  oven: (level: number): string => `O forno a lenha fica no quintal. O conserto dele abre no nível ${level}.`,
+  order: 'Os dois são pedidos ao Tio Cedinho. Veja o preço em ',
+  howTitle: 'Como cozinhar',
+  how: [
+    'Toque no fogão ou no forno, escolha a receita e confirme. Cada prato usa uma lenha e não gasta energia.',
+    'Cabe um prato por vez em cada um. Ele cozinha mesmo com o jogo fechado e espera até você tirar.',
+    'Tirar o prato do fogo dá XP, e receitas mais trabalhosas dão mais. A tabela mostra o XP no nível em que a receita abre. Ele cresce com o seu nível.',
+    'Onde a receita pede peixe comum, qualquer peixe comum serve, e o mais barato vai primeiro. Os raros nunca vão para a panela.',
+    'Milho-pipoca não serve no lugar do milho.',
+  ],
+  starsTitle: 'Pratos com estrelas',
+  stars: [
+    'Ingredientes com estrelas fazem um prato com estrelas, que vende por mais. A energia continua a mesma.',
+    'No fogão, o prato fica com a menor quantidade de estrelas entre os ingredientes, e os com menos estrelas são usados primeiro.',
+    'No forno, os ingredientes de um prato têm todos a mesma qualidade.',
+  ],
+  eatTitle: 'Como comer',
+  eat: `Na sua fazenda, abra a Bolsa e toque em Comer. Com a energia cheia, a comida fica na Bolsa. Depois de comer, espere ${MEAL_WAIT_HOURS} horas para comer de novo, mesmo que escolha outro prato. Toque no prato abaixo da barra de energia para ver quanto tempo falta.`,
+  stoveRecipes: 'Receitas do fogão',
+  ovenRecipes: 'Receitas do forno',
+  head: ['Receita', 'Nível', 'Ingredientes', 'Preparo', 'Energia', 'XP', 'Venda sem estrelas'],
+  commonFish: (units: number): string => (units === 1 ? 'Peixe comum' : 'Peixes comuns'),
+  ingredient: (name: string, units: number): string => (units === 1 ? name : name.replace(/m$/, 'n') + 's'),
 } as const
 
 export const DECORATE = {

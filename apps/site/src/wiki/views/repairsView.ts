@@ -1,14 +1,17 @@
-import { ESTUFA_SIDES, OVEN, itemInfo, HOUR_MS, MINUTE_MS, type RepairId } from '@ff2/shared'
+import { ESTUFA_SIDES, HOUR_MS, type RepairId } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { spoutHour } from '../model/routine'
-import { REPAIR_USE, REPAIR_USE_TEXT } from '../guideTexts'
+import { GUIDE_SECTION, REPAIR_USE, REPAIR_USE_TEXT } from '../guideTexts'
 import { el, durationLabel } from '../dom'
-import { duration, hours, listed, number, reis } from '../format'
+import { hours, listed, number, reis } from '../format'
 import { repairRows } from '../model/repairs'
 import { villageFacts } from '../model/village'
 import { CARPENTRY, SECTION_TEXT } from '../texts'
 import { materialList, named } from './materials'
-import { bullets, heading3, paper, table, wikiSection } from './section'
+import { bullets, heading3, paper, seeAlso, table, wikiSection } from './section'
+
+/** The jobs that bring a place to cook. */
+const COOKS: ReadonlySet<RepairId> = new Set(['casa', 'forno'])
 
 export function repairsSection(): HTMLElement {
   const text = SECTION_TEXT.carpintaria
@@ -25,7 +28,8 @@ export function repairsSection(): HTMLElement {
   }
   const uses = [...new Set(repairRows().map((row) => row.id))].flatMap((id) => {
     const use = [REPAIR_USE[id], extra[id]].filter(Boolean).join(' ')
-    return use ? [el('span', {}, el('b', {}, `${CARPENTRY.names[id]}. `), use)] : []
+    const recipes = COOKS.has(id) && seeAlso(REPAIR_USE_TEXT.recipes, SECTION.cooking, GUIDE_SECTION.cozinha.title)
+    return use ? [el('span', {}, el('b', {}, `${CARPENTRY.names[id]}. `), use, recipes || null)] : []
   })
   return wikiSection(
     SECTION.repairs,
@@ -36,22 +40,6 @@ export function repairsSection(): HTMLElement {
       el('p', {}, text.intro(villageFacts.openHour, villageFacts.closeHour)),
       heading3(REPAIR_USE_TEXT.title),
       bullets(uses),
-      heading3(REPAIR_USE_TEXT.recipes),
-      el('p', {}, REPAIR_USE_TEXT.eating),
-      table(
-        REPAIR_USE_TEXT.recipeHead,
-        OVEN.recipes.map((r) => [
-          named(r.product, r.name),
-          number(r.level),
-          materialList([
-            { icon: r.input, qty: r.units, name: REPAIR_USE_TEXT.ingredient(itemInfo(r.input)!.name, r.units) },
-          ]),
-          durationLabel(duration(r.minutes * MINUTE_MS)),
-          '+' + number(r.energy),
-          reis(r.price),
-        ]),
-        { stack: true },
-      ),
       heading3(CARPENTRY.pricesTitle),
       table(CARPENTRY.head, rows, { stack: true }),
     ),

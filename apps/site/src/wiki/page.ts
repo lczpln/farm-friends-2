@@ -5,6 +5,7 @@ import { GUIDE_SECTION } from './guideTexts'
 import { PAGE, SECTION_TEXT } from './texts'
 import { animalsSection } from './views/animalsView'
 import { buildingsSection } from './views/buildingsView'
+import { cookingSection } from './views/cookingView'
 import { cropsSection } from './views/cropsView'
 import { decorationsSection } from './views/decorationsView'
 import { farmsSection } from './views/farmsView'
@@ -36,6 +37,7 @@ const SECTIONS: readonly (() => HTMLElement)[] = [
   farmsSection,
   weatherSection,
   repairsSection,
+  cookingSection,
   buildingsSection,
   decorationsSection,
   mineSection,

@@ -90,6 +90,7 @@ export const SECTION = {
   farms: 'fazendas',
   weather: 'clima',
   repairs: 'carpintaria',
+  cooking: 'cozinha',
   buildings: 'construcoes',
   decorations: 'decoracao',
   mine: 'mina',

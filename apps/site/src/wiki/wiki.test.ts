@@ -22,6 +22,8 @@ import {
   FORGE_UPGRADES,
   GOAT_NIVEL,
   GARDEN_STEPS,
+  OVEN,
+  STOVE,
   levelSpan,
   maxEnergyForLevel,
   totalXpToReach,
@@ -165,6 +167,7 @@ describe('timeline', () => {
     for (const offer of FISHING_SHOP) add(offer.nivel, offer.name)
     for (const build of buildRows()) add(build.nivel, UNLOCK.build(BUILDINGS.name[build.id]))
     for (const machine of machineRows()) add(machine.nivel, UNLOCK.recipe(machine.name))
+    for (const dish of [...STOVE.recipes, ...OVEN.recipes]) add(dish.level, UNLOCK.dish(dish.name))
     for (const spot of OPEN_SPOTS) add(spot.level, UNLOCK.spot(spot.name))
     for (const step of CHEST_STEPS) add(step.level, UNLOCK.chest(step.slots))
     add(MINE_OPEN_LEVEL, UNLOCK.mine)
