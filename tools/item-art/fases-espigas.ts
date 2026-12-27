@@ -1,6 +1,6 @@
 /** Late grains, drawn at density 2: sorgo, quinoa, cevada. */
 import { LANCE, broadLeaf } from './broad-leaf'
-import { FLAT_CROP, RIPE_COLOUR } from './crop-accept'
+import { FLAT_CROP, RIPE_COLOUR, SMALL_GRAINS } from './crop-accept'
 import type { CropPiece, Stage } from './crop-piece'
 import { blade, plant, seedStage, setOff, sprout, stage, toward } from './fases-kit'
 import { grassSprout, reed, tuft } from './grass-kit'
@@ -31,10 +31,10 @@ const HEAD_GRAIN = { across: 4, down: 2 } as const
 /** A grain, 3 x 2 px, by the tone steps of its px: lit at its upper left. */
 const GRAIN: readonly (readonly number[])[] = [
   [2, 1, 0],
-  [0, -1, -2],
+  [1, 0, -1],
 ]
 /** Tone steps the gaps between grains lie under them. */
-const HEAD_GAP = -4
+const HEAD_GAP = -2
 
 /** A head packed with round grains, standing on (x, y): a pointed egg, laid like bricks. */
 export function grainHead(
@@ -117,7 +117,7 @@ const QUINOA_LEAVES: readonly (readonly [up: number, side: -1 | 1, size: number,
 ]
 
 /** A plume standing on (x, y): a string of lumps, fat in the middle, each notched from the next. */
-function club(
+export function club(
   c: Canvas,
   x: number,
   y: number,
@@ -304,7 +304,7 @@ export const CROPS: readonly CropPiece[] = [
     'Sorgo',
     'Crop: sorghum by stage (seed mound, three blades, tuft, three leafy canes with small green heads, fat upright heads of round rust-red grains). One plant per plot tile.',
     sorgo(),
-    FLAT_CROP,
+    [...FLAT_CROP, SMALL_GRAINS],
   ],
   [
     'quinoa',
@@ -316,7 +316,7 @@ export const CROPS: readonly CropPiece[] = [
   [
     'cevada',
     'Cevada',
-    'Crop: barley by stage (seed mound, three blades, tuft, green ears standing with their bristles, straw ears nodding over with a long brush of bristles). One plant per plot tile.',
+    'Crop: barley by stage (seed mound, three blades, tuft, green ears standing with their bristles, straw ears nodding over with long fine bristles). One plant per plot tile.',
     cevada(),
     FLAT_CROP,
   ],

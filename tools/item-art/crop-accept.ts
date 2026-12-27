@@ -21,3 +21,8 @@ export const FINE_LEAVES: Accept = {
   axis: 'detail',
   why: 'folhas finas (tubos da cebola) são a cara da planta, como as da cenoura',
 }
+/** A head packed with small round grains is busy by nature: the texture is what tells it from a fruit. */
+export const SMALL_GRAINS: Accept = {
+  axis: 'detail',
+  why: 'cabeça de grãos miúdos: a textura é o que separa o grão de uma fruta lisa',
+}

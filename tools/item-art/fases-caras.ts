@@ -15,12 +15,15 @@ function stake(c: Canvas, from: Pt, to: Pt): void {
   })
 }
 
+/** The smallest yam leaf that shows its ribs, in art px. */
+const RIBBED_FROM = 8
+
 /** A yam leaf hanging off the vine: a heart with its ribs running to the tip. */
 function yamLeaf(c: Canvas, at: Pt, deg: number, size: number, family: string, tone: number): void {
   const dry = family === 'palha'
   broadLeaf(c, at, deg, size, size * 0.92, HEART, family, {
     base: tone,
-    rib: dry ? ['palha', 2] : ['grama', 2],
+    rib: size < RIBBED_FROM ? undefined : dry ? ['palha', 2] : ['grama', 2],
     bend: 1,
   })
 }

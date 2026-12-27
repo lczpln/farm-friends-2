@@ -44,6 +44,16 @@ const CROPS: Readonly<Record<string, readonly [label: string, band: string]>> = 
   berinjela: ['Berinjela', 'uva'],
   soja: ['Soja', 'madeira'],
   araruta: ['Araruta', 'folha-clara'],
+  sorgo: ['Sorgo', 'tijolo'],
+  linhaca: ['Linhaça', 'diamante'],
+  'grao-de-bico': ['Grão-de-bico', 'palha'],
+  gengibre: ['Gengibre', 'milho'],
+  'cara-do-ar': ['Cará-do-ar', 'folha'],
+  lentilha: ['Lentilha', 'laranja'],
+  quinoa: ['Quinoa', 'laranja'],
+  curcuma: ['Cúrcuma', 'madeira'],
+  cevada: ['Cevada', 'palha'],
+  cara: ['Cará', 'terra'],
 }
 /** What is planted: seeds, or a cutting (maniva, tolete), a slip (rama) or a seedling (muda) for some crops. */
 const KIND: Readonly<Record<string, string>> = {
@@ -56,12 +66,16 @@ const KIND: Readonly<Record<string, string>> = {
   inhame: 'Muda de',
   alho: 'Dente de',
   araruta: 'Rizoma de',
+  gengibre: 'Rizoma de',
+  curcuma: 'Rizoma de',
+  'cara-do-ar': 'Muda de',
+  cara: 'Muda de',
 }
 /** Potato is planted from seed potatoes, which have their own name. */
 const OWN_LABEL: Readonly<Record<string, string>> = { batata: 'Batata-semente' }
 
 /** Crops whose harvest is pale on the pale label: their picture gets a dark line round it. */
-const PALE_HARVEST: ReadonlySet<string> = new Set(['algodao', 'alho', 'araruta'])
+const PALE_HARVEST: ReadonlySet<string> = new Set(['algodao', 'alho', 'araruta', 'grao-de-bico', 'cevada'])
 /** Crops whose harvest icon is too busy to be shrunk onto the label: one big thing drawn at the label's size. */
 const OWN_PICTURE: Readonly<Record<string, () => Canvas>> = LABEL_PICTURES
 /** The line round a pale picture on the label. */

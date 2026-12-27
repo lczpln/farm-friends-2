@@ -1,9 +1,12 @@
 /**
  * Harvest icons (crops and fruit) redrawn by hand at density 2: one canvas px = one art px, lit by icon-kit.
  */
+import { ICONS as EARS } from './colheita-espigas'
 import { ICONS as FRUIT } from './colheita-frutos'
 import { ICONS as GRAINS } from './colheita-graos'
 import { ICONS as ROOTS } from './colheita-raizes'
+import { ICONS as RHIZOMES } from './colheita-rizomas'
+import { ICONS as SEEDS } from './colheita-sementes'
 import { ICONS as PULSES } from './colheita-vagens'
 import { ICONS as GREENS } from './colheita-verdes'
 import type { Icon } from './icons-build'
@@ -657,4 +660,7 @@ export const ICONS: readonly Icon[] = [
   ...FRUIT,
   ...PULSES,
   ...ROOTS,
+  ...EARS,
+  ...SEEDS,
+  ...RHIZOMES,
 ]

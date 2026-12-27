@@ -1,0 +1,56 @@
+{
+ "id": "cara",
+ "label": "Cará",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@terra",
+   "B": "@terra-2",
+   "C": "@terra+1",
+   "D": "@terra-1",
+   "E": "@algodao+1",
+   "F": "@terra-3",
+   "G": "@algodao+2",
+   "H": "@terra+2",
+   "I": "@terra-4"
+  },
+  "rows": [
+   "................................",
+   ".......................AABBB....",
+   ".....................CADDEEEB...",
+   "...................ACADDEEEEEF..",
+   "..................ACADDEEGGEEF..",
+   ".................ACAADEEGGGEEF..",
+   "................ACAABEEGGGGEEF..",
+   "...............ACAABBEEGGGEEFF..",
+   ".............HACABAABEEGGEEFI...",
+   "......B.....AACBAAADBEEEEEFFF...",
+   ".......BB..CHDAAAADDDFEEFFFF....",
+   ".........BCBCAAAADDDCBFFFFF.....",
+   "........ADAHAAAADDDDIBFFFFF.....",
+   ".......BCAAAAAADDDFABFFFFF......",
+   "......ACAAHAAADDFDBBFFFFF.......",
+   ".....ACAAAAAADFDDBAFFFFF........",
+   "....ACAAAHAAFDDDBBFFFFF.........",
+   "..BACAAAAABDDDDBBDFFFI..........",
+   "..ACAAAAAADDDDBBFFFIF...........",
+   "..CAAABAADDDDBBFDIII.DBBB.......",
+   "..AABAAHDDDDBBFIFIDDDEEEEBBB....",
+   "..BAAAADDDBBBIFDIDEEEEEEEEEEF...",
+   "..AAAACDDBBIFFFIBEEEEGGGGEEEEF..",
+   "..AAADDDBIBFFFDIBEEEGGGGGGEEEF..",
+   "...ADCDIBBFFFFF.BEEEGGGGGGEEEF..",
+   "....DFBBBFFFFD..BEEEEGGGGEEEEF..",
+   ".....BBBFFFFF...BBEEEEEEEEEEFF..",
+   "......BFFFFF.....BFFFEEEEFFFF...",
+   "..........B.......FFFFFFFFFF....",
+   "..........B........FFFFFFFF.....",
+   "..........B.....................",
+   "................................"
+  ]
+ }
+}

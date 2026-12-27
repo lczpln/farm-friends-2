@@ -1,0 +1,56 @@
+{
+ "id": "curcuma",
+ "label": "Cúrcuma",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@madeira+1",
+   "B": "@madeira",
+   "C": "@madeira-1",
+   "D": "@madeira-2",
+   "E": "@madeira-4",
+   "F": "@madeira-3",
+   "G": "@laranja",
+   "H": "@laranja-1",
+   "I": "@terra-4"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "...AAAB..................BBBBB..",
+   "...AAABC...............DDBBBCC..",
+   "...AAAAB.............BBBBDCCDD..",
+   "...AAAABB..........BDDBBCCEDFF..",
+   "...BAAACDD......DBBBBBFCDDEFF...",
+   "....AACAABC...BBBDBBCCFDFFE.....",
+   "....EEEEEEB.BBBBBBFCCDEFFF......",
+   "....AAAAACEEEEEEEEEEDFEF........",
+   "..AAAAAAACAAACAAACBEEDDD........",
+   "..AAAAAAAACAAAAAACAACCGGD.......",
+   ".BBBBAAAAACAAACAAACACGGGGF......",
+   ".BBBBBBBBBDBBBDBBBCCGGHHGF......",
+   ".BBBBBBBBBDBBBDBBBDDGHHHGF......",
+   ".CCCCCCCCCFCBBDBBBDDGHHHGF......",
+   "..CCCCCCCFFCCCFCCCFDGHHGGF......",
+   "..DDDDDDDEDDDEDDDEDDGGGGF.......",
+   "....DDDDEDDDEEDDDEDDFGGFF.......",
+   ".....................FFF........",
+   "................................",
+   ".......CCCCDDDD.................",
+   "......CGGGGGGGGF..CCCCDDDD......",
+   ".....DGGGHHHHGGGICGGGGGGGGF.....",
+   ".....DGGHHHHHHGIDGGGHHHHGGGF....",
+   ".....DGGGHHHHGGIDGGHHHHHHGGF....",
+   ".....DDGGGGGGGGIDGGGHHHHGGGF....",
+   "......DFFFFFFFFIDDGGGGGGGGFF....",
+   ".......FFFFFFFF..DFFFFFFFFF.....",
+   "..................FFFFFFFF......",
+   "................................",
+   "................................"
+  ]
+ }
+}

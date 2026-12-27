@@ -1,0 +1,62 @@
+{
+ "id": "lentilha",
+ "label": "Lentilha",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@palha+1",
+   "B": "@palha+2",
+   "C": "@palha",
+   "D": "@palha-1",
+   "E": "@palha+3",
+   "F": "@palha-4",
+   "G": "@laranja+2",
+   "H": "@laranja+1",
+   "I": "@laranja",
+   "J": "@laranja-1",
+   "K": "@terra-4",
+   "L": "@madeira+2",
+   "M": "@madeira",
+   "N": "@madeira-2",
+   "O": "@laranja-2"
+  },
+  "rows": [
+   "................................",
+   "................AA..............",
+   "..........BBBBBBBBAAACC.....D...",
+   "........BBEBBFFFFFGGHFCD..DD....",
+   ".......BBGGGHFFFGGGGHIFDDD......",
+   "......BBGGGGHIFFGGGHHIJFD.......",
+   ".....BBFGGGHIJFFHHHIIJJD........",
+   ".....AAFHHHIIJFFFIIJJJD.........",
+   "......CAIIIJJJFFFFFJDD..........",
+   ".......DCCJJDDDDDDDD............",
+   "..........KKDD..................",
+   "........GGIIKKIKLLLLLL..........",
+   ".......GGGGGIIKLLMLMMMLL........",
+   "......GGGGGGIIKNLLLLLMMM........",
+   "......KGIIIIIIKNLMMLLMMML.......",
+   "...LLLLKKIIIKKK.KKMMMMMKK.......",
+   "..LLMMMLLKOKGGGGGGKNLKKGGGG.....",
+   ".LLLLLMMML.GIIIIIIGKKGGIIIIIG...",
+   ".NLMLLLMMKGGGGGGIIIKGGGGGIIIG...",
+   ".NLMMMMMMKGGIGGIIIKGGGGGGIIIO...",
+   "..NNLMMKKKKGIIIIIIKGGIIIIIIOO...",
+   "...NNKKGGGGKKOKKKKKKGIIIIGOO....",
+   ".....GGGIIIIGKLLLLLLKKKKKK......",
+   "....GGGGGGIIKLLMMMMMMKGGGGGG....",
+   "....GIGGGIIIKLMLLLLMKGIIIIIIG...",
+   "....GIIIIIIIKNLMMLLKGGGGGGIIIG..",
+   "....OGIIIIOOO.NLMMMKGGIGGIIIIG..",
+   ".....OOOOOO....NNNLKOGIIIIIIGO..",
+   ".................NNNKOOOOOOOO...",
+   ".......................OOOO.....",
+   "................................",
+   "................................"
+  ]
+ }
+}
