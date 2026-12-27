@@ -1,4 +1,4 @@
-import { HOUR_MS, MINUTE_MS, OVEN, levelSpan, type LevelProgress, type PlayerDoc } from '@ff2/shared'
+import { HOUR_MS, MEAL_WAIT_HOURS, MINUTE_MS, levelSpan, type LevelProgress, type PlayerDoc } from '@ff2/shared'
 import { CLOCK, ENERGY_PER_SEGMENT, RESTED_RING, RING_LIGHT_STEPS, XP_RING, XP_RING_COLOURS } from '../../constants/hud'
 
 /**
@@ -101,7 +101,7 @@ export function mealClock({ lastMeal, satisfiedUntil }: Pick<PlayerDoc, 'lastMea
   if (!lastMeal || now >= satisfiedUntil) return null
   const remaining = satisfiedUntil - now
   const minutes = Math.ceil(remaining / MINUTE_MS)
-  return { product: lastMeal, remaining, share: Math.min(1, (minutes * MINUTE_MS) / (OVEN.satietyHours * HOUR_MS)) }
+  return { product: lastMeal, remaining, share: Math.min(1, (minutes * MINUTE_MS) / (MEAL_WAIT_HOURS * HOUR_MS)) }
 }
 
 const FULL_TURN = Math.PI * 2

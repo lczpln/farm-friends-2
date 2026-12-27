@@ -37,6 +37,9 @@ export const FARM_PIECE = {
   house: 'casa-pedra',
 } as const
 
+/** What the farmer uses inside the farmhouse (by atlas frame): the kitchen's stove (#803). */
+export const HOUSE_PIECE = { stove: 'fogao' } as const
+
 /** Map zone kinds the rules read: the field's plots, and water one can fish in (a stream). */
 export const ZONE_KIND = { plot: 'plot', water: 'agua' } as const
 

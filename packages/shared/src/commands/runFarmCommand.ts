@@ -1,5 +1,7 @@
 import { collectCheese, pressMilk } from './press'
-import { bake, collectBatch, eatBaked } from './oven'
+import { eatDish } from './meals'
+import { bake, collectBatch } from './oven'
+import { cook, takeFromStove } from './stove'
 import { startNursery, collectSapling } from './nursery'
 
 import { grindCorn, collectFlour } from './monjolo'
@@ -272,11 +274,15 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
     case FARM_COMMAND.aumentarBau:
       return outcome(buyChestStep(ctx.doc))
     case FARM_COMMAND.comerFornada:
-      return outcome(eatBaked(ctx.doc, command.product, command.quality, ctx.now))
+      return outcome(eatDish(ctx.doc, command.product, command.quality, ctx.now))
     case FARM_COMMAND.assar:
       return outcome(bake(ctx.doc, command.product, command.quality, ctx.now))
     case FARM_COMMAND.retirarFornada:
       return outcome(collectBatch(ctx.doc, ctx.now))
+    case FARM_COMMAND.cozinhar:
+      return outcome(cook(ctx.doc, command.product, ctx.now))
+    case FARM_COMMAND.tirarDoFogao:
+      return outcome(takeFromStove(ctx.doc, ctx.now))
     case FARM_COMMAND.fazerMuda:
       return outcome(startNursery(ctx, command.fruit, command.quality))
     case FARM_COMMAND.pegarMuda:

@@ -1,5 +1,6 @@
 export * from './level'
 export * from './rested'
 export * from './sideWork'
+export * from './cookingXp'
 export * from './unlocks'
 export * from './dayIncome'

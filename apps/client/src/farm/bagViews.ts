@@ -1,9 +1,9 @@
 import { ANA_SHOP } from '../constants/anaShop'
 import { SHOP_TEXT } from '../constants/shop'
 import {
-  recipeFor,
+  dishOf,
   mealBlock,
-  type OvenProduct,
+  type DishId,
   FISHING_SHOP,
   FORAGE_IDS,
   GIFT_REFUSAL,
@@ -120,7 +120,7 @@ export interface FarmBagViews {
 
 /** The same Bolsa in every scene. Decorations stay visible outside their season and never quote a sale price. */
 export type PlaceAction = (id: PlaceableId) => BagAction
-type Eat = (product: OvenProduct, quality: number) => void
+type Eat = (product: DishId, quality: number) => void
 export function createBagView(
   doc: PlayerDoc,
   holdSeed?: (id: string) => void,
@@ -138,13 +138,12 @@ export function createBagView(
     cropOfSeed,
     actionOf: ({ itemId, quality, pendingLoot }) => {
       if (pendingLoot) return { label: 'Espólio', disabled: true }
-      const recipe = recipeFor(itemId)
-      if (recipe) {
-        if (doc.progress.level < recipe.level)
-          return { label: SHOP_TEXT.level(recipe.level), locked: true, disabled: true }
+      const dish = dishOf(itemId)
+      if (dish) {
+        if (doc.progress.level < dish.level) return { label: SHOP_TEXT.level(dish.level), locked: true, disabled: true }
         if (!eat) return { label: 'Comer na fazenda', locked: true, disabled: true }
-        const label = 'Comer +' + recipe.energy
-        const run = () => eat(recipe.product, quality)
+        const label = 'Comer +' + dish.energy
+        const run = () => eat(dish.product, quality)
         if (now && mealBlock(doc, now())) return { label, locked: true, disabled: true, onDisabled: run }
         return { label, icon: 'energia', run }
       }

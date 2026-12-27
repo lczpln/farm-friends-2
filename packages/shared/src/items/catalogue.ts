@@ -1,4 +1,5 @@
 import { OVEN } from '../constants/oven'
+import { STOVE } from '../constants/stove'
 import { MONJOLO } from '../constants/monjolo'
 import { MACHINES, MACHINE_IDS } from '../constants/machines'
 import { FISHING_SHOP, FISH, fishItemId, RODS, rodItemId } from '../fishing/catalogue'
@@ -70,7 +71,7 @@ for (const id of BAR_ITEM_IDS) {
   items.set(id, { id, kind: ITEM_KIND.bar, name: BAR_ITEM_NAMES[id]!, sellPrice: 0 })
 }
 
-for (const { product, name, price } of OVEN.recipes)
+for (const { product, name, price } of [...OVEN.recipes, ...STOVE.recipes])
   items.set(product, { id: product, kind: ITEM_KIND.baked, name, sellPrice: price })
 items.set(MONJOLO.product, { id: MONJOLO.product, kind: ITEM_KIND.flour, name: 'Fubá', sellPrice: MONJOLO.price })
 items.set(COOP_ITEM_ID.racao, { id: COOP_ITEM_ID.racao, kind: ITEM_KIND.feed, name: 'Ração', sellPrice: 0 })

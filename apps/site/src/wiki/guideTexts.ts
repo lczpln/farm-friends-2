@@ -6,7 +6,7 @@ import { villageFacts } from './model/village'
 import {
   BUILD_ID,
   MONJOLO,
-  OVEN,
+  MEAL_WAIT_HOURS,
   HOUR_MS,
   NURSERY_BATCH_MS,
   ORCHARD,
@@ -219,7 +219,7 @@ export const REPAIR_USE: Partial<Record<RepairId, string>> = {
 export const REPAIR_USE_TEXT = {
   title: 'Para que serve cada obra',
   recipes: 'Receitas do forno a lenha',
-  eating: `Na sua fazenda, abra a Bolsa e toque em Comer. Com a energia cheia, a comida fica na Bolsa. Depois de comer, espere ${OVEN.satietyHours} horas para comer de novo, mesmo que escolha outro prato. Toque no prato abaixo da barra de energia para ver quanto tempo falta.`,
+  eating: `Na sua fazenda, abra a Bolsa e toque em Comer. Com a energia cheia, a comida fica na Bolsa. Depois de comer, espere ${MEAL_WAIT_HOURS} horas para comer de novo, mesmo que escolha outro prato. Toque no prato abaixo da barra de energia para ver quanto tempo falta.`,
   ingredient: (name: string, units: number) => (units === 1 ? name : name.replace(/m$/, 'n') + 's'),
   recipeHead: ['Receita', 'Nível', 'Ingrediente', 'Preparo', 'Energia', 'Venda sem estrelas'],
   greenhouse: (sizes: string): string => `São ${sizes} canteiros, conforme a etapa.`,
