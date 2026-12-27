@@ -32,6 +32,7 @@ export function wildsSection(): HTMLElement {
     paper(
       heading3(WILDS.factsTitle, 'tora'),
       bullets([
+        WILDS.axe,
         WILDS.stump(duration(facts.stumpRegrowMs), duration(facts.stumpSaplingMs)),
         WILDS.regrow(duration(facts.twigsRegrowMs)),
         seeAlso(WILDS.pace, SECTION.farms, GUIDE_SECTION.fazendas.title),

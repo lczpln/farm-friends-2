@@ -544,7 +544,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
 
   /**
    * Smelting (#173): ore left by day beside Dona Cida at her anvil or any hour on the board at her door leaves the
-   * Bolsa now; the bars come at the next 05:00 (the farm's tick).
+   * Bolsa now, her fee with it; the bars come at the next 05:00 (the farm's tick).
    */
   private onSmelt(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)

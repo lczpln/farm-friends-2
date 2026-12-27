@@ -212,6 +212,7 @@ export const AREA_SHAPE: Record<WorkAreaShape, string> = {
   one: 'Um canteiro',
   line: `Linha de ${workArea(0, 0, { shape: 'line', axis: 'u' }).length}`,
   cross: `Cruz de ${workArea(0, 0, { shape: 'cross', axis: 'u' }).length}`,
+  block: `Quadrado de ${workArea(0, 0, { shape: 'block', axis: 'u' }).length} canteiros`,
   square: `Quadrado de ${workArea(0, 0, { shape: 'square', axis: 'u' }).length} canteiros`,
 }
 
@@ -223,11 +224,11 @@ export const TOOL_NAME: Record<ForgeTool, string> = {
 }
 export const AREA_TOOL_LABEL: Record<AreaTool, string> = { enxada: 'Enxada', regador: 'Regador' }
 /** Tier names by tier number: 0 is the start tool. */
-export const TIER_NAME = ['ferro', 'cobre', 'prata', 'ouro'] as const
+export const TIER_NAME = ['ferro', 'cobre', 'prata', 'ouro', 'diamante'] as const
 export const toolWithTier = (tool: ForgeTool, tier: number): string =>
   `${TOOL_NAME[tool]} de ${TIER_NAME[tier] ?? ''}`.trim()
 /** How each tier's icon id ends: the start tool has no ending, and copper keeps the id `bronze` it had. */
-const TIER_ICON_SUFFIX = ['', '-bronze', '-prata', '-ouro'] as const
+const TIER_ICON_SUFFIX = ['', '-bronze', '-prata', '-ouro', '-diamante'] as const
 /** Icon id of a tool at a tier. */
 export const toolIcon = (tool: ForgeTool, tier: number): string => `ferramenta-${tool}${TIER_ICON_SUFFIX[tier] ?? ''}`
 
@@ -249,12 +250,19 @@ export const FORGE = {
   title: 'Forja da Dona Cida',
   intro: (open: string, close: string): string =>
     `Converse com a Dona Cida das ${open} às ${close} e a ferramenta fica pronta na hora. Com a forja fechada, faça o pedido no mural da porta: o Danilo entrega à meia-noite.`,
-  head: ['Ferramenta', 'Cobre', 'Prata', 'Ouro'],
-  cell: (level: number, reis: string, bars: number, barName: string): string =>
-    `Nível ${level} · ${reis} · ${unbroken(`${bars} ${barName.toLowerCase().replace(/^barra /, 'barras ')}`)}`,
+  head: ['Ferramenta', 'Cobre', 'Prata', 'Ouro', 'Diamante'],
+  cell: (level: number, reis: string, qty: number, material: string): string =>
+    `Nível ${level} · ${reis} · ${unbroken(
+      `${qty} ${material
+        .toLowerCase()
+        .replace(/^barra /, 'barras ')
+        .replace(/^diamante$/, 'diamantes')}`,
+    )}`,
   barsTitle: 'Barras',
-  smelt: (ores: number, bars: readonly string[], goldPrice: string): string =>
-    `Junte ${ores} minérios do mesmo metal e peça à Dona Cida para fundir. Eles viram uma barra, pronta na manhã seguinte (${bars.join(', ').toLowerCase()}). As barras servem para ferramentas, obras e máquinas. O minério de ouro também pode ser vendido por ${goldPrice}.`,
+  smeltFee: (barName: string, fee: string): string => `${fee} a ${barName.toLowerCase()}`,
+  /** `fees`: what each bar costs to smelt, by `smeltFee`. */
+  smelt: (ores: number, fees: readonly string[], goldPrice: string): string =>
+    `Junte ${ores} minérios do mesmo metal e peça para fundir na forja. Eles viram uma barra, pronta na manhã seguinte. A Dona Cida cobra ${fees.join(', ')}. As barras servem para ferramentas, obras e máquinas. O minério de ouro também pode ser vendido por ${goldPrice}.`,
 } as const
 
 export const CARPENTRY = {
@@ -305,7 +313,7 @@ export const MINE = {
   oddsNote:
     'De cada cem pedras do andar, quantas têm cada minério. As que faltam para cem, nos andares fundos, têm gemas.',
   gems: (floors: { amethyst: number; topaz: number; diamond: number }): string =>
-    `Lá no fundo aparecem gemas: ametista a partir do andar ${floors.amethyst}, topázio imperial a partir do ${floors.topaz} e diamante a partir do ${floors.diamond}. Elas servem para vender.`,
+    `Lá no fundo aparecem gemas: ametista a partir do andar ${floors.amethyst}, topázio imperial a partir do ${floors.topaz} e diamante a partir do ${floors.diamond}. Todas podem ser vendidas, e com o diamante a Dona Cida forja as melhores ferramentas.`,
   gemOddsTitle: 'Chance de cada gema por andar',
   gemOddsHead: ['Andar', 'Ametista', 'Topázio', 'Diamante'],
   pickaxe: (tier: string, level: number | undefined): string =>
@@ -402,6 +410,7 @@ export const WILDS = {
   pricesHead: ['Material', 'Venda'],
   pricesNote: 'Vale mais guardar a lenha e a pedra: as obras do Tio Cedinho pedem bastante das duas.',
   factsTitle: 'Árvores, tocos e mato',
+  axe: 'As batidas da tabela são com o machado mais simples que corta cada coisa. Cada metal melhor economiza uma batida, até sobrar uma só.',
   stump: (regrow: string, sapling: string): string =>
     `Se você deixar o toco no chão, ele vira árvore de novo em ${regrow}. A muda aparece ${sapling} antes.`,
   stumpSeed: (odds: string): string =>

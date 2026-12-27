@@ -445,12 +445,12 @@ export const ROCK_MARKS = {
 export const TOO_WEAK_FEEL = { shakeMs: 120, holdMs: 140, noteHoldMs: 1800 } as const
 
 /** Tool tiers by number (Lucas 2026-12-11: everyone starts with iron; then copper, named as its ore and bar, Lucas 2026-12-26). */
-export const TIER_NAMES: readonly string[] = ['ferro', 'cobre', 'prata', 'ouro']
+export const TIER_NAMES: readonly string[] = ['ferro', 'cobre', 'prata', 'ouro', 'diamante']
 /**
  * The icon of each tool at each tier: the starting iron is the tool's own icon; the next tiers are its linked
  * variants (copper keeps the id `bronze` it had, drawn by the copper "-madeira" variant until the tier icons are redrawn).
  */
-const TIER_ICON_SUFFIX: readonly string[] = ['', '-bronze', '-prata', '-ouro']
+const TIER_ICON_SUFFIX: readonly string[] = ['', '-bronze', '-prata', '-ouro', '-diamante']
 
 /** Refusal when the tool's tier is too low (critic r1: short): "Precisa de cobre" (pt-BR). */
 export function needTierText(tier: number): string {

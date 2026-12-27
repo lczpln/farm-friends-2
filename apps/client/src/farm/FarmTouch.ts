@@ -58,7 +58,7 @@ import {
   ZONE_KIND,
   type ActionId,
 } from '../constants/interaction'
-import { isWildAction, WILD_TEXT, type WildAction } from '../constants/wilds'
+import { isWildAction, toolTierIcon, WILD_TEXT, type WildAction } from '../constants/wilds'
 import { isLockedOnVisit, lockedLineIsFishing, visitorPlotAction } from './visitorRules'
 import type { Player } from '../entities/Player'
 import type { FishingSpot } from '../fishing/FishingSpot'
@@ -969,13 +969,19 @@ export class FarmTouch {
     }
     if (choice.action === ACTION.water) {
       const max = WATERING_CAN_CHARGES[doc.tools.tiers.regador] ?? WATERING_CAN_CHARGES[0]!
-      return { iconId: ACTION_ICONS.water, water: { left: doc.tools.canCharges, max }, ...this.areaLook(choice) }
+      return {
+        iconId: toolTierIcon('regador', doc.tools.tiers.regador),
+        water: { left: doc.tools.canCharges, max },
+        ...this.areaLook(choice),
+      }
     }
     if (choice.seedId) {
       const count = countOf(doc.inventory, choice.seedId)
       return { iconId: choice.seedId, count }
     }
-    return { iconId: ACTION_ICONS[choice.action], ...this.areaLook(choice) }
+    const tool = AREA_TOOL_OF[choice.action]
+    const iconId = tool ? toolTierIcon(tool, doc.tools.tiers[tool]) : ACTION_ICONS[choice.action]
+    return { iconId, ...this.areaLook(choice) }
   }
 
   /** The hoe or the can from bronze shows its work area on the chip (#401). */

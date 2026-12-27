@@ -78,7 +78,7 @@ export class AreaControl {
     this.changed(this.parts.areas.cycle(hand.tool, hand.tier))
   }
 
-  /** A long press on the slot: the fan of shapes over it. */
+  /** A long press on the slot: the fan of shapes over the chip. */
   openFan(centreX: number, chipTop: number): void {
     const hand = this.toolInHand()
     if (!hand) return

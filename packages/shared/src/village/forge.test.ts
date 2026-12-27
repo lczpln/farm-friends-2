@@ -23,12 +23,12 @@ function doc(level: number, reis: number) {
   return d
 }
 
-/** The Nível of each tier the forge sells, bronze, prata, ouro (#407: prata and ouro moved, bronze kept). */
+/** The Nível of each tier the forge sells, bronze, prata, ouro (#407), diamante (Lucas 2026-12-27). */
 const TIER_LEVELS: readonly [ForgeTool, readonly number[]][] = [
-  ['regador', [6, 16, 35]],
-  ['enxada', [8, 19, 37]],
-  ['picareta', [10, 22, 41]],
-  ['machado', [11, 25, 43]],
+  ['regador', [6, 16, 35, 45]],
+  ['enxada', [8, 19, 37, 47]],
+  ['picareta', [10, 22, 41, 50]],
+  ['machado', [11, 25, 43, 52]],
 ]
 
 describe("Dona Cida's forge (#170)", () => {
@@ -40,7 +40,7 @@ describe("Dona Cida's forge (#170)", () => {
         if (!step) throw new Error(`no tier ${tier} for ${tool}`)
         const d = doc(level - 1, step.reis)
         d.tools.tiers[tool] = tier
-        addItem(d.inventory, step.bars.itemId, step.bars.qty)
+        addItem(d.inventory, step.material.itemId, step.material.qty)
         expect(upgradeTool(d, tool, DAY, true)).toBe(FORGE_REFUSAL.level)
         d.progress.level = level
         expect(upgradeTool(d, tool, DAY, true)).toBeNull()
@@ -66,13 +66,15 @@ describe("Dona Cida's forge (#170)", () => {
     expect(d.tools.canCharges).toBe(WATERING_CAN_CHARGES[1])
   })
 
-  it('climbs bronze, prata, ouro with their own bars, then says it is at the top', () => {
-    const d = doc(43, 1_000_000)
+  it('climbs bronze, prata, ouro with their own bars and diamante with 5 gems, then says it is at the top', () => {
+    const d = doc(52, 1_000_000)
     addItem(d.inventory, 'barra-cobre', 3)
     addItem(d.inventory, 'barra-prata', 6)
     addItem(d.inventory, 'barra-ouro', 10)
-    for (let tier = 1; tier <= 3; tier++) expect(upgradeTool(d, 'machado', DAY, true)).toBeNull()
-    expect(d.tools.tiers.machado).toBe(3)
+    addItem(d.inventory, 'gema-diamante', 5)
+    for (let tier = 1; tier <= 4; tier++) expect(upgradeTool(d, 'machado', DAY, true)).toBeNull()
+    expect(d.tools.tiers.machado).toBe(4)
+    expect(countOf(d.inventory, 'gema-diamante')).toBe(0)
     const paid = FORGE_UPGRADES.machado.reduce((sum, step) => sum + step.reis, 0)
     expect(d.wallet.reis).toBe(1_000_000 - paid)
     expect(upgradeTool(d, 'machado', DAY, true)).toBe(FORGE_REFUSAL.maxed)
@@ -86,10 +88,10 @@ describe("Dona Cida's forge (#170)", () => {
     expect(upgradeTool(d, 'picareta', DAY, true)).toBe(FORGE_REFUSAL.level)
     d.wallet.reis = 1_400
     expect(upgradeTool(d, 'enxada', DAY, true)).toBe(FORGE_REFUSAL.notEnoughReis)
-    expect(forgeShortfall(d, 'enxada')).toEqual({ reis: 100, bars: 0 })
+    expect(forgeShortfall(d, 'enxada')).toEqual({ reis: 100, material: 0 })
     d.wallet.reis = 1_500
     removeItem(d.inventory, 'barra-cobre', 1)
-    expect(upgradeTool(d, 'enxada', DAY, true)).toBe(FORGE_REFUSAL.notEnoughBars)
+    expect(upgradeTool(d, 'enxada', DAY, true)).toBe(FORGE_REFUSAL.notEnoughMaterial)
     expect(d.tools.tiers.enxada).toBe(0)
     expect(d.wallet.reis).toBe(1_500)
   })

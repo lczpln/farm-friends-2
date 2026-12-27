@@ -51,6 +51,11 @@ const DIAGONAL: readonly AreaCell[] = [
   { u: 1, v: 1 },
   { u: -1, v: 1 },
 ]
+/** The ring that makes a 3x3 a 5x5, nearest to the centre first. */
+const OUTER_RING: readonly AreaCell[] = [-2, -1, 0, 1, 2]
+  .flatMap((v) => [-2, -1, 0, 1, 2].map((u) => ({ u, v })))
+  .filter(({ u, v }) => Math.max(Math.abs(u), Math.abs(v)) === 2)
+  .sort((a, b) => Math.hypot(a.u, a.v) - Math.hypot(b.u, b.v))
 
 function offsetsOf(shape: WorkAreaShape, axis: AreaAxis): readonly AreaCell[] {
   const centre = { u: 0, v: 0 }
@@ -63,6 +68,8 @@ function offsetsOf(shape: WorkAreaShape, axis: AreaAxis): readonly AreaCell[] {
       return [centre, ...ORTHOGONAL]
     case 'square':
       return [centre, ...ORTHOGONAL, ...DIAGONAL]
+    case 'block':
+      return [centre, ...ORTHOGONAL, ...DIAGONAL, ...OUTER_RING]
   }
 }
 

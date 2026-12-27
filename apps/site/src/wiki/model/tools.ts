@@ -1,9 +1,9 @@
 /** The garden, the can, the forge and the work areas, read from the tool and garden rules. */
 import {
   AREA_TOOLS,
-  BAR_ITEM_NAMES,
   BAR_OF_ORE,
   SMELT,
+  itemInfo,
   FORGE_TOOLS,
   FORGE_UPGRADES,
   GARDEN_START,
@@ -38,12 +38,13 @@ export function gardenRows(): GardenRow[] {
 }
 
 export interface ForgeStep {
-  /** Tier reached: 1 bronze, 2 prata, 3 ouro. */
+  /** Tier reached: 1 bronze, 2 prata, 3 ouro, 4 diamante. */
   tier: number
   level: number
   reis: number
-  barName: string
-  bars: number
+  /** The bar or gem it is made of. */
+  materialName: string
+  qty: number
 }
 
 export interface ForgeRow {
@@ -58,8 +59,8 @@ export function forgeRows(): ForgeRow[] {
       tier: index + 1,
       level: step.level,
       reis: step.reis,
-      barName: BAR_ITEM_NAMES[step.bars.itemId] ?? step.bars.itemId,
-      bars: step.bars.qty,
+      materialName: itemInfo(step.material.itemId)?.name ?? step.material.itemId,
+      qty: step.material.qty,
     })),
   }))
 }

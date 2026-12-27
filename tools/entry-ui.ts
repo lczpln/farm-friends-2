@@ -140,6 +140,14 @@ export const WIDGETS: Readonly<Record<string, Widget>> = {
     w: 50,
     h: 26,
   },
+  // The hoe's chip with its work area slot: the short chip plus the slot and its gap, spaced as in the can's.
+  'hud-chip-medio': {
+    label: 'chip da enxada com a área (ícone, área, ✓)',
+    material: PAPER,
+    preset: 'Etiqueta',
+    w: 69,
+    h: 26,
+  },
   'hud-ok': {
     label: 'botão verde de terminar',
     material: WOOD,

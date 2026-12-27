@@ -46,7 +46,7 @@ export interface CidaForgeParts {
   toast: Toast
   audio: GameAudio
   flying: FlyingIcons
-  /** Dona Cida's head on the screen (where the coins and bars go, and the new tool comes from). */
+  /** Dona Cida's head on the screen (where the coins and metal go, and the new tool comes from). */
   cidaHead: () => ScreenPoint | undefined
   /** Dona Cida's figure: it squashes on each hammer beat. */
   cidaSprite: () => Phaser.GameObjects.Sprite | undefined
@@ -56,7 +56,7 @@ export interface CidaForgeParts {
   frameCida: () => void
   /** ...and back to the farmer when the Forja closes. */
   unframe: () => void
-  /** The board at her door on the screen (#171): an order's coins and bars go there. */
+  /** The board at her door on the screen (#171): an order's coins and metal go there. */
   boardOnScreen: () => ScreenPoint | undefined
   /** The view glides so the board stands above the Bolsa, like her for Forjar. */
   frameBoard: () => void
@@ -196,7 +196,7 @@ export class CidaForge {
       const p = this.parts.cidaHead()
       return p && p.y > 0 && (!bag.isOpen || p.y < bag.tabsTop) ? p : cell
     }
-    this.pay({ reis }, { reis: from, bars: cell }, head, () =>
+    this.pay({ reis }, { reis: from, material: cell }, head, () =>
       flying.fly('receita', head(), () => hud.medalCentre(), 1, finish, MONEY_FLIGHT),
     )
   }
@@ -233,9 +233,12 @@ export class CidaForge {
     if (!tier) return [[FORGE_TEXT.maxed]]
     // Already paid while she hammers: what is left is never short.
     const paid = this.forging?.tool === tool
-    const have = countOf(doc.inventory, tier.bars.itemId)
+    const have = countOf(doc.inventory, tier.material.itemId)
     return [
-      [{ icon: tier.bars.itemId }, { text: String(have) + '/' + tier.bars.qty, warn: !paid && have < tier.bars.qty }],
+      [
+        { icon: tier.material.itemId },
+        { text: String(have) + '/' + tier.material.qty, warn: !paid && have < tier.material.qty },
+      ],
       [{ icon: COIN_ICON }, { text: formatReis(tier.reis), warn: !paid && doc.wallet.reis < tier.reis }],
     ]
   }
@@ -251,7 +254,7 @@ export class CidaForge {
     if (doc.progress.level < tier.level) return { label: FORGE_TEXT.level(tier.level), disabled: true, locked: true }
     const short = forgeShortfall(doc, tool)
     if (short.reis) return { label: FORGE_TEXT.lowBalance, disabled: true }
-    if (short.bars) return { label: FORGE_TEXT.needBars, disabled: true }
+    if (short.material) return { label: FORGE_TEXT.needMaterial(tier.material.itemId), disabled: true }
     return {
       label: this.kind === 'order' ? FORGE_TEXT.order : FORGE_TEXT.forge,
       disabled: this.busy,
@@ -279,7 +282,7 @@ export class CidaForge {
     return bag.isShowing(this.view) || bag.isShowing(this.orderView) ? (bag.actionCentre() ?? undefined) : undefined
   }
 
-  /** The tier a tool's slot shows: the next one, or gold once it is there. */
+  /** The tier a tool's slot shows: the next one, or the last once it is there. */
   private shownTier(tool: ForgeTool): number {
     const doc = this.parts.store.doc
     const current = doc.tools.tiers[tool] ?? 0
@@ -287,7 +290,7 @@ export class CidaForge {
     return this.nextTier(tool) ? current + 1 : current
   }
 
-  /** The footer's receipt: the next tier's réis, locked behind its Nível, or a note once the tool is gold. */
+  /** The footer's receipt: the next tier's réis, locked behind its Nível, or a note once the tool is at the top. */
   private dealOf(entry: BagEntry): Deal {
     const tool = this.toolOfIcon.get(entry.itemId)
     const doc = this.parts.store.doc
@@ -327,7 +330,7 @@ export class CidaForge {
     const { store, bag, toast, audio } = this.parts
     // Read costs before the new tier replaces the old one.
     const before = nextForgeTier(store.doc, reply.tool)
-    const from = { reis: this.parts.hud.coinCentre(), bars: this.lastCentre ?? bag.buttonCentre() }
+    const from = { reis: this.parts.hud.coinCentre(), material: this.lastCentre ?? bag.buttonCentre() }
     Object.assign(store.doc, reply.doc)
     store.changed()
     if (reply.refusal) {
@@ -351,11 +354,11 @@ export class CidaForge {
     this.payThenHammer(reply.tool, reply.tier, before, from)
   }
 
-  /** An order (#171): coins and bars arc to the board at her door; the receipt says when it comes. */
+  /** An order (#171): coins and metal arc to the board at her door; the receipt says when it comes. */
   private payTheBoard(
     tool: ForgeTool,
     paid: ReturnType<typeof nextForgeTier>,
-    from: { reis: ScreenPoint; bars: ScreenPoint },
+    from: { reis: ScreenPoint; material: ScreenPoint },
   ): void {
     const { bag, toast, audio, store } = this.parts
     const board = () => this.parts.boardOnScreen() ?? from.reis
@@ -368,27 +371,27 @@ export class CidaForge {
     })
   }
 
-  /** Coins and bars arc to Dona Cida; when the last lands she hammers, then the new tool flies into the Bolsa. */
+  /** Coins and metal arc to Dona Cida; when the last lands she hammers, then the new tool flies into the Bolsa. */
   private payThenHammer(
     tool: ForgeTool,
     tier: number,
     paid: ReturnType<typeof nextForgeTier>,
-    from: { reis: ScreenPoint; bars: ScreenPoint },
+    from: { reis: ScreenPoint; material: ScreenPoint },
   ): void {
     const head = () => this.parts.cidaHead() ?? from.reis
     this.pay(paid, from, head, () => this.hammer(tool, tier))
   }
 
-  /** The tier's coins and bars fly from the HUD and slot to `to`; `done` runs once the last of both has landed. */
+  /** The tier's coins and metal fly from the HUD and slot to `to`; `done` runs once the last of both has landed. */
   private pay(
-    paid: { reis: number; bars?: { itemId: string; qty: number } } | undefined,
-    from: { reis: ScreenPoint; bars: ScreenPoint },
+    paid: { reis: number; material?: { itemId: string; qty: number } } | undefined,
+    from: { reis: ScreenPoint; material: ScreenPoint },
     to: () => ScreenPoint,
     done: () => void,
   ): void {
     const { flying, audio } = this.parts
     const coins = Math.min(FEEL.maxCoinsFlying, Math.max(1, Math.round((paid?.reis ?? 0) / 1_000)))
-    const bars = Math.min(FORGE_FEEL.maxBarsFlying, paid?.bars?.qty ?? 0)
+    const units = Math.min(FORGE_FEEL.maxMaterialFlying, paid?.material?.qty ?? 0)
     let waiting = 2
     const landed = () => {
       waiting--
@@ -407,16 +410,16 @@ export class CidaForge {
       },
       MONEY_FLIGHT,
     )
-    if (!paid?.bars || bars === 0) return landed()
-    let barsIn = 0
+    if (!paid?.material || units === 0) return landed()
+    let unitsIn = 0
     flying.fly(
-      paid.bars.itemId,
-      from.bars,
+      paid.material.itemId,
+      from.material,
       to,
-      bars,
+      units,
       () => {
-        barsIn++
-        if (barsIn === bars) landed()
+        unitsIn++
+        if (unitsIn === units) landed()
       },
       MONEY_FLIGHT,
     )

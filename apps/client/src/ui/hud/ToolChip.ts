@@ -27,7 +27,7 @@ export interface ToolLook {
 export interface AreaSlotInput {
   /** A tap: the next shape. */
   tap: () => void
-  /** A long press: the fan of shapes over the slot (its centre and the chip's top, screen art px). */
+  /** A long press: the fan of shapes centred over the chip (the chip's middle and top, screen art px). */
   hold: (centreX: number, chipTop: number) => void
 }
 
@@ -116,7 +116,7 @@ export class ToolChip {
     this.areaHeld = this.scene.time.delayedCall(AREA_FEEL.longPressMs, () => {
       this.areaHeld = undefined
       this.areaLongPressed = true
-      this.areaInput?.hold(this.areaSlot.x, this.chip.y)
+      this.areaInput?.hold(this.chip.x + this.chip.width / 2, this.chip.y)
     })
   }
 
@@ -149,8 +149,8 @@ export class ToolChip {
     const before = this.look
     this.look = look
     const toolChanged = before?.iconId !== look.iconId || arrives
-    // The chip is as long as what it holds: the can's drops need the long one (critique 04 r1), the area slot (#401)
-    // the long one beside the hoe and the wide one beside the drops.
+    // The chip is as long as what it holds (critique 04 r1), with the same gaps between its parts: the can's drops and
+    // the area slot (#401) each make it longer.
     this.chip.setTexture(this.chipTexture(look))
     for (const part of this.fixedParts()) part.setVisible(true)
     this.setArea(look.area, before?.area)
@@ -224,10 +224,8 @@ export class ToolChip {
 
   /** The chip's paper for what it holds. */
   private chipTexture(look: ToolLook): string {
-    if (look.water && look.area !== undefined && this.scene.textures.exists(HUD_SCENE.toolChipWide)) {
-      return HUD_SCENE.toolChipWide
-    }
-    return look.water || look.area !== undefined ? HUD_SCENE.toolChip : HUD_SCENE.toolChipShort
+    if (look.water) return look.area === undefined ? HUD_SCENE.toolChip : HUD_SCENE.toolChipWide
+    return look.area === undefined ? HUD_SCENE.toolChipShort : HUD_SCENE.toolChipMedium
   }
 
   /** The area slot shows the picked shape; a new pick pops its glyph. */

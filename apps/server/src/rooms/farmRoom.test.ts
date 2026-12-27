@@ -79,6 +79,7 @@ import {
   WORKBENCH_FRAME,
   type RecipeResultReply,
   type ForgeResultReply,
+  smeltPrice,
   type SmeltResultReply,
   type FishingGearReply,
   type NpcSaidReply,
@@ -157,6 +158,7 @@ import {
   forageFrame,
   WILD_FRAME,
   isTreeFrame,
+  blowsToCut,
   wildSheetOf,
   type AppliedCommand,
   type DocMessage,
@@ -2175,7 +2177,9 @@ describe('farm room', () => {
       const watcher = await joinRoom(visitor.cookie, 'Sítio do Lenhador')
       await until(() => stateOf(watcher).farmers?.get(room.sessionId)?.tools === JSON.stringify(doc.tools.tiers))
       const seen = inbox<DeedNotice>(watcher, FARM_MSG.deed)
-      const { hits, after } = wildSheetOf(tree.frame)!
+      const sheet = wildSheetOf(tree.frame)!
+      const { after } = sheet
+      const hits = blowsToCut(sheet, doc.tools.tiers.machado)
       for (let seq = 1; seq <= hits; seq++) {
         room.send(FARM_MSG.command, { seq, command: { type: 'cut', pieceId: tree.id } })
         expect((await applied.next()).seq).toBe(seq)
@@ -2732,7 +2736,7 @@ describe('farm room', () => {
       { level: 2.5 },
       { reis: -1 },
       { reis: 1.5 },
-      { tiers: { enxada: 4 } },
+      { tiers: { enxada: 5 } },
       { tiers: { foice: 1 } },
       { tiers: { vara: 4 } },
       { items: { 'ferramenta-vara': 2 } },
@@ -3127,8 +3131,12 @@ describe('village rooms', () => {
       room.send(VILLAGE_MSG.forgeSmelt, { ore: 'minerio-prata', bars: 3, at: 'board' })
       expect((await smelts.next()).refusal).toBe('falta-minerio')
       room.send(VILLAGE_MSG.forgeSmelt, { ore: 'minerio-prata', bars: 2, at: 'board' })
+      expect((await smelts.next()).refusal).toBe('faltam-reis')
+      doc.wallet.reis = smeltPrice('minerio-prata', 2)
+      room.send(VILLAGE_MSG.forgeSmelt, { ore: 'minerio-prata', bars: 2, at: 'board' })
       expect((await smelts.next()).refusal).toBeUndefined()
       expect(countOf(doc.inventory, 'minerio-prata')).toBe(1)
+      expect(doc.wallet.reis).toBe(0)
       await room.leave()
 
       // After 05:00, home on the farm: the joining tick hands the hoe and the bars over, and leaves Danilo's note.

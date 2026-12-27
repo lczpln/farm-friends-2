@@ -8,6 +8,7 @@ import {
   FARM_REFUSAL,
   TREE_PLANT_ENERGY,
   WILD_FRAME,
+  blowsLeft,
   wildSheetOf,
   isGrownWildId,
   isBigTreeFrame,
@@ -187,7 +188,7 @@ export class ForestWork implements ChoreClearing {
       return 'glance'
     }
     if (refusal) return undefined
-    this.chop.bite(spot, this.chop.ownBlow, this.hitsOn(spot.id) + 1 >= sheet.hits)
+    this.chop.bite(spot, this.chop.ownBlow, blowsLeft(this.store.doc, sheet, this.hitsOn(spot.id)) === 1)
     return 'bite'
   }
   private hitsOn(pieceId: number): number {
@@ -347,7 +348,7 @@ export class ForestWork implements ChoreClearing {
     const sheet = wildSheetOf(this.stageOf(pieceId) ?? '')
     if (!sheet) return { refusal: FARM_REFUSAL.nothingToCut, energy: 0 }
     const { doc } = this.store
-    const hitsLeft = sheet.hits - this.hitsOn(pieceId)
+    const hitsLeft = blowsLeft(doc, sheet, this.hitsOn(pieceId))
     return { refusal: checkBlow(doc, sheet, this.store.now()), energy: hitsLeft * sheet.energyPerHit }
   }
   refuse(pieceId: number, refusal: ClearingRefusal): void {

@@ -8,12 +8,12 @@ import { brazilMinuteOfDay, isVillageOpen } from './npcRoutine'
 export const FORGE_REFUSAL = {
   /** Night, or she is away from her anvil (the board at her door takes night orders, #171). */
   closed: 'forja-fechada',
-  /** The tool is already gold. */
+  /** The tool is already diamond. */
   maxed: 'no-maximo',
   /** The tier's Nível is not reached yet. */
   level: 'nivel',
   notEnoughReis: 'faltam-reis',
-  notEnoughBars: 'faltam-barras',
+  notEnoughMaterial: 'falta-material',
   /** The tool already waits for midnight on an order from the board (#171): one open order per tool. */
   ordered: 'encomendada',
   /** The board at her door takes orders only from someone standing by it (#171). */
@@ -30,18 +30,18 @@ export function isForgeOpenAt(now: EpochMs): boolean {
   return isVillageOpen(brazilMinuteOfDay(now))
 }
 
-/** The tool's next tier at the forge, or undefined when it is already gold. */
+/** The tool's next tier at the forge, or undefined when it is already diamond. */
 export function nextForgeTier(doc: PlayerDoc, tool: ForgeTool): ForgeTier | undefined {
   return FORGE_UPGRADES[tool][doc.tools.tiers[tool] ?? 0]
 }
 
 /** What the player still lacks for the tool's next tier (0 when they have enough). */
-export function forgeShortfall(doc: PlayerDoc, tool: ForgeTool): { reis: number; bars: number } {
+export function forgeShortfall(doc: PlayerDoc, tool: ForgeTool): { reis: number; material: number } {
   const tier = nextForgeTier(doc, tool)
-  if (!tier) return { reis: 0, bars: 0 }
+  if (!tier) return { reis: 0, material: 0 }
   return {
     reis: Math.max(0, tier.reis - doc.wallet.reis),
-    bars: Math.max(0, tier.bars.qty - countOf(doc.inventory, tier.bars.itemId)),
+    material: Math.max(0, tier.material.qty - countOf(doc.inventory, tier.material.itemId)),
   }
 }
 
@@ -58,15 +58,15 @@ function checkNextTier(doc: PlayerDoc, tool: ForgeTool): ForgeRefusal | null {
   if (doc.progress.level < tier.level) return FORGE_REFUSAL.level
   const short = forgeShortfall(doc, tool)
   if (short.reis > 0) return FORGE_REFUSAL.notEnoughReis
-  if (short.bars > 0) return FORGE_REFUSAL.notEnoughBars
+  if (short.material > 0) return FORGE_REFUSAL.notEnoughMaterial
   return null
 }
 
-/** Pays the réis and bars of the tool's next tier (checked before) and returns that tier's number. */
+/** Pays the réis and the bars or gems of the tool's next tier (checked before) and returns that tier's number. */
 function payNextTier(doc: PlayerDoc, tool: ForgeTool): number {
   const tier = nextForgeTier(doc, tool)!
   doc.wallet.reis -= tier.reis
-  removeItem(doc.inventory, tier.bars.itemId, tier.bars.qty)
+  removeItem(doc.inventory, tier.material.itemId, tier.material.qty)
   return (doc.tools.tiers[tool] ?? 0) + 1
 }
 
@@ -83,7 +83,7 @@ export function checkForgeUpgrade(doc: PlayerDoc, tool: ForgeTool, now: EpochMs,
 }
 
 /**
- * Takes the tool up one tier at Dona Cida's forge: pays the réis and the bars, and a new can comes full. Returns the
+ * Takes the tool up one tier at Dona Cida's forge: pays the réis and the bars or gems, and a new can comes full. Returns the
  * refusal and changes nothing when it cannot.
  */
 export function upgradeTool(doc: PlayerDoc, tool: ForgeTool, now: EpochMs, atPost: boolean): ForgeRefusal | null {
