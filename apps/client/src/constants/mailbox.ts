@@ -1,5 +1,4 @@
-import { atDensity, UNLOCK, TOOL_LETTERS, type BuildingUnlock, type UnlockId } from '@ff2/shared'
-import { FORGE_TEXT } from './forge'
+import { atDensity, UNLOCK, TOOL_LETTERS, unlockName, type BuildingUnlock, type UnlockId } from '@ff2/shared'
 import { toolTierIcon } from './wilds'
 import { PAPER_INK } from './ui'
 
@@ -159,7 +158,6 @@ export const UNLOCK_ICON: Readonly<Record<BuildingUnlock, string>> = {
 }
 
 export const LETTER_TEXT = {
-  order: (name: string, qty: number) => name + ' ×' + qty,
   arrived: 'Sua encomenda chegou!\n',
   claim: 'Retirar',
   noRoom: 'Sem vaga',
@@ -167,25 +165,13 @@ export const LETTER_TEXT = {
   claimAll: 'Retirar tudo',
   taken: 'Retirado',
   takenOn: (date: string) => 'Retirado em ' + date,
-  pending: (n: number) => (n === 1 ? '1 pendente' : n + ' pendentes'),
-  orders: (n: number) => n + ' pedidos',
   full: 'Bolsa cheia',
   greeting: 'Oi, {nome}!',
   greetingNoName: 'Oi!',
   uncle: 'Ô, {sobrinho}!',
-  mine: 'A boca da mina lá no Morro tá destrancada pra você. Leva a picareta.',
-  forge: 'Aprendi a fazer {lista}.',
-  recipes: 'Já vendo {lista}.',
   visitForge: 'Passa na forja de dia que eu te mostro.',
-  repair: 'Lembrei d{coisa}. Já dou jeito nela!',
-  build: 'Já dá pra mexer com {lista}.',
   visitShop: 'Passa na carpintaria!',
-  news: 'Tenho novidade: {lista}.',
-  sneeze: 'Atchim!',
-  animals: 'Desculpa. Tenho {lista} boas na banca, viu? Passa lá!',
-  and: ' e ',
   listTitle: 'Cartas',
-  plainLine: 'Uma carta pra você.',
   inbox: 'Caixa de entrada',
   archive: 'Lidas',
   empty: 'Nada novo no correio',
@@ -199,43 +185,10 @@ export const LETTER_TEXT = {
   stamp: (date: string) => 'Coletado em ' + date,
 } as const
 
-const UNLOCK_NEWS: Readonly<Record<BuildingUnlock, string>> = {
-  [UNLOCK.mina]: 'a entrada da mina',
-  [UNLOCK.viveiro]: 'o viveiro',
-  [UNLOCK.monjolo]: 'o monjolo',
-  [UNLOCK.forno]: 'o forno a lenha',
-  [UNLOCK.ponte]: 'a ponte',
-  [UNLOCK.estufa]: 'a estufa',
-  [UNLOCK.estufa4]: 'a estufa de 4 por 4',
-  [UNLOCK.estufa5]: 'a estufa de 5 por 5',
-  [UNLOCK.estacao]: 'a estação do tempo',
-  [UNLOCK.pluviometro]: 'o pluviômetro da estação do tempo',
-  [UNLOCK.higrometro]: 'o higrômetro da estação do tempo',
-  [UNLOCK.bica]: 'a bica',
-  [UNLOCK.bica4]: 'a bica de 4 fileiras',
-  [UNLOCK.bicaAll]: 'a bica pra horta toda',
-  [UNLOCK.galinheiro]: 'o galinheiro',
-  [UNLOCK.galinhas]: 'galinhas',
-  [UNLOCK.vacas]: 'vacas',
-  [UNLOCK.cabras]: 'cabras',
-  [UNLOCK.receitaMoedor]: 'a receita do moedor',
-  [UNLOCK.receitaPrensa]: 'a receita da prensa',
-  [UNLOCK.galinheiro8]: 'a ampliação do galinheiro para 8 galinhas',
-  [UNLOCK.galinheiro12]: 'a ampliação do galinheiro para 12 galinhas',
-  [UNLOCK.silo]: 'o silo',
-  [UNLOCK.bancada]: 'a bancada',
-  [UNLOCK.celeiro]: 'o celeiro',
-  [UNLOCK.celeiro8]: 'a ampliação do celeiro para 8 baias',
-  [UNLOCK.celeiro12]: 'a ampliação do celeiro para 12 baias',
-  [UNLOCK.casinha]: 'a casinha do cachorro',
-  [UNLOCK.cozinha]: 'a cozinha da casa',
-}
-
 /** A tool uses the same name and tier icon as in the forge. */
 export function unlockDetail(id: UnlockId): { name: string; icon: string } {
   const tool = TOOL_LETTERS.find(({ unlock }) => unlock === id)
-  if (tool)
-    return { name: FORGE_TEXT.toolAt(tool.tool, tool.tier).toLowerCase(), icon: toolTierIcon(tool.tool, tool.tier) }
+  if (tool) return { name: unlockName(id), icon: toolTierIcon(tool.tool, tool.tier) }
   const building = id as BuildingUnlock
-  return { name: UNLOCK_NEWS[building], icon: UNLOCK_ICON[building] }
+  return { name: unlockName(id), icon: UNLOCK_ICON[building] }
 }

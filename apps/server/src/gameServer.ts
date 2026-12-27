@@ -36,6 +36,8 @@ import { registerTrailRoomRoute } from './rooms/trailRoomRoute'
 import { registerVillageRoomRoute } from './rooms/villageRoomRoute'
 import { loadWorldMaps, type WorldMaps } from './rooms/worldMaps'
 import { createPushSender } from './push/createPushSender'
+import { startAwayChecks } from './push/awayChecks'
+import { MailPush } from './push/MailPush'
 import { PushDevices } from './push/PushDevices'
 import { PushService } from './push/PushService'
 import { startFlushLoop } from './store/flushLoop'
@@ -111,7 +113,6 @@ export async function startGameServer(
   const friends = new FriendService(db, notices, { docOf: (id) => store.getPlayer(id), now: clock.now })
   const http = createHttpApp({ auth, accounts, friends, onError })
   registerMailRoutes(http, auth, store)
-  registerGiftRoute(http, auth, new GiftService({ friends, store, notices, now: clock.now }))
   const devices = new PushDevices(db)
   registerPushRoutes(http, { auth, store, devices, key: config.push?.publicKey ?? null })
   const push = config.push
@@ -124,6 +125,10 @@ export async function startGameServer(
       })
     : undefined
   if (!push) console.warn('[server] no VAPID keys: notifications are off')
+  const mailPush = push && new MailPush({ store, push, now: clock.now })
+  const awayTimer = startAwayChecks(mailPush ? [mailPush] : [], onError)
+  const onGiftLeft = mailPush && ((id: string) => void mailPush.giftLeft(id))
+  registerGiftRoute(http, auth, new GiftService({ friends, store, notices, now: clock.now, onGiftLeft }))
   const trails = new TrailService({
     db,
     store,
@@ -177,6 +182,7 @@ export async function startGameServer(
     port: typeof address === 'object' && address ? address.port : config.port,
     close: async () => {
       clearInterval(weatherTimer)
+      clearInterval(awayTimer)
       await rooms.close()
       await http.close()
       await flushLoop.stop()

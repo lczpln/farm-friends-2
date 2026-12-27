@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { cutToWidth, letterDate, letterNews, letterPages, letterWords, mailStamp, parcelLook } from './letterText'
+import { letterNews } from '@ff2/shared'
+import { cutToWidth, letterDate, letterPages, letterWords, mailStamp, parcelLook } from './letterText'
 
 describe('letter words', () => {
   it('distinguishes recipes for sale from tools Cida can make', () => {
