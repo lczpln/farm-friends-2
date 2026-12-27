@@ -1,0 +1,933 @@
+{
+ "id": "morcego",
+ "label": "Morcego da Lavra",
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "Como na borboleta, as áreas de cor separam as dobras e a cabeça mesmo em voo, com só 30 px de envergadura."
+  }
+ ],
+ "note": "A little hanging bat. All poses pivot around the same point, the chest. Folded wings, twitch, flight and retreat into the slate. Albino presets recolour the same drawings.",
+ "density": 2,
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "pose",
+   "label": "Pose",
+   "params": [
+    {
+     "id": "pose",
+     "label": "Pose",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Dormindo"
+      ],
+      [
+       "1",
+       "Acordado"
+      ],
+      [
+       "2",
+       "Esticando as asas"
+      ],
+      [
+       "3",
+       "Salto"
+      ],
+      [
+       "4",
+       "Mergulhando"
+      ],
+      [
+       "5",
+       "Erguendo a cabeça"
+      ],
+      [
+       "6",
+       "Dobrando os pulsos"
+      ],
+      [
+       "7",
+       "Voo alto"
+      ],
+      [
+       "8",
+       "Abrindo"
+      ],
+      [
+       "9",
+       "Planando"
+      ],
+      [
+       "10",
+       "Baixando"
+      ],
+      [
+       "11",
+       "Asas baixas"
+      ],
+      [
+       "12",
+       "Recolhendo"
+      ]
+     ],
+     "default": "0"
+    }
+   ]
+  }
+ ],
+ "presets": {
+  "sono": {
+   "pose": "0"
+  },
+  "albino-sono": {
+   "pose": "0",
+   "swap": {
+    "flor": "algodao",
+    "uva": "pele-morena",
+    "ardosia": "algodao",
+    "rabanete": "fruta",
+    "milho": "fruta"
+   }
+  },
+  "alerta": {
+   "pose": "1"
+  },
+  "albino-alerta": {
+   "pose": "1",
+   "swap": {
+    "flor": "algodao",
+    "uva": "pele-morena",
+    "ardosia": "algodao",
+    "rabanete": "fruta",
+    "milho": "fruta"
+   }
+  },
+  "solta": {
+   "pose": "2"
+  },
+  "albino-solta": {
+   "pose": "2",
+   "swap": {
+    "flor": "algodao",
+    "uva": "pele-morena",
+    "ardosia": "algodao",
+    "rabanete": "fruta",
+    "milho": "fruta"
+   }
+  },
+  "salto": {
+   "pose": "3"
+  },
+  "albino-salto": {
+   "pose": "3",
+   "swap": {
+    "flor": "algodao",
+    "uva": "pele-morena",
+    "ardosia": "algodao",
+    "rabanete": "fruta",
+    "milho": "fruta"
+   }
+  },
+  "mergulho": {
+   "pose": "4"
+  },
+  "albino-mergulho": {
+   "pose": "4",
+   "swap": {
+    "flor": "algodao",
+    "uva": "pele-morena",
+    "ardosia": "algodao",
+    "rabanete": "fruta",
+    "milho": "fruta"
+   }
+  },
+  "ergue": {
+   "pose": "5"
+  },
+  "albino-ergue": {
+   "pose": "5",
+   "swap": {
+    "flor": "algodao",
+    "uva": "pele-morena",
+    "ardosia": "algodao",
+    "rabanete": "fruta",
+    "milho": "fruta"
+   }
+  },
+  "sobe": {
+   "pose": "6"
+  },
+  "albino-sobe": {
+   "pose": "6",
+   "swap": {
+    "flor": "algodao",
+    "uva": "pele-morena",
+    "ardosia": "algodao",
+    "rabanete": "fruta",
+    "milho": "fruta"
+   }
+  },
+  "alto": {
+   "pose": "7"
+  },
+  "albino-alto": {
+   "pose": "7",
+   "swap": {
+    "flor": "algodao",
+    "uva": "pele-morena",
+    "ardosia": "algodao",
+    "rabanete": "fruta",
+    "milho": "fruta"
+   }
+  },
+  "abre": {
+   "pose": "8"
+  },
+  "albino-abre": {
+   "pose": "8",
+   "swap": {
+    "flor": "algodao",
+    "uva": "pele-morena",
+    "ardosia": "algodao",
+    "rabanete": "fruta",
+    "milho": "fruta"
+   }
+  },
+  "plana": {
+   "pose": "9"
+  },
+  "albino-plana": {
+   "pose": "9",
+   "swap": {
+    "flor": "algodao",
+    "uva": "pele-morena",
+    "ardosia": "algodao",
+    "rabanete": "fruta",
+    "milho": "fruta"
+   }
+  },
+  "desce": {
+   "pose": "10"
+  },
+  "albino-desce": {
+   "pose": "10",
+   "swap": {
+    "flor": "algodao",
+    "uva": "pele-morena",
+    "ardosia": "algodao",
+    "rabanete": "fruta",
+    "milho": "fruta"
+   }
+  },
+  "baixo": {
+   "pose": "11"
+  },
+  "albino-baixo": {
+   "pose": "11",
+   "swap": {
+    "flor": "algodao",
+    "uva": "pele-morena",
+    "ardosia": "algodao",
+    "rabanete": "fruta",
+    "milho": "fruta"
+   }
+  },
+  "dobra": {
+   "pose": "12"
+  },
+  "albino-dobra": {
+   "pose": "12",
+   "swap": {
+    "flor": "algodao",
+    "uva": "pele-morena",
+    "ardosia": "algodao",
+    "rabanete": "fruta",
+    "milho": "fruta"
+   }
+  }
+ },
+ "parts": [
+  {
+   "id": "sono",
+   "if": "$pose == 0",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     "-12.7 * $art",
+     0
+    ],
+    "legend": {
+     "h": "@flor+1",
+     "l": "@flor-1",
+     "m": "@uva+2",
+     "u": "@uva",
+     "d": "@uva-2",
+     "s": "@ardosia-1",
+     "k": "@rocha-funda-1",
+     "p": "@rabanete+1",
+     "n": "@pele-clara",
+     "e": "@milho+2",
+     "c": "@algodao+2",
+     "f": "@ardosia+2",
+     "b": "@ardosia+1"
+    },
+    "shade": false,
+    "rows": [
+     "..............................",
+     "............nn..nn............",
+     "............us..su............",
+     "...........lhffffmu...........",
+     "..........lmmmbbbmud..........",
+     "..........lmufbbbumd..........",
+     ".........hlmuufbumuud.........",
+     ".........hlmmuuddmuud.........",
+     ".........lmmmludmuuud.........",
+     ".........lmmmhluuuudd.........",
+     ".........mlmmluummudd.........",
+     "..........bbffppffbs..........",
+     "..........bkkbbbbkks..........",
+     "..........fbbbbbbbbs..........",
+     "..........fbbbbbbbbs..........",
+     ".........mpfbfbbbbpms.........",
+     ".........lpnlfbblmpnu.........",
+     ".........lpl..hh..mpu.........",
+     ".........hl........mu.........",
+     ".........l..........m.........",
+     "..............................",
+     ".............................."
+    ]
+   }
+  },
+  {
+   "id": "alerta",
+   "if": "$pose == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     "-12.7 * $art",
+     0
+    ],
+    "legend": {
+     "h": "@flor+1",
+     "l": "@flor-1",
+     "m": "@uva+2",
+     "u": "@uva",
+     "d": "@uva-2",
+     "s": "@ardosia-1",
+     "k": "@rocha-funda-1",
+     "p": "@rabanete+1",
+     "n": "@pele-clara",
+     "e": "@milho+2",
+     "c": "@algodao+2",
+     "f": "@ardosia+2",
+     "b": "@ardosia+1"
+    },
+    "shade": false,
+    "rows": [
+     "..............................",
+     "............nn..nn............",
+     "............us..su............",
+     "...........lhffffmu...........",
+     "..........lmmmbbbmud..........",
+     "..........lmufbbbumd..........",
+     ".........hlmuufbumuud.........",
+     ".........hlmmuuddmuud.........",
+     ".........lmmmludmuuud.........",
+     ".........lmmmhluuuudd.........",
+     ".........mlmmluummudd.........",
+     "..........bbffppffbs..........",
+     "..........bekbbbbkes..........",
+     "..........fcebbbbecs..........",
+     "..........fbbbbbbbbs..........",
+     ".........mpfbfbbbbpms.........",
+     ".........lpnlfbblmpnu.........",
+     ".........lpl..hh..mpu.........",
+     ".........hl........mu.........",
+     ".........l..........m.........",
+     "..............................",
+     ".............................."
+    ]
+   }
+  },
+  {
+   "id": "solta",
+   "if": "$pose == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     "-12.7 * $art",
+     0
+    ],
+    "legend": {
+     "h": "@flor+1",
+     "l": "@flor-1",
+     "m": "@uva+2",
+     "u": "@uva",
+     "d": "@uva-2",
+     "s": "@ardosia-1",
+     "k": "@rocha-funda-1",
+     "p": "@rabanete+1",
+     "n": "@pele-clara",
+     "e": "@milho+2",
+     "c": "@algodao+2",
+     "f": "@ardosia+2",
+     "b": "@ardosia+1"
+    },
+    "shade": false,
+    "rows": [
+     "..............................",
+     "............nn..nn............",
+     "............us..su............",
+     "...........lhffffmu...........",
+     "..........lmmmbbbmud..........",
+     "..........lmufbbbumd..........",
+     ".......hl..mufbbbum...........",
+     "......hlmm.mufbbbud..ml.......",
+     "......lmmmumudbbsud.uuml......",
+     ".....hlmmum.dffffs.uuuum......",
+     ".....lmmummubfnnbs.uuuuml.....",
+     ".....mmummbbffppffbsuuuum.....",
+     "....hmuduubekbbbbkesuuuuu.....",
+     "....lud...fcebbbbecsuuduul....",
+     "....ud....fbbbbbbbbs...dum....",
+     "....d....mpfbfbbbbpms...du....",
+     ".........lpnlfbblmpnu....d....",
+     ".........lpl..hh..mpu.........",
+     ".........hl........mu.........",
+     ".........l..........m.........",
+     "..............................",
+     ".............................."
+    ]
+   }
+  },
+  {
+   "id": "salto",
+   "if": "$pose == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     "-12.7 * $art",
+     0
+    ],
+    "legend": {
+     "h": "@flor+1",
+     "l": "@flor-1",
+     "m": "@uva+2",
+     "u": "@uva",
+     "d": "@uva-2",
+     "s": "@ardosia-1",
+     "k": "@rocha-funda-1",
+     "p": "@rabanete+1",
+     "n": "@pele-clara",
+     "e": "@milho+2",
+     "c": "@algodao+2",
+     "f": "@ardosia+2",
+     "b": "@ardosia+1"
+    },
+    "shade": false,
+    "rows": [
+     "..............................",
+     "..............................",
+     "..............................",
+     "............nn..nn............",
+     "............ms..su............",
+     "......hh...mfffffbu...........",
+     ".....hlml..fbbbbbbs...ll......",
+     "....hlmmlh.fbbbbbbs..muml.....",
+     "...hlmmmlmlfbbbbbbs.lmuuml....",
+     "...lmmummmlubffffb.mumuuuml...",
+     "..lmmmummmmbfhhnnbsmuuuuuum...",
+     "..lmuummmusbffppffbsuuuuuuum..",
+     "..muudmmuusbcebbecbsuuuuuuum..",
+     ".mud..mud..bkbbbbksduuuuduuu..",
+     ".ud...ud..lmfbffbbmu.duu..duu.",
+     ".d....d...lpnmllmpnu..du...du.",
+     "..........lpml..mmpu...d....d.",
+     "..........hl......mu..........",
+     "..........l........m..........",
+     "..............................",
+     "..............................",
+     ".............................."
+    ]
+   }
+  },
+  {
+   "id": "mergulho",
+   "if": "$pose == 4",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     "-12.7 * $art",
+     0
+    ],
+    "legend": {
+     "h": "@flor+1",
+     "l": "@flor-1",
+     "m": "@uva+2",
+     "u": "@uva",
+     "d": "@uva-2",
+     "s": "@ardosia-1",
+     "k": "@rocha-funda-1",
+     "p": "@rabanete+1",
+     "n": "@pele-clara",
+     "e": "@milho+2",
+     "c": "@algodao+2",
+     "f": "@ardosia+2",
+     "b": "@ardosia+1"
+    },
+    "shade": false,
+    "rows": [
+     "..............................",
+     "..............................",
+     "..............................",
+     "..............................",
+     "......hh......................",
+     ".....hlml...nn..nn....ll......",
+     "....hlmmlh..sfbbbs...muml.....",
+     "...hlmmmlmlfbbbbbbb.lmuuml....",
+     "...lmmummmlfbbbbbbbsumuuuml...",
+     "..lmmmummmmssuummuussuuuuum...",
+     "..lmuummmubhffffffbbsuuuuuum..",
+     "..muudmmuufbbbbbbbbbsuuuuuum..",
+     ".mud..mud.fekbbbbkebsuuuduuu..",
+     ".ud...udlmbbffppffbsumuu..duu.",
+     ".d....d.lpmbbfnnfbsmpudu...du.",
+     "......hlpm..bfbbbu..mpum....d.",
+     "............lhllmm............",
+     "..............................",
+     "..............................",
+     "..............................",
+     "..............................",
+     ".............................."
+    ]
+   }
+  },
+  {
+   "id": "ergue",
+   "if": "$pose == 5",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     "-12.7 * $art",
+     0
+    ],
+    "legend": {
+     "h": "@flor+1",
+     "l": "@flor-1",
+     "m": "@uva+2",
+     "u": "@uva",
+     "d": "@uva-2",
+     "s": "@ardosia-1",
+     "k": "@rocha-funda-1",
+     "p": "@rabanete+1",
+     "n": "@pele-clara",
+     "e": "@milho+2",
+     "c": "@algodao+2",
+     "f": "@ardosia+2",
+     "b": "@ardosia+1"
+    },
+    "shade": false,
+    "rows": [
+     "..............................",
+     "..............................",
+     "..............................",
+     "......hh......................",
+     ".....hlml.............ll......",
+     "....hlmm..h........m..uml.....",
+     "...hlmmm..hl......mu..uuml....",
+     "...lmmum.lpl.uhhu.mpu.uuuml...",
+     "..lmmmum.lphhfffflmpu.uuuum...",
+     "..lmuummmumpbfbbbbpuuuuuuuum..",
+     "..muudmmuulmfbbbbbmuuuuuuuum..",
+     ".mud..mud.fcebbbbecsuuuuduuu..",
+     ".ud...ud..bekbbbbkes.duu..duu.",
+     ".d....d...bbffppffbs..du...du.",
+     "...........sbfnnfbs....d....d.",
+     "............suuuud............",
+     "..............sd..............",
+     "..............................",
+     "..............................",
+     "..............................",
+     "..............................",
+     ".............................."
+    ]
+   }
+  },
+  {
+   "id": "sobe",
+   "if": "$pose == 6",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     "-12.7 * $art",
+     0
+    ],
+    "legend": {
+     "h": "@flor+1",
+     "l": "@flor-1",
+     "m": "@uva+2",
+     "u": "@uva",
+     "d": "@uva-2",
+     "s": "@ardosia-1",
+     "k": "@rocha-funda-1",
+     "p": "@rabanete+1",
+     "n": "@pele-clara",
+     "e": "@milho+2",
+     "c": "@algodao+2",
+     "f": "@ardosia+2",
+     "b": "@ardosia+1"
+    },
+    "shade": false,
+    "rows": [
+     "..............................",
+     "..............................",
+     "..............................",
+     "..............................",
+     "..............................",
+     "..............................",
+     ".....hh..l..........m..ll.....",
+     "....hllm.hl........mu.umml....",
+     "....lmmm.lpl..hh..mpu.uuum....",
+     "...hlmml.lpnlfbblmpnu.muuml...",
+     "...lmmml.mpfbfbbbbpms.muuum...",
+     "....lmmmlhfbbbbbbbbslmuuum....",
+     "....mmuumlfcebbbbecsmuuuuu....",
+     "....muudmmbekbbbbkesuuduuu....",
+     "....uud.mmbbffppffbsuu.duu....",
+     "....ud..mudsbfnnfbsduu..du....",
+     "....d...ud.dsbbbbsd.du...d....",
+     "........d....dffu....d........",
+     ".............ubbs.............",
+     ".............msds.............",
+     "..............sd..............",
+     ".............................."
+    ]
+   }
+  },
+  {
+   "id": "alto",
+   "if": "$pose == 7",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     "-12.7 * $art",
+     0
+    ],
+    "legend": {
+     "h": "@flor+1",
+     "l": "@flor-1",
+     "m": "@uva+2",
+     "u": "@uva",
+     "d": "@uva-2",
+     "s": "@ardosia-1",
+     "k": "@rocha-funda-1",
+     "p": "@rabanete+1",
+     "n": "@pele-clara",
+     "e": "@milho+2",
+     "c": "@algodao+2",
+     "f": "@ardosia+2",
+     "b": "@ardosia+1"
+    },
+    "shade": false,
+    "rows": [
+     "...hh....................ll...",
+     "..hllm..................umml..",
+     ".hlmmm..................uuuml.",
+     ".lmmml..................muuum.",
+     ".lmmml..................muuum.",
+     "hlmmml...l..........m...muuuml",
+     "lmmumm...hl........mu...uuuuum",
+     "lmmuml...lpl..hh..mpu...muuuum",
+     "mmmuml...lpnlfbblmpnu...muuuuu",
+     "mmuumml..mpfbfbbbbpms..muuuuuu",
+     "mu.dmmml..fbbbbbbbbs..muuud.uu",
+     "mu..dmummlfcebbbbecsmuuuud..uu",
+     "d...duummmbekbbbbkesuuuuud...d",
+     "....du.duubbffppffbsuud.ud....",
+     "....d..d..usbfnnfbsu..d..d....",
+     ".......d...dsbbbbsd...d.......",
+     ".............dffu.............",
+     ".............ubbs.............",
+     ".............msds.............",
+     "..............sd..............",
+     "..............................",
+     ".............................."
+    ]
+   }
+  },
+  {
+   "id": "abre",
+   "if": "$pose == 8",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     "-12.7 * $art",
+     0
+    ],
+    "legend": {
+     "h": "@flor+1",
+     "l": "@flor-1",
+     "m": "@uva+2",
+     "u": "@uva",
+     "d": "@uva-2",
+     "s": "@ardosia-1",
+     "k": "@rocha-funda-1",
+     "p": "@rabanete+1",
+     "n": "@pele-clara",
+     "e": "@milho+2",
+     "c": "@algodao+2",
+     "f": "@ardosia+2",
+     "b": "@ardosia+1"
+    },
+    "shade": false,
+    "rows": [
+     "..............................",
+     "..............................",
+     "..............................",
+     "..hh......................ll..",
+     ".hllm....................umml.",
+     "hlmmml...l..........m...muuuml",
+     "lmmmml...hl........mu...muuuum",
+     "lmmumm...lpl..hh..mpu...uuuuum",
+     "mmmumml..lpnlfbblmpnu..muuuuuu",
+     "mmuuuml..mpfbfbbbbpms..muuuuuu",
+     "muduummlh.fbbbbbbbbs.lmuuuuduu",
+     "mud.ummmmmfcebbbbecsuuuuuu.duu",
+     "ud..dumuumbekbbbbkesuuuuud..du",
+     "d...dmuudmbbffppffbsuduuud...d",
+     "....du..dumsbfnnfbsuud..ud....",
+     "....d...d..usbbbbsu..d...d....",
+     ".............dffu.............",
+     ".............ubbs.............",
+     ".............msds.............",
+     "..............sd..............",
+     "..............................",
+     ".............................."
+    ]
+   }
+  },
+  {
+   "id": "plana",
+   "if": "$pose == 9",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     "-12.7 * $art",
+     0
+    ],
+    "legend": {
+     "h": "@flor+1",
+     "l": "@flor-1",
+     "m": "@uva+2",
+     "u": "@uva",
+     "d": "@uva-2",
+     "s": "@ardosia-1",
+     "k": "@rocha-funda-1",
+     "p": "@rabanete+1",
+     "n": "@pele-clara",
+     "e": "@milho+2",
+     "c": "@algodao+2",
+     "f": "@ardosia+2",
+     "b": "@ardosia+1"
+    },
+    "shade": false,
+    "rows": [
+     "..............................",
+     "..............................",
+     "..............................",
+     "..............................",
+     ".........l..........m.........",
+     ".........hl........mu.........",
+     ".........lpl..hh..mpu.........",
+     "....hh...lpnlfbblmpnu...ll....",
+     "..hhlmlh.mpfbfbbbbpms.lmumll..",
+     ".hlmmmlhlhfbbbbbbbbslmlmuuuml.",
+     "hlmmmmmlmmfcebbbbecsuumuuuuuml",
+     "lmmmummmlmbekbbbbkesumuuuuuuum",
+     "mmmuummumubbffppffbsuuuuuuuuuu",
+     "muduummmuddsbfnnfbsdduuuuuuduu",
+     "d...dmuu..dusbbbbsud..uuud...d",
+     "....dud....dudffuud....dud....",
+     "....d......d.ubbs.d......d....",
+     ".............msds.............",
+     "..............sd..............",
+     "..............................",
+     "..............................",
+     ".............................."
+    ]
+   }
+  },
+  {
+   "id": "desce",
+   "if": "$pose == 10",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     "-12.7 * $art",
+     0
+    ],
+    "legend": {
+     "h": "@flor+1",
+     "l": "@flor-1",
+     "m": "@uva+2",
+     "u": "@uva",
+     "d": "@uva-2",
+     "s": "@ardosia-1",
+     "k": "@rocha-funda-1",
+     "p": "@rabanete+1",
+     "n": "@pele-clara",
+     "e": "@milho+2",
+     "c": "@algodao+2",
+     "f": "@ardosia+2",
+     "b": "@ardosia+1"
+    },
+    "shade": false,
+    "rows": [
+     "..............................",
+     "..............................",
+     "..............................",
+     ".........l..........m.........",
+     ".........hl........mu.........",
+     ".........lpl..hh..mpu.........",
+     ".........lpnlfbblmpnu.........",
+     ".........mpfbfbbbbpms.........",
+     "..........fbbbbbbbbs..........",
+     ".......hh.fcebbbbecs.ll.......",
+     ".....hhlmlbekbbbbkesmumll.....",
+     "....hlmmmmbbffppffbsuuuuml....",
+     "...hlmmmlmmsbfnnfbsuumuuuml...",
+     "..hlmmmmlmmmsbbbbsuuumuuuuml..",
+     ".hlmmummumududffuuduuuuuuuuml.",
+     ".lmmmumuuu..dubbsd..uuuuuuuum.",
+     ".mmuudumu...dmsdsd...uuuduuuu.",
+     "lmud..du......sd......ud..duum",
+     "mud...d................d...duu",
+     "ud..........................du",
+     "d............................d",
+     ".............................."
+    ]
+   }
+  },
+  {
+   "id": "baixo",
+   "if": "$pose == 11",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     "-12.7 * $art",
+     0
+    ],
+    "legend": {
+     "h": "@flor+1",
+     "l": "@flor-1",
+     "m": "@uva+2",
+     "u": "@uva",
+     "d": "@uva-2",
+     "s": "@ardosia-1",
+     "k": "@rocha-funda-1",
+     "p": "@rabanete+1",
+     "n": "@pele-clara",
+     "e": "@milho+2",
+     "c": "@algodao+2",
+     "f": "@ardosia+2",
+     "b": "@ardosia+1"
+    },
+    "shade": false,
+    "rows": [
+     "..............................",
+     "..............................",
+     ".........l..........m.........",
+     ".........hl........mu.........",
+     ".........lpl..hh..mpu.........",
+     ".........lpnlfbblmpnu.........",
+     ".........mpfbfbbbbpms.........",
+     "..........fbbbbbbbbs..........",
+     "..........fcebbbbecs..........",
+     "..........bekbbbbkes..........",
+     ".........hbbffppffbsl.........",
+     ".......hhmlsbfnnfbsmull.......",
+     "......hlmmmlsbbbbsmuuuml......",
+     ".....hlmmlmmmdffuuuumuuml.....",
+     ".....lmmmmlmuubbsuumuuuum.....",
+     "....hlmmumluumsdsuumuuuuml....",
+     "....lmmmummud.sd.duuuuuuum....",
+     "....mmud.umd......duu.duuu....",
+     "....muu..ud........du..uuu....",
+     "....ud...d..........d...du....",
+     "....d....................d....",
+     ".............................."
+    ]
+   }
+  },
+  {
+   "id": "dobra",
+   "if": "$pose == 12",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     "-12.7 * $art",
+     0
+    ],
+    "legend": {
+     "h": "@flor+1",
+     "l": "@flor-1",
+     "m": "@uva+2",
+     "u": "@uva",
+     "d": "@uva-2",
+     "s": "@ardosia-1",
+     "k": "@rocha-funda-1",
+     "p": "@rabanete+1",
+     "n": "@pele-clara",
+     "e": "@milho+2",
+     "c": "@algodao+2",
+     "f": "@ardosia+2",
+     "b": "@ardosia+1"
+    },
+    "shade": false,
+    "rows": [
+     "..............................",
+     "..............................",
+     "..............................",
+     "..............................",
+     ".........l..........m.........",
+     ".........hl........mu.........",
+     ".........lpl..hh..mpu.........",
+     ".........lpnlfbblmpnu.........",
+     "........lmpfbfbbbbpmsm........",
+     ".......hlmfbbbbbbbbsuml.......",
+     ".......lmmfcebbbbecsuum.......",
+     "......hlmmbekbbbbkesuuml......",
+     "......lmmubbffppffbsuuum......",
+     "......mmuumsbfnnfbsuuuuu......",
+     "......muduumsbbbbsuuuduu......",
+     "......ud.dud.dffu.dud.du......",
+     "......d..dd..ubbs..dd..d......",
+     ".........d...msds...d.........",
+     "..............sd..............",
+     "..............................",
+     "..............................",
+     ".............................."
+    ]
+   }
+  }
+ ]
+}
