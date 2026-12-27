@@ -13,6 +13,11 @@ export const VILLAGE_GOALS = [
   { id: 'torre', reis: 50_000 },
   { id: 'coreto', reis: 100_000 },
 ] as const
+/**
+ * The forecourt's street lamp, put up only as the chapel is restored (Lucas 2026-12-10): tiles from the chapel's foot,
+ * left of the door, where the forecourt is darkest. The map keeps its foot closed from the start, so no ground shuts under anyone.
+ */
+export const CHAPEL_LAMP = { u: -2.2, v: 4.5 } as const
 export type VillageGoalId = (typeof VILLAGE_GOALS)[number]['id']
 
 /**

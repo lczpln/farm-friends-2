@@ -575,6 +575,7 @@ export class VillageScene extends Phaser.Scene {
       map: this.map,
       images: pieceImages,
       shadows,
+      lighting: this.lighting,
       walker,
       audio: this.audio,
       toast: this.toast,

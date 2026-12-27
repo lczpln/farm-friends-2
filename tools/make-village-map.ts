@@ -8,6 +8,7 @@
  * usage: pnpm map:village
  */
 import {
+  CHAPEL_LAMP,
   DEFAULT_SPAWN,
   GROUND_TERRAIN,
   MAP_ID,
@@ -389,6 +390,8 @@ const TREES: readonly Placed[] = [
 ]
 /** Trees keep this far (tiles) from streets and buildings. */
 const TREE_CLEARANCE_TILES = 0.6
+/** The side of the ground a street lamp stands on. */
+const LAMP_FOOT_TILES = 0.35
 
 /** Village coordinates to map coordinates (the forest border comes first). */
 const shiftRect = (r: CellRect): CellRect => ({
@@ -507,6 +510,13 @@ function placeable(ground: Ground, [, u, v]: Placed): boolean {
   return !BUILDINGS.some(([, lot]) => near(lot)) && !inRect(GATE, u, v)
 }
 
+/** The ground under the lamp the restored chapel will get (map coordinates; a rect's last cell counts whole). */
+function chapelLampFoot(): CellRect {
+  const [, chapelU, chapelV] = shiftPlaced(BUILDINGS.find(([[frame]]) => frame === 'capela_ruina')![0])
+  const [u0, v0] = [chapelU + CHAPEL_LAMP.u - LAMP_FOOT_TILES / 2, chapelV + CHAPEL_LAMP.v - LAMP_FOOT_TILES / 2]
+  return { u0, v0, u1: u0 + LAMP_FOOT_TILES - 1, v1: v0 + LAMP_FOOT_TILES - 1 }
+}
+
 function writeMap(): void {
   const ground = layGround()
   const map = new TiledMapWriter(ground, 'Vila do Sino written by tools/make-village-map.ts (docs/design/village.md)')
@@ -532,6 +542,7 @@ function writeMap(): void {
   }
   STROLL_LOOP.forEach(([u, v], index) => map.addSpawn(strollSpawn(index), u + BORDER_TILES, v + BORDER_TILES))
   for (const band of BORDER_BANDS) map.addCollision(band)
+  map.addCollision(chapelLampFoot())
   map.addDoor('porteira', gate, MAP_ID.trail, TRAIL_MAP.fromVillageSpawn)
   map.addDoor('morro', forestDoor, MAP_ID.morro, MAP_SPAWN.morroFromVillage)
   map.addSpawn(MAP_SPAWN.villageFromMorro, forestDoor.u0 - 0.5, laneV + 0.5)
