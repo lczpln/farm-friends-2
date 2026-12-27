@@ -282,16 +282,21 @@ export const MINE = {
     `No nível ${level}, a Dona Cida manda uma carta. Leia a carta no correio e a mina abre. A entrada fica no Morro de todos, numa clareira depois da ponte.`,
   floors: (floors: number, stops: string): string =>
     `São ${floors} andares. A caçamba leva direto aos andares ${stops}, desde que você já tenha chegado lá a pé.`,
-  rocks: (rocks: number, hitsSmall: number, hitsBig: number): string =>
-    `Cada andar tem ${rocks} pedras. As pequenas quebram com ${hitsSmall} batidas e dão pedra ou cobre. As grandes pedem ${hitsBig} batidas e dão prata ou ouro.`,
+  rocks: (rocks: number, bigShare: string): string =>
+    `Cada andar tem ${rocks} pedras, pequenas ou grandes. Qualquer minério pode vir nas duas, e ${bigShare} delas são grandes.`,
+  hits: 'Quanto mais valioso o minério, mais batidas a pedra aguenta. Com uma picareta melhor, você precisa de menos.',
+  big: (hits: number, units: number): string =>
+    `A pedra grande aguenta ${hits} batidas a mais que a pequena e rende ${units} a mais.`,
   reset: (hour: number): string => `As pedras voltam todo dia às ${hour}h, quando o sino da vila toca.`,
   energy: (energy: number): string => `Cada batida gasta ${energy} de energia. Andar e descer não gastam nada.`,
   share: (players: number): string =>
     `Você encontra outros jogadores na mina, até ${players} por andar. As pedras de minério são suas: ninguém pega o seu ouro.`,
   passage: (hits: number, energy: number): string =>
     `Para descer, quebrem juntos a pedra da passagem. Ela aguenta ${hits} batidas, somando as de todo mundo, e cada uma gasta ${energy} de energia. Depois disso, a escada fica aberta para todos até a manhã seguinte.`,
-  oreHead: ['Minério', 'Pedra', 'Batidas', 'Rende', 'Picareta'],
-  size: { small: 'pequena', big: 'grande' },
+  oreHead: ['Minério', 'Rende na pedra pequena', 'Picareta'],
+  hitsTitle: 'Batidas na pedra pequena',
+  hitsHead: (tiers: readonly string[]): string[] => ['Minério', ...tiers],
+  tooWeak: 'não quebra',
   plainRock: 'Só pedra',
   oddsTitle: 'Chance de cada minério por andar',
   oddsHead: ['Andar', 'Cobre', 'Prata', 'Ouro', 'Pedra'],

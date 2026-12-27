@@ -7,6 +7,8 @@ import {
   MINE_ORES,
   MINE_ORE,
   MINE_ROCKS_PER_FLOOR,
+  hitsToBreak,
+  MINE_ROCK_SIZE,
   oreOdds,
   pickaxeForOre,
 } from './constants'
@@ -58,6 +60,39 @@ describe("A Lavra's numbers", () => {
     expect(bandHas(0, MINE_ORE.gold)).toBe(false)
     expect(bandHas(0, MINE_ORE.silver)).toBe(true)
     for (const band of [1, 2]) for (const ore of MINE_ORES) expect(bandHas(band, ore)).toBe(true)
+  })
+
+  it('takes more hits the harder the ore and fewer with a better pickaxe, a big rock always 2 more (Lucas 2026-12-26)', () => {
+    /** By pickaxe: ferro, bronze, prata, ouro; only the ones that break the ore. */
+    const small: Record<(typeof MINE_ORES)[number], [tier: number, hits: number][]> = {
+      stone: [
+        [0, 2],
+        [1, 1],
+        [2, 1],
+        [3, 1],
+      ],
+      copper: [
+        [0, 3],
+        [1, 2],
+        [2, 1],
+        [3, 1],
+      ],
+      silver: [
+        [1, 4],
+        [2, 3],
+        [3, 2],
+      ],
+      gold: [
+        [2, 5],
+        [3, 4],
+      ],
+    }
+    for (const ore of MINE_ORES) {
+      for (const [tier, hits] of small[ore]) {
+        expect(hitsToBreak({ ore, size: MINE_ROCK_SIZE.small }, tier), `${ore} ${tier}`).toBe(hits)
+        expect(hitsToBreak({ ore, size: MINE_ROCK_SIZE.big }, tier), `big ${ore} ${tier}`).toBe(hits + 2)
+      }
+    }
   })
 
   it('asks for the iron pickaxe on stone and copper, bronze (Nível 10) on silver and prata (Nível 22) on gold (#182)', () => {

@@ -348,7 +348,7 @@ export interface SeedCrateState {
 export interface MineDayState {
   /** The mine day (`mineDay`) these hits belong to; hits of an older day are gone. */
   day: number
-  /** Blows this player gave each rock that day, by `mineRockKey(floor, rockId)`; at its hits to break it is broken. */
+  /** Blows this player gave each rock that day, by `mineRockKey(floor, rockId)`; BROKEN_ROCK_HITS once it broke. */
   hits: Record<string, number>
   /** The floor (1 to 15) the player is on, or was last on, in the mine (version 26, #183): the passage stair takes them down. */
   floor: number

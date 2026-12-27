@@ -1,4 +1,4 @@
-import type { MineOre } from './constants'
+import type { MineOre, MineRockSize } from './constants'
 import type { MineHitResult } from './mineRocks'
 import type { PassageHitResult } from './passage'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
@@ -88,6 +88,7 @@ export interface MineHitAppliedReply {
 /** A rock in the room's state: what it holds and where it stands (the player's own blows are in their doc). */
 export interface MineRockView {
   ore: MineOre
+  size: MineRockSize
   x: number
   y: number
 }

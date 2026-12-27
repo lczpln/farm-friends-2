@@ -1,10 +1,12 @@
 /** The mine's numbers, read from the mine rules. */
 import {
+  FORGE_UPGRADES,
   MINE_CART_STOPS,
   MINE_ENERGY_PER_HIT,
   MINE_FLOORS,
   MINE_FLOOR_PLAYERS,
-  MINE_HITS,
+  MINE_BIG_ROCK_ADDS,
+  MINE_BIG_ROCK_SHARE,
   MINE_OPEN_LEVEL,
   MINE_ORES,
   MINE_ORE_MIN_PICKAXE_TIER,
@@ -12,6 +14,7 @@ import {
   MINE_ROCKS_PER_FLOOR,
   MINE_ROCK_SIZE,
   MINE_YIELD,
+  hitsToBreak,
   ORE_ITEM_NAMES,
   PASSAGE_ROCK,
   itemOfOre,
@@ -20,11 +23,14 @@ import {
 } from '@ff2/shared'
 import { MINE } from '../texts'
 
+/** Every pickaxe tier, the starting iron first. */
+export const PICKAXE_TIERS: readonly number[] = [0, ...FORGE_UPGRADES.picareta.map((_, index) => index + 1)]
+
 export interface OreRow {
   ore: MineOre
   itemName: string
-  size: 'small' | 'big'
-  hits: number
+  /** Hits on a small rock by pickaxe tier; undefined where the pickaxe is too weak. */
+  hits: (number | undefined)[]
   yield: { min: number; max: number }
   /** Pickaxe tier it asks for: 0 iron, 1 bronze, 2 prata. */
   pickaxeTier: number
@@ -34,8 +40,9 @@ export function oreRows(): OreRow[] {
   return MINE_ORES.map((ore) => ({
     ore,
     itemName: ORE_ITEM_NAMES[itemOfOre(ore)] ?? MINE.plainRock,
-    size: MINE_ROCK_SIZE[ore],
-    hits: MINE_HITS[MINE_ROCK_SIZE[ore]],
+    hits: PICKAXE_TIERS.map((tier) =>
+      tier < MINE_ORE_MIN_PICKAXE_TIER[ore] ? undefined : hitsToBreak({ ore, size: MINE_ROCK_SIZE.small }, tier),
+    ),
     yield: MINE_YIELD[ore],
     pickaxeTier: MINE_ORE_MIN_PICKAXE_TIER[ore],
   }))
@@ -51,7 +58,8 @@ export const mineFacts = {
   floors: MINE_FLOORS,
   cartStops: MINE_CART_STOPS,
   rocks: MINE_ROCKS_PER_FLOOR,
-  hits: MINE_HITS,
+  bigShare: MINE_BIG_ROCK_SHARE,
+  bigAdds: MINE_BIG_ROCK_ADDS,
   energyPerHit: MINE_ENERGY_PER_HIT,
   rerollHour: MINE_REROLL_HOUR,
   floorPlayers: MINE_FLOOR_PLAYERS,
