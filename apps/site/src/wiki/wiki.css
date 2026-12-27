@@ -456,6 +456,7 @@ body:not(.buscando) .fora-da-familia,
 
 .wk-carta {
   display: grid;
+  align-content: start;
   gap: 6px;
   padding: 8px 10px 10px;
   background: var(--papel-claro);
@@ -532,6 +533,10 @@ body:not(.buscando) .fora-da-familia,
 .wk-clima {
   flex-wrap: wrap;
   font-size: 14px;
+}
+
+.wk-chuva {
+  gap: 6px;
 }
 
 .wk-gotas,
