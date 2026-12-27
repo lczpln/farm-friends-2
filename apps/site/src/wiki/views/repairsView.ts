@@ -1,4 +1,4 @@
-import { ESTUFA_SIDES, OVEN, itemInfo, HOUR_MS, MINUTE_MS, type RepairId } from '@ff2/shared'
+import { DAY_MS, ESTUFA_SIDES, ORCHARD, OVEN, itemInfo, HOUR_MS, MINUTE_MS, type RepairId } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { spoutHour } from '../model/routine'
 import { REPAIR_USE, REPAIR_USE_TEXT } from '../guideTexts'
@@ -36,7 +36,7 @@ export function repairsSection(): HTMLElement {
       el('p', {}, text.intro(villageFacts.openHour, villageFacts.closeHour)),
       heading3(REPAIR_USE_TEXT.title),
       bullets(uses),
-      heading3(REPAIR_USE_TEXT.recipes),
+      heading3(REPAIR_USE_TEXT.recipes, 'forno'),
       el('p', {}, REPAIR_USE_TEXT.eating),
       table(
         REPAIR_USE_TEXT.recipeHead,
@@ -49,6 +49,20 @@ export function repairsSection(): HTMLElement {
           durationLabel(duration(r.minutes * MINUTE_MS)),
           '+' + number(r.energy),
           reis(r.price),
+        ]),
+        { stack: true },
+      ),
+      heading3(REPAIR_USE_TEXT.orchardTitle, 'viveiro'),
+      bullets(REPAIR_USE_TEXT.orchardTips, REPAIR_USE_TEXT.orchardSearch),
+      table(
+        REPAIR_USE_TEXT.orchardHead,
+        ORCHARD.map((t) => [
+          named(t.fruit, t.name),
+          number(t.level),
+          reis(t.fair),
+          durationLabel(duration(t.first * DAY_MS)),
+          number(t.units),
+          reis(t.price),
         ]),
         { stack: true },
       ),

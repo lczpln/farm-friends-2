@@ -176,4 +176,12 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   raro: list('rara'),
   desbloquear: list('libera nivel'),
   liberar: list('libera nivel'),
+  pomar: list('viveiro muda frutifera fruta'),
+  frutifera: list('viveiro muda fruta pomar'),
+  fruta: list('viveiro muda frutifera'),
+  muda: list('viveiro frutifera feira'),
+  prato: list('forno receita comer energia'),
+  cozinhar: list('forno receita prato'),
+  assar: list('forno receita prato'),
+  fuba: list('monjolo milho broa'),
 }

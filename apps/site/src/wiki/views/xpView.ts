@@ -72,11 +72,10 @@ export function xpSection(): HTMLElement {
     ),
     paper(
       heading3(XP.title, 'estrela'),
+      bullets([XP.curve, XP.harvest, XP.side(percent(SIDE_XP_SHARE))], XP.search),
+      heading3(XP.restedTitle, 'estrela'),
       bullets(
         [
-          XP.curve,
-          XP.harvest,
-          XP.side(percent(SIDE_XP_SHARE)),
           XP.jar,
           XP.double,
           XP.rested(percent(RESTED_SHARE_PER_HOUR), XP.restedCap(RESTED_CAP_SPANS), `${JAR_MAX_HOURS} horas`),

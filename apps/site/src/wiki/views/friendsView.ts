@@ -47,11 +47,11 @@ export function friendsSection(): HTMLElement {
       heading3(FRIENDS.reputationTitle, 'estrela'),
       bullets([
         FRIENDS.reputation(reputation.max),
+        FRIENDS.titles(reputation.title.side, reputation.title.top),
         FRIENDS.good(points.gift, points.forestPlanted, points.buildHelp, points.villageOrder),
         FRIENDS.bad(-points.theft, -points.forestFelled),
         FRIENDS.goodPerks(percent(reputation.shopDiscount), percent(reputation.orderBonus)),
         FRIENDS.badPerks(theftFacts.takeSeconds, reputation.theftSeconds, percent(reputation.stallRatio)),
-        FRIENDS.titles(reputation.title.side, reputation.title.top),
         FRIENDS.drift(reputation.drift.slowest, reputation.drift.fastest),
       ]),
     ),
