@@ -35,6 +35,7 @@ import {
  * its own (the line of `castLines`) shows them already. A new command fails to compile until it is here or a case there.
  */
 type NothingToSee = (typeof FARM_COMMAND)[
+  | 'nameDog'
   | 'ship'
   | 'unship'
   | 'buySeed'

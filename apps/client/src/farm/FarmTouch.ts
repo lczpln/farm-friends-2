@@ -8,6 +8,8 @@ import type { FarmInterior } from './FarmInterior'
 import {
   atDensity,
   countOf,
+  guardDogBy,
+  FOOTPRINT_HALF_SIZE_TILES,
   cropOfSeed,
   tileToWorld,
   WORKBENCH_FRAME,
@@ -174,7 +176,9 @@ export interface FarmTouchParts {
   theftErrands: TheftErrands | undefined
   /** The work area of the hoe and the can (#401): its pick and its outline. */
   area: () => AreaControl | undefined
-  /** Lift an owner piece without walking to it. */
+  /** Keep name-sheet taps out of the farm after a save or close. */
+  dogNameOwns: (o: Phaser.GameObjects.GameObject) => boolean
+  nameDog: () => void
   monjolo: () => Monjolo | undefined
   nursery: () => Nursery | undefined
   oven: () => Oven | undefined
@@ -213,6 +217,7 @@ export class FarmTouch {
     if (p.mailbox()?.isOpen) return true
     return over.some(
       (o) =>
+        p.dogNameOwns(o) ||
         p.bench()?.owns(o) ||
         p.bubbles.owns(o) ||
         p.chip.owns(o) ||
@@ -499,6 +504,23 @@ export class FarmTouch {
       p.chores.clear()
       return p.interior?.walkThrough()
     }
+    if (choice.action === ACTION.petDog || choice.action === ACTION.nameDog) {
+      if (!this.canNameDog()) return
+      const piece = p.map.pieces.find((candidate) => candidate.id === choice.pieceId)
+      const dog = piece && guardDogBy(p.store.doc, piece)
+      if (!dog) return
+      const { position } = dog
+      const use = choice.action === ACTION.nameDog ? p.nameDog : () => p.thefts()?.petDog(p.player)
+      // Face the dog's muzzle from the side, leaving him visible. A moved house may have that spot blocked.
+      const spot = vec2(position.x + 0.75, position.y)
+      if (
+        !p.map.collision.isSquareBlocked(spot.x, spot.y, FOOTPRINT_HALF_SIZE_TILES) &&
+        p.walkBeside({ position, spot }, use)
+      )
+        return
+      if (!p.walkBeside({ position, gap: 0.8, reach: 1.25 }, use)) p.audio.play(SOUND.denied)
+      return
+    }
     if (choice.action === ACTION.move && choice.pieceId !== undefined) return p.move(choice.pieceId)
     p.audio.play(SOUND.tap)
     const bench = p.bench()
@@ -698,7 +720,14 @@ export class FarmTouch {
     if (repair === REPAIR_ID.viveiro && this.parts.nursery()?.usable) return target
     if (repair === REPAIR_ID.monjolo && this.parts.monjolo()?.usable) return target
     if (repair === REPAIR_ID.forno && this.parts.oven()?.usable) return target
-    // A fully mended piece says nothing more: no tag, no bubble (#644, the doghouse with its dog).
+    if (repair === REPAIR_ID.casinha && this.canNameDog())
+      return {
+        ...target,
+        actions: target.actions.flatMap((action) =>
+          action === ACTION.repairInfo ? [ACTION.nameDog, ACTION.petDog] : [action],
+        ),
+      }
+    // Other fully mended pieces no longer offer their repair information (#644).
     if (repair && repair !== 'bica' && !this.parts.repairs()?.cardOf(repair))
       return { ...target, actions: target.actions.filter((action) => action !== ACTION.repairInfo) }
     if (
@@ -726,6 +755,10 @@ export class FarmTouch {
       }
     if (target.target === MAILBOX_TARGET) return this.mailboxTarget(target)
     return target.target === `zone:${ZONE_KIND.plot}` ? this.plotTarget(target, cell.u, cell.v) : target
+  }
+
+  private canNameDog(): boolean {
+    return this.parts.session.canWork && !!this.parts.repairs()?.looksMended(REPAIR_ID.casinha)
   }
 
   /** A repair piece stays put until it is mended (the doghouse then moves with its dog), and while Tio works on it. */
@@ -886,6 +919,8 @@ export class FarmTouch {
     }
     const lockedUntil = target.actions.includes(ACTION.fish) ? this.parts.fishing?.lockedUntil() : null
     if (lockedUntil) extras[ACTION.fish] = { caption: { text: FISHING_TEXT.lockedCaption(lockedUntil) }, empty: true }
+    if (target.actions.includes(ACTION.nameDog) && doc.dogName)
+      extras[ACTION.nameDog] = { caption: { text: doc.dogName, above: true } }
     const site = this.parts.repairs()?.site
     const build = site?.buildCaption(target.pieceId)
     if (build && site) extras[ACTION.repairInfo] = { caption: { text: build }, iconId: site.buildIcon }

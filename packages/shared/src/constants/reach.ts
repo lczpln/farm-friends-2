@@ -24,6 +24,7 @@ export const WILD_REACH_TILES = 1.6
  * mailbox (#289).
  */
 export const FARM_PIECE = {
+  doghouse: 'casinha-cachorro_quebrada',
   monjolo: 'monjolo_quebrada',
   viveiro: 'viveiro_quebrada',
   forno: 'forno_quebrada',

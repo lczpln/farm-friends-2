@@ -1,3 +1,4 @@
+import { validateDogName } from '../account/dogName'
 import type { TheftScene } from '../village/theftLetters'
 import { treeForSapling, treeForFruit } from '../items/treeSapling'
 import { isDish, type DishId } from '../constants/dishes'
@@ -83,6 +84,7 @@ export const FARM_COMMAND = {
   tirarDoFogao: 'tirarDoFogao',
   fazerMuda: 'fazerMuda',
   pegarMuda: 'pegarMuda',
+  nameDog: 'nameDog',
   moerMilho: 'moerMilho',
   pegarFuba: 'pegarFuba',
   construirMaquina: 'construirMaquina',
@@ -309,6 +311,7 @@ export type PlayerCommand =
   | { type: typeof FARM_COMMAND.retirarFornada }
   | { type: typeof FARM_COMMAND.cozinhar; product: StoveProduct }
   | { type: typeof FARM_COMMAND.tirarDoFogao }
+  | { type: typeof FARM_COMMAND.nameDog; name: string }
   | { type: typeof FARM_COMMAND.moerMilho; quality: number }
   | { type: typeof FARM_COMMAND.fazerMuda; fruit: string; quality: number }
   | { type: typeof FARM_COMMAND.pegarMuda; sapling: string }
@@ -417,6 +420,11 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
         : null
     case FARM_COMMAND.cozinhar:
       return isStoveProduct(raw.product) ? { type: raw.type, product: raw.product } : null
+    case FARM_COMMAND.nameDog: {
+      if (typeof raw.name !== 'string') return null
+      const checked = validateDogName(raw.name)
+      return checked.ok ? { type: raw.type, name: checked.name } : null
+    }
     case FARM_COMMAND.moerMilho:
       return isQuality(raw.quality) ? { type: raw.type, quality: raw.quality } : null
     case FARM_COMMAND.fazerMuda:

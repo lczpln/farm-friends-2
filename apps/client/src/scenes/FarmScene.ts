@@ -6,6 +6,7 @@ import { GateInvitation } from '../farm/GateInvitation'
 import { Werewolf } from '../farm/Werewolf'
 import { Nursery } from '../farm/Nursery'
 import { Oven } from '../farm/Oven'
+import { DogNameSheet } from '../farm/DogNameSheet'
 import { Monjolo } from '../farm/Monjolo'
 import { Workbench } from '../farm/Workbench'
 import { FarmDecorations } from '../farm/FarmDecorations'
@@ -278,6 +279,7 @@ export class FarmScene extends Phaser.Scene {
   private well: Phaser.GameObjects.Image | undefined
   private ui!: FarmUi
   private farmInput!: FarmInput
+  private dogNameSheet?: DogNameSheet
   private monjolo?: Monjolo
   private lastMealBlock?: ReturnType<typeof mealBlock>
   private nursery?: Nursery
@@ -310,6 +312,7 @@ export class FarmScene extends Phaser.Scene {
   private forgetLastRun(): void {
     this.mover = undefined
     this.syncEdit = undefined
+    this.dogNameSheet = undefined
     this.monjolo = undefined
     this.nursery = undefined
     this.oven = undefined
@@ -1476,6 +1479,11 @@ export class FarmScene extends Phaser.Scene {
     })
     this.touch = new FarmTouch({
       nursery: () => this.nursery,
+      dogNameOwns: (o) => !!this.dogNameSheet?.owns(o),
+      nameDog: () => {
+        this.dogNameSheet ??= new DogNameSheet(this, session, this.ui)
+        this.dogNameSheet.show()
+      },
       monjolo: () => this.monjolo,
       oven: () => this.oven,
       bench: () => this.bench,
@@ -1795,6 +1803,7 @@ export class FarmScene extends Phaser.Scene {
   /** Pause normal play while disconnected or a farm edit is in progress. */
   private get playBlocked(): boolean {
     return (
+      this.dogNameSheet?.busy ||
       this.invitation?.isOpen ||
       this.bench?.open ||
       this.interior?.busy ||
