@@ -164,46 +164,59 @@ const CHICKPEA_LEAVES: readonly Fern[] = [
   [-3, 3, -160, 0.9, 1],
   [-1, 4, -112, 0.7, 1],
 ]
-/** The ripe bush's pods, by the top of their stalk: x off the middle, y above the foot, whether it has split. */
-const CHICKPEA_PODS: readonly (readonly [dx: number, up: number, open: boolean])[] = [
-  [-4, 34, false],
-  [6, 31, false],
-  [-14, 28, false],
-  [15, 25, true],
-  [-1, 21, false],
-  [-22, 18, false],
-  [-11, 17, true],
-  [9, 17, false],
-  [21, 16, false],
+/** Where the blooming bush's flowers sit: x off the middle, y above the foot. */
+const CHICKPEA_FLOWERS: readonly Pt[] = [
+  [-4, 31],
+  [5, 28],
+  [-13, 25],
+  [13, 22],
+  [-1, 19],
+  [-20, 16],
 ]
-/** A chickpea pod, a letter a px: short and swollen, hung by its thin stalk k, a hooked beak d at its tip. L lit, M mid, D dark;
- *  split (second one), its one round pea: P lit, p shaded, x the dark round it. */
+/** The ripe bush's pods, under its leaves, by the top of their stalk: x off the middle, y above the foot, whether it
+ *  has split. */
+const CHICKPEA_PODS: readonly (readonly [dx: number, up: number, open: boolean])[] = [
+  [-8, 21, false],
+  [9, 20, true],
+  [-20, 18, false],
+  [21, 17, false],
+  [1, 15, false],
+]
+/** A chickpea pod, a letter a px: plump, longer than wide, a little bowed to its fine tip d, hung by its stalk k. L lit,
+ *  M mid, D dark, s the seam down its length; split (second one), its two round peas: P lit, p shaded, x the dark round
+ *  them. */
 const CHICKPEA_POD = {
   closed: [
-    '....k...',
-    '...kk...',
-    '..LLM...',
-    '.LLMMM..',
-    'LLLMMMD.',
-    'LLMMMMD.',
-    'LMMMMMD.',
-    '.MMMMDD.',
-    '..MMDDd.',
-    '....DDd.',
-    '......dd',
+    '...k...',
+    '...k...',
+    '..LLM..',
+    '.LLsMM.',
+    'LLMsMMD',
+    'LLMsMMD',
+    'LLMsMMD',
+    'LLMsMDD',
+    '.LMMsDD',
+    '.LMMsD.',
+    '..MMsD.',
+    '...MDd.',
+    '....dd.',
+    '.....d.',
   ],
   open: [
-    '....k...',
-    '...kk...',
-    '..LxM...',
-    '.LxPxM..',
-    'LxPPPxD.',
-    'LxPPpxD.',
-    'LxPppxD.',
-    '.MxpxDD.',
-    '..MxDDd.',
-    '....DDd.',
-    '......dd',
+    '...k...',
+    '...k...',
+    '..LxM..',
+    '.LxxxM.',
+    'LxPPpxD',
+    'LxPppxD',
+    'LxxxxxD',
+    'LxPPpxD',
+    '.xPppxD',
+    '.LxpxD.',
+    '..MxxD.',
+    '...MDd.',
+    '....dd.',
+    '.....d.',
   ],
 } as const
 const CHICKPEA_TONES: Readonly<Record<string, readonly [family: string, tone: number]>> = {
@@ -211,6 +224,7 @@ const CHICKPEA_TONES: Readonly<Record<string, readonly [family: string, tone: nu
   L: ['palha', 2],
   M: ['palha', 1],
   D: ['palha', -1],
+  s: ['palha', -3],
   d: ['palha', -2],
   x: ['palha', -5],
   P: ['algodao', 1],
@@ -220,7 +234,7 @@ const CHICKPEA_TONES: Readonly<Record<string, readonly [family: string, tone: nu
 /** A chickpea pod hung from (x, y). */
 function chickpeaPod(c: Canvas, x: number, y: number, open: boolean): void {
   const rows = CHICKPEA_POD[open ? 'open' : 'closed']
-  setOff(c, (layer) => stamp(layer, { rows, legend: CHICKPEA_TONES }, x - 4, y, x < c.W / 2))
+  setOff(c, (layer) => stamp(layer, { rows, legend: CHICKPEA_TONES }, x - 3, y, x < c.W / 2))
 }
 
 function chickpea(
@@ -244,8 +258,8 @@ function chickpea(
 function graoDeBico(): Stage[] {
   const green = (): readonly [string, number] => ['folha', 1]
   const f = chickpea(44, 34, 18, CHICKPEA_LEAVES, green)
-  for (const [dx, up] of CHICKPEA_PODS.slice(0, 6)) {
-    const [x, y] = [22 + Math.round(dx * 0.9), f.H - 2 - Math.round(up * 0.9)]
+  for (const [dx, up] of CHICKPEA_FLOWERS) {
+    const [x, y] = [22 + dx, f.H - 2 - up]
     for (const [px, py, t] of [
       [0, 0, 2],
       [1, 0, 1],
@@ -255,8 +269,8 @@ function graoDeBico(): Stage[] {
     ] as const)
       put(f, x + px, y + py, 'flor', t)
   }
-  const m = chickpea(54, 40, 20, CHICKPEA_LEAVES, () => ['grama', 0])
-  for (const [dx, up, open] of CHICKPEA_PODS) chickpeaPod(m, 27 + dx, m.H - 2 - up, open)
+  const m = chickpea(52, 38, 20, CHICKPEA_LEAVES, () => ['grama', 0])
+  for (const [dx, up, open] of CHICKPEA_PODS) chickpeaPod(m, 26 + dx, m.H - 2 - up, open)
   return [
     seedStage(),
     stage('broto', 'Broto', sprout(14, 12, 'folha', 4)),

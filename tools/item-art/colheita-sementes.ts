@@ -93,14 +93,14 @@ export const BIG_CHICKPEA: Stamp = {
   ],
   legend: CHICKPEA.legend,
 }
-/** The heap's peas, back ones first: the top left of each. */
+/** The heap's peas, back ones first: the top left of each. Uneven on purpose, like peas poured out. */
 const CHICKPEAS: readonly Pt[] = [
-  [11, 2],
-  [6, 11],
-  [15, 11],
+  [9, 4],
+  [4, 12],
+  [16, 10],
   [1, 20],
-  [10, 20],
-  [20, 20],
+  [20, 19],
+  [11, 20],
 ]
 
 /** A heap of six chickpeas. */
