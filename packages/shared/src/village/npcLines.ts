@@ -39,7 +39,7 @@ const TIPS = [
   ['ritmo', 'Pega o ritmo, {primo}! Toca quando os dois aros se juntarem.'],
   ['finta', 'Aro vermelho? É finta! Deixa passar sem tocar.'],
   ['chuva', 'Começou a chover? Pega a vara! O peixe morde mais depressa.'],
-  ['noite', 'Quer pegar bagre no rio? Vai de noite, que de dia ele nem belisca.'],
+  ['noite', 'Quer pegar bagre? Vai numa noite de chuva, {primo}!'],
   ['bolsa', 'Guarda um espaço na Bolsa, senão nem dá pra jogar a linha.'],
   ['album', 'Cada espécie nova no álbum dá XP extra, {primo}!'],
   ['vara', 'Com uma vara melhor, sobra mais tempo pra acertar o toque.'],

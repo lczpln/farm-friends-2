@@ -45,7 +45,6 @@ describe('level unlocks', () => {
     expect(levelUnlocks(4, 5)).toEqual([
       { kind: 'seed', seedId: 'semente-melancia' },
       { kind: 'bait', baitId: 'massa' },
-      { kind: 'spot', spotId: 'corredeira' },
       { kind: 'decoration', pieceIds: ['placa-com-nome'] },
       { kind: 'energy', amount: ENERGY_MAX_STEP },
       { kind: 'plot', steps: 1 },
@@ -61,15 +60,13 @@ describe('level unlocks', () => {
     const live = { kind: 'bait', baitId: 'isca-viva' }
     const lure = { kind: 'bait', baitId: 'isca-tucunare' }
     const goodBait = { kind: 'bait', baitId: 'isca-boa' }
-    const rapids = { kind: 'spot', spotId: 'corredeira' }
-    const pond = { kind: 'spot', spotId: 'lagoa' }
     expect(fishing(7, 8)).toEqual([])
-    expect(fishing(11, 12)).toEqual([bronze, pond])
+    expect(fishing(11, 12)).toEqual([bronze])
     expect(fishing(9, 10)).toEqual([live])
     expect(fishing(17, 18)).toEqual([goodBait, lure])
     expect(fishing(23, 24)).toEqual([silver])
-    expect(fishing(1, 24)).toEqual([bronze, silver, dough, live, goodBait, lure, rapids, pond])
-    expect(fishing(0, 60)).toEqual([bronze, silver, dough, live, goodBait, lure, rapids, pond])
+    expect(fishing(1, 24)).toEqual([bronze, silver, dough, live, goodBait, lure])
+    expect(fishing(0, 60)).toEqual([bronze, silver, dough, live, goodBait, lure])
   })
 
   it('is empty for a level that opens nothing', () => {

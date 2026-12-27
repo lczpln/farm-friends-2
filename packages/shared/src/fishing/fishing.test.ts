@@ -128,31 +128,20 @@ describe('casting', () => {
     expect(wait(wet)).toBeLessThan(wait(dry))
   })
 
-  it('fishes the biome home spot: campo has no water, serra and mata wait for their Nível (#404)', () => {
-    expect(castLine(farm('campo'))).toBe(FARM_REFUSAL.noWater)
-    for (const [biome, opens] of [
-      ['serra', 5],
-      ['mata', 12],
-    ] as const) {
-      const below = farm(biome)
-      below.doc.progress.level = opens - 1
-      expect(castLine(below)).toBe(FARM_REFUSAL.spotLocked)
-      const at = farm(biome)
-      at.doc.progress.level = opens
-      at.doc.tools.tiers.vara = 1
-      expect(cast(at).spot).toBe(biome === 'serra' ? 'corredeira' : 'lagoa')
+  it('has no home water in Campo, Mata or Serra, even at high levels', () => {
+    for (const biome of ['campo', 'mata', 'serra'] as const) {
+      const ctx = farm(biome)
+      ctx.doc.progress.level = 24
+      expect(castLine(ctx)).toBe(FARM_REFUSAL.noWater)
+      expect(ctx.doc.energy.current).toBe(100)
+      expect(cast({ ...ctx, spot: PUBLIC_SPOT }).spot).toBe(PUBLIC_SPOT)
     }
   })
 
-  it("fishes a visited friend's water at the visitor's own Nível (#405)", () => {
-    // A campo player has no water at home; at a serra friend's they fish the corredeira once their Nível opens it.
-    const visitor = { ...farm('campo'), waterBiome: 'serra' as Biome }
-    visitor.doc.progress.level = 4
-    expect(castLine(visitor)).toBe(FARM_REFUSAL.spotLocked)
-    visitor.doc.progress.level = 5
-    visitor.doc.tools.tiers.vara = 1
-    expect(cast(visitor).spot).toBe('corredeira')
-    // A rio player visiting a campo farm finds no water there.
+  it('only fishes on visits to Rio farms', () => {
+    expect(castLine({ ...farm('rio'), waterBiome: 'mata' })).toBe(FARM_REFUSAL.noWater)
+    expect(cast({ ...farm('serra'), waterBiome: 'rio' }).spot).toBe('rio')
+    expect(castLine({ ...farm('rio'), waterBiome: 'serra' })).toBe(FARM_REFUSAL.noWater)
     expect(castLine({ ...farm('rio'), waterBiome: 'campo' })).toBe(FARM_REFUSAL.noWater)
   })
 
@@ -164,9 +153,9 @@ describe('casting', () => {
     expect(cast(angler).spot).toBe(PUBLIC_SPOT)
   })
 
-  it('opens every spot at its Nível: rio 1, corredeira 5, lagoa 12, estrada 18, barco 30', () => {
+  it('opens every spot at its Nível: rio 1, estrada 18, barco 30', () => {
     const doc = farm().doc
-    for (const [spot, opens] of Object.entries({ rio: 1, corredeira: 5, lagoa: 12, estrada: 18, barco: 30 })) {
+    for (const [spot, opens] of Object.entries({ rio: 1, estrada: 18, barco: 30 })) {
       expect(SPOTS.find((s) => s.id === spot)?.level).toBe(opens)
       doc.progress.level = Math.max(1, opens - 1)
       expect(spotLockedUntil(doc, spot as never)).toBe(opens > 1 ? opens : null)
@@ -177,8 +166,21 @@ describe('casting', () => {
 
   it('bites every fish of the Rio da estrada table as soon as it opens', () => {
     const table = FISH.filter((f) => f.spots[PUBLIC_SPOT]).map((f) => f.id)
-    const bites = new Set([false, true].flatMap((night) => bitePool(PUBLIC_SPOT, 'bambu', night).map(([f]) => f.id)))
+    const bites = new Set(
+      [false, true].flatMap((rain) =>
+        [false, true].flatMap((night) => bitePool(PUBLIC_SPOT, 'bambu', night, undefined, rain).map(([f]) => f.id)),
+      ),
+    )
     expect([...bites].sort()).toEqual(table.sort())
+  })
+
+  it.each([
+    [9, 'lambari'],
+    [21, 'cara'],
+  ] as const)('uses the time of the bite across %ih UTC', (hour, id) => {
+    const ctx = farm()
+    ctx.now = Date.UTC(2026, 11, 6, hour) - 500
+    expect(cast(ctx).fishId).toBe(id)
   })
 
   it('refuses without energy', () => {
@@ -195,9 +197,10 @@ describe('casting', () => {
     expect(ctx.doc.fishing.cast).toBeNull()
   })
 
-  it('bites night fish at night', () => {
+  it('changes the night pool when it rains', () => {
     const night = { ...farm('rio', [0.5, 0.55, 0.1, 0.1]), now: Date.UTC(2026, 11, 7, 2) }
-    expect(cast(night).fishId).toBe('bagre')
+    expect(cast(night).fishId).toBe('mandi')
+    expect(castLine({ ...farm(), now: night.now }, true)).toMatchObject({ fishId: 'piau' })
   })
 })
 

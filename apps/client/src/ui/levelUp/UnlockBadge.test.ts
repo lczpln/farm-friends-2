@@ -28,9 +28,10 @@ it('reveals only shop items and preserves the grouped decoration in a multi-leve
   expect(new Set(unlocks.filter(shopUnlock).map(({ kind }) => kind))).toEqual(
     new Set(['rod', 'seed', 'bait', 'decoration']),
   )
+  expect(unlocks.some((u) => u.kind === 'spot')).toBe(false)
   expect(unlocks.filter((u) => u.kind === 'decoration')).toHaveLength(1)
   expect(unlocks.filter((u) => !shopUnlock(u)).map(({ kind }) => kind)).toEqual(
-    expect.arrayContaining(['energy', 'plot', 'spot']),
+    expect.arrayContaining(['energy', 'plot', 'theft']),
   )
 })
 

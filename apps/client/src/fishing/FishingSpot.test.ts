@@ -207,7 +207,7 @@ describe('confirmed fishing feedback', () => {
     expect(mark.mock.calls).toEqual([[true], [false]])
     // The line went with the fish: drawn once more, it would stay on the water with nobody holding it.
     expect(draw).not.toHaveBeenCalled()
-    const next = { ...cast, spot: 'lagoa', castAt: now(), biteAt: now() + 3000 }
+    const next = { ...cast, spot: 'estrada', castAt: now(), biteAt: now() + 3000 }
     expect(start()).toBe(true)
     events.emit('answered', { type: FARM_COMMAND.cast }, { refusal: null, cast: next })
     spot.update(16)

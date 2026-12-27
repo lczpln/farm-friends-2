@@ -1,5 +1,6 @@
 import {
   FARM_MSG,
+  VISIBLE_RAIN_MM,
   RAIN_WETS_FROM_MM,
   skyScenes,
   TRAIL_MSG,
@@ -65,8 +66,14 @@ export class SkyFeed extends HourlySkyFeed<SkyMessage> {
   }
 
   /** Whether it rains at the room's point now (#305: the fish bite sooner); never without a sky. */
-  isRaining(): boolean {
-    return (this.sky?.skyAt(this.point).rainMm ?? 0) >= RAIN_WETS_FROM_MM
+  isRaining(threshold: number = RAIN_WETS_FROM_MM): boolean {
+    return (this.sky?.skyAt(this.point).rainMm ?? 0) >= threshold
+  }
+
+  /** Publish an hour change before resolving a cast, even between the room's scheduled checks. */
+  rainForCast(broadcast: (type: string, message: SkyMessage) => void): boolean {
+    this.tick(broadcast)
+    return this.isRaining(VISIBLE_RAIN_MM)
   }
 
   /** What the sky adds to a theft now, for Danilo's letter; nothing without a sky. */

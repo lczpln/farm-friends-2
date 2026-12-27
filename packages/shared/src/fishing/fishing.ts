@@ -90,7 +90,7 @@ export function rodOfDoc(doc: PlayerDoc): Rod {
   return RODS[doc.tools.tiers.vara] ?? RODS[0]!
 }
 
-/** The farm's own fishing spot, or null when the farm has no water (campo). */
+/** The farm's own fishing spot, or null outside the Rio biome. */
 export function homeSpotOf(doc: PlayerDoc): SpotId | null {
   return HOME_SPOT_BY_BIOME[doc.farm.biome]
 }
@@ -119,11 +119,12 @@ export function needsFishingLesson(doc: PlayerDoc): boolean {
 
 // --- Cast ---------------------------------------------------------------------------------------------------------
 
-export function checkCast(ctx: FarmContext): FarmRefusal | null {
+export function checkCast(ctx: FarmContext, rain = false): FarmRefusal | null {
   const spot = fishingSpotOf(ctx)
   if (!spot) return FARM_REFUSAL.noWater
   if (spotLockedUntil(ctx.doc, spot) !== null) return FARM_REFUSAL.spotLocked
-  if (bitePool(spot, rodOfDoc(ctx.doc).id, isBrazilNight(ctx.now)).length === 0) return FARM_REFUSAL.noBite
+  if (bitePool(spot, rodOfDoc(ctx.doc).id, isBrazilNight(ctx.now), NO_BAIT, rain).length === 0)
+    return FARM_REFUSAL.noBite
   // The fish and its stars are not known yet: the rod asks for a free slot (#410).
   if (!hasFreeBagSlot(ctx.doc)) return FARM_REFUSAL.bagFull
   if (!hasEnergy(ctx.doc.energy, CAST_ENERGY, ctx.now)) return FARM_REFUSAL.noEnergy
@@ -136,7 +137,7 @@ export function checkCast(ctx: FarmContext): FarmRefusal | null {
  * (nothing caught, nothing refunded).
  */
 export function castLine(ctx: FarmContext, rain = false): CastLine | FarmRefusal {
-  const refusal = checkCast(ctx)
+  const refusal = checkCast(ctx, rain)
   if (refusal) return refusal
   const { doc, now } = ctx
   const random = ctx.random ?? Math.random
@@ -151,7 +152,7 @@ export function castLine(ctx: FarmContext, rain = false): CastLine | FarmRefusal
     (rain ? RAIN_BITE_WAIT_SHARE : 1) *
     (bait.id === 'minhoca' ? WORM_WAIT_SHARE : 1)
   const biteAt = now + CAST_FLIGHT_MS + Math.round(wait)
-  const pool = bitePool(spot, rodOfDoc(doc).id, isBrazilNight(biteAt), bait)
+  const pool = bitePool(spot, rodOfDoc(doc).id, isBrazilNight(biteAt), bait, rain)
   const fish = pickFish(pool, random())!
   const line: CastLine = {
     spot,

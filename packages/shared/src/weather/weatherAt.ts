@@ -27,6 +27,8 @@ export interface SkyReading {
 
 /** From this frost share a place counts as frosted: the HUD's icon shows it and Tia Lurdinha speaks of it. */
 export const FROST_SHARE = 0.5
+/** Threshold shared by the weather badge and fishing. */
+export const VISIBLE_RAIN_MM = 0.2
 /** From this fog on a place counts as foggy: the HUD's icon shows it and Danilo writes of it. */
 export const FOG_SHARE = 0.5
 
