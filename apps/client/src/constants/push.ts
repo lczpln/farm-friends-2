@@ -6,8 +6,6 @@ export const PUSH_CHOICE_STORAGE_KEY = 'ff2-notificacoes'
 /** The game opens without asking when the server takes longer than this to say it can notify. */
 export const PUSH_KEY_TIMEOUT_MS = 4 * SECOND_MS
 
-export const ALERTS_ICON = 'carta'
-
 /** The question as the game opens: the unfriend paper's look, wide enough for its lines. */
 export const ALERTS_ASK_PAPER = {
   ...UNFRIEND_PAPER,

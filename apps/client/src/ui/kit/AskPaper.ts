@@ -1,9 +1,8 @@
 import Phaser from 'phaser'
-import { ICONS_KEY } from '../../constants/entry'
 import { MENU_SCENE } from '../../constants/entryArt'
 import type { UNFRIEND_PAPER } from '../../constants/friends'
 import { FEEL, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
-import { iconFrame } from '../icons'
+import type { IconPicture } from '../icons'
 import { addScreenText } from '../paperSlice'
 import { CutPaper } from './CutPaper'
 import { PlankButton } from './PlankButton'
@@ -26,7 +25,7 @@ export interface AskPaperLook extends Omit<typeof UNFRIEND_PAPER, 'width' | 'noB
 export interface AskPaperOptions {
   look: AskPaperLook
   /** A picture over the words. */
-  icon?: string
+  icon?: IconPicture
   lines: readonly string[]
   /** None on a paper that only tells: a tap beside it then answers yes. */
   no?: string
@@ -73,7 +72,7 @@ export class AskPaper {
     this.paper = new CutPaper(scene, MENU_SCENE.paper, FEEL.toastCorner, depth + 1).takeTaps()
     if (options.icon)
       this.icon = scene.add
-        .image(0, 0, ICONS_KEY, iconFrame(scene, options.icon))
+        .image(0, 0, options.icon.key, options.icon.frame)
         .setScrollFactor(0)
         .setDepth(depth + 2)
     this.lines = options.lines.map((text) =>

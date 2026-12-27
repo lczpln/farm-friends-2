@@ -1,6 +1,8 @@
 import type Phaser from 'phaser'
-import { ALERTS_ASK_PAPER, ALERTS_ICON, ALERTS_TEXT } from '../constants/push'
+import { ALERTS_ASK_PAPER, ALERTS_TEXT } from '../constants/push'
+import { ALERTS_ON } from '../constants/alertPictures'
 import { AskPaper, type AskPaperOptions } from '../ui/kit/AskPaper'
+import { ensurePixelTexture } from '../ui/kit/pixelTexture'
 import { PushAlerts } from './PushAlerts'
 
 /**
@@ -16,13 +18,14 @@ export async function askAboutAlerts(scene: Phaser.Scene): Promise<void> {
   if (alerts.isAnswered) return
   await ready
   if (!alerts.mayAsk) return
+  ensurePixelTexture(scene, ALERTS_ON)
   const { width, height } = scene.scale
   await new Promise<void>((answered) => {
     const decline = () => {
       alerts.decline()
       answered()
     }
-    const look = { look: ALERTS_ASK_PAPER, icon: ALERTS_ICON }
+    const look = { look: ALERTS_ASK_PAPER, icon: ALERTS_ON }
     const options: AskPaperOptions =
       alerts.state === 'install'
         ? { ...look, ...ALERTS_TEXT.install, onYes: decline }

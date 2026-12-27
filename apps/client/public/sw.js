@@ -25,8 +25,16 @@ self.addEventListener('message', (event) => {
 // The server's notifications (shared `push/pushEvents.ts`). Browsers want every push to show one.
 self.addEventListener('push', (event) => {
   const { title, body, icon, tag } = event.data.json()
+  const picture = (name) => new URL('pwa/' + name, scope).href
   event.waitUntil(
-    self.registration.showNotification(title, { body, tag, lang: 'pt-BR', icon: new URL('pwa/' + icon, scope).href }),
+    self.registration.showNotification(title, {
+      body,
+      tag,
+      lang: 'pt-BR',
+      icon: picture(icon),
+      // Android's status bar keeps only its shape.
+      badge: picture('aviso-96.png'),
+    }),
   )
 })
 self.addEventListener('notificationclick', (event) => {
