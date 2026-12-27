@@ -15,14 +15,17 @@ const GUARD_DOG_PIECE = 'cachorro'
 
 const isDoghouse = (piece: MapPiece): boolean => repairOfFrame(piece.piece) === REPAIR_ID.casinha
 
+/** The dog lives on the farm once his house is mended. */
+export const hasGuardDog = (doc: PlayerDoc): boolean => repairLevelOf(doc, REPAIR_ID.casinha) > 0
+
 /** Whether the owner may move this piece now: the doghouse only once it is mended and the dog lives there. */
 export function canMovePiece(doc: PlayerDoc, piece: MapPiece): boolean {
-  return isMovablePiece(piece) && (!isDoghouse(piece) || repairLevelOf(doc, REPAIR_ID.casinha) > 0)
+  return isMovablePiece(piece) && (!isDoghouse(piece) || hasGuardDog(doc))
 }
 
 /** The dog sitting by his house, when `piece` is that house: he moves with it and his cell must be free too. */
 export function guardDogBy(doc: PlayerDoc, piece: MapPiece): MapPiece | undefined {
-  if (!isDoghouse(piece) || repairLevelOf(doc, REPAIR_ID.casinha) === 0) return undefined
+  if (!isDoghouse(piece) || !hasGuardDog(doc)) return undefined
   const offset = worldToTile(GUARD_DOG_SPOT.x, GUARD_DOG_SPOT.y, vec2())
   const position = { x: piece.position.x + offset.x, y: piece.position.y + offset.y }
   return { id: piece.id, piece: GUARD_DOG_PIECE, position, footprint: [] }

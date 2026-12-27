@@ -10,6 +10,9 @@ export const ENV = {
   clientOrigin: 'CLIENT_ORIGIN',
   googleClientId: 'GOOGLE_CLIENT_ID',
   googleClientSecret: 'GOOGLE_CLIENT_SECRET',
+  vapidPublicKey: 'VAPID_PUBLIC_KEY',
+  vapidPrivateKey: 'VAPID_PRIVATE_KEY',
+  vapidSubject: 'VAPID_SUBJECT',
   devLogin: 'FF2_DEV_LOGIN',
   flushIntervalMs: 'FLUSH_INTERVAL_MS',
 } as const
@@ -23,6 +26,14 @@ const DEV_CLIENT_ORIGIN = 'http://localhost:5173'
 export interface GoogleCredentials {
   clientId: string
   clientSecret: string
+}
+
+/** The server's identity before the browsers' push services (VAPID). */
+export interface VapidIdentity {
+  publicKey: string
+  privateKey: string
+  /** Who they may write to about these notifications: an https address or a mailto. */
+  subject: string
 }
 
 export interface ServerConfig {
@@ -40,6 +51,8 @@ export interface ServerConfig {
   /** The development login bypass (FF2_DEV_LOGIN=1). Never true in production. */
   devLogin: boolean
   flushIntervalMs: number
+  /** Null without the VAPID keys: the game then runs with no notifications. */
+  push: VapidIdentity | null
 }
 
 export class ConfigError extends Error {
@@ -73,6 +86,7 @@ export function loadServerConfig(env: Env): ServerConfig {
     },
     devLogin,
     flushIntervalMs: readInteger(env, ENV.flushIntervalMs, DEFAULT_FLUSH_INTERVAL_MS),
+    push: readVapid(env),
   }
 }
 
@@ -82,6 +96,15 @@ function readGoogle(env: Env): GoogleCredentials | null {
   const clientId = env[ENV.googleClientId]
   const clientSecret = env[ENV.googleClientSecret]
   return clientId && clientSecret ? { clientId, clientSecret } : null
+}
+
+function readVapid(env: Env): VapidIdentity | null {
+  if (!env[ENV.vapidPublicKey] && !env[ENV.vapidPrivateKey]) return null
+  const subject = env[ENV.vapidSubject] || env[ENV.clientOrigin] || ''
+  if (!/^(https:\/\/|mailto:)/.test(subject)) {
+    throw new ConfigError(`${ENV.vapidSubject} must be an https address or a mailto`)
+  }
+  return { publicKey: required(env, ENV.vapidPublicKey), privateKey: required(env, ENV.vapidPrivateKey), subject }
 }
 
 function required(env: Env, name: string): string {

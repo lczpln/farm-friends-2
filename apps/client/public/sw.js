@@ -22,6 +22,23 @@ self.addEventListener('message', (event) => {
   )
 })
 
+// The server's notifications (shared `push/pushEvents.ts`). Browsers want every push to show one.
+self.addEventListener('push', (event) => {
+  const { title, body, icon, tag } = event.data.json()
+  event.waitUntil(
+    self.registration.showNotification(title, { body, tag, lang: 'pt-BR', icon: new URL('pwa/' + icon, scope).href }),
+  )
+})
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((client) => client.url.startsWith(scope))
+      return open ? open.focus() : self.clients.openWindow(scope)
+    }),
+  )
+})
+
 // Audio elements often request just the first bytes or seek within a track.
 // Cached files are complete, decoded bodies. Don't forward full-length or compression headers.
 async function serve(request) {

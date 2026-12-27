@@ -268,7 +268,7 @@ export class FriendsSheet {
     if (this.busy || !this.isSettled) return
     this.play(SOUND.tap)
     const { x, y, width, height } = this.sheet.frame
-    this.unfriendPaper.ask(name, { x: x + width / 2, y: y + height / 2 })
+    this.unfriendPaper.askAbout(name, { x: x + width / 2, y: y + height / 2 })
   }
 
   private async unfriend(name: string): Promise<void> {
