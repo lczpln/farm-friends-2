@@ -12,12 +12,14 @@ import {
   loadTiledMap,
   rehearsalSpot,
   type PlayerDoc,
+  vec2,
+  worldToTile,
   type TiledMap,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import type { GameAudio } from '../audio/GameAudio'
-import { BandstandDance, dancePrint } from './BandstandDance'
+import { BandstandDance, danceCentre, dancePrint } from './BandstandDance'
 
 function mapOf(name: string) {
   const path = new URL('../../../../maps/' + name + '.tmj', import.meta.url)
@@ -108,6 +110,24 @@ describe('the rehearsal of the gentleman without a partner', () => {
     expect(map.collision.isSquareBlocked(spot.x, spot.y, FOOTPRINT_HALF_SIZE_TILES)).toBe(false)
     expect(danceSpot({ ...map, pieces: [{ ...stage, piece: 'coreto_restaurado' }] })).toEqual(spot)
     expect(danceSpot({ ...map, pieces: [] })).toBeUndefined()
+  })
+  it('dances on open ground, with no house or prop over the prints', () => {
+    const map = mapOf('vila')
+    const centre = danceCentre(danceSpot(map)!)
+    for (let beat = 0; beat <= 16; beat++) {
+      for (const [partner, foot] of [
+        [0, 0],
+        [0, 1],
+        [1, 0],
+        [1, 1],
+      ] as const) {
+        const print = dancePrint(beat, partner, foot)
+        const { x, y } = worldToTile(centre.x + print.x, centre.y + print.y, vec2())
+        // What stands a little down the screen from a print is drawn over it.
+        for (let ahead = 0; ahead <= 1.5; ahead += 0.25)
+          expect(map.collision.isBlockedAt(x + ahead, y + ahead)).toBe(false)
+      }
+    }
   })
   it('keeps partners apart, with four different paw prints replacing only the second pair', () => {
     for (let beat = 0; beat < 16; beat++) {

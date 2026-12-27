@@ -26,10 +26,17 @@ export function dancePrint(beat: number, partner: number, foot: number) {
   }
 }
 
+/** The middle of the dance (world px): up the screen from the tracks one steps on, so the farmer never covers it. */
+export function danceCentre(spot: Vec2): Vec2 {
+  const { x, y } = tileToWorld(spot.x, spot.y, vec2())
+  return vec2(x + atDensity(5), y - atDensity(40))
+}
+
 /** A private rehearsal on the open paving. Neither the collision nor the restoration of the stage changes. */
 export class BandstandDance {
   private readonly reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
   private readonly mark: Phaser.GameObjects.Image
+  private readonly centre: Vec2
   private readonly prints: Phaser.GameObjects.Image[] = []
   private bow?: Phaser.GameObjects.Image
   private beat = -1
@@ -44,6 +51,7 @@ export class BandstandDance {
     private readonly onBow: () => void,
   ) {
     const { x, y } = tileToWorld(spot.x, spot.y, vec2())
+    this.centre = danceCentre(spot)
     this.mark = addIcon(scene, x, y, 'andar').setDisplaySize(atDensity(13), atDensity(13)).setDepth(DEPTH.flatPieces)
   }
 
@@ -63,7 +71,7 @@ export class BandstandDance {
       this.elapsed = 0
       this.mark.setVisible(false)
       this.bow = addIcon(this.scene, 0, 0, 'laco-xadrez')
-        .setDepth(DEPTH.worldSprites + this.mark.y - atDensity(40))
+        .setDepth(DEPTH.worldSprites + this.centre.y)
         .setVisible(false)
     }
     if (!this.bow) return
@@ -75,8 +83,7 @@ export class BandstandDance {
       this.onBow()
       return
     }
-    const x = this.mark.x + atDensity(5),
-      y = this.mark.y - atDensity(40)
+    const { x, y } = this.centre
     const still = this.reduced.matches
     const phase = still && beat < TRANSFORM ? 0 : Math.min(beat, TRANSFORM)
     if (beat !== this.beat) {

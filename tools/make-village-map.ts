@@ -115,19 +115,51 @@ const STREETS: readonly CellRect[] = [
     [14, 14],
     [14, 12],
     [12, 12],
+    [11, 11],
   ]),
   // The chapel square at the top.
-  { u0: 5, v0: 5, u1: 11, v1: 11 },
-  // Exits: forest (right of the fair square), river (top left).
+  { u0: 6, v0: 5, u1: 11, v1: 10 },
+  // Past Patricia's stall to the forest.
   ...street([
     [23, 19],
     [32, 19],
   ]),
+  // From the arrival left to the carpentry, and on to Ana's lane.
   ...street([
-    [4, 10],
-    [0, 10],
+    [27, 31],
+    [16, 31],
+    [12, 27],
   ]),
-  // The lane up to the rest corner.
+  // The west side: from the fair square to Ana's house, up to Tio Cedinho's and on to the chapel square.
+  ...street([
+    [17, 22],
+    [12, 22],
+    [12, 27],
+    [3, 27],
+    [3, 20],
+    [5, 18],
+    [5, 11],
+  ]),
+  // The east side: from the chapel square to the bandstand and down to the forest lane.
+  ...street([
+    [12, 7],
+    [20, 7],
+  ]),
+  // The bandstand's own square. It reaches left to where the werewolf's dance is drawn (shared `danceSpot`).
+  { u0: 17, v0: 3, u1: 24, v1: 7 },
+  ...street([
+    [25, 7],
+    [25, 18],
+  ]),
+  // The forge's yard.
+  ...street([
+    [31, 18],
+    [31, 15],
+  ]),
+  ...street([
+    [28, 15],
+    [31, 15],
+  ]),
   ...street([
     [13, 6],
     [13, 3],
@@ -141,31 +173,31 @@ const STREETS: readonly CellRect[] = [
  */
 const BUILDINGS: readonly (readonly [piece: Placed, lot: CellRect])[] = [
   [['venda', 20.12, 13.07], { u0: 18, v0: 11, u1: 23, v1: 15 }],
-  [['forja', 28.55, 22.23], { u0: 27, v0: 21, u1: 31, v1: 23 }],
-  [['carpintaria', 21.77, 28.51], { u0: 20, v0: 27, u1: 24, v1: 30 }],
-  [['casa-ana', 13, 17.27], { u0: 11, v0: 16, u1: 15, v1: 19 }],
-  [['casa-cedinho', 2.81, 7.14], { u0: 1, v0: 6, u1: 4, v1: 9 }],
-  // The chapel square: the chapel's facade (+v) opens on it, the bell tower beside, the bandstand in the middle.
+  [['forja', 30, 12.4], { u0: 28, v0: 11, u1: 33, v1: 14 }],
+  [['carpintaria', 17.5, 27.9], { u0: 16, v0: 26, u1: 20, v1: 30 }],
+  [['casa-ana', 5.8, 23.2], { u0: 4, v0: 21, u1: 8, v1: 25 }],
+  [['casa-cedinho', 2.6, 14.5], { u0: 0, v0: 13, u1: 4, v1: 17 }],
+  // The chapel square: the chapel's facade (+v) opens on it, the bell tower beside.
   [['capela_ruina', 7.9, 2.6], { u0: 6, v0: 0, u1: 9, v1: 4 }],
   [['torre_ruina', 4.5, 3.4], { u0: 3, v0: 2, u1: 5, v1: 4 }],
   // The donation box stands by the chapel's door, at the forecourt's edge, so the way in stays open (#174).
   [['caixa-doacao', 9.9, 5.4], { u0: 9, v0: 5, u1: 10, v1: 5 }],
-  // The chapel keeps an open forecourt (2+ tiles) before its door; the bandstand stands aside with benches facing it
-  // (critic, 2026-12-10).
-  [['coreto_ruina', 11.4, 9.5], { u0: 10, v0: 8, u1: 12, v1: 10 }],
-  [['banco', 11.4, 11.6], { u0: 10, v0: 11, u1: 12, v1: 11 }],
+  // The bandstand has a square of its own, so the chapel's forecourt stays open (critic, 2026-12-10).
+  [['coreto_ruina', 22.6, 4.6], { u0: 21, v0: 3, u1: 24, v1: 6 }],
+  [['banco', 22.6, 8.4], { u0: 21, v0: 8, u1: 24, v1: 8 }],
   // The board at the forge door, where night tool orders go (#171).
-  [['mural', 26, 24.8], { u0: 25, v0: 24, u1: 26, v1: 24 }],
+  [['mural', 28.7, 14.6], { u0: 27, v0: 14, u1: 28, v1: 14 }],
   // Far enough right of the fountain's corner for a farmer to walk between them to Tia Lurdinha (Lucas 2026-12-24).
-  [['banca-animais', 22.75, 17.6], { u0: 21, v0: 17, u1: 23, v1: 18 }],
+  [['banca-animais', 27.4, 17.6], { u0: 26, v0: 16, u1: 29, v1: 18 }],
   [['banca-feira', 18.5, 17.6], { u0: 17, v0: 17, u1: 19, v1: 18 }],
-  [['mural', 17.8, 22.4], { u0: 17, v0: 22, u1: 18, v1: 22 }],
+  // The day's orders hang where everyone passes: between the carpentry and the village's sign (Lucas 2026-12-27).
+  [['mural', 26.2, 30.1], { u0: 25, v0: 29, u1: 26, v1: 30 }],
   [['banco', 20.2, 22.5], { u0: 19, v0: 22, u1: 21, v1: 22 }],
   [['chafariz', 19.6, 19.9], { u0: 19, v0: 19, u1: 20, v1: 20 }],
 ]
 
 /** Tio Cedinho, Tia Lurdinha and their daughter Patricia live in his house (Lucas 2026-12-24). */
-const CEDINHO_DOOR = [3.3, 10.3] as const
+const CEDINHO_DOOR = [3.1, 17.66] as const
 /** The venda's door: nobody sleeps there, it only closes for the night. */
 const SHOP_DOOR = [20.6, 16.7] as const
 
@@ -175,11 +207,11 @@ const SHOP_DOOR = [20.6, 16.7] as const
  */
 const NPC_SPOTS: Readonly<Record<VillageNpcId, { casa: readonly [number, number]; posto: readonly [number, number] }>> =
   {
-    patricia: { casa: CEDINHO_DOOR, posto: [22.5, 19.4] },
+    patricia: { casa: CEDINHO_DOOR, posto: [27.1, 19.4] },
     lurdinha: { casa: CEDINHO_DOOR, posto: [20.3, 17.7] },
-    cida: { casa: [29.8, 24.3], posto: [29.0, 25.4] },
-    ana: { casa: [13.6, 20.4], posto: [13.2, 21.4] },
-    cedinho: { casa: CEDINHO_DOOR, posto: [21.4, 31.8] },
+    cida: { casa: [31.25, 14.47], posto: [30.45, 15.57] },
+    ana: { casa: [6.4, 26.33], posto: [6, 27.33] },
+    cedinho: { casa: CEDINHO_DOOR, posto: [17.13, 31.2] },
   }
 /** The NPCs' daily walk: a loop around the fountain, through the fair square (spawns passeio-1..). */
 const STROLL_LOOP: readonly (readonly [number, number])[] = [
@@ -211,18 +243,41 @@ const DRESSING: readonly Placed[] = [
   // By the doors.
   ['caixote', 23.7, 15.6],
   ['barril', 17.5, 15.5],
-  ['balde', 26.6, 23.4],
-  ['lenha', 24.6, 29.6],
-  ['caixote', 24.5, 28.4],
-  ['mural', 16.9, 19.2], // Ana's fishing orders, beside her front door (#328).
-  ['florzinhas_g', 13, 19.8],
-  ['florzinhas_m', 5.3, 9.6],
+  ['balde', 28, 13.6],
+  ['lenha', 20.4, 29],
+  ['caixote', 20.3, 27.8],
+  ['mural', 9.6, 25.2], // Ana's fishing orders, beside her front door (#328).
+  ['florzinhas_g', 5.6, 25.8],
+  ['florzinhas_m', 5.0, 17],
   ['florzinhas_g', 10.3, 4.8],
-  ['cerca-curta', 10.6, 20.4],
+  ['cerca-curta', 5, 29.2],
+  ['cerca-curta', 6.15, 29.2],
+  ['cerca-curta', 7.3, 29.2],
+  ['tora', 14.6, 29.6],
+  ['pilha-de-lenha', 14.2, 28],
+  ['fardo-de-feno', 30.4, 17.4],
+  ['canteiro-de-margaridas', 26.2, 4.4],
+  ['canteiro-de-margaridas', 9.8, 23.4],
+  ['banco', 10.9, 12.0],
+  ['banco', 9.6, 28.9],
+  ['florzinhas_g', 26, 7],
+  ['florzinhas_m', 19.4, 8.6],
+  ['florzinhas_g', 4.4, 19],
+  ['florzinhas_p', 7, 13],
+  ['tufo_flor', 6.6, 16],
+  ['tufo_g', 2.2, 22],
+  ['tufo_capim', 13.8, 24],
+  ['tufo_g', 24, 11],
+  ['tufo_ralo', 26.6, 12],
+  ['tufo_flor', 24, 14],
+  ['tufo_m', 23, 30],
+  ['tufo_g', 24.2, 30.1],
+  ['tufo_g', 25, 21.8],
+  ['tufo_flor', 27, 22],
   // The fair square's edges.
-  ['caixote', 22.85, 17.3],
-  ['barril', 22.95, 18.2],
-  ['tufo_m', 16.6, 22.8],
+  ['caixote', 28.8, 17.3],
+  ['barril', 25.9, 18.2],
+  ['tufo_m', 15.6, 22.8],
   ['florzinhas_p', 22.8, 22.6],
   // Verges along the streets.
   ['tufo_g', 27.4, 30.2],
@@ -232,10 +287,10 @@ const DRESSING: readonly Placed[] = [
   ['tufo_g', 15.5, 13.5],
   ['tufo_p', 18.4, 16.3],
   ['florzinhas_p', 12.6, 12.9],
-  ['tufo_m', 5.4, 5.2],
-  ['tufo_p', 12.4, 6.8],
+  ['tufo_m', 5.4, 4.2],
+  ['tufo_p', 12.4, 6],
   ['tufo_g', 24.5, 18.3],
-  ['tufo_m', 28.8, 21],
+  ['tufo_m', 28.8, 21.2],
   // More grass in clumps beside the verge tufts (Lucas 2026-12-10): tall grass, a flowering tuft, sparse blades.
   ['tufo_capim', 27.9, 30.5],
   ['tufo_ralo', 27, 29.8],
@@ -243,7 +298,7 @@ const DRESSING: readonly Placed[] = [
   ['tufo_ralo', 26.2, 27.2],
   ['tufo_capim', 15.1, 13.9],
   ['tufo_flor', 18.8, 16],
-  ['tufo_ralo', 5.8, 5.6],
+  ['tufo_ralo', 5.2, 4.6],
   ['tufo_capim', 12.8, 6.5],
   ['tufo_ralo', 24.1, 18.6],
   ['tufo_flor', 29.2, 21.3],
@@ -255,7 +310,7 @@ const DRESSING: readonly Placed[] = [
   ['pedrinhas_p', 17.6, 18.7],
   ['pedrinhas_m', 14.6, 12.6],
   ['pedrinhas_p', 9.4, 10.2],
-  ['pedrinhas_g', 6.4, 7.2],
+  ['pedrinhas_g', 7.4, 7.2],
   ['pedrinhas_p', 30.2, 19.6],
 ]
 
@@ -266,34 +321,52 @@ const DRESSING: readonly Placed[] = [
 const LAMPS: readonly Placed[] = [
   ['poste', 30.4, 28.6], // Arrival, by the FAZENDA sign.
   ['poste', 21.21, 22.39], // The fair square, at the bench's end: beside the fountain it closed the way to the stalls (Lucas 2026-12-24).
+  ['poste', 8, 28.8], // Ana's lane.
+  ['poste', 32.6, 16.6], // The forge's yard.
+  ['poste', 6.9, 18.6], // Before Tio Cedinho's house.
+  ['poste', 21.4, 30], // The carpentry lane.
+  ['poste', 20.6, 8.4], // The bandstand's square.
   ['poste', 21.6, 16.2], // Before the venda's door, clear of the fair stall.
 ]
 
 /** Trees round the village, off the streets and clear of the buildings. */
 const TREES: readonly Placed[] = [
-  ['arvore', 3, 15],
-  ['pinheiro', 5, 18],
-  ['arvore', 7, 22],
-  ['arbusto', 10, 25],
-  ['pinheiro', 14, 27],
-  ['arvore', 3, 25],
-  ['pinheiro', 20, 3],
-  ['arvore', 24, 6],
-  ['pinheiro', 26, 10],
-  ['arvore', 22, 9],
-  ['arbusto', 25, 14],
-  ['pinheiro', 18, 28],
-  ['arvore', 6, 28],
-  ['arbusto', 2, 20],
-  ['arvore', 16, 30],
-  ['pinheiro', 24, 30],
-  ['arbusto', 30, 26],
-  ['arvore', 31, 23],
-  ['pinheiro', 29, 14],
+  ['arvore', 12, 16.4],
+  ['pinheiro', 10.2, 13.8],
+  ['arvore_larga', 8.6, 15.8],
+  ['arbusto', 9.8, 20.4],
+  ['pinheiro', 14, 18.2],
+  ['arvore', 1, 22.5],
+  ['pinheiro', 1.2, 25],
+  ['arvore', 2, 31],
+  ['pinheiro', 6, 31.8],
+  ['pinheiro', 8.4, 32],
+  ['arbusto', 13.4, 32],
+  ['arbusto', 3.6, 30.2],
+  ['arvore', 11.2, 18.6],
+  ['arbusto', 7.6, 18.4],
+  ['arbusto', 22, 26],
+  ['arbusto', 23.8, 27.4],
+  ['arbusto', 32, 24],
+  ['pinheiro', 31, 27.6],
+  ['pinheiro', 17, 1.6],
+  ['arvore', 19, 1.2],
+  ['pinheiro', 16.6, 10],
+  ['arvore', 18.6, 10.2],
+  ['arvore_larga', 27.8, 3],
+  ['pinheiro', 29.8, 5],
+  ['arvore', 31.6, 2.5],
+  ['arbusto', 28.2, 6.6],
+  ['arvore_alta', 31.6, 7],
+  ['pinheiro', 25, 1.5],
   ['arbusto', 16.6, 0.6],
+  ['arbusto', 2, 8],
+  ['arvore', 2.3, 5],
+  ['pinheiro', 1.4, 10.4],
+  ['arbusto', 20.4, 24.8],
 ]
 /** Trees keep this far (tiles) from streets and buildings. */
-const TREE_CLEARANCE_TILES = 1.5
+const TREE_CLEARANCE_TILES = 0.6
 
 /** Village coordinates to map coordinates (the forest border comes first). */
 const shiftRect = (r: CellRect): CellRect => ({

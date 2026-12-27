@@ -6,8 +6,9 @@ review. Numbers marked *to balance* go to the balance sims before they are final
 
 ## 1. Layout: the slope (ladeira)
 
-Chosen from four options (central plaza, slope, crossroads, riverside). The village is one street that climbs the
-portrait screen, so the camera mostly moves up and down, never sideways.
+Chosen from four options (central plaza, slope, crossroads, riverside). Until 2026-12-27 everything stood along one
+street inside the portrait column; Lucas asked for it to spread over the whole map, so the slope is now the middle of
+a village with a west and an east side. The sketches below show the first layout.
 
 ![Village map sketch](village/b2-mapa.png)
 ![The three portrait phone frames: arrival, climbing, top](village/b2-telas-celular.png)
@@ -15,15 +16,20 @@ portrait screen, so the camera mostly moves up and down, never sideways.
 The sketches show positions only, not art. The real map is a Tiled `.tmj` with atelier pieces.
 
 - **Size:** about 33x33 tiles, about 2 phone screens tall. Smaller than the farm (36x36).
-- **Bottom (arrival):** the road from the farms enters at the bottom. Tio Cedinho's carpentry on the left and Dona Cida's
-  forge on the right, both inside the portrait column.
-- **Middle: the fair square (largo)**, visible on the arrival screen. Tia Lurdinha's venda with the fair stall at
-  its door, the mural, a bench and a fountain, about 1 tile apart, off the walking line, room for about 10 players.
-- **Climbing:** Ana's house beside the street.
-- **Top: the chapel square.** The chapel (ruin) with a tall bell tower, the bandstand (coreto, ruin) and Tio
-  Cedinho's house.
-- **Exits:** farms (bottom), forest/mata (right, from the fair square), river (top left). The lane at the top right ends in a rest corner (bench, lamp, flowers); the mine it led to moved to the Morro (Lucas 2026-12-26).
-- **Walk from the gate** (3.2 tiles/s): venda 6 s, fair 7 s, Ana 7 s, Tio Cedinho 11 s, chapel 12 s.
+- **Middle (the slope):** the road from the farms enters at the bottom and climbs to the fair square (Tia Lurdinha's
+  venda and fair stall, a bench and the fountain, off the walking line, room for about 10 players) and on
+  to the chapel square with the ruined chapel and its tall bell tower.
+- **Order board:** by the road at the arrival, between the carpentry and the village's sign, so everyone passes it (Lucas
+  2026-12-27).
+- **West side:** a lane left of the arrival leads to Tio Cedinho's carpentry; past it a loop goes by Ana's house and Tio
+  Cedinho's house and comes out at the chapel square.
+- **East side:** along the road to the forest, Patricia's stall and Dona Cida's forge with its yard. Above them the
+  bandstand (coreto, ruin) has a square of its own, joined to the chapel square and to the forest road.
+- **The werewolf's dance** is drawn left of the bandstand's steps (`danceSpot`): keep that ground free of props
+  (`BandstandDance.test.ts` checks it).
+- **Exits:** farms (bottom), forest/mata (right, from the fair square). The lane at the top right ends in a rest corner (bench, lamp, flowers); the mine it led to moved to the Morro (Lucas 2026-12-26).
+- **Walk from the gate** (3.2 tiles/s): carpentry 7 s, Patricia 7 s, order board 8 s, fair 8 s, forge 9 s, Ana 10 s, bandstand
+  12 s, chapel 13 s.
 - **First visit:** the bell tower is not on the arrival screen, so the camera pans up to it once and comes back.
 - **Entry beat** *(proposed)*: every entry shows the village name card for 1.5 s; on the first visit Tio Cedinho
   meets you at the gate with one line. The village is called **Vila do Sino** (Lucas, 2026-12-07), after the chapel bell.
@@ -35,7 +41,8 @@ Layout rules (critic, apply to every village map and building):
 - No door, NPC post or tappable object sits screen-above a building that would hide it. Doors are on the faces
   turned to the camera; each NPC stands in front of their door.
 - At least 1 tile between tappable things, so a tap never opens the wrong bubble.
-- Keep NPCs and tappables inside the portrait column, not at its edges (notch, thumb).
+- A place's NPC, door and board fit together on one portrait screen; the places themselves are spread out.
+- A board belongs to the nearest shop within `SHOP_BOARD_RADIUS_TILES`: keep each beside its own.
 - The arrival screen shows only village (ground continues below the gate, no black void).
 
 ## 2. One village for everyone
@@ -66,9 +73,9 @@ Layout rules (critic, apply to every village map and building):
 |---|---|---|
 | Tia Lurdinha | Venda + fair stall at its door; Tio Cedinho's house at night | Tio Cedinho's wife and Patricia's mother. Sells fixed basics and the daily fair; "Procura-se" requests. Good food, vitamins and herbs are her answer to everything, never spells |
 | Patricia | The animals' stall; her parents' house at night | Their daughter. Sells hens, cows and goats |
-| Dona Cida | Forge (bottom right) | The blacksmith: daughter who took over her father's forge; crafts tools to order |
-| Ana | Her house (climbing) | Tio Cedinho’s niece and the player’s cousin. She talks about fishing and her cats Pancho, Pantufa and Pandora. Her prize fish grows with each retelling. |
-| Tio Cedinho | Carpentry (bottom left) by day; his house (top) at night | Tia Lurdinha's husband. Story, daily coffee, orders, and big repairs with a real-time timer. Chucro and hardworking, retired but never still; coffee by day, his own craft beer once the work is done |
+| Dona Cida | Forge (east side) | The blacksmith: daughter who took over her father's forge; crafts tools to order |
+| Ana | Her house (west side) | Tio Cedinho’s niece and the player’s cousin. She talks about fishing and her cats Pancho, Pantufa and Pandora. Her prize fish grows with each retelling. |
+| Tio Cedinho | Carpentry (left of the arrival) by day; his house (west side) at night | Tia Lurdinha's husband. Story, daily coffee, orders, and big repairs with a real-time timer. Chucro and hardworking, retired but never still; coffee by day, his own craft beer once the work is done |
 | Danilo | Not in the village | Collects the shipping box at midnight and delivers letters on the same round |
 
 ## 5. Buying and selling

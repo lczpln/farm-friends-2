@@ -23,6 +23,8 @@ const SNEEZE_MS = 700
 const LINE_MS = 3500
 const NAP_MS = 24_000
 const REST_MS = 5000
+/** The first stop: on the lane this far short of Patricia, near enough to make her sneeze. */
+const PAST_PATRICIA_TILES = 2
 
 /** Try straight away first, then fan out if a building or the fountain is behind the walker. */
 function escape(grid: CollisionGrid, from: Vec2, other: Vec2, tiles: number): Vec2 {
@@ -57,8 +59,9 @@ export class VillageCat {
     this.open = isVillageOpen(brazilMinuteOfDay(now))
     this.square = map.spawns.get(strollSpawn(0))!
     const south = map.spawns.get(npcSpawn('cedinho', 'posto'))!
+    const stall = map.spawns.get(npcSpawn('patricia', 'posto'))!
     this.route = [
-      map.spawns.get(strollSpawn(1))!,
+      { x: stall.x - PAST_PATRICIA_TILES, y: stall.y },
       map.spawns.get(npcSpawn('ana', 'casa'))!,
       map.spawns.get(npcSpawn('cedinho', 'casa'))!,
       map.spawns.get(strollSpawn(3))!,
