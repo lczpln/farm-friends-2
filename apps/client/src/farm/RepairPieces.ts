@@ -8,9 +8,9 @@ import {
   type GardenId,
   ESTUFA_SIDES,
   hasWeatherStationSite,
+  REPAIR_FRAMES,
   repairFrame,
   repairOfFrame,
-  REPAIRS,
   type GameMap,
   type MapPiece,
   type RepairId,
@@ -126,10 +126,11 @@ export class RepairPieces {
     if (this.parts.house.relocate()) this.site?.relocate()
   }
 
-  /** Whether the piece on screen is the mended one: only then may it be moved, never during the work's last show. */
+  /** Whether the piece on screen is a finished one: only then may it be moved, never during the work or its last show. */
   looksMended(repair: RepairId): boolean {
     const image = this.imageOf(repair)
-    return !!image && pieceNameOf(image) === repairFrame(repair, REPAIRS[repair].length)
+    if (!image?.visible || this.workingOn(repair) || this.site?.repairInProgress?.repair === repair) return false
+    return !!REPAIR_FRAMES[repair]?.slice(1).includes(pieceNameOf(image))
   }
 
   /** The piece's bubble: its own icon and its name under it. */

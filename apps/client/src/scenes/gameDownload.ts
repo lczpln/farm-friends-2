@@ -21,6 +21,11 @@ async function register() {
 }
 let registration = cacheEnabled ? register() : undefined
 
+/** The game's worker, or none where the browser refused it or this build has none. */
+export async function gameWorker(): Promise<ServiceWorkerRegistration | undefined> {
+  return registration
+}
+
 function canPrune(): Promise<boolean> {
   const controller = navigator.serviceWorker.controller
   if (!controller) return Promise.resolve(false)

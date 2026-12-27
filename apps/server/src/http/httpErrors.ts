@@ -24,6 +24,7 @@ export const HTTP_ERROR_CODE = {
   bodyTooLarge: 'corpo-grande-demais',
   invalidClock: 'relogio-invalido',
   invalidReport: 'relatorio-invalido',
+  invalidDevice: 'aparelho-invalido',
   protocolOutdated: 'versao-antiga',
   internal: 'erro-interno',
 } as const

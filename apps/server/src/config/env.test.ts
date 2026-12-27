@@ -35,6 +35,18 @@ describe('loadServerConfig', () => {
     expect(loadServerConfig({ ...base, [ENV.devLogin]: '1' }).devLogin).toBe(true)
   })
 
+  it('sends notifications only with both VAPID keys and an address to answer to', () => {
+    const keys = { [ENV.vapidPublicKey]: 'public', [ENV.vapidPrivateKey]: 'private' }
+    expect(loadServerConfig(PRODUCTION_ENV).push).toBeNull()
+    expect(loadServerConfig({ ...PRODUCTION_ENV, ...keys }).push).toEqual({
+      publicKey: 'public',
+      privateKey: 'private',
+      subject: PRODUCTION_ENV[ENV.clientOrigin],
+    })
+    expect(() => loadServerConfig({ ...PRODUCTION_ENV, ...keys, [ENV.vapidPrivateKey]: '' })).toThrow(ConfigError)
+    expect(() => loadServerConfig({ ...PRODUCTION_ENV, ...keys, [ENV.vapidSubject]: 'eu' })).toThrow(ConfigError)
+  })
+
   it('runs development without Google credentials', () => {
     expect(loadServerConfig({ [ENV.databaseUrl]: 'postgres://localhost/ff2' }).auth.google).toBeNull()
   })

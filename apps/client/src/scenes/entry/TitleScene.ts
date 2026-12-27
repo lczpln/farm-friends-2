@@ -12,6 +12,7 @@ import { AUDIO_MANIFEST_KEY } from '../../constants/audio'
 import type { SoundManifest } from '../../audio/soundManifest'
 import type { AssetPack } from '../../entities/characterPack'
 import { entrySplash } from '../../ui/entrySplash'
+import { askAboutAlerts } from '../../push/askAboutAlerts'
 import { sendPageSplashBehind } from '../../ui/pageSplash'
 import { SCENE_KEY } from '../../constants/scenes'
 import { addText, retext } from '../../ui/entryText'
@@ -125,7 +126,8 @@ export class TitleScene extends Phaser.Scene {
       return
     }
     const step = nextEntryStep(result.session, result.profile)
-    if (step !== 'farm') this.loading.finish(() => undefined, false)
+    if (step === 'farm') await askAboutAlerts(this)
+    else this.loading.finish(() => undefined, false)
     goToStep(this, step, result.profile, this.loading.checkpoint())
   }
 

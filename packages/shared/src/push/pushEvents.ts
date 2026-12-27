@@ -1,0 +1,43 @@
+import { HOUR_MS, MINUTE_MS } from '../constants/time'
+
+/** What the game may tell a player on their phone while they are away. */
+export const PUSH_EVENT = {
+  /** The guard dog barks: somebody started to rob the farm. */
+  dogBark: 'dog-bark',
+} as const
+export type PushEvent = (typeof PUSH_EVENT)[keyof typeof PUSH_EVENT]
+
+/** One notification as the service worker shows it. */
+export interface PushMessage {
+  title: string
+  body: string
+  /** The picture, a file of the client's `public/pwa/`. */
+  icon: string
+  /** A newer notification with the same tag takes the older one's place on the phone. */
+  tag: PushEvent
+}
+
+export interface PushSheet {
+  message: PushMessage
+  /** How long the push service keeps it for a phone that is off: past this it is old news. */
+  keepMs: number
+  /** Whether it is worth waking the phone for at once. */
+  urgent: boolean
+  /** The same news about the same thing is not told again within this time. */
+  quietMs: number
+}
+
+/** Every notification of the game. A new one is a line in `PUSH_EVENT`, its sheet here and a `push.tell` where it happens. */
+export const PUSH_SHEETS: Readonly<Record<PushEvent, PushSheet>> = {
+  [PUSH_EVENT.dogBark]: {
+    message: {
+      title: 'Au! Au! Au!',
+      body: 'Tem alguém roubando a sua fazenda!',
+      icon: 'cachorro-192.png',
+      tag: PUSH_EVENT.dogBark,
+    },
+    keepMs: HOUR_MS,
+    urgent: true,
+    quietMs: 10 * MINUTE_MS,
+  },
+}

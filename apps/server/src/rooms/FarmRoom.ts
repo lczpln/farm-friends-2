@@ -133,6 +133,8 @@ import {
   victimDayLimit,
   countToday,
   type EpochMs,
+  hasGuardDog,
+  PUSH_EVENT,
   THEFT_EVENT,
   THEFT_REFUSAL,
   type CommandOutcome,
@@ -153,6 +155,7 @@ import { seatHeld } from './presence'
 import { answerTravel } from './travel'
 import { CastLines } from './castLines'
 import { applyMove, isRecord } from './walking'
+import type { PlayerPush } from '../push/PushService'
 import { openRoomVoice } from '../voice/roomVoice'
 import type { WorldMaps } from './worldMaps'
 import { beginningOf, deedOf, type DeedScene } from './farmDeeds'
@@ -171,6 +174,8 @@ export interface FarmRoomDeps extends MapRoomDeps {
   random: () => number
   /** The world sky (#300); rooms tell their players the sky at their point. */
   weather?: SkySource & SoilSource
+  /** Notifications for players who are away; none on a server without the VAPID keys. */
+  push?: PlayerPush
 }
 
 /** What the room is created for: one farm, by its owner's id. */
@@ -254,6 +259,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     take: (sessionId, u, v, target) => this.takeUnit(sessionId, u, v, target),
     broadcast: (notice) => {
       this.markTheft(notice)
+      if (notice.event === THEFT_EVENT.started) this.barkToOwner(notice.sessionId)
       this.broadcast(
         FARM_MSG.theft,
         notice.event === THEFT_EVENT.caught ? { ...notice, waitMs: theftWait(this.deps.now()) } : notice,
@@ -1011,6 +1017,12 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     }
     this.state.thieves.set(notice.sessionId, notice.event === THEFT_EVENT.started || (!!visit.last && !visit.caught))
     this.deps.store.markPlayerDirty(thief.id)
+  }
+
+  /** The guard dog barks at a theft (#191); an owner who is away hears him on their phone. */
+  private barkToOwner(thiefSession: string): void {
+    const thief = this.state.farmers.get(thiefSession)
+    if (thief && hasGuardDog(this.farm.doc)) void this.deps.push?.tell(this.ownerId, PUSH_EVENT.dogBark, thief.playerId)
   }
 
   /** A visiting friend starts taking from a ripe plot; the owner never steals from themselves. */

@@ -576,7 +576,7 @@ export const THEFT_GUIDE = {
     title: 'O cachorro de guarda',
     repair: (level: number, price: string, wood: string, work: string): string =>
       `O cachorro chega assim que a casinha dele for consertada. Peça a obra ao Tio Cedinho na carpintaria a partir do nível ${level}: custa ${price}, ${wood} de lenha e ${work} de trabalho.`,
-    bark: 'Ele late na hora em que alguém começa a roubar. Se você estiver na fazenda (mesmo dentro de casa), o retrato dele aparece com “Au! Au! Au!”.',
+    bark: 'Ele late na hora em que alguém começa a roubar. Se você estiver na fazenda (mesmo dentro de casa), o retrato dele aparece com “Au! Au! Au!”. Se estiver fora do jogo, o aviso chega como notificação no seu aparelho: ligue em Menu > Configurações > Notificações. No iPhone, adicione antes o jogo à Tela de Início.',
     only: 'O cachorro só avisa: quem corre atrás do ladrão é você. Sem ele, os roubos funcionam do mesmo jeito, só não há alerta.',
   },
   /** What people may type to find each block. */
@@ -584,7 +584,7 @@ export const THEFT_GUIDE = {
     all: 'roubo roubar ladrão máscara',
     limits: 'roubo roubar ladrão proteção proteger',
     recover: 'roubo roubar ladrão recuperar pegar de volta',
-    dog: 'roubo roubar ladrão cachorro cão latido latir proteção casinha',
+    dog: 'roubo roubar ladrão cachorro cão latido latir proteção casinha notificação notificações aviso',
   },
 } as const
 
