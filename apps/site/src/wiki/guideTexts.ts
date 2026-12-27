@@ -216,7 +216,7 @@ export const REPAIR_USE: Partial<Record<RepairId, string>> = {
   monjolo: `Moenda de milho: coloque ${MONJOLO.units} milhos da mesma qualidade e volte em ${MONJOLO.hours} horas para retirar o fubá. Ele mantém as estrelas do milho e vale ${MONJOLO.price} réis sem estrelas no caixote.`,
   casinha: 'Traz o cachorro de guarda, que late para avisar quando alguém tenta roubar sua fazenda.',
   estacao:
-    'Mostra a chance de chuva. Com as melhorias, passa a informar também quanto choveu e quanto tempo uma rega vai durar.',
+    'Mostra a chance de chuva. Com as melhorias, passa a informar também quanto choveu e quanto tempo uma rega vai durar. Depois de pronta, pode mudar de lugar pelo botão Mover, menos durante uma melhoria.',
   ponte: 'Libera o acesso ao Rio da estrada, onde todos os jogadores podem pescar juntos.',
   estufa: 'Cria canteiros protegidos do frio, do calor e da chuva. Cada melhoria amplia a área interna.',
   bica: 'Rega automaticamente a própria horta. Toque na bica da horta desejada para pedir o conserto ou uma melhoria — cada etapa alcança mais fileiras.',
@@ -273,7 +273,7 @@ export const COOKING = {
 export const DECORATE = {
   title: 'Como enfeitar a fazenda',
   place: 'Abra a Bolsa, selecione o enfeite e toque em Colocar. Arraste até o local desejado e confirme.',
-  move: 'Para reorganizar depois, toque na peça e escolha Mover — isso também funciona para a horta, o caixote, a casinha do cachorro consertada (ele vai junto) e outras estruturas. Enfeites podem voltar para a Bolsa usando Guardar.',
+  move: 'Para reorganizar depois, toque na peça e escolha Mover — isso também funciona para a horta, o caixote, a casinha do cachorro consertada (ele vai junto), a estação do tempo pronta e outras estruturas. Enfeites podem voltar para a Bolsa usando Guardar.',
   path: 'O jogo não permite bloquear caminhos nem ocupar a frente da porteira ou da caixa de correio.',
   indoors:
     'Dentro de casa, do galinheiro e do celeiro você pode colocar máquinas e enfeites marcados como “dentro de casa”.',

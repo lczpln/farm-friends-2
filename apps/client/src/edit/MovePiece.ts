@@ -39,6 +39,7 @@ import {
   gardenPiece,
   GARDEN_START,
   type PlacementRefusal,
+  stationAsBuilt,
   type Vec2,
 } from '@ff2/shared'
 import type { GameAudio } from '../audio/GameAudio'
@@ -90,6 +91,8 @@ interface Move {
   fixed?: boolean
   decoration?: PlaceableId
   piece: MapPiece
+  /** The piece with the ground it covers as built, where that differs (the weather station's instruments). */
+  built?: MapPiece
   image: Phaser.GameObjects.Image | Phaser.GameObjects.Container
   landGarden?: () => void
   ref: MoveRef
@@ -212,8 +215,9 @@ export class MovePiece {
     walker.stopFollowing()
     const ref = piece.id >= PLACED_PIECE_FIRST_ID ? { placed: id } : { map: id }
     const attachment = guardDogBy(session.store.doc, piece)
-    const view = new MoveView(this.scene, piece, image, shadows, { attachment })
-    const move: Move = { piece, image, ref, view, position: piece.position, refusal: null, phase: 'drag' }
+    const built = stationAsBuilt(session.wilds.map ?? map, piece, session.store.doc)
+    const view = new MoveView(this.scene, piece, image, shadows, { attachment, built })
+    const move: Move = { piece, built, image, ref, view, position: piece.position, refusal: null, phase: 'drag' }
     this.move = move
     this.check(move)
     audio.play(SOUND.pieceLift)
@@ -456,7 +460,7 @@ export class MovePiece {
     // a subpixel of screen rounding cannot move the item a row on a horizontal drag.
     const scale = this.p.interior()?.roomScale ?? 1
     const target = vec2(start.x + Math.round(delta.x / scale), start.y + Math.round(delta.y / scale))
-    const position = snappedPosition(m.piece, target, this.p.session.wilds.map)
+    const position = snappedPosition(m.built ?? m.piece, target, this.p.session.wilds.map)
     if (same(position, m.position)) return
     m.position = position
     this.check(m)
