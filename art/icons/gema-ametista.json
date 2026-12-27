@@ -1,0 +1,53 @@
+{
+ "id": "gema-ametista",
+ "label": "Ametista",
+ "outline": {
+  "place": "outside"
+ },
+ "note": "Mine gem (floors 16 and deeper): a cluster of crystal points; the frame is the item id.",
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "h": "#f9ecff",
+   "l": "#d09cf0",
+   "m": "#a35cd0",
+   "d": "#7440a8",
+   "e": "#54287f"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "...............he...............",
+   "..............hlle..............",
+   ".............hhllee.............",
+   "............hhhlleee............",
+   "...........hhhhllleee...........",
+   "...........llhlllledd...........",
+   ".......e...lllmmmmddd...........",
+   "......hle..lllmmmmddd...........",
+   ".....hhlee.lllmmmmddd...........",
+   "....hhhlleelllmmmmddd...hl......",
+   "....lhhlleelllmmmmddd..hhle.....",
+   "....lllmmmdlllmmmmddd.hhllee....",
+   ".....llmmmdlllmmmmdddlhhllee....",
+   ".....llmmmdlllmmmmdddllllldd....",
+   ".....llmmmdlllmmmmdddllmmmdd....",
+   ".....llmmmdlllmmmmdddllmmmd.....",
+   ".....lllmmdlllmmmmdddllmmdd.....",
+   ".....lllmmmlllmmmmdddlmmmdd.....",
+   "......llmmmlllmmmmdddlmmmdd.....",
+   ".......lmmmlllmmmmdddlmmmd......",
+   "........mmmlllmmmmddd.mm........",
+   ".............lmmmmdd............",
+   "..............mmmm..............",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

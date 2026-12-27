@@ -16,13 +16,14 @@ import {
 const floors = Array.from({ length: MINE_FLOORS }, (_, index) => index + 1)
 
 describe("A Lavra's numbers", () => {
-  it('has 15 floors in 3 bands of 5 and 10 rocks per floor', () => {
-    expect(MINE_FLOORS).toBe(15)
-    expect(MINE_BANDS).toBe(3)
+  it('has 30 floors in 6 bands of 5 and 10 rocks per floor', () => {
+    expect(MINE_FLOORS).toBe(30)
+    expect(MINE_BANDS).toBe(6)
     expect(bandOfFloor(1)).toBe(0)
     expect(bandOfFloor(MINE_FLOORS_PER_BAND)).toBe(0)
     expect(bandOfFloor(6)).toBe(1)
     expect(bandOfFloor(15)).toBe(2)
+    expect(bandOfFloor(30)).toBe(5)
     expect(MINE_ROCKS_PER_FLOOR).toBe(10)
   })
 
@@ -34,12 +35,15 @@ describe("A Lavra's numbers", () => {
     }
   })
 
-  it('opens each ore at its floor: silver from floor 4, gold from floor 9, copper everywhere', () => {
+  it('opens each ore at its floor: silver 4, gold 9, amethyst 16, topaz 21, diamond 26, copper everywhere', () => {
     for (const floor of floors) {
       const odds = oreOdds(floor)
       expect(odds[MINE_ORE.copper]).toBeGreaterThan(0)
       expect(odds[MINE_ORE.silver] > 0).toBe(floor >= 4)
       expect(odds[MINE_ORE.gold] > 0).toBe(floor >= 9)
+      expect(odds[MINE_ORE.amethyst] > 0).toBe(floor >= 16)
+      expect(odds[MINE_ORE.topaz] > 0).toBe(floor >= 21)
+      expect(odds[MINE_ORE.diamond] > 0).toBe(floor >= 26)
     }
   })
 
@@ -52,14 +56,10 @@ describe("A Lavra's numbers", () => {
     expect(oreOdds(15).silver).toBeCloseTo(25, 9)
     expect(oreOdds(9).gold).toBe(2)
     expect(oreOdds(15).gold).toBeCloseTo(12.02, 9)
-  })
-
-  it('has only copper and a little silver in the first band, and all ores from the second band on', () => {
-    const bandHas = (band: number, ore: (typeof MINE_ORES)[number]) =>
-      floors.filter((floor) => bandOfFloor(floor) === band).some((floor) => oreOdds(floor)[ore] > 0)
-    expect(bandHas(0, MINE_ORE.gold)).toBe(false)
-    expect(bandHas(0, MINE_ORE.silver)).toBe(true)
-    for (const band of [1, 2]) for (const ore of MINE_ORES) expect(bandHas(band, ore)).toBe(true)
+    expect(oreOdds(16)).toMatchObject({ copper: 26, silver: 25, gold: 10, amethyst: 3, topaz: 0, diamond: 0 })
+    expect(oreOdds(21).topaz).toBe(2)
+    expect(oreOdds(26).diamond).toBe(1)
+    expect(oreOdds(30)).toMatchObject({ copper: 18, silver: 25, gold: 5, amethyst: 7, topaz: 5, diamond: 2 })
   })
 
   it('takes more hits the harder the ore and fewer with a better pickaxe, a big rock always 2 more (Lucas 2026-12-26)', () => {
@@ -86,6 +86,12 @@ describe("A Lavra's numbers", () => {
         [2, 5],
         [3, 4],
       ],
+      amethyst: [
+        [2, 6],
+        [3, 5],
+      ],
+      topaz: [[3, 7]],
+      diamond: [[3, 12]],
     }
     for (const ore of MINE_ORES) {
       for (const [tier, hits] of small[ore]) {
@@ -95,10 +101,13 @@ describe("A Lavra's numbers", () => {
     }
   })
 
-  it('asks for the iron pickaxe on stone and copper, bronze (Nível 10) on silver and prata (Nível 22) on gold (#182)', () => {
+  it('asks for the iron pickaxe on stone and copper, bronze on silver, prata on gold and amethyst, ouro on topaz and diamond (#182)', () => {
     expect(pickaxeForOre(MINE_ORE.stone)).toEqual({ tier: 0, level: 0 })
     expect(pickaxeForOre(MINE_ORE.copper)).toEqual({ tier: 0, level: 0 })
     expect(pickaxeForOre(MINE_ORE.silver)).toEqual({ tier: 1, level: 10 })
     expect(pickaxeForOre(MINE_ORE.gold)).toEqual({ tier: 2, level: 22 })
+    expect(pickaxeForOre(MINE_ORE.amethyst)).toEqual({ tier: 2, level: 22 })
+    expect(pickaxeForOre(MINE_ORE.topaz)).toEqual({ tier: 3, level: 41 })
+    expect(pickaxeForOre(MINE_ORE.diamond)).toEqual({ tier: 3, level: 41 })
   })
 })

@@ -85,10 +85,10 @@ describe('hitting a mine rock', () => {
   it('breaks a rock in the blows its ore, size and pickaxe ask for, spending 2 energy each', () => {
     for (const ore of Object.values(MINE_ORE)) {
       for (const rock of [rockOf(ore), bigRockOf(ore)]) {
-        const doc = miner(15, 2)
+        const doc = miner(41, 3)
         const before = energyAt(doc.energy, T0)
         expect(breakRock(doc, rock).broken).toBe(true)
-        expect(before - energyAt(doc.energy, T0)).toBe(hitsToBreak(rock, 2) * MINE_ENERGY_PER_HIT)
+        expect(before - energyAt(doc.energy, T0)).toBe(hitsToBreak(rock, 3) * MINE_ENERGY_PER_HIT)
       }
     }
   })
@@ -115,9 +115,9 @@ describe('hitting a mine rock', () => {
     for (const ore of Object.values(MINE_ORE)) {
       for (const rock of [rockOf(ore), bigRockOf(ore)]) {
         const { min, max } = yieldOfRock(rock)
-        const most = miner(15, 2)
+        const most = miner(41, 3)
         breakRock(most, rock, MOST)
-        const least = miner(15, 2)
+        const least = miner(41, 3)
         breakRock(least, rock, LEAST)
         expect(countOf(most.inventory, itemOfOre(ore))).toBe(max)
         expect(countOf(least.inventory, itemOfOre(ore))).toBe(min)

@@ -1,7 +1,7 @@
 {
  "id": "rocha",
  "label": "Rocha (limpar com picareta)",
- "note": "Clearable: an outlined volume with a ground shadow; small breaks with the first pickaxe, big needs a better one. Ore rocks (#188): presets \"<size> <metal>\" use the \"-veio\" models, whose vein facets (\"veio\" on the small; \"veios-1\" turned to the eye and \"veios-2\" on top of the big) take ore nuggets drawn in copper (@laranja lit, @tijolo shaded, @couve patina), swapped for silver and gold.",
+ "note": "Clearable: an outlined volume with a ground shadow; small breaks with the first pickaxe, big needs a better one. Ore rocks (#188): presets \"<size> <metal>\" use the \"-veio\" models, whose vein facets (\"veio\" on the small; \"veios-1\" turned to the eye and \"veios-2\" on top of the big) take ore nuggets drawn in copper (@laranja lit, @tijolo shaded, @couve patina), swapped for silver and gold. Gems (mine floors 16 to 30): the same models, the vein stamped with crystal points instead of nuggets.",
  "glb": {
   "file": "models/rocha-pequena.glb",
   "unit": 2,
@@ -208,6 +208,246 @@
     "laranja": "milho",
     "tijolo": "palha",
     "couve": "janela"
+   }
+  },
+  "Pequena Ametista": {
+   "glb": {
+    "file": "models/rocha-pequena-veio.glb",
+    "stamps": {
+     "veio": {
+      "rows": [
+       "....o.....",
+       "...oho....",
+       "..ohldo...",
+       "..ohldooo.",
+       ".oohldoho.",
+       "ohohldhldo",
+       "ohlhldhldo",
+       ".oddlddddo",
+       "..ooooooo."
+      ],
+      "legend": {
+       "o": "@contorno",
+       "h": "#f3dcff",
+       "l": "#b673dc",
+       "d": "#6b3a9c"
+      },
+      "replace": "none",
+      "minPx": 2
+     }
+    }
+   }
+  },
+  "Pequena Topazio": {
+   "glb": {
+    "file": "models/rocha-pequena-veio.glb",
+    "stamps": {
+     "veio": {
+      "rows": [
+       "....o.....",
+       "...oho....",
+       "..ohldo...",
+       "..ohldooo.",
+       ".oohldoho.",
+       "ohohldhldo",
+       "ohlhldhldo",
+       ".oddlddddo",
+       "..ooooooo."
+      ],
+      "legend": {
+       "o": "@contorno",
+       "h": "#ffecc8",
+       "l": "#ff9c62",
+       "d": "#c4506e"
+      },
+      "replace": "none",
+      "minPx": 2
+     }
+    }
+   }
+  },
+  "Pequena Diamante": {
+   "glb": {
+    "file": "models/rocha-pequena-veio.glb",
+    "stamps": {
+     "veio": {
+      "rows": [
+       "....o.....",
+       "...oho....",
+       "..ohldo...",
+       "..ohldooo.",
+       ".oohldoho.",
+       "ohohldhldo",
+       "ohlhldhldo",
+       ".oddlddddo",
+       "..ooooooo."
+      ],
+      "legend": {
+       "o": "@contorno",
+       "h": "#ffffff",
+       "l": "#a9e2f2",
+       "d": "#4b8dbb"
+      },
+      "replace": "none",
+      "minPx": 2
+     }
+    }
+   }
+  },
+  "Grande Ametista": {
+   "glb": {
+    "file": "models/rocha-grande-veio.glb",
+    "unit": 3,
+    "stamps": {
+     "veios-1": {
+      "rows": [
+       ".......o..........",
+       "......oho....o....",
+       ".....ohhlo..oho...",
+       "..o..ohlldo.ohlo..",
+       ".oho.ohlldoohlldo.",
+       ".ohlohhlldoohlldo.",
+       "ohhldohlldohhlddo.",
+       "ohlldohlldohllddo.",
+       ".ohldohllddhldddo.",
+       ".oolddhldddddddo..",
+       "...ooddddodddoo...",
+       ".....oooo.ooo....."
+      ],
+      "legend": {
+       "o": "@contorno",
+       "h": "#f3dcff",
+       "l": "#b673dc",
+       "d": "#6b3a9c"
+      },
+      "replace": "none",
+      "minPx": 2
+     },
+     "veios-2": {
+      "rows": [
+       ".....o........",
+       "....oho...o...",
+       "...ohhlo.oho..",
+       ".o.ohlldoohlo.",
+       "ohoohlldohlldo",
+       "ohldhllddhlddo",
+       ".ooddddoodddo.",
+       "...oooo..ooo.."
+      ],
+      "legend": {
+       "o": "@contorno",
+       "h": "#f3dcff",
+       "l": "#b673dc",
+       "d": "#6b3a9c"
+      },
+      "replace": "none",
+      "minPx": 2
+     }
+    }
+   }
+  },
+  "Grande Topazio": {
+   "glb": {
+    "file": "models/rocha-grande-veio.glb",
+    "unit": 3,
+    "stamps": {
+     "veios-1": {
+      "rows": [
+       ".......o..........",
+       "......oho....o....",
+       ".....ohhlo..oho...",
+       "..o..ohlldo.ohlo..",
+       ".oho.ohlldoohlldo.",
+       ".ohlohhlldoohlldo.",
+       "ohhldohlldohhlddo.",
+       "ohlldohlldohllddo.",
+       ".ohldohllddhldddo.",
+       ".oolddhldddddddo..",
+       "...ooddddodddoo...",
+       ".....oooo.ooo....."
+      ],
+      "legend": {
+       "o": "@contorno",
+       "h": "#ffecc8",
+       "l": "#ff9c62",
+       "d": "#c4506e"
+      },
+      "replace": "none",
+      "minPx": 2
+     },
+     "veios-2": {
+      "rows": [
+       ".....o........",
+       "....oho...o...",
+       "...ohhlo.oho..",
+       ".o.ohlldoohlo.",
+       "ohoohlldohlldo",
+       "ohldhllddhlddo",
+       ".ooddddoodddo.",
+       "...oooo..ooo.."
+      ],
+      "legend": {
+       "o": "@contorno",
+       "h": "#ffecc8",
+       "l": "#ff9c62",
+       "d": "#c4506e"
+      },
+      "replace": "none",
+      "minPx": 2
+     }
+    }
+   }
+  },
+  "Grande Diamante": {
+   "glb": {
+    "file": "models/rocha-grande-veio.glb",
+    "unit": 3,
+    "stamps": {
+     "veios-1": {
+      "rows": [
+       ".......o..........",
+       "......oho....o....",
+       ".....ohhlo..oho...",
+       "..o..ohlldo.ohlo..",
+       ".oho.ohlldoohlldo.",
+       ".ohlohhlldoohlldo.",
+       "ohhldohlldohhlddo.",
+       "ohlldohlldohllddo.",
+       ".ohldohllddhldddo.",
+       ".oolddhldddddddo..",
+       "...ooddddodddoo...",
+       ".....oooo.ooo....."
+      ],
+      "legend": {
+       "o": "@contorno",
+       "h": "#ffffff",
+       "l": "#a9e2f2",
+       "d": "#4b8dbb"
+      },
+      "replace": "none",
+      "minPx": 2
+     },
+     "veios-2": {
+      "rows": [
+       ".....o........",
+       "....oho...o...",
+       "...ohhlo.oho..",
+       ".o.ohlldoohlo.",
+       "ohoohlldohlldo",
+       "ohldhllddhlddo",
+       ".ooddddoodddo.",
+       "...oooo..ooo.."
+      ],
+      "legend": {
+       "o": "@contorno",
+       "h": "#ffffff",
+       "l": "#a9e2f2",
+       "d": "#4b8dbb"
+      },
+      "replace": "none",
+      "minPx": 2
+     }
+    }
    }
   }
  }
