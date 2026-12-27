@@ -44,6 +44,7 @@ import type { Toast } from '../ui/kit/Toast'
 import type { CropLayer } from './CropLayer'
 import { TheftChase } from './TheftChase'
 import type { Player } from '../entities/Player'
+import type { DogStoryParts } from './DogStory'
 import { GuardDog } from './GuardDog'
 import { TheftBar } from './TheftBar'
 import { sameTheftArea, canTakeFrom, holdsForAll, maskHeight } from './theftRules'
@@ -64,6 +65,7 @@ export interface FarmTheftsParts {
   clear: (a: Vec2, b: Vec2) => boolean
   stop: () => void
   blocked: () => boolean
+  story: Pick<DogStoryParts, 'home' | 'store' | 'walker' | 'collision'>
   doghouse: Phaser.GameObjects.Image | undefined
   /** The ground under the doghouse while the owner carries it. */
   doghouseGround: () => Vec2 | undefined
@@ -113,10 +115,15 @@ export class FarmThefts {
   private isAsking = false
   readonly chase: TheftChase
 
-  private readonly dog?: GuardDog
+  readonly dog?: GuardDog
   constructor(private readonly parts: FarmTheftsParts) {
     this.chase = new TheftChase(parts)
-    if (parts.doghouse) this.dog = new GuardDog(parts.scene, parts.doghouse, parts.audio, parts.doghouseGround)
+    if (parts.doghouse)
+      this.dog = new GuardDog(parts.scene, parts.doghouse, parts.audio, parts.doghouseGround, {
+        ...parts.story,
+        room: parts.room,
+        owner: parts.owner,
+      })
     const unsubscribe = onRoomMessage<TheftNotice>(parts.room, FARM_MSG.theft, (notice) => this.heard(notice))
     // During a disconnect this seat can miss the final stopped/done notice.
     const clear = () => {

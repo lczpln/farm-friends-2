@@ -160,6 +160,7 @@ export interface NpcSaidReply extends NpcTalkRequest {
   cidaMemory?: keyof typeof FORGE_LINES
   pandoraEnding?: true
   cedinhoRehearsal?: true
+  dogClue?: true
   prediction?: string
   primeiraLata?: boolean
   doc?: PlayerDoc
