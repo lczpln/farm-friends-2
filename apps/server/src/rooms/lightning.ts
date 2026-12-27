@@ -12,8 +12,8 @@ import {
 } from '@ff2/shared'
 import { SKY_CHECK_MS } from './skyFeed'
 
-/** One chance per outdoor weather check during a storm (on average once in 100 storm minutes). */
-export const LIGHTNING_CHANCE = 0.005
+/** One chance per outdoor weather check during a storm (250 storm minutes on average until the first strike). */
+export const LIGHTNING_CHANCE = 0.002
 export const LIGHTNING_COOLDOWN_MS = HOUR_MS
 const LIGHTNING_ENERGY = 20
 const CAUSO = 'raio-de-sorte'
