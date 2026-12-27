@@ -1,6 +1,10 @@
 import type Phaser from 'phaser'
-import { atDensity, GUARD_DOG_SPOT, repairFrame, type Vec2 } from '@ff2/shared'
+import { atDensity, GUARD_DOG_SPOT, parseRepairsView, repairFrame, type Vec2 } from '@ff2/shared'
 import type { GameAudio } from '../audio/GameAudio'
+import { DogPlaque } from './DogPlaque'
+import type { Player } from '../entities/Player'
+import { WILD_SWING } from '../constants/wilds'
+import { ACTION } from '../constants/interaction'
 import { SOUND } from '../constants/audio'
 import { DEPTH } from '../constants/depth'
 import { CharacterSheets } from '../entities/characterSheets'
@@ -24,6 +28,8 @@ export class GuardDog {
   private until = 0
   private wagAt = 0
   private carried = false
+  private repairs?: string
+  private plaque?: DogPlaque
 
   constructor(
     private scene: Phaser.Scene,
@@ -36,6 +42,7 @@ export class GuardDog {
       this.closed = true
       this.sprite?.destroy()
       this.shadow?.destroy()
+      this.plaque?.destroy()
       this.release?.()
     })
   }
@@ -69,7 +76,20 @@ export class GuardDog {
   get active() {
     return this.house.frame.name === repairFrame('casinha', 1)
   }
-  update(count: number) {
+  update(count: number, repairs?: string) {
+    // Read the confirmed farm nameplate for both owner and visitors. No parsing or drawing per frame.
+    const changed = this.repairs !== repairs
+    const renamed = changed && this.repairs !== undefined && !!this.sprite
+    this.repairs = repairs
+    let celebrate = false
+    if (changed) {
+      const name = parseRepairsView(repairs).dogName
+      if (name) {
+        this.plaque ??= new DogPlaque(this.scene)
+        celebrate = this.plaque.write(name) && renamed
+      }
+    }
+    this.plaque?.follow(this.house, this.active)
     const now = this.scene.time.now
     const arrived = count > this.players
     this.players = count
@@ -78,7 +98,7 @@ export class GuardDog {
       return
     }
     const landed = this.sitByHouse(this.sprite, this.shadow!)
-    if (arrived || landed) {
+    if (arrived || landed || celebrate) {
       this.wag()
       this.audio.play(SOUND.dogHappy)
     } else if (now >= this.wagAt) this.wag()
@@ -97,6 +117,20 @@ export class GuardDog {
     const landed = this.carried && !ground
     this.carried = !!ground
     return landed
+  }
+  /** A brief empty-handed stoop. Walking away interrupts it as for any work cycle. */
+  pet(player: Player) {
+    const { cycle, impactMs, durationMs } = WILD_SWING[ACTION.gather]
+    if (!this.active || !this.sprite || player.isDoing(cycle)) return
+    player.startWork(cycle)
+    this.scene.time.delayedCall(impactMs, () => {
+      if (!player.isDoing(cycle)) return
+      this.wag()
+      this.audio.play(SOUND.dogHappy)
+    })
+    this.scene.time.delayedCall(durationMs, () => {
+      if (player.isDoing(cycle)) player.endWork()
+    })
   }
   private wag() {
     this.sprite?.play('abanar-' + HOME)

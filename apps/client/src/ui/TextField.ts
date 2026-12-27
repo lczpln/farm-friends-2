@@ -107,7 +107,9 @@ export class TextField {
   /** A drawn icon at the slot's right end (the pencil says it can be written in). */
   addIcon(iconId: string): this {
     const right = this.slot.x + Math.floor(this.slot.width / 2)
-    this.icon = addIcon(this.scene, right - ICON_INSET, this.slot.y, iconId).setDepth(this.slot.depth)
+    this.icon = addIcon(this.scene, right - ICON_INSET, this.slot.y, iconId)
+      .setDepth(this.slot.depth)
+      .setScrollFactor(this.slot.scrollFactorX, this.slot.scrollFactorY)
     return this
   }
 

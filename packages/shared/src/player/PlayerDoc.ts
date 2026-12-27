@@ -84,6 +84,8 @@ export interface PlayerDoc {
   rockMarks: RockMark[]
   /** The level reached of each repair of the uncle's farm (version 24, #271); absent = still broken. */
   repairs: Partial<Record<RepairId, number>>
+  /** Absent until the owner names the dog. Travels with its house. */
+  dogName?: string
   /** Tio Cedinho's jobs under way (version 23, #242): done by the clock, never by a timer. One at a time. */
   builds: Build[]
   /** Finished sites awaiting their owner on the farm, oldest first. */
