@@ -367,7 +367,7 @@ function pamonha(): Canvas {
     for (let x = 12; x < 31; x++) if (c.px[y]?.[x] && speck(x, y, 4, 5)) nudge(c, x, y, x % 2 ? 1 : -1)
   // the parcel of husk, folded, and two strips peeled back from its mouth
   leaf(c, [15, 11], [27, 3], 6, 'grama', { base: 0, veins: 3, shadow: 1 })
-  leaf(c, [17, 22], [31, 20], 6, 'grama', { base: -1, veins: 3, shadow: 1 })
+  leaf(c, [17, 22], [30, 20], 6, 'grama', { base: -1, veins: 3, shadow: 1 })
   tiltedBall(c, 11, 18.5, 10, 6.6, -0.4, 'grama', { base: 0, range: 2, cut: (x, y) => x - y * 0.4 > 11, shadow: 1 })
   for (const k of [-4, 0, 4]) line([4, 20 + k * 0.9], [16, 15 + k], (x, y) => nudge(c, x, y, -1))
   leaf(c, [5, 21], [1, 27], 4, 'grama', { base: -1 })
@@ -376,8 +376,8 @@ function pamonha(): Canvas {
     put(c, x, y, 'palha', 1)
     put(c, x + 1, y, 'palha', -1)
   })
-  line([26, 9], [30, 6], (x, y) => put(c, x, y, 'palha', 2))
-  line([28, 12], [31, 11], (x, y) => put(c, x, y, 'palha', 1))
+  line([26, 9], [29, 6], (x, y) => put(c, x, y, 'palha', 2))
+  line([28, 12], [29, 11], (x, y) => put(c, x, y, 'palha', 1))
   return c
 }
 
