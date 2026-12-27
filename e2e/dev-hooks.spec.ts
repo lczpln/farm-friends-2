@@ -491,9 +491,9 @@ test('dev: Tia Lurdinha tells her tale when asked and trades in silence', async 
   // The tab opens at once, the coins of the sale still flying.
   const buying = await settled(owner, (i) => window.__ff2world!.bagTabOnPage(i), 0)
   await owner.mouse.click(buying.x, buying.y)
-  // The feed comes first on the sheet.
-  await owner.waitForFunction(() => window.__ff2world!.bagItem(1) === 'semente-rabanete')
-  const seed = await settled(owner, (i) => window.__ff2world!.bagCellOnPage(i), 1)
+  // The first slot is now a seed. Ready feed belongs to Patricia.
+  await owner.waitForFunction(() => window.__ff2world!.bagItem(0) === 'semente-rabanete')
+  const seed = await settled(owner, (i) => window.__ff2world!.bagCellOnPage(i), 0)
   await owner.mouse.click(seed.x, seed.y)
   await pressShopAction(owner)
   await reis(purse - seedPrice)

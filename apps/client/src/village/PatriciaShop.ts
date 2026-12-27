@@ -1,5 +1,7 @@
 import {
   ANIMAL_OFFERS,
+  COOP_ITEM_ID,
+  RACAO_PRICE,
   checkAnimalPurchase,
   type AnimalKind,
   type AnimalRefusal,
@@ -21,7 +23,7 @@ import { buyDeal } from '../ui/bag/perkPrice'
 import { levelLock } from '../ui/bag/shopModel'
 import { formatReis } from '../ui/formatReis'
 import type { BagView } from '../ui/BagPanel'
-import type { LurdinhaStallParts } from './LurdinhaStall'
+import type { StallTrade } from './StallTrade'
 import type { NpcTalk } from './NpcTalk'
 
 const ANIMALS = ['galinha', 'vaca', 'cabra'] as const
@@ -48,23 +50,26 @@ const DISPLAY = {
 
 /** Animals arrive directly in the coop or barn. The server checks space at the instant of purchase. */
 export class PatriciaShop {
+  private readonly parts: StallTrade['parts']
   private readonly view: BagView
   private pending = false
   private loading = false
 
   constructor(
-    private readonly parts: LurdinhaStallParts,
+    trade: StallTrade,
     private readonly talk: NpcTalk,
   ) {
-    const { room, store } = parts
+    this.parts = trade.parts
+    const { room, store, scene } = this.parts
     this.view = {
       shop: true,
       tabIcon: 'desbloqueio-galinheiro',
       title: () => 'Animais',
       heading: 'Banca da Patricia',
       emptyTitle: 'Sem animais',
-      entries: () =>
-        ANIMALS.filter((kind) => kind === 'galinha' || parts.scene.textures.exists(DISPLAY[kind].artwork.texture)).map(
+      entries: () => [
+        { itemId: COOP_ITEM_ID.racao, quality: 0, qty: 0, label: '' },
+        ...ANIMALS.filter((kind) => kind === 'galinha' || scene.textures.exists(DISPLAY[kind].artwork.texture)).map(
           (kind) => ({
             itemId: kind,
             ...levelLock(store.doc.progress.level < ANIMAL_OFFERS[kind].level, DISPLAY[kind].hint),
@@ -74,9 +79,14 @@ export class PatriciaShop {
             artwork: DISPLAY[kind].artwork,
           }),
         ),
-      nameOf: ({ itemId }) => DISPLAY[itemId as AnimalKind].name,
-      dealOf: ({ itemId }) => buyDeal(store.doc, ANIMAL_OFFERS[itemId as AnimalKind].price, store.now()),
+      ],
+      nameOf: ({ itemId }) => (itemId === COOP_ITEM_ID.racao ? undefined : DISPLAY[itemId as AnimalKind].name),
+      dealOf: ({ itemId }, qty) =>
+        itemId === COOP_ITEM_ID.racao
+          ? buyDeal(store.doc, RACAO_PRICE, store.now(), qty)
+          : buyDeal(store.doc, ANIMAL_OFFERS[itemId as AnimalKind].price, store.now()),
       actionOf: ({ itemId }) => {
+        if (itemId === COOP_ITEM_ID.racao) return trade.buy(this.view, itemId)
         const kind = itemId as AnimalKind
         const refusal = checkAnimalPurchase(store.doc, kind, store.now())
         if (refusal) {
@@ -97,6 +107,7 @@ export class PatriciaShop {
         }
       },
       descriptionOf: ({ itemId }) => {
+        if (itemId === COOP_ITEM_ID.racao) return 'ALIMENTA A CRIAÇÃO'
         const { barn, coop } = store.doc
         if (itemId !== 'galinha')
           return barn.size ? `BAIAS ${barn.animals.length} DE ${barn.size}` : 'PRECISA DE CELEIRO'

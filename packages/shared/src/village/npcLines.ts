@@ -58,7 +58,7 @@ export function nextAnaLine(seen: string[], tip = false): number {
 export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
   patricia: [
     'Oi, oi! Veio ver as galinhas? Tão gordinhas hoje!',
-    'A mãe disse que você passou na banca dela. Leva uma galinha também!',
+    'Tem ração aqui também, viu? Minhas galinhas conhecem o barulho do saco de longe!',
     'O Danilo jura que as minhas galinhas reconhecem ele. Bobo.',
     'A mãe me deu três chás pro espirro. Agora eu espirro hortelã!',
     'O pai me ofereceu um sítio também. Mas quem ia cuidar da bicharada?',

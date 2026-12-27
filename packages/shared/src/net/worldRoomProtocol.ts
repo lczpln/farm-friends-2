@@ -99,8 +99,10 @@ export const VILLAGE_MSG = {
   /** Hen-only clients still get the original response. */
   buyHen: 'buy-hen',
   henResult: 'hen-result',
-  /** client -> server: buy seeds or ready feed at Tia Lurdinha's stall by day. */
+  /** client -> server: buy seeds at Tia Lurdinha's stall by day. */
   stallBuy: 'stall-buy',
+  /** client -> server: buy ready feed at Patricia’s stall. */
+  buyFeed: 'buy-feed',
   /** server -> client: updated doc after a stall sale or purchase, plus any refusal. */
   stallResult: 'stall-result',
   /** client -> server: give réis at the chapel's donation box (#174), any hour. */
@@ -162,6 +164,10 @@ export interface NpcSaidReply extends NpcTalkRequest {
 
 export interface StallSellRequest {
   items: ItemStack[]
+}
+
+export interface BuyFeedRequest {
+  qty: number
 }
 
 export interface StallBuyRequest {
