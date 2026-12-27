@@ -127,6 +127,7 @@ function rocksOfState(state: MineStateView): MineRock[] {
   return [...(state.rocks?.entries() ?? [])].map(([id, rock]) => ({
     id: Number(id),
     ore: rock.ore,
+    size: rock.size,
     x: rock.x,
     y: rock.y,
   }))

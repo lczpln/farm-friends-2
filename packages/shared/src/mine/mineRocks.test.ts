@@ -10,19 +10,20 @@ import { createPlayerDoc } from '../player/createPlayerDoc'
 import type { PlayerDoc } from '../player/PlayerDoc'
 import {
   MINE_ENERGY_PER_HIT,
-  MINE_HITS,
   MINE_OPEN_LEVEL,
   MINE_ORE,
   MINE_ROCK_SIZE,
-  MINE_YIELD,
+  hitsToBreak,
+  yieldOfRock,
   type MineOre,
+  type MineRockSize,
 } from './constants'
 import {
   MINE_REACH_TILES,
   MINE_REFUSAL,
   hitMineRock,
-  hitsToBreak,
   isMineRockBroken,
+  mineHitsLeft,
   mineDay,
   mineRockKey,
   type MineHitResult,
@@ -51,12 +52,19 @@ function miner(level = MINE_OPEN_LEVEL, pickaxeTier = 0): PlayerDoc {
   return doc
 }
 
-const rockOf = (ore: MineOre, x = 5, y = 6): MineRock => ({ id: 1, ore, x, y })
+const rockOf = (ore: MineOre, x = 5, y = 6, size: MineRockSize = MINE_ROCK_SIZE.small): MineRock => ({
+  id: 1,
+  ore,
+  size,
+  x,
+  y,
+})
+const bigRockOf = (ore: MineOre): MineRock => rockOf(ore, 5, 6, MINE_ROCK_SIZE.big)
 
 /** Hits a rock until it breaks; returns the last result. */
 function breakRock(doc: PlayerDoc, rock: MineRock, random = LEAST): MineHitResult {
   let result: MineHitResult | undefined
-  for (let hits = 0; hits < hitsToBreak(rock.ore); hits++) {
+  while (mineHitsLeft(doc, FLOOR, rock, T0) > 0) {
     const outcome = hitMineRock(doc, FLOOR, rock, HERE, T0, random)
     if (typeof outcome === 'string') throw new Error(`refused: ${outcome}`)
     result = outcome
@@ -74,15 +82,26 @@ describe('hitting a mine rock', () => {
     expect(doc.mine.hits).toEqual({})
   })
 
-  it('breaks a small rock in 2 blows and a big one in 4, spending 2 energy each', () => {
+  it('breaks a rock in the blows its ore, size and pickaxe ask for, spending 2 energy each', () => {
     for (const ore of Object.values(MINE_ORE)) {
-      const doc = miner(15, 2)
-      const before = energyAt(doc.energy, T0)
-      const last = breakRock(doc, rockOf(ore))
-      expect(last.broken).toBe(true)
-      expect(hitsToBreak(ore)).toBe(MINE_HITS[MINE_ROCK_SIZE[ore]])
-      expect(before - energyAt(doc.energy, T0)).toBe(hitsToBreak(ore) * MINE_ENERGY_PER_HIT)
+      for (const rock of [rockOf(ore), bigRockOf(ore)]) {
+        const doc = miner(15, 2)
+        const before = energyAt(doc.energy, T0)
+        expect(breakRock(doc, rock).broken).toBe(true)
+        expect(before - energyAt(doc.energy, T0)).toBe(hitsToBreak(rock, 2) * MINE_ENERGY_PER_HIT)
+      }
     }
+  })
+
+  it('gives the ore of a cracked rock on the next blow when a better pickaxe was forged meanwhile', () => {
+    const doc = miner(22, 1)
+    const rock = rockOf(MINE_ORE.silver)
+    for (let blow = 0; blow < 3; blow++) hitMineRock(doc, FLOOR, rock, HERE, T0, LEAST)
+    doc.tools.tiers.picareta = 2
+    expect(isMineRockBroken(doc, FLOOR, rock, T0)).toBe(false)
+    expect(hitMineRock(doc, FLOOR, rock, HERE, T0, LEAST)).toMatchObject({ broken: true })
+    expect(countOf(doc.inventory, ORE_ITEM_ID.silver)).toBe(1)
+    expect(hitMineRock(doc, FLOOR, rock, HERE, T0, LEAST)).toBe(MINE_REFUSAL.broken)
   })
 
   it('says how many blows are left and gives nothing until the last one', () => {
@@ -94,13 +113,15 @@ describe('hitting a mine rock', () => {
 
   it('puts the ore in the bag within its yield range, a higher roll giving less', () => {
     for (const ore of Object.values(MINE_ORE)) {
-      const { min, max } = MINE_YIELD[ore]
-      const most = miner(15, 2)
-      breakRock(most, rockOf(ore), MOST)
-      const least = miner(15, 2)
-      breakRock(least, rockOf(ore), LEAST)
-      expect(countOf(most.inventory, itemOfOre(ore))).toBe(max)
-      expect(countOf(least.inventory, itemOfOre(ore))).toBe(min)
+      for (const rock of [rockOf(ore), bigRockOf(ore)]) {
+        const { min, max } = yieldOfRock(rock)
+        const most = miner(15, 2)
+        breakRock(most, rock, MOST)
+        const least = miner(15, 2)
+        breakRock(least, rock, LEAST)
+        expect(countOf(most.inventory, itemOfOre(ore))).toBe(max)
+        expect(countOf(least.inventory, itemOfOre(ore))).toBe(min)
+      }
     }
     expect(itemOfOre(MINE_ORE.stone)).toBe(MATERIAL_ID.pedra)
     expect(itemOfOre(MINE_ORE.copper)).toBe(ORE_ITEM_ID.copper)
@@ -171,7 +192,7 @@ describe("each player's mine day", () => {
     expect(isMineRockBroken(doc, FLOOR, rock, nextFive - 60_000)).toBe(true)
     expect(isMineRockBroken(doc, FLOOR, rock, nextFive)).toBe(false)
     const first = hitMineRock(doc, FLOOR, rock, HERE, nextFive, LEAST) as MineHitResult
-    expect(first.hitsLeft).toBe(hitsToBreak(MINE_ORE.stone) - 1)
+    expect(first.hitsLeft).toBe(hitsToBreak(rock, 0) - 1)
     expect(doc.mine).toEqual({
       day: mineDay(nextFive),
       floor: 1,

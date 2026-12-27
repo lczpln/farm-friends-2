@@ -1,5 +1,4 @@
 import {
-  addMineHit,
   checkMineHit,
   DEED,
   type DoneBy,
@@ -8,17 +7,17 @@ import {
   MINE_ORE,
   FARM_MSG,
   hasEnergy,
-  hitsToBreak,
   isMineRockBroken,
   MATERIAL_ID,
   MINE_ENERGY_PER_HIT,
   MINE_MSG,
   MINE_OPEN_LEVEL,
   MINE_REFUSAL,
-  mineHitsToday,
+  mineHitsLeft,
   PASSAGE_ROCK,
   pickaxeForOre,
   spendEnergy,
+  strikeMineRock,
   tileToWorld,
   vec2,
   WILD_TOOL,
@@ -210,7 +209,7 @@ export class MineMining implements ChoreClearing {
     const rock = rocks.rockOfPiece(pieceId)
     if (!rock) return { refusal: MINE_REFUSAL.noRock, energy: 0 }
     const now = store.now()
-    const hitsLeft = hitsToBreak(rock.ore) - mineHitsToday(store.doc.mine, floor, rock.id, now)
+    const hitsLeft = mineHitsLeft(store.doc, floor, rock, now)
     return { refusal: checkMineHit(store.doc, floor, rock, rock, now), energy: hitsLeft * MINE_ENERGY_PER_HIT }
   }
 
@@ -279,8 +278,7 @@ export class MineMining implements ChoreClearing {
     room.send(MINE_MSG.hit, { seq: this.nextBlowOn(job.spot.id), rockId } satisfies MineHitRequest)
     // The doc mirrors the blow (energy, the blow counted) until the answer brings the server's doc.
     spendEnergy(doc.energy, MINE_ENERGY_PER_HIT, now)
-    const hits = addMineHit(doc.mine, floor, rockId, now)
-    const broken = hits >= hitsToBreak(rock.ore)
+    const broken = strikeMineRock(doc, floor, rock, now) === 0
     store.changed()
     rocks.sync(doc, now)
     const at = this.onScreen(job.spot.position)

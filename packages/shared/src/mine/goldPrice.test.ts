@@ -7,9 +7,13 @@ import { GOLD_ORE_SELL_PRICE, ORE_ITEM_ID } from './ores'
 
 describe('gold ore price (#181)', () => {
   it('pays less per energy than the newest seed at Nível 22, 26, 30 and 35', () => {
+    const prata = 2
     for (const level of [22, 26, 30, 35]) {
-      expect(goldReisPerEnergy(), `Nível ${level}`).toBeLessThan(newestSeedReisPerEnergy(level))
+      expect(goldReisPerEnergy(prata), `Nível ${level}`).toBeLessThan(newestSeedReisPerEnergy(level))
     }
+    const ouro = 3
+    const ouroLevel = FORGE_UPGRADES.picareta[2]!.level
+    expect(goldReisPerEnergy(ouro)).toBeLessThan(newestSeedReisPerEnergy(ouroLevel))
   })
 
   it('sells from the prata pickaxe, which opens gold, to the gold tools', () => {

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { MapZone } from '../maps/GameMap'
-import { MINE_ORE, MINE_ORES, MINE_ROCK_SIZE, MINE_ROCKS_PER_FLOOR, oreOdds, type MineOre } from './constants'
+import {
+  MINE_BIG_ROCK_SHARE,
+  MINE_ORE,
+  MINE_ORES,
+  MINE_ROCK_SIZE,
+  MINE_ROCKS_PER_FLOOR,
+  oreOdds,
+  type MineOre,
+} from './constants'
 import { MINE_ZONE } from './mineMaps'
 import { drawMineRocks, MINE_ROCK_SPACING, mineRockCells, oreOfRoll } from './rockDraw'
 
@@ -49,7 +57,7 @@ describe("the day's mine rocks (#181)", () => {
         expect(CELLS).toContainEqual({ u: rock.x - 0.5, v: rock.y - 0.5 })
         for (const other of rocks) {
           if (other === rock) continue
-          const big = MINE_ROCK_SIZE[rock.ore] === 'big' || MINE_ROCK_SIZE[other.ore] === 'big'
+          const big = rock.size === MINE_ROCK_SIZE.big || other.size === MINE_ROCK_SIZE.big
           const room = big ? MINE_ROCK_SPACING.big : MINE_ROCK_SPACING.small
           expect(Math.hypot(rock.x - other.x, rock.y - other.y)).toBeGreaterThanOrEqual(room)
         }
@@ -76,5 +84,17 @@ describe("the day's mine rocks (#181)", () => {
       const total = DAYS * MINE_ROCKS_PER_FLOOR
       for (const ore of MINE_ORES) expect(Math.abs((counts[ore] / total) * 100 - oreOdds(floor)[ore])).toBeLessThan(2)
     }
+  })
+  it('makes any ore big or small by the same chance (Lucas 2026-12-26)', () => {
+    const DAYS = 600
+    const big: Record<MineOre, number> = { stone: 0, copper: 0, silver: 0, gold: 0 }
+    const all: Record<MineOre, number> = { stone: 0, copper: 0, silver: 0, gold: 0 }
+    for (let day = DAY; day < DAY + DAYS; day++) {
+      for (const rock of drawMineRocks(15, day, CELLS)) {
+        all[rock.ore]++
+        if (rock.size === MINE_ROCK_SIZE.big) big[rock.ore]++
+      }
+    }
+    for (const ore of MINE_ORES) expect(Math.abs(big[ore] / all[ore] - MINE_BIG_ROCK_SHARE)).toBeLessThan(0.06)
   })
 })
