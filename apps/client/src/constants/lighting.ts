@@ -135,6 +135,32 @@ const LAMP_POOL = {
   flickerSpeed: 1.4,
 }
 
+/** What the gem rocks' lights share: on the vein only the crystals light up, never the stone, which must read as brown. */
+const GEM_VEIN_GLOW = {
+  radiusX: atDensity(5),
+  radiusY: atDensity(5),
+  strength: 0.8,
+  flicker: 0.08,
+  flickerSpeed: 0.3,
+} as const
+/** ...and the pool on the floor in front of the rock, which is what one sees from far. */
+const GEM_GROUND_GLOW = {
+  radiusX: atDensity(22),
+  radiusY: atDensity(10),
+  strength: 0.85,
+  flicker: 0.08,
+  flickerSpeed: 0.3,
+} as const
+
+/** What the deep mine's crystals share; each gem adds its colour. */
+const CRYSTAL_GLOW = {
+  radiusX: atDensity(44),
+  radiusY: atDensity(34),
+  strength: 0.45,
+  flicker: 0.05,
+  flickerSpeed: 0.3,
+} as const
+
 export const LIGHT_LOOK = {
   /** The glass of a lit window: a small warm glow around the pane. */
   window: {
@@ -280,6 +306,18 @@ export const LIGHT_LOOK = {
     flicker: 0.04,
     flickerSpeed: 0.35,
   },
+  /** The deep mine's crystals (floors 16 to 30): a faint steady light of the gem's colour on the wall round them. */
+  amethystGlow: { ...CRYSTAL_GLOW, colour: 0xb070ff },
+  topazGlow: { ...CRYSTAL_GLOW, colour: 0xe09488, strength: 0.35 },
+  /** The grotto has fewer torches: its crystals light more. */
+  diamondGlow: { ...CRYSTAL_GLOW, colour: 0x70c8ff, strength: 0.75 },
+  /** The crystals in a gem rock and the floor before it, so a gem is found in the dark before its glint blinks. */
+  amethystVein: { ...GEM_VEIN_GLOW, colour: 0xc48cff },
+  topazVein: { ...GEM_VEIN_GLOW, colour: 0xffa080 },
+  diamondVein: { ...GEM_VEIN_GLOW, colour: 0x90c8e8, strength: 0.5 },
+  amethystGround: { ...GEM_GROUND_GLOW, colour: 0xa060ff },
+  topazGround: { ...GEM_GROUND_GLOW, colour: 0xff8058, strength: 1 },
+  diamondGround: { ...GEM_GROUND_GLOW, colour: 0x58b8ff },
   /** The porch jar's fireflies on the boards and the wall, by how many wait in it (#206)... */
   jarFew: { ...FIREFLY_POOL, radiusX: atDensity(21), radiusY: atDensity(12), strength: 0.5 },
   jarSome: { ...FIREFLY_POOL, radiusX: atDensity(31), radiusY: atDensity(18), strength: 0.7 },
@@ -310,6 +348,23 @@ export interface PieceLight {
 const LAMP_GLASS_X = 12
 const LAMP_GLASS_Y = -33
 const LAMP_GROUND_Y = 6
+/** The vein of a small and of a big rock, art px from the foot. */
+const SMALL_VEIN = { x: 3, y: -8 } as const
+const BIG_VEIN = { x: -4, y: -36 } as const
+/** The floor right in front of a small and of a big gem rock, art px from the foot. */
+const SMALL_ROCK_FOOT = { x: 2, y: 9 } as const
+const BIG_ROCK_FOOT = { x: 0, y: 20 } as const
+/** A gem rock's two lights: on its crystals and on the floor before it. */
+const gemRockLights = (
+  gem: 'amethyst' | 'topaz' | 'diamond',
+  vein: { x: number; y: number },
+  foot: { x: number; y: number },
+): { kind: LightKind; x: number; y: number }[] => [
+  { kind: `${gem}Vein`, ...vein },
+  { kind: `${gem}Ground`, ...foot },
+]
+/** The middle of a tall crystal cluster, art px from its foot. */
+const CRYSTAL_GLOW_Y = -22
 /** The torch's flame, art px from the `tocha` foot, and its circle on the floor a little in front of the cairn. */
 const TORCH_FLAME_X = 0
 const TORCH_FLAME_Y = -45
@@ -402,6 +457,17 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
     { kind: 'windowGround', x: 70, y: 34 },
   ],
   // A mine torch (#180): its flame over the wrapped head and its circle on the floor round the cairn.
+  // The gem rocks' crystals (rocha.json's vein stamps).
+  'rocha_pequena-ametista': gemRockLights('amethyst', SMALL_VEIN, SMALL_ROCK_FOOT),
+  'rocha_pequena-topazio': gemRockLights('topaz', SMALL_VEIN, SMALL_ROCK_FOOT),
+  'rocha_pequena-diamante': gemRockLights('diamond', SMALL_VEIN, SMALL_ROCK_FOOT),
+  'rocha_grande-ametista': gemRockLights('amethyst', BIG_VEIN, BIG_ROCK_FOOT),
+  'rocha_grande-topazio': gemRockLights('topaz', BIG_VEIN, BIG_ROCK_FOOT),
+  'rocha_grande-diamante': gemRockLights('diamond', BIG_VEIN, BIG_ROCK_FOOT),
+  // The deep mine's tall crystals; the low ones only catch that light.
+  'zona-mina-ametista': [{ kind: 'amethystGlow', x: 0, y: CRYSTAL_GLOW_Y }],
+  'zona-mina-topazio': [{ kind: 'topazGlow', x: 0, y: CRYSTAL_GLOW_Y }],
+  'zona-mina-diamante': [{ kind: 'diamondGlow', x: 0, y: CRYSTAL_GLOW_Y }],
   // The passage rock's crack (#183); the open stair (`pedra-passagem_quebrada`) has none.
   'pedra-passagem': [
     { kind: 'passageCrack', x: PASSAGE_CRACK_X, y: PASSAGE_CRACK_Y },

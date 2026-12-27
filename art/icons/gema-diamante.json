@@ -1,0 +1,53 @@
+{
+ "id": "gema-diamante",
+ "label": "Diamante",
+ "outline": {
+  "place": "outside"
+ },
+ "note": "Mine gem (floors 26 and deeper): a brilliant cut diamond; the frame is the item id.",
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "h": "#ffffff",
+   "l": "#d8f3fb",
+   "m": "#a4dcf0",
+   "d": "#6cb0da",
+   "e": "#4279b0"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".........hhhhhhhmmmmmmm.........",
+   "........lhhhhhhllmmmmmmd........",
+   ".......llhhhhhllllmmmmmdd.......",
+   "......lllhhhhhllllmmmmmddd......",
+   ".....llllhhhhllllllmmmmdddd.....",
+   "....lllllhhhllllllllmmmddddd....",
+   "...llllllhhhllllllllmmmdddddd...",
+   "...lllllllmmmmmmddddddeeeeeee...",
+   "....llhhlllmmmmmdddddeeeeeee....",
+   ".....llhlllmmmmmdddddeeeeee.....",
+   "......llhllmmmmmdddddeeeee......",
+   ".......lllllmmmmddddeeeee.......",
+   "........llllmmmmddddeeee........",
+   ".........llllmmmdddeeee.........",
+   ".........llllmmmdddeee..........",
+   "..........lllmmmdddeee..........",
+   "...........lllmmddeee...........",
+   "............llmmddee............",
+   ".............llmdee.............",
+   "..............lmde..............",
+   "...............md...............",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

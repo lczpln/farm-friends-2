@@ -57,7 +57,7 @@ export interface MineRoomDeps extends MapRoomDeps {
   random: () => number
 }
 
-/** What the room is created for: one floor of the mine (1 to 15). */
+/** What the room is created for: one floor of the mine (1 to 30). */
 export interface MineRoomOptions {
   floor: number
 }

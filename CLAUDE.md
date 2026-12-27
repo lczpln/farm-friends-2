@@ -199,17 +199,17 @@ it was drawn by the same artist as that house.
   slots with `chestSlotsOf(doc)`, never `INVENTORY.chestSlots`. Bought at once, réis only, by a second bubble on the chest on the
   map (`FARM_COMMAND.aumentarBau`, client `farm/ChestGrowth`), never inside the sheet: its footer is for items only (Lucas).
   More slots than a page use the shops' own paging on top (`BagView.slots`): never a new way to page.
-- Mine floors (#180): one map per band of five floors (`maps/mina-1..3.tmj`, `pnpm map:mine`, shared
+- Mine floors (#180): one map per band of five floors (`maps/mina-1..6.tmj`, `pnpm map:mine`, shared
   `mineMapFileOfFloor`, zones `rochas`/`escada`), played by `scenes/MineScene`. No day and night underground
   (Lucas 2026-12-17): a fixed light per floor (`mineLightOfFloor`), torches (`tocha`) always lit, a little daylight on
   floor 1 only. Dev builds: `?debug&mina=<floor>`.
 - Mine rocks (#181): every mine day each floor draws 10 rocks in its `rochas` zones (shared `drawMineRocks`, seeded by
   day and floor, ore by `oreOdds`, size by chance; hits by ore, size and pickaxe, `hitsToBreak`; Lucas 2026-12-26); client `mine/MineRocks` + `mine/MineMining`
   (farm WildWork, blows as `mine-hit`, ore hop + "+N cobre"). Gold ore sells (`GOLD_ORE_SELL_PRICE`, kept under the
-  newest seed's réis per energy at Nível 22-35, `goldPrice.test.ts`); copper and silver ore don't. A pickaxe too weak for
-  the ore (#182, shared `pickaxeForOre`: silver bronze Nível 10, gold prata Nível 22) spends nothing: the pickaxe bounces back
+  newest seed's réis per energy, `orePrice.test.ts`) and so do the gems of floors 16-30 (`GEM_SELL_PRICE`, only for selling for now, a band alone at most a third of a casual day, Lucas 2026-12-26); copper and silver ore don't. A pickaxe too weak for
+  the ore (#182, shared `pickaxeForOre`: silver bronze Nível 10, gold and amethyst prata Nível 22, topaz and diamond ouro Nível 41) spends nothing: the pickaxe bounces back
   (`WEAK_PICKAXE_FEEL`, `Player.bounceBack`), the rock jolts, and the feedback event `toolMissing` shows a `ui/kit/PaperNote`
-  'Precisa de cobre|prata' (as the trees, Lucas 2026-12-18) with the pickaxe's icon over the rock, shrinking away.
+  'Precisa de cobre|prata|ouro' (as the trees, Lucas 2026-12-18) with the pickaxe's icon over the rock, shrinking away.
 - Mine, A Lavra (#179, docs/design/mine.md): `MineRoom` per floor copy (`POST /api/rooms/mine`, seated only when the doc
   is on map `mina`), the first shared room that takes commands (`mine-hit {seq, rockId}`, farm-style seq, `refused` with
   the doc). Rocks are the same for everyone, blows and ore each player's own: `PlayerDoc.mine` (v7) keeps the mine day
