@@ -121,7 +121,11 @@ function besideWall(walls: Bounds, doorstep: Vec2, canStand: CanStand): HouseWor
   const { u0, v0, u1, v1 } = walls
   const out = WORK.gap + FOOTPRINT_HALF_SIZE_TILES
   const spots: HouseWorkSite[] = [
-    ...along(v1 - WORK.corner, v0).map((v) => ({ place: { x: u1, y: v }, scaffold: null, stand: { x: u1 + out, y: v } })),
+    ...along(v1 - WORK.corner, v0).map((v) => ({
+      place: { x: u1, y: v },
+      scaffold: null,
+      stand: { x: u1 + out, y: v },
+    })),
     ...along(u1 - WORK.corner, u0)
       .filter((u) => Math.abs(u - doorstep.x) >= WORK.doorway)
       .map((u) => ({ place: { x: u, y: v1 }, scaffold: null, stand: { x: u, y: v1 + out } })),

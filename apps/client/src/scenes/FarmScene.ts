@@ -1930,10 +1930,7 @@ export class FarmScene extends Phaser.Scene {
     this.interior?.update()
     this.farmerPin.update(
       this.time.now,
-      this.gardenGate?.guidesView ||
-        this.secondGate?.guidesView ||
-        this.tour?.guidesView ||
-        this.interior?.guidesView,
+      this.gardenGate?.guidesView || this.secondGate?.guidesView || this.tour?.guidesView || this.interior?.guidesView,
     )
     if (!this.interior?.busy && !this.gardenGate?.movesFarmer && !this.secondGate?.movesFarmer)
       this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
