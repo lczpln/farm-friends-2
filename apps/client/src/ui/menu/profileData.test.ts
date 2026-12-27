@@ -7,7 +7,7 @@ test('saved tools use each metal and omit rods', () => {
     canCharges: 1,
   })
   expect(rows.map((row) => row.name)).toEqual([
-    'Enxada de Bronze',
+    'Enxada de Cobre',
     'Regador de Prata',
     'Machado de Ferro',
     'Picareta de Ouro',

@@ -102,6 +102,7 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   minerar: list('mina minerio picareta'),
   caverna: list('mina'),
   metal: list('barra minerio'),
+  bronze: list('cobre'),
   derreter: list('fundir barra'),
   ferreiro: list('forja cida'),
   ferreira: list('forja cida'),

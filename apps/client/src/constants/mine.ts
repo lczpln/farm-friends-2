@@ -86,7 +86,7 @@ export const MINE_LABELS = {
 /**
  * A pickaxe too weak for the rock (#182): the swing plays to the bite, then the pickaxe bounces back up (the cycle's
  * frames 3 to 1 over `bounceMs`) while the rock jolts `joltPx` and back, with the denied sound. A paper over the rock
- * says which pickaxe it asks for like the trees ("Precisa de bronze" + its icon, Lucas 2026-12-18), held `noteHoldMs`, then shrinking away.
+ * says which pickaxe it asks for like the trees ("Precisa de cobre" + its icon, Lucas 2026-12-18), held `noteHoldMs`, then shrinking away.
  */
 export const WEAK_PICKAXE_FEEL = {
   bounceFromFrame: 3,

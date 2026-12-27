@@ -68,7 +68,7 @@ export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
     'Opa! A forja era do meu pai. Agora quem bate o ferro sou eu.',
     'Ferramenta boa é ferramenta bem temperada.',
     'Cuidado com as faíscas, viu?',
-    'Bronze, prata, ouro... um dia eu forjo tudo isso pra você.',
+    'Cobre, prata, ouro... um dia eu forjo tudo isso pra você.',
   ],
   ana: ANA_LINES.map(([, text]) => text),
   cedinho: CEDINHO.lines,
