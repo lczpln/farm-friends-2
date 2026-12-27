@@ -367,7 +367,7 @@ export const CROPS: readonly CropPiece[] = [
   [
     'linhaca',
     'Linhaça',
-    'Crop: flax by stage (seed mound, sprout, thin stems, a spray in sky-blue flowers, straw stems tipped with round golden seed balls). One plant per plot tile.',
+    'Crop: flax by stage (seed mound, sprout, thin stems, a spray in sky-blue flowers, its stems tipped with round golden seed balls). One plant per plot tile.',
     linhaca(),
     [...FLAT_CROP, FINE_LEAVES],
   ],

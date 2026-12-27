@@ -1,7 +1,7 @@
 {
  "id": "linhaca",
  "label": "Linhaça",
- "note": "Crop: flax by stage (seed mound, sprout, thin stems, a spray in sky-blue flowers, straw stems tipped with round golden seed balls). One plant per plot tile.",
+ "note": "Crop: flax by stage (seed mound, sprout, thin stems, a spray in sky-blue flowers, its stems tipped with round golden seed balls). One plant per plot tile.",
  "accept": [
   {
    "axis": "tones",
