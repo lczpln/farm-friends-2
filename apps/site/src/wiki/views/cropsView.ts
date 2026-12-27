@@ -7,12 +7,22 @@ import { itemId } from '../itemLinks'
 import { cropCards, sortCrops, wateringFacts, type CropCard, type CropOrder } from '../model/crops'
 import { starterSeeds } from '../model/routine'
 import { villageFacts } from '../model/village'
-import { CROP_STAT, SECTION_TEXT, SEEDS, SORT_GROUP, SORT_LABEL, WATERING, WATER_LABEL } from '../texts'
+import {
+  CROP_ROLE_LABEL,
+  CROP_ROLES,
+  CROP_STAT,
+  SECTION_TEXT,
+  SEEDS,
+  SORT_GROUP,
+  SORT_LABEL,
+  WATERING,
+  WATER_LABEL,
+} from '../texts'
 import { bullets, heading3, note, pair, paper, seeAlso, wikiSection } from './section'
 import { medal } from './timelineView'
 import { STARTING_REIS } from '@ff2/shared'
 
-const ORDERS: readonly CropOrder[] = ['level', 'hour', 'harvest']
+const ORDERS: readonly CropOrder[] = ['level', 'hour', 'harvest', 'xp']
 
 function stat(label: string, value: string | HTMLElement): HTMLElement {
   return el('div', {}, el('small', {}, label), el('strong', {}, value))
@@ -38,7 +48,13 @@ function card(crop: CropCard, bestPerHour: number): HTMLElement {
       [SEARCH_ATTR.extra]: `nivel ${crop.level}`,
       'data-id': crop.id,
     },
-    el('div', { class: 'wk-alto' }, icon(crop.id, 'g'), el('b', {}, crop.name), medal(crop.level, CROP_STAT.level)),
+    el(
+      'div',
+      { class: 'wk-alto' },
+      icon(crop.id, 'g'),
+      el('div', {}, el('b', {}, crop.name), el('small', { class: 'wk-jeito' }, CROP_ROLE_LABEL[crop.role])),
+      medal(crop.level, CROP_STAT.level),
+    ),
     el(
       'div',
       { class: 'wk-stats' },
@@ -97,6 +113,10 @@ export function cropsSection(): HTMLElement {
       el('div', { class: 'wk-ferramentas', role: 'group', 'aria-label': SORT_GROUP }, ...buttons),
       note(SECTION_TEXT.culturas.profitNote),
     ),
+    paper(
+      heading3(CROP_ROLES.title, 'semente-milho'),
+      bullets([CROP_ROLES.steady, CROP_ROLES.fast, CROP_ROLES.slow, CROP_ROLES.xp]),
+    ),
     list,
     pair(
       paper(
@@ -108,7 +128,7 @@ export function cropsSection(): HTMLElement {
         heading3(SEEDS.title, 'caixote-sementes'),
         bullets([
           SEEDS.start(reis(STARTING_REIS), starting),
-          SEEDS.crate(crate.basicUpToLevel, crate.dailyKinds, crate.dailyStock),
+          SEEDS.crate(crate.basicUpToLevel, crate.dailyKinds, crate.dailyRoleKinds, crate.dailyStock),
           seeAlso(SEEDS.climate, SECTION.weather, GUIDE_SECTION.clima.title),
         ]),
       ),

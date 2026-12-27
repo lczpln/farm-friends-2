@@ -14,5 +14,5 @@ it('writes every seed fact without squeezing a letter', () => {
     expect(widthOf(SEED_FACT_TEXT.climate(climate.minC, climate.maxC))).toBeLessThanOrEqual(climateMax)
     expect(widthOf(SEED_FACT_TEXT.water[need])).toBeLessThanOrEqual(water.max)
   }
-  expect(widthOf(SEED_FACT_TEXT.note)).toBeLessThanOrEqual(note.max)
+  for (const words of Object.values(SEED_FACT_TEXT.note)) expect(widthOf(words)).toBeLessThanOrEqual(note.max)
 })

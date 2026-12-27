@@ -4,7 +4,16 @@
  * it from @ff2/shared. Update these in the same PR that changes the game system they describe.
  */
 import { workArea } from '@ff2/shared'
-import type { AreaTool, ForgeTool, MineOre, RepairId, VillageNpcId, WaterNeed, WorkAreaShape } from '@ff2/shared'
+import type {
+  AreaTool,
+  CropRole,
+  ForgeTool,
+  MineOre,
+  RepairId,
+  VillageNpcId,
+  WaterNeed,
+  WorkAreaShape,
+} from '@ff2/shared'
 
 export const PAGE = {
   title: 'Wiki do sítio',
@@ -99,7 +108,12 @@ export const SECTION_TEXT = {
   },
 } as const
 
-export const SORT_LABEL = { level: 'Por nível', hour: 'Lucro por hora', harvest: 'Lucro por colheita' } as const
+export const SORT_LABEL = {
+  level: 'Por nível',
+  hour: 'Lucro por hora',
+  harvest: 'Lucro por colheita',
+  xp: 'XP por colheita',
+} as const
 export const SORT_GROUP = 'Ordenar culturas'
 export const LEVEL_RANGE_GROUP = 'Mostrar níveis'
 export const LEVEL_RANGE_ALL = 'Todos'
@@ -130,6 +144,21 @@ export const CROP_STAT = {
   rain: 'Não gosta de chuva',
 } as const
 
+/** What a crop is good for (#324), beside the others of the same Nível. */
+export const CROP_ROLE_LABEL: Record<CropRole, string> = {
+  steady: 'Equilibrada',
+  fast: 'Rápida',
+  slow: 'Demorada',
+  xp: 'De XP',
+}
+export const CROP_ROLES = {
+  title: 'Qual semente escolher',
+  steady: 'Equilibrada: rende bem em tudo. Na dúvida, plante a mais nova que você tiver.',
+  fast: 'Rápida: fica pronta logo e dá mais lucro por hora. Boa para quando você vai ficar no jogo.',
+  slow: 'Demorada: dá mais lucro em cada colheita. Boa para plantar quando você vai demorar a voltar.',
+  xp: 'De XP: rende um pouco menos em dinheiro e mais em XP. Boa para subir de nível.',
+} as const
+
 export const NUMBERS_TITLE = 'Para quem gosta de números'
 
 export const WATER_LABEL: Record<WaterNeed, string> = {
@@ -149,8 +178,8 @@ export const WATERING = {
 export const SEEDS = {
   title: 'Sementes',
   start: (reis: string, seeds: string): string => `Você começa com ${reis}, além de ${seeds}.`,
-  crate: (basic: number, kinds: number, stock: number): string =>
-    `Compre sementes no caixote da Tia Lurdinha, ao lado da porteira da fazenda, a qualquer hora. As sementes até o nível ${basic} têm estoque infinito; das demais, chegam até ${kinds} tipos por dia, com ${stock} unidades de cada.`,
+  crate: (basic: number, steady: number, others: number, stock: number): string =>
+    `Compre sementes no caixote da Tia Lurdinha, ao lado da porteira da fazenda, a qualquer hora. As sementes até o nível ${basic} têm estoque infinito. Das demais, chegam todo dia até ${steady} equilibradas e até ${others} das outras, com ${stock} unidades de cada.`,
   climate: 'Cada cultura tem uma temperatura ideal; fora dela, cresce mais devagar. Veja como funciona em ',
 } as const
 

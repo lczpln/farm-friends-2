@@ -6,12 +6,14 @@ import {
   WET_FLOOR_MS,
   WET_MAX_MS,
   type CropClimate,
+  type CropRole,
   type WaterNeed,
 } from '@ff2/shared'
 
 export interface CropCard {
   id: string
   name: string
+  role: CropRole
   seedId: string
   level: number
   growMs: number
@@ -28,7 +30,7 @@ export interface CropCard {
   profitPerHour: number
 }
 
-export type CropOrder = 'level' | 'hour' | 'harvest'
+export type CropOrder = 'level' | 'hour' | 'harvest' | 'xp'
 
 export function cropCards(): CropCard[] {
   return CROPS.map((crop) => {
@@ -37,6 +39,7 @@ export function cropCards(): CropCard[] {
     return {
       id: crop.id,
       name: crop.name,
+      role: crop.role,
       seedId: crop.seedId,
       level: crop.unlockLevel,
       growMs: crop.growMs,
@@ -57,6 +60,7 @@ const BY: Record<CropOrder, (card: CropCard) => number> = {
   level: (card) => card.level,
   hour: (card) => -card.profitPerHour,
   harvest: (card) => -card.profit,
+  xp: (card) => -card.xp,
 }
 
 /** The cards in the chosen order; equal values keep the ladder's order. */

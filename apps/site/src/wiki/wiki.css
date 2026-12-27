@@ -474,6 +474,13 @@ body:not(.buscando) .fora-da-familia,
   line-height: 1.1;
 }
 
+.wk-jeito {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--suave);
+}
+
 .wk-alto .wk-medalha {
   margin-left: auto;
 }
