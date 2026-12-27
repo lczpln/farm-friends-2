@@ -55,14 +55,15 @@ export const LETTER_LOOK = {
     edge: 8,
     doubleTapMs: 300,
     staggerMs: 135,
-    stamp: { scale: 0.7, lift: 5, startScale: 0.82, durationMs: 215 },
+    /** "Retirado" on a row, in the small capitals of its plank. */
+    stamp: { padding: { x: 2, y: 1 }, lift: 5, startScale: 1.15, durationMs: 215 },
     rowY: [-65, -22, 28],
-    /** From an item's icon cell to its name, and from the name to the row's plank. */
-    nameGap: atDensity(2),
+    /** From an item's icon cell, and the count in its corner, to its name. */
+    nameGap: 6,
     /** A name on two lines stands closer together than two rows do. */
     nameLineSpacing: -5,
     /** The row's plank, lower than a row so two never touch. */
-    actionWidth: 70,
+    actionWidth: 64,
     actionHeight: 28,
     controlY: 119,
     pageY: 74,
@@ -107,6 +108,7 @@ export const LETTER_LOOK = {
     stampAngle: -6,
     rowStamp: { readInset: 24, inset: 38, scale: 0.7 },
     readStamp: { greetingY: -14, x: 34, y: 16, scale: 0.77 },
+    stampPadding: { x: 5, y: 2 },
     stampColour: 0x905132,
     minRows: 3,
     /** Each row is a light ink band, a tap target, this much shorter than the row so bands never touch. */

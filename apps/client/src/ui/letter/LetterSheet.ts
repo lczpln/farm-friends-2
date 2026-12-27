@@ -4,6 +4,7 @@ import {
   BUTTON_FONT_KEY,
   COUNT_FONT_KEY,
   HUD_FONT_KEY,
+  NAME_FONT_KEY,
   ICONS_KEY,
   PLAQUE_FONT_KEY,
   TIMING,
@@ -304,7 +305,8 @@ export class LetterSheet {
     const several = !!letter.attachments && letter.attachments.length > 1
     const headY = top + look.headAt.y
     const frame = this.scene.add.image(0, headY, LETTER_SCENE.headFrame)
-    const headX = left + (several ? look.parcel.margin + Math.round(frame.width / 2) : look.headAt.x)
+    const margin = letter.attachments ? look.parcel.margin : look.padding
+    const headX = left + (letter.attachments ? look.parcel.margin + Math.round(frame.width / 2) : look.headAt.x)
     frame.setX(headX)
     this.addHead(letter.from, headX, headY, look.headRadius, fill)
     if (several) {
@@ -318,7 +320,7 @@ export class LetterSheet {
     const hello = this.scene.add
       .bitmapText(headX + Math.round(frame.width / 2) + look.gap, headY, LABEL_FONT_KEY, greeting)
       .setOrigin(0, 0.5)
-    fitWidth(hello, left + width - look.padding - hello.x)
+    fitWidth(hello, left + width - margin - hello.x)
     if (letter.kind === 'unlock') {
       const stamp = mailStamp(letter)
       if (stamp) {
@@ -328,13 +330,14 @@ export class LetterSheet {
       }
     }
     const seal = this.addSeal(letter, left + width - look.sealFromCorner.x, top + height - look.sealFromCorner.y)
+    if (letter.attachments) seal.setX(left + width - margin - Math.round(seal.width / 2))
     const bodyTop = headY + Math.round(frame.height / 2) + look.gap
     const bodyBottom = seal.y - seal.height / 2 - look.gap
-    const lines = this.layBody(body, left + look.padding, bodyTop, width - 2 * look.padding, bodyBottom)
+    const lines = this.layBody(body, left + margin, bodyTop, width - 2 * margin, bodyBottom)
     const signature = this.scene.add
       .bitmapText(seal.x - seal.width / 2 - look.signatureGap, seal.y, LABEL_FONT_KEY, words.signature)
       .setOrigin(1, 0.5)
-    const mark = this.scene.add.bitmapText(left + look.padding, seal.y, LABEL_FONT_KEY, CONTINUE_MARK).setOrigin(0, 0.5)
+    const mark = this.scene.add.bitmapText(left + margin, seal.y, LABEL_FONT_KEY, CONTINUE_MARK).setOrigin(0, 0.5)
     const room = signature.x - mark.x - mark.width - look.gap
     if (signature.width > room) signature.setScale(room / signature.width)
     this.blink = this.scene.time.addEvent({
@@ -385,10 +388,13 @@ export class LetterSheet {
       const { icon, name, count } = parcelLook(row)
       const item = this.addParcelItem(left, y, icon, count)
       const nameX = left + item.width + look.nameGap
-      this.layName(write(nameX, y, name), y, right - look.actionWidth - look.nameGap - nameX)
+      this.layName(write(nameX, y, name), y)
       if (row.claimedAt !== undefined) {
-        const { scale, lift, startScale, durationMs } = look.stamp
-        const mark = this.stamp(LETTER_TEXT.taken, actionX, y, scale)
+        const { padding, lift, startScale, durationMs } = look.stamp
+        const taken = LETTER_TEXT.taken.toLocaleUpperCase('pt-BR')
+        const mark = this.stamp(taken, actionX, y, 1, { font: NAME_FONT_KEY, padding })
+        // Wider than the plank it replaces: it keeps to the margin, off the name.
+        mark.setX(right - Math.ceil(mark.getBounds().width / 2))
         // Only the row that just landed. Reopening or paging never replays the stamp.
         const flight = picked.findIndex((f) => f.itemId === row.itemId)
         if (flight >= 0) {
@@ -399,7 +405,7 @@ export class LetterSheet {
           this.scene.tweens.add({
             targets: mark,
             y,
-            scale,
+            scale: 1,
             delay: flight * look.staggerMs,
             onStart: () => {
               item.setVisible(false)
@@ -448,11 +454,12 @@ export class LetterSheet {
     else this.addClaimButton(letter, 0, look.controlY, right - left, look.height, LETTER_TEXT.claimAll, page)
   }
 
-  /** Wraps an item's name to `width` and centres its lines on `y` by their capitals. */
-  private layName(name: Phaser.GameObjects.BitmapText, y: number, width: number): void {
-    name.setLineSpacing(LETTER_LOOK.parcel.nameLineSpacing).setMaxWidth(width)
+  /** Breaks an item's name before its "de" ("Enxada / de cobre") and centres its lines on `y` by their capitals. */
+  private layName(name: Phaser.GameObjects.BitmapText, y: number): void {
+    const lines = name.text.replace(' de ', '\nde ')
+    name.setLineSpacing(LETTER_LOOK.parcel.nameLineSpacing).setText(lines)
     const { base, capHeight } = fontMetrics(this.scene, LABEL_FONT_INFO_KEY)
-    const steps = name.getTextBounds().wrappedText.split('\n').length - 1
+    const steps = lines.split('\n').length - 1
     const block = capHeight + steps * (this.lineStep() + LETTER_LOOK.parcel.nameLineSpacing)
     name.setOrigin(0, 0).setY(Math.round(y - block / 2) - (base - capHeight))
   }
@@ -849,14 +856,22 @@ export class LetterSheet {
     return 2 * inset
   }
 
-  private stamp(text: string, x: number, y: number, scale: number): Phaser.GameObjects.Container {
+  private stamp(
+    text: string,
+    x: number,
+    y: number,
+    scale: number,
+    { font, padding } = { font: LABEL_FONT_KEY, padding: LETTER_LOOK.list.stampPadding as { x: number; y: number } },
+  ): Phaser.GameObjects.Container {
     const { stampAngle, stampColour } = LETTER_LOOK.list
     const label = this.scene.add
-      .bitmapText(0, 0, LABEL_FONT_KEY, text)
+      .bitmapText(0, 0, font, text)
       .setOrigin(0.5)
       .setTintMode(Phaser.TintModes.FILL)
       .setTint(stampColour)
-    const mark = this.scene.add.rectangle(0, 0, label.width + 10, label.height + 4).setStrokeStyle(2, stampColour)
+    const mark = this.scene.add
+      .rectangle(0, 0, label.width + padding.x * 2, label.height + padding.y * 2)
+      .setStrokeStyle(2, stampColour)
     const imprint = this.scene.add.container(x, y, [mark, label]).setAngle(stampAngle).setScale(scale)
     this.content.add(imprint)
     return imprint
