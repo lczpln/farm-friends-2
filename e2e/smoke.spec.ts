@@ -25,11 +25,31 @@ const PIN_PORTRAIT_CLIP_PX = 8
 const PIN_PORTRAIT_MIN_COLOURS = 8
 const TWO_FINGER_DRAG_STEPS = 10
 const TWO_FINGER_STEP_PX = 12
+/** The foot of the kitchen's stove (tiles, inside the house), and how far over it a tap lands on its body (CSS px). */
+const STOVE_FOOT = { u: 7.934, v: 0.459 }
+const STOVE_TAP_PX = 30
 
 const bubbleActions = (page: Page) => page.evaluate(() => window.__ff2!.bubbleOptions().map((option) => option.action))
 
-test('the same farm opens the private bedroom and returns through its sill', async ({ page }) => {
-  const errors = await openGame(page, startingAt(12, 16))
+/** Two ears of corn and a log from the Bolsa go on the kitchen's stove as a pamonha (#803). */
+async function cookPamonha(page: Page): Promise<void> {
+  const stove = await tileOnPage(page, STOVE_FOOT.u, STOVE_FOOT.v)
+  await page.mouse.click(stove.x, stove.y - STOVE_TAP_PX)
+  const cook = await stillOnPage(page, () => bubbleOf(page, 'cook'))
+  await page.mouse.click(cook.x, cook.y)
+  await page.waitForFunction(() => window.__ff2!.bagActionOnPage() !== null)
+  const plank = await stillOnPage(page, () => page.evaluate(() => window.__ff2!.bagActionOnPage()!))
+  await page.mouse.click(plank.x, plank.y)
+  await page.waitForFunction(() => {
+    const units = (id: string) => window.__ff2!.player().inventory.find(({ itemId }) => itemId === id)?.qty ?? 0
+    return units('lenha') === 2 && units('milho') === 0 && window.__ff2!.pendingCommands() === 0
+  })
+}
+
+test('the same farm opens the renovated house, where one sleeps and cooks, and returns through its sill', async ({
+  page,
+}) => {
+  const errors = await openGame(page, `${startingAt(12, 16)}&nivel=15&consertos=casa:1&bolsa=lenha:3,milho:2`)
   // The porch jar stands before the door: a tap on its flowers is its own (#206).
   await cameraSettled(page)
   const jar = (await api(page, () => window.__ff2!.porchJar()))!.onPage
@@ -70,6 +90,7 @@ test('the same farm opens the private bedroom and returns through its sill', asy
           !window.__ff2!.player().changingPose &&
           window.__ff2!.pendingCommands() === 0,
       )
+      await cookPamonha(page)
     }
   }
   expect(errors).toEqual([])
