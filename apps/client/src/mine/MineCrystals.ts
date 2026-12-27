@@ -1,8 +1,9 @@
-import { crystalOf, type CrystalKind, type GameMap } from '@ff2/shared'
+import { crystalOf, type CrystalKind, type GameMap, type Vec2 } from '@ff2/shared'
 import Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
 import { CRYSTAL_RING, ORE_GLINT, ORE_GLINT_TINT } from '../constants/mine'
 import { prefersReducedMotion } from '../ui/kit/feel'
+import { pieceCoversPoint } from '../world/pieceOpacity'
 import { crystalNotes } from './crystalNote'
 import { glintTexture } from './OreGlint'
 
@@ -12,8 +13,10 @@ interface Crystal {
   /** Where it stands across the screen, to come back to after a shiver. */
   restX: number
   semitones: number
-  /** When it last rang by this player's finger (scene ms). */
+  /** When it last rang (scene ms). */
   rungAt: number
+  /** The stars on its points now: a new ring starts them over, never a second set on top. */
+  stars: Phaser.GameObjects.Image[]
 }
 
 export interface MineCrystalHooks {
@@ -45,42 +48,69 @@ export class MineCrystals {
       if (!kind || !image) return
       this.takeTaps(image)
       this.idOfImage.set(image, piece.id)
-      this.byId.set(piece.id, { kind, image, restX: image.x, semitones: notes.get(piece.id)!, rungAt: -Infinity })
+      this.byId.set(piece.id, {
+        kind,
+        image,
+        restX: image.x,
+        semitones: notes.get(piece.id)!,
+        rungAt: -Infinity,
+        stars: [],
+      })
     })
   }
 
-  /** The thin points are hard to hit with a finger: the whole box over the foot takes the tap, never the floor before it. */
+  /** The thin points are hard to hit with a finger: the whole box over the foot hears the tap, never the floor before it. */
   private takeTaps(image: Phaser.GameObjects.Image): void {
     const box = new Phaser.Geom.Rectangle(0, 0, image.width, image.displayOriginY)
     image.setInteractive(box, (area: Phaser.Geom.Rectangle, x: number, y: number) => area.contains(x, y))
   }
 
-  /** Rings the crystal a tap landed on; false when the frontmost thing under the finger is none. */
-  ringUnder(over: readonly Phaser.GameObjects.GameObject[]): boolean {
-    const id = over[0] && this.idOfImage.get(over[0])
-    if (id === undefined) return false
-    const crystal = this.byId.get(id)!
-    const { now } = this.scene.time
-    if (now - crystal.rungAt < CRYSTAL_RING.restMs) return true
-    crystal.rungAt = now
-    this.ring(id, 1)
-    this.hooks.rung(id)
-    return true
+  /** The crystal drawn under the finger (world px), with nothing in front of it. */
+  drawnAt({ x, y }: Vec2, over: readonly Phaser.GameObjects.GameObject[]): number | undefined {
+    const image = over[0]
+    const id = image && this.idOfImage.get(image)
+    return id !== undefined && pieceCoversPoint(this.byId.get(id)!.image, x, y) ? id : undefined
   }
 
-  /** A crystal rings, by this player's finger or another's; `loudness` 0 only glints. */
-  ring(pieceId: number, loudness: number): void {
+  /** The crystal the finger only came near: for a tap that nothing else takes, neither a rock nor the floor. */
+  near(over: readonly Phaser.GameObjects.GameObject[]): number | undefined {
+    for (const image of over) {
+      const id = this.idOfImage.get(image)
+      if (id !== undefined) return id
+    }
+    return undefined
+  }
+
+  /** This player's finger rings one, and the others on the floor hear it. */
+  tap(pieceId: number): void {
+    if (this.ring(pieceId, 1)) this.hooks.rung(pieceId)
+  }
+
+  /** A crystal rings, by this player's finger or another's (`loudness` 0 only glints); false when it rang just now. */
+  ring(pieceId: number, loudness: number): boolean {
     const crystal = this.byId.get(pieceId)
-    if (!crystal) return
+    const { now } = this.scene.time
+    if (!crystal || now - crystal.rungAt < CRYSTAL_RING.restMs) return false
+    crystal.rungAt = now
     const { kind, semitones } = crystal
+    this.clearStars(crystal)
     if (loudness > 0) this.hooks.play(kind.isTall ? SOUND.crystalTall : SOUND.crystalLow, semitones, loudness)
     const tips = kind.isTall ? CRYSTAL_RING.tallTips : CRYSTAL_RING.lowTips
     tips.forEach(([x, y], i) => this.glint(crystal, x, y, i * CRYSTAL_RING.staggerMs))
     if (!this.still) this.shiver(crystal)
+    return true
+  }
+
+  private clearStars(crystal: Crystal): void {
+    for (const star of crystal.stars) {
+      this.scene.tweens.killTweensOf(star)
+      star.destroy()
+    }
+    crystal.stars = []
   }
 
   /** A star swells on a point and fades, drawn over the light map as the ore rocks' glint. */
-  private glint({ kind, image }: Crystal, xShare: number, yShare: number, delay: number): void {
+  private glint({ kind, image, stars }: Crystal, xShare: number, yShare: number, delay: number): void {
     const { growMs, fadeMs, fromScale } = CRYSTAL_RING
     const left = image.x - image.displayOriginX
     const top = image.y - image.displayOriginY
@@ -93,13 +123,14 @@ export class MineCrystals {
       .setDepth(ORE_GLINT.depth)
       .setScale(this.still ? 1 : fromScale)
       .setAlpha(0)
+    stars.push(star)
     this.scene.tweens.chain({
       targets: star,
       tweens: [
         { delay, alpha: 1, scale: 1, duration: growMs, ease: 'Quad.easeOut' },
         { alpha: 0, duration: fadeMs, ease: 'Sine.easeIn' },
       ],
-      onComplete: () => star.destroy(),
+      onComplete: () => star.setVisible(false),
     })
   }
 

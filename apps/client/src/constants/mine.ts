@@ -302,8 +302,11 @@ export const CRYSTAL_RING = {
   shiverPx: 1,
   shiverMs: 35,
   shivers: 3,
-  /** One crystal rings again only after this long, so a drumming finger stays under the room's message limit. */
-  restMs: 120,
+  /**
+   * One crystal rings again only after this long, so a drumming finger piles up no sound and stays under the room's
+   * message limit. Each crystal rests by itself: a tune over several of them keeps its pace.
+   */
+  restMs: 150,
 } as const
 
 /** The glint's arms take the metal's colour. */

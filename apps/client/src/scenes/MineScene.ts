@@ -621,11 +621,29 @@ export class MineScene extends Phaser.Scene {
       this.showBubbles(numbered)
       return
     }
-    if (this.crystals.ringUnder(over)) return
+    const drawn = this.crystals.drawnAt({ x: worldX, y: worldY }, over)
+    if (drawn !== undefined) {
+      this.crystals.tap(drawn)
+      return
+    }
+    const target = this.targetAt(worldX, worldY, over)
+    if (target) {
+      this.showBubbles(target)
+      return
+    }
+    const near = this.crystals.near(over)
+    if (near !== undefined) this.crystals.tap(near)
+  }
+
+  /** What a tap offers there; undefined on blocked ground and past the floor's front edge. */
+  private targetAt(
+    worldX: number,
+    worldY: number,
+    over: readonly Phaser.GameObjects.GameObject[],
+  ): Interactable | undefined {
     const tile = worldToTile(worldX, worldY, this.scratch)
-    if (tile.y >= this.map.heightTiles - 1 && !doorAt(this.map, tile)) return
-    const target = this.interactions.at(tile, over)
-    if (target) this.showBubbles(target)
+    if (tile.y >= this.map.heightTiles - 1 && !doorAt(this.map, tile)) return undefined
+    return this.interactions.at(tile, over)
   }
 
   /** A thing's bubbles; the cart's arc ends in its own bubble (#184). */
