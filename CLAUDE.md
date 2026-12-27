@@ -328,7 +328,7 @@ it was drawn by the same artist as that house.
   stands still, so shared `mail/waitingMail.ts` works out its mail on a copy (`bringMail`, the tick's own rule) and server
   `push/MailPush` looks every minute. News that comes with the clock is one more `AwayCheck` (`push/awayChecks`), with its words
   given to `push.tell`. Letters say the same on paper and phone: `mail/letterNews.ts`. Faces `public/pwa/<npc>-192.png` are the game's
-  baked heads at 5x; an iPhone shows the game's icon whatever is sent, so the title names who wrote.
+  baked heads, cut at the shoulders, at 7x; an iPhone shows the game's icon whatever is sent, so the title names who wrote.
 - Tio Cedinho's jobs on the phone (Lucas 2026-12-27, event `build`): a friend's help and a finished job are told at once, at any hour (the
   mail's quiet hours are not for them), one notification at a time. `push/buildWords.ts` has the words of every building and repair
   level: a new one does not compile, or fails its test, without them. Help is told by the farm room (`onHelpBuild`), a finished job by server

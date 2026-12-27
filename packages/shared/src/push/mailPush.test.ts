@@ -3,11 +3,13 @@ import { defaultStarterLook } from '../account'
 import { BUILD_ID } from '../constants/builds'
 import { DAY_MS, HOUR_MS, MINUTE_MS } from '../constants/time'
 import { queueLetter, type UnlockId } from '../mail/letters'
+import { BAITS, baitItemId } from '../fishing/catalogue'
+import { BAR_ITEM_IDS } from '../items/bars'
 import { cameOvernight, waitingMail } from '../mail/waitingMail'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { cloneDoc, type PlayerDoc, type WaitingGift } from '../player/PlayerDoc'
 import type { VillageNpcId } from '../village/villageNpcs'
-import { mailWords } from './mailWords'
+import { mailWords, parcelPhrase } from './mailWords'
 import { isAlertHour, lastAlertMorning } from './quietHours'
 
 /** Epoch ms for a Brasília hour on 2026-12-12 (UTC-3); hours past 24 run into the next days. */
@@ -56,9 +58,9 @@ describe('what the phone says of the mail', () => {
   it('names what was ordered, and only counts a long list', () => {
     const doc = away()
     order(doc, ['isca-boa', 5])
-    expect(said(doc)).toEqual(['Carta da Ana', 'Sua encomenda chegou: Isca boa ×5.', 'ana-192.png'])
+    expect(said(doc)).toEqual(['Carta da Ana', 'Sua encomenda chegou: 5 iscas boas.', 'ana-192.png'])
     order(doc, ['isca-viva', 2])
-    expect(said(doc)![1]).toMatch(/^Suas encomendas chegaram: Isca boa ×5 e .+ ×2\.$/)
+    expect(said(doc)![1]).toBe('Suas encomendas chegaram: 5 iscas boas e 2 iscas vivas.')
     order(doc, ['isca-boa', 1], ['isca-boa', 1])
     expect(said(doc)![1]).toBe('Suas 4 encomendas chegaram.')
   })
@@ -69,9 +71,24 @@ describe('what the phone says of the mail', () => {
     doc.forge.smelts.push({ itemId: 'barra-cobre', qty: 2, day: TODAY })
     expect(said(doc)).toEqual([
       'Carta da Dona Cida',
-      'Suas encomendas chegaram: Enxada de cobre e Barra de cobre ×2.',
+      'Suas encomendas chegaram: enxada de cobre e 2 barras de cobre.',
       'cida-192.png',
     ])
+  })
+
+  it('has the plural of all that can be ordered', () => {
+    const ordered = [...BAITS.filter((bait) => bait.price > 0).map(baitItemId), ...BAR_ITEM_IDS]
+    expect(ordered.map((itemId) => parcelPhrase({ itemId, qty: 2, day: TODAY }))).toEqual([
+      '2 minhocas',
+      '2 massas de fubá',
+      '2 iscas vivas',
+      '2 iscas boas',
+      '2 iscas de tucunaré',
+      '2 barras de cobre',
+      '2 barras de prata',
+      '2 barras de ouro',
+    ])
+    expect(parcelPhrase({ itemId: 'ferramenta-vara-prata', qty: 1, day: TODAY })).toBe('vara de prata')
   })
 
   it.each<[VillageNpcId, UnlockId[], string, string]>([
