@@ -15,10 +15,10 @@ import { SessionEvents, type FarmSession } from '../farm/FarmSession'
 import type { Toast } from '../ui/kit/Toast'
 import { FishingSpot, type FishingHooks } from './FishingSpot'
 
-const { pop, mark, hide } = vi.hoisted(() => ({ pop: vi.fn(), mark: vi.fn(), hide: vi.fn() }))
+const { pop, mark, hide, draw } = vi.hoisted(() => ({ pop: vi.fn(), mark: vi.fn(), hide: vi.fn(), draw: vi.fn() }))
 vi.mock('./FishingView', () => ({
   FishingView: class {
-    drawLine = vi.fn()
+    drawLine = draw
     placeLine = vi.fn()
     showBiteMark = mark
     showFight = vi.fn()
@@ -33,6 +33,7 @@ const accepted = { refusal: null, cast } as const
 function setup() {
   mark.mockClear()
   hide.mockClear()
+  draw.mockClear()
   const events = new SessionEvents()
   const run = vi.fn<FarmSession['run']>().mockReturnValue(accepted)
   const now = vi.fn(() => 1000)
@@ -201,8 +202,11 @@ describe('confirmed fishing feedback', () => {
     now.mockReturnValue(cast.biteAt)
     spot.update(16)
     now.mockReturnValue(cast.biteAt + BITE_WINDOW_MS + 1)
+    draw.mockClear()
     spot.update(16)
     expect(mark.mock.calls).toEqual([[true], [false]])
+    // The line went with the fish: drawn once more, it would stay on the water with nobody holding it.
+    expect(draw).not.toHaveBeenCalled()
     const next = { ...cast, spot: 'lagoa', castAt: now(), biteAt: now() + 3000 }
     expect(start()).toBe(true)
     events.emit('answered', { type: FARM_COMMAND.cast }, { refusal: null, cast: next })
