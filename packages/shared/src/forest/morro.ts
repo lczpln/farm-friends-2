@@ -1,4 +1,5 @@
 import { createDocUpgrader } from '../docs/upgradeDoc'
+import type { TreeSeedId } from '../items/treeSeed'
 import { atDensity } from '../constants/world'
 import type { CutResult } from '../wilds/wilds'
 import type { GameMap, MapPiece } from '../maps/GameMap'
@@ -82,6 +83,7 @@ export interface ForestSowing {
   seq: number
   u: number
   v: number
+  seedId: TreeSeedId
 }
 export interface ForestEffect {
   pieceId: number

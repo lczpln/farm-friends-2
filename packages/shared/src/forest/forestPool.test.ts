@@ -9,7 +9,7 @@ import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
 import type { GameMap } from '../maps/GameMap'
 import { createPlayerDoc } from '../player/createPlayerDoc'
-import { TREE_SEED_GROW_MS, TREE_STUMP_REGROW_MS, WILD_FRAME } from '../wilds/wildSheets'
+import { TREE_SEED_GROWTH, TREE_STUMP_REGROW_MS, WILD_FRAME } from '../wilds/wildSheets'
 import { wildSpotsOf } from '../wilds/wildSpots'
 import { cutWild } from '../wilds/wilds'
 import {
@@ -74,7 +74,7 @@ function plantSeedAt(ctx: FarmContext, now: number): number {
   ctx.doc.wilds[id] = {
     stage: WILD_FRAME.seedHole,
     hits: 0,
-    regrowAt: now + TREE_SEED_GROW_MS,
+    regrowAt: now + TREE_SEED_GROWTH['semente-arvore'].growMs,
     at: { u: 15.5, v: 15.5 },
   }
   return id
@@ -109,7 +109,7 @@ describe('a farm`s part of the pool', () => {
     expect(balance(ctx)).toBe(1)
     expect(balance(ctx, T0 + 3 * DAY_MS)).toBe(1)
     // Once it is a tree, felling it leaves a stump: nothing planted stands.
-    const grown = { ...ctx, now: T0 + TREE_SEED_GROW_MS }
+    const grown = { ...ctx, now: T0 + TREE_SEED_GROWTH['semente-arvore'].growMs }
     expect(balance(grown)).toBe(1 + MAP_STUMP_TREES)
     ctx.doc.wilds[seed] = {
       stage: WILD_FRAME.stump,

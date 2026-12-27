@@ -13,17 +13,19 @@ import {
   blowsToCut,
   WILD_FRAME,
   WILD_TOOL,
+  isBigTreeFrame,
+  stumpSheetOf,
   wildSheetOf,
   type WildAfter,
   type WildDrops,
   type WildSheet,
 } from './wildSheets'
 import { BIOME_PACE } from '../constants/biomePace'
-import type { EpochMs, PlayerDoc, WildPlace } from '../player/PlayerDoc'
+import type { EpochMs, PlayerDoc, WildPlace, WildState } from '../player/PlayerDoc'
 import { fallenRootOf, fallenTreeLookOf } from './fallenTrees'
 import { addRockMark } from './rockMarks'
 import { isGrownWildId } from './wildIds'
-import { placeOfWild, storedStage, wildNow, wildSpotOf, type WildSpot } from './wildSpots'
+import { placeOfWild, storedStage, treeOfStump, wildNow, wildSpotOf, type WildSpot } from './wildSpots'
 
 /** Units of one item a cut put in the bag. */
 export interface WildDrop {
@@ -64,6 +66,12 @@ function toolTier(doc: PlayerDoc, sheet: WildSheet): number {
   return doc.tools.tiers[sheet.tool] ?? 0
 }
 
+/** The sheet of what stands on a spot: a stump's depends on the tree it was. */
+function sheetOf(ctx: FarmContext, spot: WildSpot, stage: string): WildSheet | undefined {
+  const isStump = storedStage(stage) === WILD_FRAME.stump
+  return isStump ? stumpSheetOf(treeOfStump(spot, ctx.doc.wilds[spot.id])) : wildSheetOf(stage)
+}
+
 export function checkCut(ctx: FarmContext, pieceId: number): FarmRefusal | null {
   const spot = spotOf(ctx, pieceId)
   if (!spot) return FARM_REFUSAL.notWild
@@ -74,7 +82,7 @@ export function checkCut(ctx: FarmContext, pieceId: number): FarmRefusal | null 
       return FARM_REFUSAL.notRipe
     return fitsInBagAtAnyQuality(ctx.doc, tree.fruit, tree.units) ? null : FARM_REFUSAL.bagFull
   }
-  const sheet = now.stage === null ? undefined : wildSheetOf(now.stage)
+  const sheet = now.stage === null ? undefined : sheetOf(ctx, spot, now.stage)
   return sheet ? checkBlow(ctx.doc, sheet, ctx.now) : FARM_REFUSAL.nothingToCut
 }
 
@@ -134,7 +142,7 @@ export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefu
       levelsGained: 0,
     }
   }
-  const sheet = wildSheetOf(stage)!
+  const sheet = sheetOf(ctx, spot, stage)!
   spendEnergy(ctx.doc.energy, sheet.energyPerHit, ctx.now)
   const xp = sideWorkXp(ctx.doc.progress.level, sheet.energyPerHit)
   const levelsGained = awardXp(ctx.doc, xp, ctx.now)
@@ -148,6 +156,7 @@ export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefu
       hits,
       regrowAt: before.regrowAt,
       at: placeOfWild(ctx.doc, spot.id),
+      ...plantedTreeOf(ctx, spot, stage),
     }
     return { pieceId, stage, felled: false, hitsLeft, standing: stage, drops: [], xp, levelsGained }
   }
@@ -166,8 +175,15 @@ export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefu
     hits: 0,
     regrowAt: regrowAtAfter(ctx, after),
     at: placeAfter(ctx, spot.id, stage),
+    ...plantedTreeOf(ctx, spot, stage),
   }
   return { pieceId, stage, felled: true, hitsLeft: 0, standing: after.stage, drops, xp, levelsGained }
+}
+
+/** Which big tree a planted one is: its stump has no map piece to tell. */
+function plantedTreeOf(ctx: FarmContext, spot: WildSpot, stage: string): Pick<WildState, 'tree'> {
+  const tree = isBigTreeFrame(stage) && isGrownWildId(spot.id) ? stage : ctx.doc.wilds[spot.id]?.tree
+  return tree ? { tree } : {}
 }
 
 /** When what a blow left is back: a stump at its farm's own pace (#361), the rest after its sheet's time. */

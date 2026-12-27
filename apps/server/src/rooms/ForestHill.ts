@@ -9,10 +9,9 @@ import {
   grownSpot,
   FARM_COMMAND,
   FARM_REFUSAL,
-  TREE_SEED,
+  TREE_SEED_GROWTH,
   TREE_SEED_TREE,
   TREE_PLANT_ENERGY,
-  TREE_SEED_GROW_MS,
   TREE_STUMP_SAPLING_AT_MS,
   TREE_STUMP_REGROW_MS,
   WILD_FRAME,
@@ -22,7 +21,9 @@ import {
   removeItem,
   spendEnergy,
   forestStanding,
+  isBigTreeFrame,
   isTreeFrame,
+  treeSeedOf,
   blockForest,
   ForestGround,
   GROWN_WILD_FIRST_ID,
@@ -35,6 +36,7 @@ import {
   type ForestSowing,
   type PlantedForestTree,
   type PlantedPlace,
+  type TreeSeedId,
   type ForestWork,
   type WildSpot,
   type PlayerDoc,
@@ -138,17 +140,23 @@ export class ForestHill {
       ) {
         tree.stage = WILD_FRAME.stumpSapling
         changed = true
-      } else if (tree.stage === WILD_FRAME.seedHole && now >= tree.regrowAt - TREE_SEED_GROW_MS + DAY_MS) {
+      } else if (
+        tree.stage === WILD_FRAME.seedHole &&
+        now >= tree.regrowAt - TREE_SEED_GROWTH[treeSeedOf(tree.tree)].growMs + DAY_MS
+      ) {
         tree.stage = WILD_FRAME.seedSapling
         changed = true
       }
     }
     return changed
   }
-  private sow(tree: ForestTree, now: number) {
+  /** Puts a seed in the ground; a big one brings back the very tree the map has there, when that is a big one. */
+  private sow(tree: ForestTree, seedId: TreeSeedId, now: number, root?: WildSpot) {
+    const growth = TREE_SEED_GROWTH[seedId]
+    const isBig = isBigTreeFrame(growth.tree)
     tree.stage = WILD_FRAME.seedHole
-    tree.regrowAt = now + TREE_SEED_GROW_MS
-    tree.tree = TREE_SEED_TREE
+    tree.regrowAt = now + growth.growMs
+    tree.tree = isBig && root && isBigTreeFrame(root.frame) ? root.frame : growth.tree
     tree.hits = 0
   }
   /** Catch up at each missed Brasília midnight. A seed landing today cannot seed another spot on the same day. */
@@ -160,16 +168,20 @@ export class ForestHill {
       const midnight = ++this.doc.day * DAY_MS - BRAZIL_UTC_OFFSET_MS
       dirty = true
       this.grow(midnight)
-      const seeds: ForestTree[] = []
+      const sown: number[] = []
       const places = this.plantedPlaces()
       for (const [id, near] of this.neighbours) {
         const tree = this.doc.trees[id]!
         if (tree.stage !== null || this.planting.isCrowded(id, places)) continue
         const count = near.filter((n) => !this.doc.trees[n] || forestStanding(this.doc.trees[n]!.stage)).length
-        if (this.roll() < (0.15 * count) / 8 + 0.002) seeds.push(tree)
+        if (this.roll() < (0.15 * count) / 8 + 0.002) sown.push(id)
       }
-      for (const tree of seeds) this.sow(tree, midnight)
-      planted ||= seeds.length > 0
+      for (const id of sown) {
+        // Birds bring the seed of the tree the place had: a big tree's place gets a big one back (Lucas 2026-12-27).
+        const root = this.spots.get(id)!
+        this.sow(this.doc.trees[id]!, treeSeedOf(root.frame), midnight, root)
+      }
+      planted ||= sown.length > 0
     }
     if (planted) this.reblock()
     if (this.grow(now) || dirty) this.store.markWorldDirty(FOREST_DOC_KEY)
@@ -193,21 +205,21 @@ export class ForestHill {
     return result
   }
   /** One seed in a cell; the tree's id, or why not. */
-  plant(doc: PlayerDoc, at: Vec2, { u, v }: Omit<ForestSowing, 'seq'>, now: number): number | string {
+  plant(doc: PlayerDoc, at: Vec2, { u, v, seedId }: Omit<ForestSowing, 'seq'>, now: number): number | string {
     this.advance(now)
     const far = checkPlace(this.map, at, { type: FOREST_SEED, u, v })
     if (far) return far
-    if (countOf(doc.inventory, TREE_SEED.id) < 1) return FARM_REFUSAL.noSeed
+    if (countOf(doc.inventory, seedId) < 1) return FARM_REFUSAL.noSeed
     const noRoom = this.roomForTrees().refusal({ u, v })
     if (noRoom) return noRoom
     if (!spendEnergy(doc.energy, TREE_PLANT_ENERGY, now)) return FARM_REFUSAL.noEnergy
-    removeItem(doc.inventory, TREE_SEED.id, 1)
+    removeItem(doc.inventory, seedId, 1)
     const root = this.spots.inCell(u, v)[0]
     const id = root?.id ?? this.doc.nextId++
     if (!root) {
       this.doc.planted[id] = { stage: null, tree: TREE_SEED_TREE, hits: 0, regrowAt: null, ...plantedFootOf({ u, v }) }
     }
-    this.sow(root ? this.doc.trees[id]! : this.doc.planted[id]!, now)
+    this.sow(root ? this.doc.trees[id]! : this.doc.planted[id]!, seedId, now, root)
     this.store.markWorldDirty(FOREST_DOC_KEY)
     this.reblock()
     return id
@@ -221,7 +233,7 @@ export class ForestHill {
     const view: PlayerDoc = {
       ...doc,
       tiles: {},
-      wilds: { [spot.id]: { stage: tree.stage, hits: tree.hits, regrowAt: null, at: place } },
+      wilds: { [spot.id]: { stage: tree.stage, hits: tree.hits, regrowAt: null, at: place, tree: tree.tree } },
     }
     const hit = cutWild({ doc: view, wilds: this.spots, ground: this.ground, now, random: this.roll }, spot.id)
     if (typeof hit === 'string') return hit

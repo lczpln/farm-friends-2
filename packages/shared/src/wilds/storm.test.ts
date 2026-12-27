@@ -20,7 +20,7 @@ import { cellsOfPiece, type Cell } from './growthGround'
 import { settleStorms, STORM_DROPS, stormsPassed } from './storm'
 import { GROWN_WILD_FIRST_ID } from './wildIds'
 import { epochHourOf } from './wildGrowth'
-import { TREE_STUMP_REGROW_MS, TREE_SEED_GROW_MS, WILD_FRAME, wildSheetOf } from './wildSheets'
+import { TREE_STUMP_REGROW_MS, TREE_SEED_GROWTH, WILD_FRAME, wildSheetOf } from './wildSheets'
 import { grownSpots, placedSpot, standingPieceOf, wildNow, wildSpotsOf } from './wildSpots'
 import { cutWild } from './wilds'
 
@@ -159,7 +159,7 @@ describe('a big wild tree blown down by a storm (#305)', () => {
     ctx.doc.wilds[planted] = {
       stage: WILD_FRAME.seedHole,
       hits: 0,
-      regrowAt: T0 - TREE_SEED_GROW_MS,
+      regrowAt: T0 - TREE_SEED_GROWTH['semente-arvore'].growMs,
       at: { u: 4.5, v: 4.5 },
     }
     ctx.doc.wildGrowth.nextId = planted + 1
@@ -235,7 +235,7 @@ describe('twigs a storm drops (#305)', () => {
       ctx.doc.wilds[planted] = {
         stage: WILD_FRAME.seedHole,
         hits: 0,
-        regrowAt: T0 - TREE_SEED_GROW_MS,
+        regrowAt: T0 - TREE_SEED_GROWTH['semente-arvore'].growMs,
         at: { u: 4.5, v: 12.5 },
       }
       ctx.doc.wildGrowth.nextId = planted + 1

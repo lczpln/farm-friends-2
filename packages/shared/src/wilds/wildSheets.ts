@@ -2,7 +2,7 @@ import { treeForFrame } from '../items/treeSapling'
 import { COMMON_PACE } from '../constants/biomePace'
 import { DAY_MS } from '../constants/time'
 import { forageFrame, FORAGE, MATERIAL_ID, type MaterialId } from '../items/materials'
-import { TREE_SEED } from '../items/treeSeed'
+import { BIG_TREE_SEED, TREE_SEED, type TreeSeedId } from '../items/treeSeed'
 import type { ToolId } from '../player/PlayerDoc'
 import { FALLEN_TREES, isFallenTree } from './fallenTrees'
 
@@ -23,6 +23,8 @@ export type WildTool = (typeof WILD_TOOL)[keyof typeof WILD_TOOL]
 export const WILD_FRAME = {
   weeds: 'mato',
   smallTree: 'arvore_nova',
+  /** The big tree a big tree's seed grows into; the maps have it in other shapes too (BIG_TREE_FRAMES). */
+  bigTree: 'arvore',
   stump: 'toco',
   /** A stump with a sapling growing from it: about 2 days before it is a tree again (#149, art #151). */
   stumpSapling: 'toco_muda',
@@ -85,18 +87,41 @@ export interface WildSheet {
  */
 export const TREE_STUMP_REGROW_MS = COMMON_PACE.stumpRegrowMs
 export const TREE_STUMP_SAPLING_AT_MS = 3 * DAY_MS
+/** How a planted tree seed grows, with no watering: the hole with the seed, then its sprout, its sapling and the tree. */
+export interface TreeSeedGrowth {
+  /** The tree it grows into. */
+  tree: string
+  growMs: number
+  sproutAtMs: number
+  saplingAtMs: number
+}
+
 /**
- * A tree seed planted on grass is a tree 8 days later (#150, owner 2026-12-16 "Fecha com 5 e 8"): the hole with the
- * seed from day 0, the sprout from day 3, the sapling from day 6 (2 days left, as on a stump), no watering.
+ * The common seed is a small tree, the one the starting axe fells, a day later than a stump left in the ground; a big
+ * tree's seed takes longer for about three times the wood (Lucas 2026-12-27). The sapling shows for the last 2 days, as on a stump.
  */
-export const TREE_SEED_GROW_MS = 8 * DAY_MS
-export const TREE_SEED_SPROUT_AT_MS = 3 * DAY_MS
-export const TREE_SEED_SAPLING_AT_MS = 6 * DAY_MS
-/** The tree a planted seed grows into: the small tree the starting axe fells. */
-export const TREE_SEED_TREE = WILD_FRAME.smallTree
+export const TREE_SEED_GROWTH: Readonly<Record<TreeSeedId, TreeSeedGrowth>> = {
+  [TREE_SEED.id]: {
+    tree: WILD_FRAME.smallTree,
+    growMs: 6 * DAY_MS,
+    sproutAtMs: 2 * DAY_MS,
+    saplingAtMs: 4 * DAY_MS,
+  },
+  [BIG_TREE_SEED.id]: {
+    tree: WILD_FRAME.bigTree,
+    growMs: 8 * DAY_MS,
+    sproutAtMs: 3 * DAY_MS,
+    saplingAtMs: 6 * DAY_MS,
+  },
+}
+/** The common seed's tree: what stands for any planted tree where only its room counts. */
+export const TREE_SEED_TREE = TREE_SEED_GROWTH[TREE_SEED.id].tree
 /** The tree a stump the farm map starts with grows into (it had no tree felled before it). */
 export const MAP_STUMP_TREE = WILD_FRAME.smallTree
-/** Half the stumps pulled out give a tree seed; felling gives none (#149: seeds no longer pile up). */
+/**
+ * Half the stumps pulled out give a tree seed; felling gives none (#149: seeds no longer pile up). A big tree's stump has
+ * the same odds of its own seed (Lucas 2026-12-27).
+ */
 export const STUMP_TREE_SEED_ODDS = 0.5
 /** Dry twigs fall again under the trees (Lucas 2026-12-10: "Catar à mão: 1 lenha, voltam"). */
 export const TWIGS_REGROW_MS = 2 * DAY_MS
@@ -148,6 +173,12 @@ const STUMP: WildSheet = {
     extra: { itemId: TREE_SEED.id, odds: STUMP_TREE_SEED_ODDS },
   },
   after: { stage: null, regrowMs: null },
+}
+
+/** The stump of a big tree gives a big tree's seed instead (Lucas 2026-12-27). */
+const BIG_STUMP: WildSheet = {
+  ...STUMP,
+  drops: { ...STUMP.drops, extra: { itemId: BIG_TREE_SEED.id, odds: STUMP_TREE_SEED_ODDS } },
 }
 
 /**
@@ -239,6 +270,16 @@ export function isStormFelledTree(frame: string): boolean {
 
 export function wildSheetOf(frame: string): WildSheet | undefined {
   return WILD_SHEETS.get(frame)
+}
+
+/** The sheet of a stump by the tree it was: big trees' and small trees' look the same and give different seeds. */
+export function stumpSheetOf(tree: string): WildSheet {
+  return isBigTreeFrame(tree) ? BIG_STUMP : STUMP
+}
+
+/** The seed a tree comes from. */
+export function treeSeedOf(tree: string): TreeSeedId {
+  return isBigTreeFrame(tree) ? BIG_TREE_SEED.id : TREE_SEED.id
 }
 
 /**

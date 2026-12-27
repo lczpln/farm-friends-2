@@ -493,6 +493,8 @@ export interface WildState {
   regrowAt: EpochMs | null
   /** Where this thing stands now, the foot in tiles; null means the map's own spot (version 5, #146). */
   at: WildPlace | null
+  /** The tree a planted seed or its stump grows into, when it is not the small one (a big tree's seed, 2026-12-27). */
+  tree?: string
 }
 
 /**

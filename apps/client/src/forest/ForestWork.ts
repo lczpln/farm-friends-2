@@ -24,6 +24,8 @@ import {
   type GameMap,
   type ForestEffect,
   type ForestResult,
+  type ForestSowing,
+  type TreeSeedId,
   type FarmerView,
   type MapPiece,
   type WildSpot,
@@ -214,8 +216,8 @@ export class ForestWork implements ChoreClearing {
     return sendIfOpen(this.room, type, { seq, ...request }) ? seq : undefined
   }
   /** Asks to plant in a cell (ForestPlanting hears the answer). */
-  plant({ u, v }: Cell): number | undefined {
-    return this.send(FOREST_MSG.plant, { u, v })
+  plant({ u, v }: Cell, seedId: TreeSeedId): number | undefined {
+    return this.send(FOREST_MSG.plant, { u, v, seedId } satisfies Omit<ForestSowing, 'seq'>)
   }
   /** The cells a tree seed can go in now. */
   get freeCells(): readonly Cell[] {

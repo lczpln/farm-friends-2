@@ -7,7 +7,7 @@ import { CROPS } from './crops'
 import { ORE_ITEM_IDS, ORE_ITEM_NAMES, ORE_SELL_PRICE } from '../mine/ores'
 import { MATERIALS } from './materials'
 import { ORCHARD } from './treeSapling'
-import { TREE_SEED } from './treeSeed'
+import { TREE_SEEDS } from './treeSeed'
 import { BAR_ITEM_IDS, BAR_ITEM_NAMES } from './bars'
 import { COOP_ITEM_ID } from './coop'
 import { EGG_BASE_PRICE } from '../constants/coop'
@@ -57,12 +57,7 @@ for (const t of ORCHARD) {
   items.set(t.sapling, { id: t.sapling, kind: ITEM_KIND.sapling, name: 'Muda de ' + t.tree, sellPrice: 0 })
   items.set(t.fruit, { id: t.fruit, kind: ITEM_KIND.fruit, name: t.name, sellPrice: t.price })
 }
-items.set(TREE_SEED.id, {
-  id: TREE_SEED.id,
-  kind: ITEM_KIND.treeSeed,
-  name: TREE_SEED.name,
-  sellPrice: TREE_SEED.sellPrice,
-})
+for (const { id, name, sellPrice } of TREE_SEEDS) items.set(id, { id, kind: ITEM_KIND.treeSeed, name, sellPrice })
 
 for (const id of ORE_ITEM_IDS) {
   items.set(id, { id, kind: ITEM_KIND.ore, name: ORE_ITEM_NAMES[id]!, sellPrice: ORE_SELL_PRICE[id] ?? 0 })
