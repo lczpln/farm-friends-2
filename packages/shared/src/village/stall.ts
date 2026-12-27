@@ -29,24 +29,36 @@ export function stallRatioOf(doc: PlayerDoc, now: EpochMs): number {
   return STALL_PRICE_RATIO + REPUTATION_PERKS.stallRatio * malandroShare(doc, now)
 }
 
-/**
- * What Tia Lurdinha pays for one unit of a stack: 50% of Danilo's price at its quality, rounded half up per unit (#350),
- * so the footer's receipt (qty X unit) always adds up to what she pays.
- */
-export function stallUnitPrice(stack: Pick<ItemStack, 'itemId' | 'quality'>, ratio = STALL_PRICE_RATIO): number {
-  // Ana's replacement tools already carry their half-price resale value.
-  if (isRodItem(stack.itemId)) return itemInfo(stack.itemId)?.sellPrice ?? 0
-  return Math.floor(priceAtQuality(itemInfo(stack.itemId)?.sellPrice ?? 0, stack.quality) * ratio + 0.5)
+/** Whether a Malandro gets more for it: Ana's tools have one resale price for everyone. */
+export function takesStallBonus(itemId: string): boolean {
+  return !isRodItem(itemId)
 }
 
-/** What Tia Lurdinha pays for a list of stacks: each stack's unit price times its quantity, summed. */
+/**
+ * What Tia Lurdinha pays anyone for one unit of a stack: 50% of Danilo's price at its quality, rounded half up per unit
+ * (#350). A Malandro's bonus is never in it: it goes on the whole sale (`stallQuote`).
+ */
+export function stallUnitPrice(stack: Pick<ItemStack, 'itemId' | 'quality'>): number {
+  // Ana's replacement tools already carry their half-price resale value.
+  if (isRodItem(stack.itemId)) return itemInfo(stack.itemId)?.sellPrice ?? 0
+  return Math.floor(priceAtQuality(itemInfo(stack.itemId)?.sellPrice ?? 0, stack.quality) * STALL_PRICE_RATIO + 0.5)
+}
+
+/**
+ * What Tia Lurdinha pays for a list of stacks at this player's ratio (`stallRatioOf`): unit prices times quantities, and
+ * the Malandro's bonus rounded once, on the whole sale, as the Gente Boa's discount is (Lucas 2026-12-27), or cheap
+ * goods lose it.
+ */
 export function stallQuote(items: readonly ItemStack[], ratio = STALL_PRICE_RATIO): number {
   let total = 0
+  let raised = 0
   for (const stack of items) {
     if (stack.qty <= 0) continue
-    total += stallUnitPrice(stack, ratio) * stack.qty
+    const price = stallUnitPrice(stack) * stack.qty
+    total += price
+    if (takesStallBonus(stack.itemId)) raised += price
   }
-  return total
+  return total + Math.round(raised * (ratio / STALL_PRICE_RATIO - 1))
 }
 
 export interface StallSaleOutcome {
@@ -56,7 +68,7 @@ export interface StallSaleOutcome {
 
 /**
  * Sells `items` on the spot at Tia Lurdinha's stall. Refuses `stall-closed` outside 05:00-19:00 Brasília or when
- * she is not at her post. Pays `stallQuote` at the player's `stallRatioOf`, rounded half up per unit.
+ * she is not at her post. Pays `stallQuote` at the player's `stallRatioOf`.
  */
 export function sellAtStall(
   doc: PlayerDoc,

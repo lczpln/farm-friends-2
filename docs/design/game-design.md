@@ -126,7 +126,7 @@ Watering is **required** for crops to grow; rain waters every plot, drought asks
   the farm's own trees do not move it.
 - It drifts to zero at midnight (decided 2026-12-23): 2 points up to 30, 5 at 70, 10 at 100, a straight line between.
 - **Both sides have perks**, growing with the bar: Gente Boa up to 10% off shop goods and +10% on village orders;
-  Malandro a theft bar down to 1 s and the village stall paying 65% instead of 50%. The dog's perks wait for #192.
+  Malandro a theft bar down to 1 s and the village stall paying 65% instead of 50% (rounded once, on the whole sale). The dog's perks wait for #192.
 - Titles (decided 2026-12-23): Neutro to ±9, Malandro / Gente Boa from 10, Rei dos Ladrões / Coração de Ouro from 90.
 - Only the player sees it, in the Profile; the gate's plaque comes later with its own design.
 

@@ -70,12 +70,11 @@ export function shopDetails(
   const coin = { icon: COIN_ICON }
   switch (deal.kind) {
     case 'price':
-      if (deal.perk?.base !== undefined) rows.push([{ struck: formatReis(deal.perk.base) }])
-      // The reputation tag hangs where this row's coin would be; a player with a discount never has it, so that no row
+      // The reputation tag hangs where this row's coin would be; a player with a discount or a bonus never has it, so that no row
       // moves as the tag shows up under the finger pressing plus.
       if (fit.spaced) rows.push([deal.qty + ' × ' + formatReis(deal.unit), ...(isTagged(deal) ? [] : [coin])])
       else rows.push([String(deal.qty), '×', formatReis(deal.unit)])
-      // A discount strikes the full total, with what is paid beside it (Lucas).
+      // The full total is struck, with what is paid beside it (Lucas), for a discount and a better sale alike.
       if (deal.perk && deal.total !== undefined)
         rows.push([
           ...(fit.worded ? ['Total'] : []),

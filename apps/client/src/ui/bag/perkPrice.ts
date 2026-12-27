@@ -3,18 +3,18 @@ import {
   REPUTATION_PERKS,
   shopPriceFor,
   STALL_PRICE_RATIO,
+  stallQuote,
   stallRatioOf,
   stallUnitPrice,
+  takesStallBonus,
   type EpochMs,
   type ItemStack,
   type PlayerDoc,
 } from '@ff2/shared'
 import type { Deal } from './footerDeal'
 
-/** How reputation changed a price (#646): what everyone else pays or gets, and by how much, in percent. */
+/** By how much reputation changed the total of a trade (#646), in percent. */
 export interface PerkPrice {
-  /** One unit at everyone's price, crossed out over a better sale. A discount needs none: its total is beside the tag. */
-  base?: number
   /** Below zero = a discount (Gente Boa), above = a better sale (Malandro). */
   percent: number
 }
@@ -35,17 +35,23 @@ export function buyDeal(doc: PlayerDoc, price: number, now: EpochMs, qty = 1): P
   return { kind: 'price', qty, unit: price, total, perk: { percent } }
 }
 
-/** A stack sold on the spot to Tia Lurdinha at this player's price. */
+/**
+ * `qty` of a stack sold on the spot to Tia Lurdinha at everyone's price, with this player's bonus put on the total. As
+ * for a discount, no perk is shown when rounding leaves the total as it was.
+ */
 export function saleDeal(
   doc: PlayerDoc,
-  stack: Pick<ItemStack, 'itemId' | 'quality' | 'qty'>,
+  { itemId, quality, qty: held }: Pick<ItemStack, 'itemId' | 'quality' | 'qty'>,
   now: EpochMs,
+  qty = held,
 ): PriceDeal {
   const ratio = stallRatioOf(doc, now)
-  const base = stallUnitPrice(stack)
-  const unit = stallUnitPrice(stack, ratio)
-  const perk = unit === base ? undefined : { base, percent: (ratio / STALL_PRICE_RATIO - 1) * 100 }
-  return { kind: 'price', qty: stack.qty, unit, perk }
+  const unit = stallUnitPrice({ itemId, quality })
+  if (ratio === STALL_PRICE_RATIO || !takesStallBonus(itemId)) return { kind: 'price', qty, unit }
+  const total = stallQuote([{ itemId, quality, qty }], ratio)
+  const bonus = ratio / STALL_PRICE_RATIO - 1
+  const perk = total === unit * qty ? undefined : { percent: bonus * 100 }
+  return { kind: 'price', qty, unit, total, bonus, perk }
 }
 
 /** "-3%", "+10%", "-0,4%". */

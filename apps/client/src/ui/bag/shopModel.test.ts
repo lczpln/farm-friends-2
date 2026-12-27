@@ -24,19 +24,13 @@ const view: BagView = {
 }
 
 describe('fixed shop grid and receipt', () => {
-  it('strikes the old unit price above the quote only when reputation changed it', () => {
-    const perk = { base: 40, percent: -10 }
+  it('strikes nothing when reputation changed no price', () => {
     const coin = { icon: COIN_ICON }
     const quote = [
       ['5 × 36', coin],
       ['Total 180', coin],
     ]
     expect(shopDetails(view, entry, 5, { kind: 'price', qty: 5, unit: 36 })).toEqual(quote)
-    expect(shopDetails(view, entry, 5, { kind: 'price', qty: 5, unit: 36, perk })).toEqual([
-      [{ struck: '40' }],
-      ['5 × 36'],
-      quote[1],
-    ])
   })
   it('strikes the full total beside the discounted one, in the same rows before and after it is lower', () => {
     const coin = { icon: COIN_ICON }
