@@ -28,6 +28,8 @@ export const MINE_ORES: readonly MineOre[] = [
 ]
 
 export const MINE_FLOORS = 30
+/** The floor behind the mine's mouth, the only one with a way out to the forest (Lucas 2026-12-27). */
+export const MINE_ENTRANCE_FLOOR = 1
 export const MINE_FLOORS_PER_BAND = 5
 export const MINE_BANDS = MINE_FLOORS / MINE_FLOORS_PER_BAND
 

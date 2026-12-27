@@ -75,7 +75,9 @@ A small rock (Lucas 2026-12-26: the harder the ore the more hits, and a better p
   that differ by band, zones `rochas` (where the day's rocks may stand, #181) and `escada` (where the stair may open,
   #183, never sharing a cell with a rock zone; `pnpm check:maps` checks both are free and walkable), standing torches
   (`tocha`), and a three-tile stone ledge beyond the front bank. Its door `para-morro` leads back to the Morro's spawn
-  `da-mina`. Arrivals through the mouth or a stair stand just inside the ledge. Cart stops retain their own spawn.
+  `da-mina`. Only floor 1 keeps the ledge and the door (Lucas 2026-12-27): on every other floor shared `withoutWayOut`
+  takes them off the band's map and closes the bank, and one goes back up by the cart, which stands on every floor.
+  Arrivals through the mouth or a stair stand just inside the front edge. Cart stops retain their own spawn.
   The slate and stalagmites have no footprint: the back wall band and a blocker under each outcrop stop movement.
   Brown stone is what breaks, blue-grey stone is the cave: no brown boulder may stand there as scenery.
   Tall stalagmites block, low ones do not. The deep bands' crystals (`zona-mina-ametista|topazio|diamante`) grow only at

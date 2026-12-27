@@ -13,6 +13,12 @@ export interface PlacePinLook {
 }
 
 /**
+ * Half a texel off each side of the icon: as the pin breathes it is drawn smoothed at a scale that is not whole, and its
+ * outermost edge would mix in the next icon of the sheet as a thin line.
+ */
+const ICON_EDGE_PX = 0.5
+
+/**
  * An edge pin for a place that stands still: while no part of it is on the screen, the pin wears its icon and points at
  * it. Where it would meet one of the `others` on the edge it stands beside that one, so update it after them.
  */
@@ -29,7 +35,8 @@ export abstract class PlacePin extends EdgePin {
     onTap: () => void,
   ) {
     super(scene, freeBand, onTap)
-    this.face.setTexture(ICONS_KEY, iconFrame(scene, look.icon))
+    const { width, height } = this.face.setTexture(ICONS_KEY, iconFrame(scene, look.icon))
+    this.face.setCrop(ICON_EDGE_PX, ICON_EDGE_PX, width - 2 * ICON_EDGE_PX, height - 2 * ICON_EDGE_PX)
   }
 
   protected readTarget(scrollX: number, scrollY: number): void {

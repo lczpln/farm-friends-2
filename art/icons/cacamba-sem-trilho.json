@@ -1,0 +1,61 @@
+{
+ "id": "cacamba-sem-trilho",
+ "label": "Caçamba sem trilho",
+ "note": "The cart of `cacamba` without its rails, for the round edge pin that points at it (the ends of the rail touched the ring).",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@contorno",
+   "B": "@ferro",
+   "C": "@ferro+1",
+   "D": "@ferro+2",
+   "E": "@madeira",
+   "F": "@madeira+1",
+   "G": "@madeira-1",
+   "H": "@madeira-2",
+   "J": "@milho",
+   "K": "@milho+1",
+   "M": "@pedra",
+   "N": "@pedra+1",
+   "O": "@pedra-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..........N....J....M...........",
+   ".........NMM..JK...MOO..........",
+   "....HHHHHHHHHHHHHHHHHHHHHHHH....",
+   "...CCCDCCCCCDCCCCCDCCCCCDCCCC...",
+   "...FFEEEEBEEEEEEEEEEEEBEEEEGG...",
+   "....FFEEEBEEEEEEEEEEEEBEEEGG....",
+   "....FFEEEBEEEEEEEEEEEEBEEEGG....",
+   "....GGGGGBGGGGGGGGGGGGBGGGHH....",
+   ".....FFEEBEEEEEEEEEEEEBEEGG.....",
+   ".....FFEEBEEEEEEEEEEEEBEEGG.....",
+   ".....FFEEBEEEEEEEEEEEEBEEGG.....",
+   "......GGGBGGGGGGGGGGGGBGHH......",
+   "......FFEBEEEEEEEEEEEEBEGG......",
+   "......FFEBEEEEEEEEEEEEBEGG......",
+   ".......FFBEEEEEEEEEEEEBGG.......",
+   ".......BBAAABBBBBBBBAAABB.......",
+   "........ABBBA......ABBBA........",
+   ".......ABBDBBA....ABBDBBA.......",
+   ".......ABDDDBA....ABDDDBA.......",
+   ".......ABBDBBA....ABBDBBA.......",
+   "........ABBBA......ABBBA........",
+   ".........AAA........AAA.........",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

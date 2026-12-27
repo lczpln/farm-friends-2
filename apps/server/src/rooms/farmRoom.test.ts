@@ -57,6 +57,8 @@ import {
   readCastView,
   MINE_CART_DOOR,
   MINE_CART_PIECE,
+  MINE_ENTRANCE_FLOOR,
+  MINE_FLOORS,
   FARM_MSG,
   werewolfDraw,
   werewolfNight,
@@ -4225,9 +4227,18 @@ describe('friends', () => {
 })
 
 describe('mine rooms', () => {
-  it('keeps exactly three ledge cells open to the Morro on each mine map', () => {
-    for (const floor of [1, 6, 11]) {
+  it('has a way out to the Morro, three ledge cells wide, on the first floor only', () => {
+    for (let floor = 1; floor <= MINE_FLOORS; floor++) {
       const map = maps.mineFloor(floor)
+      if (floor !== MINE_ENTRANCE_FLOOR) {
+        expect(map.doors).toEqual([])
+        // The front edge is closed from end to end, and the cart that leads back up is there.
+        for (let column = 0; column < map.widthTiles; column++) {
+          expect(map.collision.isBlockedAt(column + 0.5, map.heightTiles - 0.5)).toBe(true)
+        }
+        expect(map.pieces.some((piece) => piece.piece === MINE_CART_PIECE)).toBe(true)
+        continue
+      }
       const arrival = map.spawns.get(MAP_SPAWN.mineFromMouth)!
       expect(doorAt(map, arrival)).toBeUndefined()
       const open = []

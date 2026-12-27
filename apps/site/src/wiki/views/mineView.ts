@@ -59,6 +59,7 @@ export function mineSection(): HTMLElement {
       bullets([
         MINE.open(facts.openLevel),
         MINE.floors(facts.floors, listed(facts.cartStops.map((stop) => number(stop)))),
+        MINE.wayOut(facts.entranceFloor),
         MINE.passage(facts.passage.hits, facts.passage.energyPerHit),
         MINE.share(facts.floorPlayers),
       ]),
