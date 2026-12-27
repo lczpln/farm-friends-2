@@ -442,7 +442,7 @@ export const WILDS = {
   seedsTitle: 'Sementes de árvore',
   seedsIntro:
     'Cada árvore dá a sua própria semente. A semente e a muda não precisam de água. Aroeira, jequitibá e pinheiro são árvores de lenha: não dão fruta.',
-  seedsHead: ['Semente', 'Árvore', 'Brota em', 'Vira muda em', 'Fica adulta em', 'Se deixar o toco, volta em', 'Venda'],
+  seedsHead: ['Semente', 'Árvore', 'Brota em', 'Vira muda em', 'Adulta em', 'Toco volta em', 'Venda'],
   stump: (sapling: string): string =>
     `Se você deixar o toco no chão, a mesma árvore volta sozinha, mais rápido do que plantando de novo. A muda aparece no toco ${sapling} antes. Na fazenda do tipo Mata, o toco volta ainda mais cedo.`,
   stumpSeed: (odds: string): string =>
