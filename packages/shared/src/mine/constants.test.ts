@@ -70,28 +70,39 @@ describe("A Lavra's numbers", () => {
         [1, 1],
         [2, 1],
         [3, 1],
+        [4, 1],
       ],
       copper: [
         [0, 3],
         [1, 2],
         [2, 1],
         [3, 1],
+        [4, 1],
       ],
       silver: [
         [1, 4],
         [2, 3],
         [3, 2],
+        [4, 1],
       ],
       gold: [
         [2, 5],
         [3, 4],
+        [4, 3],
       ],
       amethyst: [
         [2, 6],
         [3, 5],
+        [4, 4],
       ],
-      topaz: [[3, 7]],
-      diamond: [[3, 12]],
+      topaz: [
+        [3, 7],
+        [4, 6],
+      ],
+      diamond: [
+        [3, 12],
+        [4, 11],
+      ],
     }
     for (const ore of MINE_ORES) {
       for (const [tier, hits] of small[ore]) {

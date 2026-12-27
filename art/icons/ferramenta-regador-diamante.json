@@ -1,0 +1,56 @@
+{
+ "id": "ferramenta-regador-diamante",
+ "label": "Regador de diamante",
+ "outline": {
+  "place": "outside",
+  "mode": "dark",
+  "color": "@contorno"
+ },
+ "note": "Diamond tier of ferramenta-regador, same shape: drawn in the five tones of gema-diamante with one straight facet cut, so it reads as cut stone and not as blue silver.",
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "h": "#ffffff",
+   "l": "#d8f3fb",
+   "m": "#a4dcf0",
+   "d": "#6cb0da",
+   "e": "#4279b0",
+   "x": "#33587f"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "........mmdmmdd.................",
+   "......mmm.....ddd...............",
+   ".....mm.........dd........llm...",
+   "....mm...........dd......llmm...",
+   "....m.............d.....lllmdd..",
+   "...mm.hhhlhlllll...d....mmmddd..",
+   "...hhhllxxxxxxlllldd.....dddd...",
+   "..hllxxxxxxxxxxxxlld.....ddd....",
+   ".mlllxxxxxxxxxxxxlddd....md.....",
+   ".hhhhlllxxxxxxlllddee...md......",
+   ".mlllllllllllmmmdddee..md.......",
+   ".mlllllllllllmmmdddee.md........",
+   ".mllllllllllmhmddddeemd.........",
+   ".mlllllllllmhmdddddeed..........",
+   ".ddddddddddddeeeeeeee...........",
+   ".mllllllllmmmdddddeee...........",
+   ".mlllllllmmmdddddeeee...........",
+   ".mllllllmmmdddddeeeee...........",
+   ".mlllllmhmdddddeeeeee...........",
+   ".mlllllmmmdddddeeeeee...........",
+   ".mllllmmmdddddeeeeeee...........",
+   ".mlllmmmdddddeeeeeeee...........",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

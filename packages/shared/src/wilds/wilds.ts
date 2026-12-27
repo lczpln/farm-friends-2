@@ -9,7 +9,15 @@ import { fitsInBag, UNPICKED_ITEM } from '../inventory/bag'
 import { seedsUnlockedAt } from '../items/catalogue'
 import { sideWorkXp } from '../progress/sideWork'
 import { awardXp } from '../progress/awardXp'
-import { WILD_FRAME, WILD_TOOL, wildSheetOf, type WildAfter, type WildDrops, type WildSheet } from './wildSheets'
+import {
+  blowsToCut,
+  WILD_FRAME,
+  WILD_TOOL,
+  wildSheetOf,
+  type WildAfter,
+  type WildDrops,
+  type WildSheet,
+} from './wildSheets'
 import { BIOME_PACE } from '../constants/biomePace'
 import type { EpochMs, PlayerDoc, WildPlace } from '../player/PlayerDoc'
 import { fallenRootOf, fallenTreeLookOf } from './fallenTrees'
@@ -42,6 +50,12 @@ export interface CutResult {
 
 function spotOf(ctx: FarmContext, pieceId: number): WildSpot | undefined {
   return ctx.wilds && wildSpotOf(ctx.doc, ctx.wilds, pieceId, ctx.now)
+}
+
+/** Blows this player's tool still has to give a thing already struck `struck` times (on the hill, by anyone). */
+export function blowsLeft(doc: PlayerDoc, sheet: WildSheet, struck: number): number {
+  // Struck enough for this better axe: the next blow fells it.
+  return Math.max(1, blowsToCut(sheet, toolTier(doc, sheet)) - struck)
 }
 
 /** The tier the player's tool has for this wild thing's tool. */
@@ -126,7 +140,8 @@ export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefu
   const levelsGained = awardXp(ctx.doc, xp, ctx.now)
 
   const hits = before.hits + 1
-  if (hits < sheet.hits) {
+  const hitsLeft = blowsLeft(ctx.doc, sheet, before.hits) - 1
+  if (hitsLeft > 0) {
     // A stump struck and left keeps growing back on its time.
     ctx.doc.wilds[spot.id] = {
       stage: storedStage(stage),
@@ -134,7 +149,7 @@ export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefu
       regrowAt: before.regrowAt,
       at: placeOfWild(ctx.doc, spot.id),
     }
-    return { pieceId, stage, felled: false, hitsLeft: sheet.hits - hits, standing: stage, drops: [], xp, levelsGained }
+    return { pieceId, stage, felled: false, hitsLeft, standing: stage, drops: [], xp, levelsGained }
   }
 
   const drops = rollDrops(ctx, sheet.drops)

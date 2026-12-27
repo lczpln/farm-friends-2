@@ -20,6 +20,7 @@ import {
   TREE_SEED,
   TREE_STUMP_REGROW_MS,
   WILD_FRAME,
+  blowsToCut,
   wildSheetOf,
   ROOMS_WS_PATH,
   type ForestResult,
@@ -99,7 +100,8 @@ describe('Morro de todos (#320)', () => {
     expect(plant()).toBe(FARM_REFUSAL.noSeed)
     for (let i = 0; i < wildSheetOf(spot.frame)!.hits; i++) expect(typeof chop()).toBe('object')
     expect(hill.treesStandingOnHill(now)).toBe(199)
-    for (let i = 0; i < wildSheetOf(WILD_FRAME.stump)!.hits; i++) expect(typeof chop()).toBe('object')
+    const stumpBlows = blowsToCut(wildSheetOf(WILD_FRAME.stump)!, doc.tools.tiers.machado)
+    for (let i = 0; i < stumpBlows; i++) expect(typeof chop()).toBe('object')
     expect(tree.stage).toBeNull()
     expect(countOf(doc.inventory, TREE_SEED.id)).toBe(1)
     expect(plant()).toBe(spot.id)
@@ -141,7 +143,8 @@ describe('Morro de todos (#320)', () => {
     expect(tree.stage).toBe(WILD_FRAME.stump)
     // Left alone the stump is the tree again; pulled, the grass is as it was.
     expect(new ForestHill(store, maps.morro, maps.morroGround, grown).treesStandingOnHill(grown)).toBe(200)
-    for (let i = 0; i < wildSheetOf(WILD_FRAME.stump)!.hits; i++) expect(typeof chop()).toBe('object')
+    const stumpBlows = blowsToCut(wildSheetOf(WILD_FRAME.stump)!, doc.tools.tiers.machado)
+    for (let i = 0; i < stumpBlows; i++) expect(typeof chop()).toBe('object')
     expect(hill.doc.planted).toEqual({})
     expect(collision.isBlockedAt(at.x, at.y)).toBe(false)
     expect(hill.roomForTrees().cells).toContainEqual(cell)

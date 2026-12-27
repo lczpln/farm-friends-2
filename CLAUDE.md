@@ -158,7 +158,7 @@ it was drawn by the same artist as that house.
 - One axe blow (Lucas 2026-12-25): `farm/TreeChop` is what every chop looks and sounds like, on the farm, for its visitors and on
   the Morro; never play a chop anywhere else. Chips burst at the blade (`entities/axeEdge`, the sheet's point `machado.fio`), the
   last blow is the strongest, a big tree lands with a thud and dust and leaves its logs along the trunk (`farm/logHops`), a too
-  weak axe bounces back. One's own blow shows at its hit frame, before the server's yes; only the numbers and the logs wait for it.
+  weak axe bounces back. Each tier above the weakest that cuts it saves a blow, never the last (`blowsLeft`, Lucas 2026-12-27). One's own blow shows at its hit frame, before the server's yes; only the numbers and the logs wait for it.
   The head stops in the bark from every side: he chops from the places `farm/trunkStands` works out from where the drawn axe bites
   (`machado.fio`, `TRUNK_BITE`, and `LOW_WOOD_BITE` for the top of a stump or a storm's trunk) and how wide the tree's own picture
   is there (`world/trunkSides`), never straight from the front or the back, where a hat or the trunk hides the axe
@@ -206,7 +206,7 @@ it was drawn by the same artist as that house.
 - Mine rocks (#181): every mine day each floor draws 10 rocks in its `rochas` zones (shared `drawMineRocks`, seeded by
   day and floor, ore by `oreOdds`, size by chance; hits by ore, size and pickaxe, `hitsToBreak`; Lucas 2026-12-26); client `mine/MineRocks` + `mine/MineMining`
   (farm WildWork, blows as `mine-hit`, ore hop + "+N cobre"). Gold ore sells (`GOLD_ORE_SELL_PRICE`, kept under the
-  newest seed's réis per energy, `orePrice.test.ts`) and so do the gems of floors 16-30 (`GEM_SELL_PRICE`, only for selling for now, a band alone at most a third of a casual day, Lucas 2026-12-26); copper and silver ore don't. A pickaxe too weak for
+  newest seed's réis per energy, `orePrice.test.ts`) and so do the gems of floors 16-30 (`GEM_SELL_PRICE`, amethyst and topaz only for selling; diamonds also forge the diamond tools, a band alone at most a third of a casual day, Lucas 2026-12-26); copper and silver ore don't. A pickaxe too weak for
   the ore (#182, shared `pickaxeForOre`: silver bronze Nível 10, gold and amethyst prata Nível 22, topaz and diamond ouro Nível 41) spends nothing: the pickaxe bounces back
   (`WEAK_PICKAXE_FEEL`, `Player.bounceBack`), the rock jolts, and the feedback event `toolMissing` shows a `ui/kit/PaperNote`
   'Precisa de cobre|prata|ouro' (as the trees, Lucas 2026-12-18) with the pickaxe's icon over the rock, shrinking away.
@@ -237,9 +237,10 @@ it was drawn by the same artist as that house.
   On screen (Lucas 2026-12-24: what is asked and what is paid never mix): `village/OrderPaper`, a wood board under the HUD with the world dimmed, one `village/OrderTicket` per order. Light paper = the ask (head and name, item, bar, held/asked, Entregar or "Faltam 2" with no plank), golden stub past a perforation (`village/OrderStub`) = the pay. `village/OrderBoard` is the flow and `village/deliveryBeats` the timing: items land, Feito stamp and the board's jolt, the stub tears off, coins -> réis, seed -> Bolsa, the stub falls, the NPC's thanks typed on the ticket itself (no speech box). So a new line in `ORDER_LINES`/`ORDER_NOTES` fits two rows and a new item's name the ticket (`ticketText.test.ts`). At rest nothing on it bounces or shines (Lucas). The foot (`village/OrderFoot`) counts down, "Reseta em", a clock, `waitWords`: any wait until something comes back is said this way, as in the theft notice (Lucas). At 05:00 an open board asks for the new day.
 - Dona Cida's forge (#170, `village/forge.ts`). Players read tool tier 1 as "cobre", like its ore and bar, Ana's rod too (Lucas
   2026-12-26); `bronze` stays only as an id (items, saves, art): never show it. Her Ferramentas bubble opens `village/CidaForge` on Forja.
-  Each `FORGE_TOOLS` slot shows its next tier, with available/required bars and réis in the receipt. A shortage
+  Each `FORGE_TOOLS` slot shows its next tier, with available/required bars (or diamonds) and réis in the receipt. A shortage
   appears in brick red. Forjar sends `VILLAGE_MSG.forgeUpgrade {tool}` by day beside her anvil (`isAtPost('cida')`).
-  `upgradeTool` uses shared `FORGE_UPGRADES` for levels and costs. The new watering can comes full. The payment
+  `upgradeTool` uses shared `FORGE_UPGRADES` for levels and costs: each tier asks réis and one `material` (bars, or 5 diamonds
+  for the diamante tier, Lucas 2026-12-27). The new watering can comes full. The payment
   flies to Dona Cida, she hammers three beats and the tool lands in the Bolsa. `ICON_OF_ITEM` maps the linked
   bar variants (`barra-cobre|prata|ouro`, kind `bar`, unsellable) in `iconFrame`.
   The `mural` at her door (`forgeBoardOf`, `FORGE_BOARD_TARGET`) opens Encomenda at any hour (#171, v16).
@@ -500,7 +501,7 @@ it was drawn by the same artist as that house.
   server's, so `e2e/dev-hooks.spec.ts` runs in its own Playwright project after the others and puts it back.
 - Wet soil (#302, owner 2026-12-16): a watering (or rain) keeps a plot wet `WET_FLOOR_MS` = 24 h whatever the crop, so one watering always covers a day; the weather only stretches it, never past `WET_MAX_MS` 36 h after the last fill (`FarmTile.filledAt`). Per game hour the farm's cell adds `stretch` = clamp(1 - evaporation demand, 0, 0.5) hours (`evaporationDemand`: temperature, clear sun by day, wind, dry air, x the biome's `SOIL_DRYING`, one `EVAPORATION.scale` tuned against the weather year in `soilWaterYear.test.ts`), scaled by the crop's water need (`STRETCH_BY_WATER_NEED`: high 0.5, medium 1, low 1.5), plus `DEW_BONUS_MS` 2 h on a night's first dew hour; an hour with `RAIN_WETS_FROM_MM` 0.5 mm refills every tilled plot of the cell. It is replayed hour by hour by `settleSoilWater` (shared `farming/soilWater.ts`, pure) from `PlayerDoc.soilHour` (v22: the next weather-history row not felt yet; 0 = never settled, the first settle only starts counting), so a farm nobody opened still got its rain. The server's `rooms/soilFeed.ts` boils the history rows of the farm's cell down to `SoilWeather` and sends it in the farm `tick` (`TickCommand.soil`); the client replays that tick like any applied command, and predicts only `now + 24 h` on watering. A plot may be watered again once under `REWATER_BELOW_SHARE` of the floor (12 h) is left. Row `h` of the history is the weather of the hour that ended as game hour `h` began.
 - Work areas (#401, owner 2026-12-17): each tier of the hoe and the can opens a bigger area (`WORK_AREA_SHAPES`: one,
-  line of 3, cross of 5, 3x3; `WORK_AREA_ENERGY` in shared `constants/tools.ts`), never an energy cut. `till`/`water`
+  line of 3, cross of 5, 3x3, 5x5 with diamante; `WORK_AREA_ENERGY` in shared `constants/tools.ts`), never an energy cut. `till`/`water`
   commands take an optional `area {shape, axis}` (`farming/workArea.ts`: `planTill`/`planWater`, cost min(table,
   single x plots), nothing worked when the bar can't pay it all, the can centre out); the outcome's `worked` lists the
   plots. Client: the pick per tool lives while the page lives (`farm/ToolAreas`, `TOOL_AREAS`); `farm/AreaControl`

@@ -769,6 +769,10 @@ tr:last-child td {
   --metal: #e0b030;
 }
 
+.wk-ponto-4 {
+  --metal: #a4dcf0;
+}
+
 /* The section chips run past the edge: a fade says there is more to scroll. */
 .wk-indice::after {
   content: '';

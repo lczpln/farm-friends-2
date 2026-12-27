@@ -37,7 +37,7 @@ function forgeTable(): HTMLElement {
         'span',
         {},
         el('i', { class: `wk-ponto wk-ponto-${step.tier}` }),
-        FORGE.cell(step.level, reis(step.reis), step.bars, step.barName),
+        FORGE.cell(step.level, reis(step.reis), step.qty, step.materialName),
       ),
     ),
   ])

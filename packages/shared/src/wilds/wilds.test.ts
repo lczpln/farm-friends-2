@@ -284,6 +284,27 @@ describe('stumps growing back and the tree seed (#149)', () => {
     expect(result(cutWild(ctx, BIG_TREE)).felled).toBe(false)
   })
 
+  it('fells sooner with a better axe: a blow less per tier above the weakest that cuts it, never under one', () => {
+    const blows = (id: number, tier: number) => {
+      const ctx = farm()
+      ctx.doc.tools.tiers.machado = tier
+      let count = 1
+      while (!result(cutWild(ctx, id)).felled) count++
+      return count
+    }
+    expect([1, 2, 3, 4].map((tier) => blows(BIG_TREE, tier))).toEqual([5, 4, 3, 2])
+    expect([0, 1, 2, 3, 4].map((tier) => blows(TREE, tier))).toEqual([3, 2, 1, 1, 1])
+    expect([0, 1, 4].map((tier) => blows(STUMP, tier))).toEqual([2, 1, 1])
+  })
+
+  it('brings down at the next blow a tree already struck more than the better axe needs', () => {
+    const ctx = farm()
+    ctx.doc.tools.tiers.machado = 1
+    for (let i = 0; i < 4; i++) cutWild(ctx, BIG_TREE)
+    ctx.doc.tools.tiers.machado = 4
+    expect(result(cutWild(ctx, BIG_TREE)).felled).toBe(true)
+  })
+
   it('refuses a blow without the energy for it, and pieces that are not wild', () => {
     const ctx = farm()
     ctx.doc.energy.current = 1

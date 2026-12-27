@@ -18,7 +18,12 @@ const GLYPH_CELLS: Readonly<Record<WorkAreaShape, readonly [number, number][]>> 
     [1, 0],
     [0, 1],
   ],
-  square: [-1, 0, 1].flatMap((v) => [-1, 0, 1].map((u) => [u, v] as [number, number])),
+  square: squareOf([-1, 0, 1]),
+  block: squareOf([-2, -1, 0, 1, 2]),
+}
+
+function squareOf(steps: readonly number[]): [number, number][] {
+  return steps.flatMap((v) => steps.map((u) => [u, v] as [number, number]))
 }
 
 /** The texture key of a shape's glyph. */

@@ -12,6 +12,7 @@ import {
   fallenRootOf,
   fallenTreeLookOf,
   isTreeFrame,
+  blowsLeft,
   wildSheetOf,
   type CommandOutcome,
   DEED,
@@ -207,7 +208,10 @@ export class FarmClearing implements ChoreClearing {
       return { refusal: checkCut(farmContext({ doc: store.doc, ground, wilds, fieldOrigin }, now), pieceId), energy: 0 }
     if (!standing || !sheet) return { refusal: FARM_REFUSAL.nothingToCut, energy: 0 }
     const context = farmContext({ doc: store.doc, ground, wilds, fieldOrigin }, now)
-    return { refusal: checkCut(context, pieceId), energy: (sheet.hits - standing.hits) * sheet.energyPerHit }
+    return {
+      refusal: checkCut(context, pieceId),
+      energy: blowsLeft(store.doc, sheet, standing.hits) * sheet.energyPerHit,
+    }
   }
 
   refuse(pieceId: number, refusal: ClearingRefusal): void {

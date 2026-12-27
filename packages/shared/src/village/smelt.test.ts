@@ -63,9 +63,11 @@ describe("smelting at Dona Cida's forge (#173)", () => {
 
   it('keeps each fee small beside the tool its bars forge', () => {
     for (const tiers of Object.values(FORGE_UPGRADES)) {
-      for (const { reis, bars } of tiers) {
-        const ore = Object.keys(BAR_OF_ORE).find((id) => BAR_OF_ORE[id] === bars.itemId)!
-        expect(smeltPrice(ore, bars.qty) / reis).toBeLessThanOrEqual(MAX_FEE_SHARE)
+      for (const { reis, material } of tiers) {
+        const ore = Object.keys(BAR_OF_ORE).find((id) => BAR_OF_ORE[id] === material.itemId)
+        // The diamond tools take gems as they come from the mine.
+        if (!ore) continue
+        expect(smeltPrice(ore, material.qty) / reis).toBeLessThanOrEqual(MAX_FEE_SHARE)
       }
     }
   })
