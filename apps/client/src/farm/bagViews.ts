@@ -183,8 +183,7 @@ export function createBagView(
         if (now && mealBlock(doc, now())) return { label, locked: true, disabled: true, onDisabled: run }
         return { label, icon: 'energia', run }
       }
-      if (quality === 0 && place && canPlaceHere(doc.location.mapId, itemId) && isLaid(itemId))
-        return place(itemId)
+      if (quality === 0 && place && canPlaceHere(doc.location.mapId, itemId) && isLaid(itemId)) return place(itemId)
       if (isRodItem(itemId) || isBaitItem(itemId)) {
         if (equippedRodId(doc) === itemId) return { label: ANA_SHOP.hand, disabled: true }
         const offer = FISHING_SHOP.find((row) => row.itemId === itemId)

@@ -21,8 +21,7 @@ import { FenceGates } from './FenceGates'
 import { FenceLayer, type FenceLayerParts } from './FenceLayer'
 import { FenceLaying, type FenceLayingParts } from './FenceLaying'
 
-interface FarmFenceParts
-  extends Omit<FenceLayerParts, 'landed' | 'tappable'>, Omit<FenceLayingParts, 'layer'> {
+interface FarmFenceParts extends Omit<FenceLayerParts, 'landed' | 'tappable'>, Omit<FenceLayingParts, 'layer'> {
   /** The fence that stands now: the owner's doc, or what the room shows a visitor. */
   standing: readonly FenceRun[]
   effects: WorkEffects
@@ -89,11 +88,17 @@ export class FarmFence {
       return
     }
     from.slice(0, FEEL.maxCoinsFlying).forEach(({ iconId, at }, index) =>
-      flying.fly(iconId, at, () => bag.buttonCentre(), 1, () => {
-        if (index > 0) return
-        audio.play(SOUND.toolStowed)
-        bag.pulseButton()
-      }),
+      flying.fly(
+        iconId,
+        at,
+        () => bag.buttonCentre(),
+        1,
+        () => {
+          if (index > 0) return
+          audio.play(SOUND.toolStowed)
+          bag.pulseButton()
+        },
+      ),
     )
   }
 

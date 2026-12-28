@@ -346,9 +346,7 @@ export class FreeGrass {
 
   /** Whether one thing may take all these cells: free grass with no fence through it. */
   fits(cells: readonly Cell[]): boolean {
-    return (
-      cells.every((cell) => this.isFree(cell.u, cell.v)) && !this.map.fence.some((run) => splitsCells(run, cells))
-    )
+    return cells.every((cell) => this.isFree(cell.u, cell.v)) && !this.map.fence.some((run) => splitsCells(run, cells))
   }
 
   /** Whether a cell is free grass, from the ground and what stands: closed cells, non-grass and taken cells nearby. */

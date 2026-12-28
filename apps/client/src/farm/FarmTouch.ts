@@ -524,7 +524,10 @@ export class FarmTouch {
     if (choice.action === ACTION.decorate && choice.pieceId !== undefined) return p.decorate(choice.pieceId)
     if (choice.action === ACTION.storeDecoration && choice.pieceId !== undefined)
       return p.storeDecoration(choice.pieceId)
-    if ((choice.action === ACTION.storeFence || choice.action === ACTION.storeFenceLine) && choice.pieceId !== undefined)
+    if (
+      (choice.action === ACTION.storeFence || choice.action === ACTION.storeFenceLine) &&
+      choice.pieceId !== undefined
+    )
       return p.fence()?.store(choice.pieceId, choice.action === ACTION.storeFenceLine)
     if (choice.action === ACTION.sleep || choice.action === ACTION.wake)
       return p.interior?.rest(choice.action === ACTION.sleep)

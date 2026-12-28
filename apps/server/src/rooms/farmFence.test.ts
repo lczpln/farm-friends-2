@@ -174,7 +174,12 @@ describe('fence commands', () => {
       runs: [runs[0]],
     })
     expect(parsePlayerCommand({ type: 'guardarCerca', runs })).toEqual({ type: 'guardarCerca', runs })
-    for (const bad of [[], [{ u: 1.5, v: 2, dir: 'u' }], [{ u: 1, v: 2, dir: 'x' }], along('u', 0, 0, FENCE_BATCH_MAX + 1)])
+    for (const bad of [
+      [],
+      [{ u: 1.5, v: 2, dir: 'u' }],
+      [{ u: 1, v: 2, dir: 'x' }],
+      along('u', 0, 0, FENCE_BATCH_MAX + 1),
+    ])
       expect(parsePlayerCommand({ type: 'cercar', item: FENCE_ITEM.run, runs: bad })).toBeNull()
     expect(parsePlayerCommand({ type: 'cercar', item: 'banco', runs })).toBeNull()
     expect(parsePlayerCommand({ type: 'colocar', decoration: FENCE_ITEM.run, position: { x: 1, y: 1 } })).toBeNull()

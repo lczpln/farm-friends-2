@@ -8,7 +8,10 @@ test(
     const id = 'canteiro-de-margaridas'
     const ribbons = 'fitas-do-bonfim'
     const fence = 'cerca-de-madeira'
-    const errors = await openGame(page, startingAt(22.5, 31.5) + '&bolsa=' + id + ':2,' + ribbons + ':1,' + fence + ':5')
+    const errors = await openGame(
+      page,
+      startingAt(22.5, 31.5) + '&bolsa=' + id + ':2,' + ribbons + ':1,' + fence + ':5',
+    )
     const tap = async (p: { x: number; y: number }) =>
       isMobile ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y)
     const quantityOf = (id: string) =>

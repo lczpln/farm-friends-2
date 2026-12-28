@@ -258,8 +258,7 @@ export function standingThings(farm: PlacementFarm, map: GameMap, layout: FarmLa
     const built = stationAsBuilt(map, piece, doc)
     // A pipe on order already has its room (`canExtendBica`).
     const ordered = doc.builds.find(
-      ({ what }) =>
-        typeof what === 'object' && what.repair === 'bica' && (what.garden === 'second') === second,
+      ({ what }) => typeof what === 'object' && what.repair === 'bica' && (what.garden === 'second') === second,
     )?.what
     const level = typeof ordered === 'object' ? ordered.level : second ? layout.secondGarden?.bica : doc.repairs.bica
     things.push(cellsOfPiece(bicaAtLevel(map, built, level)))
@@ -323,7 +322,12 @@ export interface GateWalks {
 }
 
 /** The farm with the layout, `without` one of its pieces when given; undefined on a map with no gate to come in at. */
-export function walksFromGate(farm: PlacementFarm, map: GameMap, layout: FarmLayout, without?: number): GateWalks | undefined {
+export function walksFromGate(
+  farm: PlacementFarm,
+  map: GameMap,
+  layout: FarmLayout,
+  without?: number,
+): GateWalks | undefined {
   const gate = map.spawns.get(MAP_SPAWN.farmFromVillage)
   if (!gate) return undefined
   const laid = withLayout(map, layout, new CollisionGrid(map.widthTiles, map.heightTiles))
