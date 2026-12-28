@@ -34,28 +34,6 @@ export function unlockRows(widths: readonly number[], room: number, gap: number,
   })
 }
 
-/** A tag as it rests on the screen. */
-export interface RestingTag {
-  x: number
-  bottom: number
-  width: number
-  row: number
-}
-
-/**
- * How far each row moves left so none of its tags lies over the buttons at the screen's bottom right, whose top left
- * is `corner` (Nível 5 has four rows, and "Horta maior" covered the microphone). Never past the screen's left edge.
- */
-export function clearOfCorner(tags: readonly RestingTag[], corner: { x: number; y: number }, spacing: number) {
-  return tags.map(({ row }) => {
-    const members = tags.filter((tag) => tag.row === row)
-    if (members.every((tag) => tag.bottom <= corner.y)) return 0
-    const right = Math.max(...members.map((tag) => tag.x + tag.width / 2))
-    const left = Math.min(...members.map((tag) => tag.x - tag.width / 2))
-    return Math.round(Math.max(0, Math.min(right - (corner.x - spacing), left - spacing)))
-  })
-}
-
 /** How far apart two neighbours' middles stand. */
 function between(left: number, right: number, gap: number, spacing: number): number {
   return Math.max(gap, (left + right) / 2 + spacing)

@@ -974,7 +974,6 @@ export class VillageScene extends Phaser.Scene {
       farmerFeet: () => this.worldToScreen(this.player.sprite),
       hopFarmer: (look) => this.player.hop(look),
       raiseFarmer: (depth) => this.player.setRaised(depth),
-      cornerTop: () => this.voice.top,
       garden: () => undefined,
       isFarmerCovered: () => this.orderBoard.isOpen,
     })

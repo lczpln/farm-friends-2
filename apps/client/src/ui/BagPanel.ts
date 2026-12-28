@@ -420,11 +420,6 @@ export class BagPanel {
     return this.button.corner.top
   }
 
-  /** The Bolsa button's left edge on the screen, and the microphone's over it (a narrower disc). */
-  get buttonLeft(): number {
-    return this.button.corner.left
-  }
-
   buttonCentre(): { x: number; y: number } {
     return this.button.centre
   }
