@@ -76,14 +76,7 @@ function overlay() {
       },
     },
   }
-  const stage = {
-    now: () => 0,
-    audio: { play: vi.fn() },
-    hud: { setMedalAway: vi.fn() },
-    garden: () => undefined,
-    bag: { buttonLeft: 300 },
-    cornerTop: () => 560,
-  }
+  const stage = { now: () => 0, audio: { play: vi.fn() }, hud: { setMedalAway: vi.fn() }, garden: () => undefined }
   const show = new LevelUpCelebration(scene as unknown as Phaser.Scene, stage as unknown as LevelUpStage)
   const send = (event: string, y = 200) => {
     const stopPropagation = vi.fn()
