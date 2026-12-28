@@ -50,6 +50,7 @@ export class FarmWorldLook {
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(scene))
     this.grass = new GrassBends(scene, pieceImages)
     this.lighting = new WorldLighting(scene, litGroundOfMap(map, ground), DEBUG_HOUR)
+    this.lighting.coverWith(this.occlusion)
     // Placed lights move and disappear with their decoration.
     this.lighting.addPieceLights(
       pieceImages.filter(

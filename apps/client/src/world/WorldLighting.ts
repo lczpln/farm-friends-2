@@ -7,6 +7,7 @@ import {
   DAYLIGHT_NEUTRAL,
   FLICKER_STEP_MS,
   GLOW_ATLAS_KEY,
+  HOUSE_LIGHTS,
   LIGHT_LOOK,
   LIGHT_MAP_DEPTH,
   LIGHT_MAP_SHARE,
@@ -70,6 +71,14 @@ interface CarriedLight {
   phase: number
   /** Its additive halo, for kinds that have one (a lantern's glass and its pool). */
   bloom?: Phaser.GameObjects.Image
+  /** Behind another piece (LightCover), so it does not shine. */
+  isCovered?: boolean
+}
+
+/** Knows which piece stands before which (OcclusionFade); `version` changes when one of them does. */
+export interface LightCover {
+  readonly version: number
+  covers(behind: Phaser.GameObjects.Image, x: number, y: number): boolean
 }
 
 /** What a place's light is held at instead of the clock's and the real moon's. */
@@ -138,6 +147,9 @@ export class WorldLighting {
   private lastFlickerStep = -1
   /** Lights that move with someone: the farmer's glow, Danilo's lantern. */
   private readonly carried: CarriedLight[] = []
+  private cover?: LightCover
+  /** The cover's version the lights were last looked over for; NaN looks again. */
+  private coverVersion = NaN
   private readonly atmosphere: Atmosphere
   /** The pieces lit by their normal maps: the hour's sun and the lamps. */
   private readonly pieceLighting: PieceLighting
@@ -192,6 +204,7 @@ export class WorldLighting {
   }
 
   private inArea(light: PlacedLight | CarriedLight): boolean {
+    if ('isCovered' in light && light.isCovered) return false
     return !this.interiorLights || this.interiorLights.includes(light) || light.kind === 'carried'
   }
 
@@ -272,6 +285,7 @@ export class WorldLighting {
       bloom: this.addBloom(target.x + light.x, target.y + light.y, light.kind),
     }))
     this.carried.push(...added)
+    this.coverVersion = NaN
     this.last.carried = NaN
     return () => {
       for (const light of added) {
@@ -290,6 +304,24 @@ export class WorldLighting {
       pools()
       lamps()
     }
+  }
+
+  /** Puts out the windows' light where another piece stands before them, from now on. */
+  coverWith(cover: LightCover): void {
+    this.cover = cover
+    this.coverVersion = NaN
+  }
+
+  /** Looks again for the house lights behind another piece, only when a light or a piece changed. */
+  private findCovered(): void {
+    if (!this.cover || this.cover.version === this.coverVersion) return
+    this.coverVersion = this.cover.version
+    for (const light of this.carried) {
+      if (!HOUSE_LIGHTS.has(light.kind)) continue
+      const piece = light.target as Phaser.GameObjects.Image
+      light.isCovered = this.cover.covers(piece, piece.x + light.x, piece.y + light.y)
+    }
+    this.last.carried = NaN
   }
 
   /** The clouds over the place (#304): 0 a clear sky, up to 1 all the way to CLOUD_LIGHT.colour; `storm` 0..1 (STORM_LIGHT). */
@@ -359,6 +391,7 @@ export class WorldLighting {
     this.pieceLighting.update(minute, lights, colour)
     for (const sprite of this.nightEffects) sprite.setVisible(!this.interiorLights && lights >= LAMPS_LIT_FROM)
     this.atmosphere.update(night, !!this.interiorLights)
+    this.findCovered()
     this.updateBloom(lights)
     const plainSky = this.skyLight.top === DAYLIGHT_NEUTRAL && this.skyLight.horizon === DAYLIGHT_NEUTRAL
     const plainDay = colour === DAYLIGHT_NEUTRAL && glow === 0 && lights === 0 && plainSky

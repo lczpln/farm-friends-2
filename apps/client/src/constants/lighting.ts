@@ -354,6 +354,18 @@ export const LIGHT_LOOK = {
 
 export type LightKind = keyof typeof LIGHT_LOOK
 
+/**
+ * A house's own light, on its glass and on the ground before it. The light map lies over the whole picture, so one whose
+ * middle is behind another piece would light that piece instead (critic 2026-12-28: the silo's roof seemed on fire).
+ */
+export const HOUSE_LIGHTS: ReadonlySet<LightKind> = new Set<LightKind>([
+  'window',
+  'windowGround',
+  'groundPool',
+  'chapelWindow',
+  'chapelOculus',
+])
+
 /** A light on a piece: where it shines, in art px from the piece's foot (its atlas pivot), and what it is. */
 export interface PieceLight {
   kind: LightKind

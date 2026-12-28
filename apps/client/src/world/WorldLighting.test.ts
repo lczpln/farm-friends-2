@@ -198,3 +198,23 @@ it('keeps a mine torch pool anchored and flickering only while visible', () => {
     expect.anything(),
   )
 })
+
+it("puts out a house's light behind another piece, and lights it again once that piece is gone", () => {
+  const { light, map, pan } = night()
+  const hidden = new Set([180])
+  const cover = { version: 0, covers: (_: unknown, x: number) => hidden.has(x) }
+  const house = { x: 100, y: 300 }
+  light.coverWith(cover)
+  light.carryLights(house, [
+    { kind: 'windowGround', x: 0, y: 0 },
+    { kind: 'windowGround', x: 80, y: 0 },
+    // Only a house's own light is put out: a street lamp's circle goes round what stands in it.
+    { kind: 'lampGround', x: 80, y: 0 },
+  ])
+  pan(0)
+  expect(map.stamp.mock.calls.map(([, kind]) => kind as string)).toEqual(['windowGround', 'lampGround'])
+  hidden.clear()
+  cover.version++
+  pan(0)
+  expect(map.stamp.mock.calls.map(([, kind]) => kind as string)).toEqual(['windowGround', 'windowGround', 'lampGround'])
+})
