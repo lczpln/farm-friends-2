@@ -75,10 +75,14 @@ export interface TableOptions {
   compact?: boolean
   /** On phones the pictures stand over their names: for many narrow columns that must stay side by side. */
   tight?: boolean
+  /** Column names may take two lines on wide screens: for many columns with long names. */
+  wrapHead?: boolean
   /** Columns whose figures line up on the right. */
   numeric?: 'all'
   /** What each row tells about, by its key: links to that thing arrive there (itemLinks.ts). */
   about?: readonly (string | undefined)[]
+  /** More words that every row answers to. */
+  rowSearch?: string
   /** Filter the rows with the search box. */
   searchable?: boolean
 }
@@ -114,7 +118,10 @@ export function table(
           ? {}
           : {
               [SEARCH_ATTR.item]: '',
-              [SEARCH_ATTR.extra]: numbered < 0 ? undefined : `${labelOf(head[numbered])} ${cells[numbered]}`,
+              [SEARCH_ATTR.extra]:
+                [numbered < 0 ? undefined : `${labelOf(head[numbered])} ${cells[numbered]}`, options.rowSearch]
+                  .filter(Boolean)
+                  .join(' ') || undefined,
             }),
       },
       ...cells.map((cell, column) =>
@@ -125,6 +132,11 @@ export function table(
   return el(
     'div',
     { class: 'wk-rolar', [SEARCH_ATTR.group]: options.searchable === false ? undefined : '' },
-    el('table', { class: LAYOUT_CLASS[layoutOf(options)] }, el('thead', {}, header), el('tbody', {}, ...body)),
+    el(
+      'table',
+      { class: LAYOUT_CLASS[layoutOf(options)] },
+      el('thead', { class: options.wrapHead ? 'wk-cabeca-quebra' : undefined }, header),
+      el('tbody', {}, ...body),
+    ),
   )
 }
