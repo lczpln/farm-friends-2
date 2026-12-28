@@ -414,6 +414,11 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
     { kind: 'stallFront', x: -12, y: 26 },
     { kind: 'lanternGround', x: -4, y: 53 },
   ],
+  // Stands on the ground: the flame low in its glass, the pool round its base.
+  lampiao: [
+    { kind: 'lantern', x: 0, y: -10 },
+    { kind: 'lanternGround', x: 0, y: 4 },
+  ],
   'lanterna-de-papel': [
     { kind: 'lantern', x: 0, y: -42 },
     { kind: 'lanternGround', x: 0, y: 4 },

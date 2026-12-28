@@ -11,6 +11,7 @@ export const DECORATION_TEXT = {
 const ACTIONS: Partial<Record<DecorationId, string>> = {
   'canteiro-de-margaridas': 'BALANÇA AO VENTO',
   'galo-cata-vento': 'GIRA AO VENTO',
+  lampiao: 'ACENDE À NOITE',
   'sino-de-vento': 'TOQUE PARA OUVIR',
   'casinha-de-joao-de-barro': 'RECEBE UM PÁSSARO',
   'varal-de-roupas': 'BALANÇA AO VENTO',
