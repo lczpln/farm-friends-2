@@ -11,8 +11,8 @@ import type { FreeGrass } from './wildGrowth'
  */
 export const TREE_PLANT_SPACING = 2
 
-/** Two orchard crowns need this many cells between their centres along at least one grid axis. */
-export const FRUIT_TREE_SPACING = 5
+/** Cells between the centres of two fruit trees, along at least one grid axis (Lucas 2026-12-28: 3, prices set for it). */
+export const FRUIT_TREE_SPACING = 3
 
 export function fruitTreesTooClose(a: Cell, b: Cell): boolean {
   return Math.max(Math.abs(a.u - b.u), Math.abs(a.v - b.v)) < FRUIT_TREE_SPACING
