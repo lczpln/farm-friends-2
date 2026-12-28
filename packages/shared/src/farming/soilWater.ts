@@ -5,11 +5,13 @@ import type { EpochMs, FarmTile, PlayerDoc } from '../player/PlayerDoc'
 import type { CellHour } from '../weather/weatherHistory'
 import { weatherHourStart } from '../weather/weatherClock'
 import { cropById } from '../items/catalogue'
-import { growthOfHour, type GrowthHour } from '../seasons/weatherGrowth'
-import { settleGrowth, type GrowthSpeed, NORMAL_GROWTH } from './growth'
+import { farmGrowth } from '../seasons/farmGrowth'
+import type { GrowthHour } from '../seasons/weatherGrowth'
+import { settleGrowth, type GrowthSpeed } from './growth'
 import {
   DEW_BONUS_MS,
   EVAPORATION,
+  HOUR_TOLD_WITHIN_MS,
   RAIN_WETS_FROM_MM,
   SOIL_DRYING,
   STRETCH_BY_WATER_NEED,
@@ -28,7 +30,7 @@ export interface SoilHour {
   dew: boolean
   /** Hours of extra water per wet hour for a crop of medium need, 0 to STRETCH_MAX_HOURS. */
   stretch: number
-  /** The weather the crops grew in this hour (#303); missing where the history has none, and the farm's table counts. */
+  /** The weather the crops grow in from this row until the next (#303); missing where the history has none, and the farm's table counts. */
   grow?: GrowthHour
   /** A storm over the farm ended as this hour began (#305): the wind it blew with, cells per hour east and south. */
   stormPassed?: StormWind
@@ -93,29 +95,29 @@ function stretchOf(hour: SoilHour, sheet: CropSheet | undefined): number {
  * - rain fills the plot, as a watering would (growth settles first: the plot may have been dry);
  * - on a plot wet at the hour's start, a cool, cloudy, humid hour adds up to half an hour, scaled by the crop's
  *   water need, and a night's dew adds two hours; never past 36 h after its last fill.
- * - every hour the crops grow in that hour's own weather (`SoilHour.grow`, #303), the farm's table before the first one.
+ * - the crops grow each hour at the pace known as it began (`doc.growthHour`), then the row's own weather
+ *   (`SoilHour.grow`, #303) sets the pace from there on: what has grown is never counted again (Lucas 2026-12-28).
+ * A farm being watched hears of the hour a little after it began (`now`): the old pace, already on screen, holds until then.
  * `doc.soilHour` is the next row to settle and moves past the hours given; 0 means the farm was never settled, and
  * only starts counting (the caller gives no hours then: `fromHour` is the next row).
  */
 export function settleSoilWater(
   doc: PlayerDoc,
   soil: SoilWeather,
-  growth: GrowthSpeed = NORMAL_GROWTH,
+  now?: EpochMs,
   afterHour?: (at: number) => void,
 ): void {
   const first = doc.soilHour === 0 ? soil.fromHour + soil.hours.length : soil.fromHour
   const hours = doc.soilHour === 0 ? [] : soil.hours
   const growing = Object.values(doc.tiles).filter((tile) => tile.tilled)
-  // Crops grow hour by hour in the hour's own weather (#303); before the first hour they grew by the farm's table.
-  if (hours.length > 0) growUpTo(growing, weatherHourStart(first) - HOUR_MS, growth)
+  let pace = farmGrowth(doc)
   for (const [index, hour] of hours.entries()) {
     // Row `h` is the weather of the hour that ended at the start of game hour `h` (what the sky's step to `h` made).
     const end = weatherHourStart(first + index)
     const start = end - HOUR_MS
-    const hourGrowth = hour.grow ? growthOfHour(hour.grow) : growth
     for (const tile of growing) {
       if (hour.rain) {
-        growUpTo([tile], end, hourGrowth)
+        growUpTo([tile], end, pace)
         fillPlot(tile, end)
         continue
       }
@@ -123,9 +125,14 @@ export function settleSoilWater(
         const gain = stretchOf(hour, sheetOf(tile)) + (hour.dew ? DEW_BONUS_MS : 0)
         tile.wetUntil = Math.max(tile.wetUntil, Math.min(tile.wetUntil + gain, ceilingOf(tile)))
       }
-      growUpTo([tile], end, hourGrowth)
+      growUpTo([tile], end, pace)
     }
     afterHour?.(end)
+    if (now !== undefined && index === hours.length - 1 && now - end <= HOUR_TOLD_WITHIN_MS)
+      growUpTo(growing, now, pace)
+    if (hour.grow) doc.growthHour = hour.grow
+    else delete doc.growthHour
+    pace = farmGrowth(doc)
   }
   doc.soilHour = first + hours.length
 }

@@ -8,7 +8,7 @@ import { MILK_ITEM_OF } from '../items/barn'
 import { cropById } from '../items/catalogue'
 import { COOP_ITEM_ID } from '../items/coop'
 import { cloneDoc, type EpochMs, type FarmTile, type PlayerDoc } from '../player/PlayerDoc'
-import { seasonGrowth } from '../seasons/seasonGrowth'
+import { farmGrowth } from '../seasons/farmGrowth'
 
 /** When a player who is away is told that something is ready (Lucas 2026-12-27: it is there to stop thefts). */
 export const HARVEST_ALERT = {
@@ -41,11 +41,10 @@ export function awayHarvests(
   soil?: SoilWeather,
 ): AwayHarvest[] {
   const copy = cloneDoc(doc)
-  const growth = seasonGrowth(doc.farm.biome)
-  settleField({ doc: copy, growth, fieldOrigin }, now, soil)
+  settleField({ doc: copy, growth: farmGrowth(copy), fieldOrigin }, now, soil)
   settleAnimals(copy, now)
   return [
-    ...cropsOf('horta', copy.tiles, growth),
+    ...cropsOf('horta', copy.tiles, farmGrowth(copy)),
     ...cropsOf('estufa', copy.estufa ?? {}, NORMAL_GROWTH),
     ...copy.coop.hens.flatMap(({ id, nest }) => (nest === null ? [] : waiting(`ninho ${id}`, COOP_ITEM_ID.ovo))),
     ...copy.barn.animals.flatMap(({ id, kind, milk }) =>

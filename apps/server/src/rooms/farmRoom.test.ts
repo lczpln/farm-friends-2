@@ -155,7 +155,7 @@ import {
   rodOfDoc,
   replayFight,
   plotViewOf,
-  seasonGrowth,
+  farmGrowth,
   isCellInGarden,
   gardenSign,
   GARDEN_SIGN_ID,
@@ -1876,7 +1876,7 @@ describe('farm room', () => {
         // The server's clock moves on (the client has no say): the watered crop ripens.
         const rabanete = cropById('rabanete')!
         const tile = () => doc.tiles[tileKey(cell.u, cell.v)]!
-        const ripe = () => plotViewOf(tile(), Date.now() + clockShiftMs, seasonGrowth(doc.farm.biome)).stage
+        const ripe = () => plotViewOf(tile(), Date.now() + clockShiftMs, farmGrowth(doc)).stage
         for (let i = 0; i < 20 && ripe() !== rabanete.stages.at(-1); i++) clockShiftMs += rabanete.growMs / 2
         expect(ripe()).toBe(rabanete.stages.at(-1))
         room.send(FARM_MSG.command, { seq: 5, command: harvest })

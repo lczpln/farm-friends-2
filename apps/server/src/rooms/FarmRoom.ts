@@ -62,7 +62,7 @@ import {
   plotViewOf,
   pressesView,
   POSITION_SLACK_TILES,
-  seasonGrowth,
+  farmGrowth,
   StepBudget,
   tileKey,
   applyTilesToGround,
@@ -1615,7 +1615,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     const plots = estufa ? this.state.estufaPlots : this.state.plots
     const tile = estufa ? this.farm.doc.estufa?.[key] : this.farm.doc.tiles[key]
     if (!tile) return
-    const view = plotViewOf(tile, now, estufa ? undefined : seasonGrowth(this.farm.doc.farm.biome))
+    const view = plotViewOf(tile, now, estufa ? undefined : farmGrowth(this.farm.doc))
     const plot = plots.get(key)
     if (!plot) {
       plots.set(key, new PlotState(view))

@@ -21,6 +21,7 @@ import type { BuildId } from '../constants/builds'
 import type { RepairId } from '../constants/repairs'
 import type { ForgeTool } from '../constants/tools'
 import type { Vec2 } from '../iso/vector'
+import type { GrowthHour } from '../seasons/weatherGrowth'
 import type { InteriorId, MapId } from '../maps/mapIds'
 import type { TourStep } from '../tour/firstDayTour'
 import type { LetterKind, UnlockId } from '../mail/letters'
@@ -136,6 +137,8 @@ export interface PlayerDoc {
   mealDay: number
   /** The next weather history row (a game hour, `weatherHourOf`) the plots' water has not felt yet (version 22, #302); 0 = never settled. */
   soilHour: number
+  /** The weather the plots' crops grow in now, from the last row felt until the next (`farmGrowth`); missing = the biome's table. */
+  growthHour?: GrowthHour
   /** Most recent 05:00 Brasília processed by the bica. */
   bicaWateredAt?: EpochMs
   /** Where the owner put the farm's pieces (version 12, #257): moved map pieces and pieces the map does not have. */

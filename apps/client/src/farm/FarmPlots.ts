@@ -17,7 +17,7 @@ import {
   estufaContext,
   INTERIOR_MAP,
   GROUND_TERRAIN,
-  seasonGrowth,
+  farmGrowth,
   planTill,
   planWater,
   takesWater,
@@ -105,9 +105,9 @@ export class FarmPlots {
     return ctx.doc.location.mapId === INTERIOR_MAP.estufa ? (estufaContext(ctx) ?? ctx) : ctx
   }
 
-  /** The farm's seasons: growth speed by its biome and the Brazil calendar month. */
+  /** How fast the farm's crops grow in the weather of now. */
   private growth(): GrowthSpeed {
-    return seasonGrowth(this.store.doc.farm.biome)
+    return farmGrowth(this.store.doc)
   }
 
   /** Energy a kind of plot work costs on one plot. */

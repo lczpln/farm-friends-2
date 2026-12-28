@@ -6,7 +6,8 @@ import { createPlayerDoc } from '../player/createPlayerDoc'
 import { tileKey, type PlayerDoc } from '../player/PlayerDoc'
 import { weatherHourOf, weatherHourStart } from '../weather/weatherClock'
 import type { CellHour } from '../weather/weatherHistory'
-import { canRewater } from './growth'
+import { farmGrowth } from '../seasons/farmGrowth'
+import { canRewater, grownMsAt } from './growth'
 import { DEW_BONUS_MS, WET_FLOOR_MS, WET_MAX_MS } from './soilConstants'
 import { evaporationDemand, fillPlot, settleSoilWater, soilHourOf, type SoilHour } from './soilWater'
 
@@ -175,10 +176,29 @@ describe('crops grow by the weather of each hour (#303)', () => {
     crop.checkedAt = weatherHourStart(HOUR0)
     const frozen: SoilHour = { ...DRY_HOUR, grow: FROZEN }
     const mild: SoilHour = { ...DRY_HOUR, grow: MILD }
-    // Row HOUR0 ends where the crop was last settled; the next three hours are frost, frost and mild.
-    settleSoilWater(doc, { fromHour: HOUR0, hours: [mild, frozen, frozen, mild] })
+    // Row HOUR0 ends where the crop was last settled; each row sets the pace of the hour after it: frost, frost and mild.
+    settleSoilWater(doc, { fromHour: HOUR0, hours: [frozen, frozen, mild, mild] })
     expect(crop.grownMs).toBeCloseTo(HOUR_MS * (0.5 + 0.5 + 1), 0)
     expect(crop.slowMs).toBeCloseTo(HOUR_MS, 0)
+  })
+
+  it('never takes back what has grown when worse weather comes: only the pace changes (Lucas 2026-12-28)', () => {
+    const doc = farmDoc()
+    doc.farm.biome = 'serra'
+    wateredPlot(doc, '2,2', 'tomate')
+    const tile = doc.tiles['2,2']!
+    const grownAt = (at: number) => grownMsAt(tile.crop!, tile, cropById('tomate')!, at, farmGrowth(doc))
+    const tellHour = (index: number, grow: SoilHour['grow'], lateMs: number) => {
+      const told = weatherHourStart(HOUR0 + index) + lateMs
+      const shown = grownAt(told)
+      settleSoilWater(doc, { fromHour: HOUR0 + index, hours: [{ ...DRY_HOUR, grow }] }, told)
+      expect(grownAt(told)).toBeCloseTo(shown, 0)
+      return told
+    }
+    // From the biome's table to the sky, then into a frost, each told a little after the hour began.
+    tellHour(0, MILD, 40_000)
+    const told = tellHour(1, FROZEN, 50_000)
+    expect(grownAt(told + 10 * MINUTE_MS) - grownAt(told)).toBeCloseTo(5 * MINUTE_MS, 0)
   })
 
   it('gives a farm settled once the same growth as one settled every hour', () => {
