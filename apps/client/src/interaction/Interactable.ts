@@ -54,7 +54,7 @@ export interface BubbleOption {
   rowText?: string
   /** What the bubble does, in words, where its picture alone does not say it (scripted checks). */
   label?: string
-  /** A tap leaves the bubbles open, so this one can turn into a list (`morph`, #649). */
+  /** A tap leaves the bubbles open, so this one can turn into a list (`morph`, #649) or turn the arc (`turn`). */
   opensList?: boolean
 }
 

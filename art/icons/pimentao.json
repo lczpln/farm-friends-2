@@ -1,0 +1,61 @@
+{
+ "id": "pimentao",
+ "label": "Pimentão",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@grama+1",
+   "B": "@grama",
+   "C": "@grama+3",
+   "D": "@grama+2",
+   "E": "@grama-2",
+   "F": "@grama-1",
+   "G": "@fruta",
+   "H": "@fruta-1",
+   "I": "@fruta+1",
+   "J": "@fruta+2",
+   "K": "@fruta-2",
+   "L": "@fruta-3",
+   "M": "@fruta+3",
+   "N": "@algodao+1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   ".................ABCD...........",
+   ".................ABE............",
+   "................ABF.............",
+   "...............AABE.............",
+   "........G......ABFE....H........",
+   ".....IIIIIGH.BBABEF.GGGGGHH.....",
+   "....IJIIIIGGFFFFFEEEGIGGGHHK....",
+   "...IJIIIIGGGLFFEEEELLGGGGHHKL...",
+   "...IIIIIIIGGIJIIIIGGGGGGGHHKL...",
+   "...IIIIIIIGKMIIIIGGHLGGGGHHKL...",
+   "...IIJNIIIKJIIIIIGGHHLGGHHHKL...",
+   "...IIINIIGKJIIMIIGGHKLGGHHHKL...",
+   "...IINIIGGKJIJMIIIGHKLGGHHKKL...",
+   "...IINIIGGKJJIMIIGGHHLGHHHKKL...",
+   "...IINIGGGKJIIIIIGGHHLHHHHKKL...",
+   "...IIGGGGHKJIIIIIGGHHLHHHKKLL...",
+   "...GGGGGGHKJIIIIGGGHKLHHKKLLL...",
+   "...GGGGHHHKJIIIGGGHHKLHKKKLLL...",
+   "...GGGHHHHKJIIGGGGHHKLKKKLLLL...",
+   "....HHHHHKKJIGGGGHHKKLKLLLLL....",
+   "....KHKKKKKIGGGGHHHKKLLLLLLL....",
+   "....HKKKKKKIGGGHHHKKKLLLLLLL....",
+   ".....GKKKKKIGGHHHHKKKLLLLLL.....",
+   ".....HHHHHKGHHHHHKKKKLKLLLL.....",
+   "......HHKKKGHHHHKKKKKLLLLL......",
+   "......KKKKKKHKKKKKKKLLLLLL......",
+   "........KKKK.KKKKKK.LLLL........",
+   "..............KKKK..............",
+   "................................",
+   "................................"
+  ]
+ }
+}

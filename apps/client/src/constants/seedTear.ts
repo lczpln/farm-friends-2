@@ -1,4 +1,4 @@
-import type { WaterNeed } from '@ff2/shared'
+import type { CropRole, WaterNeed } from '@ff2/shared'
 
 /**
  * A seed's facts under torn paper (Lucas 2026-12-26): its "i" tears a strip of the receipt from right to left, the
@@ -105,5 +105,11 @@ export const SEED_FACT_TEXT = {
   growth: (time: string) => `Cresce em ${time}`,
   climate: (minC: number, maxC: number) => `${minC} a ${maxC} °C`,
   water: { low: 'Baixa', medium: 'Média', high: 'Alta' } satisfies Record<WaterNeed, string>,
-  note: 'Frio ou seca atrasam',
+  /** The last line: what a crop with a role is good for beside the others of its Nível (#324), else what slows it. */
+  note: {
+    steady: 'Frio ou seca atrasam',
+    fast: 'Boa para voltar logo',
+    slow: 'Mais réis por colheita',
+    xp: 'Mais XP, menos réis',
+  } satisfies Record<CropRole, string>,
 } as const

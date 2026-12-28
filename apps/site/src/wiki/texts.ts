@@ -4,7 +4,16 @@
  * it from @ff2/shared. Update these in the same PR that changes the game system they describe.
  */
 import { workArea } from '@ff2/shared'
-import type { AreaTool, ForgeTool, MineOre, RepairId, VillageNpcId, WaterNeed, WorkAreaShape } from '@ff2/shared'
+import type {
+  AreaTool,
+  CropRole,
+  ForgeTool,
+  MineOre,
+  RepairId,
+  VillageNpcId,
+  WaterNeed,
+  WorkAreaShape,
+} from '@ff2/shared'
 
 export const PAGE = {
   title: 'Wiki do sítio',
@@ -39,7 +48,7 @@ export const SECTION_TEXT = {
     intro: (count: number): string =>
       `São ${count} culturas para plantar. Cada semente ocupa um canteiro, e o cartão mostra o retorno dele. O preço de venda é o do caixote, para uma colheita sem estrelas.`,
     profitNote:
-      'O lucro já desconta o valor da semente. Se você entra poucas vezes ao dia, prefira o maior lucro por colheita; se joga com frequência, olhe o lucro por hora.',
+      'O lucro já desconta o valor da semente. Se você entra poucas vezes ao dia, prefira o maior lucro por colheita; se joga com frequência, olhe o lucro por hora. Use o XP por hora para comparar culturas de nível parecido: as primeiras têm o maior, mas pedem colheita a toda hora e gastam mais energia.',
   },
   estrelas: {
     title: 'Estrelas e qualidade',
@@ -99,7 +108,12 @@ export const SECTION_TEXT = {
   },
 } as const
 
-export const SORT_LABEL = { level: 'Por nível', hour: 'Lucro por hora', harvest: 'Lucro por colheita' } as const
+export const SORT_LABEL = {
+  level: 'Por nível',
+  hour: 'Lucro por hora',
+  harvest: 'Lucro por colheita',
+  xp: 'XP por colheita',
+} as const
 export const SORT_GROUP = 'Ordenar culturas'
 export const LEVEL_RANGE_GROUP = 'Mostrar níveis'
 export const LEVEL_RANGE_ALL = 'Todos'
@@ -123,11 +137,27 @@ export const CROP_STAT = {
   harvest: 'Colheita',
   xp: 'XP',
   profitPerHour: 'Lucro por hora',
+  xpPerHour: 'XP por hora',
   profitPerHarvest: 'Lucro por colheita',
   level: 'Nível',
   water: 'Água',
   climate: 'Clima',
   rain: 'Não gosta de chuva',
+} as const
+
+/** What a crop is good for (#324), beside the others of the same Nível. */
+export const CROP_ROLE_LABEL: Record<CropRole, string> = {
+  steady: 'Equilibrada',
+  fast: 'Rápida',
+  slow: 'Demorada',
+  xp: 'Mais XP',
+}
+export const CROP_ROLES = {
+  title: 'Qual semente escolher',
+  steady: 'Equilibrada: rende bem em tudo. Na dúvida, plante a mais nova que você tiver.',
+  fast: 'Rápida: fica pronta logo e dá mais lucro por hora. Boa para quem volta logo com energia sobrando, porque você planta mais vezes.',
+  slow: 'Demorada: dá mais lucro em cada colheita. Boa para plantar quando você vai demorar a voltar.',
+  xp: 'Mais XP: rende um pouco menos em dinheiro e mais em XP. Boa para subir de nível.',
 } as const
 
 export const NUMBERS_TITLE = 'Para quem gosta de números'
@@ -149,8 +179,8 @@ export const WATERING = {
 export const SEEDS = {
   title: 'Sementes',
   start: (reis: string, seeds: string): string => `Você começa com ${reis}, além de ${seeds}.`,
-  crate: (basic: number, kinds: number, stock: number): string =>
-    `Compre sementes no caixote da Tia Lurdinha, ao lado da porteira da fazenda, a qualquer hora. As sementes até o nível ${basic} têm estoque infinito; das demais, chegam até ${kinds} tipos por dia, com ${stock} unidades de cada.`,
+  crate: (basic: number, steady: number, others: number, stock: number): string =>
+    `Compre sementes no caixote da Tia Lurdinha, ao lado da porteira da fazenda, a qualquer hora. As sementes até o nível ${basic} têm estoque infinito. Das demais, chegam todo dia até ${steady} equilibradas e até ${others} das outras, com ${stock} unidades de cada.`,
   climate: 'Cada cultura tem uma temperatura ideal; fora dela, cresce mais devagar. Veja como funciona em ',
 } as const
 

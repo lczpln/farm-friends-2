@@ -1,0 +1,53 @@
+{
+ "id": "grao-de-bico",
+ "label": "Grão-de-bico",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@palha+2",
+   "B": "@palha+1",
+   "C": "@palha+3",
+   "D": "@palha-3",
+   "E": "@palha-1",
+   "F": "@terra-4"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "............AAA.................",
+   "..........AAAAAA.BB.............",
+   "..........ACAAAADBBE............",
+   ".........ACCAAAAADBE............",
+   ".........AAAAAAABDBE............",
+   ".........AAAAAABDBBF............",
+   ".........AAAABBDBFFAAA..........",
+   "..........AABBDBFAAAAAA.BB......",
+   ".......AAA.BFFBBFACAAAADBBE.....",
+   ".....AAAAAA.BBFFACCAAAAADBE.....",
+   ".....ACAAAADBBE.AAAAAAABDBE.....",
+   "....ACCAAAAADBE.AAAAAABDBBE.....",
+   "....AAAAAAABDBE.AAAABBDBBE......",
+   "....AAAAAABDBBE..AABBDBBBE......",
+   "....AAAABBDBBE....BBBBBFF.......",
+   ".....FFBBDBBBE......EFFAAA......",
+   "....AAAFBFFEF.AAA....AAAAAA.BB..",
+   "..AAAAAAFBB.AAAAAA.BBFCAAAADBBE.",
+   "..ACAAAADBBFACAAAADBBEFAAAAADBE.",
+   ".ACCAAAAADFACCAAAAADBEFAAAABDBE.",
+   ".AAAAAAABDFAAAAAAABDBEFAAABDBBE.",
+   ".AAAAAABDBFAAAAAABDBBEFABBDBBE..",
+   ".AAAABBDBBFAAAABBDBBEFABBDBBBE..",
+   "..AABBDBBBE.AABBDBBBE.BBBBBEE...",
+   "...BBBBBEE...BBBBBEE....EEE.....",
+   ".....EEE.......EEE..............",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

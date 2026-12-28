@@ -1,0 +1,59 @@
+{
+ "id": "brocolis",
+ "label": "Brócolis",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha-3",
+   "B": "@folha+2",
+   "C": "@folha+3",
+   "D": "@folha+1",
+   "E": "@folha",
+   "F": "@folha-1",
+   "G": "@folha-2",
+   "H": "@folha-clara-1",
+   "I": "@folha-clara+2",
+   "J": "@folha-clara+1",
+   "K": "@folha-clara",
+   "L": "@folha-clara+3"
+  },
+  "rows": [
+   "................................",
+   "..........AAAA...AABAA..........",
+   "........ACCCCBDAABBBDEA.........",
+   "........ACCCBCDABBBBCEFA........",
+   ".....AAACCCCBDDBBBBDDEFAAAAA....",
+   "...AACCABCBBCDEDDDDCEFFABBDEA...",
+   "..ACCCCBBBBDDEEADEEEFFFABDDEF...",
+   "..ACCCCBADDCEEEAAECFFFABDCEEFA..",
+   "..ACCBBCDAAEEAADEAAAAABDDEEFFA..",
+   "..ABBBDDEEADADEEECFADEDDCEFFF...",
+   "..ADDDCEEEAEAFEFFFFACAEEFFFFAA..",
+   ".ABAEEEEEAEEFAAAAAADEEAAFFAAEFA.",
+   ".ABBBAAAEFFFFFADDAFFFFFFADBEFGA.",
+   ".ABBDDEEAAAAAADCEFAAAAAAEEEFFGA.",
+   ".ADDCEEFFADCAEEFFFFAEFAEEBFGGGA.",
+   ".AEEEEFFFAEEAAFFFFAAFBGAFFGGGA..",
+   "..AFFFFFAFCFFFAAAAFGGGGGAAGAA...",
+   "....AAADAAFAAAFFFGAAAGAAGGAA....",
+   ".....AEEEBFGAGFGBGGAFFFDGAAA....",
+   ".....AFFFFGGGAAGGAAAGGGAAAA.....",
+   "......AGGGGGAFFDGGAAAAAAAA......",
+   ".......AAAAAAGGGAAAAHAAAA.......",
+   "...........IIAAAAAAAH...........",
+   "...........IIIJAAAKHH...........",
+   "...........JIIIJJKKHH...........",
+   "...........IIIJJJKKHH...........",
+   "...........JIIIJJKKHH...........",
+   "............IIJJJKKH............",
+   "............IIIJJKKH............",
+   "............IIJJJKKH............",
+   "............ILLLLIII............",
+   "................................"
+  ]
+ }
+}

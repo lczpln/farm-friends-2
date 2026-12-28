@@ -101,7 +101,7 @@ export const LEVEL_UP = {
   feetSparkReach: atDensity(12),
   feetSparkMs: 800,
   /** Each unlock's note climbs the pentatonic scale (semitones over the confirm sound). */
-  unlockSteps: [4, 7, 9, 12, 14, 16],
+  unlockSteps: [4, 7, 9, 12, 14, 16, 19],
 } as const
 
 /**

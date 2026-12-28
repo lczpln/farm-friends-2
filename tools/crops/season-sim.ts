@@ -11,12 +11,13 @@ import { Counter } from '../lib/counter'
 import { intArg, isMain, reportCheck, scriptArgs } from '../lib/cli'
 import { fixed, signedFixed } from '../lib/pyFormat'
 import { PyRandom } from '../lib/pyRandom'
+import { LAST_LADDER_LEVEL } from './game-crops'
 import { type CropRow, wetHoursOf } from './ladder'
 import { Progress } from './progress'
 import { type Biome, BIOMES, speed } from './seasons'
 import { CROPS, MINUTES_PER_DAY, type Plot, START_MONEY, addPlots, checkIns, markLevels, weather } from './sim'
 
-/** Long enough for the 2-looks player to reach the last crop's level (about day 70 on the #144 curve), with seasons. */
+/** Long enough for the 2-looks player to reach the level of the ladder's last crop (about day 70 on the #144 curve), with seasons. */
 export const DEFAULT_DAYS = 120
 const DAYS_PER_MONTH = 365 / 12
 const MONTHS = 12
@@ -26,7 +27,6 @@ const CASUAL = 'casual (4 olhadas/dia)'
 const MINIMAL = 'mínimo (2 olhadas/dia)'
 export const PROFILES = [CASUAL, MINIMAL] as const
 type Profile = (typeof PROFILES)[number]
-const LAST_CROP_LEVEL = CROPS[CROPS.length - 1]!.level
 /** Days more to the last crop than without seasons, at most. */
 export const MAX_EXTRA_DAYS: Readonly<Record<Profile, number>> = { [CASUAL]: 13, [MINIMAL]: 6 }
 export const MAX_MONEY_LOSS = 0.23 // share of the no-season money after the run (0.15, then 0.16, before the #144 curve and #145 crops; Lucas 2026-12-16: start hard, loosen later)
@@ -129,8 +129,8 @@ export function table(days: number): SeasonRow[] {
     for (const biome of BIOMES) {
       for (const start of START_MONTHS) {
         const r = run(profile, days, biome, start)
-        const last = r.levelDay.get(LAST_CROP_LEVEL) ?? Infinity
-        const baseLast = base.levelDay.get(LAST_CROP_LEVEL) ?? Infinity
+        const last = r.levelDay.get(LAST_LADDER_LEVEL) ?? Infinity
+        const baseLast = base.levelDay.get(LAST_LADDER_LEVEL) ?? Infinity
         let slow = 0
         for (const [key, v] of r.picks.counts) if (key.endsWith('|false')) slow += v
         rows.push({

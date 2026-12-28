@@ -60,6 +60,7 @@ import {
   WOOD_SMALL,
   cropXpPerEnergy,
 } from './economy-rules'
+import { LAST_LADDER_LEVEL } from './game-crops'
 import { type CropRow, wetHoursOf } from './ladder'
 import { Progress } from './progress'
 import { weather } from './sim'
@@ -431,11 +432,9 @@ export function run<S extends DaySnapshot = DaySnapshot>(
   return daysOut
 }
 
-const LAST_CROP_LEVEL = CROPS[CROPS.length - 1]!.level
-
-/** First day (1-based) the player reached the last crop's level. */
+/** First day (1-based) the player reached the level of the ladder's last crop. */
 export function lastCropDay(daysOut: readonly DaySnapshot[]): number | undefined {
-  const i = daysOut.findIndex((d) => d.level >= LAST_CROP_LEVEL)
+  const i = daysOut.findIndex((d) => d.level >= LAST_LADDER_LEVEL)
   return i < 0 ? undefined : i + 1
 }
 
@@ -463,7 +462,7 @@ export function report(days: number, biome: Biome, rested = true): string[] {
     )
   }
   lines.push(
-    `último cultivo (nível ${LAST_CROP_LEVEL}) liberado no dia: ` +
+    `último cultivo (nível ${LAST_LADDER_LEVEL}) liberado no dia: ` +
       `{'todo dia': ${pyValue(lastCropDay(a))}, 'casual': ${pyValue(lastCropDay(c))}}`,
   )
   const side = SIDE_SHARE_DAY - 1

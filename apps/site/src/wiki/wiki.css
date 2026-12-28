@@ -456,6 +456,7 @@ body:not(.buscando) .fora-da-familia,
 
 .wk-carta {
   display: grid;
+  align-content: start;
   gap: 6px;
   padding: 8px 10px 10px;
   background: var(--papel-claro);
@@ -472,6 +473,13 @@ body:not(.buscando) .fora-da-familia,
   font-size: 19px;
   font-weight: 900;
   line-height: 1.1;
+}
+
+.wk-jeito {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--suave);
 }
 
 .wk-alto .wk-medalha {
@@ -507,6 +515,22 @@ body:not(.buscando) .fora-da-familia,
   font-size: 14px;
 }
 
+/*
+ * The numbers in one column and the bars in the other. The column is as wide as the longest text of any card ("Lucro por
+ * colheita" with five digits and its coin), so every bar starts at one place and two crops compare at a glance.
+ */
+.wk-barras {
+  display: grid;
+  grid-template-columns: minmax(14.25em, max-content) minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 8px;
+  font-size: 14px;
+}
+
+.wk-barras .wk-lucro {
+  display: contents;
+}
+
 .wk-barra {
   position: relative;
   flex: 1;
@@ -525,6 +549,10 @@ body:not(.buscando) .fora-da-familia,
 .wk-clima {
   flex-wrap: wrap;
   font-size: 14px;
+}
+
+.wk-chuva {
+  gap: 6px;
 }
 
 .wk-gotas,

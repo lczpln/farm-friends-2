@@ -4,7 +4,7 @@
  * row, in the middle: the piece stands on the plot tile there.
  */
 import type { Stage } from './crop-piece'
-import { MOUND_FRONT } from './heaved-soil'
+import { MOUND_FRONT, type MoundLook, heavedSoil } from './heaved-soil'
 import { type Pt, ball, canvas, leaf, line, nudge, put, tiltedBall } from './icon-kit'
 import type { Canvas } from './painter'
 
@@ -27,6 +27,26 @@ export function buriedStage(key: string, label: string, plant: Canvas, soil: Can
   const [, , rows, legend] = stage(key, label, plant)
   const [soilRows, soilLegend] = soil.rows()
   return [key, label, rows, legend, { own: true, behind: { rows: soilRows, legend: soilLegend }, below: MOUND_FRONT }]
+}
+
+/** A ripe root crop's mound: half its width, its height, how far up it the plant leaves the soil (art px), its shape. */
+export interface RipeMound {
+  half: number
+  height: number
+  crown: number
+  look: MoundLook
+}
+
+/** The ripe stage of a crop dug from the soil: `draw` paints the plant from its crown (cx, foot) on the mound. */
+export function ripeUnderground(
+  w: number,
+  h: number,
+  mound: RipeMound,
+  draw: (c: Canvas, cx: number, foot: number) => void,
+): Stage {
+  const c = canvas(w, h)
+  draw(c, w / 2, h - 1 - MOUND_FRONT - mound.crown)
+  return buriedStage('maduro', 'Maduro', c, heavedSoil(w, h, mound.half, mound.height, mound.look))
 }
 
 /** A small mound of tilled soil at the foot (cx, the canvas's bottom row), lit from the upper left. */
@@ -270,6 +290,26 @@ export function blossom(
   ] as const)
     put(c, x + dx, y + dy, petal, t)
   put(c, x, y, heart[0], heart[1])
+}
+
+/** The line `setOff` draws round what it lays. */
+export const SET_OFF_LINE: readonly [string, number] = ['terra', -5]
+
+/**
+ * Lays what `draw` paints over the plant with a dark line round it, one px wide, only where it lies over the plant:
+ * a fruit, a pod or a root stands off its leaves, and its free edge keeps the piece's own outline.
+ */
+export function setOff(c: Canvas, draw: (layer: Canvas) => void, line: readonly [string, number] = SET_OFF_LINE): void {
+  const layer = canvas(c.W, c.H)
+  draw(layer)
+  const drawn = (x: number, y: number): boolean => layer.contains(x, y) && !!layer.px[y]![x]
+  for (let y = 0; y < c.H; y++)
+    for (let x = 0; x < c.W; x++) {
+      const own = layer.px[y]![x]
+      if (own) put(c, x, y, own[0], own[1])
+      else if (c.px[y]![x] && (drawn(x - 1, y) || drawn(x + 1, y) || drawn(x, y - 1) || drawn(x, y + 1)))
+        put(c, x, y, line[0], line[1])
+    }
 }
 
 /** A tiny flower: two px, lit and shaded. */

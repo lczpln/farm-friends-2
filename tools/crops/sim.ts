@@ -13,7 +13,7 @@ import { Counter } from '../lib/counter'
 import { intArg, isMain, reportCheck, scriptArgs } from '../lib/cli'
 import { fixed } from '../lib/pyFormat'
 import { PyRandom } from '../lib/pyRandom'
-import { GAME_CROPS } from './game-crops'
+import { GAME_CROPS, LAST_LADDER_LEVEL } from './game-crops'
 import { type CropRow, wetHoursOf } from './ladder'
 import { Progress, plotsFor } from './progress'
 
@@ -178,21 +178,37 @@ export function report(days: number): string[] {
   return lines
 }
 
-/** Crops no player type picks yet, known and waiting for their own fix. Empty since the beta list (#326). */
-export const UNPLAYED_FOR_NOW: ReadonlySet<string> = new Set()
+/** The longest time away tried when looking for each crop's use: half a day, as the slowest crop (cropsWithoutUse). */
+const LONGEST_AWAY_MINUTES = MINUTES_PER_DAY / 2
+
+/**
+ * Crops that are never the best seed to plant, for any Nível and any time until the player comes back, by réis nor by
+ * XP. The player types above only look for réis at a few hours, so they cannot tell a fast or an XP crop's use (#324).
+ */
+export function cropsWithoutUse(): string[] {
+  const best = new Set<string>()
+  const lastLevel = Math.max(...CROPS.map((crop) => crop.level))
+  for (let level = 1; level <= lastLevel; level++) {
+    const unlocked = CROPS.filter((crop) => crop.level <= level)
+    for (let minutes = 1; minutes <= LONGEST_AWAY_MINUTES; minutes++) {
+      const ripe = unlocked.filter((crop) => crop.minutes <= minutes)
+      if (ripe.length === 0) continue
+      best.add(ripe.reduce((a, b) => (b.profit > a.profit ? b : a)).name)
+      best.add(ripe.reduce((a, b) => (b.xp > a.xp || (b.xp === a.xp && b.profit > a.profit) ? b : a)).name)
+    }
+  }
+  return CROPS.filter((crop) => !best.has(crop.name)).map((crop) => crop.name)
+}
 
 /** The balance rules (the default 90-day run at the proposed curve). Returns the broken ones. */
 export function check(): string[] {
   const failures: string[] = []
   const order = new Map(CROPS.map((c, i) => [c.name, i]))
-  const used = new Set<string>()
-  const last = CROPS[CROPS.length - 1]!.level
   for (const profile of Object.keys(PROFILES)) {
     const r = run(profile, DEFAULT_DAYS)
-    for (const name of r.picks.counts.keys()) used.add(name)
     // progression: until the last unlock, the average ladder step planted rises band by band
     const avg = sortedBands(r)
-      .filter(([band]) => band <= last)
+      .filter(([band]) => band <= LAST_LADDER_LEVEL)
       .map(([, cnt]) => {
         let sum = 0
         for (const [n, v] of cnt.counts) sum += order.get(n)! * v
@@ -200,10 +216,11 @@ export function check(): string[] {
       })
     if (!avg.every((a, i) => i === 0 || a >= avg[i - 1]!))
       failures.push(`${profile}: planting goes back down the ladder ${avg.join(', ')}`)
-    if (!r.levelDay.has(last)) failures.push(`${profile}: never unlocks the last crop in ${DEFAULT_DAYS} days`)
+    if (!r.levelDay.has(LAST_LADDER_LEVEL))
+      failures.push(`${profile}: never unlocks the last crop in ${DEFAULT_DAYS} days`)
   }
-  if (!CROPS.every((c) => used.has(c.name) || UNPLAYED_FOR_NOW.has(c.name)))
-    failures.push('some crop is never worth planting')
+  const useless = cropsWithoutUse()
+  if (useless.length > 0) failures.push(`never worth planting: ${useless.join(', ')}`)
   return failures
 }
 

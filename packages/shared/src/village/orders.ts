@@ -9,7 +9,7 @@ import { addItem, removeItem, totalOf, type ItemUnits } from '../inventory/inven
 import { fitsInBag } from '../inventory/bag'
 import { dailyCrateCandidates } from '../farming/seedCrate'
 import { itemInfo, seedsUnlockedAt } from '../items/catalogue'
-import { ITEM_KIND } from '../items/types'
+import { CROP_ROLE, ITEM_KIND, type CropSheet } from '../items/types'
 import { MATERIAL_ID } from '../items/materials'
 import { MINE_ORE, MINE_ORE_MIN_PICKAXE_TIER, oreOdds } from '../mine/constants'
 import { isMineOpen } from '../mine/mineEntrance'
@@ -172,9 +172,14 @@ export function earnsExtra(itemId: string): boolean {
   return kind !== undefined && EXTRA_KINDS.includes(kind)
 }
 
-/** One rare seed this Nível can plant, drawn with the dice; none while the crate has no seeds of the day (Nível 6). */
+/** The rare seeds an order may give at this Nível: the ladder's seeds of the day, as the ones with a role are cheaper (#324). */
+export function rareSeedCrops(level: number): CropSheet[] {
+  return dailyCrateCandidates(level).filter((crop) => crop.role === CROP_ROLE.steady)
+}
+
+/** One rare seed this Nível can plant, drawn with the dice; none while there is none to give (Nível 6). */
 function rareSeed(level: number, random: () => number): string | null {
-  const pool = dailyCrateCandidates(level)
+  const pool = rareSeedCrops(level)
   if (pool.length === 0) return null
   return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))]!.seedId
 }

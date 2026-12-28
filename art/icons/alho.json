@@ -1,0 +1,60 @@
+{
+ "id": "alho",
+ "label": "Alho",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao",
+   "B": "@algodao-2",
+   "C": "@algodao-3",
+   "D": "@algodao-1",
+   "E": "@algodao+1",
+   "F": "@flor-1",
+   "G": "@algodao+2",
+   "H": "@flor-2",
+   "I": "@flor",
+   "J": "@flor+1",
+   "K": "@palha",
+   "L": "@palha+1",
+   "M": "@palha-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "..............AABC..............",
+   "..............ADB...............",
+   ".............AADB...............",
+   ".............AADB...............",
+   ".............ADDC...............",
+   "............AADBC...............",
+   "............EEABB...............",
+   ".........FEEEEABBBA.............",
+   ".....EEEEEEEEEAABBBAFAD.........",
+   "....EEEEGEEEEAAABBBADHDD........",
+   "...EEEIGEEEEEAAAABBADFDDB.......",
+   "..IEGEIEEEEAAEGEEEEAADHDBH......",
+   "..IEEIEEEEEAIEEEEEAADDHDBH......",
+   ".FEEEFEJEEEJIEEEEIAADIHBBCH.....",
+   ".IEEEIEJEEAJFEEEEAIADIBBBCH.....",
+   ".FEEEFEJEAAJIEEEEAIDDIBBCCH.....",
+   ".FAEAFEEAAAAFEEEAADDBBBBCCH.K...",
+   ".FAAAFAJAAAJFAAAAAIDBIBCCFALF...",
+   ".FAAAFAJAADJFAAAADIDBIHCEEAAF...",
+   "..FAAFAJADDJFAAADIDBBIHEEEADBH..",
+   "..FDDFFDDDDDFDDDDDBBBBEGEEADBH..",
+   "..HBDBFDJDDJBFDDDIBBIHEEEAADBH..",
+   "...HBBHBBBBBBHBBBBBBBFEEAADBHH..",
+   "....HBBHBBBBBHHBBBBBHAEAADBBH...",
+   ".....HHHHHBBHH.HHBBHHAAADBBBH...",
+   ".........HHK.K.MHMH..DDDBBBH....",
+   "..........K..K.M..M...BBBBH.....",
+   "..........K..K.M..M...HBHH......",
+   "................................",
+   "................................"
+  ]
+ }
+}

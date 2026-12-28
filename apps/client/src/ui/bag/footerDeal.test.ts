@@ -105,7 +105,8 @@ describe('footer names', () => {
       ...RODS.map((rod) => rod.name),
       ...BAITS.map((bait) => bait.name),
     ]
-    const tooWide = names.filter((name) => labelWidth(name) > line)
+    const tightWidth = (name: string) => labelWidth(name) + (name.length - 1) * BAG_SHEET.tightSpacing
+    const tooWide = names.filter((name) => tightWidth(name) > line)
     expect(tooWide).toEqual([])
   })
 })

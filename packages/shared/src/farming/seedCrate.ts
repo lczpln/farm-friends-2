@@ -1,7 +1,7 @@
 import { shopPriceFor } from '../social/reputation'
 import { CROPS } from '../items/crops'
 import { cropOfSeed } from '../items/catalogue'
-import type { CropSheet } from '../items/types'
+import { CROP_ROLE, type CropSheet } from '../items/types'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
 import { brazilDay } from '../time/brazilTime'
 import { buySeed, FARM_REFUSAL, type FarmRefusal } from './plots'
@@ -13,8 +13,10 @@ import { buySeed, FARM_REFUSAL, type FarmRefusal } from './plots'
 export const SEED_CRATE = {
   /** Seeds unlocked at this Nível or below are the basic ones: always in the crate, no limit. */
   basicUpToLevel: 5,
-  /** How many seeds of the day the crate holds once the player has more to choose from. */
+  /** How many of the ladder's seeds the crate holds each day once the player has more to choose from. */
   dailyKinds: 3,
+  /** And how many of the seeds with a role (#324), drawn apart so the ladder's keep the odds they always had. */
+  dailyRoleKinds: 3,
   /** Units of each seed of the day, per player per day. */
   dailyStock: 20,
 } as const
@@ -35,19 +37,32 @@ export function dailyCrateCandidates(level: number): CropSheet[] {
 }
 
 /**
- * The seeds of the day for a Nível, in ladder order: every candidate while there are at most `dailyKinds` of them
- * (Nível 6: none, 7-8: cenoura, 9-11: cenoura, amendoim and then girassol), else `dailyKinds` drawn at random. Rolls
- * the dice only when there is a choice.
+ * The seeds of the day for a Nível, in the crops' order: `dailyKinds` of the ladder's and `dailyRoleKinds` of the ones
+ * with a role, each drawn at random among its own kind, or all of them while there are no more than that.
  */
 export function drawDailyCrateSeeds(level: number, random: () => number): string[] {
-  const pool = dailyCrateCandidates(level)
-  if (pool.length <= SEED_CRATE.dailyKinds) return pool.map((crop) => crop.seedId)
+  const candidates = dailyCrateCandidates(level)
+  const isSteady = (crop: CropSheet) => crop.role === CROP_ROLE.steady
+  const picked = new Set([
+    ...drawKinds(candidates.filter(isSteady), SEED_CRATE.dailyKinds, random),
+    ...drawKinds(
+      candidates.filter((crop) => !isSteady(crop)),
+      SEED_CRATE.dailyRoleKinds,
+      random,
+    ),
+  ])
+  return candidates.filter((crop) => picked.has(crop)).map((crop) => crop.seedId)
+}
+
+/** `count` different crops of the pool. Rolls the dice only when there is a choice. */
+function drawKinds(pool: CropSheet[], count: number, random: () => number): CropSheet[] {
+  if (pool.length <= count) return pool
   const picked: CropSheet[] = []
-  for (let i = 0; i < SEED_CRATE.dailyKinds; i++) {
+  for (let i = 0; i < count; i++) {
     const index = Math.min(pool.length - 1, Math.floor(random() * pool.length))
     picked.push(...pool.splice(index, 1))
   }
-  return picked.sort((a, b) => CROPS.indexOf(a) - CROPS.indexOf(b)).map((crop) => crop.seedId)
+  return picked
 }
 
 /**

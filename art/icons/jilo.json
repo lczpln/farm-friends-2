@@ -1,0 +1,61 @@
+{
+ "id": "jilo",
+ "label": "Jiló",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@grama+1",
+   "B": "@grama-1",
+   "C": "@grama",
+   "D": "@grama-2",
+   "E": "@laranja+2",
+   "F": "@laranja+1",
+   "G": "@grama-3",
+   "H": "@laranja",
+   "I": "@laranja-1",
+   "J": "@algodao+1",
+   "K": "@algodao",
+   "L": "@laranja-2",
+   "M": "@grama+2",
+   "N": "@grama+3"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "........................AB......",
+   ".......................AB.......",
+   "......................AB........",
+   "...................AAABBBB......",
+   "...................CCCDDDD......",
+   "........AB........EFEFGFHFI.....",
+   "........AB.......FFEFFFFHHII....",
+   ".........AB......FEEFFFFHFII....",
+   ".........AB.....FFFEJKFFHHHIL...",
+   "......AAABBBB...FFFFFFFHHIIIL...",
+   "......CCCDDDD...FFFEFFHFHIHIL...",
+   ".....MNNMGMAMC..FFFEFHHFHIHLL...",
+   "....MNMMMMMAAAC.HFFFHHHHIILLL...",
+   "....NMNMMMNAMCC.HHHHHHHIIILLL...",
+   "...MMMNJKMMAAACBLHHHHHIIILLLL...",
+   "...MMMMMMAAAACCBLHHHHIIIILLLL...",
+   "...MMMNMAAMACABB.IIIIIIILLLL....",
+   "...MMMNAAAMCCABB.IIIIILLLLLL....",
+   "...MMMAAAAACCCBB..LILLLLLLL.....",
+   "...AAAAAAACCCBBB...LLLLLLL......",
+   "...AAAAAACCCBBBB....LLLLL.......",
+   "...CAAACCCCBBBBB................",
+   "....CCCCCCBBBBB.................",
+   "....CCCCCBBBBBB.................",
+   ".....CBBBBBBBB..................",
+   "......BBBBBBB...................",
+   ".......BBBBB....................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

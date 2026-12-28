@@ -6,12 +6,14 @@ import {
   WET_FLOOR_MS,
   WET_MAX_MS,
   type CropClimate,
+  type CropRole,
   type WaterNeed,
 } from '@ff2/shared'
 
 export interface CropCard {
   id: string
   name: string
+  role: CropRole
   seedId: string
   level: number
   growMs: number
@@ -26,17 +28,20 @@ export interface CropCard {
   /** Harvest value minus the seed. */
   profit: number
   profitPerHour: number
+  xpPerHour: number
 }
 
-export type CropOrder = 'level' | 'hour' | 'harvest'
+export type CropOrder = 'level' | 'hour' | 'harvest' | 'xp'
 
 export function cropCards(): CropCard[] {
   return CROPS.map((crop) => {
     const harvestValue = crop.sellPrice * crop.units
     const profit = harvestValue - crop.seedPrice
+    const hours = crop.growMs / HOUR_MS
     return {
       id: crop.id,
       name: crop.name,
+      role: crop.role,
       seedId: crop.seedId,
       level: crop.unlockLevel,
       growMs: crop.growMs,
@@ -48,7 +53,8 @@ export function cropCards(): CropCard[] {
       climate: crop.climate,
       harvestValue,
       profit,
-      profitPerHour: profit / (crop.growMs / HOUR_MS),
+      profitPerHour: profit / hours,
+      xpPerHour: crop.xp / hours,
     }
   })
 }
@@ -57,6 +63,7 @@ const BY: Record<CropOrder, (card: CropCard) => number> = {
   level: (card) => card.level,
   hour: (card) => -card.profitPerHour,
   harvest: (card) => -card.profit,
+  xp: (card) => -card.xp,
 }
 
 /** The cards in the chosen order; equal values keep the ladder's order. */

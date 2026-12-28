@@ -44,7 +44,7 @@ export function paintSeedFacts(scene: Phaser.Scene, crop: CropSheet, label: Rece
     word(SEED_FACT_TEXT.climate(minC, maxC), wordsX, climateY, climateMax),
     addIcon(scene, drop.x, climateY, drop.icon),
     word(SEED_FACT_TEXT.water[crop.water], water.x, climateY, water.max),
-    word(SEED_FACT_TEXT.note, note.x, note.y, note.max, SEED_FACT_INK.note),
+    word(SEED_FACT_TEXT.note[crop.role], note.x, note.y, note.max, SEED_FACT_INK.note),
   ]
   const painted = scene.textures.exists(FACTS_KEY)
     ? (scene.textures.get(FACTS_KEY) as Phaser.Textures.DynamicTexture)

@@ -1,5 +1,5 @@
 import { ENERGY_COST } from '../energy/energy'
-import { CROPS } from '../items/crops'
+import { STEADY_CROPS } from '../items/crops'
 import type { CropSheet } from '../items/types'
 
 /**
@@ -9,10 +9,13 @@ import type { CropSheet } from '../items/types'
  */
 export const SIDE_XP_SHARE = 0.35
 
-/** The newest seed unlocked at a Nível: the first of its level in the ladder. */
+/**
+ * The newest of the ladder's own seeds unlocked at a Nível (the first of its level). The crops with a role are left out
+ * (#324): the measure of side work, cooking and ore prices must not jump with a quick or a slow one.
+ */
 export function newestSeedAt(level: number): CropSheet {
-  let newest = CROPS[0]!
-  for (const crop of CROPS) if (crop.unlockLevel <= level && crop.unlockLevel > newest.unlockLevel) newest = crop
+  let newest = STEADY_CROPS[0]!
+  for (const crop of STEADY_CROPS) if (crop.unlockLevel <= level && crop.unlockLevel > newest.unlockLevel) newest = crop
   return newest
 }
 

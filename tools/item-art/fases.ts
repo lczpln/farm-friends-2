@@ -3,32 +3,21 @@
  * plants in the field match their inventory icons. Stage keys, labels and counts are the game's (one frame per stage).
  * Usage: pnpm exec tsx tools/item-art/build.ts fases
  */
-import type { Accept, CropPiece, DrawnPiece } from './crop-piece'
+import { FINE_LEAVES, FLAT_CROP, RIPE_COLOUR } from './crop-accept'
+import type { CropPiece, DrawnPiece } from './crop-piece'
 import { stage, treeSeedMound, treeSprout } from './fases-kit'
 import { cafe, cana, girassol, mandioca, milho, milhoPipoca, tomate } from './fases-altas'
+import { CROPS as YAMS } from './fases-caras'
+import { CROPS as EARS } from './fases-espigas'
+import { CROPS as FRUIT } from './fases-frutos'
+import { CROPS as GRAINS } from './fases-graos'
+import { CROPS as ROOTS } from './fases-raizes'
 import { abobora, batataDoce, melancia } from './fases-ramas'
+import { CROPS as RHIZOMES } from './fases-rizomas'
+import { CROPS as SEEDS } from './fases-sementes'
+import { CROPS as PULSES } from './fases-vagens'
+import { CROPS as GREENS } from './fases-verdes'
 import { alface, algodao, amendoim, batata, cebola, cenoura, couve, feijao, morango, rabanete } from './fases-folhas'
-
-/**
- * What the crops drawn as flat pixels stray from on purpose: the house's measures (13-17 tones a colour, soft
- * lightness steps) are those of a big lit volume; a plant of one tile reads from a few flat tones a leaf, like every
- * crop of the set (milho, tomate, batata show the same lines). Given to the crops drawn since the checks named them.
- */
-const FLAT_CROP: readonly Accept[] = [
-  { axis: 'tones', why: 'planta pequena em pixels planos: poucos tons por folha, como milho, tomate e batata' },
-  { axis: 'spread', why: 'folhas lisas de 2-3 tons, como as outras culturas; o contraste vem do contorno' },
-  { axis: 'flat', why: 'lâminas de folha e caule em tom chapado de propósito, igual ao milho' },
-]
-/** The ripe fruit of a crop is the harvest signal: saturated on purpose, like the ripe tomato and coffee. */
-const RIPE_COLOUR: Accept = {
-  axis: 'chroma',
-  why: 'o fruto maduro é o sinal de colheita: saturado de propósito, como o tomate e o café maduros',
-}
-/** Thin leaves (tubes, fronds) read as single pixels: the plant's look, like the carrot's and the bean's. */
-const FINE_LEAVES: Accept = {
-  axis: 'detail',
-  why: 'folhas finas (tubos da cebola) são a cara da planta, como as da cenoura',
-}
 
 export const CROPS: readonly CropPiece[] = [
   [
@@ -118,7 +107,7 @@ export const CROPS: readonly CropPiece[] = [
   [
     'mandioca',
     'Mandioca',
-    'Crop: cassava by stage (stem cutting in its mound, sprout, young shrub, tall shrub with hand-shaped leaves on red stalks, ripe with the soil heaved by its roots). One plant per plot tile.',
+    'Crop: cassava by stage (stem cutting in its mound, sprout, young shrub, tall shrub with hand-shaped leaves on red stalks, ripe with its lower leaves dry over the soil its roots raise). One plant per plot tile.',
     mandioca(),
   ],
   [
@@ -154,6 +143,15 @@ export const CROPS: readonly CropPiece[] = [
     algodao(),
     FLAT_CROP,
   ],
+  ...GREENS,
+  ...GRAINS,
+  ...FRUIT,
+  ...PULSES,
+  ...ROOTS,
+  ...EARS,
+  ...SEEDS,
+  ...RHIZOMES,
+  ...YAMS,
 ]
 
 /**

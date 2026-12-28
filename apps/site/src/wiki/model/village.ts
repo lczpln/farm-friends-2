@@ -1,7 +1,6 @@
 /** Selling, orders, gifts, donations, the village and the bag, read from the village and economy rules. */
 import {
   CHEST_STEPS,
-  dailyCrateCandidates,
   DONATION_AMOUNTS,
   GIFT,
   GOLDEN_BOOK,
@@ -19,6 +18,7 @@ import {
   VILLAGE_GOALS,
   VILLAGE_NPCS,
   VILLAGE_OPEN_MINUTE,
+  rareSeedCrops,
   HOUR_MS,
   MINUTE_MS,
   type VillageNpcId,
@@ -58,7 +58,7 @@ export function chestRows(): { level: number; slots: number; price: number }[] {
 /** The first Nível at which an order for wood, stone or fish also gives a rare seed. */
 export function rareSeedLevel(): number {
   let level = FIRST_LEVEL
-  while (dailyCrateCandidates(level).length === 0 && level < LAST_LEVEL) level++
+  while (rareSeedCrops(level).length === 0 && level < LAST_LEVEL) level++
   return level
 }
 

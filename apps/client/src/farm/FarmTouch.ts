@@ -67,7 +67,7 @@ import type { FishingSpot } from '../fishing/FishingSpot'
 import type { CameraPan } from '../input/CameraPan'
 import type { ActionBubbles, ActionCounts, ActionExtras } from '../interaction/ActionBubbles'
 import { DoubleTap } from '../interaction/DoubleTap'
-import type { ChosenAction, Interactable } from '../interaction/Interactable'
+import type { BubbleOption, ChosenAction, Interactable } from '../interaction/Interactable'
 import type { Interactions } from '../interaction/Interactions'
 import type { Cell, SoilPainter } from '../interaction/SoilPainter'
 import { requestTravel } from '../net/requestTravel'
@@ -100,7 +100,8 @@ import type { FarmWorkFlow } from './FarmWorkFlow'
 import type { AreaControl } from './AreaControl'
 import { AREA_TOOL_OF } from '../constants/workArea'
 import { isSpent } from './heldSpent'
-import { onlySeed, plantCount, seedBubbleOptions } from './seedBag'
+import { RECENT_SEEDS } from './RecentSeeds'
+import { onlySeed, plantCount, seedArcPages, seedBubbleOptions } from './seedBag'
 import type { CedinhoTour } from './CedinhoTour'
 import type { FarmMailbox } from './FarmMailbox'
 import { RepairPieces } from './RepairPieces'
@@ -203,6 +204,9 @@ export class FarmTouch {
   /** The last action chosen in the bubbles (scripted checks). */
   lastAction: ChosenAction | undefined
   private lastTapped: Interactable | undefined
+  /** The planting arc's pages of seeds, and the one it shows. */
+  private seedPages: BubbleOption[][] = []
+  private seedPage = 0
   private readonly doubleTap = new DoubleTap(DOUBLE_TAP_MS)
   private readonly scratch = vec2()
   /** A visitor was told once that clearing a friend's farm is not theirs (#405). */
@@ -315,7 +319,7 @@ export class FarmTouch {
     }
     // A tap beside open bubbles only closes them (Lucas, 2026-12-10): the next tap opens new ones.
     if (p.bubbles.isOpen) {
-      p.bubbles.close()
+      if (!p.bubbles.isTurning) p.bubbles.close()
       return
     }
     if (estufa) {
@@ -531,6 +535,7 @@ export class FarmTouch {
       else if (bench.countdown) p.toast.show(bench.countdown, DURATION_ICON)
       else this.walkToUse(choice, () => bench.showRecipes(target, p.bubbles))
     } else if (choice.action === ACTION.plant) this.openSeedArc()
+    else if (choice.action === ACTION.moreSeeds) this.turnSeedArc()
     else if (choice.action === ACTION.walk) p.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.dropChore) p.choreTaps.drop(choice.choreId)
     else if (choice.action === ACTION.drawWater) {
@@ -1033,18 +1038,27 @@ export class FarmTouch {
     return area ? { area } : {}
   }
 
-  /** The planting arc: the newest seeds the bag holds, with their counts and any level lock (#636). */
+  /** The planting arc: the seeds planted last, then the newest the bag holds, with counts and any level lock (#636). */
   private openSeedArc(): void {
     const p = this.parts
     const target = this.lastTapped
     if (!target) return
-    const seeds = seedBubbleOptions(p.store.doc.inventory, p.store.doc.progress.level)
+    const { doc } = p.store
+    const seeds = seedBubbleOptions(doc.inventory, doc.progress.level, RECENT_SEEDS.lastFirst(doc))
     // The Plantar bubble is greyed out when the bag has none; this only catches the bag emptied while it was open.
     if (seeds.length === 0) {
       p.audio.play(SOUND.denied)
       return
     }
-    p.bubbles.showSeeds(target, seeds)
+    this.seedPages = seedArcPages(seeds)
+    this.seedPage = 0
+    p.bubbles.showSeeds(target, this.seedPages[0]!)
     p.audio.play(SOUND.bubbles)
+  }
+
+  /** The arc turns to its next seeds, and from the last ones back to the first. */
+  private turnSeedArc(): void {
+    this.seedPage = (this.seedPage + 1) % this.seedPages.length
+    this.parts.bubbles.turn(this.seedPages[this.seedPage]!)
   }
 }

@@ -15,6 +15,7 @@ import {
   WORK_AREA_SHAPES,
 } from '@ff2/shared'
 import { AREA_FEEL, AREA_TOOL_OF } from '../constants/workArea'
+import { RECENT_SEEDS } from './RecentSeeds'
 import type { ToolAreas } from './ToolAreas'
 import type { GameAudio } from '../audio/GameAudio'
 import type { FarmerChores } from '../chores/FarmerChores'
@@ -303,6 +304,7 @@ export class FarmWorkFlow {
       this.refused(outcome.refusal, job, job.fromDrag, job.seedId)
       return
     }
+    if (outcome.action === ACTION.plant && job.seedId) RECENT_SEEDS.note(job.seedId)
     const sound = soundOf(outcome.action)
     // An area's plots each played their own sound as they burst.
     if (sound && !outcome.worked) audio.playInRow(sound)

@@ -1,0 +1,62 @@
+{
+ "id": "ervilha-seca",
+ "label": "Ervilha seca",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@madeira",
+   "B": "@palha",
+   "C": "@palha+2",
+   "D": "@palha+1",
+   "E": "@palha-3",
+   "F": "@grama+2",
+   "G": "@grama+1",
+   "H": "@grama+3",
+   "I": "@palha-4",
+   "J": "@grama",
+   "K": "@algodao+1",
+   "L": "@algodao",
+   "M": "@grama-1",
+   "N": "@grama-2",
+   "O": "@terra-4"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..A.............................",
+   ".BCAC...........................",
+   ".BDAECC.........................",
+   ".BDEAEECCCCC...........FGDEEEE..",
+   ".BDDEEHFGICCCCCCCCCCCCHFFJIEEE..",
+   ".BBDDFKLGJIEFIECCFFGIFFKLJMIEE..",
+   "..BBDFFGJMHFFGJIHFFGJGGGJMMBBE..",
+   "..BBDGGJMFFKLGJMFKLGJNJJMMBBB...",
+   "..BBDBMMMFFGGJJGFGGJJMIMMBBBB...",
+   "...BBDBBBGGGJJMNGGJJMMBBBBBB....",
+   "...BBBDDDBJJJMMIJJMMMBBDDBB.....",
+   "....BBBDDDBMMMBBBBMBBBBBBBB.....",
+   "....BBBBBBDBBBBDDDBBDBBBBB......",
+   ".....BBBBBBDBDDDDDBBBBBBB.......",
+   "......BBBBBBBBBBBBBBBBB.........",
+   "........BBBBBBBBBBBBOO..........",
+   "..........BBBBBBBBBOHFFG........",
+   "..............B....OFFGGJ.......",
+   "...............FFFGJOKLJJ.......",
+   "..............FFFFGJMOJJM.......",
+   "..............FFKLGJMOJMM.......",
+   "..............GGGGJMMOMM........",
+   "..............JGJJMMM...........",
+   "...............MMMMM............",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "id": "semente-inhame",
+ "label": "Muda de inhame",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@capacho-1",
+   "B": "@capacho-2",
+   "C": "@capacho",
+   "D": "@capacho-3",
+   "E": "@terra+2",
+   "F": "@terra+1",
+   "G": "@terra",
+   "H": "@terra-1",
+   "I": "@terra-2",
+   "J": "@terra-3",
+   "K": "@algodao+1",
+   "L": "@algodao",
+   "M": "@algodao-1",
+   "N": "@algodao-2",
+   "O": "@algodao+2",
+   "P": "@terra-4"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "......A.A.A.A.A.A.A.A.A.B.......",
+   "......ACACACACACACACACACBB......",
+   "......BABABABABABABABABADD......",
+   "......EFFFFFFFFFFFFFFFFFGH......",
+   "......GHHHHHHHHHHHHHHHHHIJ......",
+   "......KLLLLLLLLLLLLLLLLLMN......",
+   "......KLNNNNNNNNNNNNNNNNMN......",
+   "......KLNOOOOOOOOOOOOOOLMN......",
+   "......KLNOOOOOOOIIGOOOOLMN......",
+   "......KLNOOOOOFHOKKHOOOLMN......",
+   "......KLNOOOHFFHOOKKHOOLMN......",
+   "......KLNOOFFHIIKKKKLIOLMN......",
+   "......KLNOOFGFFIKKKKLJOLMN......",
+   "......KLNOGFFHFGIKKLLJOLMN......",
+   "......KLNHFHHFHGJJLLLJOLMN......",
+   "......KLNGIFGIGIHJJJJOOLMN......",
+   "......KLNGGHGHIHPIIIOOOLMN......",
+   "......KLNHGGHHJIPIPIOOOLMN......",
+   "......KLNOHHHPIPIIJOOOOLMN......",
+   "......KLNOIIIIIJIOOOOOOLMN......",
+   "......KLNOOOIIPOOOOOOOOLMN......",
+   "......KLNLLLLLLLLLLLLLLLMN......",
+   "......KLLLLLLLLLLLLLLLLLMN......",
+   "......KLLLLLLLLLLLLLLLLLMN......",
+   "......EFFFFFFFFFFFFFFFFFGH......",
+   "......GHHHHHHHHHHHHHHHHHIJ......",
+   "......GHHHHHHHHHHHHHHHHHIJ......",
+   "......GHHHHHHHHHHHHHHHHHIJ......",
+   "................................",
+   "................................"
+  ]
+ }
+}

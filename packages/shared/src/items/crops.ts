@@ -1,5 +1,6 @@
 import { MINUTE_MS } from '../constants/time'
-import { WATER_NEED, type CropClimate, type CropSheet, type WaterNeed } from './types'
+import { ROLE_CROP_CLIMATE, ROLE_CROP_FROST_HARDY, ROLE_CROP_STAGES, ROLE_CROPS, type RoleCropRow } from './roleCrops'
+import { CROP_ROLE, WATER_NEED, type CropClimate, type CropSheet, type WaterNeed } from './types'
 
 /** One row of the ladder: id, name, grow minutes, unlock level, seed, sell per unit, units, XP, water. */
 type LadderRow = readonly [string, string, number, number, number, number, number, number, WaterNeed]
@@ -52,6 +53,7 @@ const STAGES: Readonly<Record<string, readonly string[]>> = {
   'milho-pipoca': ['semente', 'broto', 'jovem', 'pendao', 'maduro'],
   cebola: ['semente', 'broto', 'jovem', 'bulbo', 'maduro'],
   algodao: ['semente', 'broto', 'jovem', 'flor', 'maduro'],
+  ...ROLE_CROP_STAGES,
 }
 
 /**
@@ -77,6 +79,7 @@ const CLIMATE: Readonly<Record<string, readonly [minC: number, maxC: number, hat
   'milho-pipoca': [18, 30, false],
   cebola: [13, 24, true],
   algodao: [20, 30, true],
+  ...ROLE_CROP_CLIMATE,
 }
 
 /**
@@ -85,7 +88,14 @@ const CLIMATE: Readonly<Record<string, readonly [minC: number, maxC: number, hat
  * vegetables; radish, carrot and onion moderate; lettuce, strawberry, potato, tomato, bean and sweet potato most susceptible;
  * sunflower the hardiest grain, -2 to -3 °C in flower). Lettuce and strawberry are therefore NOT hardy.
  */
-const FROST_HARDY: ReadonlySet<string> = new Set(['couve', 'cenoura', 'cebola', 'rabanete', 'girassol'])
+const FROST_HARDY: ReadonlySet<string> = new Set([
+  'couve',
+  'cenoura',
+  'cebola',
+  'rabanete',
+  'girassol',
+  ...ROLE_CROP_FROST_HARDY,
+])
 
 function climateOf(id: string): CropClimate {
   const row = CLIMATE[id]
@@ -97,11 +107,13 @@ function climateOf(id: string): CropClimate {
 /** Seed item ids are the crop id with this prefix (the atelier icons follow it). */
 export const SEED_ID_PREFIX = 'semente-'
 
-export const CROPS: readonly CropSheet[] = LADDER.map(
-  ([id, name, minutes, unlockLevel, seedPrice, sellPrice, units, xp, water]) => ({
+function cropSheet(row: RoleCropRow): CropSheet {
+  const [id, name, role, minutes, unlockLevel, seedPrice, sellPrice, units, xp, water] = row
+  return {
     id,
     seedId: `${SEED_ID_PREFIX}${id}`,
     name,
+    role,
     growMs: minutes * MINUTE_MS,
     unlockLevel,
     seedPrice,
@@ -111,5 +123,15 @@ export const CROPS: readonly CropSheet[] = LADDER.map(
     water,
     climate: climateOf(id),
     stages: STAGES[id] ?? [],
-  }),
+  }
+}
+
+/** The ladder's own crops: they alone set the pace of XP and income (side work, cooking, ore prices, the sims' marks). */
+export const STEADY_CROPS: readonly CropSheet[] = LADDER.map(([id, name, ...numbers]) =>
+  cropSheet([id, name, CROP_ROLE.steady, ...numbers]),
+)
+
+/** Every crop, in the order players get them: by Nível, then the quicker first. */
+export const CROPS: readonly CropSheet[] = [...STEADY_CROPS, ...ROLE_CROPS.map(cropSheet)].sort(
+  (a, b) => a.unlockLevel - b.unlockLevel || a.growMs - b.growMs,
 )

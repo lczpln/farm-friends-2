@@ -12,7 +12,7 @@ import {
   REPAIRS,
   SIDE_XP_SHARE,
 } from '@ff2/shared'
-import { GAME_CROPS } from './game-crops'
+import { GAME_CROPS, LADDER_CROPS } from './game-crops'
 import { type CropRow } from './ladder'
 
 export const CROPS = GAME_CROPS
@@ -102,10 +102,10 @@ export { CASUAL_INCOME_PER_DAY }
 export { SIDE_XP_SHARE }
 export type GatherAction = 'cut_small' | 'cut_big' | 'rock' | 'cast'
 
-/** XP per energy of the newest seed unlocked: planting plus one watering. */
+/** XP per energy of the ladder's newest seed unlocked: planting plus one watering. */
 export function cropXpPerEnergy(level: number): number {
   let newest: CropRow | undefined
-  for (const c of CROPS) if (c.level <= level && (!newest || c.level > newest.level)) newest = c
+  for (const c of LADDER_CROPS) if (c.level <= level && (!newest || c.level > newest.level)) newest = c
   if (!newest) throw new Error(`no crop unlocked at level ${level}`)
   return newest.xp / (ENERGY.plant + ENERGY.water)
 }
