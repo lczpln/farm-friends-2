@@ -1357,6 +1357,30 @@
         "audio/sfx/martelo_2.m4a"
       ]
     },
+    "mina_cristais": {
+      "kind": "music",
+      "loop": true,
+      "bus": "music",
+      "urls": [
+        "audio/music/mina_cristais.m4a"
+      ]
+    },
+    "mina_entrada": {
+      "kind": "music",
+      "loop": true,
+      "bus": "music",
+      "urls": [
+        "audio/music/mina_entrada.m4a"
+      ]
+    },
+    "mina_profundezas": {
+      "kind": "music",
+      "loop": true,
+      "bus": "music",
+      "urls": [
+        "audio/music/mina_profundezas.m4a"
+      ]
+    },
     "moeda": {
       "kind": "sfx",
       "loop": false,
@@ -1391,6 +1415,22 @@
       "urls": [
         "audio/sfx/morcego.ogg",
         "audio/sfx/morcego.m4a"
+      ]
+    },
+    "morro_dia": {
+      "kind": "music",
+      "loop": true,
+      "bus": "music",
+      "urls": [
+        "audio/music/morro_dia.m4a"
+      ]
+    },
+    "morro_noite": {
+      "kind": "music",
+      "loop": true,
+      "bus": "music",
+      "urls": [
+        "audio/music/morro_noite.m4a"
       ]
     },
     "muda_plantar": {
@@ -2119,6 +2159,22 @@
         "audio/sfx/toras_caem.m4a"
       ]
     },
+    "trilha_dia": {
+      "kind": "music",
+      "loop": true,
+      "bus": "music",
+      "urls": [
+        "audio/music/trilha_dia.m4a"
+      ]
+    },
+    "trilha_noite": {
+      "kind": "music",
+      "loop": true,
+      "bus": "music",
+      "urls": [
+        "audio/music/trilha_noite.m4a"
+      ]
+    },
     "tronco_baque": {
       "kind": "sfx",
       "loop": false,
@@ -2296,6 +2352,22 @@
       "bus": "music",
       "urls": [
         "audio/music/vila.m4a"
+      ]
+    },
+    "vila_dia": {
+      "kind": "music",
+      "loop": true,
+      "bus": "music",
+      "urls": [
+        "audio/music/vila_dia.m4a"
+      ]
+    },
+    "vila_noite": {
+      "kind": "music",
+      "loop": true,
+      "bus": "music",
+      "urls": [
+        "audio/music/vila_noite.m4a"
       ]
     },
     "viola_ponteio": {

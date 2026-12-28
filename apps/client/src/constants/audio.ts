@@ -152,6 +152,25 @@ export const BIOME_SIGN_SOUND = { drops: 'placa_desce', rises: 'placa_sobe' } as
 export const ENTRY_MUSIC = 'tema'
 /** The farm's music by the hour. */
 export const FARM_MUSIC = { day: 'fazenda_dia', night: 'fazenda_noite' } as const
+export const FOREST_MUSIC = { day: 'morro_dia', night: 'morro_noite' } as const
+export const TRAIL_MUSIC = { day: 'trilha_dia', night: 'trilha_noite' } as const
+const VILLAGE_MUSIC = { day: 'vila_dia', night: 'vila_noite' } as const
+const MINE_MUSIC = { entrance: 'mina_entrada', crystals: 'mina_cristais', depths: 'mina_profundezas' } as const
+
+/** The mine changes at the crystal galleries and the deepest band, never at dusk. */
+export function mineMusicAt(floor: number): string {
+  if (floor >= 26) return MINE_MUSIC.depths
+  return floor >= 16 ? MINE_MUSIC.crystals : MINE_MUSIC.entrance
+}
+
+/** Long tracks fetched only on the first visit to their place, hour or depth. */
+export const AREA_MUSIC: ReadonlySet<string> = new Set([
+  ...Object.values(FOREST_MUSIC),
+  ...Object.values(TRAIL_MUSIC),
+  ...Object.values(VILLAGE_MUSIC),
+  ...Object.values(MINE_MUSIC),
+])
+
 /** The share of its volume the farm's music plays at while the player makes the farmer and the farm (very soft, Lucas 2026-12-24). */
 export const SETUP_MUSIC_SHARE = 0.35
 
@@ -210,7 +229,7 @@ export interface AmbientCallSet {
   readonly maxGapMs: number
 }
 
-/** What a place sounds like in one part of the day: music (none in the village yet), its bed and its far calls. */
+/** What a place sounds like in one part of the day: music, its bed and its far calls. */
 export interface PlaceSoundLook {
   readonly music?: string
   readonly ambience: string
@@ -239,8 +258,16 @@ export function farmSounds(biome: string): PlaceSounds {
 
 /** The village: people's murmur, hens and birds by day; empty at night, a far dog now and then (Lucas 2026-12-10). */
 export const VILLAGE_SOUNDS: PlaceSounds = {
-  day: { ambience: 'amb_vila', calls: { ids: ['canto_galinha', 'canto_passaro'], minGapMs: 18_000, maxGapMs: 50_000 } },
-  night: { ambience: 'amb_vila_noite', calls: { ids: ['canto_cao'], minGapMs: 30_000, maxGapMs: 80_000 } },
+  day: {
+    music: VILLAGE_MUSIC.day,
+    ambience: 'amb_vila',
+    calls: { ids: ['canto_galinha', 'canto_passaro'], minGapMs: 18_000, maxGapMs: 50_000 },
+  },
+  night: {
+    music: VILLAGE_MUSIC.night,
+    ambience: 'amb_vila_noite',
+    calls: { ids: ['canto_cao'], minGapMs: 30_000, maxGapMs: 80_000 },
+  },
 }
 
 /**

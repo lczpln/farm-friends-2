@@ -39,7 +39,7 @@ import { MINE_UI_SOUNDS } from '../audio/sceneSounds'
 import { SceneChores } from '../chores/SceneChores'
 import { torchFlames } from '../chores/torchFlames'
 import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, closedMineMapKey, mineMapKey } from '../constants/assets'
-import { SOUND } from '../constants/audio'
+import { mineMusicAt, SOUND } from '../constants/audio'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { ACTION_KEYS } from '../constants/input'
 import { ACTION, ACTION_ICONS, MINE_CART_TARGET, MINE_ROCK_TARGET, BUBBLE_LOCKED } from '../constants/interaction'
@@ -369,6 +369,7 @@ export class MineScene extends Phaser.Scene {
     })
     this.audio = new GameAudio(this)
     this.audio.load(MINE_UI_SOUNDS)
+    this.audio.playMusic(mineMusicAt(this.floor))
     this.bats = new MineBats(this, this.floor, (id) => this.audio.play(id))
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
     this.crystals = new MineCrystals(this, this.map, pieceImages, {

@@ -10,6 +10,7 @@ export async function syncAssets(
   versions: Readonly<Record<string, string>>,
   progress: (share: number) => void,
   canPrune: () => Promise<boolean>,
+  keepOnDemand: ReadonlySet<string> = new Set(),
 ): Promise<void> {
   const wanted = new Set(
     Object.keys(versions)
@@ -53,7 +54,7 @@ export async function syncAssets(
   const results = await Promise.allSettled(Array.from({ length: DOWNLOADS }, download))
   for (const result of results) if (result.status === 'rejected') throw result.reason
   // Only discard old versions after all replacements have been stored.
-  const stale = [...existing].filter((url) => !wanted.has(url))
+  const stale = [...existing].filter((url) => !wanted.has(url) && !keepOnDemand.has(url))
   if (stale.length && (await canPrune())) {
     for (const url of stale) await cache.delete(url)
   }

@@ -1,6 +1,6 @@
 import type Phaser from 'phaser'
 import { isNightHour } from '@ff2/shared'
-import type { AmbientCallSet, PlaceSoundLook, PlaceSounds } from '../constants/audio'
+import { AREA_MUSIC, type AmbientCallSet, type PlaceSoundLook, type PlaceSounds } from '../constants/audio'
 import type { GameAudio } from './GameAudio'
 import { nextCallGapMs, pickCall } from './ambientCalls'
 
@@ -8,6 +8,11 @@ const MINUTES_PER_HOUR = 60
 
 export function isNightMinute(minuteOfDay: number): boolean {
   return isNightHour(Math.floor(minuteOfDay / MINUTES_PER_HOUR))
+}
+
+/** A place with its own ambience (the Morro even has a separate dusk bed). */
+export function musicAt(music: { day: string; night: string }, minuteOfDay: number): string {
+  return isNightMinute(minuteOfDay) ? music.night : music.day
 }
 
 /** A place's sound for a Brasília minute of the day (0..1439): its night look from dusk to dawn. */
@@ -46,11 +51,11 @@ export class PlaceSoundscape {
     } else this.scheduleCall(look.calls)
   }
 
-  /** Every id the place may play, for the background loader. */
+  /** Initial sounds. Area music is requested separately, only for the current hour. */
   static soundIds(sounds: PlaceSounds): string[] {
     const ids: string[] = []
     for (const look of [sounds.day, sounds.night]) {
-      if (look.music) ids.push(look.music)
+      if (look.music && !AREA_MUSIC.has(look.music)) ids.push(look.music)
       ids.push(look.ambience, ...look.calls.ids)
     }
     return ids
