@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DECORATION, isDecorationAtCarpentry } from '../decoration'
 import { ENERGY_MAX_STEP, ENERGY_MAX_STEP_AFTER_CAP } from '../energy/energy'
 import { GARDEN_STEPS } from '../farming/garden'
+import { CROPS, STEADY_CROPS } from '../items/crops'
 import { levelUnlocks } from './unlocks'
 
 describe('Tio’s decoration badge', () => {
@@ -43,7 +44,9 @@ describe('Tio’s decoration badge', () => {
 describe('level unlocks', () => {
   it('lists seeds, fishing, energy growth and the garden in order', () => {
     expect(levelUnlocks(4, 5)).toEqual([
+      { kind: 'seed', seedId: 'semente-rucula' },
       { kind: 'seed', seedId: 'semente-melancia' },
+      { kind: 'seed', seedId: 'semente-painco' },
       { kind: 'bait', baitId: 'massa' },
       { kind: 'decoration', pieceIds: ['placa-com-nome'] },
       { kind: 'energy', amount: ENERGY_MAX_STEP },
@@ -88,7 +91,9 @@ describe('level unlocks', () => {
 
   it('adds up several levels at once', () => {
     const unlocked = levelUnlocks(4, 11)
-    expect(unlocked.filter((u) => u.kind === 'seed').map((u) => u.kind === 'seed' && u.seedId)).toEqual([
+    const seeds = unlocked.flatMap((u) => (u.kind === 'seed' ? [u.seedId] : []))
+    expect(seeds).toEqual(CROPS.filter((c) => c.unlockLevel > 4 && c.unlockLevel <= 11).map((c) => c.seedId))
+    expect(seeds.filter((id) => STEADY_CROPS.some((c) => c.seedId === id))).toEqual([
       'semente-melancia',
       'semente-cenoura',
       'semente-amendoim',

@@ -30,6 +30,8 @@ const lineGap = 27
 const WARNING_INK = 0x9d301e
 /** A row across the whole receipt. */
 const rowWidth = 284
+/** The item's name has its row to itself: up to the paper's edges, so "Semente de feijão-de-corda" keeps its spacing. */
+const NAME_WIDTH = 296
 /** A recipe: its name, what it gives and takes long, then up to three ingredients beside the dish. */
 const RECIPE = {
   nameY: 262,
@@ -401,7 +403,7 @@ export class ShopControls {
     if (entry?.itemId !== this.detailItem) this.tear = wholePaper()
     this.detailItem = entry?.itemId
     this.detail.add(this.scene.add.rectangle(middle, 244, 288, 1, 0xbc8d69))
-    this.detail.add(this.label(name, middle, recipe ? RECIPE.nameY : 268, rowWidth))
+    this.detail.add(this.label(name, middle, recipe ? RECIPE.nameY : 268, NAME_WIDTH))
     if (!entry) return
     const frame = entry.previewFrame ? this.scene.textures.getFrame(PIECES_ATLAS_KEY, entry.previewFrame) : undefined
     const hero = frame
