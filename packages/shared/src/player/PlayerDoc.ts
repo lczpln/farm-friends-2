@@ -28,7 +28,7 @@ import type { LetterKind, UnlockId } from '../mail/letters'
 import type { TheftScene } from '../village/theftLetters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 42
+export const PLAYER_DOC_VERSION = 43
 
 /** Epoch milliseconds. */
 export type EpochMs = number

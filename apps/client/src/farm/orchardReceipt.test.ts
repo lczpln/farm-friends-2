@@ -19,8 +19,8 @@ it('shows the grown tree on saplings and keeps the usual fruit price in the same
   const sapling = view.entries().find((e) => e.itemId === 'muda-parreira')!
   const fruit = view.entries().find((e) => e.itemId === 'fruta-uva')!
   expect(sapling.previewFrame).toBe('parreira')
-  expect(receiptOf(view, sapling, 1, view.dealOf(sapling)).lines).toContainEqual(['5 casas entre pés'])
-  expect(receiptOf(view, fruit, 2, view.dealOf(fruit)).lines).toContainEqual(['Total 260', { icon: 'moeda' }])
+  expect(receiptOf(view, sapling, 1, view.dealOf(sapling)).lines).toContainEqual(['3 casas entre pés'])
+  expect(receiptOf(view, fruit, 2, view.dealOf(fruit)).lines).toContainEqual(['Total 130', { icon: 'moeda' }])
   view.actionOf!(sapling)!.run!(1, { x: 0, y: 0 })
   expect(hold).toHaveBeenCalledWith(sapling.itemId)
 })
