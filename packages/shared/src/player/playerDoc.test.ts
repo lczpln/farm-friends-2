@@ -370,24 +370,6 @@ describe('upgradePlayerDoc', () => {
     expect(upgradePlayerDoc(v39)).toEqual({ ...doc, satisfiedUntil: NOW, lastMeal: null })
   })
 
-  it('upgrades a version 42 doc: gives back what each sapling and fruit tree cost over the new price', () => {
-    const doc = playedDoc()
-    const v42 = {
-      ...doc,
-      v: 42,
-      wilds: {
-        ...doc.wilds,
-        900001: { stage: 'parreira_muda', hits: 0, regrowAt: NOW, at: { u: 3.5, v: 3.5 } },
-        900002: { stage: 'mangueira', hits: 0, regrowAt: NOW, at: { u: 9.5, v: 3.5 } },
-        900003: { stage: 'arvore', hits: 0, regrowAt: null, at: { u: 15.5, v: 3.5 } },
-      },
-      inventory: [{ itemId: 'muda-laranjeira', quality: 0, qty: 2 }],
-      chest: [{ itemId: 'muda-jabuticabeira', quality: 0, qty: 1 }],
-    }
-    const back = 1_000 + 10_200 + 2 * 7_000 + 2_850
-    expect(upgradePlayerDoc(v42)).toEqual({ ...v42, v: doc.v, wallet: { ...doc.wallet, reis: doc.wallet.reis + back } })
-  })
-
   it('upgrades a version 38 doc: an empty stall at the gate (#756)', () => {
     const doc = playedDoc()
     const v38: Record<string, unknown> = { ...doc, v: 38 }

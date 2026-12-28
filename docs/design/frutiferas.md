@@ -113,8 +113,7 @@ A simulação de visitas dá o mesmo resultado para quem entra quatro vezes por 
 entra uma vez por dia, com até duas horas de variação no horário, colhe menos: a muda se paga em 34 a 40 dias e o
 pomar cheio rende de 20% a 22% do DAY.
 
-Quem já tinha mudas ou árvores recebe de volta a diferença do preço da feira na versão 43 do PlayerDoc: 1.000,
-2.850, 7.000 ou 10.200 réis por pé. Nenhuma árvore havia dado fruto até o dia dessa mudança.
+Quem comprou mudas pelo preço anterior não recebe a diferença de volta (Lucas, 2026-12-28).
 
 ## Comparação com a horta e a pesca
 

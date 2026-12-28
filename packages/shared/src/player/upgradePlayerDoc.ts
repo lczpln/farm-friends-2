@@ -159,31 +159,6 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
     const { orders, smelts } = doc.forge as Record<string, unknown>
     return { ...doc, forge: { orders, smelts } }
   },
-  /** 42 -> 43: fruit trees cost and earn less, closer together: what was paid over the new price comes back. */
-  42: (doc) => {
-    const wallet = doc.wallet as { reis: number }
-    return { ...doc, wallet: { ...wallet, reis: wallet.reis + saplingRefund(doc) } }
-  },
-}
-
-/** How much less a sapling costs since version 43, by tree: frozen here, since a migration step never changes. */
-const V43_SAPLING_REFUND: Readonly<Record<string, number>> = {
-  parreira: 1_000,
-  jabuticabeira: 2_850,
-  laranjeira: 7_000,
-  mangueira: 10_200,
-}
-
-/** The réis back for every fruit tree standing and every sapling kept: all bought, as none had given fruit yet. */
-function saplingRefund(doc: Record<string, unknown>): number {
-  const refundOf = (tree = '') => V43_SAPLING_REFUND[tree] ?? 0
-  const wilds = Object.values(doc.wilds as Record<string, { stage: string | null }>)
-  const kept = [...(doc.inventory as ItemStack[]), ...(doc.chest as ItemStack[])]
-  return (
-    // A tree's stages are its name and a suffix: `parreira`, `parreira_muda`.
-    wilds.reduce((sum, { stage }) => sum + refundOf(stage?.split('_')[0]), 0) +
-    kept.reduce((sum, { itemId, qty }) => sum + refundOf(itemId.replace(/^muda-/, '')) * qty, 0)
-  )
 }
 
 /**
