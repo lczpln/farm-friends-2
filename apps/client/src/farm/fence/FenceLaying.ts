@@ -28,7 +28,7 @@ import type { Toast } from '../../ui/kit/Toast'
 import { addPieceImage } from '../../world/PieceLayer'
 import type { FarmSession } from '../FarmSession'
 import { fencePieceOf, sinkFence, type FenceLayer } from './FenceLayer'
-import { nearestEdge, nextCorner, runsAlong, startCorner, walkPath, type Corner } from './fenceStroke'
+import { gateEdge, nearestEdge, nextCorner, runsAlong, startCorner, walkPath, type Corner } from './fenceStroke'
 
 export interface FenceLayingParts {
   scene: Phaser.Scene
@@ -52,7 +52,8 @@ interface Ghost {
 /**
  * Laying the decoration fence with the stack in hand (Lucas 2026-12-28, in batches without opening the Bolsa again):
  * the finger draws a line from corner to corner, the runs show as ghosts, and letting go sends them all at once. What
- * may not stand is red as it is drawn and stays out of what is sent. The gate goes on the edge under the finger.
+ * may not stand is red as it is drawn and stays out of what is sent. The gate goes in the opening near the finger; nothing
+ * goes over a run that stands.
  */
 export class FenceLaying {
   private item: FenceItemId | undefined
@@ -107,7 +108,7 @@ export class FenceLaying {
     this.drawing = true
     this.p.audio.play(SOUND.pieceLift)
     const finger = this.tileUnder(pointer)
-    if (this.item === FENCE_ITEM.gate) this.show([gateOn(finger)])
+    if (this.item === FENCE_ITEM.gate) this.show([this.gateNear(finger)])
     else {
       this.path = [startCorner(finger, this.p.layer.posts())]
       this.markCorner()
@@ -117,7 +118,7 @@ export class FenceLaying {
   move(pointer: Phaser.Input.Pointer): void {
     if (!this.drawing) return
     const finger = this.tileUnder(pointer)
-    if (this.item === FENCE_ITEM.gate) this.show([gateOn(finger)])
+    if (this.item === FENCE_ITEM.gate) this.show([this.gateNear(finger)])
     else this.follow(finger)
     this.p.costTag.show(this.good.length, pointer.x, pointer.y - FENCE_STROKE.countLiftPx, this.look?.iconId)
   }
@@ -126,7 +127,7 @@ export class FenceLaying {
     if (!this.drawing || !this.item) return
     // A tap lays one run, on the edge nearest the finger.
     if (this.item === FENCE_ITEM.run && this.path.length === 1 && this.ghosts.length === 0)
-      this.show([nearestEdge(this.tileUnder(pointer))].filter((run) => !this.p.layer.has(run)))
+      this.show([nearestEdge(this.tileUnder(pointer))])
     const ghosts = this.ghosts
     const runs = this.good
     this.ghosts = []
@@ -164,6 +165,11 @@ export class FenceLaying {
 
   private get good(): FenceRun[] {
     return this.ghosts.filter(({ refusal }) => !refusal).map(({ run }) => run)
+  }
+
+  private gateNear(finger: Vec2): FenceRun {
+    const { layer } = this.p
+    return { ...gateEdge(finger, layer.posts(), (run) => layer.has(run)), gate: true }
   }
 
   private tileUnder(pointer: Phaser.Input.Pointer): Vec2 {
@@ -209,14 +215,15 @@ export class FenceLaying {
     this.ghosts.push({ run, image, refusal })
     if (refusal) {
       image.setTint(FENCE_STROKE.refusedTint).setTintMode(Phaser.TintModes.ADD)
-      this.refuse(refusal)
+      this.refuse(refusal, run)
     } else audio.playInRow(SOUND.pieceDrag)
     if (prefersReducedMotion()) return
     image.setScale(1, 0)
     scene.tweens.add({ targets: image, scaleY: 1, duration: FENCE_STROKE.riseMs, ease: 'Back.easeOut' })
   }
 
-  private refuse(refusal: FarmRefusal): void {
+  private refuse(refusal: FarmRefusal, run?: FenceRun): void {
+    if (run && this.p.layer.has(run)) return this.say(FENCE_TEXT.overRun)
     this.say(FENCE_TEXT.refusal[refusal] ?? FENCE_TEXT.refusal[FARM_REFUSAL.spotTaken]!)
   }
 
@@ -263,5 +270,3 @@ export class FenceLaying {
     }
   }
 }
-
-const gateOn = (finger: Vec2): FenceRun => ({ ...nearestEdge(finger), gate: true })

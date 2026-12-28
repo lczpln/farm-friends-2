@@ -303,7 +303,7 @@ export const DECORATE = {
   fenceJoin:
     'Comece ou termine num poste e as cercas se ligam, em linha reta, em canto ou no meio de outra. Nenhum pedaço da fazenda pode ficar fechado: deixe uma passagem ou ponha um portão.',
   fenceGate:
-    'O portão de cerca vai no lugar de uma cerca ou numa passagem. Ele abre sozinho quando alguém chega perto e fecha depois que passa.',
+    'O portão de cerca vai na abertura que você deixar. Se ali já tem cerca, guarde aquele pedaço primeiro. Ele abre sozinho quando alguém chega perto e fecha depois que passa.',
   fenceStore: 'Para guardar, toque na cerca. Dá para levar só aquela ou a linha inteira de volta para a Bolsa.',
   fenceMost: (most: number): string => `Cabem até ${most} cercas e portões em cada fazenda.`,
   seasonTitle: 'Enfeites de festa',

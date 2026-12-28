@@ -58,7 +58,29 @@ export function runsAlong(path: readonly Corner[]): FenceRun[] {
   return runs
 }
 
-/** The edge nearest the finger: where one piece alone goes (a tap, the gate). */
+/** Where the gate goes: the opening between two standing posts when one is near, else the edge nearest the finger. */
+export function gateEdge(finger: Vec2, posts: readonly Corner[], stands: (run: FenceRun) => boolean): FenceRun {
+  let best = nearestEdge(finger)
+  let near: number = FENCE_STROKE.gatePull
+  for (const post of posts) {
+    for (const dir of ['u', 'v'] as const) {
+      const opening: FenceRun = { ...post, dir }
+      const away = distanceTo(opening, finger)
+      if (away >= near || stands(opening) || !posts.some((other) => same(other, endsOf(opening)[1]))) continue
+      near = away
+      best = opening
+    }
+  }
+  return best
+}
+
+/** From the finger to the nearest point of an edge (tiles). */
+function distanceTo({ u, v, dir }: FenceRun, finger: Vec2): number {
+  const [along, across] = dir === 'u' ? [finger.x - u, finger.y - v] : [finger.y - v, finger.x - u]
+  return Math.hypot(along - Math.min(1, Math.max(0, along)), across)
+}
+
+/** The edge nearest the finger: where one piece alone goes. */
 export function nearestEdge(finger: Vec2): FenceRun {
   const u = Math.floor(finger.x)
   const v = Math.floor(finger.y)

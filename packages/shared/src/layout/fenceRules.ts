@@ -45,9 +45,8 @@ export function checkFenceEdge({ farm, standing }: FenceSite, run: FenceRun): Fa
   const map = farm.wilds.map!
   const beside = cellsBesideFence(run)
   if (beside.some((cell) => isOffMap(map, cell))) return FARM_REFUSAL.spotTaken
-  const there = doc.layout.fence?.find((each) => fenceKey(each) === fenceKey(run))
-  // A gate goes in a standing run's place; nothing else shares an edge.
-  if (there && (there.gate || !run.gate)) return FARM_REFUSAL.spotTaken
+  // Nothing goes over a run that stands, a gate neither: it goes in the opening (Lucas).
+  if (fenceOn(doc, [run]).length > 0) return FARM_REFUSAL.spotTaken
   if (fieldOrigin && touchesGarden(run, fenceLines(gardenOrigin(doc.layout, fieldOrigin), doc.garden ?? GARDEN_START)))
     return FARM_REFUSAL.spotTaken
   const second = doc.layout.secondGarden
@@ -64,7 +63,7 @@ export function checkFence(site: FenceSite, runs: readonly FenceRun[]): FarmRefu
     if (refusal) return refusal
   }
   const map = farm.wilds.map!
-  const fence = withRuns(farm.doc.layout.fence, runs)
+  const fence = [...(farm.doc.layout.fence ?? []), ...runs]
   if (fence.length > FENCE_FARM_MAX) return FARM_REFUSAL.fenceFull
   // A gate stops nobody, so it never shuts anything off.
   if (runs.every((run) => run.gate)) return null
@@ -74,13 +73,7 @@ export function checkFence(site: FenceSite, runs: readonly FenceRun[]): FarmRefu
   return keepsUseSides(walks, () => before) ? null : FARM_REFUSAL.blocksFront
 }
 
-/** The farm's runs with `added` laid, each new one in the place of what lay on its edge. */
-function withRuns(fence: readonly FenceRun[] = [], added: readonly FenceRun[]): FenceRun[] {
-  const keys = new Set(added.map(fenceKey))
-  return [...fence.filter((run) => !keys.has(fenceKey(run))), ...added]
-}
-
-/** Lays runs from the Bolsa, all of them or none. A run a gate takes the place of goes back to the Bolsa. */
+/** Lays runs from the Bolsa, all of them or none. */
 export function layFence(ctx: FarmContext, item: FenceItemId, edges: readonly FenceRun[]): FarmRefusal | null {
   const { doc, wilds } = ctx
   if (!wilds?.map || doc.location.mapId !== MAP_ID.farm) return FARM_REFUSAL.notMovable
@@ -92,12 +85,8 @@ export function layFence(ctx: FarmContext, item: FenceItemId, edges: readonly Fe
   const site = fenceSite({ ...ctx, wilds })
   const refusal = site ? checkFence(site, runs) : FARM_REFUSAL.notMovable
   if (refusal) return refusal
-  const replaced = fenceOn(doc, runs)
-  const back = unitsOf(replaced)
-  if (!fitsInBag(doc, back, [{ itemId: item, qty: runs.length }])) return FARM_REFUSAL.bagFull
   removeItem(doc.inventory, item, runs.length)
-  for (const { itemId, qty } of back) addItem(doc.inventory, itemId, qty)
-  doc.layout.fence = withRuns(doc.layout.fence, runs)
+  doc.layout.fence = [...(doc.layout.fence ?? []), ...runs]
   return null
 }
 

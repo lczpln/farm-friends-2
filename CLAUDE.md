@@ -167,7 +167,7 @@ it was drawn by the same artist as that house.
   LAID, never placed (client `isLaid`): it stands on the edge between two cells (`FenceRun {u, v, dir}`, `PlayerDoc.layout.fence`,
   shared `layout/fences.ts`), so runs share posts and straight, corner, T and cross join by themselves. Read it only
   through `layout/`. Commands `cercar {item, runs}` and `guardarCerca {runs}`; one rule for both sides, `layout/fenceRules.ts`: free edges
-  only, and it never shuts ground off. A gate laid on a run takes its place and the run goes back to the Bolsa; gates always let
+  only, and it never shuts ground off. Nothing is laid over a run that stands, a gate neither: it goes in the opening, which draws it (`gateEdge`; Lucas); gates always let
   people through and open by nearness, looks only (`farm/fence/FenceGates`). The stack stays in the hand: a drag draws the line
   (`fenceStroke`, pure), letting go lays it, two fingers cancel, the check puts it away. Laid with friends about: whoever stands on
   a run steps off. Trees, wild things and storms keep off it.

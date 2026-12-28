@@ -1,5 +1,6 @@
+import type { FenceRun } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { nearestEdge, nextCorner, runsAlong, startCorner, walkPath, type Corner } from './fenceStroke'
+import { endsOf, gateEdge, nearestEdge, nextCorner, runsAlong, startCorner, walkPath, type Corner } from './fenceStroke'
 
 /** The path a finger draws through these points (tiles). */
 function draw(points: [number, number][], posts: Corner[] = []): Corner[] {
@@ -54,6 +55,20 @@ describe('drawing a line of fence', () => {
   it('starts at the post of a standing fence rather than at a nearer free corner', () => {
     expect(startCorner({ x: 4.6, y: 3 }, [])).toEqual({ u: 5, v: 3 })
     expect(startCorner({ x: 4.6, y: 3 }, [{ u: 4, v: 3 }])).toEqual({ u: 4, v: 3 })
+  })
+
+  it('draws the gate into the opening between two posts, never onto a run beside it', () => {
+    const runs: FenceRun[] = [
+      { u: 2, v: 3, dir: 'u' },
+      { u: 4, v: 3, dir: 'u' },
+    ]
+    const posts = runs.flatMap(endsOf)
+    const stands = (run: FenceRun) => runs.some((each) => each.u === run.u && each.v === run.v && each.dir === run.dir)
+    const opening = { u: 3, v: 3, dir: 'u' }
+    expect(gateEdge({ x: 3.5, y: 3.4 }, posts, stands)).toEqual(opening)
+    expect(gateEdge({ x: 4.3, y: 3.1 }, posts, stands)).toEqual(opening)
+    // Well on the run it stays there, to be refused.
+    expect(gateEdge({ x: 4.8, y: 3.1 }, posts, stands)).toEqual(runs[1])
   })
 
   it('puts one piece alone on the edge nearest the finger', () => {

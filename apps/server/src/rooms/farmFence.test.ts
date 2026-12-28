@@ -92,10 +92,13 @@ describe.each(FARM_MAP_FILES)('the decoration fence on %s', (file) => {
     expect(layFence(farm, FENCE_ITEM.run, [GATE_EDGE])).toBe(FARM_REFUSAL.spotTaken)
   })
 
-  it('puts a gate in the place of a run, which goes back to the Bolsa', () => {
+  it('never lays a gate over a run: it goes in the opening the run leaves', () => {
     const farm = farmWith(3, 1)
     const line = along('u', YARD.u, YARD.v + 3, 3)
     expect(layFence(farm, FENCE_ITEM.run, line)).toBeNull()
+    expect(layFence(farm, FENCE_ITEM.gate, [GATE_EDGE])).toBe(FARM_REFUSAL.spotTaken)
+    expect(countOf(farm.doc.inventory, FENCE_ITEM.gate)).toBe(1)
+    expect(storeFence(farm, [GATE_EDGE])).toBeNull()
     expect(layFence(farm, FENCE_ITEM.gate, [GATE_EDGE])).toBeNull()
     expect(countOf(farm.doc.inventory, FENCE_ITEM.run)).toBe(1)
     expect(farm.doc.layout.fence).toHaveLength(3)

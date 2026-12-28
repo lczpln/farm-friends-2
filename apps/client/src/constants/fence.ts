@@ -11,6 +11,8 @@ export const FENCE_STROKE = {
   stepAt: 0.62,
   /** The open end of a fence that stands pulls the finger from further than any other corner. */
   pull: 0.95,
+  /** The opening between two standing posts draws the gate from this far (tiles). */
+  gatePull: 0.6,
   /** Held a little higher over its place until it is let go (px). */
   liftPx: atDensity(3),
   alpha: 0.82,
@@ -55,6 +57,7 @@ export const FENCE_TEXT = {
     FenceItemId,
     string
   >,
+  overRun: 'Já tem cerca aqui',
   refusal: {
     [FARM_REFUSAL.spotTaken]: 'Lugar ocupado',
     [FARM_REFUSAL.nearGate]: 'Muito perto da porteira',
