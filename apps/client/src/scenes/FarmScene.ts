@@ -1357,7 +1357,7 @@ export class FarmScene extends Phaser.Scene {
         // Retire the progress bar and builder in the very frame the scaffold comes down.
         this.repairPieces?.sync()
       }
-      if (state.arrumando) sign.show()
+      if (state.arrumando && !this.mover?.tiesToGate) sign.show()
       else sign.hide()
       const waiting = !session.canWork && state.arrumando
       const released = this.waitingAtGate && !waiting

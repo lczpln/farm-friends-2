@@ -27,6 +27,7 @@ import {
   GROUND_BUBBLE_LIFT_PX,
   GROUND_TARGET,
   KEYBOARD_REACH_TILES,
+  TIED_BUBBLE_LIFT_PX,
   type ActionId,
 } from '../constants/interaction'
 import { pieceCoversPoint } from '../world/pieceOpacity'
@@ -274,7 +275,8 @@ export class Interactions {
   /** What hangs over the gate still leads out through it, and offers its own actions after that. */
   private tiedTarget({ piece, actions, image }: PieceTarget, gate: Interactable): Interactable {
     const own = actions.filter((action) => action !== ACTION.walk)
-    return { ...gate, actions: [...gate.actions, ...own], outline: { images: [image] }, pieceId: piece.id }
+    const anchor = vec2(gate.anchor.x, gate.anchor.y - TIED_BUBBLE_LIFT_PX)
+    return { ...gate, anchor, actions: [...gate.actions, ...own], outline: { images: [image] }, pieceId: piece.id }
   }
 
   /** A piece standing in a door (the gate): tappable, and the door's bubbles open over its middle top. */

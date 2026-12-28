@@ -131,6 +131,11 @@ export class MovePiece {
     return !!this.move
   }
 
+  /** What goes on the gate is in hand: nothing may hang over the gate meanwhile. */
+  get tiesToGate() {
+    return !!this.move && isTiedToGate(this.move.piece.piece)
+  }
+
   get preview() {
     const m = this.move
     return m && { position: m.position, refusal: m.refusal, ...m.view.buttons }
