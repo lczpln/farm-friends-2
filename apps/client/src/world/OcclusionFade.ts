@@ -26,13 +26,11 @@ export interface Box {
 
 /** Whether a piece (its picture's box and foot y) hides a farmer whose body is `body` and foot is at `footY`. */
 export function hidesFarmer(piece: Box, pieceFootY: number, body: Box, footY: number): boolean {
-  const inFront = pieceFootY > footY
-  const overlaps =
-    piece.x < body.x + body.width &&
-    body.x < piece.x + piece.width &&
-    piece.y < body.y + body.height &&
-    body.y < piece.y + piece.height
-  return inFront && overlaps
+  return pieceFootY > footY && boxesOverlap(piece, body)
+}
+
+function boxesOverlap(a: Box, b: Box): boolean {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
 }
 
 /** How see-through a piece gets while it hides the farmer. */
@@ -51,6 +49,14 @@ const BODY_PROBES = [0.2, 0.5, 0.8] as const
 
 /** Where a small thing on the ground is looked for under a crown: its middle and both ends (world px from its middle). */
 const REVEAL_PROBES_PX = [0, atDensity(-6), atDensity(6)] as const
+
+/** Where `clearShare` looks for a piece in front: on so many rings, at these points of each (a circle of radius 1). */
+const CLEAR_RINGS = 10
+const PROBES_PER_RING = 16
+const RING_PROBES = Array.from({ length: PROBES_PER_RING }, (_, i) => {
+  const angle = (i / PROBES_PER_RING) * Math.PI * 2
+  return { x: Math.cos(angle), y: Math.sin(angle) }
+})
 
 /** Whether a piece's picture has an opaque pixel at (x, y), world px. */
 export type CoversPoint = (image: Phaser.GameObjects.Image, x: number, y: number) => boolean
@@ -85,6 +91,8 @@ export class OcclusionFade {
   private readonly foot = { x: Number.NaN, y: Number.NaN }
   /** A piece changed since the farmer was last looked for behind them. */
   private isStale = false
+  /** Grows with every piece that comes, goes, moves or shows another picture. */
+  private changes = 0
 
   constructor(
     images: readonly Phaser.GameObjects.Image[],
@@ -98,6 +106,7 @@ export class OcclusionFade {
 
   add(image: Phaser.GameObjects.Image) {
     if (image.displayHeight < OCCLUDER_MIN_HEIGHT_PX) return
+    this.changes++
     this.occluders.push({
       image,
       box: boxOf(image),
@@ -117,7 +126,7 @@ export class OcclusionFade {
     this.add(image)
     const occluder = this.occluders.find((each) => each.image === image)
     if (!occluder) return
-    if (!this.covers(occluder)) {
+    if (!this.coversFarmer(occluder)) {
       this.remove(image)
       return
     }
@@ -134,6 +143,7 @@ export class OcclusionFade {
     if (isWindowed) this.cutout?.set(image, false)
     if (image.alpha !== 1 && (!isWindowed || this.occluders[i]!.revealMs !== undefined)) image.setAlpha(1)
     this.occluders.splice(i, 1)
+    this.changes++
   }
 
   /** A piece new on the map, or showing another picture (a sapling grown into a tree): it hides by what it is now. */
@@ -148,6 +158,33 @@ export class OcclusionFade {
     if (!occluder) return
     occluder.box = boxOf(image)
     this.isStale = true
+    this.changes++
+  }
+
+  /** Tells apart two arrangements of the pieces, for what is worked out from where they stand. */
+  get version(): number {
+    return this.changes
+  }
+
+  /**
+   * How much of an oval behind a piece stays clear of the tall pieces in front of that piece: the share of its radii
+   * (world px) it can have round (x, y) before one of them covers its rim. 1 = all of it, 0 = its middle is covered or all but.
+   */
+  clearShare(behind: Phaser.GameObjects.Image, x: number, y: number, radiusX: number, radiusY: number): number {
+    const oval = { x: x - radiusX, y: y - radiusY, width: radiusX * 2, height: radiusY * 2 }
+    const inFront = this.occluders.filter(
+      ({ image, box, isFalling }) =>
+        !isFalling && image.visible && image.depth > behind.depth && boxesOverlap(box, oval),
+    )
+    const isCovered = (dx: number, dy: number) =>
+      inFront.some(({ image }) => this.coversPoint(image, x + dx * radiusX, y + dy * radiusY))
+    if (inFront.length === 0) return 1
+    if (isCovered(0, 0)) return 0
+    for (let ring = 1; ring <= CLEAR_RINGS; ring++) {
+      const share = ring / CLEAR_RINGS
+      if (RING_PROBES.some(({ x: dx, y: dy }) => isCovered(dx * share, dy * share))) return (ring - 1) / CLEAR_RINGS
+    }
+    return 1
   }
 
   /** The pieces covering a point on the ground (world px) turn see-through for a while, wherever the farmer is. */
@@ -209,14 +246,14 @@ export class OcclusionFade {
     this.body.x = footX - FARMER_BODY_WIDTH_PX / 2
     this.body.y = footY - FARMER_BODY_HEIGHT_PX
     for (const occluder of this.occluders) {
-      occluder.covering = this.covers(occluder)
+      occluder.covering = this.coversFarmer(occluder)
       // Once it has gone by, a falling tree lands on whoever it lands on.
       if (occluder.isFalling && !occluder.covering) occluder.hiding = false
     }
   }
 
   /** Whether a piece hides the farmer where they were last seen. */
-  private covers({ image, box }: Occluder): boolean {
+  private coversFarmer({ image, box }: Occluder): boolean {
     const { x, y } = this.foot
     return (
       hidesFarmer(box, sortYOfDepth(image.depth), this.body, y) &&

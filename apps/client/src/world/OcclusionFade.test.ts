@@ -167,4 +167,25 @@ describe('occlusion fade', () => {
     fade.update(OCCLUSION_FADE_MS * 2, ...farAway)
     expect(image.alpha).toBe(1)
   })
+
+  it('tells how far a light spreads before a piece in front, never one behind, and when that may have changed', () => {
+    const piece = (footY: number) =>
+      ({
+        depth: depthOfFoot(footY),
+        visible: true,
+        displayHeight: TREE.height,
+        frame: { name: 'silo' },
+        getBounds: () => TREE,
+      }) as unknown as Phaser.GameObjects.Image
+    const [coop, silo] = [piece(100), piece(200)]
+    // The silo's picture starts at x = 50.
+    const fade = new OcclusionFade([coop, silo], (_, x) => x >= 50)
+    expect(fade.clearShare(coop, 60, 50, 20, 20)).toBe(0)
+    expect(fade.clearShare(coop, 40, 50, 20, 20)).toBeCloseTo(0.4)
+    expect(fade.clearShare(coop, 20, 50, 20, 20)).toBe(1)
+    expect(fade.clearShare(silo, 60, 50, 20, 20)).toBe(1)
+    const before = fade.version
+    fade.moved(silo)
+    expect(fade.version).not.toBe(before)
+  })
 })

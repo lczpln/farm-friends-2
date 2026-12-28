@@ -1368,6 +1368,7 @@ export class FarmScene extends Phaser.Scene {
           syncSecond({ ...current, secondGarden: { ...extra, building: true } })
         else syncSecond(current)
         syncBuildSite(this.map, pieceImages, visibleJob, shadows, this.look.occlusion)
+        this.look.buildingLights.sync(pieceImages)
         if (session.canWork && !this.bench) {
           const bench = pieceImages.find((i) => i.name === WORKBENCH_FRAME)
           if (bench) this.bench = new Workbench(this, session, this.ui, this.space, bench)
