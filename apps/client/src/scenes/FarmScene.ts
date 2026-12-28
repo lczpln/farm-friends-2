@@ -61,7 +61,7 @@ import {
   tileToWorld,
   vec2,
   isBuildingFrame,
-  PLACED_BUILDS,
+  plannedPrice,
   WORKBENCH_FRAME,
   GroundTileset,
   loadTiledMap,
@@ -1147,7 +1147,7 @@ export class FarmScene extends Phaser.Scene {
       })
       session.on('answered', (command, outcome) => {
         if (command.type !== 'construir' || !command.position || outcome.refusal) return
-        const cost = PLACED_BUILDS[command.what].reis
+        const cost = plannedPrice(command.what)
         if (!cost) return
         const from = this.ui.hud.coinCentre()
         const at = tileToWorld(command.position.x, command.position.y, vec2())

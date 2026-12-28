@@ -16,7 +16,7 @@ import type { DishId } from '../constants/dishes'
 import type { OvenProduct } from '../constants/oven'
 import type { StoveProduct } from '../constants/stove'
 import type { MachineId } from '../constants/machines'
-import type { PlacedBuildId } from '../constants/construction'
+import type { PlannedBuildId } from '../constants/construction'
 import type { BuildId } from '../constants/builds'
 import type { RepairId } from '../constants/repairs'
 import type { ForgeTool } from '../constants/tools'
@@ -93,7 +93,7 @@ export interface PlayerDoc {
   /** Finished sites awaiting their owner on the farm, oldest first. */
   buildDeliveries?: Build[]
   /** Unpaid choice at the carpentry. The farm validates its site and price before starting the job. */
-  buildPlan: PlacedBuildId | null
+  buildPlan: PlannedBuildId | null
   /** Permanent recipes learned from Dona Cida. A finished craft stays on the bench until collected. */
   recipes: MachineId[]
   /** Absent on older farms and whenever a workshop is empty. */

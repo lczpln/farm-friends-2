@@ -1,33 +1,58 @@
-import { REPAIR_ID } from '../constants/repairs'
+import { PLACED_BUILDS, type PlannedBuildId } from '../constants/construction'
+import { REPAIR_ID, REPAIRS, type RepairId } from '../constants/repairs'
+import { checkPlacedBuild } from '../coop/construction'
+import { FARM_REFUSAL, type FarmRefusal } from '../farming/plots'
 import type { Vec2 } from '../iso/vector'
+import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
 import { repairOfFrame } from '../repairs/repairPieces'
+import { checkOrderRepair, orderRepair, REPAIR_REFUSAL, repairLevelOf, type RepairRefusal } from '../repairs/repairs'
 import { pieceOf, snappedPosition } from './layout'
-import { checkPlacement, type PlacementFarm } from './placement'
+import { checkPlacement, PLACEMENT_REFUSAL, type PlacementFarm } from './placement'
 
-/** A cell is tried by its middle. */
-const CELL_MIDDLE = 0.5
+/** Whether the next order of this repair is the first weather station, whose place the owner shows on the farm. */
+export function isFirstStation(doc: PlayerDoc, repair: RepairId): boolean {
+  return repair === REPAIR_ID.estacao && repairLevelOf(doc, repair) === 0
+}
 
-/**
- * Makes room for a weather station just ordered (its job is in the doc). The place the map keeps for it is free ground
- * until then, so a tree, a fence or a decoration may stand there: the station then goes to the nearest spot where the
- * owner could move it themselves. With no such spot on the whole farm it stays at its own place.
- */
-export function findStationSite(farm: PlacementFarm): void {
+const STATION_REFUSAL: Readonly<Partial<Record<RepairRefusal, FarmRefusal>>> = {
+  [REPAIR_REFUSAL.level]: FARM_REFUSAL.locked,
+  [REPAIR_REFUSAL.busy]: FARM_REFUSAL.workBusy,
+  [REPAIR_REFUSAL.coins]: FARM_REFUSAL.notEnoughMoney,
+}
+
+/** The réis paid as the place is confirmed. */
+export function plannedPrice(what: PlannedBuildId): number {
+  return what === REPAIR_ID.estacao ? REPAIRS[what][0]!.reis : PLACED_BUILDS[what].reis
+}
+
+/** Why the work cannot be planned or paid now, wherever it is going to stand; null when it can. */
+export function checkPlannedBuild(doc: PlayerDoc, what: PlannedBuildId): FarmRefusal | null {
+  if (what !== REPAIR_ID.estacao) return checkPlacedBuild(doc, what)
+  if (!isFirstStation(doc, what)) return FARM_REFUSAL.locked
+  const refusal = checkOrderRepair(doc, what, true)
+  return refusal && (STATION_REFUSAL[refusal] ?? FARM_REFUSAL.notEnoughItems)
+}
+
+/** The weather station at the spot nearest to `wanted`, checked as if it already stood there; undefined with no map. */
+export function stationCandidate(farm: PlacementFarm, wanted: Vec2) {
   const { map } = farm.wilds
-  const { layout } = farm.doc
   const drawn = map?.pieces.find((piece) => repairOfFrame(piece.piece) === REPAIR_ID.estacao)
-  if (!map || !drawn) return
+  if (!map || !drawn) return undefined
   const ref = { map: drawn.id }
-  const site = pieceOf(map, layout, ref)!
-  if (checkPlacement(farm, ref, site.position) === null) return
-  const away = (at: Vec2) => Math.hypot(at.x - site.position.x, at.y - site.position.y)
-  const spots: Vec2[] = []
-  for (let v = 0; v < map.heightTiles; v++) {
-    for (let u = 0; u < map.widthTiles; u++) {
-      spots.push(snappedPosition(site, { x: u + CELL_MIDDLE, y: v + CELL_MIDDLE }, map))
-    }
-  }
-  spots.sort((a, b) => away(a) - away(b))
-  const free = spots.find((spot) => checkPlacement(farm, ref, spot) === null)
-  if (free) layout.moved[drawn.id] = free
+  const position = snappedPosition(drawn, wanted, map)
+  const built = { ...farm.doc, repairs: { ...farm.doc.repairs, [REPAIR_ID.estacao]: 1 } }
+  const refusal = checkPlacement({ ...farm, doc: built }, ref, position)
+  const piece = pieceOf(map, { ...farm.doc.layout, moved: { [drawn.id]: position } }, ref)!
+  return { ref, piece, refusal }
+}
+
+/** Orders the first station where the owner showed: it is paid now and its work starts. */
+export function confirmStation(farm: PlacementFarm, wanted: Vec2, now: EpochMs): FarmRefusal | null {
+  const { doc } = farm
+  const site = stationCandidate(farm, wanted)
+  const refusal = (site ? site.refusal : PLACEMENT_REFUSAL.occupied) ?? checkPlannedBuild(doc, REPAIR_ID.estacao)
+  if (!site || refusal) return refusal
+  orderRepair(doc, REPAIR_ID.estacao, now, true)
+  doc.layout.moved[site.ref.map] = site.piece.position
+  return null
 }

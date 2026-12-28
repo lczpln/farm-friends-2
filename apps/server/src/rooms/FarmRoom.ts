@@ -1312,7 +1312,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     if (outcome.grown) this.grew(outcome.grown)
     if (outcome.fell) this.grew(outcome.fell)
     if (outcome.planted !== undefined) this.grew([outcome.planted])
-    if (isLayoutCommand(command) || (command.type === FARM_COMMAND.tick && this.isMovedElsewhere())) this.relayout()
+    if (isLayoutCommand(command)) this.relayout()
     if (command.type === FARM_COMMAND.mover && 'garden' in command.piece) {
       for (const key of this.state.plots.keys()) if (!this.farm.doc.tiles[key]) this.state.plots.delete(key)
       for (const key of Object.keys(this.farm.doc.tiles)) this.setPlot(key, now)
@@ -1589,14 +1589,6 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     view.u = at?.u ?? 0
     view.v = at?.v ?? 0
     return changed
-  }
-
-  /**
-   * Whether the layout changed outside this room: an order at the carpentry may find the station another site while
-   * visitors are here. A room still opening has shown no layout yet.
-   */
-  private isMovedElsewhere(): boolean {
-    return !!this.state.layout && this.state.layout !== JSON.stringify(this.farm.doc.layout)
   }
 
   private refreshCollision(): void {

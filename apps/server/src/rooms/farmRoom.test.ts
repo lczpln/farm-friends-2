@@ -107,6 +107,7 @@ import {
   type NpcSaidReply,
   type DecorationResultReply,
   DECORATION_REFUSAL,
+  type BuildPlanReply,
   type RepairResultReply,
   REPAIRS,
   REPAIR_REFUSAL,
@@ -3949,7 +3950,7 @@ describe('village rooms', () => {
   )
 
   it(
-    'builds the first weather station beside the tree planted on its empty site, not over it',
+    'only plans the first weather station beside Tio: its place is shown and paid for on the farm',
     async () => {
       const before = clockShiftMs
       clockShiftMs = untilBrazilHour(10)
@@ -3960,19 +3961,17 @@ describe('village rooms', () => {
       doc.wallet.reis = first!.reis
       addItem(doc.inventory, 'lenha', first!.wood, 0)
       addItem(doc.inventory, 'pedra', first!.stone, 0)
-      const station = worlds.of(doc.farm.biome).map.pieces.find((piece) => piece.piece === 'estacao')!
-      const at = { u: Math.floor(station.position.x) + 0.5, v: Math.floor(station.position.y) + 0.5 }
-      doc.wilds[doc.wildGrowth.nextId++] = { stage: 'arvore_nova', hits: 0, regrowAt: null, at }
       const post = maps.village.spawns.get(npcSpawn('cedinho', 'posto'))!
       doc.location = { mapId: MAP_ID.village, x: post.x, y: post.y + 1 }
       const room = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
       try {
-        const answers = inbox<RepairResultReply>(room, VILLAGE_MSG.repairResult)
+        const orders = inbox<RepairResultReply>(room, VILLAGE_MSG.repairResult)
         room.send(VILLAGE_MSG.orderRepair, { repair: 'estacao' })
-        const reply = await answers.next()
-        expect(reply.refusal).toBeUndefined()
-        expect(reply.doc.layout.moved[station.id]).toBeDefined()
-        expect(doc.layout.moved).toEqual(reply.doc.layout.moved)
+        expect((await orders.next()).refusal).toBe(REPAIR_REFUSAL.away)
+        const plans = inbox<BuildPlanReply>(room, VILLAGE_MSG.buildPlan)
+        room.send(VILLAGE_MSG.planBuild, { what: 'estacao' })
+        expect((await plans.next()).accepted).toBe(true)
+        expect(doc).toMatchObject({ buildPlan: 'estacao', builds: [], wallet: { reis: first!.reis } })
       } finally {
         clockShiftMs = before
         await room.leave()

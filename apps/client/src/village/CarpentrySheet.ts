@@ -13,6 +13,8 @@ import {
   countOf,
   readyWhen,
   type PlacedBuildId,
+  type PlannedBuildId,
+  isFirstStation,
 } from '@ff2/shared'
 import type { PlayerDoc, RepairId } from '@ff2/shared'
 import {
@@ -102,7 +104,7 @@ export function repairView(
   doc: PlayerDoc,
   now: () => number,
   order: (repair: RepairId, centre: BagPoint) => void,
-  plan?: (what: PlacedBuildId) => void,
+  plan?: (what: PlannedBuildId) => void,
 ): BagView {
   const jobs = new Map<string, PlacedBuildId>()
   const buildings = () => {
@@ -177,7 +179,14 @@ export function repairView(
     },
     detailsOf: (entry) => {
       const what = jobs.get(entry.itemId)
-      if (!what) return costs(rowOf(entry), now())
+      if (!what) {
+        const row = rowOf(entry)
+        const lines = costs(row, now())
+        // Its place is still to be shown on the farm, where it is paid.
+        return row.state === 'orderable' && isFirstStation(doc, row.repair)
+          ? [...lines.slice(0, -1), [CARPENTRY_TEXT.confirmOnFarm]]
+          : lines
+      }
       const { materials, reis } = PLACED_BUILDS[what]
       const job = doc.builds.find((b) => b.what === what)
       if (job) {
@@ -198,12 +207,17 @@ export function repairView(
               { icon: DURATION_ICON },
               BUILD_HOURS[what] + ' h',
             ],
-        [what === BUILD_ID.secondGarden ? 'COM BICA QUEBRADA' : 'CONFIRME NA FAZENDA'],
+        [what === BUILD_ID.secondGarden ? 'COM BICA QUEBRADA' : CARPENTRY_TEXT.confirmOnFarm],
       ]
     },
     actionOf: (entry) => {
       const what = jobs.get(entry.itemId)
-      if (!what) return action(rowOf(entry), order)
+      if (!what) {
+        const row = rowOf(entry)
+        return action(row, (repair, at) =>
+          repair === REPAIR_ID.estacao && isFirstStation(doc, repair) ? plan?.(repair) : order(repair, at),
+        )
+      }
       const row = PLACED_BUILDS[what]
       if (doc.progress.level < row.nivel) return { label: SHOP_TEXT.level(row.nivel), locked: true, disabled: true }
       const job = doc.builds[0]

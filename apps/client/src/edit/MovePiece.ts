@@ -13,9 +13,11 @@ import {
   buildingSite,
   PLACEMENT_REFUSAL,
   buildCandidate,
-  type PlacedBuildId,
+  type PlannedBuildId,
+  REPAIR_ID,
+  stationCandidate,
   tileToWorld,
-  checkPlacedBuild,
+  checkPlannedBuild,
   decorationCandidate,
   placedMapPiece,
   type PlaceableId,
@@ -41,7 +43,9 @@ import {
   gardenOrigin,
   gardenPiece,
   GARDEN_START,
+  type PlacementFarm,
   type PlacementRefusal,
+  repairOfFrame,
   stationAsBuilt,
   type Vec2,
 } from '@ff2/shared'
@@ -91,7 +95,7 @@ interface Drag {
 
 interface Move {
   site?: ReturnType<typeof buildingSite>
-  build?: PlacedBuildId
+  build?: PlannedBuildId
   fixed?: boolean
   decoration?: PlaceableId
   piece: MapPiece
@@ -105,6 +109,9 @@ interface Move {
   refusal: PlacementRefusal | null
   phase: 'drag' | 'waiting' | 'landing'
 }
+
+/** How far round the farmer a new work looks for free ground to start on (tiles). */
+const START_SEARCH_TILES = 8
 
 const same = (a: Vec2, b: Vec2) => a.x === b.x && a.y === b.y
 
@@ -279,10 +286,10 @@ export class MovePiece {
     this.check(this.move)
     audio.play(isMachineId(decoration) ? SOUND.toolTaken : SOUND.pieceLift)
   }
-  build(what: PlacedBuildId) {
+  build(what: PlannedBuildId) {
     const { session, walker, map, shadows, audio, toast } = this.p
     if (this.active || !session.canWork) return
-    const rejection = checkPlacedBuild(session.store.doc, what)
+    const rejection = checkPlannedBuild(session.store.doc, what)
     if (rejection) {
       toast.show('Confira a obra com o Tio')
       session.run({ type: 'construir', what, position: null })
@@ -290,6 +297,7 @@ export class MovePiece {
     }
     walker.stopFollowing()
     if (what === BUILD_ID.secondGarden) return this.buildGarden()
+    if (what === REPAIR_ID.estacao) return this.buildStation()
     const { piece: placed, upgrade, refusal } = buildCandidate(this.farm(), what, walker.position)
     const piece = placedMapPiece(map, placed)
     if (upgrade) {
@@ -315,25 +323,62 @@ export class MovePiece {
     audio.play(SOUND.pieceLift)
   }
 
+  /** The first weather station (#307): it is a piece of the map, so its own hidden image takes the chosen place. */
+  private buildStation() {
+    const { walker, shadows, audio } = this.p
+    const farm = this.farm()
+    // Beside the farmer, never over him.
+    const beside = vec2(walker.position.x + 1, walker.position.y + 1)
+    const site = this.nearestFree((at) => stationCandidate(farm, at), beside)
+    if (!site) return
+    const { piece, ref, refusal } = site
+    const image = addPieceImage(this.scene, piece)
+    const view = new MoveView(this.scene, piece, image, shadows, { fresh: true, construction: true })
+    this.move = { build: REPAIR_ID.estacao, piece, image, ref, view, position: piece.position, refusal, phase: 'drag' }
+    this.check(this.move)
+    audio.play(SOUND.pieceLift)
+  }
+
+  /** Stands the map's own hidden station where its scaffold goes up, or back where the layout has it. */
+  private seatStation(position: Vec2) {
+    const { map, images, shadows } = this.p
+    const index = map.pieces.findIndex((piece) => repairOfFrame(piece.piece) === REPAIR_ID.estacao)
+    const piece = map.pieces[index]
+    const image = images[index]
+    if (!piece || !image) return
+    const dx = position.x - piece.position.x
+    const dy = position.y - piece.position.y
+    piece.footprint = piece.footprint.map((point) => vec2(point.x + dx, point.y + dy))
+    piece.position = vec2(position.x, position.y)
+    stand(image, piece, shadows)
+    if (!image.visible) shadows.replace(piece.id, null)
+    this.p.landed(piece, image)
+  }
+
+  /** The candidate at `from`, or the first free one in rings around it; the one at `from` when none is free. */
+  private nearestFree<T extends { refusal: PlacementRefusal | null }>(
+    candidateAt: (at: Vec2) => T | undefined,
+    from: Vec2,
+  ): T | undefined {
+    const first = candidateAt(from)
+    if (!first?.refusal) return first
+    for (let r = 1; r <= START_SEARCH_TILES; r++) {
+      for (let x = -r; x <= r; x++)
+        for (let y = -r; y <= r; y++) {
+          if (Math.max(Math.abs(x), Math.abs(y)) !== r) continue
+          const next = candidateAt(vec2(from.x + x, from.y + y))
+          if (next && !next.refusal) return next
+        }
+    }
+    return first
+  }
+
   /** Start on nearby clear ground if possible. Dragging still checks every cell with the server's placement rule. */
   private buildGarden() {
     const { walker, shadows, audio, session } = this.p
     const farm = this.farm()
     const build = BUILD_ID.secondGarden
-    const here = walker.position
-    let candidate = buildCandidate(farm, build, here)
-    const radius = 8
-    search: for (let r = 1; candidate.refusal && r <= radius; r++) {
-      for (let x = -r; x <= r; x++)
-        for (let y = -r; y <= r; y++) {
-          if (Math.max(Math.abs(x), Math.abs(y)) !== r) continue
-          const next = buildCandidate(farm, build, vec2(here.x + x, here.y + y))
-          if (!next.refusal) {
-            candidate = next
-            break search
-          }
-        }
-    }
+    const candidate = this.nearestFree((at) => buildCandidate(farm, build, at), walker.position)!
     const origin = originForMove(candidate.piece.position)
     const piece = gardenPiece(origin, GARDEN_START, 'second')
     const foot = tileToWorld(piece.position.x, piece.position.y, vec2())
@@ -397,7 +442,7 @@ export class MovePiece {
     const old = m.refusal
     const farm = this.farm()
     m.refusal = m.build
-      ? buildCandidate(farm, m.build, m.position).refusal
+      ? this.checkBuild(farm, m.build, m.position)
       : m.decoration
         ? decorationCandidate(farm, m.decoration, m.position).refusal
         : checkPlacement(farm, m.ref, m.position)
@@ -406,6 +451,12 @@ export class MovePiece {
       m.refusal = PLACEMENT_REFUSAL.occupied
     if (old !== m.refusal) this.clearNotice(old)
     m.view.preview(m.position, !m.refusal, MOVE.snapMs)
+  }
+
+  private checkBuild(farm: PlacementFarm, what: PlannedBuildId, at: Vec2): PlacementRefusal | null {
+    if (what !== REPAIR_ID.estacao) return buildCandidate(farm, what, at).refusal
+    const site = stationCandidate(farm, at)
+    return site ? site.refusal : PLACEMENT_REFUSAL.occupied
   }
 
   private down(pointer: Phaser.Input.Pointer) {
@@ -450,6 +501,7 @@ export class MovePiece {
       return
     }
     m.phase = 'waiting'
+    if (m.build === REPAIR_ID.estacao) this.seatStation(m.position)
     const result = this.p.session.run(
       m.build
         ? { type: 'construir', what: m.build, position: m.position }
@@ -551,6 +603,10 @@ export class MovePiece {
 
   private finish(m: Move, resolved?: MapPiece) {
     const returning = !resolved
+    if (returning && m.build === REPAIR_ID.estacao) {
+      const kept = this.resolved(m)
+      if (kept) this.seatStation(kept.position)
+    }
     if (returning && !m.build) this.p.cancel()
     if (returning && m.landGarden) this.frameGarden(m.piece, m.piece.position)
     this.drag = undefined
@@ -578,7 +634,8 @@ export class MovePiece {
           interior.syncPlaced()
         } else if (m.landGarden) m.landGarden()
         else if (m.decoration || m.build) {
-          this.p.shadows.replace(m.piece.id, null)
+          // The station's own image is already there, under its scaffold.
+          if (m.build !== REPAIR_ID.estacao) this.p.shadows.replace(m.piece.id, null)
           if (m.image.active) m.image.destroy()
           if (resolved && isBarnBuildId(m.build)) {
             const at = scaffoldFoot(resolved.position, m.build)

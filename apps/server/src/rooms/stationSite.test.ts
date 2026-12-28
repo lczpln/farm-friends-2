@@ -4,15 +4,18 @@ import {
   cellsOfPiece,
   checkFence,
   checkPlantTree,
+  confirmBuild,
+  countOf,
   FARM_MAP_FILES,
   FARM_REFUSAL,
   fenceSite,
-  findStationSite,
   movePiece,
   ORCHARD,
-  pieceOf,
   placeDecoration,
   plantTree,
+  removeItem,
+  REPAIR_ID,
+  REPAIRS,
 } from '@ff2/shared'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { loadFarmWorlds, type FarmWorlds } from './farmWorld'
@@ -24,6 +27,8 @@ beforeAll(async () => {
 })
 
 const GRAPE = ORCHARD[0]
+/** Clear grass on every farm. */
+const OPEN_SPOT = { x: 23.5, y: 32.5 }
 
 describe.each(FARM_MAP_FILES)('the place kept for the weather station on %s', (file) => {
   const farmWithSapling = () => {
@@ -70,24 +75,50 @@ describe.each(FARM_MAP_FILES)('the place kept for the weather station on %s', (f
     expect(checkFence(fenceSite(farm)!, [run])).toBe(FARM_REFUSAL.spotTaken)
   })
 
-  it('stays the place of the station when nothing stands there', () => {
-    const { farm, station } = farmWithSapling()
-    order(farm)
-    findStationSite(farm)
-    expect(farm.doc.layout.moved[station.id]).toBeUndefined()
+  /** A farm where Tio has accepted the station: its owner shows where it goes. */
+  const planned = () => {
+    const site = farmWithSapling()
+    const { doc } = site.farm
+    const first = REPAIRS.estacao[0]!
+    doc.progress.level = Math.max(first.nivel, GRAPE.level)
+    doc.wallet.reis = first.reis
+    addItem(doc.inventory, 'lenha', first.wood)
+    addItem(doc.inventory, 'pedra', first.stone)
+    doc.buildPlan = REPAIR_ID.estacao
+    return site
+  }
+
+  it('is paid and starts where the owner shows, beside what they planted on its old place', () => {
+    const { farm, station, site } = planned()
+    const { doc } = farm
+    expect(plantTree(farm, site.u, site.v, GRAPE.sapling)).toEqual(expect.any(Number))
+    expect(confirmBuild(farm, REPAIR_ID.estacao, station.position)).toBe(FARM_REFUSAL.spotTaken)
+    expect(doc.wallet.reis).toBe(REPAIRS.estacao[0]!.reis)
+    const wanted = OPEN_SPOT
+    expect(confirmBuild(farm, REPAIR_ID.estacao, wanted)).toBeNull()
+    expect(doc.builds[0]?.what).toEqual({ repair: REPAIR_ID.estacao, level: 1 })
+    expect(doc.wallet.reis).toBe(0)
+    expect(countOf(doc.inventory, 'lenha')).toBe(0)
+    expect(doc.buildPlan).toBeNull()
+    const moved = doc.layout.moved[station.id]!
+    expect(cellOf(moved.x, moved.y)).toEqual(cellOf(wanted.x, wanted.y))
+    expect(groundOf(farm).isBlockedAt(moved.x, moved.y)).toBe(true)
   })
 
-  it('gives way to what was planted there: the station goes to free ground close by', () => {
-    const { farm, station, site } = farmWithSapling()
-    const tree = plantTree(farm, site.u, site.v, GRAPE.sapling)
-    expect(tree).toEqual(expect.any(Number))
-    order(farm)
-    findStationSite(farm)
-    const { x, y } = farm.doc.layout.moved[station.id]!
-    expect(Math.hypot(x - station.position.x, y - station.position.y)).toBeLessThan(4)
-    const moved = pieceOf(farm.wilds.map!, farm.doc.layout, { map: station.id })!
-    expect(cellsOfPiece(moved)).not.toContainEqual(site)
-    expect(groundOf(farm).isBlockedAt(x, y)).toBe(true)
-    expect(farm.doc.wilds[tree as number]?.at).toEqual({ u: site.u + 0.5, v: site.v + 0.5 })
+  it('needs the plan made beside Tio, and what it costs still in hand', () => {
+    const { farm } = planned()
+    const { doc } = farm
+    doc.buildPlan = null
+    expect(confirmBuild(farm, REPAIR_ID.estacao, OPEN_SPOT)).toBe(FARM_REFUSAL.locked)
+    doc.buildPlan = REPAIR_ID.estacao
+    doc.wallet.reis--
+    expect(confirmBuild(farm, REPAIR_ID.estacao, OPEN_SPOT)).toBe(FARM_REFUSAL.notEnoughMoney)
+    doc.wallet.reis++
+    removeItem(doc.inventory, 'pedra', 1)
+    expect(confirmBuild(farm, REPAIR_ID.estacao, OPEN_SPOT)).toBe(FARM_REFUSAL.notEnoughItems)
+    expect(doc.builds).toEqual([])
+    expect(doc.layout.moved).not.toHaveProperty(String(pieceNamed(farm, 'estacao').id))
+    expect(confirmBuild(farm, REPAIR_ID.estacao, null)).toBeNull()
+    expect(doc.buildPlan).toBeNull()
   })
 })

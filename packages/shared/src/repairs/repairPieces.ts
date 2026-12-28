@@ -112,8 +112,8 @@ export function hasWeatherStationSite(view: RepairsView): boolean {
 
 /**
  * Whether a map piece is only the place kept for a weather station nobody ordered yet: it is drawn nowhere, so it takes
- * no ground either. What is planted or laid there stays, and the station finds itself a spot when ordered
- * (`findStationSite`).
+ * no ground either. What is planted or laid there stays: the owner chooses where the station goes
+ * (`stationCandidate`).
  */
 export function isEmptySite(piece: Pick<MapPiece, 'piece'>, doc: PlayerDoc): boolean {
   if (repairOfFrame(piece.piece) !== REPAIR_ID.estacao || repairLevelOf(doc, REPAIR_ID.estacao) > 0) return false
