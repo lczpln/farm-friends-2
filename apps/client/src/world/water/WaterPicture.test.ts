@@ -51,7 +51,7 @@ it('paints every displayed strip pixel, including the overlap, without crossing 
     textures: { addGLTexture: vi.fn(), addDynamicTexture: () => ({ setFilter: vi.fn() }) },
   } as unknown as Phaser.Scene
   const picture = new WaterPicture(scene, water, 0, WATER_KINDS.stream)
-  const sky = { minute: 720, lights: 0, moonlight: 0, ...CLEAR_WATER_SKY }
+  const sky = { minute: 720, lights: 0, lamps: 0, moonlight: 0, ...CLEAR_WATER_SKY }
   picture.update(100, () => ({ sky, lamps: [], rings: [] }))
 
   expect(scissor.mock.calls).toEqual(crop.mock.calls)

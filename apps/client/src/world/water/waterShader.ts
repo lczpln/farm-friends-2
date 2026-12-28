@@ -32,6 +32,7 @@ uniform float uGlitter;
 uniform float uRain;
 uniform float uLowSun;
 uniform float uNight;
+uniform float uLampShine;
 uniform float uFoam;         // 1 = foam along the shore
 uniform float uRingTones;    // how many tones a ring's crest lies over the water
 uniform vec3 uTone[${TONES}];
@@ -285,7 +286,7 @@ ${foul ? `  colour = mix(colour, toneOf(tone), ${float(FOUL_WATER.mirrorLoss)});
   if (lip < 0.5 && shore > 5.0 && calm < 0.5) colour = mix(colour, uSpark, glitterAt(world) * (mirrored > 0.5 ? 0.45 : 0.85));
   for (int i = 0; i < ${WATER_LAMP.most}; i++) {
     if (uLamp[i].z < 0.5) break;
-    colour = mix(colour, uLampLight[i], lampAt(world, uLamp[i].xy) * uNight);
+    colour = mix(colour, uLampLight[i], lampAt(world, uLamp[i].xy) * uLampShine);
   }
   gl_FragColor = vec4(colour, 1.0);
 }
