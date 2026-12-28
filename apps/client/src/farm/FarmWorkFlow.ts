@@ -224,7 +224,7 @@ export class FarmWorkFlow {
     }
     if (isTreeRoomRefusal(refusal)) {
       if (cell) work.refuse(cell, TREE_ROOM_REFUSED_MARK)
-      if (!fromDrag) this.parts.treeRefusal.show(refusal, cell)
+      if (!fromDrag) this.parts.treeRefusal.show(refusal, seedId, cell)
       return
     }
     if (refusal === FARM_REFUSAL.bagFull) {
