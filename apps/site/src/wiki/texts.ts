@@ -171,9 +171,9 @@ export const WATER_LABEL: Record<WaterNeed, string> = {
 export const WATERING = {
   title: 'Rega',
   intro: (floor: string, max: string): string =>
-    `A semente plantada em terra bem molhada tem água até amadurecer. Na terra sem plantio, a umidade dura de ${floor} a ${max}, conforme o clima. Se a terra secar antes da hora, a planta espera pela rega sem morrer.`,
-  note: (share: string, low: string, medium: string, high: string): string =>
-    `Por cultivo, a planta usa ${low} da reserva se precisa de pouca água, ${medium} se a necessidade é média e ${high} se é alta. Quando sobra ${share} ou menos, a terra clareia e já aceita água. Pegue o regador para ver o contorno dos canteiros.`,
+    `Regue uma vez por dia para a planta continuar crescendo. A água dura pelo menos ${floor} e pode chegar a ${max} em dias frescos e úmidos. Planta com sede não morre: ela apenas pausa o crescimento até ser regada.`,
+  note: (share: string): string =>
+    `Você já pode regar de novo quando sobrar menos de ${share} de água. Com o regador na mão, um contorno claro destaca os canteiros que aceitam água.`,
 } as const
 
 export const SEEDS = {

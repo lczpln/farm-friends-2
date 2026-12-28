@@ -13,7 +13,6 @@ import { pendingLoot, hasFreeBagSlot, fitsInBag } from '../inventory/bag'
 import { INVENTORY } from '../constants/inventory'
 import { countOf, removeItem } from '../inventory/inventory'
 import { fillBag } from '../inventory/testBag'
-import { WATER_PER_CROP } from '../farming/soilConstants'
 import { cropById } from '../items/catalogue'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { tileKey, type PlayerDoc } from '../player/PlayerDoc'
@@ -100,8 +99,7 @@ describe('crop theft between friends (#191)', () => {
     expect(rolls).toBe(1)
     expect(harvestPlot(kept, 0, 1)).toMatchObject(unit)
     expect(unit.qty).toBe(cropById(id)!.units)
-    expect(tile).toEqual({ ...soil, waterUsed: WATER_PER_CROP[cropById(id)!.water] })
-    expect(tile).toEqual(kept.doc.tiles[tileKey(0, 1)])
+    expect(tile).toEqual(soil)
     expect(rob(robbed)).toBe(THEFT_REFUSAL.notRipe)
     expect(harvestPlot(robbed, 0, 1)).toBe(FARM_REFUSAL.nothingToHarvest)
     expect(rolls).toBe(1)

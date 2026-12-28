@@ -4,8 +4,6 @@ import {
   INTERIOR_MAP,
   energyPerMinute,
   energyAt,
-  isTileWet,
-  farmGrowth,
   tileKey,
   tileToWorld,
   vec2,
@@ -323,7 +321,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
       if (!tile) return null
       return {
         tilled: tile.tilled,
-        wet: isTileWet(tile, store.now(), tiles === store.doc.estufa ? undefined : farmGrowth(store.doc)),
+        wet: tile.wetUntil > store.now(),
         crop: tile.crop?.cropId ?? null,
         ripe: scene.debugView.isRipe(u, v),
         thirsty: scene.debugView.showsThirst(u, v),
