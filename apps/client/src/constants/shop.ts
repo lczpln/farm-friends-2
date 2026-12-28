@@ -56,7 +56,7 @@ export const SHOP_TEXT = {
   /** A tree seed's own line, so its name is never taken for a fruit tree's (Lucas 2026-12-27). */
   treeSeed: 'ÁRVORE DE LENHA',
   crateToday: 'Sementes de hoje',
-  crateAlways: 'Sementes de sempre',
+  crateAlways: 'Sementes sem limite',
   shipping: 'Envio à meia-noite',
   stall: 'Na banca',
   sale: 'Venda imediata',
