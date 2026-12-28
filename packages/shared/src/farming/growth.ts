@@ -127,7 +127,7 @@ export function settleGrowth(tile: FarmTile, sheet: CropSheet, now: EpochMs, spe
   // Unwatered time is the remainder after wet growth, whether the surface dried or the reserve ran out.
   if (!isRipe(tally.grownMs, sheet)) {
     const dry = now - crop.checkedAt - (tally.wetMs - wetMsOf(crop))
-    if (dry > 0) crop.dryMs = (crop.dryMs ?? 0) + dry
+    crop.dryMs = (crop.dryMs ?? 0) + Math.max(0, dry)
   }
   tile.waterUsed = tally.used
   crop.grownMs = tally.grownMs
