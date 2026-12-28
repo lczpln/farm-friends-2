@@ -262,6 +262,8 @@ export const FRIENDS_ICON = {
   /** A request: a letter, received or sent. */
   request: 'carta',
   friend: 'coracao',
+  /** A knock on the farmhouse door. */
+  door: 'casa',
   /** Presentear (#195): a wrapped box. */
   gift: 'presente',
 } as const
@@ -290,6 +292,8 @@ export const FRIENDS_TEXT = {
   visitorWaiting: (name: string) => `${name} chegou no portão`,
   hasVisitor: 'Tem visita na fazenda',
   visitorArrived: (name: string) => `${name} está na sua fazenda`,
+  /** Heard on any other map (Lucas 2026-12-28); out of the game, the phone says it (`knockWords`). */
+  knocks: (name: string) => `${name} está batendo na sua porta`,
   visitorLeft: (name: string) => `${name} foi embora`,
   unfriend: { question: 'Desfazer amizade com', who: (name: string) => `${name}?`, no: 'Não', yes: 'Desfazer' },
   unfriended: (name: string) => `Você desfez a amizade com ${name}`,

@@ -208,6 +208,7 @@ import {
   type VisitorNotice,
   visitorEntry,
   PUSH_EVENT,
+  PUSH_SHEETS,
   THEFT_EVENT,
   THEFT_REFUSAL,
   THEFT_SCENE,
@@ -898,8 +899,7 @@ describe('farm room', () => {
     expect(await echo.next()).toEqual(expected)
     await barrier(visit)
     expect(echo.count).toBe(0)
-    const words = expect.objectContaining({ body: 'LuPorta está batendo na sua porta.' })
-    expect(tellAway.mock.calls).toEqual([[owner.id, PUSH_EVENT.knock, guest.id, words]])
+    expect(tellAway).not.toHaveBeenCalled()
     clockShiftMs += KNOCK_COOLDOWN_MS
     try {
       visit.send(TRAVEL_MSG.knock, request)
@@ -909,6 +909,41 @@ describe('farm room', () => {
     }
     await visit.leave()
     await room.leave()
+  })
+  it('tells an owner who is away of a knock: in the game on another map, else on the phone', async () => {
+    const owner = await newFarmer('AnaLonge', 'Casa da AnaLonge')
+    const guest = await newFarmer('LuLonge', 'Casa de LuLonge')
+    const visit = await joinRoom(guest.cookie, 'Casa da AnaLonge')
+    const seats = matchMaker.getLocalRoomById(visit.roomId).state as unknown as RoomState
+    const door = world.map.doors.find((d) => d.interior)!
+    Object.assign(seats.farmers.get(visit.sessionId)!, doorCentre(door))
+    const echo = inbox<Knocked>(visit, TRAVEL_MSG.knocked)
+    const shiftBefore = clockShiftMs
+    const knock = async () => {
+      clockShiftMs += KNOCK_COOLDOWN_MS
+      visit.send(TRAVEL_MSG.knock, { door: door.name })
+      await echo.next()
+    }
+    tellAway.mockClear()
+    try {
+      await knock()
+      const words = expect.objectContaining({ body: 'LuLonge está batendo na sua porta.' })
+      expect(tellAway.mock.calls).toEqual([[owner.id, PUSH_EVENT.knock, guest.id, words]])
+
+      const heard = vi.fn()
+      const stopHearing = notices.connect(owner.id, heard)
+      await knock()
+      await knock()
+      expect(heard.mock.calls).toEqual([[SOCIAL_MSG.doorKnock, { name: 'LuLonge' }]])
+      clockShiftMs += PUSH_SHEETS[PUSH_EVENT.knock].quietMs
+      await knock()
+      expect(heard).toHaveBeenCalledTimes(2)
+      expect(tellAway).toHaveBeenCalledTimes(1)
+      stopHearing()
+    } finally {
+      clockShiftMs = shiftBefore
+    }
+    await visit.leave()
   })
   it('requires a repaired estufa, checks reach inside and keeps the same outdoor cell untouched', async () => {
     const owner = await newFarmer('SolVidro', 'Casa de vidro')

@@ -3,6 +3,7 @@ import { SOCIAL_MSG } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { expect, it, vi } from 'vitest'
 import { SOUND } from '../constants/audio'
+import { FRIENDS_ICON, FRIENDS_TEXT } from '../constants/friends'
 import { GIFT_ICON, GIFT_TEXT } from '../constants/gifts'
 import { HUD_ARRIVED } from '../constants/hud'
 import { bufferGifts, listenForFriends } from './FriendNotices'
@@ -50,4 +51,11 @@ it('does not release the old room’s queue on a restarted scene', () => {
   events.emit(HUD_ARRIVED)
   expect(notify).not.toHaveBeenCalled()
   expect(play).not.toHaveBeenCalled()
+})
+
+it('says who knocks on the door, with its sound', () => {
+  const { messages, notify, play } = setup()
+  messages.emit(SOCIAL_MSG.doorKnock, { name: 'Rosa' })
+  expect(notify.mock.calls).toEqual([[FRIENDS_TEXT.knocks('Rosa'), FRIENDS_ICON.door]])
+  expect(play.mock.calls).toEqual([[SOUND.notification]])
 })
