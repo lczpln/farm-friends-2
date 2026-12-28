@@ -46,9 +46,10 @@ export const WELL_SPLASH = {
   everyMs: 35,
 } as const
 
-/** Tia Lurdinha's seed crate at the gate (#135): its tab and what it says. */
+/** Tia Lurdinha's seed crate at the gate (#135): its two tabs and what it says. */
 export const SEED_CRATE_TEXT = {
-  tab: 'Caixote',
+  todayTab: 'Hoje',
+  alwaysTab: 'Sempre tem',
   empty: 'Sem sementes',
   soldOut: 'Esgotado por hoje',
   restocked: 'Chegaram sementes novas',

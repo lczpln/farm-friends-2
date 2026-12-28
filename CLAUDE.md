@@ -192,7 +192,8 @@ it was drawn by the same artist as that house.
   hour (`FARM_COMMAND.buySeed`, only standing by it). Basic seeds (unlock <= Nível 5) unlimited; seeds of the day
   (`farming/seedCrate.ts`, `PlayerDoc.seedCrate`, v8): 3 of the ladder and 3 with a role (next bullet), drawn apart among
   those unlocked above 5 with the server's dice when the day is first settled (the farm `tick` or a buy), 20 each per day.
-  The client's `farm/SeedCrate` is the Bolsa tab 'Caixote'; a new day's draw closes an open sheet with a toast.
+  The client's `farm/SeedCrate` has two tabs (Lucas 2026-12-27), 'Hoje' and 'Sempre tem', newest seed first; it opens on 'Hoje', on
+  'Sempre tem' when all of today's are sold out, and has only 'Sempre tem' with none drawn. A new day's draw closes an open sheet with a toast.
 - Crops with a role (#324, Lucas 2026-12-27, docs/design/crops-future.md): beside the ladder's 17 (`STEADY_CROPS`, `items/crops.ts`), which
   never change, stand fast, slow and XP crops (`CropSheet.role`, `items/roleCrops.ts`), each balanced against the ladder's newest seed of
   its Nível. They must not move the XP curve or the income: whatever measures "the newest seed" or "the last crop" asks
