@@ -1,0 +1,60 @@
+{
+ "id": "feijao-de-corda",
+ "label": "Feijão-de-corda",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@palha+1",
+   "B": "@folha+1",
+   "C": "@folha",
+   "D": "@terra-4",
+   "E": "@palha",
+   "F": "@palha-1",
+   "G": "@folha-2",
+   "H": "@algodao+1",
+   "I": "@algodao",
+   "J": "@algodao-1",
+   "K": "@madeira-escura-3",
+   "L": "@algodao-2",
+   "M": "@algodao+2"
+  },
+  "rows": [
+   "................................",
+   "....................AAAAAABC....",
+   ".............AAAAAAAAAAAADDDDB..",
+   "..........AAAAAAAAAADDDDDAABB...",
+   "........AAAAAAAAEEDDAAAAAABBCBB.",
+   ".......AAAAAEEEFD.AAAAAAAACCBG..",
+   ".....AAAAAEE....AAAAAAEEEEEGG...",
+   "....AAAAEE....EAAAAAEEF.........",
+   "....AAAEF....AAAAAEFF...........",
+   "...AAAEF....AAAAEE..............",
+   "..AAAEF.....AAAE................",
+   "..AAAE.....AAAEF................",
+   "..AAEF....AAAE.....HHHH.........",
+   "..AAE.....AAAE....HHHHIIJ.......",
+   ".AAAF.....AAEF....HHHIKKKL......",
+   ".AAAF....EAAE.....IIIIJJLL......",
+   ".AAAF....AAAF......JJJJLLL......",
+   ".AAEF....AAAE........LLLD.HHI...",
+   ".AAAF....AAA.......I....HHHHIJ..",
+   ".AAEF....AAE.....MHHIJ.HHKKKJL..",
+   ".AAAE....AAAF...HHKKKJLDHIIJJL..",
+   ".AAAE....AAAE..HHHIIJLLDIIJLLL..",
+   ".AAAE....AAAE..IIIJJLL.JJJLLL...",
+   "..AAAF...AAAF...JJLLD...DDL.....",
+   "..AAAE....AA......L.HMHHII......",
+   "...AAE.....A........HHHKKKJ.....",
+   "...AAE.....A........HHIIIJL.....",
+   "....A...............IIIJJLL.....",
+   ".....E...............JLLLLL.....",
+   ".....A..........................",
+   "................................",
+   "................................"
+  ]
+ }
+}

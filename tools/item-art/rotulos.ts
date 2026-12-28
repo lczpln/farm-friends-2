@@ -6,7 +6,11 @@ import { LANCE, broadLeaf } from './broad-leaf'
 import { quinoaPlume } from './colheita-espigas'
 import { BIG_CHICKPEA, lentil } from './colheita-sementes'
 import { type Bunch, grainHead } from './fases-espigas'
-import { setOff, stamp } from './fases-kit'
+import { bigWheatEar } from './colheita-graos'
+import { milletSpike } from './colheita-primeiras'
+import { type Curve, okra, roundPod } from './colheita-trepadeiras'
+import { parsleyFrond } from './fases-ervas'
+import { type Stamp, setOff, stamp } from './fases-kit'
 import { type Pt, ball, canvas, line, put, tiltedBall, tube } from './icon-kit'
 import type { Canvas } from './painter'
 
@@ -171,6 +175,223 @@ function quinoa(): Canvas {
   return c
 }
 
+/** One parsley frond. */
+function salsa(): Canvas {
+  const c = canvas()
+  parsleyFrond(c, [16, 21], 1, 'big')
+  line([16, 21], [16, 22], (x, y) => put(c, x, y, 'folha-clara', 1))
+  return c
+}
+
+/** One small bunch of spring onions, a letter a px: green leaves out of a red ribbon, white feet under it. */
+const LABEL_SPRING_ONIONS = {
+  rows: [
+    '....g......',
+    'g...gG...g.',
+    'gG..gG..gG.',
+    '.gG.gG..gG.',
+    '.gGggGGgG..',
+    '..gGgGGgG..',
+    '..gGgGGG...',
+    '..RRRRRr...',
+    '..WWwWWv...',
+    '..WWwWWv...',
+    '..WWwWWv...',
+    '..vWvWv....',
+  ],
+  legend: {
+    g: ['folha', 2],
+    G: ['folha', -1],
+    R: ['fruta', 1],
+    r: ['fruta', -1],
+    W: ['algodao', 1],
+    w: ['algodao', -2],
+    v: ['algodao', -4],
+  },
+} as const satisfies Stamp
+
+function cebolinha(): Canvas {
+  const c = canvas()
+  stamp(c, LABEL_SPRING_ONIONS, 11, 10)
+  return c
+}
+
+/** One long bowed cowpea pod and a black-eyed bean. */
+function feijaoDeCorda(): Canvas {
+  const c = canvas()
+  const curve: Curve = [
+    [21.5, 10],
+    [8, 9],
+    [11, 22],
+  ]
+  roundPod(c, curve, (t) => (t > 0.92 ? 0.7 : 1.5), 'palha', 0)
+  tiltedBall(c, 18, 18, 5.2, 4.2, -0.3, 'madeira-escura', { base: 0, range: 0 })
+  tiltedBall(c, 18, 18, 3.9, 2.9, -0.3, 'algodao', { base: 1, range: 1, dither: false })
+  for (const x of [16, 17, 18]) put(c, x, 16, 'madeira-escura', -3)
+  return c
+}
+
+/** One okra pod aslant. */
+function quiabo(): Canvas {
+  const c = canvas()
+  okra(c, [18.5, 13], [9.5, 21.5], 0.86)
+  return c
+}
+
+/** A cauliflower: a few big lumps over its leaves. */
+function couveFlor(): Canvas {
+  const c = canvas()
+  for (const [deg, tone] of [
+    [-155, 1],
+    [-25, -1],
+  ] as const)
+    broadLeaf(c, [16, 21.5], deg, 7.5, 5, LANCE, 'couve', { base: tone })
+  ball(c, 16, 14.6, 5.9, 4.9, 'algodao', { base: -3, range: 0 })
+  for (const [x, y, tone] of [
+    [13.4, 12.6, 1],
+    [18.6, 12.6, 0],
+    [12.6, 16.6, 0],
+    [19.4, 16.6, -1],
+    [16, 15, 1],
+  ] as const)
+    ball(c, x, y, 2.3, 2, 'algodao', { base: tone, range: 1, dither: false })
+  broadLeaf(c, [16, 23], -90, 6, 6, LANCE, 'couve', { base: 0, rib: ['couve', 3] })
+  return c
+}
+
+/** One wheat ear on its straw. */
+function trigo(): Canvas {
+  const c = canvas()
+  line([15, 19], [15, 22], (x, y) => put(c, x, y, 'milho', -2))
+  bigWheatEar(c, 15.5, 20.5, 0.66, [2.8, 3.4, 2.6], ['milho', -4])
+  return c
+}
+
+/** One split sesame capsule, a letter a px: its points P, the seeds W in its mouth, its side S in shade. */
+const LABEL_SESAME = {
+  rows: [
+    '.P....S...',
+    '.PP..MS...',
+    '.PWWWMS...',
+    '.PWWWMS...',
+    '.PMWMMS...',
+    '.PMkMMS...',
+    '.PMkMMSww.',
+    '.PMkMMwWWw',
+    '.PMkMMwWWw',
+    '..PkMSwwW.',
+    '..PkMwWWw.',
+    '...kSwWWw.',
+    '...kk.ww..',
+  ],
+  legend: {
+    P: ['palha', 2],
+    p: ['palha', -2],
+    M: ['palha', 0],
+    S: ['palha', -2],
+    k: ['palha', -4],
+    W: ['algodao', 3],
+  },
+} as const satisfies Stamp
+
+function gergelim(): Canvas {
+  const c = canvas()
+  stamp(c, LABEL_SESAME, 11, 10)
+  return c
+}
+
+/** One lobed rocket leaf, a letter a px, its rib light. */
+const LABEL_ROCKET = {
+  rows: [
+    '...GGGGg...',
+    '..GGGrggd..',
+    '..GGGrggd..',
+    '...GGrgd...',
+    '....Grg....',
+    '.GG.Grg.gg.',
+    '.GGGGrgggd.',
+    '..GGGrggd..',
+    '....Grg....',
+    'GGG.Grg.ggd',
+    'GGGGGrggggd',
+    '.GGG.r.ggd.',
+    '.....r.....',
+  ],
+  legend: { G: ['folha', 1], g: ['folha', 0], d: ['folha', -2], r: ['grama', 3] },
+} as const satisfies Stamp
+
+function rucula(): Canvas {
+  const c = canvas()
+  stamp(c, LABEL_ROCKET, 10, 10)
+  return c
+}
+
+/** The tip of a basil sprig, a letter a px: a pointed top leaf over two broad ones that cup down. */
+const LABEL_BASIL = {
+  rows: [
+    '......G......',
+    '.....GGg.....',
+    '....GGrgg....',
+    '....GGrgg....',
+    '....GGrgg....',
+    '..GG.Grg.gg..',
+    '.GGGG.r.gggg.',
+    'GGGrrGrgrrggd',
+    'GGrGGGrgggrgd',
+    'GGGGG.r.ggggd',
+    '.GGG..r..ggd.',
+    '..G...r...d..',
+    '......r......',
+  ],
+  legend: { G: ['folha-clara', 1], g: ['folha-clara', 0], d: ['folha-clara', -2], r: ['grama', 3] },
+} as const satisfies Stamp
+
+function manjericao(): Canvas {
+  const c = canvas()
+  stamp(c, LABEL_BASIL, 9, 10)
+  return c
+}
+
+/** One slim millet spike on its stalk. */
+function milheto(): Canvas {
+  const c = canvas()
+  tube(c, [14, 23], [15, 18], 0.8, 0.8, 'palha', { base: 0, range: 0 })
+  milletSpike(c, [15, 19], [17, 9], 2)
+  return c
+}
+
+/** A bowed foxtail on its stem, a letter a px, a leaf beside it. */
+const LABEL_FOXTAIL = {
+  rows: [
+    '....sss......',
+    '...s..sM.....',
+    '...s..MMm....',
+    '...s..MmMm...',
+    '...s.MMMmm...',
+    'l..s.MmMMmd..',
+    'l..s.MMMmMd..',
+    '.l.s.MMmMmd..',
+    '.l.s..MMmmd..',
+    '..ls..MmMd...',
+    '..ls...Mmd...',
+    '...s...Md....',
+    '...s....d....',
+  ],
+  legend: {
+    s: ['palha', 0],
+    l: ['folha', 0],
+    M: ['milho', 0],
+    m: ['milho', -2],
+    d: ['milho', -3],
+  },
+} as const satisfies Stamp
+
+function painco(): Canvas {
+  const c = canvas()
+  stamp(c, LABEL_FOXTAIL, 9, 10)
+  return c
+}
+
 export const LABEL_PICTURES: Readonly<Record<string, () => Canvas>> = {
   arroz,
   soja,
@@ -181,4 +402,15 @@ export const LABEL_PICTURES: Readonly<Record<string, () => Canvas>> = {
   'grao-de-bico': graoDeBico,
   lentilha,
   quinoa,
+  salsa,
+  cebolinha,
+  'feijao-de-corda': feijaoDeCorda,
+  quiabo,
+  'couve-flor': couveFlor,
+  trigo,
+  gergelim,
+  rucula,
+  manjericao,
+  milheto,
+  painco,
 }

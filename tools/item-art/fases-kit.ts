@@ -187,6 +187,14 @@ export function stalk(c: Canvas, from: Pt, to: Pt, family = 'grama', tone = 0): 
   })
 }
 
+/** A stake of raw wood, two px thick, from its foot to its top. */
+export function stake(c: Canvas, from: Pt, to: Pt): void {
+  line(from, to, (x, y) => {
+    put(c, x, y, 'madeira', 1)
+    put(c, x + 1, y, 'madeira', -2)
+  })
+}
+
 /**
  * A long arching blade (corn, cane): from `at` toward `deg`, bending down by `droop` over its length, `width` px at
  * its base narrowing to a point, the upper edge lit.

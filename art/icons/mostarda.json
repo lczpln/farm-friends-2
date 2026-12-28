@@ -1,0 +1,62 @@
+{
+ "id": "mostarda",
+ "label": "Mostarda",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@grama+3",
+   "B": "@grama+2",
+   "C": "@grama",
+   "D": "@grama-1",
+   "E": "@algodao+1",
+   "F": "@grama-2",
+   "G": "@grama+1",
+   "H": "@algodao",
+   "I": "@algodao-1",
+   "J": "@pinho-4",
+   "K": "@grama-3",
+   "L": "@grama-4",
+   "M": "@milho+1",
+   "N": "@milho-1",
+   "O": "@laranja"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   ".............ABCD...............",
+   "............ABBCCD..............",
+   "...........ABBBECCCD............",
+   "..........ABBBBECCCD............",
+   "..........ABBBBECCCD............",
+   "...........ABBBECCCD............",
+   "...BDFFFF..ABBBECCCD............",
+   "..BGDDDDF.AHBBBECCCID..CCCCC....",
+   "..BGEDDDJABBHBBECCCICD.CDDDEKL..",
+   ".BGGGEDJABBBHBBECCICCD.CDDDEKL..",
+   ".BGGGEEDJABBBHBECCICD.CCDDEEKKL.",
+   ".BBGGGEDDJABBHBECCICDJDHDDEKKKL.",
+   "..BBGGGEDIJABBHECICDJDDHDEKKKLL.",
+   "...BHGGEDJABBBBECICCDJDHDEKKLL..",
+   "...GGHGGEJAHBBBEICCCIDJHJJKKI...",
+   "..BGGGHHJABBHBBEICCCIDJJMMJIK...",
+   "..BBGGGGJAABHBBECCCIDJJMNNMJKL..",
+   ".....BGGGJJABHBECCCIJJMMJNMMJL..",
+   ".....BGGGGJABHBECCIDJJMNOJMNM...",
+   ".....BHGGGJABBHECCIDJEJNMMNO....",
+   ".....BGHHGJABBBECICCDJKJMNJ.....",
+   ".....BBBGJABBBBECICCDDJKJCJ.....",
+   "........BGJABBBEICCDJJIIG.......",
+   ".........BGJABBECCDJIILG........",
+   ".........BGGJABECCDJKKLG........",
+   ".........BBGJABECCJKKKG.........",
+   "............BJAECDJL..G.........",
+   ".............JAECDJ.............",
+   "................................",
+   "................................"
+  ]
+ }
+}

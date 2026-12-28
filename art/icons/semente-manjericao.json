@@ -1,0 +1,63 @@
+{
+ "id": "semente-manjericao",
+ "label": "Semente de manjericão",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@capacho-1",
+   "B": "@capacho-2",
+   "C": "@capacho",
+   "D": "@capacho-3",
+   "E": "@folha-clara+2",
+   "F": "@folha-clara+1",
+   "G": "@folha-clara",
+   "H": "@folha-clara-1",
+   "I": "@folha-clara-2",
+   "J": "@folha-clara-3",
+   "K": "@algodao+1",
+   "L": "@algodao",
+   "M": "@algodao-1",
+   "N": "@algodao-2",
+   "O": "@algodao+2",
+   "P": "@grama+3"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "......A.A.A.A.A.A.A.A.A.B.......",
+   "......ACACACACACACACACACBB......",
+   "......BABABABABABABABABADD......",
+   "......EFFFFFFFFFFFFFFFFFGH......",
+   "......GHHHHHHHHHHHHHHHHHIJ......",
+   "......KLLLLLLLLLLLLLLLLLMN......",
+   "......KLNNNNNNNNNNNNNNNNMN......",
+   "......KLNOOOOOOOOOOOOOOLMN......",
+   "......KLNOOOOOOFOOOOOOOLMN......",
+   "......KLNOOOOOFFGOOOOOOLMN......",
+   "......KLNOOOOFFPGGOOOOOLMN......",
+   "......KLNOOOOFFPGGOOOOOLMN......",
+   "......KLNOOOOFFPGGOOOOOLMN......",
+   "......KLNOOFFOFPGOGGOOOLMN......",
+   "......KLNOFFFFOPOGGGGOOLMN......",
+   "......KLNFFFPPFPGPPGGIOLMN......",
+   "......KLNFFPFFFPGGGPGIOLMN......",
+   "......KLNFFFFFOPOGGGGIOLMN......",
+   "......KLNOFFFOOPOOGGIOOLMN......",
+   "......KLNOOFOOOPOOOIOOOLMN......",
+   "......KLNOOOOOOPOOOOOOOLMN......",
+   "......KLNLLLLLLLLLLLLLLLMN......",
+   "......KLLLLLLLLLLLLLLLLLMN......",
+   "......KLLLLLLLLLLLLLLLLLMN......",
+   "......EFFFFFFFFFFFFFFFFFGH......",
+   "......GHHHHHHHHHHHHHHHHHIJ......",
+   "......GHHHHHHHHHHHHHHHHHIJ......",
+   "......GHHHHHHHHHHHHHHHHHIJ......",
+   "................................",
+   "................................"
+  ]
+ }
+}

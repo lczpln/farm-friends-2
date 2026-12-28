@@ -5,7 +5,7 @@ import type { Icon } from './icons-build'
 import type { Canvas } from './painter'
 
 /** A pod along the curve a -> b bent by `ctrl`: `half(t)` px to each side; `each` may repaint a px by its place. */
-function pod(
+export function pod(
   c: Canvas,
   [a, ctrl, b]: readonly [Pt, Pt, Pt],
   half: (t: number) => number,

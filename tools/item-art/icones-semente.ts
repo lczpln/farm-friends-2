@@ -54,6 +54,34 @@ const CROPS: Readonly<Record<string, readonly [label: string, band: string]>> = 
   curcuma: ['Cúrcuma', 'madeira'],
   cevada: ['Cevada', 'palha'],
   cara: ['Cará', 'terra'],
+  almeirao: ['Almeirão', 'diamante'],
+  beterraba: ['Beterraba', 'rabanete'],
+  espinafre: ['Espinafre', 'folha'],
+  vagem: ['Vagem', 'folha-clara'],
+  coentro: ['Coentro', 'grama'],
+  cebolinha: ['Cebolinha', 'folha-fria'],
+  salsa: ['Salsa', 'pinho'],
+  hortela: ['Hortelã', 'flor'],
+  repolho: ['Repolho', 'couve'],
+  chuchu: ['Chuchu', 'grama'],
+  quiabo: ['Quiabo', 'folha-clara'],
+  'ervilha-torta': ['Ervilha-torta', 'folha-fria'],
+  agriao: ['Agrião', 'folha'],
+  taioba: ['Taioba', 'folha-clara'],
+  'feijao-de-corda': ['Feijão-de-corda', 'palha'],
+  gergelim: ['Gergelim', 'algodao'],
+  pimenta: ['Pimenta', 'fruta'],
+  'couve-flor': ['Couve-flor', 'couve'],
+  trigo: ['Trigo', 'milho'],
+  abobrinha: ['Abobrinha', 'grama'],
+  milheto: ['Milheto', 'grama'],
+  manjericao: ['Manjericão', 'folha-clara'],
+  pepino: ['Pepino', 'folha-fria'],
+  mostarda: ['Mostarda', 'milho'],
+  nabo: ['Nabo', 'flor'],
+  maxixe: ['Maxixe', 'grama'],
+  rucula: ['Rúcula', 'folha'],
+  painco: ['Painço', 'milho'],
 }
 /** What is planted: seeds, or a cutting (maniva, tolete), a slip (rama) or a seedling (muda) for some crops. */
 const KIND: Readonly<Record<string, string>> = {
@@ -70,12 +98,15 @@ const KIND: Readonly<Record<string, string>> = {
   curcuma: 'Rizoma de',
   'cara-do-ar': 'Muda de',
   cara: 'Muda de',
+  hortela: 'Muda de',
+  taioba: 'Muda de',
+  chuchu: 'Muda de',
 }
 /** Potato is planted from seed potatoes, which have their own name. */
 const OWN_LABEL: Readonly<Record<string, string>> = { batata: 'Batata-semente' }
 
 /** Crops whose harvest is pale on the pale label: their picture gets a dark line round it. */
-const PALE_HARVEST: ReadonlySet<string> = new Set(['algodao', 'alho', 'araruta', 'grao-de-bico', 'cevada'])
+const PALE_HARVEST: ReadonlySet<string> = new Set(['algodao', 'alho', 'araruta', 'grao-de-bico', 'cevada', 'gergelim'])
 /** Crops whose harvest icon is too busy to be shrunk onto the label: one big thing drawn at the label's size. */
 const OWN_PICTURE: Readonly<Record<string, () => Canvas>> = LABEL_PICTURES
 /** The line round a pale picture on the label. */

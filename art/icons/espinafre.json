@@ -1,0 +1,62 @@
+{
+ "id": "espinafre",
+ "label": "Espinafre",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@pinho+2",
+   "B": "@pinho-2",
+   "C": "@pinho+1",
+   "D": "@grama+1",
+   "E": "@pinho-1",
+   "F": "@grama",
+   "G": "@grama-1",
+   "H": "@pinho-4",
+   "I": "@pinho+3",
+   "J": "@pinho",
+   "K": "@pinho-3",
+   "L": "@rabanete+1",
+   "M": "@rabanete",
+   "N": "@rabanete-1",
+   "O": "@rabanete-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "...............AB...............",
+   ".............ACCDEB.............",
+   ".............ACCDEB.............",
+   "............ACCCDEEB............",
+   "............AFCCDEEG............",
+   "............ACFCDEGB............",
+   "............ACFCDEGB............",
+   "...E........HCCFDGEB........C...",
+   ".IDJJEE..IDJJHCCDEEG.....CCJJDK.",
+   ".IDDJJGE.IDCCJHCDEHHIAE.CJFJDDK.",
+   ".IADJJGHIIDDCCJHDHIIADJEHJFJDBK.",
+   ".IAADJGHIIIDCCGHDHIAADJEHJFDBBK.",
+   ".IAAADGHIFIDCCGJHIAFDJJEHJDBBBK.",
+   ".IFFFADHIIFDCGCJHIAFDJJGHDFBGGG.",
+   "..IAAFDHIIIFDGCHIAAFDJGEHDGGBK..",
+   "...IAAAHIIIIDCCHIFADFGJEHBBBK...",
+   "....FFFAHIFFDDCHIFADGJEHBBGG....",
+   ".....IIFHIIIFDGHIAFDJJGHGGK.....",
+   ".......II.IIIDGHIADJGGHKK.......",
+   "...........IIDC.HIDGEHG.........",
+   "...........HH.HGDHHH.DG.........",
+   "............DGDGDGDGDG..........",
+   ".............DGDGDGDG...........",
+   "..............DDGDGG............",
+   "..............LMNOGG............",
+   "..............LMMOG.............",
+   "...............LNG..............",
+   "...............LN...............",
+   "................................",
+   "................................"
+  ]
+ }
+}

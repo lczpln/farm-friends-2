@@ -1,0 +1,61 @@
+{
+ "id": "repolho",
+ "label": "Repolho",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@grama+2",
+   "B": "@grama+1",
+   "C": "@grama",
+   "D": "@grama+3",
+   "E": "@grama-2",
+   "F": "@grama-1",
+   "G": "@couve-4",
+   "H": "@couve+3",
+   "I": "@couve+1",
+   "J": "@couve+2",
+   "K": "@couve",
+   "L": "@couve-1",
+   "M": "@couve-2",
+   "N": "@couve-3"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "............AAAAAABB............",
+   "..........AAAAAAAAABBB..........",
+   "........AAAAAAAAAAABBBBC........",
+   ".......AADDADDDDDDDDDDBCC.......",
+   "......AADDDDEEEEEEEEEDDDCC......",
+   ".....AAAADEEEADAAABBBEEDDCF.....",
+   ".....AAADEEAAADAAABBBBBEEDF.....",
+   "....AADDEEAAAADAABBBBBCCCEFF....",
+   "....ADEEAAAAAADABBBBBBCCCCFF....",
+   "....AEEAAAAAAADBBBBBBCDCCFFF....",
+   "....AEAADAAAABDBBBBBCCDCCFFF....",
+   "...BAAAADAAABBDBBBBCCCDCFFFFF...",
+   "....BAAADBBBBBDBBBCCCCDFFFFF....",
+   "....GGGGGGBBBBBDBCCCCCGGGGGG....",
+   "....HHHHHHGGBBBDCCCCGGIIIIII....",
+   "..HJJJJJJJHHGCCDCCCGIIKKKKKKKI..",
+   "..HHJJJJJJJJHGCDCCGIKKKKKKKKHH..",
+   "..LKHHJJJJJJJHGDCGIKKKKKKKHHMN..",
+   "...KKKHJJJJJJJHGGIKKKKKKKHMMM...",
+   "...LKKKHHJJJJJJGIKKKKKKHHMMMN...",
+   "...LKKKKKHHJJJJGIKKKKHHMMMMMN...",
+   "....LKKKKKKHHHJGKKHHHMMMMMMN....",
+   ".....LKKKKKKKHHGHHHMMMMMMMN.....",
+   ".....LLKKKKKKKKGHMMMMMMMMNN.....",
+   "......LLKKKKKKL..NMMMMMMNN......",
+   "........LLLLLL....NNNNNN........",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

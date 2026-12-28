@@ -2,18 +2,10 @@
 import { HEART, broadLeaf } from './broad-leaf'
 import { FLAT_CROP } from './crop-accept'
 import type { CropPiece, Stage } from './crop-piece'
-import { type RipeMound, plant, ripeUnderground, setOff, stage } from './fases-kit'
+import { type RipeMound, plant, ripeUnderground, setOff, stage, stake } from './fases-kit'
 import { plantedPiece } from './fases-raizes'
 import { type Pt, line, nudge, put, tiltedBall } from './icon-kit'
 import type { Canvas } from './painter'
-
-/** A stake of raw wood, two px thick, from its foot to its top. */
-function stake(c: Canvas, from: Pt, to: Pt): void {
-  line(from, to, (x, y) => {
-    put(c, x, y, 'madeira', 1)
-    put(c, x + 1, y, 'madeira', -2)
-  })
-}
 
 /** The smallest yam leaf that shows its ribs, in art px. */
 const RIBBED_FROM = 8

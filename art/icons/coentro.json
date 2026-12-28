@@ -1,0 +1,59 @@
+{
+ "id": "coentro",
+ "label": "Coentro",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@grama+1",
+   "B": "@grama",
+   "C": "@grama-1",
+   "D": "@grama-2",
+   "E": "@folha-3",
+   "F": "@grama+2",
+   "G": "@grama+3",
+   "H": "@fruta+1",
+   "I": "@fruta+3",
+   "J": "@fruta",
+   "K": "@fruta-1",
+   "L": "@fruta-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "..............ABC...............",
+   "...........AB.BBC.CC............",
+   "..........ABB.BBC.CCD...........",
+   "..........BBBBBCCCCCE..ABC......",
+   ".....FAB...BBBBCCCCEAB.BBC.CC...",
+   "..FA.AAB.BB..BBCCD.ABB.BBC.CCD..",
+   ".FAA.AAB.BBC...CE..BBBBBCCCCCD..",
+   ".AAAAABBBBBC...EC...BBBBCCCCD...",
+   "..AAAABBBBE....AC.....BBCCD.....",
+   "....AABEE.GFA..EC.......CE......",
+   "......EGF.FFA.AAE..FAB.EE.......",
+   "......GFF.FFA.AEFA.AAB.BB.......",
+   "......FFFFFAAAEFAA.AABEBBC......",
+   ".......FFFFAAAEAAAAABBBBBC......",
+   "........EFFAAB.EAAAABBBBC.......",
+   ".........EEAE..AE.AABBC.........",
+   "..........AEC..AC...BE..........",
+   "..........ACAC.AC..AEC..........",
+   "...........AAC.AC..AC...........",
+   "...........ACACAC.ACC...........",
+   "............AACACACC............",
+   "............ACACCACC............",
+   "............HHHIJJJ.............",
+   "............KKKLLLL.............",
+   "...............AC...............",
+   ".............AACACC.............",
+   "............ACACACAC............",
+   "...........ACACACACAC...........",
+   "................................",
+   "................................"
+  ]
+ }
+}
