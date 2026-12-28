@@ -117,8 +117,49 @@ function amaranto(): Canvas {
   return c
 }
 
+/** Art px between two pairs of grains up a big wheat ear. */
+const WHEAT_STEP = 4.5
+/** The pairs' reach to each side, from the foot of the ear up: full in the middle, narrow at both ends. */
+const WHEAT_REACH = [3, 4, 3.8, 2.8] as const
+
+/** A plump beardless ear standing on (x, y), its grains two by two in a plait; `k` is its size, `line` parts them. */
+export function bigWheatEar(
+  c: Canvas,
+  x: number,
+  y: number,
+  k = 1,
+  reach: readonly number[] = WHEAT_REACH,
+  between: readonly [string, number] = ['madeira', -4],
+): void {
+  const grain = (gx: number, gy: number, turn: number, tone: number): void =>
+    setOff(
+      c,
+      (layer) => tiltedBall(layer, gx, gy, 3.8 * k, 2.2 * k, turn, 'milho', { base: tone, range: 2, dither: false }),
+      between,
+    )
+  grain(x, y - (reach.length * WHEAT_STEP + 0.6) * k, -Math.PI / 2, 0)
+  for (let i = reach.length - 1; i >= 0; i--)
+    for (const side of [1, -1] as const)
+      grain(
+        x + side * reach[i]! * k,
+        y - (i * WHEAT_STEP + 1.6) * k,
+        -Math.PI / 2 + side * (0.5 + reach[i]! * 0.08),
+        side < 0 ? 0 : -1,
+      )
+}
+
+/** One big ear of wheat on its straw, a dry blade curling off it. */
+function trigo(): Canvas {
+  const c = canvas()
+  bentStem(c, [13, 29], [15, 28], [15, 21], 'milho', 0)
+  broadLeaf(c, [15, 27.5], -30, 13, 3.6, LANCE, 'palha', { base: 0, bend: 3 })
+  bigWheatEar(c, 15.5, 24)
+  return c
+}
+
 export const ICONS: readonly Icon[] = [
   ['arroz', 'Arroz', arroz],
   ['amaranto', 'Amaranto', amaranto],
   ['aveia', 'Aveia', aveia],
+  ['trigo', 'Trigo', trigo],
 ]

@@ -1,8 +1,8 @@
 # More crops after the beta (#324)
 
 The beta shipped 17 crops, the ladder (`packages/shared/src/items/crops.ts`). Lucas approved the next 53, up to Nível 66,
-on 2026-12-27; their rows are `packages/shared/src/items/roleCrops.ts` as each batch comes in. Four crops wait for a
-later batch (below).
+on 2026-12-27; all of them are in the game, one row each in `packages/shared/src/items/roleCrops.ts`. Four crops wait
+for a later batch (below).
 
 ## Decided (Lucas, 2026-12-27)
 
@@ -24,7 +24,7 @@ later batch (below).
 - **Cassava (Nível 40) comes in only to sell**; its flour house and dishes are #857.
 - **Strawberry stays at Nível 24**, though its real cycle would put it near Nível 5.
 
-Batches, each its own PR: Nível 16 to 36 (14 crops, #853), 37 to 66 (11, #854), 6 to 15 (19, #855), 2 to 5 (9, #856).
+Three PRs: Nível 16 to 36 (14 crops, #853), 37 to 66 (11, #854), then 6 to 15 and 2 to 5 together (19 and 9, #855, #856).
 
 ## Rules for every batch
 

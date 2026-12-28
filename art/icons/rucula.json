@@ -1,0 +1,56 @@
+{
+ "id": "rucula",
+ "label": "Rúcula",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha+3",
+   "B": "@folha",
+   "C": "@grama+2",
+   "D": "@folha+1",
+   "E": "@folha-1",
+   "F": "@folha+2",
+   "G": "@folha-3",
+   "H": "@folha-2",
+   "I": "@pinho-4"
+  },
+  "rows": [
+   "................................",
+   "...............AB...............",
+   ".............AAACDB.............",
+   ".............AAACDB.............",
+   "............AAAACDDB............",
+   "............AAAACDDB............",
+   "............AAAACDDB............",
+   "...AEEE....AAAAACDDDB...........",
+   "..AFBBBE....AAAACDDB.....DDBG...",
+   "..AFCBBBE...AAAACDDB...DDBBCG...",
+   "..AFFCBBBE...AAACDB...DDBBCHH...",
+   "..AFFCBBBE.....AC.....DBBBCHHG..",
+   "..AFFFCBBE.....AC.....DBBCHHHG..",
+   "..AFFFCCBE..AAAACDDB..DBCCHHG...",
+   "...AFFFCB...AAAACDDB..DBCHHHG...",
+   "....AAFCC....AAACDB....CCHHG....",
+   "........CEBB.AAACDBIB..C.G......",
+   "........CCBB..AACB.DBBCC........",
+   "......FFFCBB...AC..DBBCHH.......",
+   "......AAFCCE...AC...BCCHHG......",
+   "........AFCE...AC...DCHGG.......",
+   "..........AC.AAACDB.CGG.........",
+   "...........CIAAACDBIC...........",
+   "...........FCIAACBICH...........",
+   "..........AFCIAACBICHG..........",
+   "...........AFCIACICHG...........",
+   "............ACIACICG............",
+   "..............IACI..............",
+   "..............IACI..............",
+   "...............AC...............",
+   "................................",
+   "................................"
+  ]
+ }
+}

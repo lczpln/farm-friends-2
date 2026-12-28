@@ -1,0 +1,54 @@
+{
+ "id": "maxixe",
+ "label": "Maxixe",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha+1",
+   "B": "@folha-clara-1",
+   "C": "@grama+2",
+   "D": "@grama+3",
+   "E": "@grama+1",
+   "F": "@grama",
+   "G": "@pinho-4"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "......................AA........",
+   "...................B..AA..B.....",
+   "....................BCCDDB......",
+   ".................B.ECCCDDDD.B...",
+   "..................BEBCCCBDDB....",
+   ".................EEBBCCDBBDDD...",
+   ".................EECCCCCDDDDDD..",
+   "...............BEEECCCCDDDDDD.B.",
+   "........AA......BEEBCCCBDDDBDB..",
+   ".....B..AA..B...EEEBBCCBBDDBBD..",
+   "......BDDCCB....FEECCCCCDDDDDD..",
+   "...B.DDDDCCCE.BGBEECCCCCDDDDDBB.",
+   "....BDDBCCCBEB..FEECCBCDDDBDDD..",
+   "...DDDBBDCCBBEE.FEEECBBCDDBBDD..",
+   "..DDDDDDCCCCCEEG.FEECCCCDDDDD.B.",
+   ".B.DDDDDDCCCCEEEBGFEEBCCCBDDDB..",
+   "..BDBDDDBCCCBEEB..FEEBBCCBBD....",
+   "..DBBDDBBCCBBEEE.B.FEECCCCD.B...",
+   "..DDDDDDCCCCCEEF....BEEEEB......",
+   ".BBDDDDDCCCCCEEBB..B..BB..B.....",
+   "..DDDBDDDCBCCEEF................",
+   "..DDBBDDCBBCEEEF................",
+   ".B.DDDDDCCCCEEF.B...............",
+   "..BDDDBCCCBEEFB.................",
+   "....DBBCCBBEEF..................",
+   "...B.DCCCCEEF.B.................",
+   "......BEEEEB....................",
+   ".....B..BB..B...................",
+   "................................",
+   "................................"
+  ]
+ }
+}

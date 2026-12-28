@@ -1,0 +1,56 @@
+{
+ "id": "ervilha-torta",
+ "label": "Ervilha-torta",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@grama-1",
+   "B": "@folha+1",
+   "C": "@grama+3",
+   "D": "@folha",
+   "E": "@grama+1",
+   "F": "@folha-2",
+   "G": "@grama+2",
+   "H": "@grama",
+   "I": "@pinho-4"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "........................ABBCB...",
+   "......................AABBDB....",
+   "....................AAEEDDBF....",
+   ".................AAAEEEEEFFC....",
+   "...............AAAAEEGGEEEEC....",
+   "............AAAAEEEEGGEHEEC.....",
+   ".........AAAAEEEEEEEEEHAEEC.....",
+   ".....AAAAEEEEEEEEGGEEAAEEC......",
+   "..EEEEGGEEEEEEGEEGEHAEEECC......",
+   "..EEEGGEHGGEHGGEAHHAEEECC.......",
+   "..CEEEEHAGEHAEEHAEEEEECC.ABDCB..",
+   "...CEEHAAHHAAEAAEEEEECC.ABBDB...",
+   ".....CEEEEEEEEEEEEECCI.AEDDBF...",
+   "......CCCCEEEEECCCCC.AAEEEFFC...",
+   ".........CCCCCCCCC..AAEEEEEEC...",
+   "..................AAAEEGEEEEC...",
+   "................AAAEEEGGHEEC....",
+   "..............AAAAEEEEEEAEEC....",
+   "............AAAAEEEGGEHAAECC....",
+   ".........AAAAEEEEEGGEHEEEEC.....",
+   "......AAAEEEEEEEGEEEHAEEECC.....",
+   "...EEEEEGEEGGEEGGHEHAAEECC......",
+   "...EEEEGGHEGGHEEEAEEEEECC.......",
+   "...CEEEEEAEEEAEHAAEEEECC........",
+   "....CCEHAAEHAAEEEEEECCC.........",
+   "......CCEEEEEEEEEECCCC..........",
+   "........CCCCCCCCCCCC............",
+   "...........CCCCC................",
+   "................................",
+   "................................"
+  ]
+ }
+}

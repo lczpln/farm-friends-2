@@ -1,0 +1,63 @@
+{
+ "id": "almeirao",
+ "label": "Almeirão",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha+3",
+   "B": "@folha-1",
+   "C": "@folha+2",
+   "D": "@folha-clara+3",
+   "E": "@folha",
+   "F": "@folha+1",
+   "G": "@folha-2",
+   "H": "@folha-4",
+   "I": "@folha-3",
+   "J": "@pinho-4",
+   "K": "@diamante+2",
+   "L": "@terra-4",
+   "M": "@diamante+1",
+   "N": "@algodao+1",
+   "O": "@diamante-3",
+   "P": "@diamante-1"
+  },
+  "rows": [
+   "................................",
+   "..............AB................",
+   "..............AB................",
+   ".............ACDB...............",
+   ".............ACDEB..............",
+   "............ACCDEB..............",
+   "............ACCDEEB.............",
+   "..F.G......ACCCDEB.........H....",
+   "..CDGG.......ACDEB......EEDI....",
+   "..CDDBGG....ACCDEB.....EEBDH....",
+   "..CFDBBG....ACCDEEB...EBBDDH....",
+   "..CFDDGG....ACCDEEB....EBDIH....",
+   "..CFFDBBG..ACCCDEEEB..EBDIIH....",
+   "..C.CFDBBGG..ACDEB...EBDDIH.....",
+   "....CFDBBBG..ACDEB.EEBBDIIH.....",
+   "....CFFDBG..ACCDEEB..BBDII......",
+   "....CFFFDBGJACCDEEB.EBDIIH......",
+   ".....CCFDDBJACCDEEBJBDDIHH......",
+   "......CFFDBBJACDEBJBBDIH..K.....",
+   ".......CFDDBJACDEB.BDDIH..K.....",
+   ".......CFFDBJACDEEBJDIILKKKK....",
+   ".......CFCFDJACDEEBJDHLLMNO.....",
+   ".........CFJACCDEEBJILMMMPPPPP..",
+   ".........CFJACCDEEBJIH..M.PP....",
+   "..........CFJJADEBJIIH....P.....",
+   "..........CFCJADEBJHH.....P.....",
+   "............JACDEBJH............",
+   "............CJADEBJ.............",
+   ".............JADEBJ.............",
+   "..............J..J..............",
+   "................................",
+   "................................"
+  ]
+ }
+}

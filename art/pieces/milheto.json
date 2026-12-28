@@ -1,0 +1,385 @@
+{
+ "id": "milheto",
+ "label": "Milheto",
+ "note": "Crop: pearl millet by stage (seed mound, three blades, tuft, green candles on tall stems, thick greenish gold grain candles standing up). One plant per plot tile.",
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "planta pequena em pixels planos: poucos tons por folha, como milho, tomate e batata"
+  },
+  {
+   "axis": "spread",
+   "why": "folhas lisas de 2-3 tons, como as outras culturas; o contraste vem do contorno"
+  },
+  {
+   "axis": "flat",
+   "why": "lâminas de folha e caule em tom chapado de propósito, igual ao milho"
+  },
+  {
+   "axis": "detail",
+   "why": "cabeça de grãos miúdos: a textura é o que separa o grão de uma fruta lisa"
+  },
+  {
+   "axis": "chroma",
+   "why": "o fruto maduro é o sinal de colheita: saturado de propósito, como o tomate e o café maduros"
+  }
+ ],
+ "footprint": false,
+ "outline": {
+  "place": "outside"
+ },
+ "groups": [
+  {
+   "id": "fase",
+   "label": "Fase",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Fase",
+     "type": "select",
+     "options": [
+      [
+       "0",
+       "Semente"
+      ],
+      [
+       "1",
+       "Broto"
+      ],
+      [
+       "2",
+       "Jovem"
+      ],
+      [
+       "3",
+       "Espiga"
+      ],
+      [
+       "4",
+       "Maduro"
+      ]
+     ],
+     "default": "4"
+    }
+   ]
+  }
+ ],
+ "defaults": {},
+ "presets": {
+  "Semente": {
+   "fase": "0"
+  },
+  "Broto": {
+   "fase": "1"
+  },
+  "Jovem": {
+   "fase": "2"
+  },
+  "Espiga": {
+   "fase": "3"
+  },
+  "Maduro": {
+   "fase": "4"
+  }
+ },
+ "parts": [
+  {
+   "id": "milheto-0",
+   "if": "$fase == 0",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@terra-arada+3",
+     "B": "@terra-arada-1",
+     "C": "@terra-arada-2",
+     "D": "@palha+1",
+     "E": "@palha-1",
+     "F": "@terra-arada+2",
+     "G": "@terra-arada-3",
+     "H": "@terra-arada+1",
+     "I": "@terra-arada"
+    },
+    "rows": [
+     "......ABC..DE...",
+     "..FADEFGGCHHII..",
+     "FFFFFFFFHHHIIIIB",
+     "HFFFFFHHHHIIIBBB"
+    ]
+   }
+  },
+  {
+   "id": "milheto-1",
+   "if": "$fase == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama+1",
+     "B": "@grama+2",
+     "C": "@grama",
+     "D": "@terra-arada+2",
+     "E": "@terra-arada+1",
+     "F": "@terra-arada",
+     "G": "@terra-arada-1"
+    },
+    "rows": [
+     "......A.....",
+     "......A.....",
+     "......A.....",
+     ".BB...A.....",
+     "..B...A....C",
+     "..BB..A...CC",
+     "...B..A..CC.",
+     "...BB.A.CC..",
+     "....ABCCC...",
+     "..DDDDDEEF..",
+     ".DDDDDDEFFG.",
+     ".DDDDEEFFGG."
+    ]
+   }
+  },
+  {
+   "id": "milheto-2",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@grama-1",
+     "B": "@grama-2",
+     "C": "@grama+1",
+     "D": "@grama",
+     "E": "@grama-3",
+     "F": "@grama+2",
+     "G": "@terra-arada+2",
+     "H": "@terra-arada+1",
+     "I": "@terra-arada-1",
+     "J": "@terra-arada"
+    },
+    "rows": [
+     "............AA....................",
+     ".............A.........A..........",
+     ".............A.........A..........",
+     ".............A........AA..........",
+     ".............AA.......A...........",
+     "..............B......AA...........",
+     "..............B......BB...........",
+     "..............B......B............",
+     "...........CC.B......B............",
+     "............C.BA....AB.DD.........",
+     "...DDDDD....CC.B....B.DD..........",
+     "......AADD...D.E....A.AD...AAAAA..",
+     "........AAD..DCE....EDA..AABAA....",
+     ".........ADD.DDE...AEAA.ABB.......",
+     "..........BDD.CEA..ADA.AAB........",
+     "..........BBDDACA.AADBAAE.........",
+     "...CCCCCCCCCCDACE.BDBBADDDDDDDD...",
+     "...CDDDDDCCCFFAAC.DDBCCDDDDAAADD..",
+     ".CC...FFFFFFFFCAD.ADBCCCCCCC..AAD.",
+     "C...FFFCCFFFFGGGGGHHHHCCCCDDCC..DD",
+     "....FCC.DDGGGGGGGHHHHHIIAAA.DDC...",
+     "..FF......GGGGHHHHHJJJII......CC.."
+    ]
+   }
+  },
+  {
+   "id": "milheto-3",
+   "if": "$fase == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@folha-clara+1",
+     "B": "@folha-clara",
+     "C": "@folha-clara-1",
+     "D": "@folha-clara-4",
+     "E": "@folha-clara-3",
+     "F": "@folha-clara+2",
+     "G": "@folha-clara-2",
+     "H": "@folha-clara+3",
+     "I": "@folha-4",
+     "J": "@grama",
+     "K": "@grama-2",
+     "L": "@grama+1",
+     "M": "@grama-1",
+     "N": "@grama-3",
+     "O": "@grama+2",
+     "P": "@terra-arada+3",
+     "Q": "@terra-arada+2",
+     "R": "@terra-arada+1",
+     "S": "@terra-arada-1",
+     "T": "@terra-arada"
+    },
+    "rows": [
+     ".................AB...............................",
+     ".................BB...............................",
+     ".................CCD...............AB.............",
+     ".................BE................BB.............",
+     "................ABE................CC.............",
+     "................BBEE..............AEC.............",
+     "....B..........FAEEG..............AEG.............",
+     "....A..........AAEGG..............BEE.............",
+     "....AE.........BBEEE............FABGG..........C..",
+     "...AAE.........AGABD............AAEGG...........A.",
+     "...FAG.........AGABD............BBEEE..........AAE",
+     "...FAG.........BGABD............AGBBD..........BBE",
+     "...AAGG.........GBBDBC..........AGBBD.........HGBE",
+     "...FBGC.........GBBDCC..........BGCCD.........FGC.",
+     "..HFCCC..........BBDG...........AGBBDB........AGG.",
+     "..FFCCCD..........II............AGBBDC......HFGGC.",
+     "..GFCCAE...........JK............GCCD.......FFGCC.",
+     "..HFCAAE...........JK............II........GAAGGG.",
+     "...ACBBE...........JK............JK........FCAAAE.",
+     "....CFAEA..........JK............JK........FCHAEB.",
+     "....CFAEB...........JK...........JK........ACBBE..",
+     ".....ABEC...........JK..........JK..........CAAEA.",
+     ".......II...........JK..........JK..........CAAEA.",
+     "........LM..........JK..........JK..........CBBEB.",
+     ".........LM.........JK.........JK..........LI.....",
+     "..........LM.JJJJJJJJJK........JK.........LM......",
+     "..........LMJMMMMJJJMMK........JJJJJJJJJ..LM......",
+     "..........JLM...KKKKJJK.......JJJJJJMMMJJLM.......",
+     "............LM.....KKKK.......MJJKKK....LMJ.......",
+     ".....LLLLLLLLLL......KK.......JKK......LM.........",
+     "....LLJJJLLLLJJ.......JK......KK.....LLLLLLLLL....",
+     "...LL....MMMMLLM......JK......JK.....JJLLLJJJJL...",
+     "............MMMM......JK.....JK......LLMMMM...LLL.",
+     "...............LM.....JK.....JK.....LMMM..........",
+     "................LM....JK.....JK....LMM............",
+     "................LM....KJK...MJK....LM.............",
+     ".................LM....JK...KJK...LM..............",
+     ".................LM..L.JK...JK...LM...............",
+     "...............JJJLM.LLJK...JKJ..LM...............",
+     "...............JJMLM.LJJK..MJKJ.LM................",
+     ".................MMLM.JJK..MJK.MLMMM..............",
+     "...................LMJJJK..NJKMLM.................",
+     "...................KLMMJJKMJKMMLM.................",
+     "...............LLLLLLMMMJKJJKLLMJJJJJ.............",
+     ".............LLJJOOOLMMMJKJJKLLMLLMMM.............",
+     "............LL.OOLLOPQQQQQRRRRLMLLLLJJJ...........",
+     "...............OL.QQQQQQQRRRRRSSMJJL..J...........",
+     ".............OO...QQQQRRRRRTTTSS...LLL............"
+    ]
+   }
+  },
+  {
+   "id": "milheto-4",
+   "if": "$fase == 4",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "shade": 0.2,
+    "legend": {
+     "A": "@milho-2",
+     "B": "@grama-2",
+     "C": "@grama-3",
+     "D": "@milho-3",
+     "E": "@milho",
+     "F": "@milho-1",
+     "G": "@grama-1",
+     "H": "@milho-4",
+     "I": "@grama-4",
+     "J": "@milho+1",
+     "K": "@grama",
+     "L": "@madeira-escura-2",
+     "M": "@palha",
+     "N": "@palha-2",
+     "O": "@palha+1",
+     "P": "@palha-1",
+     "Q": "@grama+1",
+     "R": "@grama+2",
+     "S": "@terra-arada+3",
+     "T": "@terra-arada+2",
+     "U": "@terra-arada+1",
+     "V": "@terra-arada",
+     "W": "@terra-arada-1"
+    },
+    "rows": [
+     ".................AB.................................",
+     ".................BBA................................",
+     ".................BAAC..............AB...............",
+     "................DBDDC..............BBA..............",
+     "................EFBDD..............BAAC.............",
+     "................FFBDDC............DBDDC.............",
+     "................AABADC............FBADD.............",
+     "....G............GAACA............FBAAC.............",
+     "...GGFG.........FGAACD...........AABDDC.............",
+     "...GFFG.........AGDDCHH...........GAABDD........GD..",
+     "...GAAGD........GGABCH............GAABDD.......GGFG.",
+     "...EGGFB........GAABHH...........AGDDBHH.......GFFG.",
+     "...EGGFA........GFABHH...........GGABBH........GAAB.",
+     "...FFGFAB......BFFBBDI...........GAABHH.......JEGAA.",
+     "....KFFBF......BFFBDDIH..........GFABHH.......EEGAA.",
+     "...EKFFBA......BAABHHIH.........BFFBBHI......FFEAAB.",
+     "...FKAABDD.....EFGAABDD.........BFFBHHI.......KFFGBD",
+     "...KKFGGD......FFGAABDD........DBAABHHI.......KFFGAA",
+     "...KFFGDD......AAGDDBHH........GFFGAACA......FKAAGDA",
+     "...KEFGADC......FGAABDDC.......GFFGAACD......KKFGGDD",
+     "...JEEGAAA......FGAABDDC.......GAAGDDCH......KFFGDD.",
+     "..FGEEGACC.......GDDBHH.........EFGAACDD....FKEFGHH.",
+     "..FGFFGADC.........LL...........FFGAACDD...FFEGAGCC.",
+     "..AEEKFFBF..........MN...........AGDDCH....GEEGAACD.",
+     "...EEKFFBA..........MN............LL.......GFFGDDCH.",
+     "...FFKAAGDDB........MN............MN.......JEKFFGAA.",
+     "....EKFFGAAB........MN............MN.......EEKFFGAA.",
+     "....EKFFGAAB........MN............MN.......FFKAABD..",
+     ".....KAAGDD..........MN..........MN........JEKFFBAA.",
+     "........LL...........MN..........MN........EEKFFBAA.",
+     ".........OP..........MN..........MN.........FKAABDA.",
+     "..........OP.........MN..........MN.........LL......",
+     "..........OP.........MN.........MN..........OP......",
+     "...........OP.MMMMMMMMMN........MN.........OP.......",
+     "............OPPPPPMMMMMN........MM.MMMMMM.OP........",
+     "...........MOP...NNNMMMN.......MMMMMMPPPM.OP........",
+     ".............OP....NNNNN.......PMMMNN...MOPM........",
+     "......OOOOOOOOO.......NN.......MNNNN....OP..........",
+     "......OMMMOOOOOO.......MN......NN.....OOOOOOOOO.....",
+     "....OO....PPPOOOP......MN......MN.....MMOOOMMMM.....",
+     "............PPPPP.....PMN......MN.....OOOPPP...OOO..",
+     "...............POP.....MN.....MN.....OPPPP..........",
+     "................OP.....MN.....MN.....OP.............",
+     ".................OP....MN.....MN....OP..............",
+     ".................OP....NMN....MN....OP..............",
+     "..................OP...NMN...GMN...OP...............",
+     "..................OP.O..MN...MN...OP................",
+     "...................OPOO.MN...MN.K.OP................",
+     "...............KKKKOP.OOMN..GMNK.OP.................",
+     ".................GGOOPMMMN..GMNK.OPPPP..............",
+     "...................GOP.MMN..CMN.OPNN................",
+     "....................OPKMOMN.CMNPOP..................",
+     "................QQQQOOPPOMNGMNNOP...................",
+     "...............QQKKQQOPPPMNGMNOOPKKKKKK.............",
+     ".............QQKKRRRRRPPPMNKMNOOPOOOGGG.............",
+     "............QQ..RRQRRSTTTTTTUUUOOOMOO.KKK...........",
+     "...............RQQ.TTSTTTTTTUVVWWP.MMO..K...........",
+     "..............R....TTTTTUUUUVVWWW....OO............."
+    ]
+   }
+  }
+ ]
+}

@@ -17,7 +17,7 @@ import { ContinueTap } from './ContinueTap'
 import { SunRays } from './SunRays'
 import { centreInkOn } from '../textInk'
 import { shopUnlock, UnlockBadge } from './UnlockBadge'
-import { fitUnlockStack, unlockRows } from './unlockRows'
+import { clearOfCorner, fitUnlockStack, unlockRows } from './unlockRows'
 
 const FULL_RING_KEY = 'nivel-anel-cheio'
 const FULL_TURN = Math.PI * 2
@@ -41,6 +41,8 @@ export interface LevelUpStage {
   hopFarmer: (look: typeof LEVEL_UP.hop) => void
   /** Stands the farmer over the veil (a depth) or back in the world (undefined). */
   raiseFarmer: (depth: number | undefined) => void
+  /** The top of the buttons at the screen's bottom right (the microphone over the Bolsa): no tag lies on them. */
+  cornerTop: () => number
   /** The garden gate, on a map that has one (made after the show, so asked for when needed). */
   garden: () => LevelUpGarden | undefined
   /** A sheet lies over the world: the farmer stays behind it instead of standing over its paper. */
@@ -524,10 +526,22 @@ export class LevelUpCelebration {
       rowsHeight,
     )
     const centre = { x: Math.round(width / 2), y }
-    const slots = places.map(({ x, row }) => ({
+    const rests = places.map(({ x, row }) => ({
       x: centre.x + x,
       y: Math.round(centre.y + rowsTop + scale * (unlockIconHalf + row * unlockRowStep)),
+      row,
     }))
+    const shifts = clearOfCorner(
+      rests.map(({ x, y: middle, row }, i) => ({
+        x,
+        row,
+        bottom: middle + scale * badges[i]!.belowCentre,
+        width: scale * badges[i]!.width,
+      })),
+      { x: this.stage.bag.buttonLeft, y: this.stage.cornerTop() },
+      margin,
+    )
+    const slots = rests.map(({ x, y: middle }, i) => ({ x: x - shifts[i]!, y: middle }))
     return { centre, slots, scale }
   }
 

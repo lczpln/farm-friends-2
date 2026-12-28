@@ -533,6 +533,7 @@ export class MineScene extends Phaser.Scene {
         farmerFeet: () => space.toScreen(this.player.sprite),
         hopFarmer: (look) => this.player.hop(look),
         raiseFarmer: (depth) => this.player.setRaised(depth),
+        cornerTop: () => this.voice.top,
         garden: () => undefined,
       }),
       toast: this.toast,

@@ -10,9 +10,9 @@ be made in the JSON by hand, but a redraw is easier here and keeps every file in
   `"shade": 0.2`, outline outside; `crop-piece.ts`). Stages are drawn in art px (density 2) with the icon kit:
   `fases-kit.ts` (soil mound, seed stage, sprout, stalk, `fan` of leaves by angle, `bush`, `trifoliate`, flowers),
   `fases-folhas.ts` (low leafy crops), `fases-ramas.ts` (vines along the soil), `fases-altas.ts` (tall crops).
-  The crops up to Nível 66 (#324) are drawn by family, each module with its own `CROPS` list: `fases-verdes.ts` (leaves
-  and heads), `fases-graos.ts`, `fases-frutos.ts`, `fases-vagens.ts` (pulses), `fases-raizes.ts`; `broad-leaf.ts` draws
-  a big leaf from a profile (heart, lance, egg). `crop-accept.ts` holds the style measures the crops stray from on purpose.
+  The crops up to Nível 66 (#324) are drawn by family, each other `fases-*.ts` with its own `CROPS` list, which
+  `fases.ts` joins; `broad-leaf.ts` draws a big leaf from a profile (heart, lance, egg), `grass-kit.ts` tufts and reeds.
+  `crop-accept.ts` holds the style measures the crops stray from on purpose.
   Keep each crop's stage count and labels: the game names frames `<crop>_<stage>`.
 - A ripe root crop sits in the soil as the real plant does (Lucas 2026-12-27): what grows under the ground stays there,
   and `heaved-soil.ts` says "ready" with a raised, cracked mound under yellow, fallen leaves (potato, sweet potato,
@@ -21,7 +21,7 @@ be made in the JSON by hand, but a redraw is easier here and keeps every file in
 - `icons-build.ts <module>`: writes the 32 px icons (density 2) from a module's `ICONS` (and `TOOLS`, whose tiers
   become linked variants that swap the `ferro` metal). Icons use `"outline": {"place": "outside"}` (atelier round 46)
   and stay within 30 px. Modules: `icones-colheita` (crops, fruit; the families' own icons in
-  `colheita-verdes|graos|frutos|vagens|raizes.ts`), `icones-semente` (seed packets: the crop's own icon shrunk onto
+  `colheita-*.ts`), `icones-semente` (seed packets: the crop's own icon shrunk onto
   the label, or its picture in `rotulos.ts`, drawn at the label's size when the icon is too busy to shrink),
   `icones-peixe` (one fish builder, baits), `icones-receita` (bowls, pans, plates),
   `icones-extra` (goods, materials, tools), `icones-interface` (actions, menus, biomes).

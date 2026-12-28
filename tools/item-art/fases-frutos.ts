@@ -284,7 +284,7 @@ const CASTOR_POINTS: readonly (readonly [number, number])[] = [
 ]
 
 /** A castor leaf round its heart `at`: seven toothed points, pale ribs meeting at the red stalk. */
-function castorLeaf(c: Canvas, at: Pt, deg: number, size: number, tone: number, family = 'folha-fria'): void {
+export function castorLeaf(c: Canvas, at: Pt, deg: number, size: number, tone: number, family = 'folha-fria'): void {
   for (const [turn, k] of CASTOR_POINTS)
     leaf(c, toward(at, deg + turn, -1), toward(at, deg + turn, size * k), size * 0.46, family, {
       base: tone,

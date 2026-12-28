@@ -1,0 +1,63 @@
+{
+ "id": "beterraba",
+ "label": "Beterraba",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha+3",
+   "B": "@rabanete+1",
+   "C": "@folha-2",
+   "D": "@folha+2",
+   "E": "@folha-1",
+   "F": "@folha+1",
+   "G": "@folha",
+   "H": "@folha-3",
+   "I": "@rabanete",
+   "J": "@rabanete-3",
+   "K": "@rabanete-2",
+   "L": "@rabanete-1",
+   "M": "@rabanete-4",
+   "N": "@rabanete+3",
+   "O": "@rabanete+2",
+   "P": "@terra-4"
+  },
+  "rows": [
+   "................................",
+   "...........AB...................",
+   "...........AB...................",
+   "......BCC.ADBE.FFB..............",
+   "......DBECADBEGGBH..............",
+   "......DBBADDBGEIBH..............",
+   "......DFBADDBGEICH..............",
+   "......DFFIADBEIHCH..............",
+   ".......DFBCABEICH...............",
+   "........DDIJIKHH................",
+   "...........BBLK.................",
+   ".........LLLLKK.................",
+   ".......LLLLLLLKKK...............",
+   ".....LILILLLLLKKKJJ.............",
+   "....LILILLLLLLKKKKJJ............",
+   "....LLLLLLLLLKKKKJJM............",
+   "...LLLLLNOLLKKKKJJJJM...........",
+   "...LLLLLLLLKKKKKJJJMM...........",
+   "...LLLLLLLKKKKKJJJPPP...........",
+   "...KLLLKKKKKKJJJJPKKKKKKKK......",
+   "...KKKKKKKKKJJJJPKKBBBBBBKK.....",
+   "...KKKKKKKKJJJJPKKBBKKKKBBKK....",
+   "....JKKKJJJJJJMPKBKKBBBBKKBK....",
+   "....JJJJJJJJJMPKKBKBBKKBBKBKK...",
+   ".....JJJJJMMMMPKBBKBKKKKBKBBK...",
+   ".......MMMMMMMPKKBKBBKKBBKBKK...",
+   "........LMMMMMM.KBKKBBBBKKBK....",
+   "........LKJM....KKBBKKKKBBKK....",
+   ".......IKJM......KKBBBBBBKK.....",
+   ".......LJM........KKKKKKKK......",
+   ".......K........................",
+   "................................"
+  ]
+ }
+}

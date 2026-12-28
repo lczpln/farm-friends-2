@@ -1,0 +1,56 @@
+{
+ "id": "taioba",
+ "label": "Taioba",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@grama+2",
+   "B": "@grama+1",
+   "C": "@grama-1",
+   "D": "@folha-clara+3",
+   "E": "@grama",
+   "F": "@folha-clara+2",
+   "G": "@folha-clara-1",
+   "H": "@folha-clara",
+   "I": "@grama+3"
+  },
+  "rows": [
+   "................................",
+   "....................ABC.........",
+   "........D...........AEC.........",
+   "........DF.........ABC..........",
+   "........DF........AAE...G.......",
+   ".......DFFF.......ABC..HH.......",
+   ".......DFFFF.....ABE..HHHG......",
+   "......DFFFFFF...AAEC.HHHHG......",
+   "......DFFFFFF...ABC.HHHHHG......",
+   ".....DFFFFFFFF.AAECHHHHHHG......",
+   ".....DFFFFFFFFFABCHHHHHHHG......",
+   ".....DFFFFFFFFFIIHHHHHHHHHG.....",
+   ".....DFFFFFFFAAIHBHHHHHHHHG.....",
+   ".....DFFFFFAAFFIHHBBHHHHHHG.....",
+   "......DFFAAFFFFIHHHHBHHHHG......",
+   "......DAAFFFFFFIAHHHHBHHHG......",
+   "......DFFFFFFFAIHBHHHHBBHG......",
+   "......DFFFFFFAFIHHBHHHHHB.......",
+   ".......DFFFAAFFIHHHBHHHGG.......",
+   ".......DFAAFFFFIHHHHBHHG........",
+   "........AFFFFFFIHHHHHBG.........",
+   "........DFFFFFIHBHHHHGB.........",
+   ".........DFFFAIHBHHHHG..........",
+   ".........DFFFAIHHBHHG...........",
+   "..........DFAFIHHBHG............",
+   "...........AFFIHHHB.............",
+   "...........DFFIHHG..............",
+   "............DFIHG...............",
+   ".............DIG................",
+   ".............DG.................",
+   "................................",
+   "................................"
+  ]
+ }
+}

@@ -7,6 +7,7 @@ import type { Biome } from '../account/biomes'
 import { addItem, totalOf } from '../inventory/inventory'
 import { fillBag } from '../inventory/testBag'
 import { itemInfo } from '../items/catalogue'
+import { CROPS } from '../items/crops'
 import { CROP_ROLE } from '../items/types'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { dayIncomeAt } from '../progress/dayIncome'
@@ -85,7 +86,7 @@ describe('the village order board', () => {
       for (const order of drawOrders(player(5, 'campo'), dice(seed))) {
         const info = itemInfo(order.itemId)!
         expect(info.kind).not.toBe('fish')
-        if (info.kind === 'crop') expect(['rabanete', 'alface', 'feijao', 'couve', 'melancia']).toContain(info.id)
+        if (info.kind === 'crop') expect(CROPS.find(({ id }) => id === info.id)!.unlockLevel).toBeLessThanOrEqual(5)
       }
     }
   })

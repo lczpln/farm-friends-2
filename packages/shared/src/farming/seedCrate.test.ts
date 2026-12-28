@@ -21,6 +21,8 @@ const HOUR = 3_600_000
 const AFTER_MIDNIGHT = EVENING + 2.5 * HOUR
 
 const seed = (crop: string) => `semente-${crop}`
+/** Whether a seed is of the ladder, which the crate draws apart from the crops with a role. */
+const steady = (id: string) => CROPS.find((c) => c.seedId === id)!.role === CROP_ROLE.steady
 /** Dice that always pick the first of what is left. */
 const first = () => 0
 
@@ -40,24 +42,31 @@ function doc(level: number, reis = 100_000) {
 describe('seed crate: the selection by Nível', () => {
   it('always has the basic seeds the Nível unlocked, up to Nível 5', () => {
     expect(basicCrateSeeds(1).map((c) => c.id)).toEqual(['rabanete', 'alface'])
-    expect(basicCrateSeeds(5).map((c) => c.id)).toEqual(['rabanete', 'alface', 'feijao', 'couve', 'melancia'])
+    const ladder = basicCrateSeeds(5).filter((c) => c.role === CROP_ROLE.steady)
+    expect(ladder.map((c) => c.id)).toEqual(['rabanete', 'alface', 'feijao', 'couve', 'melancia'])
+    expect(basicCrateSeeds(5)).toHaveLength(14)
     expect(basicCrateSeeds(40)).toEqual(basicCrateSeeds(5))
   })
 
-  it('follows the table: none up to Nível 6, carrot at 7-8, carrot and peanut at 9-10, three from 11', () => {
+  it("follows the ladder's table: none up to Nível 6, carrot at 7-8, carrot and peanut at 9-10, three from 11", () => {
+    const ladder = (level: number) => drawDailyCrateSeeds(level, first).filter(steady)
+    expect(ladder(6)).toEqual([])
+    expect(ladder(7)).toEqual([seed('cenoura')])
+    expect(ladder(8)).toEqual([seed('cenoura')])
+    expect(ladder(9)).toEqual([seed('cenoura'), seed('amendoim')])
+    expect(ladder(10)).toEqual([seed('cenoura'), seed('amendoim')])
+    expect(ladder(11)).toEqual([seed('cenoura'), seed('amendoim'), seed('girassol')])
+  })
+
+  it('throws no dice without a choice', () => {
     const never = () => {
       throw new Error('no dice without a choice')
     }
-    expect(drawDailyCrateSeeds(6, never)).toEqual([])
-    expect(drawDailyCrateSeeds(7, never)).toEqual([seed('cenoura')])
-    expect(drawDailyCrateSeeds(8, never)).toEqual([seed('cenoura')])
-    expect(drawDailyCrateSeeds(9, never)).toEqual([seed('cenoura'), seed('amendoim')])
-    expect(drawDailyCrateSeeds(10, never)).toEqual([seed('cenoura'), seed('amendoim')])
-    expect(drawDailyCrateSeeds(11, never)).toEqual([seed('cenoura'), seed('amendoim'), seed('girassol')])
+    expect(drawDailyCrateSeeds(5, never)).toEqual([])
+    expect(drawDailyCrateSeeds(6, never)).toEqual([seed('coentro'), seed('vagem')])
   })
 
   it('draws three of the ladder and three with a role above Nível 5 with the dice, in the order of the crops', () => {
-    const steady = (id: string) => CROPS.find((c) => c.seedId === id)!.role === CROP_ROLE.steady
     const last = drawDailyCrateSeeds(36, () => 0.99)
     expect(last.filter(steady)).toEqual([seed('milho-pipoca'), seed('cebola'), seed('algodao')])
     expect(last.filter((id) => !steady(id))).toEqual([seed('berinjela'), seed('soja'), seed('araruta')])
@@ -76,20 +85,24 @@ describe('seed crate: the selection by Nível', () => {
 
   it('draws once per Brasília day, with the Nível of the draw, and changes only at midnight', () => {
     const d = doc(7)
+    const ladder = () => Object.entries(d.seedCrate.stock).filter(([id]) => steady(id))
     expect(settleSeedCrate(d, EVENING, first)).toBe(true)
-    expect(d.seedCrate.stock).toEqual({ [seed('cenoura')]: SEED_CRATE.dailyStock })
+    expect(ladder()).toEqual([[seed('cenoura'), SEED_CRATE.dailyStock]])
     // Levelling up during the day changes nothing until midnight.
     d.progress.level = 9
     expect(settleSeedCrate(d, EVENING + HOUR, first)).toBe(false)
-    expect(Object.keys(d.seedCrate.stock)).toEqual([seed('cenoura')])
+    expect(ladder()).toHaveLength(1)
     expect(settleSeedCrate(d, AFTER_MIDNIGHT, first)).toBe(true)
-    expect(d.seedCrate.stock).toEqual({ [seed('cenoura')]: 20, [seed('amendoim')]: 20 })
+    expect(ladder()).toEqual([
+      [seed('cenoura'), 20],
+      [seed('amendoim'), 20],
+    ])
   })
 
   it('shows no seeds of the day while the midnight draw is due', () => {
     const d = doc(9)
     settleSeedCrate(d, EVENING, first)
-    expect(Object.keys(dailyCrateStock(d, EVENING))).toHaveLength(2)
+    expect(Object.keys(dailyCrateStock(d, EVENING)).filter(steady)).toHaveLength(2)
     expect(dailyCrateStock(d, AFTER_MIDNIGHT)).toEqual({})
   })
 })

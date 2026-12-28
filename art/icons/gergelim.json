@@ -1,0 +1,60 @@
+{
+ "id": "gergelim",
+ "label": "Gergelim",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@palha+2",
+   "B": "@palha-3",
+   "C": "@palha-1",
+   "D": "@palha+1",
+   "E": "@palha",
+   "F": "@palha-2",
+   "G": "@palha+3",
+   "H": "@algodao+3",
+   "I": "@algodao+2",
+   "J": "@palha-4",
+   "K": "@algodao+1",
+   "L": "@algodao",
+   "M": "@algodao-1"
+  },
+  "rows": [
+   "................................",
+   "..............ABC...............",
+   ".............ADBEF..............",
+   "...G.....E...ADBEF..............",
+   "..GG.....EC.AADBDCF.............",
+   "..GGHIIJEEC.ADDBDCF.............",
+   "..GAIIKJEEC.ADDBDCC.............",
+   "..GAAJHIKEEJADDBDCCF............",
+   "..GAAJIKKEEJADDBDCCF............",
+   "..GAAAJAEEEJADDBDCCF............",
+   "..GAAAJAEEEJADDBDCCF............",
+   "..GAAAFAEEEJADDBDCCF............",
+   "..GGAAFAEECJADDBDCCF............",
+   "..GGAAFAEECJADDBDCCF............",
+   "..GGAAFAEECJADDBDCCF............",
+   "..GGAAFAEECJADDBDCCF............",
+   "..GGAAFAEECJADDBDCCF............",
+   "..GGAAFAEECJADDBDCCF............",
+   "..GGAAFAEEC.ADDBDCC.IIIK........",
+   "..GGAAFAEEC.ADDBDCJ.JKKLM.......",
+   "...GAAFAEE...ADBEJIILJLJJ.......",
+   "...GAAFAEC...ADBJIIKL..IIKL.....",
+   "....GAFDE......JJKKLM..KKKL.....",
+   "....GAFDC.....IIKJMM.IK.MJJ.....",
+   "......EF......IIKL..IIKM.II.....",
+   "......EF......KKLM.KKLMJIIKK....",
+   "......EF.......MJJI.JM...JLLM...",
+   "......EF........IIKKM.IIKLJM....",
+   "......EF........KKLMM.KKKL......",
+   "..................M....LMM......",
+   "................................",
+   "................................"
+  ]
+ }
+}

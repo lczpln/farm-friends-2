@@ -107,6 +107,8 @@ describe('footer names', () => {
     ]
     const tightWidth = (name: string) => labelWidth(name) + (name.length - 1) * BAG_SHEET.tightSpacing
     const tooWide = names.filter((name) => tightWidth(name) > line)
-    expect(tooWide).toEqual([])
+    // The one name for the small capitals; a new one here asks for a look at the gift sheet first.
+    expect(tooWide).toEqual(['Semente de feijão-de-corda'])
+    for (const name of tooWide) expect(labelWidth(name.toUpperCase(), WORD_FONT), name).toBeLessThanOrEqual(line)
   })
 })

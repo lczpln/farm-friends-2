@@ -17,7 +17,7 @@ const BROCCOLI_LEAF: LeafShape = {
   ],
 }
 /** Its leaves round the stalk: degrees, length share, tone. Back ones first. */
-const BROCCOLI_LEAVES: readonly (readonly [deg: number, len: number, tone: number])[] = [
+export const BROCCOLI_LEAVES: readonly (readonly [deg: number, len: number, tone: number])[] = [
   [-112, 0.95, -1],
   [-66, 0.95, -2],
   [-146, 1.05, 0],
@@ -26,7 +26,7 @@ const BROCCOLI_LEAVES: readonly (readonly [deg: number, len: number, tone: numbe
   [-14, 0.86, -1],
 ]
 
-function broccoliLeaves(c: Canvas, at: Pt, size: number, leaves = BROCCOLI_LEAVES): void {
+export function broccoliLeaves(c: Canvas, at: Pt, size: number, leaves = BROCCOLI_LEAVES): void {
   for (const [deg, k, tone] of leaves)
     broadLeaf(c, at, deg, size * k, size * k * 0.46, BROCCOLI_LEAF, 'couve', {
       base: tone,

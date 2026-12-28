@@ -152,7 +152,7 @@ const PEA_VINES: readonly (readonly [out: number, up: number, tone: number])[] =
 ]
 
 /** A pea leaf: two round leaflets on the vine and a tendril curling off its tip. */
-function peaLeaf(c: Canvas, at: Pt, side: -1 | 1, family: string, tone: number, r = 2.6): void {
+export function peaLeaf(c: Canvas, at: Pt, side: -1 | 1, family: string, tone: number, r = 2.6): void {
   ball(c, at[0] - 2, at[1] - 1, r, r * 0.8, family, { base: tone + 1, range: 1, shadow: 1 })
   ball(c, at[0] + 2, at[1] - 1.5, r, r * 0.8, family, { base: tone, range: 1, shadow: 1 })
   const [x, y] = [Math.round(at[0] + side * 4), Math.round(at[1] - 3)]
