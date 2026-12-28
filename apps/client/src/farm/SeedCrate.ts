@@ -10,12 +10,12 @@ import {
   isBasicCrateSeed,
   seedPriceFor,
   type CommandOutcome,
-  type CropSheet,
   type FarmCommand,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
+import { newestFirst } from './newestFirst'
 import { buyAction } from './shopActions'
 import { shopFeedback } from './shopFeedback'
 import { SEED_CRATE_TEXT } from '../constants/farm'
@@ -223,9 +223,4 @@ export class SeedCrate {
     this.parts.audio.play(SOUND.open)
     this.parts.toast.show(SEED_CRATE_TEXT.restocked, BAG_TAB_ICON.seedCrate)
   }
-}
-
-/** The seed just unlocked first; inside a Nível they keep the crops' own order. */
-function newestFirst(crops: readonly CropSheet[]): CropSheet[] {
-  return [...crops].sort((a, b) => b.unlockLevel - a.unlockLevel)
 }
