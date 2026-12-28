@@ -104,12 +104,14 @@ export class GrowthGround {
   }
 }
 
-export function growthGroundOf(map: GameMap): GrowthGround {
+/** `standsNot`: pieces of the map that are not there on this farm, so their ground is free. */
+export function growthGroundOf(map: GameMap, standsNot: (piece: MapPiece) => boolean = () => false): GrowthGround {
   const ground = new GrowthGround(map.widthTiles, map.heightTiles)
   for (const piece of map.pieces) {
     // Wild pieces come and go: the draw reads them from the doc. Ground dressing (tufts, flowers, pebbles) has no
     // footprint and is grass to grow on.
     if ((!piece.scenery && isWildFrame(piece.piece)) || piece.footprint.length === 0) continue
+    if (standsNot(piece)) continue
     for (const cell of cellsOfPiece(piece)) ground.take(cell.u, cell.v)
     const cover = coverOf(piece.piece, piece.position.x, piece.position.y)
     if (cover) ground.covers.push(cover)

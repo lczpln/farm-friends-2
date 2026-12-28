@@ -107,6 +107,7 @@ import {
   type NpcSaidReply,
   type DecorationResultReply,
   DECORATION_REFUSAL,
+  type BuildPlanReply,
   type RepairResultReply,
   REPAIRS,
   REPAIR_REFUSAL,
@@ -3940,6 +3941,37 @@ describe('village rooms', () => {
         expect(response.seq).toBe(2)
         expect(doc.wallet.reis).toBe(0)
         expect(doc.builds[0]?.what).toEqual({ repair: 'bica', garden: 'first', level: 3 })
+      } finally {
+        clockShiftMs = before
+        await room.leave()
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'only plans the first weather station beside Tio: its place is shown and paid for on the farm',
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(10)
+      const owner = await newFarmer('Meteorologista', 'Sítio do Barômetro')
+      const doc = store.getPlayer(owner.id)!
+      const [first] = REPAIRS.estacao
+      doc.progress.level = first!.nivel
+      doc.wallet.reis = first!.reis
+      addItem(doc.inventory, 'lenha', first!.wood, 0)
+      addItem(doc.inventory, 'pedra', first!.stone, 0)
+      const post = maps.village.spawns.get(npcSpawn('cedinho', 'posto'))!
+      doc.location = { mapId: MAP_ID.village, x: post.x, y: post.y + 1 }
+      const room = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      try {
+        const orders = inbox<RepairResultReply>(room, VILLAGE_MSG.repairResult)
+        room.send(VILLAGE_MSG.orderRepair, { repair: 'estacao' })
+        expect((await orders.next()).refusal).toBe(REPAIR_REFUSAL.away)
+        const plans = inbox<BuildPlanReply>(room, VILLAGE_MSG.buildPlan)
+        room.send(VILLAGE_MSG.planBuild, { what: 'estacao' })
+        expect((await plans.next()).accepted).toBe(true)
+        expect(doc).toMatchObject({ buildPlan: 'estacao', builds: [], wallet: { reis: first!.reis } })
       } finally {
         clockShiftMs = before
         await room.leave()

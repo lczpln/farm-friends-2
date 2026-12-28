@@ -11,6 +11,7 @@ import {
   readyWhen,
   type PlayerDoc,
 } from '@ff2/shared'
+import { CARPENTRY_TEXT, REPAIR_ICON } from '../constants/carpentry'
 import { describe, expect, it } from 'vitest'
 import { CARPENTRY_ROW, carpentryRows, jobShare, readyAtIfOrdered, timeLeft } from './carpentryRows'
 
@@ -63,6 +64,27 @@ describe('the carpentry rows (#273)', () => {
       map: 'farm',
     })
     expect(entry()).toBeUndefined()
+  })
+  it('asks for the place of the first weather station on the farm, and orders its upgrades here', () => {
+    const { nivel } = REPAIRS.estacao[1]!
+    const doc = farm(nivel)
+    const planned: string[] = []
+    const ordered: string[] = []
+    const shop = repairView(
+      doc,
+      () => at(10),
+      (repair) => ordered.push(repair),
+      (what) => planned.push(what),
+    )
+    const press = () => {
+      const entry = shop.entries().find(({ itemId }) => itemId === REPAIR_ICON.estacao)!
+      shop.actionOf?.(entry)?.run?.(1, { x: 0, y: 0 })
+      return shop.detailsOf?.(entry, 1)?.at(-1)
+    }
+    expect(press()).toEqual([CARPENTRY_TEXT.confirmOnFarm])
+    doc.repairs.estacao = 1
+    expect(press()).not.toEqual([CARPENTRY_TEXT.confirmOnFarm])
+    expect({ planned, ordered }).toEqual({ planned: ['estacao'], ordered: ['estacao'] })
   })
   it('offers the second garden at 42 even with a 4x4 first garden, and keeps spout work on the farm', () => {
     const doc = farm(41)

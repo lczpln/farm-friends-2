@@ -10,7 +10,7 @@ import { isMachineId, type MachineId } from '../constants/machines'
 import { FENCE_BATCH_MAX, type FenceItemId } from '../constants/fence'
 import { isFenceItem } from '../layout/fences'
 import { isPlaceableId, type PlaceableId } from '../layout/decoration'
-import { isPlacedBuildId, type PlacedBuildId } from '../constants/construction'
+import { isPlannedBuildId, type PlannedBuildId } from '../constants/construction'
 import { MAX_FIGHT_MS } from '../fishing/rhythm'
 import type { EpochMs, FenceRun, GardenId, WildPlace } from '../player/PlayerDoc'
 import type { AnimalTarget } from '../animals/animals'
@@ -333,7 +333,7 @@ export type PlayerCommand =
   | { type: typeof FARM_COMMAND.construirMaquina; machine: MachineId }
   | { type: typeof FARM_COMMAND.pegarMaquina }
   | { type: typeof FARM_COMMAND.bica; garden: GardenId; level: number }
-  | { type: typeof FARM_COMMAND.construir; what: PlacedBuildId; position: MoveCommand['position'] | null }
+  | { type: typeof FARM_COMMAND.construir; what: PlannedBuildId; position: MoveCommand['position'] | null }
   | { type: typeof FARM_COMMAND.colocar; decoration: PlaceableId; position: MoveCommand['position'] }
   | { type: typeof FARM_COMMAND.guardar; placed: number }
   | { type: typeof FARM_COMMAND.cercar; item: FenceItemId; runs: FenceRun[] }
@@ -499,7 +499,7 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
         ? { type: FARM_COMMAND.bica, garden: raw.garden, level: raw.level }
         : null
     case FARM_COMMAND.construir: {
-      if (!isPlacedBuildId(raw.what)) return null
+      if (!isPlannedBuildId(raw.what)) return null
       if (raw.position === null) return { type: raw.type, what: raw.what, position: null }
       const position = parsePosition(raw.position)
       return position ? { type: raw.type, what: raw.what, position } : null

@@ -5,7 +5,7 @@ import {
   isBarnBuildId,
   CARPENTRY_LINES,
   type BuildPlanReply,
-  checkPlacedBuild,
+  checkPlannedBuild,
   FARM_REFUSAL,
   houseTierOf,
   KITCHEN_TIER,
@@ -89,7 +89,7 @@ export class TioCarpentry {
     const order = (repair: RepairId, at: ScreenPoint) => this.order(repair, at)
     this.works = repairView(store.doc, now, order, (what) => {
       if (this.busy) return
-      const issue = checkPlacedBuild(store.doc, what)
+      const issue = checkPlannedBuild(store.doc, what)
       if (issue) {
         parts.audio.play(SOUND.denied)
         this.notice.show(
@@ -120,19 +120,21 @@ export class TioCarpentry {
         'cedinho',
         !reply.accepted
           ? 'Passe aqui na carpintaria pra gente acertar a obra.'
-          : reply.doc.buildPlan === BUILD_ID.secondGarden
-            ? 'Mostra pro tio onde você quer a segunda horta.'
-            : reply.doc.buildPlan === BUILD_ID.workbench
-              ? 'Mostra pro tio onde você quer a bancada.'
-              : isBarnBuildId(reply.doc.buildPlan)
-                ? reply.doc.buildPlan === BUILD_ID.barn4
-                  ? 'Mostra pro tio onde você quer o celeiro.'
-                  : 'Confirma lá na fazenda que o tio aumenta o celeiro.'
-                : reply.doc.buildPlan === BUILD_ID.coop4
-                  ? 'Mostra pro tio onde você quer o galinheiro.'
-                  : reply.doc.buildPlan === BUILD_ID.silo
-                    ? 'Mostra pro tio onde você quer o silo.'
-                    : 'Confirma lá na fazenda que o tio aumenta o galinheiro.',
+          : reply.doc.buildPlan === REPAIR_ID.estacao
+            ? 'Mostra pro tio onde você quer a estação do tempo.'
+            : reply.doc.buildPlan === BUILD_ID.secondGarden
+              ? 'Mostra pro tio onde você quer a segunda horta.'
+              : reply.doc.buildPlan === BUILD_ID.workbench
+                ? 'Mostra pro tio onde você quer a bancada.'
+                : isBarnBuildId(reply.doc.buildPlan)
+                  ? reply.doc.buildPlan === BUILD_ID.barn4
+                    ? 'Mostra pro tio onde você quer o celeiro.'
+                    : 'Confirma lá na fazenda que o tio aumenta o celeiro.'
+                  : reply.doc.buildPlan === BUILD_ID.coop4
+                    ? 'Mostra pro tio onde você quer o galinheiro.'
+                    : reply.doc.buildPlan === BUILD_ID.silo
+                      ? 'Mostra pro tio onde você quer o silo.'
+                      : 'Confirma lá na fazenda que o tio aumenta o galinheiro.',
       )
     })
     onRoomMessage<DecorationResultReply>(room, VILLAGE_MSG.decorationResult, (reply) => this.onPurchase(reply))

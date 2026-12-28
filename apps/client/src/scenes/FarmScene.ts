@@ -61,7 +61,7 @@ import {
   tileToWorld,
   vec2,
   isBuildingFrame,
-  PLACED_BUILDS,
+  plannedPrice,
   WORKBENCH_FRAME,
   GroundTileset,
   loadTiledMap,
@@ -800,6 +800,7 @@ export class FarmScene extends Phaser.Scene {
       pieceImages,
       shadows,
       view: () => this.repairsNow(),
+      inHand: () => !!this.mover?.holdsWork,
       tappable: (piece, image, target) =>
         this.interactions.addPiece(piece, image, target, session.canWork && isMovablePiece(piece)),
       reblock: () => this.clearing.reblockGround(),
@@ -1147,7 +1148,7 @@ export class FarmScene extends Phaser.Scene {
       })
       session.on('answered', (command, outcome) => {
         if (command.type !== 'construir' || !command.position || outcome.refusal) return
-        const cost = PLACED_BUILDS[command.what].reis
+        const cost = plannedPrice(command.what)
         if (!cost) return
         const from = this.ui.hud.coinCentre()
         const at = tileToWorld(command.position.x, command.position.y, vec2())
@@ -1238,6 +1239,7 @@ export class FarmScene extends Phaser.Scene {
           }
         },
         landed: (piece) => moved(this.map.pieces.indexOf(piece)),
+        workLanded: () => this.repairPieces?.sync(),
       })
     }
     let scaffold: Phaser.GameObjects.Image | undefined

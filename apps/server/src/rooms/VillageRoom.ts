@@ -60,8 +60,6 @@ import {
   type DecorationResultReply,
   isRepairId,
   orderRepair,
-  isCoopBuildId,
-  checkCoopBuild,
   type BuildPlanReply,
   CARPENTRY_LINES,
   type RepairResultReply,
@@ -97,6 +95,9 @@ import {
   type TimeReply,
   type Vec2,
   VILLAGE_POINT,
+  checkPlannedBuild,
+  isFirstStation,
+  isPlannedBuildId,
 } from '@ff2/shared'
 import { NPC_TICK_MS } from './constants'
 import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoom'
@@ -284,10 +285,10 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     this.onMessage(VILLAGE_MSG.planBuild, (client, message) => {
       const farmer = this.state.farmers.get(client.sessionId)
       const doc = this.ownDoc(client)
-      if (!farmer || !doc || !isRecord(message) || !isCoopBuildId(message.what)) return
+      if (!farmer || !doc || !isRecord(message) || !isPlannedBuildId(message.what)) return
       const accepted =
         this.npcs.isAtPost('cedinho', { x: farmer.x, y: farmer.y }, this.deps.now()) &&
-        !checkCoopBuild(doc, message.what)
+        !checkPlannedBuild(doc, message.what)
       if (accepted) {
         doc.buildPlan = message.what
         this.deps.store.markPlayerDirty(doc.id)
@@ -689,8 +690,9 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     const { repair } = message
     const now = this.deps.now()
     const atCarpentry = this.npcs.isAtPost('cedinho', { x: farmer.x, y: farmer.y }, now)
-    // Both bicas are ordered at their own fence, with explicit garden and desired level.
-    const refusal = orderRepair(doc, repair, now, atCarpentry && repair !== 'bica')
+    // Both bicas are ordered at their own fence, and the first station once its place is shown (`planBuild`).
+    const isOrderedOnFarm = repair === 'bica' || isFirstStation(doc, repair)
+    const refusal = orderRepair(doc, repair, now, atCarpentry && !isOrderedOnFarm)
     const reply: RepairResultReply = { repair, doc, serverTime: now }
     if (refusal) reply.refusal = refusal
     else {
