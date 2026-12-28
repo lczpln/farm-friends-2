@@ -106,6 +106,8 @@ export const SOCIAL_MSG = {
   /** server -> player: a friend sent you a gift, waiting in your mailbox (`GiftNotice`, #195). */
   giftReceived: 'giftReceived',
   giftsWaiting: 'giftsWaiting',
+  /** server -> player: a visitor knocks on your farmhouse door while you play on another map (`FriendNotice`). */
+  doorKnock: 'doorKnock',
 } as const
 
 export interface FriendNotice {

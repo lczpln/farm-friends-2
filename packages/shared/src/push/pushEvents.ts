@@ -10,6 +10,8 @@ export const PUSH_EVENT = {
   harvest: 'harvest',
   /** Tio Cedinho's job on the farm: a friend helped, or it is done (`buildWords`). */
   build: 'build',
+  /** A visitor knocks on the farmhouse door (`knockWords`). */
+  knock: 'knock',
 } as const
 export type PushEvent = (typeof PUSH_EVENT)[keyof typeof PUSH_EVENT]
 
@@ -78,5 +80,19 @@ export const PUSH_SHEETS: Readonly<Record<PushEvent, PushSheet>> = {
     urgent: false,
     // One help or one job done is never the same news twice.
     quietMs: 0,
+  },
+  [PUSH_EVENT.knock]: {
+    // Each knock says who is there (`knockWords`).
+    message: {
+      title: 'Toc, toc, toc!',
+      body: 'Tem alguém batendo na sua porta.',
+      icon: 'hen-192.png',
+      tag: PUSH_EVENT.knock,
+    },
+    // Past this the visitor has most likely left.
+    keepMs: 10 * MINUTE_MS,
+    urgent: true,
+    // Per visitor: one who keeps knocking rings the phone once.
+    quietMs: 10 * MINUTE_MS,
   },
 }
