@@ -89,7 +89,7 @@ describe('weatherLines', () => {
       ],
       [
         { label: 'Umidade', value: '72%' },
-        { label: 'Solo seco em', value: '30 h' },
+        { label: 'Solo sem plantio', value: '30 h' },
       ],
     ])
   })

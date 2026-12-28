@@ -61,7 +61,7 @@ function rainBetween(rowAt: GaugeSource['rowAt'], from: number, to: number): num
 }
 
 /**
- * Until when a plot of a medium-need crop watered now stays wet: the floor, then each coming hour stretches it as the
+ * Until when a bare plot watered now stays wet: the floor, then each coming hour stretches it as the
  * same hour of the day before did (`settleSoilWater`'s rule, rain left out: a guess, never past the ceiling).
  */
 export function wateringLastsUntil({ now, rowAt, biome }: GaugeSource): EpochMs {

@@ -97,12 +97,12 @@ describe('how long a watering lasts (#302)', () => {
     expect(tile.wetUntil).toBe(T0 - HOUR_MS)
   })
 
-  it('lets a plot be watered again at 11 h 59 min left and not at 12 h 01 min', () => {
+  it('lets a plot be watered again at exactly 40% left and not a minute earlier', () => {
     const doc = farmDoc()
     wateredPlot(doc)
     const tile = doc.tiles['2,2']!
-    expect(canRewater(tile, tile.wetUntil - 12 * HOUR_MS - MINUTE_MS)).toBe(false)
-    expect(canRewater(tile, tile.wetUntil - 12 * HOUR_MS + MINUTE_MS)).toBe(true)
+    expect(canRewater(tile, tile.wetUntil - 0.4 * WET_FLOOR_MS - MINUTE_MS)).toBe(false)
+    expect(canRewater(tile, tile.wetUntil - 0.4 * WET_FLOOR_MS)).toBe(true)
   })
 })
 
@@ -111,6 +111,7 @@ describe('rain on a farm nobody opened (#302)', () => {
     const doc = farmDoc()
     wateredPlot(doc, '2,2', 'rabanete')
     const tile = doc.tiles['2,2']!
+    delete tile.crop!.rooted
     tile.wetUntil = T0 // dry from the start of the offline time
     const settled: SoilWeather = { fromHour: HOUR0, hours: [DRY_HOUR, DRY_HOUR, RAIN_HOUR, DRY_HOUR] }
     settleSoilWater(doc, settled)

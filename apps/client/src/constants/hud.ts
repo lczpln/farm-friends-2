@@ -433,8 +433,8 @@ export const WEATHER_TEXT = {
   rainToday: 'Chuva hoje',
   rainWeek: 'Últimos 7 dias',
   humidity: 'Umidade',
-  /** How long a plot watered now stays wet: "Solo seco em 28 h" (critic r1: plainer than "Rega dura"). */
-  wetFor: 'Solo seco em',
+  /** Estimated drying time from weather alone, before any crop consumption. */
+  wetFor: 'Solo sem plantio',
   /** A reading the server has not sent (off the farm, or before the first forecast). */
   unknown: '-',
   locked: (nivel: number) => `Nível ${nivel}`,

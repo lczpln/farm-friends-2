@@ -1,7 +1,7 @@
 /** "Culturas": one card per crop, read from the crop ladder, with the sort buttons and the watering table. */
 import { PERCENT, MAX_WATER_DROPS, SEARCH_ATTR, SECTION, WATER_DROPS } from '../constants'
 import { el, icon, durationLabel } from '../dom'
-import { duration, hours, listed, number, percent, reis } from '../format'
+import { duration, hours, listed, number, percent, reis, unitFraction } from '../format'
 import { GUIDE_SECTION } from '../guideTexts'
 import { itemId } from '../itemLinks'
 import { cropCards, sortCrops, wateringFacts, type CropCard, type CropOrder } from '../model/crops'
@@ -131,7 +131,14 @@ export function cropsSection(): HTMLElement {
       paper(
         heading3(WATERING.title, 'gota-cheia'),
         el('p', {}, WATERING.intro(hours(wateringFacts.floorMs), hours(wateringFacts.maxMs))),
-        note(WATERING.note(percent(wateringFacts.rewaterBelowShare))),
+        note(
+          WATERING.note(
+            percent(wateringFacts.rewaterShare),
+            unitFraction(wateringFacts.use.low),
+            unitFraction(wateringFacts.use.medium),
+            unitFraction(wateringFacts.use.high),
+          ),
+        ),
       ),
       paper(
         heading3(SEEDS.title, 'caixote-sementes'),

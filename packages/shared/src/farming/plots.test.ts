@@ -245,7 +245,7 @@ describe('farm actions', () => {
     expect(tillPlot(ctx, 2, 2)).toBe(FARM_REFUSAL.noEnergy)
   })
 
-  it('lays the saved tiles back onto a fresh ground: wet, drying from half its water, dry when it runs out', () => {
+  it('lays the saved tiles back onto a fresh ground: wet, drying at 40%, dry when it runs out', () => {
     const ctx = farm()
     tillPlot(ctx, 2, 2)
     waterPlot(ctx, 2, 2)
@@ -253,16 +253,16 @@ describe('farm actions', () => {
     expect(applyTilesToGround(fresh, ctx.doc, T0)).toEqual([{ u: 2, v: 2 }])
     expect(fresh.terrainOf(2, 2)).toBe(GROUND_TERRAIN.tilled)
     expect(fresh.waterAt(2, 2)).toBe(SOIL_WATER.wet)
-    expect(applyTilesToGround(fresh, ctx.doc, T0 + WET_FLOOR_MS / 2 - 1)).toEqual([])
-    expect(applyTilesToGround(fresh, ctx.doc, T0 + WET_FLOOR_MS / 2 + 1)).toEqual([{ u: 2, v: 2 }])
+    expect(applyTilesToGround(fresh, ctx.doc, T0 + WET_FLOOR_MS * 0.6 - 1)).toEqual([])
+    expect(applyTilesToGround(fresh, ctx.doc, T0 + WET_FLOOR_MS * 0.6 + 1)).toEqual([{ u: 2, v: 2 }])
     expect(fresh.waterAt(2, 2)).toBe(SOIL_WATER.drying)
     expect(applyTilesToGround(fresh, ctx.doc, T0 + WET_FLOOR_MS)).toEqual([{ u: 2, v: 2 }])
     expect(fresh.waterAt(2, 2)).toBe(SOIL_WATER.dry)
   })
 
   it('shows drying exactly when the plot may be watered again, whatever the crop (#153, #302)', () => {
-    // Every plot holds 24 h and dries from 12 h left: the crop's water need no longer shortens it.
-    const half = WET_FLOOR_MS / 2
+    // A single crop consumes at most 25%, so evaporation determines this threshold.
+    const threshold = WET_FLOOR_MS * 0.6
     for (const need of Object.values(WATER_NEED)) {
       const sheet = CROPS.find((crop) => crop.water === need)!
       const ctx = farm()
@@ -274,13 +274,13 @@ describe('farm actions', () => {
       const tile = ctx.doc.tiles[tileKey(2, 2)]!
       expect(tile.wetUntil).toBe(T0 + WET_FLOOR_MS)
       const water = (ms: number) => soilWaterOf(tile, T0 + ms)
-      for (const ms of [0, half - MINUTE_MS, half, half + MINUTE_MS, WET_FLOOR_MS]) {
+      for (const ms of [0, threshold - MINUTE_MS, threshold, threshold + MINUTE_MS, WET_FLOOR_MS]) {
         expect(water(ms) === SOIL_WATER.drying || water(ms) === SOIL_WATER.dry).toBe(
           checkWater(at(ctx, ms), 2, 2) === null,
         )
       }
-      expect(water(half - MINUTE_MS)).toBe(SOIL_WATER.wet)
-      expect(water(half + MINUTE_MS)).toBe(SOIL_WATER.drying)
+      expect(water(threshold - MINUTE_MS)).toBe(SOIL_WATER.wet)
+      expect(water(threshold + MINUTE_MS)).toBe(SOIL_WATER.drying)
       expect(water(WET_FLOOR_MS)).toBe(SOIL_WATER.dry)
     }
   })

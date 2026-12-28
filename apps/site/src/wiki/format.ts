@@ -19,6 +19,10 @@ export const hourOf = (minute: number): string => `${number(minute / (HOUR_MS / 
 
 export const percent = (share: number): string => `${number(share * PERCENT)}%`
 
+/** A share of one full watering. Keep one sixth exact instead of rounding it to a whole percent. */
+export const unitFraction = (share: number): string =>
+  Number.isInteger(1 / share) ? `1/${number(1 / share)}` : percent(share)
+
 export const multiplier = (value: number): string => `${number(value, MULTIPLIER_DECIMALS)}×`
 
 /** A multiplier inside a sentence: "1,6 vez", "2,2 vezes". */
