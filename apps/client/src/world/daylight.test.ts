@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { DECORATION, type DecorationEffect } from '@ff2/shared'
 import {
   DARK_NIGHT,
   DAYLIGHT_KEYS,
@@ -159,6 +160,11 @@ describe('light helpers', () => {
   it('gives every piece light a known look', () => {
     for (const lights of Object.values(PIECE_LIGHTS))
       for (const light of lights) expect(LIGHT_LOOK[light.kind]).toBeDefined()
+  })
+
+  it('gives a light to every decoration sold as one that shines at night', () => {
+    const shining = DECORATION.filter(({ effects }) => (effects as readonly DecorationEffect[]).includes('luz'))
+    for (const { id } of shining) expect(PIECE_LIGHTS[id], id).toBeDefined()
   })
 
   it('lights nearby pieces with one flickering bonfire flame and casts a wider, steadier pool below', () => {
