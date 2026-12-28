@@ -11,6 +11,10 @@ import {
   withinDoorReach,
   KNOCK_COOLDOWN_MS,
   type Knocked,
+  knockWords,
+  PUSH_SHEETS,
+  SOCIAL_MSG,
+  type FriendNotice,
   INTERIOR_MAP,
   estufaSideOf,
   estufaContext,
@@ -204,6 +208,8 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   private ownerId = ''
   private readonly lastDecoration = new Map<string, number>()
   private readonly lastKnock = new Map<string, number>()
+  /** When an owner on another map last heard of each visitor's knock. */
+  private readonly knockTold = new Map<string, number>()
   private farm!: FarmState
   private world!: FarmWorld
   /** The farm's own ground blockers: the map's, minus the wild pieces its owner cleared away. */
@@ -600,6 +606,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     const id = seat.auth.playerId
     if (now - (this.lastKnock.get(id) ?? -Infinity) < KNOCK_COOLDOWN_MS) return
     this.lastKnock.set(id, now)
+    if (!this.ownerClient()) this.tellAwayOwnerOfKnock(id, farmer.name)
     const owner =
       this.ownerClient()?.userData?.auth.name ?? (await this.deps.friends.nameOf(this.ownerId).catch(() => null))
     if (!owner || !this.state.farmers.has(client.sessionId)) return
@@ -608,6 +615,19 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       const other = this.state.farmers.get(peer.sessionId)
       if (other?.owner || other?.area === farmer.area) peer.send(TRAVEL_MSG.knocked, notice)
     }
+  }
+
+  /** An owner on another map hears it in the game, one out of the game on their phone; each visitor once in a while. */
+  private tellAwayOwnerOfKnock(visitorId: string, name: string): void {
+    const { notices, push } = this.deps
+    if (!notices.isConnected(this.ownerId)) {
+      void push?.tell(this.ownerId, PUSH_EVENT.knock, visitorId, knockWords(name))
+      return
+    }
+    const now = this.deps.now()
+    if (now - (this.knockTold.get(visitorId) ?? -Infinity) < PUSH_SHEETS[PUSH_EVENT.knock].quietMs) return
+    this.knockTold.set(visitorId, now)
+    notices.notify(this.ownerId, SOCIAL_MSG.doorKnock, { name } satisfies FriendNotice)
   }
 
   private barnDoor() {

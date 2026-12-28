@@ -10,7 +10,7 @@ import { onRoomMessage, type ListenableRoom } from './onRoomMessage'
 /**
  * What the server tells the player about friends wherever they play (#165): a request ("Rosa quer ser seu amigo") or
  * an answer, each a notice with its sound (a friend's gift too, #195); the book asks for the list again, so the medal's red dot and the menu's
- * count follow. Entering a map asks for the list too (requests that came while the player was away).
+ * count follow. A visitor's knock on their farmhouse door is told the same way. Entering a map asks for the list too (requests that came while the player was away).
  */
 export function listenForFriends(
   scene: Phaser.Scene,
@@ -29,6 +29,10 @@ export function listenForFriends(
   }
   onRoomMessage<FriendNotice>(room, SOCIAL_MSG.friendRequest, ({ name }) => tell(FRIENDS_TEXT.wantsFriend(name)))
   onRoomMessage<FriendNotice>(room, SOCIAL_MSG.friendAccepted, ({ name }) => tell(FRIENDS_TEXT.acceptedYou(name)))
+  onRoomMessage<FriendNotice>(room, SOCIAL_MSG.doorKnock, ({ name }) => {
+    notify(FRIENDS_TEXT.knocks(name), FRIENDS_ICON.door)
+    play(SOUND.notification)
+  })
   const gifts = giftNotices.get(room)
   if (!gifts) return
   // Building the HUD can precede the farmer's textures by seconds. Keep the queue
