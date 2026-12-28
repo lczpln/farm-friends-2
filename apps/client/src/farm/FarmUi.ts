@@ -59,6 +59,8 @@ export interface FarmUiParts {
   areaHold: (centreX: number, chipTop: number) => void
   /** "Jogar aqui" on the taken-over panel: play this farm again from this tab. */
   restart: () => void
+  /** The top of the buttons at the screen's bottom right (the level-up's tags stay off them). */
+  cornerTop: () => number
   /** The garden gate's sign, once made (the level-up's "Horta maior" flies to it, #140). */
   garden: () => LevelUpGarden | undefined
 }
@@ -168,6 +170,7 @@ export class FarmUi {
       farmerFeet: () => space.toScreen(player.sprite),
       hopFarmer: (look) => player.hop(look),
       raiseFarmer: (depth) => player.setRaised(depth),
+      cornerTop: parts.cornerTop,
       garden: parts.garden,
     })
     new FarmFeel(feedback, {

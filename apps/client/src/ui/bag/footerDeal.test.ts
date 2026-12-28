@@ -106,7 +106,9 @@ describe('footer names', () => {
       ...BAITS.map((bait) => bait.name),
     ]
     const tightWidth = (name: string) => labelWidth(name) + (name.length - 1) * BAG_SHEET.tightSpacing
-    const tooWide = names.filter((name) => tightWidth(name) > line)
+    // The sheet squeezes the longest name; past this its letters would no longer read as the others'.
+    const mostSqueezed = 0.94
+    const tooWide = names.filter((name) => tightWidth(name) * mostSqueezed > line)
     expect(tooWide).toEqual([])
   })
 })

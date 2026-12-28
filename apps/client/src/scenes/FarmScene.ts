@@ -631,6 +631,7 @@ export class FarmScene extends Phaser.Scene {
       },
       holdRod: () => this.touch.takeRod(),
       restart: () => this.onConnectionLost(),
+      cornerTop: () => this.cornerTop,
       garden: () => this.gardenGate,
     })
     const { hud, bag, toast, audio } = this.ui

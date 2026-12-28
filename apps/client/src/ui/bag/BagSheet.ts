@@ -296,7 +296,10 @@ export class BagSheet {
    */
   setFooter(content: FooterContent | undefined, rollMs: number = FOOTER_FEEL.rollMs): void {
     this.footerContent = content
-    this.footerName.setLetterSpacing(0).setText(content?.name ?? '')
+    this.footerName
+      .setLetterSpacing(0)
+      .setScale(1)
+      .setText(content?.name ?? '')
     this.writeReceipt(content?.receipt ?? [])
     this.clearAmountTint()
     this.amountRoll?.stop()
@@ -409,8 +412,11 @@ export class BagSheet {
       .setSize(right - left, BAG_SHEET.footerLine.width)
       .setAlpha(a)
     const label = fontMetrics(this.scene, LABEL_FONT_INFO_KEY)
-    // Keep the complete name (e.g. Casinha de joão-de-barro) on the narrower Bolsa and Baú papers.
-    if (this.footerName.width > right - left) this.footerName.setLetterSpacing(BAG_SHEET.tightSpacing)
+    // Keep the complete name (e.g. Semente de feijão-de-corda) on the narrower paper of a gift.
+    if (this.footerName.width > right - left) {
+      this.footerName.setLetterSpacing(BAG_SHEET.tightSpacing).setScale(1)
+      this.footerName.setScale(Math.min(1, (right - left) / this.footerName.width), 1)
+    }
     this.footerName.setPosition(left, footTop + footerNameBaseline - label.base).setAlpha(a)
 
     const dealBaseline = footTop + footerDealBaseline

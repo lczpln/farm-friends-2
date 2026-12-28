@@ -50,9 +50,10 @@ export class BagButton {
     return { ...this.rest }
   }
 
-  /** The disc's right edge and top at rest (the sheet rises from there). */
-  get corner(): { right: number; top: number } {
-    return { right: this.rest.x + this.disc.width / 2, top: this.rest.y - this.disc.height / 2 }
+  /** The disc's sides and top at rest (the sheet rises from there). */
+  get corner(): { left: number; right: number; top: number } {
+    const half = this.disc.width / 2
+    return { left: this.rest.x - half, right: this.rest.x + half, top: this.rest.y - this.disc.height / 2 }
   }
 
   /** Puts the disc in the screen's bottom right corner. */
