@@ -340,7 +340,7 @@ export class FarmTouch {
     }
     // A tap beside open bubbles only closes them (Lucas, 2026-12-10): the next tap opens new ones.
     if (p.bubbles.isOpen) {
-      if (!p.bubbles.isTurning) p.bubbles.close()
+      if (!p.bubbles.isTurning && !p.bubbles.isAsking) p.bubbles.close()
       return
     }
     if (estufa) {
@@ -587,7 +587,7 @@ export class FarmTouch {
       this.walkToUse(choice, () => p.sites.openSeedCrate())
     } else if (choice.action === ACTION.fish) p.sites.goFishing(choice.tile)
     else if (isWildAction(choice.action) && choice.pieceId !== undefined) {
-      if (fellsFruitTree(choice) && !choice.confirmed) this.askToFell()
+      if (fellsFruitTree(choice) && !choice.confirmed) this.askToFell(choice.pieceId)
       else this.goClear(choice.pieceId, choice.action)
     } else if (choice.action === ACTION.travel || choice.action === ACTION.goHome)
       this.goThrough(doorOfTarget(p.map, choice.target))
@@ -1070,8 +1070,12 @@ export class FarmTouch {
   }
 
   /** The "Cortar" bubble turns into the one that says what is lost, for a second tap. */
-  private askToFell(): void {
-    const { bubbles, audio } = this.parts
+  private askToFell(pieceId: number): void {
+    const { bubbles, audio, chores } = this.parts
+    if (chores.refuses(pieceId)) {
+      bubbles.close()
+      return
+    }
     const index = bubbles.shownOptions().findIndex(({ action }) => action === ACTION.chop)
     if (index < 0) return
     bubbles.morph(index, FELL_FRUIT_TREE_BUBBLES, 'arc')

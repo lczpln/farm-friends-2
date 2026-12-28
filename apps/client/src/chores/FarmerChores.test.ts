@@ -351,6 +351,17 @@ describe('FarmerChores', () => {
     expect(chores.isBusy).toBe(false)
   })
 
+  it('says why not before the player is asked twice, counting what waits already', () => {
+    farm.refusals.set(1, FARM_REFUSAL.bagFull)
+    farm.energyLeft = 5
+    farm.energyOf.set(2, 6)
+    expect(chores.refuses(1)).toBe(true)
+    expect(chores.refuses(2)).toBe(false)
+    wild(3)
+    expect(chores.refuses(2)).toBe(true)
+    expect(farm.log).toEqual(['no 1: bag-full', 'clear 3', 'no 2: no-energy'])
+  })
+
   it('says once that the Bolsa is full for all he passes over at once, and again when it stops him later', () => {
     for (const rock of [1, 2, 3, 4, 5]) wild(rock)
     for (const rock of [2, 3, 5]) farm.refusals.set(rock, FARM_REFUSAL.bagFull)
