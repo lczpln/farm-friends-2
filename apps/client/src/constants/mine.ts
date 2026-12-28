@@ -144,13 +144,19 @@ export const MINE_TEXT = {
  * farmer then hops out to where the room put them, in front of the cart. Rails run along the cart's long side (+u).
  */
 export const CART_RIDE_FEEL = {
-  outMs: 400,
-  inMs: 400,
+  outMs: 560,
+  inMs: 560,
   tiles: 5,
-  /** The farmer sits this far behind the cart's foot (tiles, along -v), so the tub hides the legs. */
-  seatBehind: 0.15,
-  /** The hop out of the cart onto the floor. */
-  hopOut: { crouchScaleY: 0.85, crouchMs: 80, flyMs: 260, lift: atDensity(10), landScaleY: 0.9, landMs: 120 },
+  frontFrame: 'zona-mina-cacamba-frente',
+  /** Height of the seated farmer's feet above the rails. */
+  seatLift: atDensity(11),
+  hopMs: 400,
+  hopHeight: atDensity(20),
+  /** Change pose in the air, with the boots clear of the near wall. */
+  rimCrossing: 0.5,
+  /** Keep the near wall opaque until the farmer has faded to avoid seeing boots through the boards. */
+  riderFadeStart: 0.5,
+  wallFadeStart: 0.8,
   /** The rails rattle the tub: it jumps up this much (px) on every rail joint, this often (tiles rolled). */
   rattlePx: atDensity(1),
   rattleEveryTiles: 0.35,
