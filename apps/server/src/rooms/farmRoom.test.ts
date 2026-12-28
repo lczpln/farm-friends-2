@@ -3960,7 +3960,7 @@ describe('village rooms', () => {
       doc.wallet.reis = first!.reis
       addItem(doc.inventory, 'lenha', first!.wood, 0)
       addItem(doc.inventory, 'pedra', first!.stone, 0)
-      const station = world.map.pieces.find((piece) => piece.piece === 'estacao')!
+      const station = worlds.of(doc.farm.biome).map.pieces.find((piece) => piece.piece === 'estacao')!
       const at = { u: Math.floor(station.position.x) + 0.5, v: Math.floor(station.position.y) + 0.5 }
       doc.wilds[doc.wildGrowth.nextId++] = { stage: 'arvore_nova', hits: 0, regrowAt: null, at }
       const post = maps.village.spawns.get(npcSpawn('cedinho', 'posto'))!
