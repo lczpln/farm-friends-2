@@ -327,8 +327,8 @@ export class MovePiece {
   private buildStation() {
     const { walker, shadows, audio } = this.p
     const farm = this.farm()
-    // Beside the farmer, never over him.
-    const beside = vec2(walker.position.x + 1, walker.position.y + 1)
+    // Beside the farmer on the screen, never over or before him.
+    const beside = vec2(walker.position.x + 1, walker.position.y - 1)
     const site = this.nearestFree((at) => stationCandidate(farm, at), beside)
     if (!site) return
     const { piece, ref, refusal } = site
