@@ -445,6 +445,83 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
     { kind: 'lanternGround', x: -112, y: 6 },
     { kind: 'groundPool', x: -78, y: 22 },
   ],
+  // The coop and the barn by size: each window, then the light before the front ones and along the side wall.
+  galinheiro_4: [
+    { kind: 'window', x: -53, y: -50 },
+    { kind: 'window', x: 12, y: -19 },
+    { kind: 'window', x: 60, y: -28 },
+    { kind: 'windowGround', x: -66, y: 6 },
+    { kind: 'windowGround', x: 0, y: 38 },
+    { kind: 'windowGround', x: 72, y: 32 },
+  ],
+  galinheiro_8: [
+    { kind: 'window', x: -61, y: -53 },
+    { kind: 'window', x: 19, y: -13 },
+    { kind: 'window', x: 76, y: -19 },
+    { kind: 'windowGround', x: -74, y: 4 },
+    { kind: 'windowGround', x: 8, y: 44 },
+    { kind: 'windowGround', x: 88, y: 38 },
+  ],
+  galinheiro_12: [
+    { kind: 'window', x: -69, y: -58 },
+    { kind: 'window', x: 28, y: -11 },
+    { kind: 'window', x: 92, y: -11 },
+    { kind: 'window', x: 126, y: -29 },
+    { kind: 'windowGround', x: -82, y: -2 },
+    { kind: 'windowGround', x: 16, y: 46 },
+    { kind: 'groundPool', x: 121, y: 38 },
+  ],
+  'celeiro-animais_4': [
+    { kind: 'window', x: -67, y: -64 },
+    { kind: 'window', x: 26, y: -17 },
+    { kind: 'window', x: 64, y: -21 },
+    { kind: 'window', x: 95, y: -36 },
+    { kind: 'windowGround', x: -82, y: -2 },
+    { kind: 'windowGround', x: 14, y: 42 },
+    { kind: 'groundPool', x: 92, y: 36 },
+  ],
+  'celeiro-animais_8': [
+    { kind: 'window', x: -75, y: -67 },
+    { kind: 'window', x: 35, y: -14 },
+    { kind: 'window', x: 80, y: -14 },
+    { kind: 'window', x: 110, y: -28 },
+    { kind: 'window', x: 140, y: -43 },
+    { kind: 'windowGround', x: -90, y: -8 },
+    { kind: 'windowGround', x: 22, y: 47 },
+    { kind: 'groundPool', x: 122, y: 37 },
+  ],
+  'celeiro-animais_12': [
+    { kind: 'window', x: -82, y: -71 },
+    { kind: 'window', x: 43, y: -10 },
+    { kind: 'window', x: 95, y: -5 },
+    { kind: 'window', x: 127, y: -20 },
+    { kind: 'window', x: 156, y: -35 },
+    { kind: 'window', x: 187, y: -50 },
+    { kind: 'windowGround', x: -96, y: -12 },
+    { kind: 'windowGround', x: 30, y: 51 },
+    { kind: 'groundPool', x: 122, y: 52 },
+    { kind: 'groundPool', x: 183, y: 22 },
+  ],
+  // Up in the tree: its light falls on the boards of the porch, not on the ground far below.
+  'casa-na-arvore': [
+    { kind: 'window', x: -7, y: -96 },
+    { kind: 'windowGround', x: -18, y: -66 },
+  ],
+  // White walls, as the village's chapel: candlelight, or a house window's glow would burn them out.
+  'capela-de-quintal': [
+    { kind: 'chapelOculus', x: -40, y: -57 },
+    { kind: 'chapelWindow', x: 17, y: -15 },
+    { kind: 'chapelWindow', x: 40, y: -30 },
+    { kind: 'chapelWindow', x: 64, y: -45 },
+    { kind: 'groundPool', x: 52, y: 30 },
+  ],
+  'moinho-de-vento': [
+    { kind: 'chapelOculus', x: 10, y: -88 },
+    { kind: 'chapelOculus', x: -40, y: -39 },
+    { kind: 'chapelOculus', x: 6, y: -25 },
+    { kind: 'chapelOculus', x: 46, y: -40 },
+    { kind: 'windowGround', x: 8, y: 38 },
+  ],
   // Vila do Sino: the ruins (capela, torre, coreto) stay dark until they are restored.
   capela_restaurada: [
     // In the order they are lit as the chapel is restored, each window with its light on the grass.

@@ -1,4 +1,4 @@
-import { PLACED_PIECE_FIRST_ID, isDecorationId, GROUND_TERRAIN, type GameMap } from '@ff2/shared'
+import { PLACED_PIECE_FIRST_ID, isBuildingFrame, isDecorationId, GROUND_TERRAIN, type GameMap } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { DEBUG_HOUR } from '../debug/debugFlags'
 import type { GroundLayer } from '../world/GroundLayer'
@@ -16,6 +16,7 @@ import { Weather } from '../world/Weather'
 import type { SkyWatch } from '../world/SkyWatch'
 import { WorldLighting } from '../world/WorldLighting'
 import { litGroundOfMap } from '../world/worldBounds'
+import { BuildingLights } from './BuildingLights'
 
 type Foot = { x: number; y: number }
 
@@ -26,6 +27,8 @@ type Foot = { x: number; y: number }
 export class FarmWorldLook {
   readonly lighting: WorldLighting
   readonly occlusion: OcclusionFade
+  /** The coop's and the barn's windows, which come and go with the building. */
+  readonly buildingLights: BuildingLights
   private readonly grass: GrassBends
   private readonly ambient: AmbientLife
   /** The server's sky over the farm (#304). */
@@ -50,9 +53,12 @@ export class FarmWorldLook {
     // Placed lights move and disappear with their decoration.
     this.lighting.addPieceLights(
       pieceImages.filter(
-        (image, index) => !isDecorationId(image.name) || map.pieces[index]!.id < PLACED_PIECE_FIRST_ID,
+        (image, index) =>
+          !isBuildingFrame(image.name) &&
+          (!isDecorationId(image.name) || map.pieces[index]!.id < PLACED_PIECE_FIRST_ID),
       ),
     )
+    this.buildingLights = new BuildingLights(this.lighting)
     this.water = PaintedWater.over(scene, groundLayer, this.lighting, floatNow)
     this.ambient = new AmbientLife(scene, pieceImages, { bank: waterLife.bank })
     this.weather = new Weather({
