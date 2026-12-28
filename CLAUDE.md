@@ -726,6 +726,7 @@ it was drawn by the same artist as that house.
   and `SOUND.paperCloses`.
 - `farm/SeedCrate` and `village/LurdinhaStall` share `farm/shopActions.buyAction` with the carpenter. The selector
   respects stock, stack limit, balance and free room. Tia's Sementes and Vender tabs send `stallBuy` and `stallSell`.
+  Her seeds go from the newest one may buy to the oldest, then the silhouettes, the next to unlock first (`village/stallSeeds`, Lucas 2026-12-27).
   She buys only what is planted or picked (Lucas 2026-12-27, `lurdinhaBuys`); all the rest that sells goes to Danilo or the gate's stall.
   `stallUnitPrice` is everyone's price of one, rounded at the selected quality; `stallQuote` pays the sale.
 - Trades (Lucas 2026-12-25, "na hora e somando"): one show for every place that sells or buys, future ones too; never a second one

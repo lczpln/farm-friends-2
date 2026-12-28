@@ -1,5 +1,5 @@
 import type { Room } from '@colyseus/sdk'
-import { CROPS, cropOfSeed } from '@ff2/shared'
+import { cropOfSeed } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { BAG_TAB_ICON } from '../constants/ui'
@@ -12,6 +12,7 @@ import type { PlayerStore } from '../state/PlayerStore'
 import type { BagPanel, BagView } from '../ui/BagPanel'
 import type { FarmHud } from '../ui/FarmHud'
 import type { Toast } from '../ui/kit/Toast'
+import { stallSeeds } from './stallSeeds'
 import type { StallTrade } from './StallTrade'
 
 export interface LurdinhaStallParts {
@@ -38,7 +39,7 @@ export class LurdinhaStall {
         title: () => STALL_TEXT.seedsTab,
         emptyTitle: STALL_TEXT.emptySeeds,
         entries: () =>
-          CROPS.map((crop) => ({
+          stallSeeds(store.doc.progress.level).map((crop) => ({
             itemId: crop.seedId,
             quality: 0,
             qty: 0,
