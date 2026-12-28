@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import {
+  AREA_MUSIC,
   AUDIO_BUS_VOLUME,
   AUDIO_DETUNE_CENTS,
   AUDIO_FADE_MS,
@@ -25,6 +26,8 @@ export interface LevelLoop {
  * the next scene finishes its fade there, and a change in the menu keeps every fade where it is.
  */
 const fades = new WeakMap<Phaser.Sound.BaseSound, number>()
+/** One decoded area song costs ~26 MB. Keep only the most recent one, including across mine floors. */
+const lastAreaSong = new WeakMap<Phaser.Game, string>()
 
 /**
  * Plays the exported sounds: one-shots with a random variant and a small random pitch, and one music and one
@@ -83,7 +86,7 @@ export class GameAudio {
     load.start()
   }
 
-/**
+  /**
    * Plays a one-shot: a random variant at a small random pitch, or at `semitones` exactly when given (a rising
    * row of actions, the stars' ticks).
    */
@@ -203,6 +206,20 @@ export class GameAudio {
   playMusic(id: string): void {
     if (this.wantedMusic === id) return
     this.wantedMusic = id
+    if (AREA_MUSIC.has(id)) {
+      const { game, cache } = this.scene
+      const previous = lastAreaSong.get(game)
+      // An outgoing WebAudioSound holds its own buffer until its crossfade ends.
+      if (previous && previous !== id) cache.audio.remove(previous)
+      lastAreaSong.set(game, id)
+      if (!cache.audio.exists(id)) {
+        // If dusk came during the download only the latest request may play or stay decoded.
+        this.load([id], () => {
+          if (lastAreaSong.get(game) !== id) cache.audio.remove(id)
+        })
+        return
+      }
+    }
     this.startLoops()
   }
 

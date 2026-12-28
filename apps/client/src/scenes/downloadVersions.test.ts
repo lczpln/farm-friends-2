@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { downloadVersions } from './downloadVersions'
 import type { AssetPack } from '../entities/characterPack'
 import type { SoundManifest } from '../audio/soundManifest'
+import { AREA_MUSIC } from '../constants/audio'
 import { sceneSoundIds } from '../audio/sceneSounds'
 import { soundsFor } from '../audio/soundManifest'
 
@@ -111,6 +112,8 @@ it('includes all biomes, village, mine, trail and decorations and only asks for 
     readFileSync(new URL('../../public/assets/audio/manifest.json', import.meta.url), 'utf8'),
   ) as SoundManifest
   const ids = sceneSoundIds()
+  // The map asks for only its current tune. These must not add nine songs to installation.
+  expect(ids.filter((id) => AREA_MUSIC.has(id))).toEqual([])
   expect(ids.filter((id) => !audio.sounds[id] && !audio.variants[id])).toEqual([])
   expect(soundsFor(audio, ids)).toEqual(
     expect.arrayContaining([

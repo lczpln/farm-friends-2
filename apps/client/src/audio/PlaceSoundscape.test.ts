@@ -3,9 +3,17 @@ import type { GameAudio } from './GameAudio'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { BIOMES } from '@ff2/shared'
-import { farmSounds, SOUND, VILLAGE_SOUNDS } from '../constants/audio'
+import {
+  AREA_MUSIC,
+  farmSounds,
+  FOREST_MUSIC,
+  mineMusicAt,
+  SOUND,
+  TRAIL_MUSIC,
+  VILLAGE_SOUNDS,
+} from '../constants/audio'
 import type { SoundManifest } from './soundManifest'
-import { PlaceSoundscape, soundLookAt } from './PlaceSoundscape'
+import { musicAt, PlaceSoundscape, soundLookAt } from './PlaceSoundscape'
 
 const at = (hour: number, minute = 0) => hour * 60 + minute
 
@@ -19,6 +27,35 @@ describe('place soundscape', () => {
     expect(soundLookAt(VILLAGE_SOUNDS, at(22)).ambience).toBe('amb_vila_noite')
   })
 
+  it('changes outdoor music at the farm boundaries, including the middle of the Morro dusk bed', () => {
+    const hours = [at(5, 59), at(6), at(17, 59), at(18)]
+    expect(hours.map((m) => musicAt(FOREST_MUSIC, m))).toEqual(['morro_noite', 'morro_dia', 'morro_dia', 'morro_noite'])
+    expect(hours.map((m) => musicAt(TRAIL_MUSIC, m))).toEqual([
+      'trilha_noite',
+      'trilha_dia',
+      'trilha_dia',
+      'trilha_noite',
+    ])
+    expect(hours.map((m) => soundLookAt(VILLAGE_SOUNDS, m).music)).toEqual([
+      'vila_noite',
+      'vila_dia',
+      'vila_dia',
+      'vila_noite',
+    ])
+  })
+
+  it('changes mine music at floors 16 and 26 and keeps the deep cue beyond 30', () => {
+    expect([1, 15, 16, 25, 26, 30, 31].map(mineMusicAt)).toEqual([
+      'mina_entrada',
+      'mina_entrada',
+      'mina_cristais',
+      'mina_cristais',
+      'mina_profundezas',
+      'mina_profundezas',
+      'mina_profundezas',
+    ])
+  })
+
   it('plays only exported sounds, on every farm biome and in the village', () => {
     const url = new URL('../../public/assets/audio/manifest.json', import.meta.url)
     const manifest = JSON.parse(readFileSync(url, 'utf8')) as SoundManifest
@@ -27,6 +64,10 @@ describe('place soundscape', () => {
       .flatMap((place) => PlaceSoundscape.soundIds(place))
       .filter((id) => !manifest.sounds[id] && !manifest.variants[id])
     expect(missing).toEqual([])
+    expect(AREA_MUSIC.size).toBe(9)
+    for (const id of AREA_MUSIC) {
+      expect(manifest.sounds[id], id).toMatchObject({ kind: 'music', bus: 'music', loop: true })
+    }
   })
 })
 

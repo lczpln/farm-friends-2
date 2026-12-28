@@ -4,7 +4,11 @@ import { GameAudio } from './GameAudio'
 import { AUDIO_BUS_VOLUME, ENTRY_MUSIC, FARM_MUSIC, JINGLE_DUCK, SOUND } from '../constants/audio'
 
 vi.mock('phaser', () => ({
-  default: { Scenes: { Events: { SHUTDOWN: 'shutdown' } }, Sound: { Events: { COMPLETE: 'complete' } } },
+  default: {
+    Loader: { Events: { COMPLETE: 'complete' } },
+    Scenes: { Events: { SHUTDOWN: 'shutdown' } },
+    Sound: { Events: { COMPLETE: 'complete' } },
+  },
 }))
 
 it('reverses a fading greenhouse ambience on a quick return and disposes both loops on shutdown', () => {
@@ -94,4 +98,52 @@ it("raises the creation screens' soft music into the farm without starting it ov
   audio.playMusic(FARM_MUSIC.night)
   expect(day.setVolume).toHaveBeenLastCalledWith(0)
   expect(add).toHaveBeenCalledOnce()
+})
+
+it('queues only the current area music, ignores a late day cue and reuses the night loop without touching ambience', () => {
+  const sounds = Object.fromEntries(
+    ['morro_dia', 'morro_noite', 'mina_entrada'].map((id) => [id, { bus: 'music', urls: [id + '.m4a'] }]),
+  )
+  const cached = new Set(['amb_morro_cigarras'])
+  const complete: Array<() => void> = []
+  const load = {
+    setPath: vi.fn(),
+    audio: vi.fn(),
+    start: vi.fn(),
+    once: (_event: string, fn: () => void) => complete.push(fn),
+  }
+  const add = vi.fn((key: string) => ({ key, play: vi.fn(), destroy: vi.fn() }))
+  const scene = {
+    load,
+    cache: {
+      json: { get: () => ({ sounds, variants: {} }) },
+      audio: { exists: (id: string) => cached.has(id), remove: (id: string) => cached.delete(id) },
+    },
+    game: { registry: new Map(), sound: {} },
+    events: { once: vi.fn() },
+    sound: { add },
+    tweens: { add: () => ({ stop: vi.fn() }) },
+  } as unknown as Phaser.Scene
+  const audio = new GameAudio(scene)
+  audio.playAmbience('amb_morro_cigarras')
+  audio.playMusic('morro_dia')
+  audio.playMusic('morro_dia')
+  expect(load.audio.mock.calls).toEqual([['morro_dia', 'morro_dia.m4a']])
+  audio.playMusic('morro_noite')
+  cached.add('morro_dia').add('morro_noite')
+  complete.splice(0).forEach((fn) => fn())
+  audio.playMusic('morro_noite')
+  expect(add.mock.calls.map(([id]) => id)).toEqual(['amb_morro_cigarras', 'morro_noite'])
+  expect(cached).toEqual(new Set(['amb_morro_cigarras', 'morro_noite']))
+  audio.stopAll()
+  expect(add.mock.results.every(({ value }) => value.destroy.mock.calls.length === 1)).toBe(true)
+  const next = new GameAudio(scene)
+  next.playMusic('morro_noite')
+  expect(load.audio).toHaveBeenCalledTimes(2)
+  next.playMusic('mina_entrada')
+  expect(cached.has('morro_noite')).toBe(false)
+  next.stopAll()
+  cached.add('mina_entrada')
+  complete.splice(0).forEach((fn) => fn())
+  expect(add).toHaveBeenCalledTimes(3)
 })

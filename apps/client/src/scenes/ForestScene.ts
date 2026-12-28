@@ -36,10 +36,11 @@ import { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
 import { StarReveal } from '../ui/StarReveal'
 import Phaser from 'phaser'
 import { GameAudio } from '../audio/GameAudio'
+import { musicAt } from '../audio/PlaceSoundscape'
 import { WeatherSounds } from '../audio/WeatherSounds'
 import { SceneChores } from '../chores/SceneChores'
 import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
-import { BOARDED_MOUTH_SOUND, SOUND } from '../constants/audio'
+import { BOARDED_MOUTH_SOUND, FOREST_MUSIC, SOUND } from '../constants/audio'
 import { SKETCH_SOUNDS } from '../constants/rainSketch'
 import { FARM_REFRESH_MS } from '../constants/farm'
 
@@ -580,6 +581,7 @@ export class ForestScene extends Phaser.Scene {
     this.weatherSounds.update(deltaMs, this.store.now(), this.lighting.hour.minute)
     this.hud.updateClock(this.lighting.hour, this.sky)
     this.shadows.update(this.lighting.hour.minute, this.lighting.hour)
+    this.audio.playMusic(musicAt(FOREST_MUSIC, this.lighting.hour.minute))
     this.work.ambience(this.lighting.hour.minute)
   }
 

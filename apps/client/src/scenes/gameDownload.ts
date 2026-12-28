@@ -1,9 +1,11 @@
 import Phaser from 'phaser'
 import versions, { revision } from 'virtual:asset-versions'
 import type { SoundManifest } from '../audio/soundManifest'
+import { AREA_MUSIC, AUDIO_PATH } from '../constants/audio'
 import type { AssetPack } from '../entities/characterPack'
 import { syncAssets } from './assetCache'
 import { downloadVersions } from './downloadVersions'
+import { versionedUrl } from './versionedUrl'
 
 // E2E and perf use disposable browser contexts. Load the assets they actually visit
 // without installing a worker and downloading the full game for every fresh player.
@@ -90,7 +92,14 @@ export async function downloadGame(
         throw new Error('Service worker unavailable')
       }
       const name = 'ff2-assets:' + worker.scope
-      const sync = async () => syncAssets(await caches.open(name), worker.scope, wanted, progress, canPrune)
+      // The worker caches these on the first visit only. Prune obsolete hashes as usual.
+      const keep = new Set<string>()
+      for (const id of AREA_MUSIC) {
+        for (const url of audio.sounds[id]?.urls ?? []) {
+          keep.add(new URL(versionedUrl(AUDIO_PATH + url, versions), worker.scope).href)
+        }
+      }
+      const sync = async () => syncAssets(await caches.open(name), worker.scope, wanted, progress, canPrune, keep)
       if (navigator.locks) await navigator.locks.request(name, sync)
       else await sync()
       return

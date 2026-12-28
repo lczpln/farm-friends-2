@@ -78,3 +78,15 @@ it('handles a quota failure without announcing completion or pruning other files
   expect(progress.mock.calls).toEqual([[0.5]])
   expect(files).toEqual(new Set([old, map]))
 })
+
+it('retains played music across launches without installing unvisited cues or keeping old versions', async () => {
+  const { cache, files } = storage()
+  const song = base + 'assets/audio/music/mina_entrada.m4a?v='
+  files.add(song + 'old').add(song + 'new')
+  const keep = new Set([song + 'new', base + 'assets/audio/music/mina_cristais.m4a?v=new'])
+  const fetch = vi.fn()
+  vi.stubGlobal('fetch', fetch)
+  await syncAssets(cache, base, { 'maps/farm.tmj': 'same' }, vi.fn(), async () => true, keep)
+  expect(files).toEqual(new Set([map, song + 'new']))
+  expect(fetch).not.toHaveBeenCalled()
+})
