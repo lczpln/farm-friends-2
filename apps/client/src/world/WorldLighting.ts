@@ -7,6 +7,7 @@ import {
   DAYLIGHT_NEUTRAL,
   FLICKER_STEP_MS,
   GLOW_ATLAS_KEY,
+  HOUSE_LIGHTS,
   LIGHT_LOOK,
   LIGHT_MAP_DEPTH,
   LIGHT_MAP_SHARE,
@@ -70,6 +71,14 @@ interface CarriedLight {
   phase: number
   /** Its additive halo, for kinds that have one (a lantern's glass and its pool). */
   bloom?: Phaser.GameObjects.Image
+  /** Its size beside its look's, smaller with another piece close in front (LightCover); 0 = behind it, out. */
+  size: number
+}
+
+/** Knows which piece stands before which (OcclusionFade); `version` changes when one of them does. */
+export interface LightCover {
+  readonly version: number
+  clearShare(behind: Phaser.GameObjects.Image, x: number, y: number, radiusX: number, radiusY: number): number
 }
 
 /** What a place's light is held at instead of the clock's and the real moon's. */
@@ -121,7 +130,7 @@ export class WorldLighting {
   /** Reused for the sky's dithered band edges (normal blend, from the top-left corner). */
   private readonly skyDitherStamp = { tint: 0xffffff, alpha: 1, originX: 0, originY: 0 }
   /** Reused for every stamp so a frame allocates nothing. */
-  private readonly stamp = { tint: 0xffffff, alpha: 1, blendMode: Phaser.BlendModes.ADD }
+  private readonly stamp = { tint: 0xffffff, alpha: 1, scale: 1, blendMode: Phaser.BlendModes.ADD }
   /** What the map was last drawn for; NaN forces a redraw. */
   private readonly last = {
     colour: NaN,
@@ -138,6 +147,9 @@ export class WorldLighting {
   private lastFlickerStep = -1
   /** Lights that move with someone: the farmer's glow, Danilo's lantern. */
   private readonly carried: CarriedLight[] = []
+  private cover?: LightCover
+  /** The cover's version the lights were last looked over for; NaN looks again. */
+  private coverVersion = NaN
   private readonly atmosphere: Atmosphere
   /** The pieces lit by their normal maps: the hour's sun and the lamps. */
   private readonly pieceLighting: PieceLighting
@@ -192,6 +204,7 @@ export class WorldLighting {
   }
 
   private inArea(light: PlacedLight | CarriedLight): boolean {
+    if ('size' in light && light.size === 0) return false
     return !this.interiorLights || this.interiorLights.includes(light) || light.kind === 'carried'
   }
 
@@ -270,8 +283,10 @@ export class WorldLighting {
       kind: this.kindOnGround(light.kind, target.x + light.x, target.y + light.y),
       phase: ((this.lights.length + i) * PHASE_STEP) % 1,
       bloom: this.addBloom(target.x + light.x, target.y + light.y, light.kind),
+      size: 1,
     }))
     this.carried.push(...added)
+    this.coverVersion = NaN
     this.last.carried = NaN
     return () => {
       for (const light of added) {
@@ -290,6 +305,28 @@ export class WorldLighting {
       pools()
       lamps()
     }
+  }
+
+  /** Keeps the houses' light off the pieces that stand before them, from now on. */
+  coverWith(cover: LightCover): void {
+    this.cover = cover
+    this.coverVersion = NaN
+  }
+
+  /** Looks again at the house lights behind another piece, only when a light or a piece changed. */
+  private fitHouseLights(): void {
+    if (!this.cover || this.cover.version === this.coverVersion) return
+    this.coverVersion = this.cover.version
+    for (const light of this.carried) {
+      const place = HOUSE_LIGHTS[light.kind]
+      if (!place) continue
+      const piece = light.target as Phaser.GameObjects.Image
+      // A light on the ground asks for its middle only.
+      const { radiusX, radiusY } = place === 'glass' ? LIGHT_LOOK[light.kind] : { radiusX: 0, radiusY: 0 }
+      light.size = this.cover.clearShare(piece, piece.x + light.x, piece.y + light.y, radiusX, radiusY)
+      light.bloom?.setScale(light.size)
+    }
+    this.last.carried = NaN
   }
 
   /** The clouds over the place (#304): 0 a clear sky, up to 1 all the way to CLOUD_LIGHT.colour; `storm` 0..1 (STORM_LIGHT). */
@@ -359,6 +396,7 @@ export class WorldLighting {
     this.pieceLighting.update(minute, lights, colour)
     for (const sprite of this.nightEffects) sprite.setVisible(!this.interiorLights && lights >= LAMPS_LIT_FROM)
     this.atmosphere.update(night, !!this.interiorLights)
+    this.fitHouseLights()
     this.updateBloom(lights)
     const plainSky = this.skyLight.top === DAYLIGHT_NEUTRAL && this.skyLight.horizon === DAYLIGHT_NEUTRAL
     const plainDay = colour === DAYLIGHT_NEUTRAL && glow === 0 && lights === 0 && plainSky
@@ -456,6 +494,7 @@ export class WorldLighting {
       stamp.tint = look.colour
       const shine = strength * flickerAt(timeMs, look.flicker, light.phase, look.flickerSpeed)
       stamp.alpha = look.strength * shine * LIGHT_MAP_SHARE
+      stamp.scale = 'size' in light ? light.size : 1
       map.stamp(GLOW_ATLAS_KEY, light.kind, this.pool.x, this.pool.y, stamp)
       this.drawn++
       if (look.flicker > 0) this.flameDrawn = true

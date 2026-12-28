@@ -51,12 +51,15 @@ function night(minute = 22 * 60, grassAt?: (x: number) => boolean, phase: MoonPh
     stamp: vi.fn(),
     render: vi.fn(),
   }
+  const halo: Record<string, unknown> = {}
+  for (const call of ['setDepth', 'setBlendMode', 'setTint', 'setVisible', 'setPosition', 'setAlpha', 'setScale'])
+    halo[call] = () => halo
   const scene = {
     time,
     cameras: { main: camera },
     scale: { ...bounds, on: vi.fn() },
     events: { once: vi.fn() },
-    add: { renderTexture: () => map },
+    add: { renderTexture: () => map, image: () => halo },
   } as unknown as Phaser.Scene
   const light = new WorldLighting(scene, { bounds, grassAt }, { minute, moon: moonInPhase(phase) })
   function pan(x: number) {
@@ -197,4 +200,33 @@ it('keeps a mine torch pool anchored and flickering only while visible', () => {
     200 + LIGHT_SHAKE_PAD,
     expect.anything(),
   )
+})
+
+it("keeps a house's light off a piece in front, and gives it back once that piece is gone", () => {
+  const { light, map, pan } = night()
+  const cover = {
+    version: 0,
+    share: 0.5,
+    clearShare: (_: unknown, _x: number, _y: number, radius: number) => (radius ? cover.share : +(cover.share > 0)),
+  }
+  light.coverWith(cover)
+  light.carryLights({ x: 100, y: 300 }, [
+    { kind: 'window', x: 0, y: 0 },
+    { kind: 'windowGround', x: 0, y: 0 },
+    // Only a house's own light: a street lamp's circle goes round what stands in it.
+    { kind: 'lampGround', x: 0, y: 0 },
+  ])
+  let sizes: Record<string, number> = {}
+  // The stamp's settings are one object used again for every light.
+  map.stamp.mockImplementation((_, kind: string, _x, _y, { scale }: { scale: number }) => (sizes[kind] = scale))
+  const drawnWith = (share: number) => {
+    sizes = {}
+    cover.share = share
+    cover.version++
+    pan(0)
+    return sizes
+  }
+  expect(drawnWith(0.5)).toEqual({ window: 0.5, windowGround: 1, lampGround: 1 })
+  expect(drawnWith(0)).toEqual({ lampGround: 1 })
+  expect(drawnWith(1)).toEqual({ window: 1, windowGround: 1, lampGround: 1 })
 })
