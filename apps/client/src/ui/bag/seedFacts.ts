@@ -25,6 +25,12 @@ function cutSheet(scene: Phaser.Scene): void {
   TEAR_FOLDS.forEach(([x, y, width, height], fold) => sheet.add(foldFrame(fold), 0, x, y, width, height))
 }
 
+/** The card's own small clock, at the size it is drawn. */
+export function seedClock(scene: Phaser.Scene, x: number, y: number): Phaser.GameObjects.Image {
+  cutSheet(scene)
+  return scene.add.image(x, y, SEED_CARD_SCENE, 'clock')
+}
+
 /** Paints the sheet under the paper with what the seed asks for, as one picture, and returns its key. */
 export function paintSeedFacts(scene: Phaser.Scene, crop: CropSheet, label: ReceiptLabel): string {
   cutSheet(scene)

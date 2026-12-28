@@ -4,14 +4,15 @@ import { HUD_SCENE } from '../../constants/entryArt'
 import { HUD_FONT_KEY } from '../../constants/entry'
 import { PERK_TAG } from '../../constants/reputation'
 import { INFO_KEY, TEAR_HOLE } from '../../constants/seedTear'
-import { DURATION_ICON } from '../duration'
 import { addIcon } from '../icons'
-import { paintSeedFacts, type ReceiptLabel } from './seedFacts'
+import { paintSeedFacts, seedClock, type ReceiptLabel } from './seedFacts'
 import type { TearState } from './tearPose'
 import { roleTag } from './roleTag'
 import { TornPaper } from './TornPaper'
 
 export const SEED_HERO_X = 37
+/** The Bolsa's rows under the kind's slip: the clock starts with the slip, both lines with the first word. */
+const BASE_TIME = { clockX: 83, wordsX: 100, max: 138, y: [325, 352] } as const
 
 /**
  * A seed's receipt: its kind (Lucas 2026-12-28) over its base time (the Bolsa) or, in a shop, its price rows (`front`, #648), on paper that the "i"
@@ -34,9 +35,11 @@ export function seedCard(
   paper.add([
     hero.setX(SEED_HERO_X),
     ...(front ?? [
-      addIcon(scene, 88, 326, DURATION_ICON).setDisplaySize(25, 25),
-      label('Tempo base', 166, 325, 119),
-      label(formatDuration(crop.growMs), 151, 352, 138),
+      seedClock(scene, BASE_TIME.clockX, BASE_TIME.y[0]),
+      ...['Tempo base', formatDuration(crop.growMs)].map((words, row) => {
+        const written = label(words, 0, BASE_TIME.y[row]!, BASE_TIME.max)
+        return written.setX(written.x + BASE_TIME.wordsX + Math.round(written.displayWidth / 2))
+      }),
     ]),
     roleTag(scene, crop.role),
   ])
