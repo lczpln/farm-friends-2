@@ -25,6 +25,7 @@ function stationOn(view: RepairsView, repairInProgress?: { repair: 'estacao'; le
     map: { pieces: [piece] } as unknown as GameMap,
     pieceImages: [stationImage()],
     view: () => view,
+    inHand: () => false,
     site: { sync: vi.fn(), repairInProgress },
     house: { sync: vi.fn() },
     shadows: { replace: vi.fn() },

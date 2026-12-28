@@ -41,6 +41,8 @@ export interface RepairPiecesParts {
   shadows: GroundShadows
   /** The farm's repairs now: the owner's doc, or the room's view for a visitor. */
   view: () => RepairsView
+  /** The owner still has a new work in hand: nothing of its site shows before it lands. */
+  inHand: () => boolean
   /** A piece joins the things one taps under its repair's own target. */
   tappable: (piece: MapPiece, image: Phaser.GameObjects.Image, target: string) => void
   /** The ground blocks again (a mended bridge opens its deck). */
@@ -163,6 +165,7 @@ export class RepairPieces {
 
   /** Draws each piece at the farm's level when a level changed; a change after the first look blocks the ground again. */
   sync(): void {
+    if (this.parts.inHand()) return
     this.parts.site?.sync(this.pieces)
     const { levels, working } = this.parts.view()
     const active = this.site?.repairInProgress

@@ -800,6 +800,7 @@ export class FarmScene extends Phaser.Scene {
       pieceImages,
       shadows,
       view: () => this.repairsNow(),
+      inHand: () => !!this.mover?.holdsWork,
       tappable: (piece, image, target) =>
         this.interactions.addPiece(piece, image, target, session.canWork && isMovablePiece(piece)),
       reblock: () => this.clearing.reblockGround(),
@@ -1238,6 +1239,7 @@ export class FarmScene extends Phaser.Scene {
           }
         },
         landed: (piece) => moved(this.map.pieces.indexOf(piece)),
+        workLanded: () => this.repairPieces?.sync(),
       })
     }
     let scaffold: Phaser.GameObjects.Image | undefined

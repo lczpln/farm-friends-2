@@ -84,6 +84,8 @@ interface MoveParts {
   cancel: () => void
   liftGarden: (piece: MapPiece) => { group: Phaser.GameObjects.Container; bica: MapPiece | undefined; land: () => void }
   landed: (piece: MapPiece, image: Phaser.GameObjects.Image) => void
+  /** A work left the hand: what waited for it (`holdsWork`) may show. */
+  workLanded: () => void
 }
 
 interface Drag {
@@ -132,6 +134,11 @@ export class MovePiece {
 
   get building() {
     return !!this.move?.build && this.move.phase !== 'landing'
+  }
+
+  /** A work is in hand until it touches the ground: its scaffold and bar wait for that. */
+  get holdsWork() {
+    return !!this.move?.build
   }
 
   get active() {
@@ -647,6 +654,7 @@ export class MovePiece {
           }
         } else if (resolved && 'texture' in m.image) this.p.landed(m.piece, m.image)
         this.move = undefined
+        if (m.build) this.p.workLanded()
       },
     )
   }
