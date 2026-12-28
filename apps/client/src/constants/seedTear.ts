@@ -105,10 +105,10 @@ export const SEED_FACT_TEXT = {
   growth: (time: string) => `Cresce em ${time}`,
   climate: (minC: number, maxC: number) => `${minC} a ${maxC} °C`,
   water: { low: 'Baixa', medium: 'Média', high: 'Alta' } satisfies Record<WaterNeed, string>,
-  /** The last line: what a crop with a role is good for beside the others of its Nível (#324), else what slows it. */
+  /** The last line: what the crop's kind is good for beside the others of its Nível (#324), as the wiki says it. */
   note: {
-    steady: 'Frio ou seca atrasam',
-    fast: 'Boa para voltar logo',
+    steady: 'Rende bem em tudo',
+    fast: 'Mais réis por hora',
     slow: 'Mais réis por colheita',
     xp: 'Mais XP, menos réis',
   } satisfies Record<CropRole, string>,

@@ -8,12 +8,13 @@ import { DURATION_ICON } from '../duration'
 import { addIcon } from '../icons'
 import { paintSeedFacts, type ReceiptLabel } from './seedFacts'
 import type { TearState } from './tearPose'
+import { roleTag } from './roleTag'
 import { TornPaper } from './TornPaper'
 
 export const SEED_HERO_X = 37
 
 /**
- * A seed's receipt: its base time (the Bolsa) or, in a shop, its price rows (`front`, #648), on paper that the "i"
+ * A seed's receipt: its kind (Lucas 2026-12-28) over its base time (the Bolsa) or, in a shop, its price rows (`front`, #648), on paper that the "i"
  * tears off its facts (Lucas 2026-12-26), with its price `tag`. The torn sheet covers the rows until it closes and never takes a touch
  * from the action, the stepper or the grid. `tear` is the caller's: a receipt drawn anew goes on from there.
  */
@@ -33,10 +34,11 @@ export function seedCard(
   paper.add([
     hero.setX(SEED_HERO_X),
     ...(front ?? [
-      addIcon(scene, 88, 308, DURATION_ICON).setDisplaySize(29, 29),
-      label('Tempo base', 166, 308, 119),
-      label(formatDuration(crop.growMs), 151, 338, 138),
+      addIcon(scene, 88, 326, DURATION_ICON).setDisplaySize(25, 25),
+      label('Tempo base', 166, 325, 119),
+      label(formatDuration(crop.growMs), 151, 352, 138),
     ]),
+    roleTag(scene, crop.role),
   ])
   if (tag) paper.add(tag)
   const info = add.container()

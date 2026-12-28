@@ -65,8 +65,8 @@ const STRIKE = { colour: 0xd63a22, thick: 2, rise: 16, step: 2 } as const
 /** Where the rows stand, right of the item; a discounted purchase needs more width, its sum ending before the tag. */
 const ROWS = { x: 100, max: 188 } as const
 const DISCOUNT_ROWS = { heroX: 48, x: 88, max: 200, besideTag: 108 } as const
-/** A shop's price rows beside a seed: right of the moved hero and clear of the "i" (#648). */
-const QUOTE_ROWS = { x: 72, max: 160, taggedY: [312, 352], besideTag: 114, totalMax: 246 } as const
+/** A shop's price rows beside a seed, under its kind's slip: right of the moved hero and clear of the "i" (#648). */
+const QUOTE_ROWS = { x: 72, max: 160, y: [325, 352], besideTag: 114, totalMax: 246 } as const
 /** The small key at the header's right (#409): clear of the sheet's X, its pip ending with the grid's last column. */
 const QUICK = { x: 237, y: 21, width: 46, height: 44, iconShift: -1, pop: { from: 0, ms: 220 } } as const
 /** Its round key, the thief disc's size and rim, on the lighter paper of the quantity's keys. */
@@ -529,7 +529,7 @@ export class ShopControls {
   private quoteRows(lines: readonly BagLine[], tagged: boolean) {
     return lines.map((line, i) => {
       const total = i === lines.length - 1
-      const y = tagged ? QUOTE_ROWS.taggedY[i]! : infoY + Math.round((i - (lines.length - 1) / 2) * lineGap)
+      const y = QUOTE_ROWS.y[i]!
       const max = !tagged ? QUOTE_ROWS.max : total ? QUOTE_ROWS.totalMax : QUOTE_ROWS.besideTag
       const placed = this.line(line, y, false, QUOTE_ROWS.x, max)
       if (placed.coin) this.coin = placed.coin

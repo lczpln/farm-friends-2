@@ -145,20 +145,14 @@ export const CROP_STAT = {
   rain: 'Não gosta de chuva',
 } as const
 
-/** What a crop is good for (#324), beside the others of the same Nível. */
-export const CROP_ROLE_LABEL: Record<CropRole, string> = {
-  steady: 'Equilibrada',
-  fast: 'Rápida',
-  slow: 'Demorada',
-  xp: 'Mais XP',
+export const CROP_ROLES_TITLE = 'Qual semente escolher'
+/** What each kind of crop is good for (#324), beside the others of the same Nível; its name is `CROP_ROLE_LOOK`'s. */
+export const CROP_ROLE_GUIDE: Record<CropRole, string> = {
+  steady: 'Rende bem em tudo. Na dúvida, plante a mais nova que você tiver.',
+  fast: 'Fica pronta logo e dá mais lucro por hora. Boa para quem volta logo com energia sobrando, porque você planta mais vezes.',
+  slow: 'Dá mais lucro em cada colheita. Boa para plantar quando você vai demorar a voltar.',
+  xp: 'Rende um pouco menos em dinheiro e mais em XP. Boa para subir de nível.',
 }
-export const CROP_ROLES = {
-  title: 'Qual semente escolher',
-  steady: 'Equilibrada: rende bem em tudo. Na dúvida, plante a mais nova que você tiver.',
-  fast: 'Rápida: fica pronta logo e dá mais lucro por hora. Boa para quem volta logo com energia sobrando, porque você planta mais vezes.',
-  slow: 'Demorada: dá mais lucro em cada colheita. Boa para plantar quando você vai demorar a voltar.',
-  xp: 'Mais XP: rende um pouco menos em dinheiro e mais em XP. Boa para subir de nível.',
-} as const
 
 export const NUMBERS_TITLE = 'Para quem gosta de números'
 
