@@ -1,4 +1,5 @@
 import { duration } from './format'
+import { orchardRows } from './model/orchard'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import {
@@ -43,7 +44,7 @@ import { versionedArt } from '../versionedArt'
 import { askedWords, buildIndex, searchIndex } from './searchIndex'
 import { SYNONYMS } from './searchWords'
 import { buildRows, machineRows } from './model/buildings'
-import { BUILDINGS } from './guideTexts'
+import { BUILDINGS, MONTHS } from './guideTexts'
 
 const WIKI_DIR = import.meta.dirname
 
@@ -175,6 +176,7 @@ describe('timeline', () => {
     for (const dish of [...STOVE.recipes, ...OVEN.recipes]) add(dish.level, UNLOCK.dish(dish.name))
     for (const spot of OPEN_SPOTS) add(spot.level, UNLOCK.spot(spot.name))
     for (const step of CHEST_STEPS) add(step.level, UNLOCK.chest(step.slots))
+    for (const { tree } of orchardRows(MONTHS.length)) add(tree.level, UNLOCK.fruitTree(tree.name))
     add(MINE_OPEN_LEVEL, UNLOCK.mine)
     add(THEFT.minLevel, UNLOCK.theft)
     add(COW_NIVEL, UNLOCK.cow)
@@ -348,6 +350,7 @@ describe('smart search', () => {
     )
     expect([...searchIndex(page, 'prata').scores.keys()]).toEqual([0])
     expect(askedWords('quanto tempo demora a cenoura')).toEqual(['cenoura'])
+    expect(askedWords('árvores frutíferas')).toEqual(['frutifera'])
     expect(askedWords('horta 2')).toEqual(['segunda', 'horta'])
     expect(askedWords('como está o tempo')).toContain('tempo')
   })
@@ -362,6 +365,24 @@ describe('smart search', () => {
 it('keeps the readable duration text for both hour and multi-day clocks', () => {
   expect(duration(2 * HOUR_MS)).toBe('2 h')
   expect(duration(48 * HOUR_MS)).toBe('2 dias')
+})
+
+it('says how long every fruit tree takes after the first harvest, and joins a season over the new year', () => {
+  const rows = orchardRows(MONTHS.length)
+  const grape = rows.find(({ tree }) => tree.fruit === 'fruta-uva')!
+  expect([duration(grape.nextMs), duration(grape.nextOffSeasonMs)]).toEqual(['1 dia', '3 dias'])
+  expect(grape.season).toEqual([
+    { from: 12, to: 2 },
+    { from: 7, to: 8 },
+  ])
+  // Each row's runs cover its months and no other.
+  for (const { tree, season } of rows) {
+    const covered = season.flatMap(({ from, to }) => {
+      const length = ((to - from + MONTHS.length) % MONTHS.length) + 1
+      return Array.from({ length }, (_, i) => ((from - 1 + i) % MONTHS.length) + 1)
+    })
+    expect(covered).toEqual([...tree.months])
+  }
 })
 
 it('finds the picture of every tool at every tier, copper included (its icon id is still bronze)', () => {

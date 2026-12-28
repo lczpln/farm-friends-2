@@ -224,6 +224,9 @@ export const REPAIR_USE: Partial<Record<RepairId, string>> = {
   estufa: 'Cria canteiros protegidos do frio, do calor e da chuva. Cada melhoria amplia a área interna.',
   bica: 'Rega automaticamente a própria horta. Toque na bica da horta desejada para pedir o conserto ou uma melhoria — cada etapa alcança mais fileiras.',
 }
+/** January first. */
+export const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'] as const
+
 export const REPAIR_USE_TEXT = {
   title: 'Para que serve cada obra',
   /** Before the link to the subject of the recipes. */
@@ -232,8 +235,20 @@ export const REPAIR_USE_TEXT = {
   orchardTips: [
     `Plante a muda na grama livre, deixando pelo menos ${FRUIT_TREE_SPACING} espaços de distância de outra árvore frutífera. Não precisa regar.`,
     `A primeira colheita sempre nasce no prazo normal. Depois dela, fora da safra, a árvore demora ${FRUIT_OFF_MULTIPLIER} vezes mais para dar frutos e eles chegam no máximo a ${SEASON_STAR_CAP} estrelas.`,
+    'O prazo da próxima colheita só começa a contar quando você colhe. Fruta madura parada no pé não acumula.',
   ],
-  orchardHead: ['Fruta', 'Nível', 'Muda na feira', 'Primeira colheita', 'Frutos', 'Venda/un.'],
+  orchardHead: [
+    'Fruta',
+    'Nível',
+    'Muda na feira',
+    'Primeira colheita',
+    'Próximas, na safra',
+    'Próximas, fora da safra',
+    'Meses de safra',
+    'Frutos',
+    'Venda/un.',
+  ],
+  months: (from: string, to: string): string => `${from}\u00a0a\u00a0${to}`,
   orchardSearch: 'viveiro muda fruta frutífera pomar safra',
   greenhouse: (sizes: string): string => `Tamanho por etapa: ${sizes} canteiros.`,
   size: (side: number): string => `${side}\u00a0×\u00a0${side}`,

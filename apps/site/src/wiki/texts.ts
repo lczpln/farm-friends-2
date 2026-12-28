@@ -375,6 +375,7 @@ export const MINE = {
 export const UNLOCK = {
   theft: 'Roubo nas visitas',
   seed: (name: string): string => `Semente de ${name.toLowerCase()}`,
+  fruitTree: (name: string): string => `Frutífera · ${name}`,
   energy: (amount: number, total: number): string => `+${amount} de energia (total: ${total})`,
   garden: (cols: number, rows: number, plots: number): string => `Horta ${cols} × ${rows} (${plots} canteiros)`,
   chest: (slots: number): string => `Baú com ${slots} espaços`,

@@ -601,6 +601,10 @@ th {
   white-space: nowrap;
 }
 
+.wk-cabeca-quebra th {
+  white-space: normal;
+}
+
 td {
   padding: 6px 8px;
   border-bottom: 1px dashed rgba(48, 20, 15, 0.3);
