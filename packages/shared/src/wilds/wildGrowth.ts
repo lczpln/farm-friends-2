@@ -2,7 +2,7 @@ import { treeForFrame } from '../items/treeSapling'
 import { GARDEN_START } from '../farming/garden'
 import { fenceCellsOf, fenceLines } from '../farming/gardenFence'
 import { SECOND_BICA_ID } from '../layout/gardenLayout'
-import { bicaAtLevel } from '../repairs/repairPieces'
+import { bicaAtLevel, isEmptySite } from '../repairs/repairPieces'
 import type { Biome } from '../account/biomes'
 import { BIOME_PACE } from '../constants/biomePace'
 import { DAY_MS, HOUR_MS } from '../constants/time'
@@ -163,12 +163,14 @@ export function freeGrassNow(
 
 /**
  * The ground for growing with the doc's layout (#257): pieces the owner moved or placed take their new cells, not the
- * map's. The map's own (built once) while nothing moved.
+ * map's, and the empty site of the weather station takes none. The map's own (built once) when it already says all that.
  */
 export function growthGroundFor(doc: PlayerDoc, wilds: WildSpots): GrowthGround | undefined {
-  if (isLayoutEmpty(doc.layout) || !wilds.map) return undefined
+  if (!wilds.map) return undefined
+  const hasEmptySite = wilds.map.pieces.some((piece) => isEmptySite(piece, doc))
+  if (isLayoutEmpty(doc.layout) && !hasEmptySite) return undefined
   const map = withLayout(wilds.map, doc.layout)
-  const ground = growthGroundOf(map)
+  const ground = growthGroundOf(map, (piece) => isEmptySite(piece, doc))
   ground.fence = doc.layout.fence ?? []
   const second = doc.layout.secondGarden
   if (second) {

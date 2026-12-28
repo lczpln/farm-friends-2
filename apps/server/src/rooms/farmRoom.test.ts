@@ -3910,6 +3910,39 @@ describe('village rooms', () => {
   )
 
   it(
+    'builds the first weather station beside the tree planted on its empty site, not over it',
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(10)
+      const owner = await newFarmer('Meteorologista', 'Sítio do Barômetro')
+      const doc = store.getPlayer(owner.id)!
+      const [first] = REPAIRS.estacao
+      doc.progress.level = first!.nivel
+      doc.wallet.reis = first!.reis
+      addItem(doc.inventory, 'lenha', first!.wood, 0)
+      addItem(doc.inventory, 'pedra', first!.stone, 0)
+      const station = world.map.pieces.find((piece) => piece.piece === 'estacao')!
+      const at = { u: Math.floor(station.position.x) + 0.5, v: Math.floor(station.position.y) + 0.5 }
+      doc.wilds[doc.wildGrowth.nextId++] = { stage: 'arvore_nova', hits: 0, regrowAt: null, at }
+      const post = maps.village.spawns.get(npcSpawn('cedinho', 'posto'))!
+      doc.location = { mapId: MAP_ID.village, x: post.x, y: post.y + 1 }
+      const room = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      try {
+        const answers = inbox<RepairResultReply>(room, VILLAGE_MSG.repairResult)
+        room.send(VILLAGE_MSG.orderRepair, { repair: 'estacao' })
+        const reply = await answers.next()
+        expect(reply.refusal).toBeUndefined()
+        expect(reply.doc.layout.moved[station.id]).toBeDefined()
+        expect(doc.layout.moved).toEqual(reply.doc.layout.moved)
+      } finally {
+        clockShiftMs = before
+        await room.leave()
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'takes a repair order only beside Tio Cedinho at the carpentry by day, one job at a time, and the farm finishes it (#446, #273)',
     async () => {
       const before = clockShiftMs

@@ -97,6 +97,11 @@ import {
   type TimeReply,
   type Vec2,
   VILLAGE_POINT,
+  applyTilesToGround,
+  findStationSite,
+  removeStarterSoil,
+  REPAIR_ID,
+  repairLevelOf,
 } from '@ff2/shared'
 import { NPC_TICK_MS } from './constants'
 import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoom'
@@ -694,10 +699,20 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     const reply: RepairResultReply = { repair, doc, serverTime: now }
     if (refusal) reply.refusal = refusal
     else {
+      if (repair === REPAIR_ID.estacao && repairLevelOf(doc, repair) === 0) this.siteStation(doc, now)
       this.deps.store.markPlayerDirty(doc.id)
       reply.line = Math.floor(this.deps.random() * CARPENTRY_LINES.taken.length)
     }
     client.send(VILLAGE_MSG.repairResult, reply)
+  }
+
+  /** The first station goes where the farm has room for it: the owner may have planted on the place the map keeps. */
+  private siteStation(doc: PlayerDoc, now: number): void {
+    const world = this.deps.worlds.of(doc.farm.biome)
+    const ground = world.newGround()
+    removeStarterSoil(ground, doc.layout)
+    applyTilesToGround(ground, doc, now)
+    findStationSite({ doc, ground, wilds: world.wilds, fieldOrigin: world.fieldOrigin, now })
   }
 
   private onTravel(client: SeatClient, message: unknown): void {

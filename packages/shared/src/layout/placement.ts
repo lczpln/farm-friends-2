@@ -1,4 +1,4 @@
-import { bicaAtLevel, stationAsBuilt } from '../repairs/repairPieces'
+import { bicaAtLevel, isEmptySite, stationAsBuilt } from '../repairs/repairPieces'
 import { LIVESTOCK_DOOR_OFFSET } from '../coop/room'
 import { USE_SIDES } from '../constants/useSides'
 import { MACHINE_IDS, WORKBENCH_FRAME } from '../constants/machines'
@@ -217,6 +217,7 @@ function takenCells(
       take(cellsOfPiece(bicaAtLevel(map, piece, pending.level)))
     if (piece.id === carriedId) continue
     if (moving && (piece.id === moving.id || originalDoorstep(map, moving, piece))) continue
+    if (isEmptySite(piece, farm.doc)) continue
     if (!piece.scenery && isWildFrame(piece.piece)) {
       const spot = farm.wilds.get(piece.id)
       const at = placeOfWild(farm.doc, piece.id)
@@ -253,7 +254,7 @@ export function standingThings(farm: PlacementFarm, map: GameMap, layout: FarmLa
       if (stage) things.push(cellsOfPiece(standingPieceOf(wilds, piece, placeOfWild(doc, piece.id), stage)))
       continue
     }
-    if (piece.footprint.length === 0) continue
+    if (piece.footprint.length === 0 || isEmptySite(piece, doc)) continue
     const second = piece.id === SECOND_BICA_ID
     const built = stationAsBuilt(map, piece, doc)
     // A pipe on order already has its room (`canExtendBica`).
