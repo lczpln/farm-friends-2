@@ -25,7 +25,7 @@ import { DEPTH } from '../constants/depth'
 import { WORK_LOOK } from '../constants/effects'
 import { FOREST_PLACE_OUTLINE } from '../constants/farm'
 import { TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
-import { ACTION, ACTION_ICONS } from '../constants/interaction'
+import { ACTION } from '../constants/interaction'
 import { FOREST_PLACES_SEEN, FOREST_SEED_SEEN_MS, FOREST_TEXT, TREE_ROOM_REFUSED_MARK } from '../constants/wilds'
 import type { Player } from '../entities/Player'
 import { isSpent } from '../farm/heldSpent'
@@ -142,7 +142,7 @@ export class ForestPlanting implements WorkedGround {
     const nearest = this.nearestFreeCell()
     if (!nearest) {
       audio.play(SOUND.denied)
-      toast.show(FOREST_TEXT.full, ACTION_ICONS[ACTION.plantTree])
+      toast.show(FOREST_TEXT.full, seedId)
       return false
     }
     walker.stopFollowing()
@@ -241,7 +241,7 @@ export class ForestPlanting implements WorkedGround {
       // A drag crosses mostly ground with no place for a seed.
       if (fromDrag) return false
       plots.refuse(cell, TREE_ROOM_REFUSED_MARK)
-      this.refusal.show(noRoom, cell)
+      this.refusal.show(noRoom, seedId, cell)
       return false
     }
     if (this.seedsMarked(seedId) >= this.seedsLeft(seedId)) {
