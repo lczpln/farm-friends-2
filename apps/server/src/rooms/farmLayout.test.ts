@@ -40,6 +40,7 @@ import {
   FARM_MAP_FILES,
   FARM_PIECE,
   FARM_REFUSAL,
+  freeGateSpot,
   growthGroundFor,
   guardDogBy,
   isLayoutEmpty,
@@ -322,11 +323,17 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     const farm = farmOn(file)
     const id = 'fitas-do-bonfim'
     addItem(farm.doc.inventory, id, 2)
-    const post = pieceNamed(farm, 'porteira')
-    expect(placeDecoration(farm, id, OPEN_SPOT)).toBe(FARM_REFUSAL.spotTaken)
+    const post = pieceNamed(farm, FARM_PIECE.gate)
+    expect(placeDecoration(farm, id, OPEN_SPOT)).toBe(FARM_REFUSAL.onlyOnGate)
+    // It starts on the nearest gate piece, then on the other, until none is free.
+    expect(freeGateSpot(farm, id, { x: 0, y: 35 })).toEqual(post.position)
     expect(placeDecoration(farm, id, post.position)).toBeNull()
     expect(placeDecoration(farm, id, post.position)).toBe(FARM_REFUSAL.spotTaken)
-    expect(movePiece(farm, { placed: farm.doc.layout.placed[0]!.id }, OPEN_SPOT)).toBe(FARM_REFUSAL.spotTaken)
+    const other = freeGateSpot(farm, id, { x: 0, y: 35 })!
+    expect(other).not.toEqual(post.position)
+    expect(placeDecoration(farm, id, other)).toBeNull()
+    expect(freeGateSpot(farm, id, post.position)).toBeUndefined()
+    expect(movePiece(farm, { placed: farm.doc.layout.placed[0]!.id }, OPEN_SPOT)).toBe(FARM_REFUSAL.onlyOnGate)
   })
   it('moves the well: its new foot is kept, the ground blocks there and frees its old spot', () => {
     const farm = farmOn(file)

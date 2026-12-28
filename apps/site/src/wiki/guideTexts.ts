@@ -293,6 +293,7 @@ export const DECORATE = {
   fair: (count: number): string =>
     `Toda semana a Tia Lurdinha vende na feira uma peça exclusiva que não existe na carpintaria. São ${count} peças no total, em rodízio semanal.`,
   fairHead: ['Peça', 'Nível', 'Preço'],
+  gate: (pieces: string): string => `${pieces}: amarre na porteira da sua fazenda, uma de cada lado.`,
   catalogue: 'Enfeites da carpintaria',
 } as const
 

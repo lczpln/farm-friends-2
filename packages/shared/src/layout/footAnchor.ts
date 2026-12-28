@@ -2,9 +2,12 @@ import type { GroundPolygon } from '../collision/polygon'
 import type { Vec2 } from '../iso/vector'
 import type { GameMap } from '../maps/GameMap'
 
+/** What is tied to the farm's gate, one on each of its pieces, and stands nowhere else. */
+export const isTiedToGate = (frame: string): boolean => frame === 'fitas-do-bonfim'
+
 /** Ribbons attach to a post, so only the attachment cell is reserved. */
 export function placedShape(map: GameMap | undefined, frame: string): GroundPolygon {
-  return frame === 'fitas-do-bonfim' ? [] : (map?.footprints?.get(frame) ?? [])
+  return isTiedToGate(frame) ? [] : (map?.footprints?.get(frame) ?? [])
 }
 
 /** Match cellsUnder's open edges. Keep an existing grid phase if it already fits the authored span. */

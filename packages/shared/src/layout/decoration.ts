@@ -8,7 +8,7 @@ import type { Vec2 } from '../iso/vector'
 import { footAnchor, placedShape } from './footAnchor'
 import { isInteriorMap, INTERIOR_MAP, MAP_ID } from '../maps/mapIds'
 import type { PlacedPiece } from '../player/PlayerDoc'
-import { checkPlacement, type PlacementFarm } from './placement'
+import { checkPlacement, gatePieces, type PlacementFarm } from './placement'
 
 export type PlaceableId = DecorationId | MachineId
 export function isPlaceableId(value: unknown): value is PlaceableId {
@@ -58,6 +58,18 @@ export function placementStart(farm: PlacementFarm, frame: PlaceableId, farmer: 
   candidates.sort((a, b) => a.rank - b.rank)
   return candidates.find((p) => !decorationCandidate(farm, frame, p).refusal) ?? candidates[0] ?? farmer
 }
+
+/** Where what is tied to the gate starts: the free gate piece nearest to the farmer; undefined when all are taken. */
+export function freeGateSpot(farm: PlacementFarm, frame: PlaceableId, farmer: Vec2): Vec2 | undefined {
+  const { map } = farm.wilds
+  if (!map) return undefined
+  const distance = ({ x, y }: Vec2) => Math.hypot(x - farmer.x, y - farmer.y)
+  return gatePieces(map)
+    .map((gate) => gate.position)
+    .filter((position) => !decorationCandidate(farm, frame, position).refusal)
+    .sort((a, b) => distance(a) - distance(b))[0]
+}
+
 export function placeDecoration(ctx: FarmContext, id: PlaceableId, wanted: Vec2): FarmRefusal | null {
   const { doc, wilds } = ctx
   if (!canPlaceHere(doc.location.mapId, id) || !wilds?.map || !isPlaceableId(id)) return FARM_REFUSAL.notMovable

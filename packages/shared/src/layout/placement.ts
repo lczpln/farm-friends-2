@@ -24,6 +24,7 @@ import { cellsOfPiece, cellsUnder, GATE_CLEAR_TILES, type Cell } from '../wilds/
 import { isWildFrame } from '../wilds/wildSheets'
 import { grownPieces, wildNow, placeOfWild, standingPieceOf } from '../wilds/wildSpots'
 import { guardDogBy } from './doghouse'
+import { isTiedToGate } from './footAnchor'
 import { layoutWith, pieceOf, withLayout, type MoveRef } from './layout'
 import { blockLaidOutGround, type FarmGroundSource } from './layoutGround'
 
@@ -38,6 +39,8 @@ export const PLACEMENT_REFUSAL = {
   path: FARM_REFUSAL.cutsPath,
   /** It leaves nowhere to stand before a piece used only from its front (USE_SIDES): its own front, or another's. */
   front: FARM_REFUSAL.blocksFront,
+  /** It is tied to the gate, and this is not one of the gate's pieces. */
+  onlyOnGate: FARM_REFUSAL.onlyOnGate,
 } as const
 export type PlacementRefusal = (typeof PLACEMENT_REFUSAL)[keyof typeof PLACEMENT_REFUSAL]
 
@@ -119,11 +122,11 @@ export function checkPlacement(farm: PlacementFarm, ref: MoveRef, position: Vec2
   const drawn = pieceOf(map, layout, ref)
   if (!drawn) return PLACEMENT_REFUSAL.occupied
   const piece = stationAsBuilt(map, drawn, farm.doc)
-  if (piece.piece === 'fitas-do-bonfim' && 'placed' in ref) {
+  if (isTiedToGate(piece.piece) && 'placed' in ref) {
     const sameSpot = (at: Vec2) => at.x === position.x && at.y === position.y
-    const post = map.pieces.some((p) => p.piece === 'porteira' && sameSpot(p.position))
+    if (!gatePieces(map).some((gate) => sameSpot(gate.position))) return PLACEMENT_REFUSAL.onlyOnGate
     const occupied = layout.placed.some((p) => p.id !== ref.placed && p.map === MAP_ID.farm && sameSpot(p.position))
-    return post && !occupied ? null : PLACEMENT_REFUSAL.occupied
+    return occupied ? PLACEMENT_REFUSAL.occupied : null
   }
   if (farm.occupants && buildingSite(map, piece, position)?.(farm.occupants)) return PLACEMENT_REFUSAL.occupied
   const dog = guardDogBy(farm.doc, piece)
@@ -137,6 +140,11 @@ export function checkPlacement(farm: PlacementFarm, ref: MoveRef, position: Vec2
   const without = () => walksFromGate(farm, map, layout, piece.id)
   if (!keepsUseSides(walks, without)) return PLACEMENT_REFUSAL.front
   return null
+}
+
+/** The pieces of the farm's gate. */
+export function gatePieces(map: GameMap): MapPiece[] {
+  return map.pieces.filter((piece) => piece.piece === FARM_PIECE.gate)
 }
 
 function isOffMap(map: GameMap, { u, v }: Cell): boolean {

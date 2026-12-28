@@ -2,6 +2,8 @@ import Phaser from 'phaser'
 import {
   MAP_ID,
   isMachineId,
+  freeGateSpot,
+  isTiedToGate,
   placementStart,
   machineJob,
   type Facing,
@@ -46,7 +48,7 @@ import {
 import type { GameAudio } from '../audio/GameAudio'
 import { buildingCentre, scaffoldFoot } from '../constants/carpentry'
 import { SOUND } from '../constants/audio'
-import { MOVE, MOVE_REASON } from '../constants/edit'
+import { GATE_FULL_NOTICE, MOVE, MOVE_REASON } from '../constants/edit'
 import { EFFECT } from '../constants/effects'
 import { TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
 import type { FarmInterior } from '../farm/FarmInterior'
@@ -127,6 +129,11 @@ export class MovePiece {
 
   get active() {
     return !!this.move
+  }
+
+  /** What goes on the gate is in hand: nothing may hang over the gate meanwhile. */
+  get tiesToGate() {
+    return !!this.move && isTiedToGate(this.move.piece.piece)
   }
 
   get preview() {
@@ -231,14 +238,27 @@ export class MovePiece {
 
   place(decoration: PlaceableId, point: Vec2) {
     const { session, shadows, walker, audio, map } = this.p
-    if (this.active || !session.canWork || !this.p.lift()) return
+    if (this.active || !session.canWork) return
+    const tied = isTiedToGate(decoration)
+    const gate = tied ? freeGateSpot(this.farm(), decoration, walker.position) : undefined
+    if (tied && !gate) {
+      audio.play(SOUND.denied)
+      this.p.toast.show(GATE_FULL_NOTICE)
+      return
+    }
+    if (!this.p.lift()) return
     walker.stopFollowing()
+    if (gate) {
+      const { x, y } = tileToWorld(gate.x, gate.y, vec2())
+      walker.lookAt(x, y)
+    }
     const camera = this.scene.cameras.main
     // Indoors the room is scaled and centred, so a new piece starts beside the farmer, not under the finger.
     const wanted =
-      isMachineId(decoration) || this.p.interior()
+      gate ??
+      (isMachineId(decoration) || this.p.interior()
         ? placementStart(this.farm(), decoration, walker.position, this.p.facing())
-        : worldToTile(point.x / camera.zoom + camera.worldView.x, point.y / camera.zoom + camera.worldView.y, vec2())
+        : worldToTile(point.x / camera.zoom + camera.worldView.x, point.y / camera.zoom + camera.worldView.y, vec2()))
     const { piece: placed } = decorationCandidate(this.farm(), decoration, wanted)
     const piece = placedMapPiece(map, placed)
     const image = addPieceImage(this.scene, piece)

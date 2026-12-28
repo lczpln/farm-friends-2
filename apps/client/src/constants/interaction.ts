@@ -164,6 +164,9 @@ export const FOREST_SIGN_TARGET = 'forest-sign'
 /** A farm's stall on the trail (#756). */
 export const GATE_STALL_TARGET = `piece:${TRAIL_PIECE.stall}`
 
+/** How much higher the bubbles of what is tied to the gate open, so the arc leaves in sight which one was tapped. */
+export const TIED_BUBBLE_LIFT_PX = atDensity(10)
+
 /**
  * Pieces whose bubbles open this much higher than the usual arc over their top: the garden sign is short, so the arc
  * and the price line under it would cover its board and the selection rim (critic, #139).
