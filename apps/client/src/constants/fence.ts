@@ -24,10 +24,11 @@ export const FENCE_STROKE = {
   shake: { px: atDensity(2), ms: 45, swings: 3 },
 } as const
 
-/** The corner under the finger: cream on free ground, bigger and lime where the line joins a fence that stands. */
+/** The corner under the finger: cream on free ground, bigger and lime where the line joins a fence that stands, red where it may not go. */
 export const FENCE_CORNER = {
   free: { radius: atDensity(2), rim: atDensity(1), colour: 0xfff0cf },
   joined: { radius: atDensity(3), rim: atDensity(1), colour: 0xc8f04a },
+  refused: { radius: atDensity(3), rim: atDensity(1), colour: 0xe0482c },
   contour: 0x30140f,
 } as const
 

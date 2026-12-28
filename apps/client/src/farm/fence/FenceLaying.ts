@@ -243,10 +243,11 @@ export class FenceLaying {
     })
   }
 
-  /** The corner the line has reached, bigger and lime where it meets a fence that stands. */
+  /** The corner the line has reached: lime where it meets a fence that stands, red when its last run is refused. */
   private markCorner(): void {
     const at = this.path.at(-1)!
-    const look = this.p.layer.isPost(at) ? FENCE_CORNER.joined : FENCE_CORNER.free
+    const { refused, joined, free } = FENCE_CORNER
+    const look = this.ghosts.at(-1)?.refusal ? refused : this.p.layer.isPost(at) ? joined : free
     const { x, y } = tileToWorld(at.u, at.v, vec2())
     this.corner.clear().setPosition(Math.round(x), Math.round(y)).setVisible(true)
     this.diamond(look.radius + look.rim, FENCE_CORNER.contour)

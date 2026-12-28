@@ -498,8 +498,15 @@ export const BUBBLE_WHEEL = {
 } as const
 /** Bubbles keep this far inside the screen's edge (art px); the HUD bar takes the top. */
 export const BUBBLE_SCREEN_MARGIN_PX = atDensity(2)
-/** A seed bubble's count sits at its lower right, this far from the centre. */
-export const BUBBLE_COUNT_OFFSET_PX = atDensity(5)
+/** A bubble's count sits at its lower right, this far from the centre. */
+const BUBBLE_COUNT_AT = { x: atDensity(5), y: atDensity(5) } as const
+/** On the bag of the storing bubbles: whole on its front, as only the count tells the two apart (critic). */
+const COUNT_ON_BAG = { x: 0, y: atDensity(3) } as const
+const COUNT_AT_BY_ACTION: Partial<Record<ActionId, { readonly x: number; readonly y: number }>> = {
+  [ACTION.storeFence]: COUNT_ON_BAG,
+  [ACTION.storeFenceLine]: COUNT_ON_BAG,
+}
+export const countAtOf = (action: ActionId) => COUNT_AT_BY_ACTION[action] ?? BUBBLE_COUNT_AT
 /**
  * A line under a bubble (#139, Lucas 2026-12-16: the normal bubble carries it, no other kind of bubble): the price with
  * a coin, or the Nível still missing, on a parchment tag.

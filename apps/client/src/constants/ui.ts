@@ -222,6 +222,8 @@ export const QUALITY_STAR_ICON = 'estrela-selo'
 export const ENERGY_TAG = {
   offsetX: atDensity(-26),
   offsetY: atDensity(-22),
+  /** Stays whole on the screen, this far from its edges. */
+  screenMargin: atDensity(4),
 } as const
 
 /** Energy under this shows the bar's warning sound once (sound map: energia_baixa). */
