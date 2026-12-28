@@ -11,6 +11,8 @@ export interface AmbientHour {
   minute: number
   /** How far the night lights are up (0 by day, 1 at full night). */
   lights: number
+  /** How strongly windows and lamps shine (0..1): `lights`, or a dark storm's by day. What is lit asks this, not `lights`. */
+  lamps: number
   /** How far a storm is over the place (0 none, 1 all the way). */
   storm: number
   /** How much of a full moon's light reaches the ground (0..1, moonlightOf) and the moon's phase. */

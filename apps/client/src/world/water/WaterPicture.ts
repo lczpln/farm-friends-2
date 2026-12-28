@@ -202,6 +202,7 @@ export class WaterPicture {
       uRain: sky.rain,
       uLowSun: look.lowSun,
       uNight: sky.lights,
+      uLampShine: sky.lamps,
       uFoam: this.kind.foam ? 1 : 0,
       uRingTones: look.ringTones,
       'uTone[0]': look.tones.flatMap(rgbOf),

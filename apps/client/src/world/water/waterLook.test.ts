@@ -3,7 +3,7 @@ import { LOW_SUN, WATER_KINDS, WATER_SPARK, WATER_TONES } from '../../constants/
 import { CLEAR_WATER_SKY, lowSunAt, waterLookAt, type WaterSky } from './waterLook'
 
 const NOON = 12 * 60
-const noon: WaterSky = { minute: NOON, lights: 0, moonlight: 0, ...CLEAR_WATER_SKY }
+const noon: WaterSky = { minute: NOON, lights: 0, lamps: 0, moonlight: 0, ...CLEAR_WATER_SKY }
 
 describe('waterLookAt', () => {
   it('shows the painted tones under a clear midday sky', () => {

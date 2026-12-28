@@ -4,7 +4,7 @@ import { vaneFrame } from '../world/weatherLook'
 import { type PlayerDoc, type SkyReading, brazilMonth, type DecorationId, type MapPiece, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { DECOR_TIMING as T, DECOR_AUDIO, audibleShare, seasonFrame } from '../constants/decorationMotion'
-import { PIECE_LIGHTS } from '../constants/lighting'
+import { LAMPS_LIT_FROM, PIECE_LIGHTS } from '../constants/lighting'
 import type { GameAudio, LevelLoop } from '../audio/GameAudio'
 import type { WorldLighting } from '../world/WorldLighting'
 
@@ -96,8 +96,8 @@ export class DecorationMotion {
     sky?: SkyReading,
   ) {
     const { id, image, piece } = this
-    const { minute, lights } = this.lighting.hour
-    const night = lights >= T.night
+    const { minute, lamps: shining } = this.lighting.hour
+    const lit = shining >= LAMPS_LIT_FROM
     const distance = Math.hypot(listener.x - piece.position.x, listener.y - piece.position.y)
     this.gain = hidden ? 0 : audibleShare(distance)
     if (id === 'galo-de-barro' && this.lastMinute >= 0 && this.lastMinute < T.dawnMinute && minute >= T.dawnMinute)
@@ -119,8 +119,8 @@ export class DecorationMotion {
     if (visible) {
       if (id === 'ipe-amarelo') frame = seasonFrame(brazilMonth(now))
       const animate =
-        ((id !== 'arvore-de-natal' && id !== 'lanterna-de-papel') || night) &&
-        (id !== 'mobile-de-garrafas' || !night) &&
+        ((id !== 'arvore-de-natal' && id !== 'lanterna-de-papel') || lit) &&
+        (id !== 'mobile-de-garrafas' || !lit) &&
         (id !== 'cadeira-de-balanco' || riding)
       if (id === 'galo-cata-vento') {
         const direction = sky && wind > 0 ? vaneFrame(sky) : 0
@@ -140,7 +140,7 @@ export class DecorationMotion {
     if (!lamps || this.indoors) return
     // WorldLighting clips each pool by its own radius, which can extend beyond the sprite.
     const shine =
-      !hidden && image.visible && lights > 0 && (id !== 'arvore-de-natal' || image.frame.name.endsWith(' 1'))
+      !hidden && image.visible && shining > 0 && (id !== 'arvore-de-natal' || image.frame.name.endsWith(' 1'))
     if (shine)
       this.darken ??= id === 'fogueira' ? this.lighting.carryBonfire(image) : this.lighting.carryLights(image, lamps)
     else if (this.darken) {

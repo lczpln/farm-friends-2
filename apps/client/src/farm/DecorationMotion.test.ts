@@ -2,11 +2,12 @@ import type { DecorationId, MapPiece } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { it, expect, vi } from 'vitest'
 import type { GameAudio } from '../audio/GameAudio'
+import { STORM_LIGHT } from '../constants/weather'
 import type { WorldLighting } from '../world/WorldLighting'
 import { DecorationMotion } from './DecorationMotion'
 
 function fixture(piece: DecorationId) {
-  const hour = { minute: 0, lights: 0 }
+  const hour = { minute: 0, lamps: 0 }
   const dark = vi.fn()
   const lighting = { hour, carryBonfire: vi.fn(() => dark), carryLights: vi.fn(() => dark) }
   const radio = { stop: vi.fn(), setLevel: vi.fn() }
@@ -61,7 +62,7 @@ it('blinks the light with the lit frame at night and releases it on removal', ()
   const { image, item, tick, hour, lighting, dark } = fixture('arvore-de-natal')
   tick(100)
   expect(image.frame.name).toBe('arvore-de-natal')
-  hour.lights = 1
+  hour.lamps = 1
   tick(0)
   if (image.frame.name.endsWith(' 0')) tick(100)
   expect(lighting.carryLights).toHaveBeenCalledTimes(1)
@@ -73,7 +74,7 @@ it('blinks the light with the lit frame at night and releases it on removal', ()
 })
 it('lights a newly placed bonfire once, follows its image and clears it on storage', () => {
   const { image, item, tick, hour, lighting, dark } = fixture('fogueira')
-  hour.lights = 1
+  hour.lamps = 1
   tick(100)
   image.x += 1000
   tick(100)
@@ -82,6 +83,23 @@ it('lights a newly placed bonfire once, follows its image and clears it on stora
   expect(dark).not.toHaveBeenCalled()
   item.dispose()
   expect(dark).toHaveBeenCalledOnce()
+})
+it('lights the lamps in a storm by day and puts them out as it clears', () => {
+  const { tick, hour, lighting, dark } = fixture('lampiao')
+  tick(0)
+  expect(lighting.carryLights).not.toHaveBeenCalled()
+  hour.lamps = STORM_LIGHT.lamps
+  tick(0)
+  expect(lighting.carryLights).toHaveBeenCalledOnce()
+  hour.lamps = 0
+  tick(0)
+  expect(dark).toHaveBeenCalledOnce()
+})
+it('plays the lit frames of a lamp in a storm by day', () => {
+  const { image, tick, hour } = fixture('lanterna-de-papel')
+  hour.lamps = STORM_LIGHT.lamps
+  tick(100)
+  expect(image.frame.name).not.toBe('lanterna-de-papel')
 })
 it('stops and resumes one radio loop across the hearing radius', () => {
   const { item, tick, audio, radio } = fixture('radio-de-pilha')
