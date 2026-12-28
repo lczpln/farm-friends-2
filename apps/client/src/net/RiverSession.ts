@@ -12,7 +12,7 @@ import {
   WildSpots,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
-import { SessionEvents, type FarmSession, type FarmSessionEvents } from '../farm/FarmSession'
+import { SessionEvents, type FarmSession, type FarmSessionEvents, type SessionOutcome } from '../farm/FarmSession'
 import type { GameClock } from '../state/GameClock'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { ClockSync } from './ClockSync'
@@ -68,7 +68,7 @@ export class RiverSession implements FarmSession {
     return this.play.pendingCount
   }
 
-  run(command: PlayerCommand): CommandOutcome {
+  run(command: PlayerCommand): SessionOutcome {
     return isVisitorCommand(command) ? this.play.run(command) : RIVER_REFUSAL
   }
 

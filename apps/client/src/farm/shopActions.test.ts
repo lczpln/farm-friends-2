@@ -695,7 +695,7 @@ describe('the shop adapters', () => {
     const command = { type: FARM_COMMAND.buySeed, seedId: item.itemId, qty: 2 } as const
     expect(run).toHaveBeenCalledWith(command)
     expect(shopFeedback).not.toHaveBeenCalled()
-    events.emit('answered', command, { refusal: null })
+    events.emit('answered', command, { refusal: null }, 1)
     expect(shopFeedback).toHaveBeenCalledExactlyOnceWith(parts, cell, item.itemId, 2 * daily.seedPrice, true)
   })
 })
