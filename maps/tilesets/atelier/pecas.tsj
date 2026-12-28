@@ -5,7 +5,7 @@
  "name": "pecas",
  "tilewidth": 690,
  "tileheight": 732,
- "tilecount": 889,
+ "tilecount": 890,
  "columns": 0,
  "margin": 0,
  "spacing": 0,
@@ -31537,6 +31537,24 @@
   },
   {
    "id": 878,
+   "image": "pecas/zona-mina-cacamba-frente.png",
+   "imagewidth": 78,
+   "imageheight": 82,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "zona-mina-cacamba-frente"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "zona-mina-cacamba-frente"
+    }
+   ]
+  },
+  {
+   "id": 879,
    "image": "pecas/zona-mina-crista.png",
    "imagewidth": 118,
    "imageheight": 250,
@@ -31554,7 +31572,7 @@
    ]
   },
   {
-   "id": 879,
+   "id": 880,
    "image": "pecas/zona-mina-diamante-baixo.png",
    "imagewidth": 32,
    "imageheight": 46,
@@ -31572,7 +31590,7 @@
    ]
   },
   {
-   "id": 880,
+   "id": 881,
    "image": "pecas/zona-mina-diamante.png",
    "imagewidth": 50,
    "imageheight": 88,
@@ -31590,7 +31608,7 @@
    ]
   },
   {
-   "id": 881,
+   "id": 882,
    "image": "pecas/zona-mina-lajes.png",
    "imagewidth": 108,
    "imageheight": 206,
@@ -31608,7 +31626,7 @@
    ]
   },
   {
-   "id": 882,
+   "id": 883,
    "image": "pecas/zona-mina-topazio-baixo.png",
    "imagewidth": 32,
    "imageheight": 46,
@@ -31626,7 +31644,7 @@
    ]
   },
   {
-   "id": 883,
+   "id": 884,
    "image": "pecas/zona-mina-topazio.png",
    "imagewidth": 50,
    "imageheight": 88,
@@ -31644,7 +31662,7 @@
    ]
   },
   {
-   "id": 884,
+   "id": 885,
    "image": "pecas/zona-mina-trilhos.png",
    "imagewidth": 90,
    "imageheight": 54,
@@ -31662,7 +31680,7 @@
    ]
   },
   {
-   "id": 885,
+   "id": 886,
    "image": "pecas/zona-sitio-argila.png",
    "imagewidth": 28,
    "imageheight": 42,
@@ -31680,7 +31698,7 @@
    ]
   },
   {
-   "id": 886,
+   "id": 887,
    "image": "pecas/zona-sitio-cogumelo.png",
    "imagewidth": 28,
    "imageheight": 40,
@@ -31698,7 +31716,7 @@
    ]
   },
   {
-   "id": 887,
+   "id": 888,
    "image": "pecas/zona-sitio-pequi.png",
    "imagewidth": 24,
    "imageheight": 40,
@@ -31716,7 +31734,7 @@
    ]
   },
   {
-   "id": 888,
+   "id": 889,
    "image": "pecas/zona-sitio-pinhao.png",
    "imagewidth": 22,
    "imageheight": 40,

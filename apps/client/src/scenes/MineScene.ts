@@ -281,7 +281,11 @@ export class MineScene extends Phaser.Scene {
       () => {
         showPlaceSign(this, 'mine', mineFloorName(this.floor))
         this.hud.arrived()
-        if (this.byCart) this.cart.rollIn(this.player, vec2(arrival.x, arrival.y), () => (this.riding = false))
+        if (this.riding)
+          this.cart.rollIn(this.player, vec2(arrival.x, arrival.y), () => {
+            this.occlusion.add(this.cart.image!)
+            this.riding = false
+          })
       },
       () => this.audio.play(SOUND.mapReady),
     )
@@ -343,9 +347,9 @@ export class MineScene extends Phaser.Scene {
     )
     if (this.byCart && this.cart.image) {
       this.riding = true
-      this.cart.waitUpTheRails(this.player)
     }
     this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
+    if (this.riding) this.occlusion.remove(this.cart.image!)
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.remote = new RemoteFarmers(this, room, {
       audio: () => this.audio,
@@ -452,7 +456,9 @@ export class MineScene extends Phaser.Scene {
 
     const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
     const walker = new WorldWalker(this, this.player, this.map.collision, keyboard, () => this.queue?.chores.clear())
+    // Frame the landing, not the far end of the rails where the cart waits during the fade.
     walker.snapCamera()
+    if (this.riding) this.cart.waitUpTheRails(this.player)
     this.walker = walker
     this.queue = new SceneChores(this, {
       clearing: this.mining,
@@ -651,7 +657,7 @@ export class MineScene extends Phaser.Scene {
     this.queue?.pins.update()
     this.remote.updateNames()
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
-    this.farmerGhost.update(this.occlusion.hidingFarmer)
+    this.farmerGhost.update(!this.riding && this.occlusion.hidingFarmer)
     this.lighting.update(this.store.now())
     this.shadows.update(MINE_LIGHT_MINUTE)
   }
@@ -797,7 +803,7 @@ export class MineScene extends Phaser.Scene {
     const ask = () => {
       this.reporter.report(this.player.position, this.player.facing, false)
       void requestCartRide(room, stop).then((mapId) => {
-        if (!this.scene.isActive()) return
+        if (room !== this.room || !this.scene.isActive() || this.leaving) return
         if (!mapId) {
           this.audio.play(SOUND.denied)
           return
@@ -805,6 +811,7 @@ export class MineScene extends Phaser.Scene {
         this.leaving = true
         this.riding = true
         this.bubbles.close()
+        if (this.cart.image) this.occlusion.remove(this.cart.image)
         this.cart.rideOut(this.player, () =>
           fadeToScene(this, SCENE_KEY.mine, { arrived: true, byCart: true } satisfies TravelSceneData),
         )

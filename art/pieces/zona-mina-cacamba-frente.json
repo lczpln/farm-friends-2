@@ -1,0 +1,59 @@
+{
+ "id": "zona-mina-cacamba-frente",
+ "label": "Frente da caçamba",
+ "note": "The near walls and running gear of mina-cacamba.glb, in front of the seated rider only. The full tub behind it keeps its lining.",
+ "glb": {
+  "file": "models/zona-mina-cacamba-frente.glb",
+  "unit": 2,
+  "textureMode": "material",
+  "ground": false
+ },
+ "materials": {
+  "madeira": {
+   "material": "tabuas",
+   "values": {
+    "color": "@madeira"
+   }
+  },
+  "madeira-dentro": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "#5a3326"
+   }
+  },
+  "ferro": {
+   "material": "plain",
+   "values": {
+    "color": "@ferro",
+    "amplitude": 0.03
+   }
+  },
+  "cinta": "ferro-fino",
+  "cubo": {
+   "material": "plain",
+   "values": {
+    "color": "#857672",
+    "amplitude": 0
+   }
+  },
+  "rebite": {
+   "material": "plain",
+   "values": {
+    "color": "#b0a49a",
+    "amplitude": 0
+   }
+  }
+ },
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ },
+ "density": 2,
+ "accept": [
+  {
+   "axis": "tones",
+   "why": "caçamba em 3 tons por material (polish tones 3), plana de propósito como os outros adereços pequenos (caixote, barril); ferro liso para as rodas e cintas lerem no tamanho do jogo"
+  }
+ ],
+ "footprint": false
+}
