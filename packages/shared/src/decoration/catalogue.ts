@@ -24,7 +24,7 @@ export const DECORATION = [
   piece('placa-com-nome', 'placa com nome', 'Pequenos', 5, 100),
   piece('banco', 'banco', 'Pequenos', 6, 120),
   piece('galo-cata-vento', 'galo cata-vento', 'Pequenos', 7, 160, ['mexe']),
-  piece('lampiao', 'lampião', 'Pequenos', 8, 250),
+  piece('lampiao', 'lampião', 'Pequenos', 8, 250, ['luz']),
   piece('pilha-de-lenha', 'pilha de lenha', 'Pequenos', 14, 1_400),
   piece('fardo-de-feno', 'fardo de feno', 'Pequenos', 17, 2_500),
   piece('balaio-de-frutas', 'balaio de frutas', 'Pequenos', 20, 4_300),
