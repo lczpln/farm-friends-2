@@ -1,5 +1,5 @@
 import type { Biome } from '../account/biomes'
-import { HOUR_MS } from '../constants/time'
+import { HOUR_MS, MINUTE_MS } from '../constants/time'
 import { WATER_NEED, type WaterNeed } from '../items/types'
 
 /**
@@ -11,6 +11,12 @@ export const WET_FLOOR_MS = 24 * HOUR_MS
 export const WET_MAX_MS = 36 * HOUR_MS
 /** A plot may be watered again once less than this share of the floor is left (12 h). */
 export const REWATER_BELOW_SHARE = 0.5
+
+/**
+ * A farm told of an hour this soon after it began was being watched: until then its crops kept the pace of the hour
+ * before. The sky and the farm each look once a minute, and Danilo's round at midnight can hold the news a little more.
+ */
+export const HOUR_TOLD_WITHIN_MS = 5 * MINUTE_MS
 
 /** Rain of at least this many mm in the cell's hour waters every tilled plot of the cell. */
 export const RAIN_WETS_FROM_MM = 0.5

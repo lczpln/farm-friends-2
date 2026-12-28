@@ -8,7 +8,7 @@ import { applyTilesToGround, FARM_REFUSAL } from '../farming/plots'
 import type { Ground } from '../ground/Ground'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
 import type { WildSpots } from '../wilds/wildSpots'
-import { seasonGrowth } from '../seasons/seasonGrowth'
+import { farmGrowth } from '../seasons/farmGrowth'
 import type { AppliedCommand } from './applied'
 import { recordDice, replayDice } from './dice'
 import { estufaContext, runEstufaCommand } from './estufa'
@@ -31,7 +31,7 @@ export interface FarmState {
   spot?: SpotId
 }
 
-/** The rules' context for a farm at a time: the farm's seasons decide growth speed. */
+/** The rules' context for a farm at a time: the farm's weather decides growth speed. */
 export function farmContext(state: FarmState, now: EpochMs, random?: () => number): FarmContext {
   return {
     interior: state.interior,
@@ -39,7 +39,7 @@ export function farmContext(state: FarmState, now: EpochMs, random?: () => numbe
     doc: state.doc,
     ground: state.ground,
     now,
-    growth: seasonGrowth(state.doc.farm.biome),
+    growth: farmGrowth(state.doc),
     random,
     wilds: state.wilds,
     fieldOrigin: state.fieldOrigin,

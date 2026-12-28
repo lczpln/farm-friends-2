@@ -1,18 +1,28 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
+import { FARM_COMMAND } from '../commands/farmCommand'
+import { executeFarmCommand, replayFarmCommand } from '../commands/farmState'
 import { HOUR_MS, MINUTE_MS } from '../constants/time'
+import { GROUND_TERRAIN } from '../ground/constants'
+import { Ground } from '../ground/Ground'
+import { GroundTileset } from '../ground/GroundTileset'
+import { makeTestTilesetData } from '../ground/testTileset'
 import { cropById } from '../items/catalogue'
 import { createPlayerDoc } from '../player/createPlayerDoc'
-import { tileKey, type PlayerDoc } from '../player/PlayerDoc'
+import { cloneDoc, tileKey, type PlayerDoc } from '../player/PlayerDoc'
 import { weatherHourOf, weatherHourStart } from '../weather/weatherClock'
 import type { CellHour } from '../weather/weatherHistory'
-import { canRewater } from './growth'
+import { farmGrowth } from '../seasons/farmGrowth'
+import { weatherSpeed } from '../seasons/weatherGrowth'
+import { brazilDay } from '../time/brazilTime'
+import { canRewater, grownMsAt, stageIndex } from './growth'
 import { DEW_BONUS_MS, WET_FLOOR_MS, WET_MAX_MS } from './soilConstants'
 import { evaporationDemand, fillPlot, settleSoilWater, soilHourOf, type SoilHour } from './soilWater'
 
 const T0 = Date.UTC(2026, 11, 6, 15)
 /** The first weather row after T0: the hour it covers ends once the watering has been done. */
 const HOUR0 = weatherHourOf(T0) + 1
+const tileset = new GroundTileset(makeTestTilesetData(Object.values(GROUND_TERRAIN)))
 
 function farmDoc(): PlayerDoc {
   const doc = createPlayerDoc({
@@ -175,10 +185,85 @@ describe('crops grow by the weather of each hour (#303)', () => {
     crop.checkedAt = weatherHourStart(HOUR0)
     const frozen: SoilHour = { ...DRY_HOUR, grow: FROZEN }
     const mild: SoilHour = { ...DRY_HOUR, grow: MILD }
-    // Row HOUR0 ends where the crop was last settled; the next three hours are frost, frost and mild.
-    settleSoilWater(doc, { fromHour: HOUR0, hours: [mild, frozen, frozen, mild] })
+    // Row HOUR0 ends where the crop was last settled; each row sets the pace of the hour after it: frost, frost and mild.
+    settleSoilWater(doc, { fromHour: HOUR0, hours: [frozen, frozen, mild, mild] })
     expect(crop.grownMs).toBeCloseTo(HOUR_MS * (0.5 + 0.5 + 1), 0)
     expect(crop.slowMs).toBeCloseTo(HOUR_MS, 0)
+  })
+
+  it('never takes back what has grown when worse weather comes: only the pace changes (Lucas 2026-12-28)', () => {
+    const doc = farmDoc()
+    doc.farm.biome = 'serra'
+    wateredPlot(doc, '2,2', 'tomate')
+    const tile = doc.tiles['2,2']!
+    const grownAt = (at: number) => grownMsAt(tile.crop!, tile, cropById('tomate')!, at, farmGrowth(doc))
+    const tellHour = (index: number, grow: SoilHour['grow'], lateMs: number) => {
+      const told = weatherHourStart(HOUR0 + index) + lateMs
+      const shown = grownAt(told)
+      settleSoilWater(doc, { fromHour: HOUR0 + index, hours: [{ ...DRY_HOUR, grow }] }, told)
+      expect(grownAt(told)).toBeCloseTo(shown, 0)
+      return told
+    }
+    // From the biome's table to the sky, then into a frost, each told a little after the hour began.
+    tellHour(0, MILD, 40_000)
+    const told = tellHour(1, FROZEN, 50_000)
+    expect(grownAt(told + 10 * MINUTE_MS) - grownAt(told)).toBeCloseTo(5 * MINUTE_MS, 0)
+  })
+
+  it('keeps a rocket one minute from ripe at its stage over midnight, online and away, the same on phone and server', () => {
+    const rocket = cropById('rucula')!
+    const HEAT = { meanC: 26, wet: true, frost: false }
+    // Midnight in Brasília, the rocket planted in a Serra farm still at the table's pace, one minute of it to go.
+    const midnight = Date.UTC(2026, 11, 28, 3)
+    const row = weatherHourOf(midnight)
+    const server = farmDoc()
+    server.farm.biome = 'serra'
+    server.soilHour = row
+    server.mealDay = brazilDay(midnight)
+    wateredPlot(server, '2,2', 'rucula')
+    const pace = farmGrowth(server).speedAt(rocket, midnight)
+    const crop = server.tiles['2,2']!.crop!
+    crop.plantedAt = crop.checkedAt = midnight - (rocket.growMs / pace - MINUTE_MS)
+    fillPlot(server.tiles['2,2']!, crop.plantedAt)
+    const phone = cloneDoc(server)
+    const away = cloneDoc(server)
+    const grown = (doc: PlayerDoc, at: number) =>
+      grownMsAt(doc.tiles['2,2']!.crop!, doc.tiles['2,2']!, rocket, at, farmGrowth(doc))
+    const ground = () => new Ground(tileset, 6, 6)
+    const heat = (count: number): SoilWeather => ({
+      fromHour: row,
+      hours: Array.from({ length: count }, () => ({ ...DRY_HOUR, grow: HEAT })),
+    })
+
+    const told = midnight + 45_000
+    const shown = grown(phone, told)
+    const { applied } = executeFarmCommand(
+      { doc: server, ground: ground() },
+      { type: FARM_COMMAND.tick, soil: heat(1) },
+      told,
+    )
+    replayFarmCommand({ doc: phone, ground: ground() }, JSON.parse(JSON.stringify(applied)) as typeof applied)
+    expect(grown(server, told)).toBeCloseTo(shown, 0)
+    expect(phone.tiles).toEqual(server.tiles)
+    expect(phone.growthHour).toEqual(server.growthHour)
+    expect(rocket.stages[stageIndex(grown(phone, told), rocket)]).toBe('jovem')
+    // Only what was left takes the new pace: 15 s of the table's growth, at half speed.
+    const left = (rocket.growMs - shown) / weatherSpeed(rocket.climate, HEAT)
+    expect(grown(phone, told + left - 1000)).toBeLessThan(rocket.growMs)
+    expect(grown(phone, told + left + 1)).toBe(rocket.growMs)
+
+    // Away: closed just before midnight, whether back within minutes or hours later.
+    const before = grown(away, midnight)
+    for (const [hours, back] of [
+      [1, midnight + 2 * MINUTE_MS],
+      [1, midnight + 20 * MINUTE_MS],
+      [9, midnight + 8 * HOUR_MS],
+    ] as const) {
+      const doc = cloneDoc(away)
+      executeFarmCommand({ doc, ground: ground() }, { type: FARM_COMMAND.tick, soil: heat(hours) }, back)
+      expect(grown(doc, back)).toBeGreaterThan(before)
+      expect(grown(doc, back)).toBe(rocket.growMs)
+    }
   })
 
   it('gives a farm settled once the same growth as one settled every hour', () => {
