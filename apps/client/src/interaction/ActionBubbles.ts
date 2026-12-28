@@ -7,7 +7,7 @@ import { BEFRIEND_MARK, FRIEND_WAITING_MARK } from '../constants/friends'
 import {
   ACTION,
   ACTION_ICONS,
-  BUBBLE_COUNT_OFFSET_PX,
+  countAtOf,
   BUBBLE_EMPTY,
   BUBBLE_FEEL,
   BUBBLE_ICON_TINTS,
@@ -648,13 +648,11 @@ export class ActionBubbles {
       }
       if (option.count !== undefined) {
         // Whole pixels from the top left: a half-pixel origin drops glyph columns.
+        const at = countAtOf(option.action)
         count
           .setText(String(option.count))
           .setOrigin(0, 0)
-          .setPosition(
-            Math.round(centre.x + BUBBLE_COUNT_OFFSET_PX - count.width / 2),
-            Math.round(centre.y + BUBBLE_COUNT_OFFSET_PX - count.height / 2),
-          )
+          .setPosition(Math.round(centre.x + at.x - count.width / 2), Math.round(centre.y + at.y - count.height / 2))
           .setAlpha(0)
         bubble.countX = count.x
         const alpha = option.empty ? BUBBLE_EMPTY.countAlpha : 1

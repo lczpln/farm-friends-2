@@ -5,19 +5,22 @@ import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plo
 import { fitsInBag } from '../inventory/bag'
 import { addItem, removeItem } from '../inventory/inventory'
 import type { Vec2 } from '../iso/vector'
+import type { FenceItemId } from '../constants/fence'
+import { isFenceItem } from './fences'
 import { footAnchor, placedShape } from './footAnchor'
 import { isInteriorMap, INTERIOR_MAP, MAP_ID } from '../maps/mapIds'
 import type { PlacedPiece } from '../player/PlayerDoc'
 import { checkPlacement, gatePieces, type PlacementFarm } from './placement'
 
-export type PlaceableId = DecorationId | MachineId
+/** What is placed one by one. The decoration fence is laid in lines (`fenceRules`). */
+export type PlaceableId = Exclude<DecorationId, FenceItemId> | MachineId
 export function isPlaceableId(value: unknown): value is PlaceableId {
-  return isMachineId(value) || isDecorationId(value)
+  return isMachineId(value) || (isDecorationId(value) && !isFenceItem(value))
 }
 
 export function canPlaceHere(area: string, frame: string) {
   if (area === MAP_ID.farm) return true
-  const indoors = isMachineId(frame) || INDOOR_DECORATIONS.has(frame as DecorationId)
+  const indoors = isMachineId(frame) || (INDOOR_DECORATIONS as ReadonlySet<string>).has(frame)
   return isInteriorMap(area) && area !== INTERIOR_MAP.estufa && indoors
 }
 

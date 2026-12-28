@@ -1,10 +1,11 @@
 /** The carpenter's catalogue. A global search temporarily looks across all families. */
+import { FENCE_FARM_MAX, FENCE_ITEM } from '@ff2/shared'
 import { SEARCH_ATTR, SECTION } from '../constants'
 import { el, icon } from '../dom'
 import { capitalized, listed, number, reis } from '../format'
 import { DECORATE } from '../guideTexts'
 import { itemId } from '../itemLinks'
-import { carpentryPieces, fairPieces, fitsIndoors, gatePieces, touchPieces } from '../model/decorations'
+import { carpentryPieces, decorationIcon, fairPieces, fitsIndoors, gatePieces, touchPieces } from '../model/decorations'
 import { CROP_STAT, DECORATION_TEXT, SECTION_TEXT, levelLabel } from '../texts'
 import { bullets, heading3, note, paper, table, wikiSection } from './section'
 import { medal } from './timelineView'
@@ -24,7 +25,7 @@ export function decorationsSection(): HTMLElement {
       el(
         'div',
         { class: 'wk-alto' },
-        icon(piece.id, 'g'),
+        icon(decorationIcon(piece.id), 'g'),
         el('b', {}, capitalized(piece.name)),
         medal(piece.nivel, CROP_STAT.level),
       ),
@@ -70,6 +71,14 @@ export function decorationsSection(): HTMLElement {
         DECORATE.path,
         DECORATE.indoors,
         DECORATE.touch(listed(touchPieces.map((piece) => piece.name))),
+      ]),
+      heading3(DECORATE.fenceTitle, decorationIcon(FENCE_ITEM.run)),
+      bullets([
+        DECORATE.fenceLay,
+        DECORATE.fenceJoin,
+        DECORATE.fenceGate,
+        DECORATE.fenceStore,
+        DECORATE.fenceMost(FENCE_FARM_MAX),
       ]),
       heading3(DECORATE.seasonTitle, 'arvore-de-natal'),
       bullets([...Object.values(DECORATE.season), DECORATE.seasonKeep]),

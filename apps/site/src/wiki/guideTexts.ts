@@ -297,6 +297,15 @@ export const DECORATE = {
     'Dentro de casa, do galinheiro e do celeiro você pode colocar máquinas e enfeites marcados como “dentro de casa”.',
   indoorsTag: 'dentro de casa',
   touch: (pieces: string): string => `Alguns enfeites têm interação ao toque: ${pieces}.`,
+  fenceTitle: 'Como cercar um pedaço da fazenda',
+  fenceLay:
+    'Selecione a cerca de madeira na Bolsa e toque em Colocar. Arraste o dedo pelo chão: a cerca sai em linha, do tamanho que você desenhar. Ela continua na mão para a próxima linha, até você tocar no ✓.',
+  fenceJoin:
+    'Comece ou termine num poste e as cercas se ligam, em linha reta, em canto ou no meio de outra. Nenhum pedaço da fazenda pode ficar fechado: deixe uma passagem ou ponha um portão.',
+  fenceGate:
+    'O portão de cerca vai na abertura que você deixar. Se ali já tem cerca, guarde aquele pedaço primeiro. Ele abre sozinho quando alguém chega perto e fecha depois que passa.',
+  fenceStore: 'Para guardar, toque na cerca. Dá para levar só aquela ou a linha inteira de volta para a Bolsa.',
+  fenceMost: (most: number): string => `Cabem até ${most} cercas e portões em cada fazenda.`,
   seasonTitle: 'Enfeites de festa',
   season: {
     natal: 'Natal: de dezembro até o Dia de Reis, em janeiro.',

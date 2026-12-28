@@ -64,8 +64,7 @@ export class TreeRoom {
     const { grass, trees, template } = this.at
     const { u, v } = plantedFootOf(cell)
     const cells = template ? cellsOfPiece(pieceAt(template, { u, v })) : [cell]
-    if (!grass.isFree(cell.u, cell.v) || !cells.every((taken) => grass.isFree(taken.u, taken.v)))
-      return FARM_REFUSAL.noRoomForTree
+    if (!grass.isFree(cell.u, cell.v) || !grass.fits(cells)) return FARM_REFUSAL.noRoomForTree
     if (trees.some((tree) => areTreesTooClose(tree, cell))) return FARM_REFUSAL.noRoomForTree
     // A trellis can close a two-cell corridor even if neither tile alone is its only way.
     const { width, height } = grass.map

@@ -1,6 +1,6 @@
 import { ORCHARD } from '@ff2/shared'
 import { BUBBLE_PAPER_COLOURS } from './interaction'
-import { atDensity, BAR_ITEM_ID } from '@ff2/shared'
+import { atDensity, BAR_ITEM_ID, FENCE_ITEM } from '@ff2/shared'
 import { BAG_SHEET_ART, NOTICE_ART } from './entryArt'
 /**
  * Where notices hang (the toast): under the HUD's lowest piece, the sun/moon clock at the top right
@@ -222,6 +222,8 @@ export const QUALITY_STAR_ICON = 'estrela-selo'
 export const ENERGY_TAG = {
   offsetX: atDensity(-26),
   offsetY: atDensity(-22),
+  /** Stays whole on the screen, this far from its edges. */
+  screenMargin: atDensity(4),
 } as const
 
 /** Energy under this shows the bar's warning sound once (sound map: energia_baixa). */
@@ -563,6 +565,8 @@ export const HANGING_SIGN = {
  */
 export const ICON_OF_ITEM: Readonly<Record<string, string>> = {
   ...Object.fromEntries(ORCHARD.map((t) => [t.sapling, 'muda-arvore'])),
+  [FENCE_ITEM.run]: 'cerca',
+  [FENCE_ITEM.gate]: 'portao-cerca',
   [BAR_ITEM_ID.silver]: 'barra-cobre-prata',
   [BAR_ITEM_ID.gold]: 'barra-cobre-ouro',
 }

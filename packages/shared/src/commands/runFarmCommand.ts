@@ -40,6 +40,7 @@ import { buyChestStep, storeInChest, storeMatchingInChest, takeOutOfChest } from
 import { feedAnimal, settleAnimals } from '../animals/animals'
 import { milkAnimal } from '../barn/barn'
 import { placeDecoration, storeDecoration } from '../layout/decoration'
+import { layFence, storeFence } from '../layout/fenceRules'
 import { movePiece } from '../layout/moveRules'
 import { grindFeed, storeInSilo, takeEgg } from '../coop/coop'
 import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
@@ -316,6 +317,10 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(placeDecoration(ctx, command.decoration, command.position))
     case FARM_COMMAND.guardar:
       return outcome(storeDecoration(ctx, command.placed))
+    case FARM_COMMAND.cercar:
+      return outcome(layFence(ctx, command.item, command.runs))
+    case FARM_COMMAND.guardarCerca:
+      return outcome(storeFence(ctx, command.runs))
     case FARM_COMMAND.mover:
       return outcome(movePiece(ctx, command.piece, command.position))
     case FARM_COMMAND.tick: {

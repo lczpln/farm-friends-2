@@ -1,0 +1,60 @@
+{
+ "id": "portao-cerca-meio",
+ "label": "portão de cerca meio aberto",
+ "note": "The decoration fence's gate half open: the drawing between closed and open. Model: models/portao-cerca.py.",
+ "groups": [
+  {
+   "id": "lado",
+   "label": "Lado",
+   "params": [
+    {
+     "id": "giro",
+     "label": "Giro (graus)",
+     "type": "range",
+     "min": 0,
+     "max": 90,
+     "step": 90,
+     "default": 90
+    }
+   ]
+  }
+ ],
+ "glb": {
+  "file": "models/portao-cerca-meio.glb",
+  "unit": 2,
+  "rot": [
+   0,
+   "$giro",
+   0
+  ],
+  "textureMode": "material",
+  "center": false
+ },
+ "materials": {
+  "madeira-escura": {
+   "material": "madeira-kit",
+   "uvTurn": true,
+   "values": {
+    "color": "@madeira-escura"
+   }
+  },
+  "madeira": {
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira-1"
+   }
+  }
+ },
+ "presets": {
+  "desce-direita": {
+   "giro": 0
+  },
+  "desce-esquerda": {
+   "giro": 90
+  }
+ },
+ "polish": {
+  "tones": 3
+ },
+ "density": 2
+}

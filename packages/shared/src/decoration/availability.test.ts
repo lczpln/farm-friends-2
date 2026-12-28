@@ -20,10 +20,10 @@ describe('Tio Cedinho’s seasonal stock (#280)', () => {
     expect(seasonalAt(closes)).toEqual([])
   })
 
-  it('shows all 34 regular pieces year-round and never offers a fair piece', () => {
+  it('shows all 36 regular pieces year-round and never offers a fair piece', () => {
     for (let month = 0; month < 12; month++) {
       const stock = DECORATION.filter((piece) => isDecorationAtCarpentry(piece, Date.UTC(2027, month, 15)))
-      expect(stock.filter((piece) => !piece.season)).toEqual(DECORATION.slice(0, 34))
+      expect(stock.filter((piece) => !piece.season)).toEqual(DECORATION.slice(0, 36))
     }
   })
 })

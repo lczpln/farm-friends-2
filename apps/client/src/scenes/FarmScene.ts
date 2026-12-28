@@ -24,6 +24,7 @@ import {
   type AreaCell,
   BUILD_ID,
   gardenFencePieces,
+  isFenceItem,
   SECOND_BICA_ID,
   gardenSizeFor,
   SECOND_GARDEN_SIGN_ID,
@@ -110,6 +111,7 @@ import { GardenGate, type GardenSource } from '../farm/GardenGate'
 import { FarmThefts } from '../farm/FarmThefts'
 import { TheftErrands } from '../farm/TheftErrands'
 import { theftCounts } from '../ui/theft/theftCounts'
+import { FarmFence } from '../farm/fence/FarmFence'
 import { FarmInput } from '../farm/FarmInput'
 import { FarmTouch } from '../farm/FarmTouch'
 import { DEPTH } from '../constants/depth'
@@ -220,6 +222,8 @@ export class FarmScene extends Phaser.Scene {
   private session: FarmSession | undefined
   /** The garden's fence and the sign by its gate, where the fence's steps are paid (#139). */
   private secondGate?: GardenGate
+  /** The decoration fence the owner lays (Lucas 2026-12-28). */
+  private fence!: FarmFence
   private secondGarden: FarmLayout['secondGarden']
   private gardenGate: GardenGate | undefined
   private room: Room | undefined
@@ -617,6 +621,15 @@ export class FarmScene extends Phaser.Scene {
         const label = SHOP_TEXT.place
         if (!this.currentArea || !canPlaceHere(this.currentArea, id) || this.interior?.resting)
           return { label, disabled: true, locked: true }
+        if (isFenceItem(id))
+          return {
+            label,
+            run: () => {
+              this.touch.putToolAway()
+              this.stopForEditing()
+              this.touch.holdFence(id)
+            },
+          }
         if (this.hasVisitor())
           return { label, disabled: true, locked: true, onDisabled: () => this.ui.toast.show(FRIENDS_TEXT.hasVisitor) }
         return {
@@ -637,6 +650,7 @@ export class FarmScene extends Phaser.Scene {
     if (this.room && this.remoteFarmers) {
       this.voice = new SceneVoice(this, { room: this.room, farmers: this.remoteFarmers, hud, bag, toast, audio })
     }
+    this.fence = this.makeFence(session, shadows)
     this.clearing = new FarmClearing({
       fence: () => {
         const fence = this.gardenGate?.footprints() ?? []
@@ -646,6 +660,7 @@ export class FarmScene extends Phaser.Scene {
           fence.push(
             ...gardenFencePieces(this.secondGarden, this.secondGarden.size ?? GARDEN_START).map((run) => run.footprint),
           )
+        fence.push(...this.fence.footprints())
         return fence
       },
       secondLevel: () => this.secondGarden?.bica ?? 0,
@@ -1321,6 +1336,7 @@ export class FarmScene extends Phaser.Scene {
         layout = state.layout
         const nextLayout = parseFarmLayout(layout)
         sync(nextLayout)
+        this.fence.show(nextLayout.fence)
         const current = withLayout(session.wilds.map, nextLayout)
         current.pieces.forEach((next, index) => {
           const piece = this.map.pieces[index]
@@ -1365,6 +1381,37 @@ export class FarmScene extends Phaser.Scene {
       if (released && this.mapIn) this.comeInThroughGate()
     }
     this.syncEdit()
+  }
+
+  /** The decoration fence: the owner's from the doc, so it answers at once, a visitor's from the room. */
+  private makeFence(session: FarmSession, shadows: GroundShadows): FarmFence {
+    const { toast, audio, costTag, bag, flying } = this.ui
+    const fence = new FarmFence({
+      scene: this,
+      session,
+      shadows,
+      interactions: this.interactions,
+      standing: (this.room ? layoutOfFarm(session, this.room) : session.store.doc.layout).fence ?? [],
+      effects: this.workEffects,
+      audio,
+      toast,
+      costTag,
+      bag,
+      flying,
+      feedback: this.feedback,
+      space: this.space,
+      ear: () => this.player.position,
+      countChanged: () => this.touch.refreshToolChip(),
+      moved: () => this.clearing.reblockGround(),
+    })
+    if (session.canWork) {
+      const stop = session.store.watch(
+        ({ layout }) => JSON.stringify(layout.fence ?? []),
+        () => fence.show(session.store.doc.layout.fence),
+      )
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, stop)
+    }
+    return fence
   }
 
   private makeQueue(): SceneChores {
@@ -1495,6 +1542,7 @@ export class FarmScene extends Phaser.Scene {
       monjolo: () => this.monjolo,
       oven: () => this.oven,
       bench: () => this.bench,
+      fence: () => this.fence,
       decorate: (id) => {
         this.bubbles.close()
         this.decorations?.use(id, (place, use) => this.walkBeside(place, use))
@@ -1973,6 +2021,7 @@ export class FarmScene extends Phaser.Scene {
     this.remoteFarmers?.appendFeet(feet)
     const danilo = this.danilo?.foot()
     if (danilo) feet.push(danilo)
+    this.fence.gates.update(this.time.now, feet, this.player.position)
     this.look.update(deltaMs, this.player.sprite, feet, this.store.now())
     this.soundscape.update(deltaMs, this.store.now(), this.look.lighting.hour.minute)
     if (

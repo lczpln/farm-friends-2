@@ -208,6 +208,8 @@ export function checkPlace(
     case FARM_COMMAND.construir:
     case FARM_COMMAND.colocar:
     case FARM_COMMAND.guardar:
+    case FARM_COMMAND.cercar:
+    case FARM_COMMAND.guardarCerca:
     case FARM_COMMAND.mover:
       return null
     case FARM_COMMAND.growGarden: {

@@ -8,6 +8,7 @@ import type { FarmInterior } from './FarmInterior'
 import {
   atDensity,
   countOf,
+  type FenceItemId,
   guardDogBy,
   FOOTPRINT_HALF_SIZE_TILES,
   cropOfSeed,
@@ -62,6 +63,7 @@ import {
 } from '../constants/interaction'
 import { isWildAction, toolTierIcon, WILD_TEXT, type WildAction } from '../constants/wilds'
 import { isLockedOnVisit, lockedLineIsFishing, visitorPlotAction } from './visitorRules'
+import { FENCE_TARGET } from '../constants/fence'
 import type { Player } from '../entities/Player'
 import type { FishingSpot } from '../fishing/FishingSpot'
 import type { CameraPan } from '../input/CameraPan'
@@ -92,6 +94,7 @@ import type { DaniloOnFarm } from './DaniloOnFarm'
 import type { GardenGate } from './GardenGate'
 import type { FarmPlots } from './FarmPlots'
 import type { FarmSession } from './FarmSession'
+import type { FarmFence } from './fence/FarmFence'
 import type { ChestGrowth } from './ChestGrowth'
 import type { FarmSites } from './FarmSites'
 import type { FarmThefts } from './FarmThefts'
@@ -184,6 +187,8 @@ export interface FarmTouchParts {
   nursery: () => Nursery | undefined
   oven: () => Oven | undefined
   bench: () => Workbench | undefined
+  /** The decoration fence: laid with the stack in hand, stored by its bubbles. */
+  fence: () => FarmFence | undefined
   move: (pieceId: number) => void
   storeDecoration: (pieceId: number) => void
   decorate: (id: number) => void
@@ -289,6 +294,8 @@ export class FarmTouch {
       tile.x /= estufa.scale
       tile.y /= estufa.scale
     }
+    // With the fence in hand the finger lays it; its lines were drawn from the moment it went down.
+    if (this.laysFence) return
     const cell = cellOf(tile.x, tile.y)
     if (!isInside && this.tapNumber(worldX, worldY, tile, over)) return
     if (this.rodHeld) {
@@ -394,6 +401,13 @@ export class FarmTouch {
   }
   onPointerDown(pointer: Phaser.Input.Pointer, over: readonly Phaser.GameObjects.GameObject[]): void {
     const p = this.parts
+    if (this.laysFence) {
+      // A second finger moves the view: the line under the first one is given up.
+      if (p.pan.consumedGesture) p.fence()?.laying.cancel()
+      else if (!p.playBlocked() && !p.bag.isOpen && !p.hud.isMenuOpen && !this.startsOnUi(over))
+        p.fence()?.laying.down(pointer)
+      return
+    }
     if (this.feeding && p.interior && !p.playBlocked() && !this.startsOnUi(over)) {
       const point = pointer.positionToCamera(p.scene.cameras.main) as Phaser.Math.Vector2
       p.interior.coop.drag(point.x, point.y, p.interior.roomScale)
@@ -414,6 +428,10 @@ export class FarmTouch {
    */
   onPointerMove(pointer: Phaser.Input.Pointer): void {
     const p = this.parts
+    if (this.laysFence) {
+      if (pointer.isDown && !p.pan.consumedGesture) p.fence()?.laying.move(pointer)
+      return
+    }
     if (!pointer.isDown) {
       if (p.painter.isHolding && !p.playBlocked()) p.area()?.showAt(pointer)
       return
@@ -435,9 +453,14 @@ export class FarmTouch {
   }
 
   /** The finger lifted: a paint gesture ends, and the energy it counted goes with it. */
-  onPointerUp(): void {
+  onPointerUp(pointer: Phaser.Input.Pointer): void {
     this.parts.interior?.coop.release()
     const p = this.parts
+    if (this.laysFence) {
+      if (p.playBlocked()) p.fence()?.laying.cancel()
+      else p.fence()?.laying.up(pointer)
+      return
+    }
     p.area()?.hide()
     p.workFlow.startGesture()
     p.painter.release()
@@ -501,6 +524,11 @@ export class FarmTouch {
     if (choice.action === ACTION.decorate && choice.pieceId !== undefined) return p.decorate(choice.pieceId)
     if (choice.action === ACTION.storeDecoration && choice.pieceId !== undefined)
       return p.storeDecoration(choice.pieceId)
+    if (
+      (choice.action === ACTION.storeFence || choice.action === ACTION.storeFenceLine) &&
+      choice.pieceId !== undefined
+    )
+      return p.fence()?.store(choice.pieceId, choice.action === ACTION.storeFenceLine)
     if (choice.action === ACTION.sleep || choice.action === ACTION.wake)
       return p.interior?.rest(choice.action === ACTION.sleep)
     if (choice.action === ACTION.enter || choice.action === ACTION.knock) {
@@ -600,6 +628,26 @@ export class FarmTouch {
     p.chip.show(this.toolLook(choice))
   }
 
+  /** The decoration fence came out of the Bolsa: it stays in the hand, line after line, until put away. */
+  holdFence(item: FenceItemId): void {
+    const p = this.parts
+    const laying = p.fence()?.laying
+    if (!laying || p.playBlocked()) return
+    p.bag.close()
+    p.bubbles.close()
+    p.painter.done()
+    p.walker.stopFollowing()
+    this.lastAction = undefined
+    laying.hold(item)
+    p.audio.play(SOUND.toolTaken)
+    if (laying.look) p.chip.show(laying.look)
+  }
+
+  /** Whether the finger lays fence: it neither pans, nor opens bubbles, nor works the plots. */
+  get laysFence(): boolean {
+    return this.parts.fence()?.laying.isHolding ?? false
+  }
+
   /** Select fishing from the Bolsa without starting a cast or a soil gesture. */
   takeRod(): void {
     const p = this.parts
@@ -624,6 +672,11 @@ export class FarmTouch {
   /** The chip for the tool in hand changed under the farmer (water used, seeds left): show it again. */
   refreshToolChip(): void {
     const p = this.parts
+    const fence = p.fence()?.laying.look
+    if (fence) {
+      if (p.chip.isShown) p.chip.show(fence)
+      return
+    }
     if (p.chip.isShown && this.lastAction) p.chip.show(this.toolLook(this.lastAction))
   }
 
@@ -644,6 +697,7 @@ export class FarmTouch {
     this.parts.interior?.coop.clear()
     const p = this.parts
     p.painter.done()
+    p.fence()?.laying.drop()
     if (this.rodHeld) p.walker.cancelArrival()
     const tool = p.chip.putAway()
     p.area()?.hide()
@@ -658,6 +712,10 @@ export class FarmTouch {
    */
   putSpentAway(): void {
     const { painter, store, work, session, scene } = this.parts
+    if (this.laysFence) {
+      if (this.parts.fence()?.laying.isSpent && session.pendingCommands === 0) this.putToolAway()
+      return
+    }
     const { action, seedId } = painter
     if (!painter.isHolding || !isSpent({ action, seedId }, store.doc)) return
     if (scene.input.activePointer.isDown || session.pendingCommands > 0) return
@@ -668,6 +726,7 @@ export class FarmTouch {
   private putToolDown(): void {
     this.parts.interior?.coop.clear()
     const p = this.parts
+    p.fence()?.laying.drop()
     p.painter.done()
     p.area()?.hide()
     p.area()?.closeFan()
@@ -744,6 +803,9 @@ export class FarmTouch {
       return { ...target, actions: target.actions.filter((action) => action !== ACTION.growGarden) }
     }
     if (!this.parts.plots) return this.visitorTarget(target, cell)
+    // A run on its own has no line to store with it.
+    if (target.target === FENCE_TARGET && this.fenceLine(target) < 2)
+      return { ...target, actions: target.actions.filter((action) => action !== ACTION.storeFenceLine) }
     // The Baú at its largest only opens (#409).
     if (target.actions.includes(ACTION.growChest) && !this.parts.chestGrowth()?.bubble())
       return { ...target, actions: target.actions.filter((action) => action !== ACTION.growChest) }
@@ -760,6 +822,10 @@ export class FarmTouch {
       }
     if (target.target === MAILBOX_TARGET) return this.mailboxTarget(target)
     return target.target === `zone:${ZONE_KIND.plot}` ? this.plotTarget(target, cell.u, cell.v) : target
+  }
+
+  private fenceLine({ pieceId }: Interactable): number {
+    return pieceId === undefined ? 0 : (this.parts.fence()?.lineLength(pieceId) ?? 0)
   }
 
   private canNameDog(): boolean {
@@ -970,6 +1036,10 @@ export class FarmTouch {
     if (target.actions.includes(ACTION.letters) && this.parts.session.canWork) {
       const unread = this.parts.mailbox()?.unreadCount ?? 0
       return unread > 1 ? { [ACTION.letters]: unread } : {}
+    }
+    if (target.actions.includes(ACTION.storeFenceLine)) {
+      // The numbers tell the two apart: this one alone, or every one of its line.
+      return { [ACTION.storeFence]: 1, [ACTION.storeFenceLine]: this.fenceLine(target) }
     }
     if (!target.actions.includes(ACTION.plant)) return {}
     return { [ACTION.plant]: plantCount(this.parts.store.doc.inventory) }

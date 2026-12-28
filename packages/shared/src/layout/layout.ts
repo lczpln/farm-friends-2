@@ -45,6 +45,7 @@ export function emptyLayout(): FarmLayout {
 export function isLayoutEmpty(layout: FarmLayout): boolean {
   return (
     !layout.secondGarden &&
+    !layout.fence?.length &&
     !layout.hiddenScenery?.length &&
     layout.placed.length === 0 &&
     Object.keys(layout.moved).length === 0
@@ -190,6 +191,7 @@ export function parseFarmLayout(json: string | undefined): FarmLayout {
     return {
       moved: value.moved,
       ...(value.secondGarden && { secondGarden: value.secondGarden }),
+      ...(Array.isArray(value.fence) && { fence: value.fence }),
       placed: value.placed,
       nextPlacedId: value.nextPlacedId ?? PLACED_PIECE_FIRST_ID,
       ...(Array.isArray(value.hiddenScenery) && { hiddenScenery: value.hiddenScenery }),

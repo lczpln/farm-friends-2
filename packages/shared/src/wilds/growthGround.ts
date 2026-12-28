@@ -3,6 +3,7 @@ import { ZONE_KIND } from '../constants/reach'
 import { fieldZoneOrigin } from '../farming/garden'
 import { fenceCellsOfEveryStep } from '../farming/gardenFence'
 import type { GameMap, MapPiece } from '../maps/GameMap'
+import type { FenceRun } from '../player/PlayerDoc'
 import { coverOf, type Cover } from './pieceBoxes'
 import { isWildFrame } from './wildSheets'
 
@@ -71,6 +72,8 @@ export class GrowthGround {
   private readonly closed: Uint8Array
   /** Tall pieces that stay put, whose pictures hide what grows behind them. */
   readonly covers: Cover[] = []
+  /** The decoration fence: nothing wider than a cell grows through it. */
+  fence: readonly FenceRun[] = []
 
   constructor(
     readonly width: number,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DECORATION, isDecorationAtCarpentry } from '../decoration'
+import { FENCE_ITEM } from '../constants/fence'
 import { ENERGY_MAX_STEP, ENERGY_MAX_STEP_AFTER_CAP } from '../energy/energy'
 import { GARDEN_STEPS } from '../farming/garden'
 import { CROPS, STEADY_CROPS } from '../items/crops'
@@ -20,11 +21,12 @@ describe('Tio’s decoration badge', () => {
   })
 
   it('sorts seasonal pieces by unlock level and keeps the last icon current across a jump', () => {
+    const fence = [FENCE_ITEM.run, FENCE_ITEM.gate]
     const opening = Date.UTC(2026, 11, 1, 3)
-    expect(badges(3, 5, opening - 1)).toEqual([['placa-com-nome']])
-    expect(badges(3, 5, (level) => (level === 4 ? opening - 1 : opening))).toEqual([['placa-com-nome']])
-    expect(badges(3, 5, opening)).toEqual([['guirlanda', 'placa-com-nome']])
-    expect(badges(3, 4, Date.UTC(2027, 0, 7, 3))).toEqual([])
+    expect(badges(3, 5, opening - 1)).toEqual([[...fence, 'placa-com-nome']])
+    expect(badges(3, 5, (level) => (level === 4 ? opening - 1 : opening))).toEqual([[...fence, 'placa-com-nome']])
+    expect(badges(3, 5, opening)).toEqual([[...fence, 'guirlanda', 'placa-com-nome']])
+    expect(badges(3, 4, Date.UTC(2027, 0, 7, 3))).toEqual([[...fence]])
     expect(badges(4, 5, Date.UTC(2026, 5, 15))).toEqual([['placa-com-nome', 'bandeirinhas']])
   })
 
