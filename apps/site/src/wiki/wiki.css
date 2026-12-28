@@ -223,18 +223,6 @@
   white-space: nowrap;
 }
 
-.wk-indice a:hover .icone,
-.wk-carta:hover .icone,
-.wk-chip:hover .icone {
-  animation: pular 500ms steps(2) infinite;
-}
-
-@keyframes pular {
-  50% {
-    transform: translateY(-2px);
-  }
-}
-
 .wk-indice a:focus-visible,
 .wk-botao:focus-visible {
   outline: 3px dashed var(--papel-claro);
