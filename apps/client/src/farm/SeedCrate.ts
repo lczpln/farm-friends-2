@@ -7,6 +7,7 @@ import {
   CROPS,
   FARM_COMMAND,
   FARM_REFUSAL,
+  isBasicCrateSeed,
   seedPriceFor,
   type CommandOutcome,
   type FarmCommand,
@@ -14,6 +15,7 @@ import {
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
+import { newestFirst } from './newestFirst'
 import { buyAction } from './shopActions'
 import { shopFeedback } from './shopFeedback'
 import { SEED_CRATE_TEXT } from '../constants/farm'
@@ -37,13 +39,15 @@ export interface SeedCrateParts {
 }
 
 /**
- * Tia Lurdinha's seed crate at the farm gate (#135): the Bolsa sheet with one tab, 'Caixote'. The basic seeds come
- * first (no count: no limit), then the seeds of the day with what is left (a sold-out one faded with '0'). The buy is an intent: the server checks the
- * réis, the stock and the Nível; the coins and the seed fly on its answer. When the server draws a new day while the
- * sheet is open, the sheet closes with a toast.
+ * Tia Lurdinha's seed crate at the farm gate (#135): the Bolsa sheet with two tabs (Lucas 2026-12-27), 'Hoje' for the
+ * seeds of the day with what is left (a sold-out one faded with '0') and 'Sempre tem' for the basic ones (no count: no
+ * limit), each from the newest seed to the oldest. The buy is an intent: the server checks the réis, the stock and the
+ * Nível; the coins and the seed fly on its answer. When the server draws a new day while the sheet is open, the sheet
+ * closes with a toast.
  */
 export class SeedCrate {
-  private readonly view: BagView
+  private readonly today: BagView
+  private readonly always: BagView
   /** The cell a buy was sent from (where the seed's flight is aimed back at the bag). */
   private readonly pending = new Map<string, ScreenPoint>()
   private shownDay: number
@@ -51,17 +55,14 @@ export class SeedCrate {
   constructor(private readonly parts: SeedCrateParts) {
     const { session } = parts
     this.shownDay = this.store.doc.seedCrate.day
-    this.view = {
+    const shared = {
       shop: true,
-      heading: SHOP_TEXT.crate,
-      tabIcon: BAG_TAB_ICON.seedCrate,
-      title: () => SEED_CRATE_TEXT.tab,
+      keepTitle: true,
       emptyTitle: SEED_CRATE_TEXT.empty,
       cropOfSeed,
-      entries: () => this.entries(),
-      nameOf: (entry) => cropOfSeed(entry.itemId)?.name,
-      dealOf: (entry, qty) => this.dealOf(entry, qty),
-      actionOf: (entry) => {
+      nameOf: (entry: BagEntry) => cropOfSeed(entry.itemId)?.name,
+      dealOf: (entry: BagEntry, qty?: number) => this.dealOf(entry, qty),
+      actionOf: (entry: BagEntry) => {
         const crop = cropOfSeed(entry.itemId)
         if (!crop) return
         return buyAction(
@@ -73,6 +74,20 @@ export class SeedCrate {
           this.left(entry),
         )
       },
+    } satisfies Partial<BagView>
+    this.today = {
+      ...shared,
+      heading: SHOP_TEXT.crateToday,
+      tabIcon: BAG_TAB_ICON.seedCrate,
+      title: () => SEED_CRATE_TEXT.todayTab,
+      entries: () => this.seedsOfTheDay(),
+    }
+    this.always = {
+      ...shared,
+      heading: SHOP_TEXT.crateAlways,
+      tabIcon: BAG_TAB_ICON.seeds,
+      title: () => SEED_CRATE_TEXT.alwaysTab,
+      entries: () => this.basicSeeds(),
     }
     session.on('answered', (command, outcome) => this.answered(command, outcome))
     session.on('refused', (refusal) => this.refused(refusal))
@@ -83,21 +98,35 @@ export class SeedCrate {
     return this.parts.session.store
   }
 
+  /**
+   * Opens on the seeds of the day, or on the ones it always has once those are all sold out (Lucas 2026-12-27). A crate
+   * with none drawn (up to Nível 5, and until midnight after it) has no tab for them.
+   */
   open(): void {
-    this.shownDay = this.store.doc.seedCrate.day
-    this.parts.bag.open([this.view])
+    const { day, stock } = this.store.doc.seedCrate
+    this.shownDay = day
+    const left = Object.values(stock)
+    const views = left.length > 0 ? [this.today, this.always] : [this.always]
+    const first = left.some((units) => units > 0) ? this.today : this.always
+    this.parts.bag.open(views, views.indexOf(first))
   }
 
-  /** Basic seeds first (ladder order, no count), then the seeds of the day with their stock. */
-  private entries(): BagEntry[] {
-    const doc = this.store.doc
-    const basics = basicCrateSeeds(doc.progress.level).map((crop) => ({
+  private get isShowing(): boolean {
+    return [this.today, this.always].some((view) => this.parts.bag.isShowing(view))
+  }
+
+  private basicSeeds(): BagEntry[] {
+    return newestFirst(basicCrateSeeds(this.store.doc.progress.level)).map((crop) => ({
       itemId: crop.seedId,
       quality: 0,
       qty: 0,
       label: '',
     }))
-    const daily = CROPS.filter((crop) => doc.seedCrate.stock[crop.seedId] !== undefined).map((crop) => {
+  }
+
+  private seedsOfTheDay(): BagEntry[] {
+    const doc = this.store.doc
+    return newestFirst(CROPS.filter((crop) => doc.seedCrate.stock[crop.seedId] !== undefined)).map((crop) => {
       const left = doc.seedCrate.stock[crop.seedId] ?? 0
       return {
         itemId: crop.seedId,
@@ -108,7 +137,6 @@ export class SeedCrate {
         ...levelLock(crop.unlockLevel > doc.progress.level, seedHint(crop.id)),
       }
     })
-    return [...basics, ...daily]
   }
 
   /** The seeds picked at their price, or "sold out" for a seed of the day at 0. */
@@ -159,19 +187,20 @@ export class SeedCrate {
     const cell = this.pending.get(command.seedId)
     this.pending.delete(command.seedId)
     const crop = cropOfSeed(command.seedId)
-    if (crop)
-      shopFeedback(
-        this.parts,
-        this.parts.bag.isShowing(this.view) ? cell : undefined,
-        command.seedId,
-        seedPriceFor(this.store.doc, crop.seedId, this.store.now(), command.qty),
-        true,
-      )
+    if (!crop) return
+    const boughtOn = isBasicCrateSeed(crop) ? this.always : this.today
+    shopFeedback(
+      this.parts,
+      this.parts.bag.isShowing(boughtOn) ? cell : undefined,
+      command.seedId,
+      seedPriceFor(this.store.doc, crop.seedId, this.store.now(), command.qty),
+      true,
+    )
   }
 
   /** The server said no (the stock ran out meanwhile, a new day's draw): the sheet shows the truth again. */
   private refused(refusal: string): void {
-    if (!this.parts.bag.isShowing(this.view)) return
+    if (!this.isShowing) return
     this.parts.bag.tradeRefused()
     this.parts.bag.refresh()
     if (refusal === FARM_REFUSAL.soldOut || refusal === FARM_REFUSAL.notInCrate) {
@@ -189,7 +218,7 @@ export class SeedCrate {
     if (day === this.shownDay) return
     this.pending.clear()
     this.shownDay = day
-    if (!this.parts.bag.isShowing(this.view)) return
+    if (!this.isShowing) return
     this.parts.bag.close()
     this.parts.audio.play(SOUND.open)
     this.parts.toast.show(SEED_CRATE_TEXT.restocked, BAG_TAB_ICON.seedCrate)
