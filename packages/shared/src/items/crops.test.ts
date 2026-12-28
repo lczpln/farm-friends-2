@@ -119,6 +119,25 @@ describe('the crops with a role (#324)', () => {
     }
   })
 
+  it('keeps each worth planting for three Níveis: until then none gives as much réis and XP in as little time', () => {
+    // Below, a Nível passes in hours and most bring a better seed.
+    const FROM_LEVEL = 16
+    for (const crop of CROPS.filter((c) => c.role !== CROP_ROLE.steady && c.unlockLevel >= FROM_LEVEL)) {
+      const better = CROPS.filter(
+        (other) =>
+          other !== crop &&
+          other.unlockLevel < crop.unlockLevel + 3 &&
+          profitOf(other) >= profitOf(crop) &&
+          other.xp >= crop.xp &&
+          other.growMs <= crop.growMs,
+      )
+      expect(
+        better.map(({ id }) => id),
+        crop.id,
+      ).toEqual([])
+    }
+  })
+
   it('opens at most three of them at a Nível', () => {
     const opened = new Map<number, number>()
     for (const { role, unlockLevel } of CROPS)

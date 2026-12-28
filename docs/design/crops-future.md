@@ -29,6 +29,8 @@ Batches, each its own issue and PR: Nível 16 to 36 (14 crops), 37 to 66 (11), 6
 ## Rules for every batch
 
 - **Plot crops only**, planted from seed or a small seedling. Fruit trees have their own system (`frutiferas.md`).
+- **Worth planting for three Níveis** (from Nível 16; below, a Nível passes in hours): until then no crop gives as much réis and
+  XP in as little time. An old seed also has more stars, so a slow crop must not out-earn the next slow one as it opens.
 - **Prices**: seed about 38 % of the harvest's gross value; `crops.test.ts` holds every crop to its role, and the sims of
   `tools/crops` (`sim`, `season-sim`, `spending-sim`, `economy-sim`, `energy-sim`, all `--check`) must pass.
   `cropsWithoutUse` in `sim.ts` fails when a crop is never the best to plant, for any time away, by réis or by XP.
@@ -82,7 +84,7 @@ Seed and sell in réis (sell per unit × units a harvest), water L/M/H as in `cr
 | 19 | Amaranto | fast | 90–100 days | — | 1 h 5 | 230 | 120 × 5 | 46 | L | 18–30 |
 | 20 | Ora-pro-nóbis | fast | 90–120 days | H6, H9 | 1 h 50 | 390 | 340 × 3 | 78 | L | 17–30 |
 | 22 | Ervilha seca | XP | 110–120 days | G9 | 3 h 45 | 690 | 370 × 5 | 180 | M | 11–21, hates rain, takes frost |
-| 23 | Inhame | slow | 150–180 days | H1 | 6 h 15 | 950 | 620 × 4 | 150 | H | 20–31 |
+| 24 | Inhame | slow | 150–180 days | H1 | 6 h 15 | 1090 | 720 × 4 | 150 | H | 20–31 |
 | 25 | Pimentão | fast | 100–120 days | H1 | 2 h 15 | 560 | 370 × 4 | 80 | M | 18–27 |
 | 26 | Aveia | XP | 110–130 days | — | 4 h 5 | 860 | 450 × 5 | 180 | M | 11–22, takes frost |
 | 28 | Alho | slow | 150–180 days | H1 | 7 h | 1150 | 610 × 5 | 150 | M | 11–20, hates rain, takes frost |
@@ -99,7 +101,7 @@ Seed and sell in réis (sell per unit × units a harvest), water L/M/H as in `cr
 | 53 | Lentilha | fast | 100–120 days | — | 3 h 25 | 820 | 430 × 5 | 99 | L | 11–21, hates rain, takes frost |
 | 56 | Quinoa | XP | 145 days | G14 | 5 h 15 | 1040 | 540 × 5 | 180 | L | 14–26, hates rain |
 | 59 | Cúrcuma | slow | 240–300 days | H7 | 12 h | 1360 | 720 × 5 | 150 | H | 20–31 |
-| 62 | Cevada | fast | 110–120 days | G5 | 3 h 55 | 930 | 490 × 5 | 114 | H | 11–21, hates rain, takes frost |
+| 62 | Cevada | fast | 110–120 days | G5 | 3 h 55 | 1000 | 520 × 5 | 114 | H | 11–21, hates rain, takes frost |
 | 66 | Cará | XP | 150–180 days | H1 | 6 h 40 | 1080 | 710 × 4 | 180 | M | 20–31 |
 
 ## Waiting for a later batch
