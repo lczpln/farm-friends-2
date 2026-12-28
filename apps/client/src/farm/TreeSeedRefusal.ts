@@ -1,7 +1,6 @@
 import { FARM_REFUSAL, FRUIT_TREE_SPACING, TREE_PLANT_SPACING, vec2, type FarmRefusal, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
-import { ACTION, ACTION_ICONS } from '../constants/interaction'
 import { DEPTH } from '../constants/depth'
 import { FEEL } from '../constants/ui'
 import { TREE_SEED_REFUSED, WILD_TEXT } from '../constants/wilds'
@@ -37,7 +36,8 @@ export class TreeSeedRefusal {
     scene.events.on(TOAST_PRESENTED, () => this.fade())
   }
 
-  show(refusal: FarmRefusal, cell?: Cell): void {
+  /** The notice wears the icon of the very seed or sapling refused (Lucas 2026-12-28). */
+  show(refusal: FarmRefusal, seedId: string | undefined, cell?: Cell): void {
     const text =
       refusal === FARM_REFUSAL.fruitTreesTooClose
         ? WILD_TEXT.fruitSpacing
@@ -45,7 +45,7 @@ export class TreeSeedRefusal {
           ? WILD_TEXT.treeNeedsRoom
           : WILD_TEXT.treeClosesWay
     this.audio.play(SOUND.denied)
-    this.toast.show(text, ACTION_ICONS[ACTION.plantTree])
+    this.toast.show(text, seedId)
     if (cell) this.draw(cell, refusal)
   }
 
