@@ -13,6 +13,7 @@ import {
   COW_NIVEL,
   GOAT_NIVEL,
   MINE_OPEN_LEVEL,
+  ORCHARD,
   FISHING_SHOP,
   WORK_AREA_SHAPES,
   levelUnlocks,
@@ -76,6 +77,8 @@ function forgeUnlocks(level: number): Unlock[] {
 
 function worldUnlocks(level: number): Unlock[] {
   const out: Unlock[] = []
+  for (const tree of ORCHARD)
+    if (tree.level === level) out.push({ icon: tree.fruit, label: UNLOCK.fruitTree(tree.name) })
   for (const step of CHEST_STEPS) if (step.level === level) out.push({ icon: 'bau', label: UNLOCK.chest(step.slots) })
   if (level === MINE_OPEN_LEVEL) out.push({ icon: 'desbloqueio-mina', label: UNLOCK.mine })
   for (const spot of OPEN_SPOTS) if (spot.level === level) out.push({ icon: 'mapa', label: UNLOCK.spot(spot.name) })
