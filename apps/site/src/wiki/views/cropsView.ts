@@ -23,7 +23,7 @@ import { medal } from './timelineView'
 import { CROP_ROLE, CROP_ROLE_LOOK, STARTING_REIS, type CropRole } from '@ff2/shared'
 
 const ORDERS: readonly CropOrder[] = ['level', 'hour', 'harvest', 'xp']
-const ROLES: readonly CropRole[] = [CROP_ROLE.steady, CROP_ROLE.fast, CROP_ROLE.slow, CROP_ROLE.xp]
+const NAMED_ROLES = [CROP_ROLE.steady, CROP_ROLE.slow, CROP_ROLE.xp] as const
 
 /** A crop's kind on the same coloured slip as on the seed's receipt in the game. */
 function roleTag(role: CropRole): HTMLElement {
@@ -135,7 +135,7 @@ export function cropsSection(): HTMLElement {
     ),
     paper(
       heading3(CROP_ROLES_TITLE, 'semente-milho'),
-      bullets(ROLES.map((role) => el('span', {}, roleTag(role), ' ', CROP_ROLE_GUIDE[role]))),
+      bullets(NAMED_ROLES.map((role) => el('span', {}, roleTag(role), ' ', CROP_ROLE_GUIDE[role]))),
     ),
     list,
     pair(

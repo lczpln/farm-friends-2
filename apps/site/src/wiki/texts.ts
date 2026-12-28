@@ -146,11 +146,11 @@ export const CROP_STAT = {
 } as const
 
 export const CROP_ROLES_TITLE = 'Qual semente escolher'
-/** What each kind of crop is good for (#324), beside the others of the same Nível; its name is `CROP_ROLE_LOOK`'s. */
-export const CROP_ROLE_GUIDE: Record<CropRole, string> = {
-  steady: 'Rende bem em tudo. Na dúvida, plante a mais nova que você tiver.',
-  fast: 'Fica pronta logo e dá mais lucro por hora. Boa para quem volta logo com energia sobrando, porque você planta mais vezes.',
-  slow: 'Dá mais lucro em cada colheita. Boa para plantar quando você vai demorar a voltar.',
+/** What each kind of crop is good for (#324), beside the others of the same Nível; its name is `CROP_ROLE_LOOK`'s. The quick ones read as balanced. */
+export const CROP_ROLE_GUIDE: Record<Exclude<CropRole, 'fast'>, string> = {
+  steady:
+    'Réis e XP na medida. Quanto mais rápida, menos ela paga em cada colheita, mas você colhe mais vezes. Na dúvida, escolha a que fica pronta quando você volta.',
+  slow: 'É a que mais paga em cada colheita, mas demora mais para crescer. Boa para plantar quando você vai demorar a voltar.',
   xp: 'Rende um pouco menos em dinheiro e mais em XP. Boa para subir de nível.',
 }
 

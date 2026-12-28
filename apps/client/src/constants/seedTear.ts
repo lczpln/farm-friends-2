@@ -108,8 +108,8 @@ export const SEED_FACT_TEXT = {
   /** The last line: what the crop's kind is good for beside the others of its Nível (#324), as the wiki says it. */
   note: {
     steady: 'Rende bem em tudo',
-    fast: 'Mais réis por hora',
-    slow: 'Mais réis por colheita',
+    fast: 'Rápida, paga menos',
+    slow: 'Paga mais, demora mais',
     xp: 'Mais XP, menos réis',
   } satisfies Record<CropRole, string>,
 } as const
