@@ -4,7 +4,7 @@ import { el, icon } from '../dom'
 import { capitalized, listed, number, reis } from '../format'
 import { DECORATE } from '../guideTexts'
 import { itemId } from '../itemLinks'
-import { carpentryPieces, fairPieces, fitsIndoors, touchPieces } from '../model/decorations'
+import { carpentryPieces, fairPieces, fitsIndoors, gatePieces, touchPieces } from '../model/decorations'
 import { CROP_STAT, DECORATION_TEXT, SECTION_TEXT, levelLabel } from '../texts'
 import { bullets, heading3, note, paper, table, wikiSection } from './section'
 import { medal } from './timelineView'
@@ -82,6 +82,7 @@ export function decorationsSection(): HTMLElement {
     paper(
       heading3(DECORATE.fairTitle, 'galo-de-barro'),
       note(DECORATE.fair(fairPieces.length)),
+      note(DECORATE.gate(capitalized(listed(gatePieces.map((piece) => piece.name))))),
       table(
         DECORATE.fairHead,
         fairPieces.map((piece) => [

@@ -35,4 +35,7 @@ export const MOVE_REASON: Record<PlacementRefusal, string> = {
   [PLACEMENT_REFUSAL.front]: 'Deixe livre a frente do correio',
   [PLACEMENT_REFUSAL.gate]: 'Muito perto do portão',
   [PLACEMENT_REFUSAL.occupied]: 'Lugar ocupado',
+  [PLACEMENT_REFUSAL.onlyOnGate]: 'Só na porteira',
 }
+/** What is tied to the gate finds every piece of it taken. */
+export const GATE_FULL_NOTICE = 'A porteira já está enfeitada'

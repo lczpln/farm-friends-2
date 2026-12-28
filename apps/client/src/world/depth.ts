@@ -1,4 +1,12 @@
-import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH, tileToWorld, vec2, type MapPiece, type Vec2 } from '@ff2/shared'
+import {
+  isTiedToGate,
+  TILE_HALF_HEIGHT,
+  TILE_HALF_WIDTH,
+  tileToWorld,
+  vec2,
+  type MapPiece,
+  type Vec2,
+} from '@ff2/shared'
 import type Phaser from 'phaser'
 import { BRIDGE_PIECES, DEPTH, FLAT_PIECES } from '../constants/depth'
 import { FARMER_BODY_HEIGHT_PX, FARMER_BODY_WIDTH_PX } from '../constants/render'
@@ -14,13 +22,22 @@ export function sortYOfDepth(depth: number): number {
 }
 
 /**
+ * How far in front of its foot (world px) what is tied to the gate sorts. The gate sorts at the middle of its footprint,
+ * a hair before the foot they share, and its next piece half a tile lower: the ribbons hang over the first, not over that.
+ */
+const TIED_IN_FRONT_PX = 1
+
+/**
  * The world y a map piece sorts at: the middle of its footprint, not its pivot, so a building whose pivot sits off
  * its middle (the forja's lean-to reaches far right of its foot) still draws in front of a farmer behind it. A piece
  * without a footprint sorts at its foot.
  */
 export function pieceSortY(piece: MapPiece): number {
   const corners = piece.footprint
-  if (corners.length === 0) return tileToWorld(piece.position.x, piece.position.y, vec2()).y
+  if (corners.length === 0) {
+    const footY = tileToWorld(piece.position.x, piece.position.y, vec2()).y
+    return isTiedToGate(piece.piece) ? footY + TIED_IN_FRONT_PX : footY
+  }
   let u = 0
   let v = 0
   for (const corner of corners) {

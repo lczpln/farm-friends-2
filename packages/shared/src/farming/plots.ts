@@ -171,6 +171,8 @@ export const FARM_REFUSAL = {
   cutsPath: 'caminho',
   /** Placement: no way to stand at the side a piece is used from (USE_SIDES). */
   blocksFront: 'frente',
+  /** Placement: it is tied to the farm's gate and goes nowhere else (`isTiedToGate`). */
+  onlyOnGate: 'so-na-porteira',
 } as const
 export type FarmRefusal = (typeof FARM_REFUSAL)[keyof typeof FARM_REFUSAL]
 

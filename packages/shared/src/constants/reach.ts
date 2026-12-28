@@ -36,6 +36,8 @@ export const FARM_PIECE = {
   chest: 'bau',
   /** The farmhouse: rain drums on its roof near it (#309). */
   house: 'casa-pedra',
+  /** Each piece of the gate out to the trail, where the Bonfim ribbons are tied. */
+  gate: 'porteira',
 } as const
 
 /** What the farmer uses inside the farmhouse (by atlas frame): the kitchen's stove (#803). */
