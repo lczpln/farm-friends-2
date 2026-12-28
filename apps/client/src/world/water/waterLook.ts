@@ -16,6 +16,8 @@ export interface WaterSky {
   minute: number
   /** How strongly the night lights shine, 0..1. */
   lights: number
+  /** How strongly lamps shine, by night or in a dark storm, 0..1. */
+  lamps: number
   /** How much of a full moon's light reaches the water, 0..1. */
   moonlight: number
   /** How hard it rains and how overcast it is, 0..1. */

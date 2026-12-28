@@ -547,12 +547,13 @@ export const LIGHT_HOUR_QUERY = 'hora'
 export const MOON_QUERY = 'lua'
 
 /**
- * Effects a piece shows only while the night lights shine (a lamp caught in the fountain's water, critic 2026-12-10),
- * laid on the piece's foot like PIECE_LOOP_EFFECTS. Shown when the hour's light strength reaches NIGHT_EFFECT_LIGHTS.
+ * Effects a piece shows only while the lamps are lit (a lamp caught in the fountain's water, critic 2026-12-10),
+ * laid on the piece's foot like PIECE_LOOP_EFFECTS. Shown when the lamps' strength reaches LAMPS_LIT_FROM.
  */
 export const PIECE_NIGHT_EFFECTS: Readonly<Record<string, EffectArt>> = {
   chafariz: EFFECT.fountainNight,
 }
-export const NIGHT_EFFECT_LIGHTS = 0.5
+/** Lamps this strong count as lit for what is only on or off: at dusk, at night and in a storm by day (STORM_LIGHT.lamps). */
+export const LAMPS_LIT_FROM = 0.3
 /** Night effects draw this far over the light map (LIGHT_MAP_DEPTH), so the night never dims them. */
 export const NIGHT_EFFECT_OVER_MAP = 1

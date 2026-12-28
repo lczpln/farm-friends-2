@@ -659,6 +659,7 @@ it was drawn by the same artist as that house.
   channel). The map is written at half strength and doubled by its blend (`world/lightBlend`), so a lamp or a low sun
   can pass the art's own brightness. Never add light over the world: added light greys the shadows and stops at the
   map's edge, which cut the crowns past it in two colours. Hidden at plain midday; redrawn only when the light or the view changes (flames step every 90 ms).
+  What is lit asks `lighting.hour.lamps` (up in a storm by day too), never `hour.lights`, which is only the night's.
   Debug builds: `?hora=21:30` shows that hour's light; `__ff2world.lighting()` reads it.
 - Moon (Lucas 2026-12-26: "luminosidade variada a noite"): the real moon of the date, worked out, never stored (shared `time/moon.ts`:
   `moonAt`, eight `MOON_PHASES`, lit on the left while it waxes, as seen from Brazil). A night key of `DAYLIGHT_KEYS` goes from

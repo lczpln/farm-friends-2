@@ -96,8 +96,11 @@ it('darkens the day in a storm and lights the lamps', () => {
   day.light.addLight(180, 300, 'lampGround')
   day.pan(0)
   expect(day.map.stamp).not.toHaveBeenCalled()
+  expect(day.light.hour.lamps).toBe(0)
   day.light.setCloud(CLOUD_LIGHT.storm, 1)
   day.pan(0)
+  // By day still, but what is lit at night is lit.
+  expect(day.light.hour).toMatchObject({ lights: 0, lamps: STORM_LIGHT.lamps })
   expect(day.map.fill).toHaveBeenLastCalledWith(lightMapColour(STORM_LIGHT.colour), 1)
   expect(day.map.stamp).toHaveBeenCalled()
 })

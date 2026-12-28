@@ -20,7 +20,6 @@ export const DECOR_TIMING = {
   dawnMinute: 300,
   near: 2,
   far: 9,
-  night: 0.5,
   climb: 1350,
   watch: 3000,
   zoom: 1000,

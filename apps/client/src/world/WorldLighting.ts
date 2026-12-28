@@ -16,7 +16,7 @@ import {
   SKY_DITHER_ROWS,
   SKY_DITHER_WIDTH,
   SKY_LIGHT_BANDS,
-  NIGHT_EFFECT_LIGHTS,
+  LAMPS_LIT_FROM,
   NIGHT_EFFECT_OVER_MAP,
   PIECE_NIGHT_EFFECTS,
   PIECE_LIGHTS,
@@ -111,7 +111,7 @@ export class WorldLighting {
   private readonly lights: PlacedLight[] = []
   private interiorLights?: readonly object[]
 
-  /** Effects shown only at night (PIECE_NIGHT_EFFECTS), such as a lamp caught in the fountain's water. */
+  /** Effects shown only while the lamps are lit (PIECE_NIGHT_EFFECTS), such as a lamp caught in the fountain's water. */
   private readonly nightEffects: Phaser.GameObjects.Sprite[] = []
   private readonly daylight: Daylight = { colour: DAYLIGHT_NEUTRAL, lights: 0, glow: 0 }
   /** A screen scene's sky band and its own light (undefined on a map). */
@@ -146,7 +146,7 @@ export class WorldLighting {
   /** How far a storm is over the place (STORM_LIGHT), 0 none. */
   private storm = 0
   /** The hour as the last update saw it, for the air's small life (AmbientLife). */
-  readonly hour: AmbientHour = { minute: 0, lights: 0, storm: 0, moonlight: 0, moonPhase: 'nova' }
+  readonly hour: AmbientHour = { minute: 0, lights: 0, lamps: 0, storm: 0, moonlight: 0, moonPhase: 'nova' }
 
   /**
    * `fixed`: a minute of the Brasília day and a moon to show instead of the clock's (debug `?hora=`, `?lua=`, or a
@@ -352,11 +352,12 @@ export class WorldLighting {
     if (this.sky) skyLightAt(minute, undefined, this.skyLight)
     this.hour.minute = minute
     this.hour.lights = night
+    this.hour.lamps = lights
     this.hour.storm = storm
     this.hour.moonlight = moonlight
     this.hour.moonPhase = moon.phase
     this.pieceLighting.update(minute, lights, colour)
-    for (const sprite of this.nightEffects) sprite.setVisible(!this.interiorLights && night >= NIGHT_EFFECT_LIGHTS)
+    for (const sprite of this.nightEffects) sprite.setVisible(!this.interiorLights && lights >= LAMPS_LIT_FROM)
     this.atmosphere.update(night, !!this.interiorLights)
     this.updateBloom(lights)
     const plainSky = this.skyLight.top === DAYLIGHT_NEUTRAL && this.skyLight.horizon === DAYLIGHT_NEUTRAL
