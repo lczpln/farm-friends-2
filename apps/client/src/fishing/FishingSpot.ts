@@ -23,6 +23,7 @@ import {
   type CatchResult,
   type CommandOutcome,
   type FarmCommand,
+  type PlayerCommand,
   type Vec2,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
@@ -101,8 +102,9 @@ export class FishingSpot {
   private hookedAt = 0
   private readonly taps: number[] = []
   private retries = 0
-  /** The last reel sent, to send again if the server found it early. */
-  private lastReel: { hookMs: number; taps: number[] } | undefined
+  private castSeq: number | undefined
+  private reelSeq: number | undefined
+  private retrying: PlayerCommand | undefined
   private showingCatch = false
   private teaching = false
   /** Scene time of the cast: the line shows once the rod throws it (ROD.lineAfterMs). */
@@ -121,8 +123,13 @@ export class FishingSpot {
     private readonly hooks: FishingHooks,
   ) {
     this.view = new FishingView(scene, hooks.toScreen)
-    session.on('answered', (command, outcome) => this.onAnswered(command, outcome))
-    session.on('refused', (refusal) => this.onRefused(refusal))
+    session.on('answered', (command, outcome, seq) => this.onAnswered(command, outcome, seq))
+    session.on('refused', (refusal, command, seq) => this.onRefused(refusal, command, seq))
+    session.on('resynced', (answeredSeq) => {
+      // A snapshot cannot tell whether the outstanding cast succeeded or left an earlier line in the water.
+      if (this.castSeq !== undefined && this.castSeq <= answeredSeq) this.stop()
+      if (this.reelSeq !== undefined && this.reelSeq <= answeredSeq) this.reelSeq = undefined
+    })
   }
 
   get lesson(): FishingLesson | undefined {
@@ -136,7 +143,7 @@ export class FishingSpot {
 
   /** Inputs during the catch animation still belong to fishing, even after the rhythm game stops. */
   get ownsTap(): boolean {
-    return this.active || this.showingCatch || (!!this.lastReel && this.session.pendingCommands > 0)
+    return this.active || this.showingCatch || this.reelSeq !== undefined
   }
 
   /** A HUD press never doubles as an early reel or a rhythm tap. */
@@ -196,16 +203,17 @@ export class FishingSpot {
   }
 
   private throwLine(farmer: Vec2, bobber: Vec2, teaching: boolean): boolean {
-    this.retries = 0
-    this.lastReel = undefined
-    this.reelAnswered = false
-    this.catchShown = false
-    this.xpFrom = undefined
     const outcome = this.session.run({ type: FARM_COMMAND.cast, float: { x: bobber.x, y: bobber.y } })
     if (outcome.refusal) {
       this.tellRefusal(outcome.refusal)
       return false
     }
+    this.retries = 0
+    this.retrying = undefined
+    this.reelAnswered = false
+    this.catchShown = false
+    this.xpFrom = undefined
+    this.castSeq = outcome.seq
     // A quick second cast should not carry the previous escape notice over the new line.
     if (Object.values(FISHING_TEXT.escaped).some((text) => text === this.toast.shownText)) this.toast.hide()
     const farmerWorld = tileToWorld(farmer.x, farmer.y, vec2())
@@ -342,7 +350,7 @@ export class FishingSpot {
     this.view.showFight(false)
     const taps = [...this.taps]
     const outcome = this.session.run({ type: FARM_COMMAND.reel, hookMs, taps })
-    if (!outcome.refusal) this.lastReel = { hookMs, taps }
+    this.reelSeq = outcome.seq
     if (outcome.refusal === FARM_REFUSAL.tooSoon) {
       this.retryReel(hookMs)
       return
@@ -396,9 +404,10 @@ export class FishingSpot {
     if (bonus) this.toast.show(bonus, result.itemId)
   }
 
-  private onAnswered(command: FarmCommand, outcome: CommandOutcome): void {
+  private onAnswered(command: FarmCommand, outcome: CommandOutcome, seq: number): void {
     if (command.type === FARM_COMMAND.reel) {
-      this.lastReel = undefined
+      if (seq !== this.reelSeq) return
+      this.reelSeq = undefined
       // The cast's and the catch's Nível XP rise together once the server answered and the fish left for the bag (#404).
       this.hooks.xp.add(outcome.xpGain)
       this.reelAnswered = true
@@ -408,23 +417,29 @@ export class FishingSpot {
     if (command.type !== FARM_COMMAND.cast || !outcome.cast) return
     this.hooks.spent(CAST_ENERGY, this.hooks.toScreen(this.bobberWorld))
     if (this.hooks.xp.add(outcome.xpGain)) this.hooks.xp.flush(this.hooks.toScreen(this.bobberWorld))
-    if (this.state !== FISHING_STATE.casting) return
+    if (seq !== this.castSeq) return
+    this.castSeq = undefined
     this.line = outcome.cast
     this.enter(FISHING_STATE.waiting)
   }
 
-  private onRefused(refusal: string): void {
-    const reel = this.lastReel
-    if (refusal === FARM_REFUSAL.tooSoon && reel && this.retries < REEL_RETRIES) {
-      // The server's clock was a little behind: the doc went back to the line in the water; send the same play again.
-      this.retries += 1
-      this.scene.time.delayedCall(REEL_RETRY_MS, () => this.session.run({ type: FARM_COMMAND.reel, ...reel }))
+  private onRefused(refusal: string, command: PlayerCommand | undefined, seq: number): void {
+    if (command?.type === FARM_COMMAND.cast && seq === this.castSeq) {
+      this.tellRefusal(refusal)
+      this.stop()
       return
     }
-    this.lastReel = undefined
-    if (this.state !== FISHING_STATE.casting) return
-    this.tellRefusal(refusal)
-    this.stop()
+    if (command?.type !== FARM_COMMAND.reel || seq !== this.reelSeq) return
+    this.reelSeq = undefined
+    if (refusal !== FARM_REFUSAL.tooSoon || this.retries >= REEL_RETRIES) return
+    // A new cast during the delay supersedes this play. A retry gets its own sequence.
+    this.retries += 1
+    this.retrying = command
+    this.scene.time.delayedCall(REEL_RETRY_MS, () => {
+      if (this.retrying !== command) return
+      this.retrying = undefined
+      this.reelSeq = this.session.run(command).seq
+    })
   }
 
   private tellRefusal(refusal: string): void {
@@ -476,6 +491,7 @@ export class FishingSpot {
     this.lesson?.close()
     this.teaching = false
     this.enter(FISHING_STATE.idle)
+    this.castSeq = undefined
     this.line = undefined
     this.fight = undefined
     this.view.hide()

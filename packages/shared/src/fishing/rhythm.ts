@@ -58,6 +58,14 @@ const MISMATCH = [
   { start: 0.7, drain: 3.1 },
 ] as const
 const MS_PER_S = 1000
+// Absorb round-off at rule thresholds, far below even one millisecond of drain.
+const HOOK_EPSILON = 1e-12
+
+function clampHook(value: number): number {
+  if (value <= HOOK_EPSILON) return 0
+  if (value >= 1 - HOOK_EPSILON) return 1
+  return Math.abs(value - FEINT_MIN_HOOK) <= HOOK_EPSILON ? FEINT_MIN_HOOK : value
+}
 
 export const FIGHT_STATE = { fighting: 'fighting', landed: 'landed', lost: 'lost' } as const
 export type FightState = (typeof FIGHT_STATE)[keyof typeof FIGHT_STATE]
@@ -129,6 +137,8 @@ export class RhythmFight {
   endMs: number | undefined
   beat: Beat
   private nowMs = 0
+  private drainStartMs = 0
+  private drainStartHook: number | undefined
   private tapped = false
   private tempo = 1
   private readonly random: () => number
@@ -180,6 +190,7 @@ export class RhythmFight {
         this.missed++
         if (!this.changeHook(-HOOK_MISS, next)) return
       }
+      this.drainStartHook = undefined
       this.beat = this.nextBeat(this.beat.index + 1, beatEnd)
     }
     if (this.state === FIGHT_STATE.fighting && this.nowMs >= MAX_FIGHT_MS) this.end(FIGHT_STATE.lost, MAX_FIGHT_MS)
@@ -215,19 +226,27 @@ export class RhythmFight {
 
   /** Drains the bar up to `timeMs`; false when it ran empty on the way (the fish got away then). */
   private drain(timeMs: number): boolean {
-    const lost = this.beat.feint ? 0 : this.drainPerMs * (timeMs - this.nowMs)
-    if (lost >= this.hook) {
-      this.end(FIGHT_STATE.lost, this.nowMs + this.hook / this.drainPerMs)
-      return false
+    // Frames only sample the drain. Subtracting from each frame's rounded bar can change
+    // the result of a tap or the next beat's dice compared with the server's replay.
+    if (!this.beat.feint) {
+      if (this.drainStartHook === undefined) {
+        this.drainStartMs = this.nowMs
+        this.drainStartHook = this.hook
+      }
+      this.hook = clampHook(this.drainStartHook - this.drainPerMs * (timeMs - this.drainStartMs))
+      if (this.hook === 0) {
+        this.end(FIGHT_STATE.lost, this.drainStartMs + this.drainStartHook / this.drainPerMs)
+        return false
+      }
     }
-    this.hook -= lost
     this.nowMs = timeMs
     return true
   }
 
   /** Moves the bar; false when that ended the fight. */
   private changeHook(delta: number, timeMs: number): boolean {
-    this.hook = Math.min(1, this.hook + delta)
+    this.drainStartHook = undefined
+    this.hook = clampHook(this.hook + delta)
     if (this.hook >= 1) this.end(FIGHT_STATE.landed, timeMs)
     else if (this.hook <= 0) this.end(FIGHT_STATE.lost, timeMs)
     return this.state === FIGHT_STATE.fighting

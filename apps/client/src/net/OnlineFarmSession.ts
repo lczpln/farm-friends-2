@@ -14,7 +14,7 @@ import {
   type WildSpots,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
-import { SessionEvents, type FarmSession, type FarmSessionEvents } from '../farm/FarmSession'
+import { SessionEvents, type FarmSession, type FarmSessionEvents, type SessionOutcome } from '../farm/FarmSession'
 import type { GameClock } from '../state/GameClock'
 import type { PlayerStore } from '../state/PlayerStore'
 import { ClockSync } from './ClockSync'
@@ -92,7 +92,7 @@ export class OwnerFarmSession implements FarmSession {
     return this.play.pendingCount
   }
 
-  run(command: PlayerCommand): CommandOutcome {
+  run(command: PlayerCommand): SessionOutcome {
     return this.play.run(command)
   }
 
@@ -184,7 +184,7 @@ export class VisitorFarmSession implements FarmSession {
     return this.room.state as Partial<FarmRoomView>
   }
 
-  run(command: PlayerCommand): CommandOutcome {
+  run(command: PlayerCommand): SessionOutcome {
     return isVisitorCommand(command) ? this.play.run(command) : VISITOR_REFUSAL
   }
 

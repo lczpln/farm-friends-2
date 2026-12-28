@@ -14,6 +14,11 @@ import {
 } from '@ff2/shared'
 import type { PlayerStore } from '../state/PlayerStore'
 
+/** Only a command queued for the server has a sequence number. */
+export interface SessionOutcome extends CommandOutcome {
+  seq?: number
+}
+
 /** What a session tells the scene, apart from doc changes (the store's listeners hear those). */
 export interface FarmSessionEvents {
   /**
@@ -26,9 +31,11 @@ export interface FarmSessionEvents {
   /** The server put the farmer back where it last allowed them. */
   corrected: (position: Vec2) => void
   /** The server applied one of this player's commands: what it did there (a cast's bite, a catch). */
-  answered: (command: FarmCommand, outcome: CommandOutcome) => void
+  answered: (command: FarmCommand, outcome: CommandOutcome, seq: number) => void
   /** The server refused one of this player's commands. */
-  refused: (refusal: string, command?: PlayerCommand) => void
+  refused: (refusal: string, command: PlayerCommand | undefined, seq: number) => void
+  /** A fresh server doc settled commands through this sequence without individual replies. */
+  resynced: (answeredSeq: number) => void
 }
 
 /**
@@ -56,7 +63,7 @@ export interface FarmSession {
   /** Intents sent and not yet answered. */
   readonly pendingCommands: number
   /** Runs an intent at once on the doc the player sees: a prediction the server will confirm or undo. */
-  run(command: PlayerCommand): CommandOutcome
+  run(command: PlayerCommand): SessionOutcome
   /** The farmer sets about a command that takes a while: the others see it from its start. */
   setsAbout?(command: PlayerCommand): void
   /** Each frame: where the player's farmer is (sent to the room a few times a second). */
@@ -73,6 +80,7 @@ export class SessionEvents {
     corrected: [],
     answered: [],
     refused: [],
+    resynced: [],
   }
 
   on<K extends keyof FarmSessionEvents>(name: K, listener: FarmSessionEvents[K]): void {
