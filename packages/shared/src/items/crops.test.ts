@@ -51,8 +51,8 @@ describe('crop ladder (crops-balance.md rules)', () => {
     ])
   })
 
-  it('keeps cassava, sugarcane and coffee out of the beta', () => {
-    for (const id of ['mandioca', 'cana', 'cafe']) expect(cropById(id)).toBeUndefined()
+  it('keeps sugarcane and coffee out until their Nível comes', () => {
+    for (const id of ['cana', 'cafe']) expect(cropById(id)).toBeUndefined()
   })
 
   it('grows popcorn corn at full speed from 18 °C, where common corn (20 °C) is still slowed', () => {

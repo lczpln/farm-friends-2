@@ -37,6 +37,17 @@ export const ROLE_CROPS: readonly RoleCropRow[] = [
   ['berinjela', 'Berinjela', fast, 150, 31, 630, 550, 3, 84, medium],
   ['soja', 'Soja', xp, 270, 32, 900, 480, 5, 180, medium],
   ['araruta', 'Araruta', slow, 500, 34, 1260, 830, 4, 150, low],
+  ['sorgo', 'Sorgo', fast, 180, 38, 730, 380, 5, 87, low],
+  ['mandioca', 'Mandioca', slow, 600, 40, 1300, 860, 4, 150, low],
+  ['linhaca', 'Linhaça', xp, 290, 42, 980, 520, 5, 180, low],
+  ['grao-de-bico', 'Grão-de-bico', fast, 190, 44, 770, 400, 5, 92, medium],
+  ['gengibre', 'Gengibre', slow, 660, 47, 1330, 880, 4, 150, high],
+  ['cara-do-ar', 'Cará-do-ar', xp, 300, 50, 1000, 660, 4, 180, medium],
+  ['lentilha', 'Lentilha', fast, 205, 53, 820, 430, 5, 99, low],
+  ['quinoa', 'Quinoa', xp, 315, 56, 1040, 540, 5, 180, low],
+  ['curcuma', 'Cúrcuma', slow, 720, 59, 1360, 720, 5, 150, high],
+  ['cevada', 'Cevada', fast, 235, 62, 1000, 520, 5, 114, high],
+  ['cara', 'Cará', xp, 400, 66, 1080, 710, 4, 180, medium],
 ]
 
 /** Their growth stages, as drawn in each atelier piece: the first is what goes in the ground, the last is ripe. */
@@ -55,6 +66,17 @@ export const ROLE_CROP_STAGES: Readonly<Record<string, readonly string[]>> = {
   berinjela: ['semente', 'broto', 'jovem', 'flor', 'maduro'],
   soja: ['semente', 'broto', 'jovem', 'flor', 'maduro'],
   araruta: ['rizoma', 'broto', 'jovem', 'flor', 'maduro'],
+  sorgo: ['semente', 'broto', 'jovem', 'espiga', 'maduro'],
+  mandioca: ['maniva', 'broto', 'jovem', 'crescida', 'madura'],
+  linhaca: ['semente', 'broto', 'jovem', 'flor', 'maduro'],
+  'grao-de-bico': ['semente', 'broto', 'jovem', 'flor', 'maduro'],
+  gengibre: ['rizoma', 'broto', 'jovem', 'crescida', 'maduro'],
+  'cara-do-ar': ['muda', 'broto', 'jovem', 'crescida', 'maduro'],
+  lentilha: ['semente', 'broto', 'jovem', 'flor', 'maduro'],
+  quinoa: ['semente', 'broto', 'jovem', 'pendao', 'maduro'],
+  curcuma: ['rizoma', 'broto', 'jovem', 'flor', 'maduro'],
+  cevada: ['semente', 'broto', 'jovem', 'espiga', 'maduro'],
+  cara: ['muda', 'broto', 'jovem', 'crescida', 'maduro'],
 }
 
 /** Their climate, as the ladder's own (crops.ts). */
@@ -73,7 +95,27 @@ export const ROLE_CROP_CLIMATE: Readonly<Record<string, readonly [minC: number, 
   berinjela: [19, 30, false],
   soja: [20, 30, false],
   araruta: [20, 31, false],
+  sorgo: [20, 32, false],
+  mandioca: [15, 32, false],
+  linhaca: [11, 22, true],
+  'grao-de-bico': [14, 24, true],
+  gengibre: [19, 30, false],
+  'cara-do-ar': [20, 31, false],
+  lentilha: [11, 21, true],
+  quinoa: [14, 26, true],
+  curcuma: [20, 31, false],
+  cevada: [11, 21, true],
+  cara: [20, 31, false],
 }
 
 /** The ones that take a frost. */
-export const ROLE_CROP_FROST_HARDY: readonly string[] = ['brocolis', 'ervilha-seca', 'aveia', 'alho']
+export const ROLE_CROP_FROST_HARDY: readonly string[] = [
+  'brocolis',
+  'ervilha-seca',
+  'aveia',
+  'alho',
+  'linhaca',
+  'grao-de-bico',
+  'lentilha',
+  'cevada',
+]

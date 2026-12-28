@@ -19,12 +19,12 @@ later batch (below).
 - **The XP curve and the income stay where they are.** Side work, cooking XP and the limits of ore and bar prices go on
   being measured by the ladder alone (`newestSeedAt`), and so do the sims' marks (`LAST_LADDER_LEVEL`).
 - **Seed crate:** besides the ladder's three seeds of the day, three of the ones with a role, drawn apart.
-- **One harvest per planting.** Crops that regrow in life wait for an issue of their own.
+- **One harvest per planting.** Crops that regrow in life wait for #858.
 - **Names:** the taro is called **Inhame** and the yam **Cará**.
-- **Cassava (Nível 40) comes in only to sell**; its flour house and dishes are an issue right after its batch.
+- **Cassava (Nível 40) comes in only to sell**; its flour house and dishes are #857.
 - **Strawberry stays at Nível 24**, though its real cycle would put it near Nível 5.
 
-Batches, each its own issue and PR: Nível 16 to 36 (14 crops), 37 to 66 (11), 6 to 15 (19), 2 to 5 (9).
+Batches, each its own PR: Nível 16 to 36 (14 crops, #853), 37 to 66 (11, #854), 6 to 15 (19, #855), 2 to 5 (9, #856).
 
 ## Rules for every batch
 
@@ -40,7 +40,12 @@ Batches, each its own issue and PR: Nível 16 to 36 (14 crops), 37 to 66 (11), 6
   soil and no less than 17 °C in flower (Embrapa, Steinmetz), scarlet eggplant best at 26 to 28 °C and poor in the cold
   (Embrapa, Plantar Jiló), castor bean 20 to 30 °C (Embrapa BPD 25), arrowroot over 25 °C and dormant under 15 °C (Embrapa,
   Hortaliças tradicionais). Frost: oats, peas, garlic and broccoli take it, rice, peppers and eggplant do not (FAO, Frost
-  protection, tables 4.1, 4.4 and 4.5). The others are estimates in the usual range of each crop.
+  protection, tables 4.1, 4.4 and 4.5). Second batch, against FAO EcoCrop's best range: sorghum 27 to 35 °C, cassava 20 to
+  29 °C (it grows from 10 °C, and from 15 °C here so a cold month always has a long crop), chickpea and lentil 15 to 29 °C, quinoa
+  14 to 18 °C (up to 35 °C), barley 15 to 20 °C, the yams 20 to 32 °C, turmeric 20 to 30 °C (Embrapa); flax likes the cold and
+  wet and suffers from late heat (Epagri). Frost: lentil, flax and barley take it as they sprout (FAO, same tables), chickpea too
+  (EcoCrop). The game's ranges are a little wider or cooler, as they are for a 7-day mean. The others are estimates in the
+  usual range of each crop.
 - Sources of the real cycles: the codes of section 5 of `crops-catalogue.md` (Embrapa, EPAMIG, Emater-DF, UFV, UnB);
   cassava, sugarcane and coffee from `crops-balance.md`.
 
