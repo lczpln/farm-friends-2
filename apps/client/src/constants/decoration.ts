@@ -29,7 +29,7 @@ const ACTIONS: Partial<Record<DecorationId, string>> = {
   fogueira: 'ILUMINA À NOITE',
   'arvore-de-natal': 'PISCA À NOITE',
   'galo-de-barro': 'CANTA',
-  'fitas-do-bonfim': 'BALANÇAM AO VENTO',
+  'fitas-do-bonfim': 'AMARRE NA PORTEIRA',
   'mobile-de-garrafas': 'BRILHA AO SOL',
   'lanterna-de-papel': 'ACENDE À NOITE',
   'viola-caipira': 'TOQUE PARA OUVIR',

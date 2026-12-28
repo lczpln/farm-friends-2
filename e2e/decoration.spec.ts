@@ -2,24 +2,27 @@ import { test, expect } from '@playwright/test'
 import { openGame, startingAt, cameraSettled, stillOnPage, tileOnPage, bubbleOf, PHONE_TAG } from './game'
 
 test(
-  'Bolsa places one flower bed and Guardar returns it to the same stack',
+  'Bolsa places one flower bed, Guardar returns it to the same stack, and the ribbons go straight to the gate',
   { tag: PHONE_TAG },
   async ({ page, isMobile }) => {
     const id = 'canteiro-de-margaridas'
-    const errors = await openGame(page, startingAt(22.5, 31.5) + '&bolsa=' + id + ':2')
+    const ribbons = 'fitas-do-bonfim'
+    const errors = await openGame(page, startingAt(22.5, 31.5) + '&bolsa=' + id + ':2,' + ribbons + ':1')
     const tap = async (p: { x: number; y: number }) =>
       isMobile ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y)
     const quantity = () => page.evaluate((id) => window.__ff2!.player().inventory.find((s) => s.itemId === id)?.qty, id)
     const preview = () => page.evaluate(() => window.__ff2!.movePreview())
+    const place = async (id: string) => {
+      await tap(await page.evaluate(() => window.__ff2!.bagButtonOnPage()))
+      await page.waitForFunction(() => window.__ff2!.bagCellOnPage(0))
+      const index = await page.evaluate((id) => window.__ff2!.bagStacks().findIndex((s) => s.itemId === id), id)
+      await tap(await stillOnPage(page, () => page.evaluate((i) => window.__ff2!.bagCellOnPage(i)!, index)))
+      await tap(await stillOnPage(page, () => page.evaluate(() => window.__ff2!.bagActionOnPage()!)))
+      await expect.poll(preview).not.toBeNull()
+    }
     await cameraSettled(page)
     expect(await quantity()).toBe(2)
-    await tap(await page.evaluate(() => window.__ff2!.bagButtonOnPage()))
-    await page.waitForFunction(() => window.__ff2!.bagCellOnPage(0))
-    const index = await page.evaluate((id) => window.__ff2!.bagStacks().findIndex((s) => s.itemId === id), id)
-    await tap(await stillOnPage(page, () => page.evaluate((i) => window.__ff2!.bagCellOnPage(i)!, index)))
-    const button = await stillOnPage(page, () => page.evaluate(() => window.__ff2!.bagActionOnPage()!))
-    await tap(button)
-    await expect.poll(preview).not.toBeNull()
+    await place(id)
     const start = (await preview())!.position
     const from = await tileOnPage(page, start.x, start.y)
     const to = await tileOnPage(page, 23, 32.5)
@@ -42,6 +45,13 @@ test(
     await tap(save)
     await page.waitForFunction(() => !window.__ff2!.pendingCommands())
     await expect.poll(quantity).toBe(2)
+    // The Bonfim ribbons go only on the gate: the view takes the player there, with the check in reach.
+    await place(ribbons)
+    expect((await preview())!.refusal).toBeNull()
+    await cameraSettled(page)
+    await tap(await stillOnPage(page, async () => (await preview())!.ok))
+    await page.waitForFunction((id) => !window.__ff2!.player().inventory.some((s) => s.itemId === id), ribbons)
+    await expect.poll(preview).toBeNull()
     expect(errors).toEqual([])
   },
 )

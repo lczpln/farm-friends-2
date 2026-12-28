@@ -13,6 +13,7 @@ import {
   DECORATION_REFUSAL,
   fairPieceOf,
   isStallOpenAt,
+  isTiedToGate,
   shopPriceFor,
   VILLAGE_MSG,
   type DecorationResultReply,
@@ -24,7 +25,7 @@ import { SOUND } from '../constants/audio'
 import { ICONS_KEY } from '../constants/entry'
 import { MYSTERY_COLOUR } from '../constants/shop'
 import { STALL_TEXT } from '../constants/village'
-import { DECORATION_TEXT, DECORATION_TAB, FAIR_DISPLAY as look } from '../constants/decoration'
+import { DECORATION_TEXT, DECORATION_TAB, decorationWords, FAIR_DISPLAY as look } from '../constants/decoration'
 import { buyAction } from '../farm/shopActions'
 import { shopFeedback } from '../farm/shopFeedback'
 import { onRoomMessage } from '../net/onRoomMessage'
@@ -83,7 +84,7 @@ export class FairStall {
           },
         ]
       },
-      descriptionOf: () => DECORATION_TEXT.fair.toUpperCase(),
+      descriptionOf: () => (isTiedToGate(offer().id) ? decorationWords(offer()) : DECORATION_TEXT.fair.toUpperCase()),
       dealOf: (_, qty) => buyDeal(store.doc, offer().reis, store.now(), qty),
       actionOf: (entry) => {
         const piece = decorationById(entry.itemId as DecorationId)

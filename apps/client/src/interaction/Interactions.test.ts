@@ -91,6 +91,22 @@ describe('Mover on an owner farm', () => {
   })
 })
 
+describe('Ribbons tied to the gate', () => {
+  it('still offer the way out through the gate they cover, then their own actions', () => {
+    const area = [vec2(4, 5), vec2(6, 5), vec2(6, 6), vec2(4, 6)]
+    const door = { name: 'porteira', targetMap: 'trilha', targetSpawn: 'casa', area }
+    const position = vec2(4.5, 5.5)
+    const pieces = [{ piece: 'fitas-do-bonfim', id: PLACED_PIECE_FIRST_ID, position, footprint: [] }]
+    const image = stubImage()
+    const interactions = new Interactions({ ...plainGround, doors: [door], pieces }, [image], ACTION.travel, 0, true)
+    expect(interactions.at(position, [image])).toMatchObject({
+      target: 'door:porteira',
+      actions: [ACTION.walk, ACTION.travel, ACTION.move, ACTION.storeDecoration],
+      pieceId: PLACED_PIECE_FIRST_ID,
+    })
+  })
+})
+
 describe('Scenery copies of functional props (#650, #640)', () => {
   it.each([
     ['caixote', ACTION.ship],

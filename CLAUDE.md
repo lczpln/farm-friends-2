@@ -159,6 +159,10 @@ it was drawn by the same artist as that house.
   machines and the one-tile pieces of `INDOOR_DECORATIONS` (shared `decoration/catalogue.ts`; no tall trees or scarecrow).
   `roomPlaced` (`layout/interior.ts`) is what stands in a room; `FarmInterior` draws and lights it, and
   `FarmDecorations` animates and plays it (no wind indoors). A tap (`USE_DECORATION`) works on the farmer's own map.
+- Bonfim ribbons (Lucas 2026-12-28): they are tied to the farm's gate, one on each of its pieces, and go nowhere else (shared
+  `isTiedToGate`, refusal `onlyOnGate`), so the game says where: Colocar takes the view to a free gate piece (`freeGateSpot`), the
+  item, the toast and the wiki name the gate, and the "Arrumando" board stays off the owner's gate while they are in hand. They draw
+  just in front of it, and a tap on them still offers the way out.
 - What a blow leaves (Lucas 2026-12-25): the piece's image already shows what stands now, and `farm/WildEffects` plays what stood
   there as a copy. A copy takes the image's tint (a farm's biome tints its own plants, `farmBiome.ts`) or it changes colour at
   the blow, and a falling tree's shadow goes down with it (`world/TippingShadow`, from `GroundShadows.tipping`).

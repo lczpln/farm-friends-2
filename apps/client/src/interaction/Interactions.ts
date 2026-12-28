@@ -6,6 +6,7 @@ import {
   isBuildingFrame,
   isMovablePiece,
   isPlaceableId,
+  isTiedToGate,
   PLACED_PIECE_FIRST_ID,
   doorCentre,
   isPointInPolygon,
@@ -26,6 +27,7 @@ import {
   GROUND_BUBBLE_LIFT_PX,
   GROUND_TARGET,
   KEYBOARD_REACH_TILES,
+  TIED_BUBBLE_LIFT_PX,
   type ActionId,
 } from '../constants/interaction'
 import { pieceCoversPoint } from '../world/pieceOpacity'
@@ -257,6 +259,8 @@ export class Interactions {
 
   /** Bubbles open over the piece's top as it stands now (a felled tree's stump is far lower than the tree). */
   private pieceTarget(piece: PieceTarget, tile: Vec2): Interactable {
+    const gate = isTiedToGate(piece.piece.piece) ? doorAt(this.map, piece.foot) : undefined
+    if (gate) return this.tiedTarget(piece, this.gateTarget(gate))
     const top = piece.image.getTopCenter()
     return {
       target: piece.target,
@@ -266,6 +270,13 @@ export class Interactions {
       outline: { images: [piece.image] },
       pieceId: piece.piece.id,
     }
+  }
+
+  /** What hangs over the gate still leads out through it, and offers its own actions after that. */
+  private tiedTarget({ piece, actions, image }: PieceTarget, gate: Interactable): Interactable {
+    const own = actions.filter((action) => action !== ACTION.walk)
+    const anchor = vec2(gate.anchor.x, gate.anchor.y - TIED_BUBBLE_LIFT_PX)
+    return { ...gate, anchor, actions: [...gate.actions, ...own], outline: { images: [image] }, pieceId: piece.id }
   }
 
   /** A piece standing in a door (the gate): tappable, and the door's bubbles open over its middle top. */

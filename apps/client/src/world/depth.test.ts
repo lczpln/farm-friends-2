@@ -1,10 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import { loadTiledMap, tileToWorld, vec2, type MapPiece, type TiledMap } from '@ff2/shared'
+import { FARM_MAP_FILES, gatePieces, loadTiledMap, tileToWorld, vec2, type MapPiece, type TiledMap } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { DEPTH } from '../constants/depth'
 import { depthOfFoot, depthOfPiece, pieceSortY, sortYOfDepth } from './depth'
 
 const MAPS_DIR = new URL('../../../../maps/', import.meta.url)
+
+const FARM_MAPS = FARM_MAP_FILES.map((name) => `${name}.tmj`)
 
 const piece = (footprint: MapPiece['footprint']): MapPiece => ({
   id: 1,
@@ -25,6 +27,18 @@ describe('piece depth', () => {
     const farmerY = tileToWorld(10.5, 10.2, vec2()).y
     expect(farmerY).toBeGreaterThan(tileToWorld(10, 10, vec2()).y)
     expect(farmerY).toBeLessThan(pieceSortY(piece(footprint)))
+  })
+
+  it('hangs the Bonfim ribbons in front of the gate piece they are tied to, on every farm map', () => {
+    for (const file of FARM_MAPS) {
+      const map = loadTiledMap(JSON.parse(readFileSync(new URL(file, MAPS_DIR), 'utf8')) as TiledMap)
+      const gates = gatePieces(map)
+      expect(gates, file).not.toHaveLength(0)
+      for (const gate of gates) {
+        const ribbons = { ...piece([]), piece: 'fitas-do-bonfim', position: gate.position }
+        expect(depthOfPiece(ribbons), file).toBeGreaterThan(depthOfPiece(gate))
+      }
+    }
   })
 
   it('lays every footbridge of the maps under whoever walks over it', () => {
