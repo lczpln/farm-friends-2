@@ -1,4 +1,3 @@
-import { farmGrowth } from '../seasons/farmGrowth'
 import type { GameMap } from '../maps/GameMap'
 import { gardenOrigin } from '../layout/gardenLayout'
 import type { SiteOccupant } from '../layout/placement'
@@ -268,9 +267,7 @@ export function plantSeed(ctx: FarmContext, u: number, v: number, seedId: string
   const sheet = cropOfSeed(seedId)!
   spendEnergy(ctx.doc.energy, ENERGY_COST.plant, ctx.now)
   removeItem(ctx.doc.inventory, seedId, 1)
-  const tile = ownTile(ctx, u, v)
-  const rooted = !canRewater(tile, ctx.now, ctx.growth)
-  tile.crop = { cropId: sheet.id, plantedAt: ctx.now, grownMs: 0, checkedAt: ctx.now, ...(rooted && { rooted: true }) }
+  ownTile(ctx, u, v).crop = { cropId: sheet.id, plantedAt: ctx.now, grownMs: 0, checkedAt: ctx.now }
   return null
 }
 
@@ -288,7 +285,7 @@ export function checkWater(ctx: FarmContext, u: number, v: number): FarmRefusal 
 export function waterRefusal(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
   const tile = tileOf(ctx, u, v)
   if (!tile.tilled) return FARM_REFUSAL.notTilled
-  if (!canRewater(tile, ctx.now, ctx.growth)) return FARM_REFUSAL.stillWet
+  if (!canRewater(tile, ctx.now)) return FARM_REFUSAL.stillWet
   return null
 }
 
@@ -298,7 +295,7 @@ export function waterRefusal(ctx: FarmContext, u: number, v: number): FarmRefusa
  */
 export function takesWater(ctx: FarmContext, u: number, v: number): boolean {
   const tile = tileOf(ctx, u, v)
-  return tile.tilled && canRewater(tile, ctx.now, ctx.growth)
+  return tile.tilled && canRewater(tile, ctx.now)
 }
 
 export function waterPlot(ctx: FarmContext, u: number, v: number): FarmRefusal | null {
@@ -471,17 +468,16 @@ export function buySeed(
  */
 export function applyTilesToGround(
   ground: Ground,
-  doc: PlayerDoc | Pick<PlayerDoc, 'tiles'>,
+  doc: Pick<PlayerDoc, 'tiles'>,
   now: EpochMs,
 ): { u: number; v: number }[] {
-  const growth = 'farm' in doc ? farmGrowth(doc) : NORMAL_GROWTH
   const changed: { u: number; v: number }[] = []
   for (const [key, tile] of Object.entries(doc.tiles)) {
     const [u, v] = key.split(',').map(Number) as [number, number]
     let touched = false
     if (tile.tilled && ground.terrainOf(u, v) !== GROUND_TERRAIN.tilled)
       touched = ground.setCell(u, v, GROUND_TERRAIN.tilled)
-    const water = soilWaterOf(tile, now, growth)
+    const water = soilWaterOf(tile, now)
     if (ground.waterAt(u, v) !== water) touched = ground.setWater(u, v, water) || touched
     if (touched) changed.push({ u, v })
   }

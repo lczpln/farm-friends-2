@@ -2,17 +2,15 @@ import type { Biome } from '../account/biomes'
 import { HOUR_MS, MINUTE_MS } from '../constants/time'
 import { WATER_NEED, type WaterNeed } from '../items/types'
 
-/** Evaporation alone takes 24–36 hours to dry a plot. Repeated planting can exhaust it sooner. */
+/**
+ * How long a watered plot stays wet (#302, owner 2026-12-16): at least a day, so one watering always covers the whole
+ * day; the weather of the farm's cell only stretches it, up to a day and a half, and rain waters every plot again.
+ * Nothing is ever shorter than "water once a day".
+ */
 export const WET_FLOOR_MS = 24 * HOUR_MS
 export const WET_MAX_MS = 36 * HOUR_MS
-/** The drying look, the outline, the can and the spout all start here, inclusive. */
-export const REWATER_SHARE = 0.4
-/** Share of a full watering used by one complete crop, regardless of speed. */
-export const WATER_PER_CROP: Readonly<Record<WaterNeed, number>> = {
-  [WATER_NEED.low]: 1 / 10,
-  [WATER_NEED.medium]: 1 / 6,
-  [WATER_NEED.high]: 1 / 4,
-}
+/** A plot may be watered again once less than this share of the floor is left (12 h). */
+export const REWATER_BELOW_SHARE = 0.5
 
 /**
  * A farm told of an hour this soon after it began was being watched: until then its crops kept the pace of the hour

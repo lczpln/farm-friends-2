@@ -79,8 +79,6 @@ function ceilingOf(tile: FarmTile): EpochMs {
 export function fillPlot(tile: FarmTile, at: EpochMs): void {
   tile.wetUntil = Math.max(tile.wetUntil, at + WET_FLOOR_MS)
   tile.filledAt = at
-  tile.waterUsed = 0
-  if (tile.crop) tile.crop.rooted = true
 }
 
 function sheetOf(tile: FarmTile): CropSheet | undefined {

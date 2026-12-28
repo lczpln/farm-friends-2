@@ -1,5 +1,4 @@
 import { FARM_COMMAND, type FarmCommand } from '../commands/farmCommand'
-import { isTileWet } from '../farming/growth'
 import type { FarmContext } from '../farming/plots'
 import { tileKey, type PlayerDoc } from '../player/PlayerDoc'
 
@@ -68,8 +67,7 @@ function hasCrop(ctx: FarmContext, u: number, v: number): boolean {
 }
 
 function isWet(ctx: FarmContext, u: number, v: number): boolean {
-  const tile = ctx.doc.tiles[tileKey(u, v)]
-  return !!tile && isTileWet(tile, ctx.now, ctx.growth)
+  return (ctx.doc.tiles[tileKey(u, v)]?.wetUntil ?? 0) > ctx.now
 }
 
 /** "Pular": the tour ends and never shows again. */

@@ -1,4 +1,4 @@
-import { duration, unitFraction } from './format'
+import { duration } from './format'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import {
@@ -35,7 +35,7 @@ import { CARPENTRY, AREA_SHAPE, AREA_TOOL_LABEL, TIER_NAME, UNLOCK, toolIcon, to
 import { FIRST_LEVEL, LAST_LEVEL, XP_LAST_LEVEL } from './constants'
 import { OPEN_FISH, OPEN_SPOTS, baitRows, fishRows, rodRows } from './model/fishing'
 import { farmRows } from './model/farms'
-import { cropCards, sortCrops, wateringFacts } from './model/crops'
+import { cropCards, sortCrops } from './model/crops'
 import { levelRows } from './model/levels'
 import { timeline, unlocksAt } from './model/timeline'
 import { itemId, placesOf } from './itemLinks'
@@ -100,11 +100,6 @@ it('lists the second garden with the same price, materials and hours as the farm
 })
 
 describe('crop cards', () => {
-  it('shows exact fractions of a watering, including the sixth', () => {
-    const { low, medium, high } = wateringFacts.use
-    expect([low, medium, high].map(unitFraction)).toEqual(['1/10', '1/6', '1/4'])
-  })
-
   const cards = cropCards()
   it('match the ladder: count, order and every field', () => {
     expect(cards.map((card) => card.id)).toEqual(CROPS.map((crop) => crop.id))

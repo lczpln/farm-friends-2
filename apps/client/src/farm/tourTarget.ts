@@ -2,8 +2,6 @@ import {
   FARM_PIECE,
   TOUR_STEP,
   gardenBounds,
-  isTileWet,
-  farmGrowth,
   tileKey,
   type EpochMs,
   type FieldOrigin,
@@ -31,11 +29,7 @@ export function tourTarget(
       return gardenCell(doc, origin, (key, u, v) => isTilled(u, v) && !hasCrop(doc, key))
     case TOUR_STEP.water: {
       if (doc.tools.canCharges < 1) return { kind: 'piece', piece: FARM_PIECE.well }
-      const dry = gardenCell(
-        doc,
-        origin,
-        (key) => hasCrop(doc, key) && !isTileWet(doc.tiles[key]!, now, farmGrowth(doc)),
-      )
+      const dry = gardenCell(doc, origin, (key) => hasCrop(doc, key) && (doc.tiles[key]?.wetUntil ?? 0) <= now)
       return dry ?? gardenCell(doc, origin, (key) => hasCrop(doc, key))
     }
     case TOUR_STEP.ship:

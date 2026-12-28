@@ -2,8 +2,7 @@
 import {
   CROPS,
   HOUR_MS,
-  REWATER_SHARE,
-  WATER_PER_CROP,
+  REWATER_BELOW_SHARE,
   WET_FLOOR_MS,
   WET_MAX_MS,
   type CropClimate,
@@ -76,10 +75,9 @@ export function sortCrops(cards: readonly CropCard[], order: CropOrder): CropCar
     .map(({ card }) => card)
 }
 
-/** The lifetime on bare soil, crop consumption and the drying threshold. */
+/** How long a watering keeps a plot wet (#302): never less than the floor, the weather stretches it up to the max. */
 export const wateringFacts = {
   floorMs: WET_FLOOR_MS,
   maxMs: WET_MAX_MS,
-  rewaterShare: REWATER_SHARE,
-  use: WATER_PER_CROP,
+  rewaterBelowShare: REWATER_BELOW_SHARE,
 } as const
