@@ -9,6 +9,8 @@ export const DECORATION_TEXT = {
 
 /** Brief descriptions for the receipt font (capitals only), also used in the Bolsa. */
 const ACTIONS: Partial<Record<DecorationId, string>> = {
+  'cerca-de-madeira': 'UMA LIGA NA OUTRA',
+  'portao-de-cerca': 'ABRE SOZINHO',
   'canteiro-de-margaridas': 'BALANÇA AO VENTO',
   'galo-cata-vento': 'GIRA AO VENTO',
   lampiao: 'ACENDE À NOITE',

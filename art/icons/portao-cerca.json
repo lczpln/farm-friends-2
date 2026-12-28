@@ -1,14 +1,14 @@
 {
  "id": "portao-cerca",
  "label": "Portão de cerca",
- "note": "The decoration fence's gate, the portao-cerca piece, in Tio Cedinho's shop and in the Bolsa; drawn again to fill its cell (from.fit).",
+ "note": "The decoration fence's gate, half open so its leaf faces the player, in Tio Cedinho's shop and in the Bolsa; drawn again to fill its cell (from.fit).",
  "size": 32,
  "outline": {
   "place": "outside"
  },
  "from": {
-  "piece": "portao-cerca",
-  "preset": "desce-direita",
+  "piece": "portao-cerca-meio",
+  "preset": "desce-esquerda",
   "fit": true
  }
 }

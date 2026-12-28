@@ -30,8 +30,10 @@ import {
   pendingLoot,
   roomFor,
   cropOfSeed,
+  type FenceItemId,
   type PlaceableId,
   canPlaceHere,
+  isFenceItem,
   isPlaceableId,
   type ItemStack,
   type PlayerDoc,
@@ -149,8 +151,11 @@ export interface FarmBagViews {
   shipping: readonly BagView[]
 }
 
+/** What comes out of the Bolsa to stand somewhere: a decoration, a machine or the fence. */
+const isLaid = (itemId: string): itemId is PlaceableId | FenceItemId => isPlaceableId(itemId) || isFenceItem(itemId)
+
 /** The same Bolsa in every scene. Decorations stay visible outside their season and never quote a sale price. */
-export type PlaceAction = (id: PlaceableId) => BagAction
+export type PlaceAction = (id: PlaceableId | FenceItemId) => BagAction
 type Eat = (product: DishId, quality: number) => void
 export function createBagView(
   doc: PlayerDoc,
@@ -178,7 +183,7 @@ export function createBagView(
         if (now && mealBlock(doc, now())) return { label, locked: true, disabled: true, onDisabled: run }
         return { label, icon: 'energia', run }
       }
-      if (quality === 0 && place && canPlaceHere(doc.location.mapId, itemId) && isPlaceableId(itemId))
+      if (quality === 0 && place && canPlaceHere(doc.location.mapId, itemId) && isLaid(itemId))
         return place(itemId)
       if (isRodItem(itemId) || isBaitItem(itemId)) {
         if (equippedRodId(doc) === itemId) return { label: ANA_SHOP.hand, disabled: true }
@@ -200,7 +205,7 @@ export function createBagView(
       const seed = quality === 0 && (treeForSapling(itemId) || isTreeSeedId(itemId) || !!crop)
       if (seed && holdSeed) return { label: SHOP_TEXT.plant, run: () => holdSeed(itemId) }
       return {
-        label: isPlaceableId(itemId) ? SHOP_TEXT.place : seed ? SHOP_TEXT.plant : SHOP_TEXT.use,
+        label: isLaid(itemId) ? SHOP_TEXT.place : seed ? SHOP_TEXT.plant : SHOP_TEXT.use,
         locked: true,
         disabled: true,
       }

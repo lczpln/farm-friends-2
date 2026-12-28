@@ -1,4 +1,5 @@
 import { ORCHARD } from '@ff2/shared'
+import { FENCE_TARGET } from './fence'
 import {
   atDensity,
   FARM_PIECE,
@@ -32,6 +33,9 @@ export const ACTION = {
   takeMachine: 'take-machine',
   move: 'move',
   storeDecoration: 'store-decoration',
+  /** Put a run of the decoration fence back in the Bolsa, alone or with the straight line it is in. */
+  storeFence: 'store-fence',
+  storeFenceLine: 'store-fence-line',
   till: 'till',
   plant: 'plant',
   /** The last bubble of a full planting arc: turns it to the next seeds (Lucas 2026-12-27). */
@@ -203,6 +207,7 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
   [FISHING_BOARD_TARGET]: [ACTION.fishingOrder],
   [FORGE_BOARD_TARGET]: [ACTION.forgeOrder],
   [ORDER_BOARD_TARGET]: [ACTION.orders],
+  [FENCE_TARGET]: [ACTION.storeFence, ACTION.storeFenceLine],
   [FOREST_SIGN_TARGET]: [ACTION.forestRanking],
   [GATE_STALL_TARGET]: [ACTION.gateStall],
   /** Tio Cedinho's repairs on the farm (#272): one bubble, the piece's paper. */
@@ -230,6 +235,8 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'take-machine': 'Pegar',
   move: 'Mover',
   'store-decoration': 'Guardar',
+  'store-fence': 'Guardar só esta',
+  'store-fence-line': 'Guardar a linha',
   till: 'Arar',
   plant: 'Plantar',
   'more-seeds': 'Mais sementes',
@@ -312,6 +319,8 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'take-machine': 'guardar',
   move: 'mover',
   'store-decoration': 'guardar',
+  'store-fence': 'guardar',
+  'store-fence-line': 'guardar',
   till: 'enxada',
   plant: 'semente',
   'more-seeds': 'girar-esquerda',
