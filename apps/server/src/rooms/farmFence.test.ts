@@ -125,7 +125,7 @@ describe.each(FARM_MAP_FILES)('the decoration fence on %s', (file) => {
     addItem(farm.doc.inventory, 'canteiro-de-margaridas', 1)
     const bed = { x: YARD.u + 1.5, y: YARD.v + 1.5 }
     expect(placeDecoration(farm, 'canteiro-de-margaridas', bed)).toBeNull()
-    const { map: _, ...placed } = farm.doc.layout.placed[0]!
+    const placed = farm.doc.layout.placed[0]!
     const cells = cellsOfPiece({ position: placed.position, footprint: footprintAt(farm, placed.position) })
     const middle = cells.find(({ u, v }) => cells.some((cell) => cell.u === u - 1 && cell.v === v))!
     const through: FenceRun = { ...middle, dir: 'v' }

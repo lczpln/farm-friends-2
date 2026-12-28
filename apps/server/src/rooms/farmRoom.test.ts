@@ -2634,7 +2634,7 @@ describe('farm room', () => {
   it(
     'lays the fence with a friend about, shows it to them and moves whoever stood on it aside',
     async () => {
-      const owner = await newFarmer('Cercado', 'Vale do Cercado')
+      const owner = await newFarmer('Arameiro', 'Vale do Cercado')
       const guest = await newFarmer('Cerquinha', 'Vale da Cerquinha')
       const doc = store.getPlayer(owner.id)!
       addItem(doc.inventory, FENCE_ITEM.run, 1)
