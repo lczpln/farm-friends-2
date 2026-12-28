@@ -33,9 +33,10 @@ import {
 import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
 import { GameAudio } from '../audio/GameAudio'
+import { musicAt } from '../audio/PlaceSoundscape'
 import { WeatherSounds } from '../audio/WeatherSounds'
 import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY, TRAIL_MAP_KEY, TRAIL_TILESETS } from '../constants/assets'
-import { SOUND } from '../constants/audio'
+import { TRAIL_MUSIC, SOUND } from '../constants/audio'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { FRIENDS_ICON, FRIENDS_TEXT } from '../constants/friends'
 import { ACTION_KEYS } from '../constants/input'
@@ -603,6 +604,7 @@ export class TrailScene extends Phaser.Scene {
     this.remote.appendFeet(this.feet)
     this.weather.update(deltaMs, this.player.position.x, this.store.now(), this.feet)
     this.lighting.update(this.store.now())
+    this.audio.playMusic(musicAt(TRAIL_MUSIC, this.lighting.hour.minute))
     this.hud.updateClock(this.lighting.hour, this.weather.sky)
     this.shadows.update(this.lighting.hour.minute, this.lighting.hour)
   }

@@ -1,4 +1,4 @@
-// The page owns downloads. Only serve exact versioned static requests.
+// The page owns the initial download. Cache auxiliary music only when a map first plays it.
 const scope = self.registration.scope
 const assets = new URL('assets/', scope).href
 const maps = new URL('maps/', scope).href
@@ -47,11 +47,30 @@ self.addEventListener('notificationclick', (event) => {
   )
 })
 
+// Only complete, version-matched audio survives a visit. A partial range or a
+// response from a newer build must never replace the bytes of this version.
+async function cacheMusic(url, response) {
+  const version = new URL(url).searchParams.get('v')
+  if (response.status !== 200 || response.redirected || !/^[0-9a-f]{12}$/.test(version)) return
+  const hash = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer())
+  const prefix = Array.from(new Uint8Array(hash, 0, 6), (byte) => byte.toString(16).padStart(2, '0')).join('')
+  if (prefix !== version) return
+  const cache = await caches.open('ff2-assets:' + scope)
+  await cache.put(url, response.clone())
+}
+
 // Audio elements often request just the first bytes or seek within a track.
 // Cached files are complete, decoded bodies. Don't forward full-length or compression headers.
 async function serve(request) {
   const hit = await caches.match(request.url, { cacheName: 'ff2-assets:' + scope })
-  if (!hit) return fetch(request)
+  if (!hit) {
+    const response = await fetch(request)
+    // The page verifies and writes the initial download itself.
+    if (request.cache !== 'force-cache' && request.url.startsWith(assets + 'audio/music/')) {
+      await cacheMusic(request.url, response).catch(() => {}) // A full cache must not interrupt playback.
+    }
+    return response
+  }
   const range = request.headers.get('range')
   if (!range) return hit
   const match = /^bytes=(\d*)-(\d*)$/i.exec(range)

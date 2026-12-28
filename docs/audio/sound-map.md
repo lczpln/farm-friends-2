@@ -263,16 +263,25 @@ played one at a time at a random wait from the place's call set.
 | `canto_galinha_1..2` | Village by day |
 | `canto_cao_1..2` | Village by night, a far dog every 30-80 s |
 
-## Music (`audio/musica.cx.js`)
+## Music (`audio/musica.cx.js`, `audio/caminhos.cx.js`, `audio/mina.cx.js`)
 
 Looping, light enough to play for an hour. Brazilian country colours, own melodies.
+The three outdoor places follow the farm's 06:00/18:00 clock independently of the ambience.
+The mine follows depth. These nine tracks load on first use and the worker keeps the versioned
+AAC for return visits. Only the last of the nine stays decoded between scenes.
 
 | Id | Where | Feel | Status |
 |---|---|---|---|
 | `tema` | Login (`GameAudio.playAcrossScenes`); fades into the farm's music on the next screen | Viola caipira + flute, warm | v1 |
 | `fazenda_dia` | Own farm, day; very soft (`SETUP_MUSIC_SHARE`) on the character and farm creation screens, one play carried into the farm, where it rises | Calm toada, viola + violão, light zabumba | v1 |
 | `fazenda_noite` | Farm at night; the creation screens too, as `fazenda_dia` | Slow, music-box/viola harmonics, sparse | v1 |
-| `vila` | Village, shop, fair | Lively baião-ish: sanfona, zabumba, triângulo | v1 |
+| `vila_dia` / `vila_noite` | Vila do Sino | Na porta da venda (xote) / Janela acesa (waltz) | v1 |
+| `morro_dia` / `morro_noite` | Morro de Todos | Depois da curva (pífano and viola) / Lume no capim (harmonics) | v1 |
+| `trilha_dia` / `trilha_noite` | Trilha | Passo de estrada / Só mais um passo (fingerpicked strings) | v1 |
+| `mina_entrada` | Mine 1–15 | À luz do lampião, ponteio and wood | v1 |
+| `mina_cristais` | Mine 16–25 | O que a pedra ouviu, quartz with space for wings | v1 |
+| `mina_profundezas` | Mine 26+ | O coração do morro, low flute and zabumba | v1 |
+| `vila` | Previous village theme, still exported | Lively baião-ish: sanfona, zabumba, triângulo | v1 |
 | `pesca` | Fishing at the river | Gentle cavaquinho, flowing | v1 |
 | `chuva` | Rainy days (under ambience) | Soft, minor | v1 |
 | `festa_colheita` | Festa da Colheita (chapter 5, June event) | Quadrilha/forró, joyful | v1 |
