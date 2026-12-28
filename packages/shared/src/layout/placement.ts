@@ -24,6 +24,7 @@ import { cellsOfPiece, cellsUnder, GATE_CLEAR_TILES, type Cell } from '../wilds/
 import { isWildFrame } from '../wilds/wildSheets'
 import { grownPieces, wildNow, placeOfWild, standingPieceOf } from '../wilds/wildSpots'
 import { guardDogBy } from './doghouse'
+import { splitsCells, touchesGarden } from './fences'
 import { isTiedToGate } from './footAnchor'
 import { layoutWith, pieceOf, withLayout, type MoveRef } from './layout'
 import { blockLaidOutGround, type FarmGroundSource } from './layoutGround'
@@ -133,6 +134,7 @@ export function checkPlacement(farm: PlacementFarm, ref: MoveRef, position: Vec2
   const cells = dog ? [...cellsOfPiece(piece), ...cellsOfPiece(dog)] : cellsOfPiece(piece)
   const taken = takenCells(farm, map, layout, piece)
   if (cells.some((cell) => isOffMap(map, cell) || taken.has(cellKey(cell.u, cell.v)))) return PLACEMENT_REFUSAL.occupied
+  if (layout.fence?.some((run) => splitsCells(run, cells))) return PLACEMENT_REFUSAL.occupied
   if (cells.some((cell) => isNearGate(map, cell))) return PLACEMENT_REFUSAL.gate
   const walks = walksFromGate(farm, map, layout)
   if (!keepsEveryPath(farm, walks, () => walksFromGate(farm, map, farm.doc.layout), piece.id))
@@ -147,7 +149,7 @@ export function gatePieces(map: GameMap): MapPiece[] {
   return map.pieces.filter((piece) => piece.piece === FARM_PIECE.gate)
 }
 
-function isOffMap(map: GameMap, { u, v }: Cell): boolean {
+export function isOffMap(map: GameMap, { u, v }: Cell): boolean {
   return u < 0 || v < 0 || u >= map.widthTiles || v >= map.heightTiles
 }
 
@@ -237,6 +239,37 @@ function takenCells(
   return taken
 }
 
+/**
+ * The cells of each thing that stands on the farm, one list a thing: a decoration fence may run between two things,
+ * never through one. The gardens are not here (`touchesGarden`).
+ */
+export function standingThings(farm: PlacementFarm, map: GameMap, layout: FarmLayout): Cell[][] {
+  const { doc, ground, wilds, now } = farm
+  const things: Cell[][] = []
+  for (const piece of withLayout(map, layout).pieces) {
+    if (!piece.scenery && isWildFrame(piece.piece)) {
+      const spot = wilds.get(piece.id)
+      const stage = spot && wildNow(doc, ground, spot, now).stage
+      if (stage) things.push(cellsOfPiece(standingPieceOf(wilds, piece, placeOfWild(doc, piece.id), stage)))
+      continue
+    }
+    if (piece.footprint.length === 0) continue
+    const second = piece.id === SECOND_BICA_ID
+    const built = stationAsBuilt(map, piece, doc)
+    // A pipe on order already has its room (`canExtendBica`).
+    const ordered = doc.builds.find(
+      ({ what }) =>
+        typeof what === 'object' && what.repair === 'bica' && (what.garden === 'second') === second,
+    )?.what
+    const level = typeof ordered === 'object' ? ordered.level : second ? layout.secondGarden?.bica : doc.repairs.bica
+    things.push(cellsOfPiece(bicaAtLevel(map, built, level)))
+  }
+  for (const piece of grownPieces(doc, wilds, now)) things.push(cellsOfPiece(piece))
+  const water = map.zones.filter((zone) => zone.kind === ZONE_KIND.water).map((zone) => zone.area)
+  things.push([...map.blockers, ...water].flatMap(cellsUnder))
+  return things
+}
+
 // The first repair fits inside the broken base. Later pipes need clear space beyond the existing tip.
 export function canExtendBica(farm: PlacementFarm, level: number, garden: GardenId = 'first') {
   const { doc, wilds } = farm
@@ -253,7 +286,9 @@ export function canExtendBica(farm: PlacementFarm, level: number, garden: Garden
     ),
   )
   const taken = takenCells(farm, map, doc.layout, undefined, false, bica.id)
-  return cellsOfPiece(bicaAtLevel(map, bica, level)).every((c) => {
+  const cells = cellsOfPiece(bicaAtLevel(map, bica, level))
+  if (doc.layout.fence?.some((run) => splitsCells(run, cells))) return false
+  return cells.every((c) => {
     const key = cellKey(c.u, c.v)
     return old.has(key) || (!isOffMap(map, c) && !taken.has(key) && !isNearGate(map, c))
   })
@@ -270,7 +305,7 @@ function onBica(cells: Cell[], occupants: Iterable<SiteOccupant>) {
 }
 
 /** Whether a cell lies within GATE_CLEAR_TILES (Chebyshev) of the farm gate, out to the trail (#337). */
-function isNearGate(map: GameMap, cell: Cell): boolean {
+export function isNearGate(map: GameMap, cell: Cell): boolean {
   return map.doors.some(
     (door) =>
       door.targetMap === MAP_ID.trail &&
@@ -281,14 +316,14 @@ function isNearGate(map: GameMap, cell: Cell): boolean {
 }
 
 /** A farm laid out, and every cell a farmer walking in at the gate reaches on it. */
-interface GateWalks {
+export interface GateWalks {
   map: GameMap
   layout: FarmLayout
   reached: Uint8Array
 }
 
 /** The farm with the layout, `without` one of its pieces when given; undefined on a map with no gate to come in at. */
-function walksFromGate(farm: PlacementFarm, map: GameMap, layout: FarmLayout, without?: number): GateWalks | undefined {
+export function walksFromGate(farm: PlacementFarm, map: GameMap, layout: FarmLayout, without?: number): GateWalks | undefined {
   const gate = map.spawns.get(MAP_SPAWN.farmFromVillage)
   if (!gate) return undefined
   const laid = withLayout(map, layout, new CollisionGrid(map.widthTiles, map.heightTiles))
@@ -298,7 +333,7 @@ function walksFromGate(farm: PlacementFarm, map: GameMap, layout: FarmLayout, wi
 }
 
 /** Whether a farmer walking in at the gate still reaches every door and thing to use. */
-function keepsEveryPath(
+export function keepsEveryPath(
   farm: PlacementFarm,
   walks: GateWalks | undefined,
   previous?: () => GateWalks | undefined,
@@ -317,11 +352,27 @@ function keepsEveryPath(
   })
 }
 
+/** Whether ground one could stand on and walk to is now shut off, with room to stand in it still. */
+export function shutsGroundOff(before: GateWalks | undefined, after: GateWalks | undefined): boolean {
+  if (!before || !after) return false
+  const { collision: grid, widthTiles, heightTiles } = after.map
+  for (let v = 0; v < heightTiles; v++) {
+    for (let u = 0; u < widthTiles; u++) {
+      const column = grid.cellOf(u + 0.5)
+      const row = grid.cellOf(v + 0.5)
+      const cell = row * grid.columns + column
+      if (!before.reached[cell] || after.reached[cell]) continue
+      if (!grid.isSquareBlocked(grid.cellCentre(column), grid.cellCentre(row), FOOTPRINT_HALF_SIZE_TILES)) return true
+    }
+  }
+  return false
+}
+
 /**
  * Whether the farmer can still stand where each piece of USE_SIDES is used from. One shut in already, as `without` what
  * is being placed, never holds the rest of the farm back: he uses it from another side (findPathBeside).
  */
-function keepsUseSides(walks: GateWalks | undefined, without: () => GateWalks | undefined): boolean {
+export function keepsUseSides(walks: GateWalks | undefined, without: () => GateWalks | undefined): boolean {
   const shut = walks ? shutUseSides(walks) : []
   if (shut.length === 0) return true
   const before = without()
@@ -399,6 +450,10 @@ export function checkGardenPlacement(
   const home = !second && origin.u === fieldOrigin.u && origin.v === fieldOrigin.v
   // The starter garden has weeds inside the original fence to clear (#314).
   const taken = takenCells(farm, map, doc.layout, undefined, home, bica?.id)
+  const lines = { u0, v0, u1, v1 }
+  const pipe = bica ? cellsOfPiece(bica) : []
+  if (doc.layout.fence?.some((run) => touchesGarden(run, lines) || splitsCells(run, pipe)))
+    return PLACEMENT_REFUSAL.occupied
   if (isFenceLineBlocked(farm, origin, size)) return PLACEMENT_REFUSAL.occupied
   if (cells.some((cell) => isOffMap(map, cell) || taken.has(cellKey(cell.u, cell.v)))) return PLACEMENT_REFUSAL.occupied
   if (cells.some((cell) => isNearGate(map, cell))) return PLACEMENT_REFUSAL.gate

@@ -24,6 +24,7 @@ import {
   type EnterReply,
   FARM_COMMAND,
   type SkyMessage,
+  isFenceCommand,
   isLayoutCommand,
   MALFORMED_COMMAND_REFUSAL,
   FARM_MSG,
@@ -782,7 +783,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       ].some((kind) => kind === parsed.type)
     )
       return this.refuse(client, message.seq, PLACE_REFUSAL.tooFar)
-    if (isLayoutCommand(parsed) && parsed.type !== FARM_COMMAND.construir) {
+    if (isLayoutCommand(parsed) && !isFenceCommand(parsed) && parsed.type !== FARM_COMMAND.construir) {
       // Only a lift accepted before the visitors arrived may land while they wait.
       if (!this.state.arrumando && this.hasVisitor()) return this.refuse(client, message.seq, 'visita')
       this.endEdit(client)

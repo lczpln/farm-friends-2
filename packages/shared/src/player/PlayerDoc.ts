@@ -260,6 +260,8 @@ export type GardenId = 'first' | 'second'
  * positions only through `layout/` (piecePosition, withLayout), never from the map alone.
  */
 export interface FarmLayout {
+  /** The decoration fence the owner laid; absent when there is none. */
+  fence?: FenceRun[]
   /** The original garden stays in its legacy slots. Absence means the second was never ordered. */
   secondGarden?: { u: number; v: number; size?: GardenSize; bica: number; bicaWateredAt?: EpochMs; building?: boolean }
   /** Biome edge object ids omitted to preserve the previous layout (#588). */
@@ -270,6 +272,15 @@ export interface FarmLayout {
   placed: PlacedPiece[]
   /** The id the next placed piece takes (`PLACED_PIECE_FIRST_ID` and up, never reused). */
   nextPlacedId: number
+}
+
+/** A run of the decoration fence: one tile along `dir` from the cell corner (u, v). Read it through `layout/fences`. */
+export interface FenceRun {
+  u: number
+  v: number
+  dir: 'u' | 'v'
+  /** The gate, which opens for whoever comes. */
+  gate?: true
 }
 
 /** A piece the map does not have, standing where the owner put it. */

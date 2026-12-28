@@ -112,8 +112,7 @@ function fallOf(wilds: WildSpots, grass: FreeGrass, spot: WildSpot, look: Fallen
   if (!template) return null
   const foot = fallenFootOf(look, { u: spot.position.x, v: spot.position.y })
   const cells = cellsOfPiece(pieceAt(template, foot))
-  const fits = cells.every((cell) => grass.isFree(cell.u, cell.v))
-  return fits ? { spot, look, foot } : null
+  return grass.fits(cells) ? { spot, look, foot } : null
 }
 
 /** Of the ways a tree can lie, the one most along the wind (the first on a calm). */

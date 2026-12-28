@@ -7,10 +7,12 @@ import { isOvenProduct, type OvenProduct } from '../constants/oven'
 import { isStoveProduct, type StoveProduct } from '../constants/stove'
 import { GARDEN_STEPS } from '../farming/garden'
 import { isMachineId, type MachineId } from '../constants/machines'
+import { FENCE_BATCH_MAX, type FenceItemId } from '../constants/fence'
+import { isFenceItem } from '../layout/fences'
 import { isPlaceableId, type PlaceableId } from '../layout/decoration'
 import { isPlacedBuildId, type PlacedBuildId } from '../constants/construction'
 import { MAX_FIGHT_MS } from '../fishing/rhythm'
-import type { EpochMs, GardenId, WildPlace } from '../player/PlayerDoc'
+import type { EpochMs, FenceRun, GardenId, WildPlace } from '../player/PlayerDoc'
 import type { AnimalTarget } from '../animals/animals'
 import { isPressMilk } from './press'
 import { PLACED_PIECE_FIRST_ID, type MoveRef } from '../layout/layout'
@@ -92,6 +94,10 @@ export const FARM_COMMAND = {
   pegarMaquina: 'pegarMaquina',
   construir: 'construir',
   colocar: 'colocar',
+  /** Lays runs of the decoration fence, or its gate, all at once. */
+  cercar: 'cercar',
+  /** Puts standing runs of the decoration fence back in the Bolsa. */
+  guardarCerca: 'guardarCerca',
   guardar: 'guardar',
   /** Danilo's note about thefts while away was read (#191): its lines are gone. */
   readThefts: 'readThefts',
@@ -330,6 +336,8 @@ export type PlayerCommand =
   | { type: typeof FARM_COMMAND.construir; what: PlacedBuildId; position: MoveCommand['position'] | null }
   | { type: typeof FARM_COMMAND.colocar; decoration: PlaceableId; position: MoveCommand['position'] }
   | { type: typeof FARM_COMMAND.guardar; placed: number }
+  | { type: typeof FARM_COMMAND.cercar; item: FenceItemId; runs: FenceRun[] }
+  | { type: typeof FARM_COMMAND.guardarCerca; runs: FenceRun[] }
   | StoreInSiloCommand
   | ReadLetterCommand
   | { type: typeof FARM_COMMAND.openGift; id: string }
@@ -502,6 +510,14 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     }
     case FARM_COMMAND.guardar:
       return isWhole(raw.placed, PLACED_PIECE_FIRST_ID, MAX_PLACED_ID) ? { type: raw.type, placed: raw.placed } : null
+    case FARM_COMMAND.cercar: {
+      const runs = parseFenceRuns(raw.runs)
+      return isFenceItem(raw.item) && runs ? { type: raw.type, item: raw.item, runs } : null
+    }
+    case FARM_COMMAND.guardarCerca: {
+      const runs = parseFenceRuns(raw.runs)
+      return runs ? { type: raw.type, runs } : null
+    }
     case FARM_COMMAND.mover: {
       const piece = parseMoveRef(raw.piece)
       const position = parsePosition(raw.position)
@@ -574,6 +590,17 @@ function parsePosition(raw: unknown): { x: number; y: number } | null {
   return { x: raw.x, y: raw.y }
 }
 
+/** The edges of a fence command; what stands or goes there is the rules' business, so nothing else is read. */
+function parseFenceRuns(raw: unknown): FenceRun[] | null {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > FENCE_BATCH_MAX) return null
+  const runs: FenceRun[] = []
+  for (const run of raw) {
+    if (!isRecord(run) || !isCell(run.u) || !isCell(run.v) || (run.dir !== 'u' && run.dir !== 'v')) return null
+    runs.push({ u: run.u, v: run.v, dir: run.dir })
+  }
+  return runs
+}
+
 /** A work area: one of the shapes and an axis (#401). */
 function parseWorkArea(raw: unknown): WorkArea | null {
   if (!isRecord(raw)) return null
@@ -604,11 +631,17 @@ function isTaps(value: unknown): value is number[] {
   return true
 }
 
+/** The decoration fence: laid with friends about, as nobody is ever shut in and whoever stands there steps off. */
+export function isFenceCommand(command: FarmCommand): boolean {
+  return command.type === FARM_COMMAND.cercar || command.type === FARM_COMMAND.guardarCerca
+}
+
 export function isLayoutCommand(command: FarmCommand): boolean {
   return (
     command.type === FARM_COMMAND.mover ||
     command.type === FARM_COMMAND.construir ||
     command.type === FARM_COMMAND.colocar ||
-    command.type === FARM_COMMAND.guardar
+    command.type === FARM_COMMAND.guardar ||
+    isFenceCommand(command)
   )
 }
