@@ -77,7 +77,7 @@ function waterRows(ctx: BicaFarm, at: number, origin: FieldOrigin, size: GardenS
     const row = []
     for (let u = u0; u < u1; u++) {
       const tile = doc.tiles[tileKey(u, v)]
-      if (!tile?.tilled || !canRewater(tile, at)) continue
+      if (!tile?.tilled || !canRewater(tile, at, ctx.growth)) continue
       const sheet = tile.crop && cropById(tile.crop.cropId)
       if (sheet) settleGrowth(tile, sheet, at, ctx.growth)
       fillPlot(tile, at)

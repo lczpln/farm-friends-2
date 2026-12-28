@@ -112,7 +112,7 @@ export const WEATHER = {
   effectTitle: 'O que o tempo faz com a horta',
   rain: 'A chuva rega todos os canteiros automaticamente, mesmo com o jogo fechado.',
   dry: (floor: string, max: string): string =>
-    `Calor, sol forte, vento e ar seco fazem a terra secar mais rápido. Mesmo no pior dia, uma rega dura pelo menos ${floor}; nos dias frescos, chega a ${max}.`,
+    `Calor, sol forte, vento e ar seco fazem a terra secar mais rápido. Sem plantio, a umidade dura de ${floor} a ${max}. Cada cultivo também consome água.`,
   dew: (hours: string): string => `Em noites de orvalho, a terra que já estava molhada ganha mais ${hours} de umidade.`,
   temperature: (days: number, slowest: string): string =>
     `Cada cultura tem sua faixa de temperatura (mostrada no cartão dela), calculada pela média dos últimos ${days} dias. Fora dessa faixa, ela cresce mais devagar, mas nunca abaixo de ${slowest} da velocidade normal.`,
@@ -160,7 +160,7 @@ export const WEATHER = {
       name: 'Higrômetro',
       icon: 'higrometro',
       from: 'Segunda melhoria da Estação do tempo',
-      shows: 'Quanto tempo uma rega vai durar',
+      shows: 'Quanto tempo o solo sem plantio deve ficar úmido',
     },
   } satisfies Record<WeatherInstrument, { name: string; icon: string; from: string; shows: string }>,
 } as const
@@ -219,7 +219,7 @@ export const REPAIR_USE: Partial<Record<RepairId, string>> = {
   monjolo: `Moenda de milho: coloque ${MONJOLO.units} milhos da mesma qualidade e volte em ${MONJOLO.hours} horas para retirar o fubá. Ele mantém as estrelas do milho e vale ${MONJOLO.price} réis sem estrelas no caixote.`,
   casinha: 'Traz o cachorro de guarda, que late para avisar quando alguém tenta roubar sua fazenda.',
   estacao:
-    'Mostra a chance de chuva. Com as melhorias, passa a informar também quanto choveu e quanto tempo uma rega vai durar. Depois de pronta, pode mudar de lugar pelo botão Mover, menos durante uma melhoria.',
+    'Mostra a chance de chuva. Com as melhorias, passa a informar também quanto choveu e quanto tempo o solo sem plantio deve ficar úmido. Depois de pronta, pode mudar de lugar pelo botão Mover, menos durante uma melhoria.',
   ponte: 'Libera o acesso ao Rio da estrada, onde todos os jogadores podem pescar juntos.',
   estufa: 'Cria canteiros protegidos do frio, do calor e da chuva. Cada melhoria amplia a área interna.',
   bica: 'Rega automaticamente a própria horta. Toque na bica da horta desejada para pedir o conserto ou uma melhoria — cada etapa alcança mais fileiras.',
