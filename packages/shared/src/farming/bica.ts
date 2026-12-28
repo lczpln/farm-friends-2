@@ -4,7 +4,7 @@ import { cropById } from '../items/catalogue'
 import { tileKey, type GardenSize, type PlayerDoc } from '../player/PlayerDoc'
 import { weatherHourOf, weatherHourStart } from '../weather/weatherClock'
 import { gardenSizeFor, gardenBounds, type FieldOrigin } from './garden'
-import { canRewater, settleGrowth } from './growth'
+import { settleGrowth } from './growth'
 import type { FarmContext } from './plots'
 import { fillPlot } from './soilWater'
 
@@ -52,14 +52,17 @@ function due(doc: PlayerDoc, at: number, second: boolean) {
   )
 }
 
-// Same half-open rows for the selection, move preview and watering, even when already wet.
+// Same half-open rows for the selection, move preview and watering.
 export function bicaBounds(origin: FieldOrigin, garden: GardenSize | undefined, level: number) {
   const bounds = gardenBounds(origin, garden)
   if (level < 3) bounds.v1 = Math.min(bounds.v1, bounds.v0 + 2 * level)
   return bounds
 }
 
-/** Called in chronological order as missed hours settle. A wet row still counts towards the reach. */
+/**
+ * Called in chronological order as missed hours settle. Fills every tilled plot in reach, however wet: it comes once a
+ * day, so a plot left out because it still held some water would dry before the next morning.
+ */
 export function waterBica(ctx: BicaFarm, at: number): BicaRun | undefined {
   const { doc, fieldOrigin } = ctx
   if (!fieldOrigin || !bicaDue(doc, at)) return
@@ -77,7 +80,7 @@ function waterRows(ctx: BicaFarm, at: number, origin: FieldOrigin, size: GardenS
     const row = []
     for (let u = u0; u < u1; u++) {
       const tile = doc.tiles[tileKey(u, v)]
-      if (!tile?.tilled || !canRewater(tile, at, ctx.growth)) continue
+      if (!tile?.tilled) continue
       const sheet = tile.crop && cropById(tile.crop.cropId)
       if (sheet) settleGrowth(tile, sheet, at, ctx.growth)
       fillPlot(tile, at)

@@ -74,7 +74,7 @@ const REPAIR_OPENS: Readonly<Record<RepairId, readonly string[]>> = {
   [REPAIR_ID.estacao]: [
     'Agora você vê a chance de chuva.',
     'Agora você vê quanto choveu.',
-    'Agora você vê quanto tempo dura a rega.',
+    'Agora você vê em quanto tempo o solo sem plantio seca.',
   ],
   [REPAIR_ID.casa]: ['O fogão a lenha já pode acender.'],
 }

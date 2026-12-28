@@ -191,7 +191,7 @@ describe('the water reserve', () => {
     expect(tile.waterUsed).toBeCloseTo(0.125)
   })
 
-  it('allows area watering and the spout only at or below 40%', () => {
+  it('allows area watering only at or below 40%, while the spout fills every plot', () => {
     const { ctx, tile } = farm('alface')
     tile.waterUsed = 0.6
     ctx.doc.tiles['2,1'] = { ...tile, waterUsed: 0.59 }
@@ -201,7 +201,7 @@ describe('the water reserve', () => {
     ctx.doc.garden = { rows: 6, cols: 6 }
     waterBica({ ...ctx, fieldOrigin: { u: 0, v: 0 } }, now)
     expect(tile.waterUsed).toBe(0)
-    expect(ctx.doc.tiles['2,1'].waterUsed).toBe(0.59)
+    expect(ctx.doc.tiles['2,1'].waterUsed).toBe(0)
   })
 
   it('keeps legacy soil and replays the depletion and refill on the client', () => {

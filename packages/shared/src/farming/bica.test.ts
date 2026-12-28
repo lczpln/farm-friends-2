@@ -12,6 +12,9 @@ import { HOUR_MS, DAY_MS } from '../constants/time'
 import { weatherHourOf } from '../weather/weatherClock'
 import { WET_FLOOR_MS } from './soilConstants'
 import { bicaMorning, bicaDue } from './bica'
+import { grownMsAt } from './growth'
+import { addItem } from '../inventory/inventory'
+import { cropById } from '../items/catalogue'
 const dawn = Date.UTC(2026, 11, 18, 8)
 function farm(level: number, size = 6) {
   const doc = createPlayerDoc({
@@ -99,7 +102,7 @@ describe('bica (#277)', () => {
     expect(executeFarmCommand(state, { type: FARM_COMMAND.tick }, at).outcome.bica?.rows).toHaveLength(2)
     expect(bicaDue(doc, at)).toBe(false)
   })
-  it('limits water to the current plot, leaves wet soil alone and processes missed weather in order', () => {
+  it('limits water to the current garden, tops up wet soil too and processes missed weather in order', () => {
     const state = farm(3, 4)
     const { doc } = state
     const wet = doc.tiles['2,1']!
@@ -113,12 +116,25 @@ describe('bica (#277)', () => {
       { type: FARM_COMMAND.tick, soil: { fromHour: doc.soilHour, hours: [dry, dry] } },
       dawn + HOUR_MS,
     )
-    expect(result.outcome.bica?.rows.flat()).toHaveLength(15)
+    expect(result.outcome.bica?.rows.flat()).toHaveLength(16)
     expect(tile.filledAt).toBe(dawn)
-    expect(wet.filledAt).toBeUndefined()
+    expect(wet.filledAt).toBe(dawn)
     expect(tile.crop.grownMs).toBeGreaterThan(0)
     expect(tile.crop.dryMs).toBe(HOUR_MS)
     expect(doc.tiles['1,5']!.wetUntil).toBe(0)
     expect(bicaMorning(dawn - 1)).toBe(dawn - DAY_MS)
+  })
+  it('tops up a plot that still holds 10 h, so a long crop planted at 08:00 ripens without the can', () => {
+    const state = farm(3)
+    const { doc } = state
+    const tile = doc.tiles['1,1']!
+    tile.wetUntil = dawn + 10 * HOUR_MS
+    executeFarmCommand(state, { type: FARM_COMMAND.tick }, dawn)
+    const sheet = cropById('mandioca')!
+    const plantedAt = dawn + 3 * HOUR_MS
+    doc.progress.level = sheet.unlockLevel
+    addItem(doc.inventory, sheet.seedId, 1)
+    executeFarmCommand(state, { type: FARM_COMMAND.plant, u: 1, v: 1, seedId: sheet.seedId }, plantedAt)
+    expect(grownMsAt(tile.crop!, tile, sheet, plantedAt + sheet.growMs)).toBe(sheet.growMs)
   })
 })

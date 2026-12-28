@@ -5,7 +5,7 @@ import { WATER_NEED, type WaterNeed } from '../items/types'
 /** Evaporation alone takes 24–36 hours to dry a plot. Repeated planting can exhaust it sooner. */
 export const WET_FLOOR_MS = 24 * HOUR_MS
 export const WET_MAX_MS = 36 * HOUR_MS
-/** The drying look, the outline, the can and the spout all start here, inclusive. */
+/** The drying look, the outline and the can all start here, inclusive. The spout fills every plot in its reach. */
 export const REWATER_SHARE = 0.4
 /** Share of a full watering used by one complete crop, regardless of speed. */
 export const WATER_PER_CROP: Readonly<Record<WaterNeed, number>> = {
