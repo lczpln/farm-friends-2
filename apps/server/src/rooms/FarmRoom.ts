@@ -11,6 +11,7 @@ import {
   withinDoorReach,
   KNOCK_COOLDOWN_MS,
   type Knocked,
+  knockWords,
   INTERIOR_MAP,
   estufaSideOf,
   estufaContext,
@@ -599,6 +600,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     const id = seat.auth.playerId
     if (now - (this.lastKnock.get(id) ?? -Infinity) < KNOCK_COOLDOWN_MS) return
     this.lastKnock.set(id, now)
+    void this.deps.push?.tell(this.ownerId, PUSH_EVENT.knock, id, knockWords(farmer.name))
     const owner =
       this.ownerClient()?.userData?.auth.name ?? (await this.deps.friends.nameOf(this.ownerId).catch(() => null))
     if (!owner || !this.state.farmers.has(client.sessionId)) return

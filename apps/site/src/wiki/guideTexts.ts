@@ -326,6 +326,8 @@ export const FRIENDS = {
   visitTitle: 'Visitar um amigo',
   visit:
     'Siga a Trilha até a porteira dele, toque nela ou na placa com o nome e escolha Visitar. A viagem é de graça, e ele não precisa estar jogando.',
+  knock:
+    'Na casa dele só dá para bater na porta. Se ele estiver fora do jogo, recebe uma notificação dizendo quem bateu. Para receber as suas, ligue em Menu > Configurações > Notificações.',
   fish: 'Se a fazenda for de Beira do rio, você pode pescar lá. O peixe é seu.',
   help: (minutes: number): string =>
     `Durante o dia, toque em uma obra do Tio Cedinho para acelerar o trabalho em ${minutes} minutos (cada amigo pode ajudar uma vez por obra).`,

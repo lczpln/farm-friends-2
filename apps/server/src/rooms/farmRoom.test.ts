@@ -877,6 +877,7 @@ describe('farm room', () => {
       peer.send(TRAVEL_MSG.enter, { door: 'unknown' })
       await replies.next()
     }
+    tellAway.mockClear()
     Object.assign(host, doorCentre(door))
     room.send(TRAVEL_MSG.knock, request)
     await barrier(room)
@@ -887,6 +888,7 @@ describe('farm room', () => {
     await barrier(visit)
     expect(echo.count).toBe(0)
     expect(received.count).toBe(0)
+    expect(tellAway).not.toHaveBeenCalled()
     Object.assign(caller, doorCentre(door))
     host.area = INTERIOR_MAP.house
     visit.send(TRAVEL_MSG.knock, request)
@@ -896,6 +898,8 @@ describe('farm room', () => {
     expect(await echo.next()).toEqual(expected)
     await barrier(visit)
     expect(echo.count).toBe(0)
+    const words = expect.objectContaining({ body: 'LuPorta está batendo na sua porta.' })
+    expect(tellAway.mock.calls).toEqual([[owner.id, PUSH_EVENT.knock, guest.id, words]])
     clockShiftMs += KNOCK_COOLDOWN_MS
     try {
       visit.send(TRAVEL_MSG.knock, request)

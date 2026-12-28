@@ -28,6 +28,7 @@ export function friendsSection(): HTMLElement {
       heading3(FRIENDS.visitTitle, 'porta'),
       bullets([
         FRIENDS.visit,
+        FRIENDS.knock,
         FRIENDS.fish,
         FRIENDS.help(JOB_HELP_MINUTES),
         seeAlso(FRIENDS.theftLead, SECTION.theft, SECTION_TEXT.roubo.title),
