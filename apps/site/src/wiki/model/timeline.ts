@@ -24,7 +24,7 @@ import { FIRST_LEVEL, LAST_LEVEL } from '../constants'
 import { BUILDINGS } from '../guideTexts'
 import { jobKey } from '../itemLinks'
 import { buildRows, machineRows } from './buildings'
-import { carpentryPieces } from './decorations'
+import { carpentryPieces, decorationIcon } from './decorations'
 import { ovenDishes, stoveDishes } from './dishes'
 import { OPEN_SPOTS } from './fishing'
 import { repairRows } from './repairs'
@@ -105,7 +105,8 @@ export function unlocksAt(level: number): Unlock[] {
   const decorations = carpentryPieces
     .filter((piece) => piece.nivel === level)
     .map((piece) => ({
-      icon: piece.id,
+      icon: decorationIcon(piece.id),
+      key: piece.id,
       label: CARPENTRY.decoration(piece.name, !!piece.season),
     }))
   return [...levelUpUnlocks(level), ...forgeUnlocks(level), ...worldUnlocks(level), ...jobs, ...decorations]

@@ -13,6 +13,7 @@ import type { MapPiece } from '../maps/GameMap'
 import type { PlayerDoc, WildPlace } from '../player/PlayerDoc'
 import { isFallenTree } from './fallenTrees'
 import { pieceAt } from './wildCollision'
+import { splitsCells } from '../layout/fences'
 import { isLayoutEmpty, withLayout } from '../layout/layout'
 import { cellOf, cellsOfPiece, growthGroundOf, type Cell, type GrowthGround } from './growthGround'
 import { coverOf, GROWING_BOXES, isHiddenBehind, type Cover } from './pieceBoxes'
@@ -168,6 +169,7 @@ export function growthGroundFor(doc: PlayerDoc, wilds: WildSpots): GrowthGround 
   if (isLayoutEmpty(doc.layout) || !wilds.map) return undefined
   const map = withLayout(wilds.map, doc.layout)
   const ground = growthGroundOf(map)
+  ground.fence = doc.layout.fence ?? []
   const second = doc.layout.secondGarden
   if (second) {
     const size = second.size ?? GARDEN_START
@@ -342,6 +344,11 @@ export class FreeGrass {
     return this.map.contains(u, v) && this.free[v * this.map.width + u] === 1
   }
 
+  /** Whether one thing may take all these cells: free grass with no fence through it. */
+  fits(cells: readonly Cell[]): boolean {
+    return cells.every((cell) => this.isFree(cell.u, cell.v)) && !this.map.fence.some((run) => splitsCells(run, cells))
+  }
+
   /** Whether a cell is free grass, from the ground and what stands: closed cells, non-grass and taken cells nearby. */
   private worksOutFree(u: number, v: number): boolean {
     if (this.map.isClosed(u, v)) return false
@@ -368,7 +375,7 @@ export class FreeGrass {
         const foot = { u, v }
         if (!this.isFree(u, v) || !keep(foot)) continue
         const cells = cellsOfPiece(pieceAt(template, { u: u + CELL_MIDDLE, v: v + CELL_MIDDLE }))
-        if (cells.every((cell) => this.isFree(cell.u, cell.v))) spots.push({ foot, cells })
+        if (this.fits(cells)) spots.push({ foot, cells })
       }
     }
     return spots

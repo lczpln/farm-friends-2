@@ -2,22 +2,31 @@ import { test, expect } from '@playwright/test'
 import { openGame, startingAt, cameraSettled, stillOnPage, tileOnPage, bubbleOf, PHONE_TAG } from './game'
 
 test(
-  'Bolsa places one flower bed, Guardar returns it to the same stack, and the ribbons go straight to the gate',
+  'Bolsa places one flower bed, Guardar returns it to the same stack, a line of fence is drawn and stored, and the ribbons go straight to the gate',
   { tag: PHONE_TAG },
   async ({ page, isMobile }) => {
     const id = 'canteiro-de-margaridas'
     const ribbons = 'fitas-do-bonfim'
-    const errors = await openGame(page, startingAt(22.5, 31.5) + '&bolsa=' + id + ':2,' + ribbons + ':1')
+    const fence = 'cerca-de-madeira'
+    const errors = await openGame(
+      page,
+      startingAt(22.5, 31.5) + '&bolsa=' + id + ':2,' + ribbons + ':1,' + fence + ':5',
+    )
     const tap = async (p: { x: number; y: number }) =>
       isMobile ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y)
-    const quantity = () => page.evaluate((id) => window.__ff2!.player().inventory.find((s) => s.itemId === id)?.qty, id)
+    const quantityOf = (id: string) =>
+      page.evaluate((id) => window.__ff2!.player().inventory.find((s) => s.itemId === id)?.qty, id)
+    const quantity = () => quantityOf(id)
     const preview = () => page.evaluate(() => window.__ff2!.movePreview())
-    const place = async (id: string) => {
+    const take = async (id: string) => {
       await tap(await page.evaluate(() => window.__ff2!.bagButtonOnPage()))
       await page.waitForFunction(() => window.__ff2!.bagCellOnPage(0))
       const index = await page.evaluate((id) => window.__ff2!.bagStacks().findIndex((s) => s.itemId === id), id)
       await tap(await stillOnPage(page, () => page.evaluate((i) => window.__ff2!.bagCellOnPage(i)!, index)))
       await tap(await stillOnPage(page, () => page.evaluate(() => window.__ff2!.bagActionOnPage()!)))
+    }
+    const place = async (id: string) => {
+      await take(id)
       await expect.poll(preview).not.toBeNull()
     }
     await cameraSettled(page)
@@ -45,6 +54,22 @@ test(
     await tap(save)
     await page.waitForFunction(() => !window.__ff2!.pendingCommands())
     await expect.poll(quantity).toBe(2)
+    // The fence stays in the hand: one drag lays a line of it, the check puts the rest away.
+    await take(fence)
+    await page.waitForFunction(() => window.__ff2!.doneButtonOnPage())
+    await cameraSettled(page)
+    const [post, end] = [await tileOnPage(page, 21, 33), await tileOnPage(page, 24, 33)]
+    await page.mouse.move(post.x, post.y)
+    await page.mouse.down()
+    await page.mouse.move(end.x, end.y, { steps: 6 })
+    await page.mouse.up()
+    await expect.poll(() => quantityOf(fence)).toBe(2)
+    await tap(await page.evaluate(() => window.__ff2!.doneButtonOnPage()!))
+    await page.waitForFunction(() => !window.__ff2!.pendingCommands())
+    const run = await tileOnPage(page, 22.5, 33)
+    await tap({ x: run.x, y: run.y - 10 })
+    await tap(await stillOnPage(page, () => bubbleOf(page, 'store-fence-line')))
+    await expect.poll(() => quantityOf(fence)).toBe(5)
     // The Bonfim ribbons go only on the gate: the view takes the player there, with the check in reach.
     await place(ribbons)
     expect((await preview())!.refusal).toBeNull()

@@ -61,6 +61,8 @@ type NothingToSee = (typeof FARM_COMMAND)[
   | 'construir'
   | 'colocar'
   | 'guardar'
+  | 'cercar'
+  | 'guardarCerca'
   | 'guardarNoSilo'
   | 'readLetter'
   | 'openGift']

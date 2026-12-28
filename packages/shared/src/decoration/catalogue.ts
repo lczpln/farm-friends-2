@@ -1,3 +1,5 @@
+import { FENCE_ITEM, type FenceItemId } from '../constants/fence'
+
 export type DecorationFamily = 'Pequenos' | 'Médios' | 'Grandes' | 'Sazonais' | 'Feira'
 export type DecorationSeason = 'natal' | 'festa-junina' | 'carnaval'
 export type DecorationEffect = 'mexe' | 'som' | 'toque' | 'luz'
@@ -21,6 +23,9 @@ function piece<Id extends string>(
 export const DECORATION = [
   piece('canteiro-de-margaridas', 'canteiro de margaridas', 'Pequenos', 2, 20, ['mexe']),
   piece('vaso-de-flor', 'vaso de flor', 'Pequenos', 3, 40),
+  // Laid in lines by dragging, never one by one (layout/fences). Réis only, like all the rest (Lucas 2026-12-28).
+  piece(FENCE_ITEM.run, 'cerca de madeira', 'Pequenos', 4, 20),
+  piece(FENCE_ITEM.gate, 'portão de cerca', 'Pequenos', 4, 150),
   piece('placa-com-nome', 'placa com nome', 'Pequenos', 5, 100),
   piece('banco', 'banco', 'Pequenos', 6, 120),
   piece('galo-cata-vento', 'galo cata-vento', 'Pequenos', 7, 160, ['mexe']),
@@ -79,7 +84,7 @@ export type Decoration = (typeof DECORATION)[number]
 export type DecorationId = Decoration['id']
 
 /** What may also stand inside a building (#282): one-tile pieces, but not the ones that tower over a room. */
-export const INDOOR_DECORATIONS: ReadonlySet<DecorationId> = new Set<DecorationId>([
+export const INDOOR_DECORATIONS: ReadonlySet<Exclude<DecorationId, FenceItemId>> = new Set([
   'vaso-de-flor',
   'galo-cata-vento',
   'lampiao',

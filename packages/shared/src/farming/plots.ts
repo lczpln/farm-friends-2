@@ -172,6 +172,8 @@ export const FARM_REFUSAL = {
   blocksFront: 'frente',
   /** Placement: it is tied to the farm's gate and goes nowhere else (`isTiedToGate`). */
   onlyOnGate: 'so-na-porteira',
+  /** The farm holds as much decoration fence as it can (FENCE_FARM_MAX). */
+  fenceFull: 'cerca-demais',
 } as const
 export type FarmRefusal = (typeof FARM_REFUSAL)[keyof typeof FARM_REFUSAL]
 

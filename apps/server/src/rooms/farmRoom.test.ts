@@ -205,6 +205,11 @@ import {
   type FriendNotice,
   type GiftNotice,
   VISITOR_EVENT,
+  FENCE_ITEM,
+  fenceFoot,
+  fenceFootprint,
+  type FenceRun,
+  isPointInPolygon,
   type VisitorNotice,
   visitorEntry,
   PUSH_EVENT,
@@ -2659,6 +2664,35 @@ describe('farm room', () => {
         expect((await visitorRefused.next()).refusal).toBe(MALFORMED_COMMAND_REFUSAL)
       }
       expect(stateOf(room).layout).toBe(before)
+      await visitor.leave()
+      await room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'lays the fence with a friend about, shows it to them and moves whoever stood on it aside',
+    async () => {
+      const owner = await newFarmer('Arameiro', 'Vale do Cercado')
+      const guest = await newFarmer('Cerquinha', 'Vale da Cerquinha')
+      const doc = store.getPlayer(owner.id)!
+      addItem(doc.inventory, FENCE_ITEM.run, 1)
+      // They stand on the very edge, on grass that is free on every farm.
+      const [edge]: FenceRun[] = [{ u: 11, v: 21, dir: 'u' }]
+      Object.assign(doc.location, fenceFoot(edge!))
+      const room = await joinRoom(owner.cookie)
+      const visitor = await joinRoom(guest.cookie, 'Vale do Cercado')
+      await until(() => stateOf(room).farmers.size === 2)
+      const applied = inbox(room, FARM_MSG.applied)
+      room.send(FARM_MSG.command, { seq: 1, command: { type: 'cercar', item: FENCE_ITEM.run, runs: [edge] } })
+      await applied.next()
+      await until(() => parseFarmLayout(stateOf(visitor).layout).fence?.length === 1)
+      const { x, y } = stateOf(visitor).farmers.get(room.sessionId)!
+      expect(isPointInPolygon(x, y, fenceFootprint(edge!))).toBe(false)
+      // The fence is the owner's alone to take down.
+      const refused = inbox<RefusedMessage>(visitor, FARM_MSG.refused)
+      visitor.send(FARM_MSG.command, { seq: 1, command: { type: 'guardarCerca', runs: [edge] } })
+      expect((await refused.next()).refusal).toBe(MALFORMED_COMMAND_REFUSAL)
       await visitor.leave()
       await room.leave()
     },

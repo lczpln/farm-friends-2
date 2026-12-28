@@ -1,0 +1,56 @@
+{
+ "id": "portao-cerca",
+ "label": "Portão de cerca",
+ "note": "The decoration fence's gate, closed, on the slope of the fence's icon (cerca): drawn by hand with a light leaf and a wide brace, as the piece's own brace is lost at this size.",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@madeira-escura",
+   "b": "@madeira-escura+1",
+   "c": "@madeira-escura-1",
+   "d": "@madeira-escura-2",
+   "e": "@madeira-escura+2",
+   "h": "@madeira+1",
+   "m": "@madeira",
+   "l": "@madeira-1"
+  },
+  "rows": [
+   "................................",
+   "....ee..........................",
+   "...eeea.........................",
+   "..eebcaa........................",
+   "..ebbcca........................",
+   "..abbccd........................",
+   "..abbccdhh......................",
+   "..abbccdhlhh....................",
+   "..abbccdhlllhh..................",
+   "..abbccdhlmmllhh................",
+   "..abbccdhl.ml.llhh..............",
+   "..abbccdhl..ml..llhh............",
+   "..abbccdhl..mm....llhh....ee....",
+   "..abbccdhl...ml.....llhh.eeea...",
+   "..abbccdhl....ml......hleebcaa..",
+   "..abbccdhl....mm......hlebbcca..",
+   "..abbccdhl.....ml.....hlabbccd..",
+   "..abbccdhl......ml....hlabbccd..",
+   "..abbccdhl......mm....hlabbccd..",
+   "........hlhh.....ml...hlabbccd..",
+   "..........llhh....ml..hlabbccd..",
+   "............llhh..mm..hlabbccd..",
+   "..............llhh.ml.hlabbccd..",
+   "................llhhmlhlabbccd..",
+   "..................llhhhlabbccd..",
+   "....................llhlabbccd..",
+   "......................hlabbccd..",
+   "........................abbccd..",
+   "........................abbccd..",
+   "........................abbccd..",
+   "................................",
+   "................................"
+  ]
+ }
+}

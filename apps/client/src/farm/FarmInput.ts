@@ -44,7 +44,11 @@ export class FarmInput {
       scene,
       (over) =>
         parts.viewFree() ||
-        (!parts.blocked() && !parts.touch().startsOnUi(over) && !painter.paintsOnDrag && !parts.touch().feeding),
+        (!parts.blocked() &&
+          !parts.touch().startsOnUi(over) &&
+          !painter.paintsOnDrag &&
+          !parts.touch().feeding &&
+          !parts.touch().laysFence),
       () => {
         this.walker.stopFollowing()
         bubbles.close()
@@ -80,6 +84,8 @@ export class FarmInput {
     scene.input.on(Phaser.Input.Events.POINTER_MOVE, (pointer: Phaser.Input.Pointer) =>
       parts.touch().onPointerMove(pointer),
     )
-    scene.input.on(Phaser.Input.Events.POINTER_UP, () => parts.touch().onPointerUp())
+    scene.input.on(Phaser.Input.Events.POINTER_UP, (pointer: Phaser.Input.Pointer) =>
+      parts.touch().onPointerUp(pointer),
+    )
   }
 }

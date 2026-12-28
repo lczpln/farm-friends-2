@@ -14,10 +14,12 @@ const regular = DECORATION.filter((piece) => !piece.fairOnly && !piece.season)
 
 describe('the decoration catalogue (#205)', () => {
   it('keeps every name, Nível and price, including the order of the eight fair pieces', () => {
-    expect(new Set(DECORATION.map((piece) => piece.id)).size).toBe(49)
+    expect(new Set(DECORATION.map((piece) => piece.id)).size).toBe(51)
     expect(DECORATION.map(({ name, nivel, reis }) => [name, nivel, reis])).toEqual([
       ['canteiro de margaridas', 2, 20],
       ['vaso de flor', 3, 40],
+      ['cerca de madeira', 4, 20],
+      ['portão de cerca', 4, 150],
       ['placa com nome', 5, 100],
       ['banco', 6, 120],
       ['galo cata-vento', 7, 160],
@@ -66,9 +68,9 @@ describe('the decoration catalogue (#205)', () => {
       ['lanterna de papel', 11, 3000],
       ['viola caipira', 12, 4500],
     ])
-    expect(regular).toHaveLength(34)
+    expect(regular).toHaveLength(36)
     expect(regular.map((piece) => piece.family)).toEqual([
-      ...Array(15).fill('Pequenos'),
+      ...Array(17).fill('Pequenos'),
       ...Array(12).fill('Médios'),
       ...Array(7).fill('Grandes'),
     ])

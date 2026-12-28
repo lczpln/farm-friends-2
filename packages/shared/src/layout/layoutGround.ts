@@ -1,3 +1,4 @@
+import { fenceBlockers } from './fences'
 import { gardenOrigin } from './gardenLayout'
 import type { CollisionGrid } from '../collision/CollisionGrid'
 import { GARDEN_START, type FieldOrigin } from '../farming/garden'
@@ -36,6 +37,7 @@ export function blockLaidOutGround(
     : []
   const second = doc.layout.secondGarden
   if (second) fence.push(...gardenFencePieces(second, secondSize).map((p) => p.footprint))
+  fence.push(...fenceBlockers(doc.layout.fence))
   blockFarmGround(
     grid,
     map,

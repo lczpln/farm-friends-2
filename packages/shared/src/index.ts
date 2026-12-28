@@ -1,6 +1,7 @@
 export * from './constants'
 export * from './constants/monjolo'
 export { NURSERY_BATCH_MS, buySapling, checkNursery } from './commands/nursery'
+export * from './constants/fence'
 export * from './constants/oven'
 export * from './constants/stove'
 export * from './constants/dishes'
