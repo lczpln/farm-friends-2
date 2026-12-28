@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.10.2" name="pecas" tilewidth="690" tileheight="732" tilecount="889" columns="0" objectalignment="center">
+<tileset version="1.10" tiledversion="1.10.2" name="pecas" tilewidth="690" tileheight="732" tilecount="890" columns="0" objectalignment="center">
  <grid orientation="orthogonal" width="1" height="1"/>
  <tile id="0">
   <properties>
@@ -8341,75 +8341,82 @@
  </tile>
  <tile id="878">
   <properties>
+   <property name="piece" value="zona-mina-cacamba-frente"/>
+   <property name="frame" value="zona-mina-cacamba-frente"/>
+  </properties>
+  <image source="pecas/zona-mina-cacamba-frente.png" width="78" height="82"/>
+ </tile>
+ <tile id="879">
+  <properties>
    <property name="piece" value="zona-mina-crista"/>
    <property name="frame" value="zona-mina-crista"/>
   </properties>
   <image source="pecas/zona-mina-crista.png" width="118" height="250"/>
  </tile>
- <tile id="879">
+ <tile id="880">
   <properties>
    <property name="piece" value="zona-mina-diamante-baixo"/>
    <property name="frame" value="zona-mina-diamante-baixo"/>
   </properties>
   <image source="pecas/zona-mina-diamante-baixo.png" width="32" height="46"/>
  </tile>
- <tile id="880">
+ <tile id="881">
   <properties>
    <property name="piece" value="zona-mina-diamante"/>
    <property name="frame" value="zona-mina-diamante"/>
   </properties>
   <image source="pecas/zona-mina-diamante.png" width="50" height="88"/>
  </tile>
- <tile id="881">
+ <tile id="882">
   <properties>
    <property name="piece" value="zona-mina-lajes"/>
    <property name="frame" value="zona-mina-lajes"/>
   </properties>
   <image source="pecas/zona-mina-lajes.png" width="108" height="206"/>
  </tile>
- <tile id="882">
+ <tile id="883">
   <properties>
    <property name="piece" value="zona-mina-topazio-baixo"/>
    <property name="frame" value="zona-mina-topazio-baixo"/>
   </properties>
   <image source="pecas/zona-mina-topazio-baixo.png" width="32" height="46"/>
  </tile>
- <tile id="883">
+ <tile id="884">
   <properties>
    <property name="piece" value="zona-mina-topazio"/>
    <property name="frame" value="zona-mina-topazio"/>
   </properties>
   <image source="pecas/zona-mina-topazio.png" width="50" height="88"/>
  </tile>
- <tile id="884">
+ <tile id="885">
   <properties>
    <property name="piece" value="zona-mina-trilhos"/>
    <property name="frame" value="zona-mina-trilhos"/>
   </properties>
   <image source="pecas/zona-mina-trilhos.png" width="90" height="54"/>
  </tile>
- <tile id="885">
+ <tile id="886">
   <properties>
    <property name="piece" value="zona-sitio-argila"/>
    <property name="frame" value="zona-sitio-argila"/>
   </properties>
   <image source="pecas/zona-sitio-argila.png" width="28" height="42"/>
  </tile>
- <tile id="886">
+ <tile id="887">
   <properties>
    <property name="piece" value="zona-sitio-cogumelo"/>
    <property name="frame" value="zona-sitio-cogumelo"/>
   </properties>
   <image source="pecas/zona-sitio-cogumelo.png" width="28" height="40"/>
  </tile>
- <tile id="887">
+ <tile id="888">
   <properties>
    <property name="piece" value="zona-sitio-pequi"/>
    <property name="frame" value="zona-sitio-pequi"/>
   </properties>
   <image source="pecas/zona-sitio-pequi.png" width="24" height="40"/>
  </tile>
- <tile id="888">
+ <tile id="889">
   <properties>
    <property name="piece" value="zona-sitio-pinhao"/>
    <property name="frame" value="zona-sitio-pinhao"/>
