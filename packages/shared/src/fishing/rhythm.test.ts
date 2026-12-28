@@ -31,6 +31,46 @@ describe('seeded fight dice', () => {
 })
 
 describe('rhythm fight', () => {
+  it.each([16, 28, 1000 / 30, 1000 / 60, 1000 / 120])('matches the replay with frames every %s ms', (frameMs) => {
+    const fish = fishOf('piau')
+    // At exactly 5500 ms five perfect taps fill the bar. Rounding used to favour the replay
+    // for the 745 ms opening tap and the live fight for 722 ms at 28 ms per frame.
+    for (const first of [745, 722]) {
+      for (const last of [5499, 5500, 5501]) {
+        const taps = [first, 1883, 2983, 4217, last]
+        const live = new RhythmFight(fish, 3438)
+        for (const tap of taps) {
+          for (let t = live.timeMs + frameMs; t < tap; t += frameMs) live.advanceTo(t)
+          expect(live.tap(tap)).toBe(TAP_RESULT.perfect)
+        }
+        const landed = last <= 5500
+        expect(live.state).toBe(landed ? FIGHT_STATE.landed : FIGHT_STATE.fighting)
+        if (landed) expect(live.hook).toBe(1)
+        live.advanceTo(MAX_FIGHT_MS)
+        expect(replayFight(fish, 3438, taps)).toEqual({
+          landed,
+          perfect: landed,
+          care: live.care,
+          endMs: live.endMs,
+        })
+      }
+    }
+  })
+
+  it('keeps the same bar, beats and escape time across irregular frames', () => {
+    for (const fish of FISH) {
+      const live = new RhythmFight(fish, 42)
+      const replay = new RhythmFight(fish, 42)
+      for (const t of [700, 1490, 2300, 3550, 5500, 18000]) {
+        for (let frame = live.timeMs + 17; frame < t; frame += 17) live.advanceTo(frame)
+        expect(live.tap(t)).toBe(replay.tap(t))
+        expect(live.hook).toBe(replay.hook)
+        expect(live.beat).toEqual(replay.beat)
+        expect(live.endMs).toBe(replay.endMs)
+      }
+    }
+  })
+
   it('starts the hook bar by difficulty', () => {
     expect(new RhythmFight(fishOf('lambari'), 1).hook).toBe(HOOK_START_BY_STARS[1])
     expect(new RhythmFight(fishOf('dourado'), 1).hook).toBe(HOOK_START_BY_STARS[4])

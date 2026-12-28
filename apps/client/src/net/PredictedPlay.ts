@@ -4,7 +4,6 @@ import {
   PredictedFarm,
   type AppliedMessage,
   type Biome,
-  type CommandOutcome,
   type DocMessage,
   type FieldOrigin,
   type Ground,
@@ -15,7 +14,7 @@ import {
   type WildSpots,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
-import type { SessionEvents } from '../farm/FarmSession'
+import type { SessionEvents, SessionOutcome } from '../farm/FarmSession'
 import type { GameClock } from '../state/GameClock'
 import { PlayerStore } from '../state/PlayerStore'
 import type { ClockSync } from './ClockSync'
@@ -83,7 +82,7 @@ export class PredictedPlay {
     return this.predicted.pendingCount
   }
 
-  run(command: PlayerCommand): CommandOutcome {
+  run(command: PlayerCommand): SessionOutcome {
     this.reporter.flush()
     const { outcome, seq } = this.predicted.run(command, this.clock.now())
     if (seq === null) return outcome
@@ -91,7 +90,7 @@ export class PredictedPlay {
     // arrive before the ones lost with the connection (onDoc sends them all again, in order).
     if (!this.awaitingDoc) sendIfOpen(this.room, FARM_MSG.command, { seq, command })
     this.store.changed()
-    return outcome
+    return { ...outcome, seq }
   }
 
   /**
@@ -108,6 +107,7 @@ export class PredictedPlay {
     for (const { seq, command } of this.predicted.unanswered) sendIfOpen(this.room, FARM_MSG.command, { seq, command })
     this.store.changed()
     this.cellsChanged(cells)
+    this.events.emit('resynced', message.answeredSeq)
   }
 
   private onApplied(message: AppliedMessage): void {
@@ -115,7 +115,7 @@ export class PredictedPlay {
     this.store.changed()
     this.cellsChanged(confirmation.changedCells, message.command.type === FARM_COMMAND.tick)
     if (confirmation.outcome.paid) this.events.emit('paid', confirmation.outcome.paid)
-    if (confirmation.ownCommand) this.events.emit('answered', message.command, confirmation.outcome)
+    if (message.seq !== undefined) this.events.emit('answered', message.command, confirmation.outcome, message.seq)
   }
 
   private onRefused(message: RefusedMessage): void {
@@ -124,7 +124,7 @@ export class PredictedPlay {
     const cells = this.predicted.reset(message.doc, this.pristine, this.clock.now(), message.seq)
     this.store.changed()
     this.cellsChanged(cells)
-    this.events.emit('refused', message.refusal, command)
+    this.events.emit('refused', message.refusal, command, message.seq)
   }
 
   private cellsChanged(cells: readonly GroundCell[], byWeather = false): void {
