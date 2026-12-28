@@ -528,12 +528,10 @@ export interface WildPlace {
 
 export interface FarmTile {
   tilled: boolean
-  /** Time when evaporation alone dries the surface; crops may use the water sooner. */
+  /** The tile stays wet until this time (watering or rain); 0 when dry. */
   wetUntil: EpochMs
   /** When the plot was last filled by a watering or rain, so the weather never stretches it past 36 h of that (version 22, #302); missing = 24 h before `wetUntil`. */
   filledAt?: EpochMs
-  /** Share consumed by plants since the last fill, through crop.checkedAt. Old saves start at zero. */
-  waterUsed?: number
   crop: CropState | null
   /** Provisional: soil gauges (design 6b), numbers still open. */
   soil?: SoilGauges
@@ -542,8 +540,6 @@ export interface FarmTile {
 export interface CropState {
   cropId: string
   plantedAt: EpochMs
-  /** Established in wet soil or watered since planting: roots can finish this crop even if the surface dries. */
-  rooted?: true
   /** Growth accumulated up to `checkedAt`, in ms of wet time. */
   grownMs: number
   checkedAt: EpochMs

@@ -33,7 +33,7 @@ export function terrainsMeet(a: GroundTerrain, b: GroundTerrain): boolean {
 /** States: the same ground in another look, with the same borders. */
 export const GROUND_STATE = {
   wet: 'molhada',
-  /** Wet with dry patches: the water is at most 40%, so the plot may be watered again (#152, #153). */
+  /** Wet with dry patches: the water is past half, so the plot may be watered again (#152, #153). */
   drying: 'secando',
 } as const
 export type GroundState = (typeof GROUND_STATE)[keyof typeof GROUND_STATE]
