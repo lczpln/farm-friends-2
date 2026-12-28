@@ -119,7 +119,7 @@ export class FenceLaying {
     const finger = this.tileUnder(pointer)
     if (this.item === FENCE_ITEM.gate) this.show([gateOn(finger)])
     else this.follow(finger)
-    this.p.costTag.show(this.good.length, pointer.x, pointer.y, this.look?.iconId)
+    this.p.costTag.show(this.good.length, pointer.x, pointer.y - FENCE_STROKE.countLiftPx, this.look?.iconId)
   }
 
   up(pointer: Phaser.Input.Pointer): void {

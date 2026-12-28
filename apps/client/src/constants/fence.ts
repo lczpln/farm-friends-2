@@ -14,6 +14,8 @@ export const FENCE_STROKE = {
   /** Held a little higher over its place until it is let go (px). */
   liftPx: atDensity(3),
   alpha: 0.82,
+  /** The number beside the finger stands clear over the runs behind it (screen px). */
+  countLiftPx: atDensity(24),
   riseMs: 130,
   sinkMs: 90,
   /** A run that may not stand: added over its own colours, so it reads as red wood and not as a hole. */
@@ -45,11 +47,9 @@ export const FENCE_LANDING = {
 } as const
 
 /** The gate opens for whoever comes near and closes behind them; closing further off, so it never flaps (tiles). */
-export const FENCE_GATE = { openTiles: 1.1, closeTiles: 1.5, halfMs: 90, loudness: 0.4 } as const
+export const FENCE_GATE = { openTiles: 1.1, closeTiles: 1.3, halfMs: 90, loudness: 0.4 } as const
 
 export const FENCE_TEXT = {
-  one: 'Só esta',
-  line: 'A linha',
   spent: { [FENCE_ITEM.run]: 'Acabou a cerca', [FENCE_ITEM.gate]: 'Acabou o portão' } satisfies Record<
     FenceItemId,
     string

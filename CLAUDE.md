@@ -163,6 +163,14 @@ it was drawn by the same artist as that house.
   `isTiedToGate`, refusal `onlyOnGate`), so the game says where: Colocar takes the view to a free gate piece (`freeGateSpot`), the
   item, the toast and the wiki name the gate, and the "Arrumando" board stays off the owner's gate while they are in hand. They draw
   just in front of it, and a tap on them still offers the way out.
+- Decoration fence (Lucas 2026-12-28, réis only: no wood): `FENCE_ITEM` (a run one tile long and its gate) is a decoration that is
+  LAID, never placed (client `isLaid`): it stands on the edge between two cells (`FenceRun {u, v, dir}`, `PlayerDoc.layout.fence`,
+  shared `layout/fences.ts`), so runs share posts and straight, corner, T and cross join by themselves. Read it only
+  through `layout/`. Commands `cercar {item, runs}` and `guardarCerca {runs}`; one rule for both sides, `layout/fenceRules.ts`: free edges
+  only, and it never shuts ground off. A gate laid on a run takes its place and the run goes back to the Bolsa; gates always let
+  people through and open by nearness, looks only (`farm/fence/FenceGates`). The stack stays in the hand: a drag draws the line
+  (`fenceStroke`, pure), letting go lays it, two fingers cancel, the check puts it away. Laid with friends about: whoever stands on
+  a run steps off. Trees, wild things and storms keep off it.
 - What a blow leaves (Lucas 2026-12-25): the piece's image already shows what stands now, and `farm/WildEffects` plays what stood
   there as a copy. A copy takes the image's tint (a farm's biome tints its own plants, `farmBiome.ts`) or it changes colour at
   the blow, and a falling tree's shadow goes down with it (`world/TippingShadow`, from `GroundShadows.tipping`).

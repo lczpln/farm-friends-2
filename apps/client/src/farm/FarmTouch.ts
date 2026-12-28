@@ -63,7 +63,7 @@ import {
 } from '../constants/interaction'
 import { isWildAction, toolTierIcon, WILD_TEXT, type WildAction } from '../constants/wilds'
 import { isLockedOnVisit, lockedLineIsFishing, visitorPlotAction } from './visitorRules'
-import { FENCE_TARGET, FENCE_TEXT } from '../constants/fence'
+import { FENCE_TARGET } from '../constants/fence'
 import type { Player } from '../entities/Player'
 import type { FishingSpot } from '../fishing/FishingSpot'
 import type { CameraPan } from '../input/CameraPan'
@@ -969,10 +969,6 @@ export class FarmTouch {
       extras[ACTION.workbench] = { caption: { text: this.parts.bench()?.countdown ? 'Em construção' : 'Construir' } }
     if (target.actions.includes(ACTION.takeMachine))
       extras[ACTION.takeMachine] = { caption: { text: 'Pegar' }, iconId: this.parts.store.doc.bench?.machine }
-    if (target.actions.includes(ACTION.storeFenceLine)) {
-      extras[ACTION.storeFence] = { caption: { text: FENCE_TEXT.one } }
-      extras[ACTION.storeFenceLine] = { caption: { text: FENCE_TEXT.line } }
-    }
     if (target.actions.includes(ACTION.growGarden)) {
       const grow = this.parts.gardenGate(target.pieceId)?.growBubble()
       if (grow) extras[ACTION.growGarden] = grow
@@ -1038,7 +1034,10 @@ export class FarmTouch {
       const unread = this.parts.mailbox()?.unreadCount ?? 0
       return unread > 1 ? { [ACTION.letters]: unread } : {}
     }
-    if (target.actions.includes(ACTION.storeFenceLine)) return { [ACTION.storeFenceLine]: this.fenceLine(target) }
+    if (target.actions.includes(ACTION.storeFenceLine)) {
+      // The numbers tell the two apart: this one alone, or every one of its line.
+      return { [ACTION.storeFence]: 1, [ACTION.storeFenceLine]: this.fenceLine(target) }
+    }
     if (!target.actions.includes(ACTION.plant)) return {}
     return { [ACTION.plant]: plantCount(this.parts.store.doc.inventory) }
   }
