@@ -3,6 +3,7 @@ import {
   fallenTreeLookOf,
   isBigTreeFrame,
   isFallenTree,
+  isGrownFruitTree,
   MATERIAL_ID,
   tileToWorld,
   vec2,
@@ -123,14 +124,15 @@ export class TreeChop {
   }
 
   /**
-   * The last blow brings it down: a tree falls (with the shadow it cast), a storm's trunk breaks, a stump is wrenched
-   * out. The piece's own image shows what stands now.
+   * The last blow brings it down: a tree falls (with the shadow it cast), a storm's trunk breaks, a stump or a young
+   * fruit tree is wrenched out. The piece's own image shows what stands now.
    */
   bringDown(spot: WildSpot, { stage, standing }: Felling, blow: Blow, shadowOf: () => TippingShadow | undefined): void {
     const { imageOf } = this.parts
     const image = imageOf(spot.id)
     if (image) this.look.stopShiver(image)
-    if (standing === null) {
+    // A grown fruit tree leaves nothing either, but it has a trunk to fall.
+    if (standing === null && !isGrownFruitTree(stage)) {
       this.play(SOUND.stumpPulled, blow)
       this.willBreak(spot, STUMP_PULL_FEEL.ms, this.look.stumpPulled(stage, spot, blow))
       return

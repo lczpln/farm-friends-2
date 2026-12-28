@@ -73,14 +73,21 @@ function sheetOf(ctx: FarmContext, spot: WildSpot, stage: string): WildSheet | u
   return isStump ? stumpSheetOf(treeOfStump(spot, ctx.doc.wilds[spot.id])) : wildSheetOf(stage)
 }
 
-export function checkCut(ctx: FarmContext, pieceId: number): FarmRefusal | null {
+/**
+ * Why the player cannot clear a wild thing now. A planted fruit tree is only cut down when that is what they asked for
+ * (`fells`): picking its fruit is the same command, and one late pick must never take the tree out.
+ */
+export function checkCut(ctx: FarmContext, pieceId: number, fells = false): FarmRefusal | null {
   const spot = spotOf(ctx, pieceId)
   if (!spot) return FARM_REFUSAL.notWild
   const now = wildNow(ctx.doc, ctx.ground, spot, ctx.now)
   const tree = now.stage && treeForFrame(now.stage)
   if (tree) {
-    if (now.stage !== tree.tree || !isGrownWildId(pieceId) || !ctx.doc.wilds[pieceId]?.regrowAt)
-      return FARM_REFUSAL.notRipe
+    const isPlanted = isGrownWildId(pieceId) && !!ctx.doc.wilds[pieceId]?.regrowAt
+    const isRipe = isPlanted && now.stage === tree.tree
+    if (fells && isPlanted)
+      return isRipe ? FARM_REFUSAL.fruitOnTree : checkBlow(ctx.doc, wildSheetOf(now.stage!)!, ctx.now)
+    if (!isRipe) return FARM_REFUSAL.notRipe
     return fitsInBagAtAnyQuality(ctx.doc, tree.fruit, tree.units) ? null : FARM_REFUSAL.bagFull
   }
   const sheet = now.stage === null ? undefined : sheetOf(ctx, spot, now.stage)
@@ -100,7 +107,7 @@ export function checkBlow(doc: PlayerDoc, sheet: WildSheet, now: EpochMs): FarmR
  * is never struck when its wood could not be taken.
  */
 function mostDrops(drops: WildDrops): ItemUnits[] {
-  const most: ItemUnits[] = [{ itemId: drops.itemId, qty: drops.max }]
+  const most: ItemUnits[] = drops.max > 0 ? [{ itemId: drops.itemId, qty: drops.max }] : []
   if (drops.seedOdds > 0) most.push(UNPICKED_ITEM)
   if (drops.extra) most.push({ itemId: drops.extra.itemId, qty: 1 })
   return most
@@ -109,16 +116,17 @@ function mostDrops(drops: WildDrops): ItemUnits[] {
 /**
  * One blow of the foice or the machado on a wild piece. Weeds fall at once; a tree takes a few blows and leaves its
  * stump, which grows back into it unless pulled; pulling the stump ends the tree and may give a tree seed (#149). The last blow rolls the drops (server dice; the prediction's dice give the
- * least wood and no seed). Every blow gives side-work XP for its energy (levels.md).
+ * least wood and no seed). Every blow gives side-work XP for its energy (levels.md). A fruit tree gives its ripe fruit,
+ * or comes out by the root with its sapling when the player asked to cut it down (`fells`).
  */
-export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefusal {
-  const refusal = checkCut(ctx, pieceId)
+export function cutWild(ctx: FarmContext, pieceId: number, fells = false): CutResult | FarmRefusal {
+  const refusal = checkCut(ctx, pieceId, fells)
   if (refusal) return refusal
   const spot = spotOf(ctx, pieceId)!
   const before = wildNow(ctx.doc, ctx.ground, spot, ctx.now)
   const stage = before.stage!
   const tree = treeForFrame(stage)
-  if (tree) {
+  if (tree && !fells) {
     const state = ctx.doc.wilds[pieceId]!
     // Ripe fruit keeps its season until collection. The next interval starts at collection.
     const quality = rollQuality(
@@ -131,6 +139,7 @@ export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefu
     )
     addItem(ctx.doc.inventory, tree.fruit, tree.units, quality)
     state.stage = tree.tree + '_adulta'
+    state.hits = 0
     state.regrowAt = ctx.now + tree.interval * DAY_MS * (inFruitSeason(tree, ctx.now) ? 1 : FRUIT_OFF_MULTIPLIER)
     return {
       pieceId,
@@ -151,6 +160,11 @@ export function cutWild(ctx: FarmContext, pieceId: number): CutResult | FarmRefu
   const hits = before.hits + 1
   const hitsLeft = blowsLeft(ctx.doc, sheet, before.hits) - 1
   if (hitsLeft > 0) {
+    if (tree) {
+      // It keeps growing on its own time: only the blow is written down.
+      ctx.doc.wilds[pieceId]!.hits = hits
+      return { pieceId, stage, felled: false, hitsLeft, standing: stage, drops: [], xp, levelsGained }
+    }
     // A stump struck and left keeps growing back on its time.
     ctx.doc.wilds[spot.id] = {
       stage: storedStage(stage),
@@ -221,12 +235,13 @@ function rollDrops(ctx: FarmContext, drops: WildDrops): WildDrop[] {
   // A higher roll gives less, so the prediction's roll of 1 shows the least until the server's roll arrives.
   const span = drops.max - drops.min + 1
   const qty = drops.max - Math.min(span - 1, Math.floor(random() * span))
-  const result: WildDrop[] = [{ itemId: drops.itemId, qty }]
+  const result: WildDrop[] = qty > 0 ? [{ itemId: drops.itemId, qty }] : []
   if (drops.seedOdds > 0 && random() < drops.seedOdds) {
     const seeds = seedsUnlockedAt(ctx.doc.progress.level)
     const pick = seeds[Math.min(seeds.length - 1, Math.floor(random() * seeds.length))]
     if (pick) result.push({ itemId: pick.seedId, qty: 1 })
   }
-  if (drops.extra && random() < drops.extra.odds) result.push({ itemId: drops.extra.itemId, qty: 1 })
+  if (drops.extra && (drops.extra.odds >= 1 || random() < drops.extra.odds))
+    result.push({ itemId: drops.extra.itemId, qty: 1 })
   return result
 }

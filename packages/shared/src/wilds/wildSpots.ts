@@ -297,7 +297,7 @@ function regrowAtOfMapStump(doc: PlayerDoc, spot: WildSpot): EpochMs | null {
  */
 export function plantedTreeNow(state: WildState, now: EpochMs): WildNow | null {
   const fruit = orchardFrame(state, now)
-  if (fruit) return { stage: fruit, hits: 0, regrowAt: state.regrowAt }
+  if (fruit) return { stage: fruit, hits: state.hits, regrowAt: state.regrowAt }
   if (state.stage !== WILD_FRAME.seedHole || state.regrowAt === null) return null
   const left = state.regrowAt - now
   const tree = state.tree ?? TREE_SEED_TREE

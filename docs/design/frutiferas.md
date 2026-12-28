@@ -25,8 +25,12 @@ Cabe uma muda de cada vez. O dono escolhe a fruta e sua qualidade. A muda não h
   na grade, com a diagonal permitida.
 - O gramado deve estar livre, com espaço para toda a base adulta, sem fechar passagens. Uma parreira
   atravessa três casas, a mangueira madura toca duas. O jogo reserva a área desde a muda, inclusive nas
-  marcações em fila. Recusar o local conserva a muda e a energia. Nesta versão, a frutífera plantada fica
-  no lugar. Não há ação para removê-la ou transplantá-la.
+  marcações em fila. Recusar o local conserva a muda e a energia.
+- O machado tira a frutífera e devolve a muda inteira (Lucas 2026-12-28), sem deixar toco. A que ainda não
+  cresceu sai com um golpe e não dá lenha. A crescida cai como a aroeira (golpes, energia e lenha dela).
+  Com fruta madura o jogo só oferece Catar, então nenhuma fruta se perde. O tempo crescido se perde: a
+  muda replantada recomeça do zero, e por isso Cortar pede um segundo toque. Com a Bolsa cheia, nada é cortado.
+  Visitante não corta.
 - Plantar custa duas energias. A coleta é gratuita, sem rega e sem XP. A primeira colheita tem prazo
   garantido em qualquer mês. Nas seguintes, a data de **coleta** define o intervalo até o próximo lote.
   A árvore guarda um lote pronto. Perder dias não acumula lotes.

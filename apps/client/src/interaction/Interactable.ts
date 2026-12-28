@@ -56,6 +56,8 @@ export interface BubbleOption {
   label?: string
   /** A tap leaves the bubbles open, so this one can turn into a list (`morph`, #649) or turn the arc (`turn`). */
   opensList?: boolean
+  /** The second tap an action that cannot be undone asks for (cutting a fruit tree down). */
+  confirmed?: boolean
 }
 
 /** How bubbles are laid out: the usual arc, or a list of rows (#649). */
@@ -91,4 +93,6 @@ export interface ChosenAction {
   stop?: number
   /** The chore the bubbles opened on, if any. */
   choreId?: number
+  /** Chosen in the bubble that asked for a second tap (`BubbleOption.confirmed`). */
+  confirmed?: boolean
 }

@@ -50,7 +50,12 @@ import type { ScreenSpace } from './ScreenSpace'
 import type { WorkEffects } from './WorkEffects'
 
 /** Refusals worth a "no" sound (the others only mean "nothing to do on this cell"). */
-const REFUSALS_TO_SOUND: ReadonlySet<FarmRefusal> = new Set(['no-seed', 'can-empty', 'wild-in-the-way'])
+const REFUSALS_TO_SOUND: ReadonlySet<FarmRefusal> = new Set([
+  FARM_REFUSAL.noSeed,
+  FARM_REFUSAL.canEmpty,
+  FARM_REFUSAL.wildInTheWay,
+  FARM_REFUSAL.fruitOnTree,
+])
 const soundOf = (action: ActionId): string | undefined => (WORK_SOUND as Partial<Record<ActionId, string>>)[action]
 /** A cell's middle, as a share of the cell. */
 const CELL_CENTRE = 0.5
@@ -255,6 +260,7 @@ export class FarmWorkFlow {
     if (refusal === FARM_REFUSAL.noSeed && cell) work.refuse(cell)
     if (REFUSALS_TO_SOUND.has(refusal)) audio.play(SOUND.denied)
     if (refusal === FARM_REFUSAL.canEmpty) feedback.emit('canRefused', {})
+    if (refusal === FARM_REFUSAL.fruitOnTree) toast.show(WILD_TEXT.pickFruitFirst, ACTION_ICONS.gather)
     if (refusal === FARM_REFUSAL.wildInTheWay) toast.show(WILD_TEXT.clearFirst, ACTION_ICONS.cut)
   }
 

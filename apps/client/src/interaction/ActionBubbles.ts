@@ -101,6 +101,8 @@ export interface ActionExtra {
   locked?: boolean
   iconId?: string
   seedId?: string
+  /** A tap leaves the bubbles open, to turn into others (`morph`). */
+  opensList?: boolean
 }
 export type ActionExtras = Partial<Record<ActionId, ActionExtra>>
 
@@ -285,6 +287,7 @@ export class ActionBubbles {
           empty,
           locked,
           caption: extra?.caption,
+          opensList: extra?.opensList,
           risky,
         }
       }),
@@ -903,6 +906,7 @@ export class ActionBubbles {
       milk: option.milk,
       machine: option.machine,
       stop: option.stop,
+      confirmed: option.confirmed,
     }
   }
 }

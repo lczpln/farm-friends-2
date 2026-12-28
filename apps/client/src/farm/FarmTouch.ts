@@ -24,6 +24,7 @@ import {
   REPAIR_ID,
   RIVER_DOOR,
   treeForSapling,
+  isFruitTreeToFell,
   isTreeSeedId,
   WATERING_CAN_CHARGES,
   worldToTile,
@@ -122,6 +123,19 @@ const BRIDGE_NAME_LIFT_PX = atDensity(22)
 
 /** What a tool taken from the Bolsa was chosen on (no bubble opened). */
 const BAG_TARGET = 'bag'
+
+const PIECE_TARGET_PREFIX = 'piece:'
+
+/** What "Cortar" on a fruit tree turns into: the same axe, blushing, with what is lost under it. */
+const FELL_FRUIT_TREE_BUBBLES: BubbleOption[] = [
+  { action: ACTION.walk, iconId: ACTION_ICONS.walk },
+  { action: ACTION.chop, iconId: ACTION_ICONS.chop, risky: true, confirmed: true, caption: WILD_TEXT.fellFruitTree },
+]
+
+/** Whether an action takes a planted fruit tree out. */
+function fellsFruitTree({ target, action }: Pick<ChosenAction, 'target' | 'action'>): boolean {
+  return action === ACTION.chop && isFruitTreeToFell(target.slice(PIECE_TARGET_PREFIX.length))
+}
 
 /** The cell a tile point falls in. */
 export const cellOf = (u: number, v: number): Cell => ({ u: Math.floor(u), v: Math.floor(v) })
@@ -572,8 +586,10 @@ export class FarmTouch {
     else if (choice.action === ACTION.crateBuy) {
       this.walkToUse(choice, () => p.sites.openSeedCrate())
     } else if (choice.action === ACTION.fish) p.sites.goFishing(choice.tile)
-    else if (isWildAction(choice.action) && choice.pieceId !== undefined) this.goClear(choice.pieceId, choice.action)
-    else if (choice.action === ACTION.travel || choice.action === ACTION.goHome)
+    else if (isWildAction(choice.action) && choice.pieceId !== undefined) {
+      if (fellsFruitTree(choice) && !choice.confirmed) this.askToFell()
+      else this.goClear(choice.pieceId, choice.action)
+    } else if (choice.action === ACTION.travel || choice.action === ACTION.goHome)
       this.goThrough(doorOfTarget(p.map, choice.target))
     else if (choice.action === ACTION.growGarden) p.gardenGate(choice.pieceId)?.choose()
     else if (choice.action === ACTION.openGift) this.walkToUse(choice, () => p.mailbox()?.openNext())
@@ -984,6 +1000,9 @@ export class FarmTouch {
     }
     if (target.actions.includes(ACTION.water) && isSpent({ action: ACTION.water }, doc))
       extras[ACTION.water] = { empty: true }
+    // Cutting a planted fruit tree throws its time grown away, so it is asked twice (Lucas 2026-12-28).
+    if (target.actions.some((action) => fellsFruitTree({ target: target.target, action })))
+      extras[ACTION.chop] = { opensList: true }
     if (target.actions.includes(ACTION.growChest)) {
       const grow = this.parts.chestGrowth()?.bubble()
       if (grow) extras[ACTION.growChest] = grow
@@ -1048,6 +1067,15 @@ export class FarmTouch {
   /** Painting actions, and planting once a seed is picked. "Plantar" itself opens the seed arc. */
   private isPaint(choice: ChosenAction): boolean {
     return PAINT_ACTIONS.has(choice.action) && (choice.action !== ACTION.plant || choice.seedId !== undefined)
+  }
+
+  /** The "Cortar" bubble turns into the one that says what is lost, for a second tap. */
+  private askToFell(): void {
+    const { bubbles, audio } = this.parts
+    const index = bubbles.shownOptions().findIndex(({ action }) => action === ACTION.chop)
+    if (index < 0) return
+    bubbles.morph(index, FELL_FRUIT_TREE_BUBBLES, 'arc')
+    audio.play(SOUND.bubbles)
   }
 
   /** "Roçar" or "Cortar": the farmer walks to the piece and clears it, after what he was told before. */

@@ -184,7 +184,7 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return typeof result === 'string' ? outcome(result) : { refusal: null, catch: result }
     }
     case FARM_COMMAND.cut: {
-      const result = cutWild(ctx, command.pieceId)
+      const result = cutWild(ctx, command.pieceId, command.fells)
       return typeof result === 'string' ? outcome(result) : { refusal: null, cut: result }
     }
     case FARM_COMMAND.plantTree: {

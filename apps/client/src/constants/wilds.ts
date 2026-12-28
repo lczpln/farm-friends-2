@@ -471,6 +471,10 @@ export const WILD_TEXT = {
   clearFirst: 'Roce o mato antes',
   /** A tree seed tapped where it has no room (#150): grass all round, away from other trees. */
   fruitSpacing: 'Frutíferas a ' + FRUIT_TREE_SPACING + ' casas de distância',
+  /** The second tap that cuts a fruit tree down (Lucas 2026-12-28): its sapling comes back, its time grown does not. */
+  fellFruitTree: { lead: 'Cortar mesmo?', text: 'Recomeça do zero', above: true },
+  /** Its fruit ripened before the axe got there. */
+  pickFruitFirst: 'Cate a fruta antes',
   treeNeedsRoom: 'Precisa de espaço em volta',
   treeClosesWay: 'Aqui fecharia a passagem',
   /** A visitor tapped a locked clearing bubble on a friend's farm (#405): said once per visit, with the rod. */

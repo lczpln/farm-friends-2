@@ -1,4 +1,4 @@
-import { treeForFrame } from '../items/treeSapling'
+import { ORCHARD, treeForFrame, type FruitTree } from '../items/treeSapling'
 import { COMMON_PACE, type BiomePace } from '../constants/biomePace'
 import { DAY_MS } from '../constants/time'
 import { forageFrame, FORAGE, MATERIAL_ID, type MaterialId } from '../items/materials'
@@ -200,6 +200,23 @@ const FALLEN_TREE: WildSheet = {
   after: { stage: WILD_FRAME.stump, regrowMs: COMMON_PACE.stumpRegrowMs.big },
 }
 
+/**
+ * A planted fruit tree is felled as the small tree is, but comes out by the root and gives its sapling back whole
+ * (Lucas 2026-12-28): a stump would grow it again beside the sapling. Its frame with ripe fruit has no sheet: only the
+ * fruit is taken then.
+ */
+const fruitTreeGiving = ({ sapling }: FruitTree): WildSheet => ({
+  ...SMALL_TREE,
+  drops: { ...SMALL_TREE.drops, extra: { itemId: sapling, odds: 1 } },
+  after: { stage: null, regrowMs: null },
+})
+
+/** One still growing its trunk: a single blow, and no wood. */
+const youngFruitTreeGiving = (tree: FruitTree): WildSheet => {
+  const grown = fruitTreeGiving(tree)
+  return { ...grown, hits: 1, drops: { ...grown.drops, min: 0, max: 0 } }
+}
+
 /** Twigs are picked up by hand: a little wood before the axe pays (Lucas 2026-12-10). */
 const TWIGS: WildSheet = {
   tool: null,
@@ -243,6 +260,10 @@ const BIG_TREE_FRAMES = [
   WILD_FRAME.pine,
 ] as const
 
+/** The stages of a fruit tree without ripe fruit, by how its frame ends (`orchardFrame`). */
+const YOUNG_FRUIT_TREE = ['_muda', '_jovem'] as const
+const GROWN_FRUIT_TREE = ['_adulta', '_flor'] as const
+
 export const WILD_SHEETS: ReadonlyMap<string, WildSheet> = new Map<string, WildSheet>([
   [WILD_FRAME.weeds, WEEDS],
   [WILD_FRAME.smallTree, SMALL_TREE],
@@ -257,7 +278,21 @@ export const WILD_SHEETS: ReadonlyMap<string, WildSheet> = new Map<string, WildS
   [WILD_FRAME.bigRock, BIG_ROCK],
   ...BIG_TREE_FRAMES.map((frame) => [frame, BIG_TREE] as const),
   ...FALLEN_TREES.map((look) => [look.frame, FALLEN_TREE] as const),
+  ...ORCHARD.flatMap((tree) => [
+    ...YOUNG_FRUIT_TREE.map((suffix) => [tree.tree + suffix, youngFruitTreeGiving(tree)] as const),
+    ...GROWN_FRUIT_TREE.map((suffix) => [tree.tree + suffix, fruitTreeGiving(tree)] as const),
+  ]),
 ])
+
+/** Whether a frame is a planted fruit tree the axe takes out: any of its stages but the one with ripe fruit. */
+export function isFruitTreeToFell(frame: string): boolean {
+  return !!treeForFrame(frame) && WILD_SHEETS.has(frame)
+}
+
+/** Whether a fruit tree has a trunk that tips over (its young stages are only pulled out). */
+export function isGrownFruitTree(frame: string): boolean {
+  return !!treeForFrame(frame) && !YOUNG_FRUIT_TREE.some((suffix) => frame.endsWith(suffix))
+}
 
 /**
  * The big trees a storm can blow down (#305): the `arvore` variants, whose lying picture the art has (#308). The pine

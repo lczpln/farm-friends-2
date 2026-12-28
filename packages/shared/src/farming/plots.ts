@@ -109,6 +109,8 @@ export const FARM_REFUSAL = {
   notWild: 'not-wild',
   nothingToCut: 'nothing-to-cut',
   toolTooWeak: 'tool-too-weak',
+  /** A fruit tree is not cut down with ripe fruit on it: pick it first (Lucas 2026-12-28). */
+  fruitOnTree: 'fruit-on-tree',
   stallClosed: 'stall-closed',
   /** The seed crate does not sell this seed today (#135). */
   notInCrate: 'not-in-crate',

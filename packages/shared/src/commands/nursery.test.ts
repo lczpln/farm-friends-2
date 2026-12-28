@@ -10,6 +10,7 @@ import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
 import { addItem, countOf } from '../inventory/inventory'
 import { ORCHARD } from '../items/treeSapling'
+import { MATERIAL_ID } from '../items/materials'
 import { TREE_SEED } from '../items/treeSeed'
 import type { GameMap } from '../maps/GameMap'
 import { createPlayerDoc } from '../player/createPlayerDoc'
@@ -17,7 +18,7 @@ import { cloneDoc } from '../player/PlayerDoc'
 import { FRUIT_TREE_SPACING } from '../wilds/treeRoom'
 import { checkPlantTree, plantTree, TREE_PLANT_ENERGY } from '../wilds/treePlanting'
 import { cutWild } from '../wilds/wilds'
-import { TREE_SEED_TREE, WILD_FRAME } from '../wilds/wildSheets'
+import { TREE_SEED_TREE, WILD_FRAME, wildSheetOf } from '../wilds/wildSheets'
 import { wildNow, wildSpotOf, wildSpotsOf } from '../wilds/wildSpots'
 import { checkPlace } from './placeRules'
 import { parsePlayerCommand, isVisitorCommand } from './farmCommand'
@@ -312,5 +313,73 @@ describe('fruit nursery (#269)', () => {
       expect(pick()).toBe(FARM_REFUSAL.notRipe)
       expect(rolls).toBe(1)
     }
+  })
+
+  describe('cutting one down (Lucas 2026-12-28)', () => {
+    const fell = (ctx: ReturnType<typeof farm>, pieceId: number) =>
+      executeFarmCommand(ctx, { type: 'cut', pieceId, fells: true }, ctx.now, undefined, () => 0).outcome
+    const planted = (t: (typeof ORCHARD)[number]) => {
+      const ctx = farm()
+      addItem(ctx.doc.inventory, t.sapling, 1)
+      const id = plantTree(ctx, 13, 13, t.sapling)
+      if (typeof id !== 'number') throw Error('expected tree')
+      return { ctx, id, ripe: ctx.now + t.first * DAY_MS }
+    }
+
+    it.each(ORCHARD)('gives the $tree sapling back at one blow while it is young, with no wood', (t) => {
+      const { ctx, id } = planted(t)
+      const energy = ctx.doc.energy.current
+      const { cut } = fell(ctx, id)
+      expect(cut).toMatchObject({ felled: true, standing: null, drops: [{ itemId: t.sapling, qty: 1 }] })
+      expect(countOf(ctx.doc.inventory, t.sapling)).toBe(1)
+      expect(ctx.doc.energy.current).toBe(energy - wildSheetOf(TREE_SEED_TREE)!.energyPerHit)
+      expect(ctx.doc.wilds[id]).toBeUndefined()
+      expect(plantTree(ctx, 13, 13, t.sapling)).toEqual(expect.any(Number))
+    })
+
+    it.each(ORCHARD)('fells a grown $tree as a small tree, by the root, growing on between blows', (t) => {
+      const { ctx, id, ripe } = planted(t)
+      ctx.now = ripe - 1
+      const first = fell(ctx, id)
+      expect(first.cut).toMatchObject({ felled: false, hitsLeft: 2, drops: [] })
+      expect(ctx.doc.wilds[id]?.regrowAt).toBe(ripe)
+      fell(ctx, id)
+      expect(fell(ctx, id).cut).toMatchObject({
+        felled: true,
+        standing: null,
+        drops: [
+          { itemId: MATERIAL_ID.lenha, qty: expect.any(Number) },
+          { itemId: t.sapling, qty: 1 },
+        ],
+      })
+      expect(ctx.doc.wilds[id]).toBeUndefined()
+    })
+
+    it('never takes a tree with ripe fruit on it, and picking heals the blows', () => {
+      const { ctx, id, ripe } = planted(orange)
+      ctx.now = ripe - 1
+      fell(ctx, id)
+      ctx.now = ripe
+      expect(fell(ctx, id).refusal).toBe(FARM_REFUSAL.fruitOnTree)
+      cutWild(ctx, id)
+      expect(ctx.doc.wilds[id]?.hits).toBe(0)
+    })
+
+    it('leaves the tree alone when the Bolsa has no room for its sapling', () => {
+      const { ctx, id } = planted(orange)
+      while (ctx.doc.inventory.length < INVENTORY.bagSlots) addItem(ctx.doc.inventory, 'pedra', INVENTORY.stackMax)
+      const energy = ctx.doc.energy.current
+      expect(fell(ctx, id).refusal).toBe(FARM_REFUSAL.bagFull)
+      expect(ctx.doc.energy.current).toBe(energy)
+    })
+
+    it('reads the axe off the message, and only a plain yes', () => {
+      expect(parsePlayerCommand({ type: 'cut', pieceId: 7, fells: true })).toEqual({
+        type: 'cut',
+        pieceId: 7,
+        fells: true,
+      })
+      expect(parsePlayerCommand({ type: 'cut', pieceId: 7, fells: 'yes' })).toEqual({ type: 'cut', pieceId: 7 })
+    })
   })
 })

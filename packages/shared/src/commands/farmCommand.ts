@@ -177,6 +177,8 @@ export interface EquipGearCommand {
 export interface CutCommand {
   type: typeof FARM_COMMAND.cut
   pieceId: number
+  /** Cuts a planted fruit tree down for its sapling; without it the command only picks its ripe fruit. */
+  fells?: true
 }
 
 /** Plants a tree seed on the grass cell (u, v) (#150); the server checks the room around it. */
@@ -422,7 +424,9 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
         ? { type: raw.type, hookMs: raw.hookMs, taps: [...raw.taps] }
         : null
     case FARM_COMMAND.cut:
-      return isPieceId(raw.pieceId) ? { type: raw.type, pieceId: raw.pieceId } : null
+      return isPieceId(raw.pieceId)
+        ? { type: raw.type, pieceId: raw.pieceId, ...(raw.fells === true && { fells: true }) }
+        : null
     case FARM_COMMAND.plantTree:
       if (raw.sapling !== undefined && !treeForSapling(raw.sapling) && !isTreeSeedId(raw.sapling)) return null
       return isCell(raw.u) && isCell(raw.v)
