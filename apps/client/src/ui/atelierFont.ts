@@ -75,6 +75,12 @@ function blowUpTexture(scene: Phaser.Scene, key: string, factor: number): string
   return blownKey
 }
 
+/** Gives a text another font at that font's own size (Phaser would keep the old one's and scale the letters). */
+export function changeFont(text: Phaser.GameObjects.BitmapText, key: string): Phaser.GameObjects.BitmapText {
+  const { data } = text.scene.cache.bitmapFont.get(key) as { data: { size: number } }
+  return text.setFont(key, data.size)
+}
+
 /** Where a registered font's baseline and cap height sit, in game art px from its text's top (to line up fonts). */
 export function fontMetrics(scene: Phaser.Scene, infoKey: string): { base: number; capHeight: number } {
   const info = scene.cache.json.get(infoKey) as AtelierFontData | undefined

@@ -18,7 +18,7 @@ import {
   UI_DEPTH,
 } from '../../constants/ui'
 import { hearDrags } from '../../input/tapsOnly'
-import { fontMetrics } from '../atelierFont'
+import { changeFont, fontMetrics } from '../atelierFont'
 import { iconFrame } from '../icons'
 import { countUp, prefersReducedMotion } from '../kit/feel'
 import { addTabPaper, tabTop } from '../kit/tabPaper'
@@ -296,9 +296,8 @@ export class BagSheet {
    */
   setFooter(content: FooterContent | undefined, rollMs: number = FOOTER_FEEL.rollMs): void {
     this.footerContent = content
-    this.footerName
+    changeFont(this.footerName, LABEL_FONT_KEY)
       .setLetterSpacing(0)
-      .setScale(1)
       .setText(content?.name ?? '')
     this.writeReceipt(content?.receipt ?? [])
     this.clearAmountTint()
@@ -412,12 +411,8 @@ export class BagSheet {
       .setSize(right - left, BAG_SHEET.footerLine.width)
       .setAlpha(a)
     const label = fontMetrics(this.scene, LABEL_FONT_INFO_KEY)
-    // Keep the complete name (e.g. Semente de feijão-de-corda) on the narrower paper of a gift.
-    if (this.footerName.width > right - left) {
-      this.footerName.setLetterSpacing(BAG_SHEET.tightSpacing).setScale(1)
-      this.footerName.setScale(Math.min(1, (right - left) / this.footerName.width), 1)
-    }
-    this.footerName.setPosition(left, footTop + footerNameBaseline - label.base).setAlpha(a)
+    const { base } = this.fitName(right - left)
+    this.footerName.setPosition(left, footTop + footerNameBaseline - base).setAlpha(a)
 
     const dealBaseline = footTop + footerDealBaseline
     let cursor = left
@@ -430,6 +425,18 @@ export class BagSheet {
     this.footerCoin.setPosition(right - ICON_SIZE, coinMiddle - ICON_SIZE / 2).setAlpha(a)
     const amountRight = right - ICON_SIZE - PAPER_LABEL.iconGap
     this.footerAmount.setPosition(amountRight - this.footerAmount.width, dealBaseline - label.base).setAlpha(a)
+  }
+
+  /**
+   * Keeps the complete name on the paper: its letters closer, and past that (Semente de feijão-de-corda, on the
+   * narrower paper of a gift) in the small capitals at their own size, as squeezed letters blot. The font it stands in.
+   */
+  private fitName(room: number): ReturnType<typeof fontMetrics> {
+    const small = RECEIPT_FONT.word
+    if (this.footerName.width > room) this.footerName.setLetterSpacing(BAG_SHEET.tightSpacing)
+    if (this.footerName.width > room)
+      changeFont(this.footerName, small.key).setLetterSpacing(0).setText(this.footerName.text.toUpperCase())
+    return fontMetrics(this.scene, this.footerName.font === small.key ? small.info : LABEL_FONT_INFO_KEY)
   }
 
   /** Shows this amount (none: no number, no coin) and keeps it at the right edge as its width changes. */

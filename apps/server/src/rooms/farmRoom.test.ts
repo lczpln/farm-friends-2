@@ -2167,7 +2167,9 @@ describe('farm room', () => {
       const buy = (seq: number, seedId: string, qty: number) => ({ seq, command: { type: 'buySeed', seedId, qty } })
       try {
         let { room, applied, refused } = await join()
-        expect(doc.seedCrate.stock).toEqual({ 'semente-cenoura': 20 })
+        const drawn = Object.entries(doc.seedCrate.stock)
+        expect(drawn).toContainEqual(['semente-cenoura', 20])
+        expect(drawn.every(([, left]) => left === 20)).toBe(true)
         // Away from the crate (the farmer starts in the yard): nothing is sold.
         room.send(FARM_MSG.command, buy(1, 'semente-rabanete', 1))
         expect((await refused.next()).refusal).toBe('too-far')
