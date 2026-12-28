@@ -60,6 +60,9 @@ describe('what the others see of an owner at work', () => {
     const command = { type: 'cut', pieceId: 5 }
     expect(seen(command, yard, cut(WILD_FRAME.weeds))).toMatchObject({ action: 'cut', at: AT, isLast: true })
     expect(seen(command, yard, cut('gravetos'))).toMatchObject({ action: 'gather', at: AT })
+    // A fruit tree is picked by hand while ripe, and taken out with the axe otherwise.
+    expect(seen(command, yard, cut('laranjeira'))).toMatchObject({ action: 'gather' })
+    expect(seen(command, yard, cut('laranjeira_muda'))).toMatchObject({ action: 'chop' })
   })
 
   it('places the well and the chest where they stand in the yard', () => {

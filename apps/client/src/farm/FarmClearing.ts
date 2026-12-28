@@ -11,6 +11,7 @@ import {
   vec2,
   fallenRootOf,
   fallenTreeLookOf,
+  isFruitTreeToFell,
   isTreeFrame,
   blowsLeft,
   wildSheetOf,
@@ -204,12 +205,12 @@ export class FarmClearing implements ChoreClearing {
     const spot = this.placedSpot(pieceId)
     const standing = spot && wildNow(store.doc, ground, spot, now)
     const sheet = standing?.stage ? wildSheetOf(standing.stage) : undefined
-    if (standing?.stage && treeForFrame(standing.stage))
+    if (standing?.stage && treeForFrame(standing.stage) && !sheet)
       return { refusal: checkCut(farmContext({ doc: store.doc, ground, wilds, fieldOrigin }, now), pieceId), energy: 0 }
     if (!standing || !sheet) return { refusal: FARM_REFUSAL.nothingToCut, energy: 0 }
     const context = farmContext({ doc: store.doc, ground, wilds, fieldOrigin }, now)
     return {
-      refusal: checkCut(context, pieceId),
+      refusal: checkCut(context, pieceId, isFruitTreeToFell(standing.stage!)),
       energy: blowsLeft(store.doc, sheet, standing.hits) * sheet.energyPerHit,
     }
   }
@@ -362,7 +363,9 @@ export class FarmClearing implements ChoreClearing {
     const { session, audio, player, feedback, shadows } = this.parts
     const before = this.wilds.stageNow(job.spot.id)
     const shadow = shadows.stampOf(job.spot.id)
-    const outcome = session.run({ type: FARM_COMMAND.cut, pieceId: job.spot.id })
+    // The axe on a fruit tree says so: a late "Catar" is the same command, and must never take the tree out.
+    const fells = job.action === ACTION.chop && before !== null && !!treeForFrame(before)
+    const outcome = session.run({ type: FARM_COMMAND.cut, pieceId: job.spot.id, ...(fells && { fells }) })
     if (outcome.refusal || !outcome.cut || before === null) {
       const sheet = before === null ? undefined : wildSheetOf(before)
       const isTooWeak = outcome.refusal === FARM_REFUSAL.toolTooWeak

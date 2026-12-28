@@ -575,6 +575,7 @@ export class FarmScene extends Phaser.Scene {
     this.bubbles = new ActionBubbles(this, {
       onChoose: (choice) => this.touch.onAction(choice),
       onPress: (choice) => this.touch.onBubblePress(choice),
+      topInset: () => this.ui.hud.bottom,
       onRefuse: (choice) => {
         this.touch.onBubbleRefused(choice)
         if (this.hasVisitor() && (choice.action === ACTION.move || choice.action === ACTION.storeDecoration))

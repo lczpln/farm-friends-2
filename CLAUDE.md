@@ -148,6 +148,10 @@ it was drawn by the same artist as that house.
   thing (`nextId`, `at`) stored as `arvore-cova` with `regrowAt`; `plantedTreeNow` derives the sprout, sapling and tree by the steps of
   its kind (`TREE_SEED_GROWTH`), so every reader of a grown thing passes `now` (`grownSpot(s)`,
   `grownPieces`, `wildSpotOf`). A grown thing's frame change keeps its image (`FarmWilds.changeGrownFrame`).
+- Cutting a fruit tree (Lucas 2026-12-28): the axe takes a planted one out by the root and gives its sapling back whole, never a stump; young ones
+  (`_muda`, `_jovem`) at one blow with no wood, grown ones as the small tree. Never with ripe fruit on it (`fruitOnTree`). Picking is the
+  same `cut` command, so felling says so with `fells`: a late "Catar" must never take a tree out. Its time grown is lost, so "Cortar" asks for a
+  second tap (`FELL_FRUIT_TREE_BUBBLES`). Its sheets are in `WILD_SHEETS` by stage; the ripe frame has none.
 - Tree names (Lucas 2026-12-27): players read the small tree as aroeira, the big ones as jequitibá and pinheiro, always with "árvore" near the first time, so
   nobody takes them for fruit trees; `arvore` stays only in ids.
 - Big tree seed (Lucas 2026-12-27: big trees felled never came back): each tree's stump gives its own seed, with the same odds: `semente-arvore`

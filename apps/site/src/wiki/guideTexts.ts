@@ -236,6 +236,8 @@ export const REPAIR_USE_TEXT = {
     `Plante a muda na grama livre, deixando pelo menos ${FRUIT_TREE_SPACING} espaços de distância de outra árvore frutífera. Não precisa regar.`,
     `A primeira colheita sempre nasce no prazo normal. Depois dela, fora da safra, a árvore demora ${FRUIT_OFF_MULTIPLIER} vezes mais para dar frutos e eles chegam no máximo a ${SEASON_STAR_CAP} estrelas.`,
     'O prazo da próxima colheita só começa a contar quando você colhe. Fruta madura parada no pé não acumula.',
+    'Quer mudar a árvore de lugar? Corte com o machado e a muda volta para a Bolsa. Se a árvore já cresceu, ela também dá lenha. Plantada de novo, ela recomeça do zero.',
+    'Com fruta madura no pé, colha antes: só depois dá para cortar.',
   ],
   orchardHead: [
     'Fruta',

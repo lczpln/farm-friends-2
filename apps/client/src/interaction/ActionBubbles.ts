@@ -24,6 +24,7 @@ import {
   LOCK_BADGE,
 } from '../constants/interaction'
 import type { Box } from '../names/nameBox'
+import { isTooSoon } from './secondTap'
 import { prefersReducedMotion, shakeFeel } from '../ui/kit/feel'
 import { iconFrame } from '../ui/icons'
 import { ensurePipTexture } from '../ui/kit/Pip'
@@ -101,6 +102,8 @@ export interface ActionExtra {
   locked?: boolean
   iconId?: string
   seedId?: string
+  /** A tap leaves the bubbles open, to turn into others (`morph`). */
+  opensList?: boolean
 }
 export type ActionExtras = Partial<Record<ActionId, ActionExtra>>
 
@@ -128,6 +131,8 @@ export class ActionBubbles {
   /** The arc turning to other seeds (`turn`). */
   private wheel: Phaser.Tweens.Tween | undefined
   private options: BubbleOption[] = []
+  /** When the bubbles on show opened (scene ms). */
+  private openedAt = 0
   private readonly outline: TapOutline
   private readonly burst: Burst
 
@@ -176,7 +181,7 @@ export class ActionBubbles {
         if (choice && !this.bubbles[i]!.empty) onPress?.(choice)
       })
       paper.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
-        if (this.ridesBy(i)) return
+        if (this.ridesBy(i) || this.isAsking) return
         const choice = this.choiceAt(i)
         const bubble = this.bubbles[i]!
         if (choice && bubble.empty) {
@@ -285,6 +290,7 @@ export class ActionBubbles {
           empty,
           locked,
           caption: extra?.caption,
+          opensList: extra?.opensList,
           risky,
         }
       }),
@@ -377,6 +383,11 @@ export class ActionBubbles {
   /** The arc is turning to other seeds: a tap beside it was meant for the bubble that turns it, so it closes nothing. */
   get isTurning(): boolean {
     return this.wheel !== undefined
+  }
+
+  /** Just asked for a second tap: the rest of a double tap counts for nothing, on a bubble or beside them. */
+  get isAsking(): boolean {
+    return this.isOpen && this.options.some((option) => isTooSoon(option, this.scene.time.now - this.openedAt))
   }
 
   /** A seed passing under the finger as the arc turns: a tap in a hurry must not plant it, nor close the arc. */
@@ -551,6 +562,7 @@ export class ActionBubbles {
     this.open = interactable
     interactable.onSelection?.(true)
     this.options = options.slice(0, MAX_BUBBLES)
+    this.openedAt = this.scene.time.now
     bubbleAnchors.set(this.scene, interactable.anchor)
     ARRANGEMENTS[arrangement](interactable.anchor, this.options.length, this.centres)
     // Leave room for the workbench's two recipe names or the two edit countdowns above a machine.
@@ -872,11 +884,13 @@ export class ActionBubbles {
     for (let i = 0; i < count; i++) {
       const { x, y } = this.centres[i]!
       const { rowText, caption } = this.options[i]!
-      const line = caption ? this.bubbles[i]!.caption.layOut(caption) / 2 + BUBBLE_SCREEN_MARGIN_PX : 0
+      const tag = caption && this.bubbles[i]!.caption.layOut(caption)
+      const line = tag ? tag.width / 2 + BUBBLE_SCREEN_MARGIN_PX : 0
+      const rise = tag ? tag.rise + BUBBLE_SCREEN_MARGIN_PX : 0
       const side = Math.max(rowText === undefined ? margin : rowMargin, line)
       dx = Math.max(dx, left + side - x)
       dx = Math.min(dx, right - side - x)
-      drop = Math.max(drop, top + this.topInset() + margin - y)
+      drop = Math.max(drop, top + this.topInset() + Math.max(margin, rise) - y)
     }
     // The ends of a full seed arc hang low: pushed off its plot, one would cover the farmer's face (critic).
     const isPushed = dx !== 0 && count >= SEED_ARC_PLACES && this.options[0]!.action === ACTION.plant
@@ -903,6 +917,7 @@ export class ActionBubbles {
       milk: option.milk,
       machine: option.machine,
       stop: option.stop,
+      confirmed: option.confirmed,
     }
   }
 }

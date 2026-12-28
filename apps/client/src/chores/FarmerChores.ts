@@ -158,6 +158,14 @@ export class FarmerChores {
     return this.add(work)
   }
 
+  /** Says on a thing why it cannot be cleared now, before the player is asked whether they are sure. */
+  refuses(pieceId: number): boolean {
+    const { clearing } = this.parts
+    const refusal = this.isBusy ? this.refusalOf(pieceId) : clearing.quote(pieceId).refusal
+    if (refusal) clearing.refuse(pieceId, refusal)
+    return refusal !== null
+  }
+
   /**
    * A plot marked for work: one more of the plots he was told last, or a chore of its own when something came after. A
    * tree's place always is one: far from the last, it would wait there with no number (critic).
