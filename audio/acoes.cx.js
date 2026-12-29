@@ -243,6 +243,29 @@ V3.forEach((i) => sfx("morder_" + (i + 1), { norm: -11, fx: BOCADO(1900 + i * 12
   at([0.046, 0.054, 0.042][i], miolo(820 + i * 70, 0.055, 2.8, CASCA[i] + 10)),
   at([0.1, 0.096, 0.106][i], miolo(640 + i * 60, 0.075, 1.9, CASCA[i] + 20)),
   at(0.03, tone({ wave: "triangle", freq: 250 + i * 18, to: 185 + i * 12, slide: 0.13, dur: 0.09, env: [0.02, 0.09, 0.3, 0.07], filter: { type: "lp", from: 1300, to: 420, q: 0.8 }, vol: 0.13 }))))
+// Candidates for another bite (Lucas 2026-12-29, he picks one; morder_1..3 is option A): B a crisp crust, C soft bread, D a cartoon chomp.
+/** B: when each crumb breaks after the snap, thinning out: [seconds, level]. */
+const MIGALHAS = [
+  [[0.031, 0.8], [0.046, 0.5], [0.071, 0.62], [0.09, 0.36], [0.122, 0.3], [0.163, 0.16]],
+  [[0.027, 0.6], [0.049, 0.78], [0.063, 0.42], [0.094, 0.45], [0.113, 0.22], [0.139, 0.25], [0.176, 0.12]],
+  [[0.036, 0.75], [0.055, 0.45], [0.078, 0.55], [0.109, 0.28], [0.15, 0.2]],
+]
+V3.forEach((i) => sfx("morder_b_" + (i + 1), { norm: [-12.6, -12.4, -12.4][i], fx: [filter({ type: "hp", cutoff: 220, q: 0.6 }), filter({ type: "lp", cutoff: 4300, q: 0.6 })] },
+  noise({ dur: 0.007, env: [0.002, 0.018, 0, 0.012], filter: { type: "lp", from: 4600, to: 1500, q: 0.6 }, vol: 1, seed: [800, 801, 804][i] }),
+  noise({ color: "pink", dur: 0.012, env: [0.002, 0.035, 0, 0.02], filter: { type: "lp", cutoff: 1300, q: 0.6 }, vol: 1.8, seed: [810, 811, 816][i] }),
+  at(0.012, noise({ color: "pink", dur: 0.03, env: [0.012, 0.12, 0, 0.05], filter: { type: "lp", from: 2400, to: 900, q: 0.6 }, vol: 0.45, seed: 815 + i })),
+  MIGALHAS[i].map(([t, vol], k) => at(t, noise({ dur: 0.003, env: [0.001, 0.007 + (k % 3) * 0.002, 0, 0.005], filter: { type: "bp", cutoff: [2300, 1700, 2900, 1400][(k + i) % 4], q: 0.7 }, vol: vol * 0.8, seed: 820 + i * 10 + k })))))
+// C: soft bread or cake, the mouth closing on a cushion of breath; no click, its body where a phone's speaker plays.
+V3.forEach((i) => sfx("morder_c_" + (i + 1), { norm: -14.5, fx: [filter({ type: "hp", cutoff: 170, q: 0.6 }), filter({ type: "lp", cutoff: 1500, q: 0.6 })] },
+  tone({ wave: "sine", freq: 640 + i * 35, to: 400 + i * 25, slide: 0.15, dur: 0.09, env: [0.005, 0.08, 0.25, 0.08], vol: 0.32 }),
+  tone({ wave: "sine", freq: 300 + i * 15, to: 190 + i * 10, slide: 0.16, dur: 0.1, env: [0.005, 0.09, 0.3, 0.08], vol: 0.26 }),
+  noise({ color: "pink", dur: 0.08, env: [0.005, 0.07, 0.3, 0.09], filter: { type: "bp", from: 1000, to: 520, q: 0.6 }, vol: 1.5, seed: [874, 872, 879][i] })))
+// D: a round "tchomp" falling, then a tiny pop rising as the mouth closes.
+V3.forEach((i) => sfx("morder_d_" + (i + 1), { norm: [-12.4, -11.6, -12][i], fx: [filter({ type: "hp", cutoff: 170, q: 0.6 }), filter({ type: "lp", cutoff: 3600, q: 0.6 })] },
+  noise({ color: "pink", dur: 0.012, env: [0.002, 0.026, 0, 0.014], filter: { type: "lp", cutoff: 2600, q: 0.6 }, vol: 1.3, seed: 870 + i }),
+  tone({ wave: "sine", freq: 980 + i * 60, to: 290 + i * 25, slide: 0.06, dur: 0.03, env: [0.002, 0.05, 0.15, 0.03], vol: 0.6 }),
+  tone({ wave: "triangle", freq: 245 + i * 15, to: 165 + i * 10, slide: 0.07, dur: 0.02, env: [0.003, 0.06, 0, 0.03], vol: 0.3 }),
+  at([0.108, 0.118, 0.1][i], tone({ wave: "sine", freq: 430 + i * 30, to: 760 + i * 50, slide: 0.03, dur: 0.018, env: [0.003, 0.025, 0, 0.02], vol: 0.28 }))))
 // Out of a bowl, a plate or a jar ("nhom"): the lips close on it and a short warm hum falls; hardly any breath, no slurp.
 // Its body is in the partials at 500 to 1100 Hz: a phone's speaker plays nothing of the low hum.
 V3.forEach((i) => sfx("saborear_" + (i + 1), { norm: -13.4, fx: BOCADO(1500 + i * 80) },
