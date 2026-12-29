@@ -356,11 +356,11 @@ describe('upgradePlayerDoc', () => {
     expect(upgradePlayerDoc(v37).rockMarks).toEqual([])
   })
 
-  it('upgrades a version 42 doc: no horse yet (#888)', () => {
+  it('upgrades a version 44 doc: no horse yet (#888)', () => {
     const doc = playedDoc()
-    const v42: Record<string, unknown> = { ...doc, v: 42 }
-    delete v42.horses
-    expect(upgradePlayerDoc(v42)).toEqual({ ...doc, horses: { owned: [], out: null } })
+    const v44: Record<string, unknown> = { ...doc, v: 44 }
+    delete v44.horses
+    expect(upgradePlayerDoc(v44)).toEqual({ ...doc, horses: { owned: [], out: null } })
   })
 
   it('starts v40 farms with no werewolf encounter', () => {
