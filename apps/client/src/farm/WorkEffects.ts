@@ -118,7 +118,7 @@ export class WorkEffects {
     }
     tileToWorld(u + CELL_CENTRE, v + CELL_CENTRE, this.foot)
     const scale = destination ? 1 : (estufaOf(this.scene)?.scale ?? 1)
-    const to = destination ?? { x: this.foot.x * scale, y: this.foot.y * scale }
+    const to = destination ?? { x: this.foot.x * scale, y: (this.foot.y - (arc.over ?? 0)) * scale }
     const depth = bodyDepth + (from.front ? FRONT_OF_BODY : -FRONT_OF_BODY)
     for (let i = 0; i < arc.count; i++) {
       const flyer = this.takeFlyer(arc.art)

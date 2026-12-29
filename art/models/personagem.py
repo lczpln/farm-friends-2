@@ -1240,10 +1240,10 @@ WISH = both(-46, -88, side=20, head=20, spine=6)
 BLESS = [both(-36, -76, side=16, head=8, spine=2),
          {**WISH, "drop": 0.03},
          both(-16, -60, side=12, head=22, spine=16, drop=0.16),
-         both(-118, -34, side=-14, head=-10, spine=-4, lift=0.03),
-         both(-140, -6, side=-38, head=-18, spine=-10, lift=0.05),
-         both(-92, -8, side=-46, head=-2, spine=6, drop=0.03),
-         both(-52, -16, side=-34, head=8, spine=5, drop=0.02),
+         both(-92, -40, side=-4, head=-4, spine=0, lift=0.03),
+         both(-118, -2, side=-10, head=-8, spine=-1, lift=0.05),
+         both(-88, -2, side=-16, head=-2, spine=6, drop=0.02),
+         both(-54, -12, side=-24, head=8, spine=5, drop=0.02),
          both(-14, -16, out=8)]
 
 

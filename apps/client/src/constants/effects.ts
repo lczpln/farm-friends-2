@@ -86,6 +86,8 @@ export interface WorkArc {
   lift: number
   /** How far (world px) the pieces part sideways by the time they land: 0 keeps one line (a stream breaking up). */
   scatter: number
+  /** How far (world px) over the cell they are bound for, where the effect starts high: none lands on the ground. */
+  over?: number
 }
 
 /** Sowing: the plantar cycle throws one seed from the hand into the cell, which puffs seeds where it lands. */

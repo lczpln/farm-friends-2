@@ -18,11 +18,12 @@ export const LUCK_THROW = {
   arc: {
     art: EFFECT.luckPinch,
     from: 'semente-mao',
-    count: 7,
-    everyMs: 22,
-    flightMs: 300,
-    lift: atDensity(12),
+    count: 16,
+    everyMs: 10,
+    flightMs: 200,
+    lift: atDensity(5),
     scatter: atDensity(8),
+    over: atDensity(17),
   } satisfies WorkArc,
   effect: EFFECT.luckDust,
   sound: SOUND.windChime,
@@ -34,7 +35,7 @@ export const LUCK_TEXT = {
   everyoneHere: 'Plantas com sorte',
   footer: {
     /** What it is for, and when the counts start over. */
-    rule: 'A planta sai com 1 estrela\nou mais. Recomeça à meia-noite',
+    rule: 'A planta sai com 1 estrela\nou mais. Os pozinhos voltam\nà meia-noite',
     hereFull: 'Você já deu sorte aqui hoje.\nVolte amanhã!',
     farmFull: 'Esta fazenda já ganhou\ntoda a sorte de hoje',
   },

@@ -4,6 +4,7 @@
  "note": "A pinch of the powder flying from the hands to the plant (#359): the game throws a few in an arc.",
  "frames": 4,
  "fps": 12,
+ "burst": true,
  "canvas": [
   10,
   10
