@@ -5,6 +5,7 @@ import {
   createPlayerDoc,
   DECORATION,
   defaultStarterLook,
+  dishOf,
   giveStarterKit,
   HORSE_REFUSAL,
   HORSE_WHISTLE,
@@ -298,6 +299,7 @@ it('offers "Comer" for a dish on any map, a friend\'s farm too, where nothing ca
     now: 0,
   })
   Object.assign(doc.energy, { current: 5, updatedAt: 0 })
+  doc.progress.level = dishOf(dish)!.level
   doc.inventory = [{ itemId: dish, quality: 2, qty: 1 }]
   const eaten: Array<[string, number]> = []
   const session = { canWork: false, store: { doc, now: () => 0 } } as unknown as FarmSession
