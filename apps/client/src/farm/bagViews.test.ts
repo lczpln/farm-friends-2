@@ -186,7 +186,7 @@ it('blows the whistle only where its horse may come, and says why not anywhere e
   const outside = createBagView(doc, { whistle: { block: () => null, blow: () => blown++ } })
   const plank = outside.actionOf?.(whistle!)
   expect(plank).not.toHaveProperty('locked')
-  plank!.run!()
+  plank!.run!(1, { x: 0, y: 0 })
   expect(blown).toBe(1)
 
   // The mine gives its Bolsa no whistle at all.
@@ -194,7 +194,7 @@ it('blows the whistle only where its horse may come, and says why not anywhere e
   expect(underground.actionOf?.(whistle!)).toEqual(lockedPlank)
   const inStable = createBagView(doc, { whistle: { block: () => HORSE_REFUSAL.horseInStable, blow: () => blown++ } })
   expect(inStable.actionOf?.(whistle!)).toEqual(lockedPlank)
-  expect(inStable.detailsOf?.(whistle!)).not.toEqual(underground.detailsOf?.(whistle!))
+  expect(inStable.detailsOf?.(whistle!, 1)).not.toEqual(underground.detailsOf?.(whistle!, 1))
   expect(giftLock(doc, HORSE_WHISTLE.itemId)).toBe(WHISTLE_TEXT.notAGift)
 })
 
