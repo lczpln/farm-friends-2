@@ -195,7 +195,7 @@ export class OthersDeeds implements NameNeighbour {
     begins: ((deed: Seen, loudness: number) => void) | undefined,
     isDone: boolean,
   ): number {
-    const { swing, inHands } = DEED_LOOK[deed.action]
+    const { swing, inHands, soundBefore } = DEED_LOOK[deed.action]
     const { nameLeadMs, restMs } = OTHERS_AT_WORK
     const figure = sessionId === undefined ? undefined : this.figureOf(sessionId)
     const leadMs = sessionId === undefined ? 0 : nameLeadMs
@@ -211,7 +211,12 @@ export class OthersDeeds implements NameNeighbour {
         const hands = () => (figure.gone ? undefined : figure.pointOf(HAND_POINT))
         this.effects.holdIn(inHands, hands, () => figure.sprite.depth, swing.impactMs)
       }
-      begins?.(deed, loudnessAt(deed.at, this.parts.ear()))
+      const loudness = loudnessAt(deed.at, this.parts.ear())
+      begins?.(deed, loudness)
+      if (soundBefore && swing && loudness > 0) {
+        const play = () => this.parts.audio().play(soundBefore.sound, undefined, loudness)
+        this.scene.time.delayedCall(swing.impactMs - soundBefore.leadMs, play)
+      }
     }
     if (leadMs > 0) this.scene.time.delayedCall(leadMs, start)
     else start()

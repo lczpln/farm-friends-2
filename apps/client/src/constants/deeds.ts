@@ -35,6 +35,8 @@ export interface DeedLook {
   /** What it is seen and heard doing on a map that shows nothing more of it. */
   effect?: EffectArt
   sound?: string
+  /** Heard this long before the tool gets there. */
+  soundBefore?: { sound: string; leadMs: number }
   /** Done with a tap from wherever they stand: their body has no part in it, so they walk on. */
   isFromAfar?: boolean
   /** Nothing on the map changes with it, so on a map that has not loaded its cycle it starts once that is there. */
@@ -83,6 +85,7 @@ const CELL_LOOK: Readonly<Record<CellDeedAction, DeedLook>> = {
     inHands: LUCK_THROW.inHands,
     isPowder: true,
     sound: LUCK_THROW.sound,
+    soundBefore: LUCK_THROW.swish,
   },
 }
 

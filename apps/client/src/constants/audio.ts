@@ -45,7 +45,8 @@ export const SOUND = {
   cloth: 'ui_tecido',
   /** The wind chime (variants sino_vento_1..3): fireflies and the glass of the porch jar (#206), until it has its own. */
   windChime: 'sino_vento',
-  /** Good luck powder leaving the hands over a friend's plant (#359): a breath and dry gold grains (variants _1.._3). */
+  /** Good luck powder thrown on a friend's plant (#359): the hand's soft swish, then fairy dust as it leaves the hands. */
+  luckSwish: 'pozinho_vento',
   luckPowder: 'pozinho_sorte',
   /** The character screen's dice: a wooden die rolling on the paper. */
   dice: 'ui_dado',

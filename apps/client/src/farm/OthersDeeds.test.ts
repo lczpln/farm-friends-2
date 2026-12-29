@@ -163,6 +163,16 @@ describe("another player's deed", () => {
     expect(figure.swing).toHaveBeenCalledOnce()
   })
 
+  it('lets the hands be heard before the powder leaves them', () => {
+    const { swing, sound, soundBefore } = DEED_LOOK[CELL_DEED.wishLuck]
+    tell({ sessionId: 'seat', action: CELL_DEED.wishLuck, at: vec2(10, 10), cells: [{ u: 10, v: 10 }] })
+    const heard = () => play.mock.calls.map(([id]) => id as string)
+    vi.advanceTimersByTime(nameLeadMs + swing!.impactMs - soundBefore!.leadMs)
+    expect(heard()).toEqual([soundBefore!.sound])
+    vi.advanceTimersByTime(soundBefore!.leadMs)
+    expect(heard()).toEqual([soundBefore!.sound, sound])
+  })
+
   it('leaves whoever rings a crystal from afar walking on', () => {
     tell({ action: DEED.ringCrystal, at: BLOW.at, pieceId: TREE_ID, sessionId: 'seat' })
     vi.advanceTimersByTime(nameLeadMs)

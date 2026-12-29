@@ -2087,31 +2087,22 @@
         "audio/sfx/porteira.m4a"
       ]
     },
-    "pozinho_sorte_1": {
+    "pozinho_sorte": {
       "kind": "sfx",
       "loop": false,
       "bus": "sfx",
       "urls": [
-        "audio/sfx/pozinho_sorte_1.ogg",
-        "audio/sfx/pozinho_sorte_1.m4a"
+        "audio/sfx/pozinho_sorte.ogg",
+        "audio/sfx/pozinho_sorte.m4a"
       ]
     },
-    "pozinho_sorte_2": {
+    "pozinho_vento": {
       "kind": "sfx",
       "loop": false,
       "bus": "sfx",
       "urls": [
-        "audio/sfx/pozinho_sorte_2.ogg",
-        "audio/sfx/pozinho_sorte_2.m4a"
-      ]
-    },
-    "pozinho_sorte_3": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "sfx",
-      "urls": [
-        "audio/sfx/pozinho_sorte_3.ogg",
-        "audio/sfx/pozinho_sorte_3.m4a"
+        "audio/sfx/pozinho_vento.ogg",
+        "audio/sfx/pozinho_vento.m4a"
       ]
     },
     "praga_catar": {
@@ -2780,11 +2771,6 @@
     "poca_pisar": [
       "poca_pisar_1",
       "poca_pisar_2"
-    ],
-    "pozinho_sorte": [
-      "pozinho_sorte_1",
-      "pozinho_sorte_2",
-      "pozinho_sorte_3"
     ],
     "saborear": [
       "saborear_1",

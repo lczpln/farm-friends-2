@@ -22,6 +22,7 @@ const OWNER = 'bia'
 class FakeVisit {
   readonly thrown: LuckRequest[] = []
   readonly told: string[] = []
+  readonly heard: string[] = []
   readonly state = { luckReceived: 0 }
   readonly doc = createPlayerDoc({
     id: 'ana',
@@ -99,7 +100,7 @@ class FakeVisit {
     walker: { stopFollowing: () => {} },
     effects: { holdIn: () => {} },
     powder: { throwOn: () => {} },
-    audio: { play: () => {} },
+    audio: { play: (id: string) => this.heard.push(id) },
     toast: { show: (text: string) => this.told.push(text) },
     feedback: { emit: () => {} },
   } as unknown as LuckErrandParts)
@@ -160,6 +161,22 @@ describe('LuckErrands', () => {
     visit.errands.tell(plant(4))
     visit.throwFor(LUCK_THROW.impactMs)
     expect(visit.thrown).toEqual([{ u: 4, v: 4 }])
+  })
+
+  it('is heard as the hands swish and then as the powder leaves them, which a step in between keeps silent', () => {
+    const { swish, sound, impactMs, ms } = LUCK_THROW
+    visit.errands.tell(plant(4))
+    visit.throwFor(impactMs - swish.leadMs - 1)
+    expect(visit.heard).toEqual([])
+    visit.pass(1)
+    expect(visit.heard).toEqual([swish.sound])
+    visit.stepAway()
+    visit.pass(ms)
+    expect(visit.heard).toEqual([swish.sound])
+
+    visit.errands.tell(plant(4))
+    visit.throwFor(impactMs)
+    expect(visit.heard.slice(1)).toEqual([swish.sound, sound])
   })
 
   it('takes as many orders as he has powders left, one just thrown never counted twice', () => {

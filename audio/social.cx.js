@@ -35,27 +35,30 @@ sfx("mutirao", { norm: -9, fx: [QUINTAL()] }, play("martelo_1"), at(0.15, play("
   at(0.35, [["C5", 0], ["E5", 0.08], ["G5", 0.16], ["C6", 0.24]].map(([n, t]) => at(t, corda(n, 0.15, { ring: 0.8, vol: 0.4 })))))
 
 // ---- good luck powder (#359) ----------------------------------------------------------------
-// A handful of fine gold thrown on a friend's plant: a light breath off the palms, then dry grains pattering on the
-// leaves, climbing a pentatonic. Dry and short on purpose, so it is never heard as the wind chime, whose bells ring on.
+// Fairy dust thrown on a friend's plant (Lucas 2026-12-29: "varinha"): a quick celesta run up to a bright chord, then a
+// light dust of glass falling off it. High, quick and many notes, where the wind chime is a few low slow bells.
 {
-  const NOTES = ["G6", "A6", "B6", "D7", "E7", "G7"]
-  const grain = (freq, vol, pan, seed) => [
-    tone({ wave: "triangle", freq, dur: 0.004, env: [0.001, 0.028, 0, 0.018], vol, pan }),
-    noise({ dur: 0.003, env: [0.0005, 0.01, 0, 0.006], filter: { type: "bp", cutoff: 5200, q: 1.2 }, vol: vol * 1.5, pan, seed }),
+  const AIR = () => [reverb({ size: 0.7, damp: 0.25, mix: 0.3 })]
+  const RUN = ["G5", "B5", "D6", "E6", "G6", "B6", "D7", "E7", "G7"]
+  const CHORD = ["G6", "B6", "D7", "G7"]
+  const DUST = ["B8", "G8", "E8", "D8", "B7", "A7", "G7", "E7", "D7"]
+  const celesta = (freq, vol, pan, ring) => [
+    tone({ wave: "sine", freq, dur: 0.01, env: [0.001, ring, 0, ring * 0.6], vol, pan }),
+    tone({ wave: "fm", freq, fm: { ratio: 4, index: 1.1, decay: 0.08 }, dur: 0.01, env: [0.001, ring * 0.4, 0, 0.1], vol: vol * 0.45, pan }),
   ]
-  const GRAINS = 26
-  const FALLS_OVER = 0.42
-  for (const n of [1, 2, 3]) {
-    const r = rng(590 + n)
-    sfx("pozinho_sorte_" + n, { norm: -11, fx: [reverb({ size: 0.25, damp: 0.6, mix: 0.08 })] },
-      noise({ color: "pink", dur: 0.05, env: [0.012, 0.09, 0.2, 0.09], filter: { type: "bp", from: 1500, to: 3600, q: 0.8 }, vol: 1.8, seed: 590 + n }),
-      Array.from({ length: GRAINS }, (_, i) => {
-        const way = i / (GRAINS - 1)
-        const note = NOTES[Math.min(NOTES.length - 1, Math.floor(way * 4.5 + r() * 2))]
-        const loud = (0.3 + 0.35 * r()) * (1 - 0.45 * way)
-        return at(0.03 + way * FALLS_OVER + r() * 0.035, grain(note, loud, r() * 0.6 - 0.3, 600 + n * 20 + i))
-      }))
-  }
+  const glass = (freq, vol, pan, ring) => [
+    tone({ wave: "sine", freq, dur: 0.004, env: [0.001, ring, 0, ring * 0.6], vol, pan }),
+    tone({ wave: "fm", freq, fm: { ratio: 1.5, index: 0.9, decay: 0.05 }, dur: 0.004, env: [0.0005, ring * 0.35, 0, 0.05], vol: vol * 0.5, pan: -pan }),
+  ]
+  const r = rng(701)
+  sfx("pozinho_sorte", { norm: -11, fx: AIR() },
+    RUN.map((note, i) => at(i * 0.032, celesta(note, 0.2 + i * 0.02, i * 0.1 - 0.4, 0.22))),
+    CHORD.map((note) => at(0.3, celesta(note, 0.24, 0, 0.6))),
+    DUST.map((note, i) => at(0.4 + i * 0.065 + r() * 0.02, glass(note, 0.2 - i * 0.013, r() * 1.2 - 0.6, 0.22))))
+  // The hand's soft swish, a sound of its own: it starts 170 ms before the powder leaves (client LUCK_THROW.swish).
+  sfx("pozinho_vento", { norm: -22, fx: AIR() },
+    noise({ color: "pink", dur: 0.13, env: [0.12, 0.02, 0.9, 0.12], filter: { type: "bp", from: 450, to: 2100, q: 0.9 }, vol: 0.6, pan: -0.2, seed: 710 }),
+    at(0.1, noise({ color: "pink", dur: 0.05, env: [0.05, 0.05, 0.7, 0.2], filter: { type: "bp", from: 2100, to: 900, q: 0.8 }, vol: 0.42, pan: 0.2, seed: 711 })))
 }
 
 // ---- animals -------------------------------------------------------------------------------
