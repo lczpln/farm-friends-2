@@ -37,7 +37,7 @@ import type { EdgePin, FreeBand } from '../../ui/EdgePin'
 import { pieceCoversPoint } from '../pieceOpacity'
 import type { PaintedWater } from '../water/PaintedWater'
 import type { WorldWalker } from '../WorldWalker'
-import { BankLeap } from './BankLeap'
+import { BankLeap, isInTheWater } from './BankLeap'
 import { bridgeIcon, CrossingPin, frogDoor, frogIcon, marshExit, riverTap } from './CrossingPin'
 import { Habitat } from './Habitat'
 import { centre, deckRise, edge, marshGate, pad, riverGate } from './land'
@@ -126,6 +126,10 @@ export class TidalPath {
   }
   get drowning() {
     return !!this.sinking
+  }
+  /** A friend about to leap out of the water: the others see them once they stand on the bank. */
+  hides(friend: Readonly<Vec2>): boolean {
+    return !this.parts.marsh && !riverOpen(this.tide) && isInTheWater(friend, this.bank)
   }
   arrive() {
     this.leap?.start()

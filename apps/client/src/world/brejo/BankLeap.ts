@@ -3,7 +3,6 @@ import { FOOTPRINT_HALF_SIZE_TILES, onRiverStones, tileToWorld, vec2, type Colli
 import type { GameAudio } from '../../audio/GameAudio'
 import { SOUND } from '../../constants/audio'
 import { DEPTH } from '../../constants/depth'
-import { EFFECT } from '../../constants/effects'
 import type { Player } from '../../entities/Player'
 import { prefersReducedMotion } from '../../ui/kit/feel'
 import { ripple, showRows, sprite, type Image } from './MarshAtlas'
@@ -20,11 +19,33 @@ const LEAP = {
   height: 30,
   splashMs: 640,
   ringsAfterMs: 170,
+  /** The splash keeps off the bank's grass. */
+  splashUpPx: 3,
   land: { scaleY: 0.86, ms: 90 },
   /** Dry land: the farmer shakes the water off. */
   shake: { turns: ['left', 'right', 'left', 'right', 'down'], ms: 85, afterMs: 150 },
-  drops: { most: 8, startPx: 11, spreadPx: 17, risePx: 13, fallMs: 430 },
+  /**
+   * Shaken off to both sides in the drawn splash's light tones, each at a moment of its own, from the hair down to the
+   * shoulders.
+   */
+  drops: {
+    most: 9,
+    colours: [0xf0fdfd, 0xdae8e9, 0xd1dedf],
+    sizePx: [1, 3],
+    afterMs: [0, 80],
+    fromFootPx: [24, 40],
+    startPx: [8, 12],
+    outPx: [8, 24],
+    risePx: [1, 6],
+    fallPx: 30,
+    fallMs: [300, 460],
+  },
 } as const
+
+/** Whether a farmer stands where the crossing lies under the water, the tide being in. */
+export function isInTheWater({ x, y }: Readonly<Vec2>, bank: CollisionGrid): boolean {
+  return onRiverStones(x, y) && bank.isSquareBlocked(x, y, FOOTPRINT_HALF_SIZE_TILES)
+}
 
 /** A farmer saved where the crossing now lies stands in the water and leaps out to the bank. */
 export class BankLeap {
@@ -36,7 +57,7 @@ export class BankLeap {
 
   static of(scene: Phaser.Scene, player: Player, bank: CollisionGrid, audio: GameAudio): BankLeap | undefined {
     const { x, y } = player.position
-    if (!onRiverStones(x, y) || !bank.isSquareBlocked(x, y, FOOTPRINT_HALF_SIZE_TILES)) return undefined
+    if (!isInTheWater(player.position, bank)) return undefined
     // The nearest place where the whole foot is on the bank's first dry cell.
     return new BankLeap(scene, player, vec2(x, Math.ceil(y) + FOOTPRINT_HALF_SIZE_TILES), audio)
   }
@@ -90,7 +111,8 @@ export class BankLeap {
         {
           t: 1,
           duration: LEAP.flyMs,
-          ease: 'Sine.easeInOut',
+          // The arc is the height's own sine: an even pace lands with weight.
+          ease: 'Linear',
           onStart: () => this.splash(),
           onUpdate: () => {
             const { t } = move
@@ -119,9 +141,8 @@ export class BankLeap {
   private splash(): void {
     this.audio.play(SOUND.bobberSplash)
     const { x, y } = this.foot
-    this.rings(x, y, 0, true)
-    this.rings(x, y + 1, LEAP.ringsAfterMs, false)
-    this.throwDrops(x, y - 8)
+    this.rings(x, y - LEAP.splashUpPx, 0, true)
+    this.rings(x, y - LEAP.splashUpPx, LEAP.ringsAfterMs, false)
   }
 
   private rings(x: number, y: number, delay: number, splash: boolean): void {
@@ -138,23 +159,31 @@ export class BankLeap {
     })
   }
 
-  private throwDrops(x: number, y: number): void {
-    const { most, startPx, spreadPx, risePx, fallMs } = LEAP.drops
+  private shakeDrops(x: number, footY: number): void {
+    const { most, colours, sizePx, afterMs, fromFootPx, startPx, outPx, risePx, fallPx, fallMs } = LEAP.drops
+    const { Between, Linear } = Phaser.Math
     for (let i = 0; i < most; i++) {
-      const half = Math.ceil(most / 2)
-      const side = (i < half ? -1 : 1) * (0.55 + (0.45 * (i % half)) / (half - 1))
-      const drop = this.scene.add.image(x + side * startPx, y, EFFECT.drop.key).setDepth(DEPTH.farmerGhost + 2)
+      const side = i % 2 ? 1 : -1
+      const [size, start, out, rise] = [Between(...sizePx), Between(...startPx), Between(...outPx), Between(...risePx)]
+      const y = footY - Between(...fromFootPx)
+      const drop = this.scene.add
+        .rectangle(0, 0, size, size, colours[i % colours.length])
+        .setDepth(DEPTH.farmerGhost + 2)
+        .setVisible(false)
       const fall = { t: 0 }
       this.scene.tweens.add({
         targets: fall,
         t: 1,
-        duration: fallMs + (i % 3) * 60,
+        delay: Between(...afterMs),
+        duration: Between(...fallMs),
         onUpdate: () => {
           const { t } = fall
-          const rise = Math.sin(t * Math.PI) * (risePx + (i % 2) * 7) - t * t * 12
           drop
-            .setPosition(Math.round(x + side * (startPx + spreadPx * t)), Math.round(y - rise))
-            .setAlpha(t > 0.8 ? 0.5 : 1)
+            .setPosition(
+              Math.round(x + side * Linear(start, start + out, t)),
+              Math.round(y - Math.sin(t * Math.PI) * rise + t * t * fallPx),
+            )
+            .setVisible(true)
         },
         onComplete: () => drop.destroy(),
       })
@@ -178,7 +207,7 @@ export class BankLeap {
     turns.forEach((facing, i) =>
       scene.time.delayedCall(afterMs + LEAP.land.ms + i * ms, () => {
         player.turnTo(facing)
-        if (i === 0 || i === 2) this.throwDrops(figure.x, figure.y - 30)
+        if (i === 0 || i === 2) this.shakeDrops(figure.x, figure.y)
         if (i === turns.length - 1) this.done = true
       }),
     )

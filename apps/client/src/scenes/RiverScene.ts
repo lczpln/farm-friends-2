@@ -370,6 +370,7 @@ export class RiverScene extends Phaser.Scene {
       ear: () => this.player.position,
       cyclesOf: riverCyclesOf,
       hideOthers: () => !!this.approach?.drowning || !!this.clinic?.blocked,
+      hides: (view) => !!this.approach?.hides(view),
       gestureOf: (id) => this.othersFishing.gestureOf(id),
     })
     this.remote.keepNamesOff(this.player)
