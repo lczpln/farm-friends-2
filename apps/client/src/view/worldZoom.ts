@@ -1,7 +1,10 @@
 import { tileToWorld, vec2, worldToTile, type CollisionGrid } from '@ff2/shared'
 
 export const FAR_ZOOM = 0.67
-export const clampZoom = (zoom: number) => Math.max(FAR_ZOOM, Math.min(1, zoom))
+export const clampZoom = (zoom: number, far = FAR_ZOOM) => Math.max(far, Math.min(1, zoom))
+
+/** How far the view may back off from a map drawn at `scale`: nobody in a shrunk room gets smaller than outdoors. */
+export const farZoomAt = (scale: number) => Math.min(1, FAR_ZOOM / scale)
 
 /** Translation needed to keep the pixel under a moving pinch or wheel pivot fixed in the world. */
 export function pivotShift(from: number, to: number, centre: number, oldZoom: number, zoom: number) {

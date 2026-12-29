@@ -666,7 +666,8 @@ it was drawn by the same artist as that house.
   `tools/make-farm-map.ts --house-only`); a house only grows to +u, as any other way moves the door or shifts every place saved in
   it. A room bigger than the screen keeps the farm's scale and the view follows the farmer (`farm/roomView`, `farm/HouseRoom`).
   Every room, the clinic too, is dragged and zoomed like any map (Lucas 2026-12-29), by the same `CameraPan`: `WorldWalker.frameRoom`
-  only says where the view rests while it follows the farmer. Never lock the camera in a new room.
+  only says where the view rests while it follows the farmer. A room shrunk to fit a phone backs off less (`farZoomAt`): nobody in it
+  gets smaller than outdoors. Never lock the camera in a new room.
   The work site is worked out from where the house stands (`houseWorkSite`: a scaffold at its right wall, else Tio alone, else the
   gate). It is a picture: it blocks nothing and never refuses an order; what must not move meanwhile asks `isUnderWork`.
   Whatever Tio finishes (`farm/Builder`): the view leaves and the bubbles close, his last blow raises dust, the new thing shows

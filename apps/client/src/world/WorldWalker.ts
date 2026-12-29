@@ -7,7 +7,7 @@ import type { Player } from '../entities/Player'
 import type { KeyboardDirection } from '../input/KeyboardDirection'
 import { tapsOnly } from '../input/tapsOnly'
 import { keepScreensFixed } from '../view/keepScreensFixed'
-import { clampZoom, pivotShift } from '../view/worldZoom'
+import { clampZoom, farZoomAt, pivotShift } from '../view/worldZoom'
 import { prefersReducedMotion } from '../ui/kit/feel'
 import { PixelCamera, type ViewStretch } from '../view/PixelCamera'
 
@@ -44,7 +44,7 @@ export class WorldWalker {
   ) {
     keepScreensFixed(scene)
     tapsOnly(scene)
-    scene.cameras.main.setZoom(preferences.get(scene.game) ?? 1)
+    this.applyZoom()
     this.view = new PixelCamera(scene.cameras.main)
     this.walkTarget = createWalkTarget(scene)
   }
@@ -53,7 +53,19 @@ export class WorldWalker {
     this.player.areaScale = scale
     this.player.sprite.setScale(scale)
     this.walkTarget.setScale(scale)
+    this.applyZoom()
   }
+
+  /** The farthest the view may go from the map on show. */
+  get farZoom(): number {
+    return farZoomAt(this.player.areaScale)
+  }
+
+  /** The zoom they chose, as far as the map on show allows; the choice itself is kept for the next one. */
+  private applyZoom(): void {
+    this.scene.cameras.main.setZoom(clampZoom(preferences.get(this.scene.game) ?? 1, this.farZoom))
+  }
+
   changeArea(grid: CollisionGrid, depth: number) {
     this.cancelArrival()
     this.walkTarget.setVisible(false).setDepth(depth)
@@ -212,7 +224,7 @@ export class WorldWalker {
   /** Back on the player from as far as they had chosen, at once (behind a dark screen). */
   stepBack(): void {
     this.view.frameRoom(this.room)
-    this.scene.cameras.main.setZoom(preferences.get(this.scene.game) ?? 1)
+    this.applyZoom()
     this.snapCamera()
   }
 
@@ -244,7 +256,7 @@ export class WorldWalker {
   frame(fromX: number, fromY: number, x: number, y: number, ratio: number) {
     const camera = this.scene.cameras.main
     const before = camera.zoom
-    const zoom = clampZoom(before * ratio)
+    const zoom = clampZoom(before * ratio, this.farZoom)
     if (zoom === before && x === fromX && y === fromY) return
     this.stopFollowing()
     if (zoom !== before) {
