@@ -314,6 +314,11 @@ export class Player implements NameNeighbour {
     return this.doll.pointOf(name)
   }
 
+  /** Where a point of a frame (from 0) of a cycle is (world px), facing as he does now, whatever frame is on show. */
+  pointOfCycle(cycle: CharacterCycle, index: number, name: string): DollPoint | undefined {
+    return this.doll.pointOfCycle(cycle, this.facing, index, name)
+  }
+
   /** Where the edge of the axe is on the frame it bites, facing the way he faces now (world px). */
   get axeEdge(): DollPoint | undefined {
     return axeEdgeOf(this.doll, this.facing)

@@ -71,6 +71,8 @@ export const CHARACTER_CYCLE = {
   gallop: 'galopar',
   /** Blowing the horse's whistle. */
   whistle: 'apitar',
+  /** A dish tossed up, caught, one bite and chewed (`constants/meals.ts`). */
+  eat: 'comer',
 } as const
 export type CharacterCycle = (typeof CHARACTER_CYCLE)[keyof typeof CHARACTER_CYCLE]
 

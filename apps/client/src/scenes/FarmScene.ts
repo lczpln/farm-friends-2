@@ -8,6 +8,7 @@ import { Werewolf } from '../farm/Werewolf'
 import { Nursery } from '../farm/Nursery'
 import { Oven } from '../farm/Oven'
 import { DogNameSheet } from '../farm/DogNameSheet'
+import { MealTime } from '../farm/MealTime'
 import { Monjolo } from '../farm/Monjolo'
 import { Workbench } from '../farm/Workbench'
 import { FarmDecorations } from '../farm/FarmDecorations'
@@ -291,6 +292,7 @@ export class FarmScene extends Phaser.Scene {
   private lastMealBlock?: ReturnType<typeof mealBlock>
   private nursery?: Nursery
   private oven?: Oven
+  private meals?: MealTime
   private bench?: Workbench
   private touch!: FarmTouch
   private sites!: FarmSites
@@ -619,6 +621,7 @@ export class FarmScene extends Phaser.Scene {
       targets: () => this.queue?.targets ?? [],
       putToolAway: () => this.touch.putToolAway(),
       whistle: whistleOf(() => this.horses),
+      eat: (dish, quality) => this.meals?.eat(dish, quality),
       areaTap: () => this.areaControl?.cycle(),
       areaHold: (x, top) => this.areaControl?.openFan(x, top),
       holdSeed: (id) => this.touch.holdSeed(id),
@@ -1060,6 +1063,7 @@ export class FarmScene extends Phaser.Scene {
     )
     this.interior.onPlaced = () => this.decorations?.refresh()
     this.horses = this.makeHorses(session, this.room!)
+    this.meals = this.makeMealTime(session)
     this.setUpActions(session)
     this.setUpEditing(session, pieceImages, shadows)
     if (session.canWork && this.room) {
@@ -1442,6 +1446,29 @@ export class FarmScene extends Phaser.Scene {
       getUp: () => this.decorations?.stand(),
       overhead: () => this.thefts?.overhead ?? NOTHING_OVERHEAD,
       horses: this.horses,
+    })
+  }
+
+  /** Eating a dish from the Bolsa, seen on the farm and in its rooms. */
+  private makeMealTime(session: FarmSession): MealTime {
+    return new MealTime({
+      scene: this,
+      session,
+      store: this.store,
+      player: this.player,
+      walker: this.walker,
+      ui: this.ui,
+      toScreen: (world) => this.space.toScreen(world),
+      canShow: () =>
+        !this.playBlocked && !this.interior?.resting && !this.player.isMounting && this.ui.levelUp.shownLevel === null,
+      onTheirFeet: (run) => {
+        this.decorations?.stand()
+        this.horses.offSaddle(run)
+      },
+      putWorkDown: () => {
+        this.work.update(0, true)
+        this.clearing.update(0, true)
+      },
     })
   }
 
@@ -1896,6 +1923,7 @@ export class FarmScene extends Phaser.Scene {
   /** Pause normal play while disconnected or a farm edit is in progress. */
   private get playBlocked(): boolean {
     return (
+      this.meals?.isEating ||
       this.thefts?.dog?.story.busy ||
       this.dogNameSheet?.busy ||
       this.invitation?.isOpen ||

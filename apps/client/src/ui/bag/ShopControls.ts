@@ -1,7 +1,14 @@
 import Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../../constants/assets'
 import { MYSTERY_COLOUR, PLANK_LOOK, SHOP_TEXT } from '../../constants/shop'
-import { COUNT_FONT_KEY, HUD_FONT_KEY, NAME_FONT_KEY, PLAQUE_FONT_KEY } from '../../constants/entry'
+import {
+  COUNT_FONT_KEY,
+  HUD_FONT_KEY,
+  NAME_FONT_INFO_KEY,
+  NAME_FONT_KEY,
+  PLAQUE_FONT_INFO_KEY,
+  PLAQUE_FONT_KEY,
+} from '../../constants/entry'
 import { FRIENDS_SCENE } from '../../constants/entryArt'
 import { SEED_RECEIPT } from '../../constants/seedReceipt'
 import { BUBBLE_EMPTY } from '../../constants/interaction'
@@ -46,6 +53,12 @@ const WARNING_INK = 0x9d301e
 const rowWidth = 284
 /** An action's label and, under it, what it uses up: both clear of the plank's edges. */
 const PLANK_NOTE = { labelY: -8, y: 11 } as const
+/** The fonts whose words stand on their capitals; the others are laid by their ink. */
+const CAPITALS: Readonly<Record<string, string>> = {
+  [LABEL_FONT_KEY]: LABEL_FONT_INFO_KEY,
+  [NAME_FONT_KEY]: NAME_FONT_INFO_KEY,
+  [PLAQUE_FONT_KEY]: PLAQUE_FONT_INFO_KEY,
+}
 type Spent = Required<Pick<BagAction, 'cost'>> & Pick<BagAction, 'note'>
 /** Where a reputation tag hangs (#646): beside the quantity or a sale's old price, lower under a description (the quantity row ends before it). */
 const PERK = { x: 243, y: 298, describedY: 324, spreadY: 321, besideMax: 95, packedGap: 22 } as const
@@ -283,7 +296,8 @@ export class ShopControls {
     const word = this.scene.add.bitmapText(0, 0, font, value)
     if (word.width > max) word.setLetterSpacing(-1)
     // Words stand on one baseline: a "q" or a "ç" must not lift its line off the others. A lone sign (the stepper's) has none.
-    if (font === LABEL_FONT_KEY && /[\p{L}\d]/u.test(value)) centreCapitalsOn(word, LABEL_FONT_INFO_KEY, x, y)
+    const info = CAPITALS[font]
+    if (info && /[\p{L}\d]/u.test(value)) centreCapitalsOn(word, info, x, y)
     else centreInkOn(word, x, y)
     if (word.width > max) word.setScale(max / word.width, 1)
     return word

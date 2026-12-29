@@ -2,7 +2,7 @@
 import { type Stamp, setOff, stamp } from './fases-kit'
 import type { Icon } from './icons-build'
 import { type Pt, ball, box, canvas, leaf, line, nudge, put, speck, tiltedBall, tube } from './icon-kit'
-import { fishTail, heap, plate, rice, vessel } from './louca'
+import { fishTail, heap, moved, plate, rice, sweetJar, vessel } from './louca'
 import type { Canvas } from './painter'
 
 /** A slice of radish: pink round, white inside. */
@@ -328,7 +328,7 @@ function macarronada(): Canvas {
   return c
 }
 
-/** Pale green pancakes rolled flat, tomato sauce poured across them. */
+/** Pale green pancakes rolled flat, a pale cream with green specks poured across them. */
 function panquecaDeEspinafre(): Canvas {
   const c = canvas()
   plate(c, 16, 21, 15, 8)
@@ -352,7 +352,7 @@ function panquecaDeEspinafre(): Canvas {
       c,
       (layer) => {
         const x = [17.6, 15.6, 18][k]!
-        ball(layer, x, y, 7.4, 2.4, 'fruta', { base: 1, range: 1 })
+        ball(layer, x, y, 7.4, 2.4, 'palha', { base: 3, range: 1 })
         for (const [dx, h] of [
           [-5, 2],
           [-4, 3],
@@ -362,9 +362,9 @@ function panquecaDeEspinafre(): Canvas {
           [4, 3],
           [5, 2],
         ] as const)
-          for (let n = 0; n < h; n++) put(layer, x + dx, y + 1 + n, 'fruta', n === h - 1 ? -1 : 0)
+          for (let n = 0; n < h; n++) put(layer, x + dx, y + 1 + n, 'palha', n === h - 1 ? 1 : 2)
       },
-      ['fruta', -3],
+      ['folha', -3],
     )
   for (const [x, y] of [
     [13, 7],
@@ -377,8 +377,8 @@ function panquecaDeEspinafre(): Canvas {
     [18, 21],
     [22, 20],
   ] as const) {
-    put(c, x, y, 'algodao', 3)
-    put(c, x + 1, y, 'algodao', 1)
+    put(c, x, y, 'folha', 0)
+    put(c, x + 1, y, 'folha', 2)
   }
   return c
 }
@@ -564,33 +564,14 @@ function arrozComLentilha(): Canvas {
 }
 
 /** A jar of dark jelly under a cloth, three jabuticabas beside it. */
-function geleiaDeJabuticaba(): Canvas {
+function geleiaDeJabuticaba(isAlone = false): Canvas {
   const c = canvas()
-  const [left, right] = [4, 21]
-  for (let y = 9; y <= 28; y++)
-    for (let x = left; x <= right; x++) {
-      const u = ((x - left) / (right - left)) * 2 - 1
-      if ((y === 28 || y === 9) && Math.abs(u) > 0.86) continue
-      const glass = y < 12 || y > 27
-      if (glass) put(c, x, y, 'agua-brilho', u < -0.4 ? 2 : u < 0.4 ? 1 : 0)
-      else put(c, x, y, 'uva', (u < -0.5 ? 1 : u < 0.45 ? 0 : -2) + (y < 13 ? 1 : 0))
-    }
-  line([left + 2, 13], [left + 2, 24], (x, y) => put(c, x, y, 'uva', y === 21 ? 0 : 3))
-  // its label
-  for (let y = 17; y < 24; y++)
-    for (let x = 9; x < 18; x++) put(c, x, y, 'palha', y === 17 || x === 9 ? 3 : y === 23 || x === 17 ? 1 : 2)
-  ball(c, 13.4, 20.4, 2.4, 2.4, 'uva', { base: -1, range: 2, glint: ['algodao', 1] })
-  // the cloth and its string
-  setOff(c, (layer) => {
-    for (let y = 3; y < 10; y++)
-      for (let x = left - 2; x <= right + 2; x++) {
-        const edge = y < 4 ? 3 : y < 7 ? 1 : y === 9 ? ((x >> 1) % 2 ? 9 : 0) : 0
-        if (x < left - 2 + edge || x > right + 2 - edge) continue
-        const check = ((x >> 1) + (y >> 1)) % 2
-        put(layer, x, y, check ? 'uva' : 'algodao', (check ? 2 : 2) + (y > 7 ? -1 : 0) + (x > 17 ? -1 : 0))
-      }
-    for (let x = left - 1; x <= right + 1; x++) put(layer, x, 7, 'palha', x < 12 ? 1 : -1)
+  sweetJar(c, {
+    sweet: 'uva',
+    cloth: 'uva',
+    mark: (over) => ball(over, 13.4, 20.4, 2.4, 2.4, 'uva', { base: -1, range: 2, glint: ['algodao', 1] }),
   })
+  if (isAlone) return moved(c, 3)
   for (const [x, y] of [
     [26.5, 20],
     [21.5, 25.5],
@@ -604,7 +585,8 @@ export const ICONS: readonly Icon[] = [
   ['arroz-feijao-e-couve', 'Arroz, feijão e couve', arrozFeijaoECouve],
   ['jilo-frito', 'Jiló frito', jiloFrito],
   ['peixe-com-salada', 'Peixe com salada', peixeComSalada],
-  ['geleia-de-jabuticaba', 'Geleia de jabuticaba', geleiaDeJabuticaba],
+  ['geleia-de-jabuticaba', 'Geleia de jabuticaba', () => geleiaDeJabuticaba()],
+  ['geleia-de-jabuticaba-na-mao', 'Geleia de jabuticaba na mão', () => geleiaDeJabuticaba(true)],
   ['angu-com-ora-pro-nobis', 'Angu com ora-pro-nóbis', anguComOraProNobis],
   ['yakisoba', 'Yakisoba', yakisoba],
   ['macarronada', 'Macarronada', macarronada],

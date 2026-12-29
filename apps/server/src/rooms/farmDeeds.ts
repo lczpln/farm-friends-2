@@ -1,4 +1,5 @@
 import {
+  BODY_DEED,
   barnSize,
   barnStations,
   cellDeed,
@@ -41,7 +42,6 @@ type NothingToSee = (typeof FARM_COMMAND)[
   | 'unship'
   | 'buySeed'
   | 'equipFishingGear'
-  | 'comerFornada'
   | 'cozinhar'
   | 'tirarDoFogao'
   | 'cast'
@@ -68,11 +68,16 @@ type NothingToSee = (typeof FARM_COMMAND)[
   | 'readLetter'
   | 'openGift']
 
+/** A step along both of the ground's axes goes straight down the screen, to whoever is watching (tiles). */
+const TO_THE_VIEWER = 1
+
 /** The farm as the command finds it. */
 export interface DeedScene {
   doc: PlayerDoc
   /** The yard or the building they are in, with what stands there. */
   map: GameMap
+  /** Where the farmer stands (tiles). */
+  standsAt: Vec2
   /** Where a wild thing is worked from. */
   workFootOf: (pieceId: number) => Vec2 | undefined
 }
@@ -126,6 +131,10 @@ export function deedOf(command: PlayerCommand, scene: DeedScene): Told | undefin
       return pieceDeed(THING_DEED.bake, pieceNamed(map, FARM_PIECE.forno), firstInto(command.product))
     case FARM_COMMAND.retirarFornada:
       return pieceDeed(THING_DEED.takeBatch, pieceNamed(map, FARM_PIECE.forno), doc.oven?.product)
+    case FARM_COMMAND.comerFornada: {
+      const { x, y } = scene.standsAt
+      return () => ({ action: BODY_DEED.eat, at: vec2(x + TO_THE_VIEWER, y + TO_THE_VIEWER), itemId: command.product })
+    }
     case FARM_COMMAND.alimentar:
       return 'coop' in command.target
         ? henDeed(THING_DEED.feed, scene, command.target.coop)

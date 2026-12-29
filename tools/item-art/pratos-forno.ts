@@ -17,7 +17,7 @@ import {
   toneOf,
   tube,
 } from './icon-kit'
-import { fishTail, heap, plate, rice, tin, vessel } from './louca'
+import { fishTail, heap, moved, plate, rice, sweetJar, tin, vessel } from './louca'
 import type { Canvas } from './painter'
 
 const SEEDS: Stamp = { rows: ['ab', '.c'], legend: { a: ['algodao', 2], b: ['palha', 2], c: ['madeira-escura', -3] } }
@@ -339,7 +339,7 @@ function pimentaoRecheado(): Canvas {
 }
 
 /** A baguette cut through, garlic butter and parsley in every cut, a head of garlic beside it. */
-function paoDeAlho(): Canvas {
+function paoDeAlho(isAlone = false): Canvas {
   const c = canvas()
   tube(c, [6.5, 21], [25, 8.6], 5.4, 5, 'laranja', { base: 0, range: 2, round: true })
   for (let k = 0; k < 5; k++) {
@@ -360,6 +360,7 @@ function paoDeAlho(): Canvas {
   }
   for (let y = 0; y < 32; y++)
     for (let x = 0; x < 32; x++) if (c.px[y]?.[x]?.[0] === 'laranja' && speck(x, y, 9, 9)) nudge(c, x, y, 1)
+  if (isAlone) return c
   setOff(c, (layer) => {
     for (const [x, rx, base] of [
       [21.4, 3, 0],
@@ -930,7 +931,7 @@ function biscoitoDeGengibre(): Canvas {
 }
 
 /** Toasted cheese over a whole dish, three rounds of air potato showing at the front, a raw one beside it. */
-function caraDoArGratinado(): Canvas {
+function caraDoArGratinado(isAlone = false): Canvas {
   const c = canvas()
   vessel(c, {
     at: [14, 13.6],
@@ -963,6 +964,7 @@ function caraDoArGratinado(): Canvas {
     ball(c, x, y, 3.1, 2.3, 'palha', { base: 3, range: 0 })
     line([x - 1, y + 1], [x + 1, y + 1], (px, py) => put(c, px, py, 'palha', 1))
   }
+  if (isAlone) return moved(c, 2)
   // the air potato as it hangs: brown, dull, all flat faces and warts
   setOff(c, (layer) => {
     const { rows, at } = polygonRows([
@@ -1077,7 +1079,40 @@ function roll(c: Canvas, x: number, y: number): void {
   })
 }
 
+/** A small pumpkin's lobes: a crease every few px, curving with the round, lit at its left. */
+function lobes(c: Canvas, cx: number, cy: number, rx: number, ry: number, at: readonly number[]): void {
+  for (const k of at)
+    for (let y = Math.ceil(cy - ry) + 1; y < cy + ry - 1; y++) {
+      const x = Math.round(cx + rx * k * Math.sqrt(Math.max(0, 1 - ((y + 0.5 - cy) / ry) ** 2)))
+      nudge(c, x, y, -2)
+      nudge(c, x - 1, y, 1)
+    }
+}
+
+/** A jar of pumpkin sweet under a cloth, a small pumpkin beside it. */
+function doceDeAbobora(isAlone = false): Canvas {
+  const c = canvas()
+  sweetJar(c, {
+    sweet: 'laranja',
+    cloth: 'hera',
+    mark: (over) => {
+      ball(over, 13.4, 21, 3, 2.2, 'laranja', { base: -1, range: 1 })
+      put(over, 13, 18, 'folha', -1)
+      put(over, 13, 21, 'laranja', -3)
+    },
+  })
+  if (isAlone) return moved(c, 3)
+  setOff(c, (layer) => {
+    ball(layer, 24.4, 23.6, 6.4, 5.4, 'laranja', { base: 0, range: 2 })
+    lobes(layer, 24.4, 23.6, 6.4, 5.4, [-0.5, 0.05, 0.6])
+    tube(layer, [24.4, 19], [26, 15.6], 1.4, 1.1, 'folha', { base: 0, range: 1 })
+  })
+  return c
+}
+
 export const ICONS: readonly Icon[] = [
+  ['doce-de-abobora', 'Doce de abóbora', () => doceDeAbobora()],
+  ['doce-de-abobora-na-mao', 'Doce de abóbora na mão', () => doceDeAbobora(true)],
   ['legumes-assados', 'Legumes assados', legumesAssados],
   ['pao-caseiro', 'Pão caseiro', paoCaseiro],
   ['quibe-de-abobora', 'Quibe de abóbora', quibeDeAbobora],
@@ -1085,7 +1120,8 @@ export const ICONS: readonly Icon[] = [
   ['cuca-de-uva', 'Cuca de uva', cucaDeUva],
   ['torta-de-morango', 'Torta de morango', tortaDeMorango],
   ['pimentao-recheado', 'Pimentão recheado', pimentaoRecheado],
-  ['pao-de-alho', 'Pão de alho', paoDeAlho],
+  ['pao-de-alho', 'Pão de alho', () => paoDeAlho()],
+  ['pao-de-alho-na-mao', 'Pão de alho na mão', () => paoDeAlho(true)],
   ['pudim-de-leite', 'Pudim de leite', pudimDeLeite],
   ['berinjela-a-parmegiana', 'Berinjela à parmegiana', berinjelaAParmegiana],
   ['pizza-de-rucula', 'Pizza de rúcula', pizzaDeRucula],
@@ -1097,7 +1133,8 @@ export const ICONS: readonly Icon[] = [
   ['pao-de-graos', 'Pão de grãos', paoDeGraos],
   ['pintado-na-telha', 'Pintado na telha', pintadoNaTelha],
   ['biscoito-de-gengibre', 'Biscoito de gengibre', biscoitoDeGengibre],
-  ['cara-do-ar-gratinado', 'Cará-do-ar gratinado', caraDoArGratinado],
+  ['cara-do-ar-gratinado', 'Cará-do-ar gratinado', () => caraDoArGratinado()],
+  ['cara-do-ar-gratinado-na-mao', 'Cará-do-ar gratinado na mão', () => caraDoArGratinado(true)],
   ['matrinxa-assada', 'Matrinxã assada', matrinxaAssada],
   ['pao-de-cara', 'Pão de cará', paoDeCara],
 ]

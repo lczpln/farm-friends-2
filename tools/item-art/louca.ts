@@ -2,9 +2,16 @@
  * What the dish icons are served in and drawn with, so every recipe reads as one set: bowls, plates, pans and trays seen
  * from a little above, and heaps of food lit as one lump.
  */
-import { type Pt, ball, box, line, put, speck, toneOf, tube } from './icon-kit'
-import { type Stamp } from './fases-kit'
+import { type Pt, ball, box, canvas, line, paste, put, speck, toneOf, tube } from './icon-kit'
+import { type Stamp, setOff } from './fases-kit'
 import type { Canvas, Pixel } from './painter'
+
+/** A drawing moved aside: a dish back in the middle once what stood beside it is left out (held in the hand). */
+export function moved(c: Canvas, dx: number): Canvas {
+  const out = canvas()
+  paste(out, c, dx, 0)
+  return out
+}
 
 /** Paints the food inside a vessel's rim: (x, y) the px, (u, v) its place in the opening (-1..1). */
 export type Fill = (x: number, y: number, u: number, v: number) => void
@@ -145,3 +152,39 @@ export const fishTail = (family: string): Stamp => ({
   rows: TAIL_ROWS,
   legend: { l: [family, 2], m: [family, 0], d: [family, -2] },
 })
+
+export interface SweetJar {
+  /** what fills it, and the colour of the checked cloth over its lid */
+  sweet: string
+  cloth: string
+  /** what its label shows, round the label's middle (13.4, 20.4) */
+  mark: (c: Canvas) => void
+}
+
+/** A glass jar of something sweet: its label, the checked cloth tied over the lid; room at the right for the fruit. */
+export function sweetJar(c: Canvas, { sweet, cloth, mark }: SweetJar): void {
+  const [left, right] = [4, 21]
+  for (let y = 9; y <= 28; y++)
+    for (let x = left; x <= right; x++) {
+      const u = ((x - left) / (right - left)) * 2 - 1
+      if ((y === 28 || y === 9) && Math.abs(u) > 0.86) continue
+      const glass = y < 12 || y > 27
+      if (glass) put(c, x, y, 'agua-brilho', u < -0.4 ? 2 : u < 0.4 ? 1 : 0)
+      else put(c, x, y, sweet, (u < -0.5 ? 1 : u < 0.45 ? 0 : -2) + (y < 13 ? 1 : 0))
+    }
+  line([left + 2, 13], [left + 2, 24], (x, y) => put(c, x, y, sweet, y === 21 ? 0 : 3))
+  for (let y = 17; y < 24; y++)
+    for (let x = 9; x < 18; x++) put(c, x, y, 'palha', y === 17 || x === 9 ? 3 : y === 23 || x === 17 ? 1 : 2)
+  mark(c)
+  // the cloth and its string
+  setOff(c, (layer) => {
+    for (let y = 3; y < 10; y++)
+      for (let x = left - 2; x <= right + 2; x++) {
+        const edge = y < 4 ? 3 : y < 7 ? 1 : y === 9 ? ((x >> 1) % 2 ? 9 : 0) : 0
+        if (x < left - 2 + edge || x > right + 2 - edge) continue
+        const check = ((x >> 1) + (y >> 1)) % 2
+        put(layer, x, y, check ? cloth : 'algodao', 2 + (y > 7 ? -1 : 0) + (x > 17 ? -1 : 0))
+      }
+    for (let x = left - 1; x <= right + 1; x++) put(layer, x, 7, 'palha', x < 12 ? 1 : -1)
+  })
+}

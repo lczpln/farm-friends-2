@@ -2,7 +2,7 @@
 import { type Stamp, setOff, stamp } from './fases-kit'
 import type { Icon } from './icons-build'
 import { type Pt, ball, box, canvas, leaf, line, nudge, polygonRows, put, speck, tiltedBall, tube } from './icon-kit'
-import { bead, heap, rice, spoon, vessel } from './louca'
+import { bead, heap, moved, rice, spoon, vessel } from './louca'
 import type { Canvas } from './painter'
 
 /** The darker far side and the shaded right of a soup: how far a px of its surface is from its middle tone. */
@@ -416,7 +416,7 @@ function missoshiru(): Canvas {
   return c
 }
 
-function caldoDeMandioca(): Canvas {
+function caldoDeMandioca(isAlone = false): Canvas {
   const c = canvas()
   for (const x of [1, 2, 3, 24, 25, 26]) put(c, x, 14, 'ferro', 2)
   for (const x of [1, 26]) for (const y of [15, 16, 17]) put(c, x, y, 'ferro', -1)
@@ -446,6 +446,7 @@ function caldoDeMandioca(): Canvas {
     put(c, x + 1, y, 'folha', -1)
     put(c, x, y - 1, 'grama', 2)
   }
+  if (isAlone) return moved(c, 2)
   // a piece of the root it is made of: brown bark, white inside
   setOff(c, (layer) => {
     tube(layer, [26.5, 20], [18, 26], 3.6, 3.6, 'madeira-escura', { base: 1, range: 2, round: true }, (x, y) => {
@@ -946,7 +947,8 @@ export const ICONS: readonly Icon[] = [
   ['sopa-de-ervilha', 'Sopa de ervilha', sopaDeErvilha],
   ['sopa-de-inhame', 'Sopa de inhame', sopaDeInhame],
   ['missoshiru', 'Missoshiru', missoshiru],
-  ['caldo-de-mandioca', 'Caldo de mandioca', caldoDeMandioca],
+  ['caldo-de-mandioca', 'Caldo de mandioca', () => caldoDeMandioca()],
+  ['caldo-de-mandioca-na-mao', 'Caldo de mandioca na mão', () => caldoDeMandioca(true)],
   ['creme-de-abobora', 'Creme de abóbora', cremeDeAbobora],
   ['sopa-de-cevadinha', 'Sopa de cevadinha', sopaDeCevadinha],
   ['grao-de-bico-refogado', 'Grão-de-bico refogado', graoDeBico],

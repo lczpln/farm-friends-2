@@ -31,6 +31,7 @@ describe('what the others see of an owner at work', () => {
   const sceneIn = (map: GameMap): DeedScene => ({
     doc: newLayoutFarm(worlds, 'farm').doc,
     map,
+    standsAt: { x: 20, y: 20 },
     workFootOf: () => AT,
   })
   const seen = (command: unknown, scene: DeedScene, outcome: unknown = {}) =>
@@ -137,7 +138,9 @@ describe('what the others see of an owner at work', () => {
     const tell = deedOf({ type: 'retirarFornada' }, yard)
     delete yard.doc.oven
     expect(tell?.({ refusal: null })).toEqual({ ...atOven, action: 'takeBatch', itemId: batch.product })
-    expect(seen({ type: 'comerFornada', ...batch }, yard)).toBeUndefined()
+    // Eaten turned to whoever is watching: a step along both axes of the ground goes straight down the screen.
+    const eaten = { action: 'eat', at: { x: 21, y: 21 }, itemId: batch.product }
+    expect(seen({ type: 'comerFornada', ...batch }, yard)).toEqual(eaten)
   })
 
   it('says nothing of what shows nothing in the world', () => {
