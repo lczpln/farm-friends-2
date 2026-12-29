@@ -146,6 +146,8 @@ export class Saddle {
     const { horse, leap } = this
     if (!horse) return foot.depth
     if (!leap) {
+      // Until its rider is dressed there is nobody to see, or a horse would come onto the map alone.
+      horse.setVisible(this.doll.sprite.visible)
       horse.place(foot, lift)
       return foot.depth + RIDING_DEPTH_STEP
     }

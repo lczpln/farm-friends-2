@@ -42,12 +42,27 @@ describe('getting off a horse (#888)', () => {
     expect(apart(farmer, tree)).toBeLessThan(apart(at, tree))
   })
 
-  it('lands on the other side when something stands on the near one', () => {
+  it('lands at its tail when something stands on the near side, not where the horse would hide the farmer', () => {
     const at = { x: 12, y: 12 }
     const grid = new CollisionGrid(24, 24)
     block(grid, 12.5, 12.5, 14, 14)
     const { farmer } = getOff({ grid }, at, 'right')
-    expect(farmer.x + farmer.y).toBeLessThan(at.x + at.y)
+    expect(apart(farmer, at)).toBeCloseTo(STEP_DOWN_TILES)
+    // Nearer the viewer than the horse.
+    expect(farmer.x + farmer.y).toBeGreaterThan(at.x + at.y)
+    // Left of a horse that looks right on the screen.
+    expect(farmer.x - farmer.y).toBeLessThan(at.x - at.y)
+  })
+
+  it('is seen beside a horse that looks at the water it was ridden up to', () => {
+    const at = { x: 12, y: 12 }
+    const grid = new CollisionGrid(24, 24)
+    block(grid, 0, 13, 24, 24)
+    block(grid, 13, 12, 14, 13)
+    const { farmer } = getOff({ grid }, at, 'down-left', { x: 12, y: 13.5 })
+    expect(apart(farmer, at)).toBeCloseTo(STEP_DOWN_TILES)
+    // No further from the viewer than the horse.
+    expect(farmer.x + farmer.y).toBeCloseTo(at.x + at.y)
   })
 
   it('never leaves the horse in the garden: it walks out of the gate and the farmer stays', () => {

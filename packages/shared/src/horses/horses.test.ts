@@ -35,8 +35,10 @@ const LATER = NOON + 60_000
 type Doc = ReturnType<typeof farmer>
 const ask = (doc: Doc, request: StableRequest, { now = NOON, atPost = true } = {}) =>
   askAtStable(doc, request, now, atPost, STABLE)
-const buyHorse = (doc: Doc, horse: HorseId, when?: Parameters<typeof ask>[2]) => ask(doc, { action: 'buy', horse }, when)
-const takeHorse = (doc: Doc, horse: HorseId, when?: Parameters<typeof ask>[2]) => ask(doc, { action: 'take', horse }, when)
+const buyHorse = (doc: Doc, horse: HorseId, when?: Parameters<typeof ask>[2]) =>
+  ask(doc, { action: 'buy', horse }, when)
+const takeHorse = (doc: Doc, horse: HorseId, when?: Parameters<typeof ask>[2]) =>
+  ask(doc, { action: 'take', horse }, when)
 
 function farmer(level: number, reis = 1_000_000) {
   const doc = createPlayerDoc({

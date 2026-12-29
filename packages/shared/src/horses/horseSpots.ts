@@ -27,8 +27,12 @@ export interface GotOff {
   farmer: Vec2
 }
 
+/** Of two sides about as near what one gets off for, the one in sight wins: so much of a tile for each nearer the viewer. */
+const SEEN_COUNTS = 0.5
 const QUARTER_TURN = 2
 const HALF_TURN = 4
+/** Round the horse's back: by its tail on either side, then straight behind it. */
+const BACK_TURNS = [3, -3, HALF_TURN] as const
 const SIDES_FROM_THE_FRONT = [0, 1, -1, 2, -2, 3, -3, HALF_TURN] as const
 
 /** Whether a horse may be left at this point of the ground. */
@@ -67,16 +71,19 @@ export function getOff(ground: HorseGround, at: Vec2, facing: Facing, towards?: 
 }
 
 /**
- * Beside the horse: the side of what they get off for or, for nothing in particular, the one nearer the viewer, so the
- * farmer is seen coming down; then the other, then behind.
+ * Beside the horse: the side nearer the viewer, so the farmer is seen coming down, or that of what they get off for.
+ * With no room there, wherever round its back is nearest the viewer: straight behind it the horse hides them, as if they
+ * had never got off.
  */
 function stepDownSpot(grid: CollisionGrid, horse: Vec2, facing: Facing, towards?: Vec2): Vec2 {
-  const beside = (eighths: number): Vec2 => {
+  const at = (eighths: number): Vec2 => {
     const direction = tileDirectionOf(turnedFacing(facing, eighths), vec2())
     return vec2(horse.x + direction.x * STEP_DOWN_TILES, horse.y + direction.y * STEP_DOWN_TILES)
   }
-  const farness = ({ x, y }: Vec2) => (towards ? Math.hypot(towards.x - x, towards.y - y) : -(x + y))
-  const sides = [beside(QUARTER_TURN), beside(-QUARTER_TURN)].sort((a, b) => farness(a) - farness(b))
-  const free = [...sides, beside(HALF_TURN)].find((spot) => isLineClear(grid, horse, spot))
-  return free ?? vec2(horse.x, horse.y)
+  const depth = ({ x, y }: Vec2) => -(x + y)
+  const farness = (spot: Vec2) =>
+    (towards ? Math.hypot(towards.x - spot.x, towards.y - spot.y) : 0) + depth(spot) * SEEN_COUNTS
+  const sides = [at(QUARTER_TURN), at(-QUARTER_TURN)].sort((a, b) => farness(a) - farness(b))
+  const roundBack = [...sides, ...BACK_TURNS.map(at)].sort((a, b) => depth(a) - depth(b))
+  return [sides[0]!, ...roundBack].find((spot) => isLineClear(grid, horse, spot)) ?? vec2(horse.x, horse.y)
 }
