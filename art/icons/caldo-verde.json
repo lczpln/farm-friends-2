@@ -1,0 +1,62 @@
+{
+ "id": "caldo-verde",
+ "label": "Caldo verde",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao+2",
+   "B": "@folha-clara+1",
+   "C": "@folha-clara+2",
+   "D": "@pinho+2",
+   "E": "@pinho+1",
+   "F": "@pinho-1",
+   "G": "@algodao+1",
+   "H": "@algodao",
+   "I": "@folha-clara+3",
+   "J": "@algodao-1",
+   "K": "@algodao-4",
+   "L": "@algodao-2",
+   "M": "@couve",
+   "N": "@couve-1",
+   "O": "@couve-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..............AAAA..............",
+   ".........AAAAAAAAAAAAAA.........",
+   ".......AAABBBBBBBBBBBBAAA.......",
+   "......AACCCCDECCCCEDEECBAA......",
+   ".....AACCCEEFFCEDEFFFFCBBAA.....",
+   "..GGAACCEDFFCCCFFFCCCCEDBBAAGH..",
+   ".GGGGGIIFFCCCDECCCEEDEFFBBHHGHJ.",
+   ".GGKGGGIIICEEFFCEDFFFFEEDHHLKJJ.",
+   ".GKKKGGGIEDFFCCCFFCCEDFFFHLKKKL.",
+   ".HHKKHHGGFFCEDEEDEECFFHHHLLKKLL.",
+   ".JJJLHHHHGGGFFFFFFFGGHHLLLLJLLL.",
+   "..LLLHHHHJJJJJGGGGLLLLLLLLLLLL..",
+   "......MMNNNNNNNNOOOOOOOOOO......",
+   "......MNNNNNNNNOOOOOOOOOOO......",
+   ".......JJJJJJJLLLLLLLLLLL.......",
+   ".......JJJJJJLLLLLLLLLLLL.......",
+   "........JJJJLLLLLLLLLLLL........",
+   ".........JJLLLLLLLLLLLL.........",
+   "...........LLLLLLLLLL...........",
+   "..........JJJLLLLLLLLL..........",
+   "...........JJJLJLLLLL...........",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

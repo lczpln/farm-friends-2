@@ -23,6 +23,7 @@ import {
   type CutResult,
   type Deed,
   type GameMap,
+  type OvenProduct,
   type PlayerCommand,
   type PlayerDoc,
   type ThingDeedAction,
@@ -122,7 +123,7 @@ export function deedOf(command: PlayerCommand, scene: DeedScene): Told | undefin
     case FARM_COMMAND.pegarFuba:
       return pieceDeed(THING_DEED.takeFlour, pieceNamed(map, FARM_PIECE.monjolo), MONJOLO.product)
     case FARM_COMMAND.assar:
-      return pieceDeed(THING_DEED.bake, pieceNamed(map, FARM_PIECE.forno), recipeFor(command.product)?.input)
+      return pieceDeed(THING_DEED.bake, pieceNamed(map, FARM_PIECE.forno), firstInto(command.product))
     case FARM_COMMAND.retirarFornada:
       return pieceDeed(THING_DEED.takeBatch, pieceNamed(map, FARM_PIECE.forno), doc.oven?.product)
     case FARM_COMMAND.alimentar:
@@ -146,6 +147,9 @@ export function beginningOf(command: PlayerCommand, scene: DeedScene): Deed | un
   if (!animal || animal.milk === null) return undefined
   return deedOf(command, scene)?.({ refusal: null })
 }
+
+/** What is seen going into the oven: the first thing of the recipe. */
+const firstInto = (product: OvenProduct) => recipeFor(product)?.ingredients[0]?.itemId
 
 const isSome = (cells: AreaCell[] | undefined): cells is [AreaCell, ...AreaCell[]] => !!cells?.length
 const cellOf = ({ u, v }: AreaCell): AreaCell => ({ u, v })

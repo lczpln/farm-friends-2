@@ -1,0 +1,59 @@
+{
+ "id": "pipoca",
+ "label": "Pipoca",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao+3",
+   "B": "@algodao+2",
+   "C": "@algodao+1",
+   "D": "@madeira",
+   "E": "@algodao",
+   "F": "@milho+1",
+   "G": "@milho",
+   "H": "@algodao-2",
+   "I": "@algodao-1",
+   "J": "@fruta",
+   "K": "@fruta-1",
+   "L": "@fruta+1"
+  },
+  "rows": [
+   "................................",
+   "................AB..............",
+   "...............AABC.............",
+   "..........AB...AABCC............",
+   ".........AABDAABCCECDAB.........",
+   ".........AABDAACEFGDAABC........",
+   ".......AABCCDDCCHEDDAABCC.......",
+   ".......DACEDABDEE.ABDCCECE......",
+   "......ABDCDAABC..AABCDFGDD......",
+   ".....AABCDDAABCD.AABCCDDAB......",
+   ".....ABBDAABCCDAABCCECDAABC.....",
+   "...AABCDDDDCEFDDDDEFDDDDABCC....",
+   "...AACDAAACDHDAABCDDAABCDCECE...",
+   "...CBCDAABCDE.AABCD.AABCDFGEE...",
+   "....EDABBCECDABBCEDABBCECDEEE...",
+   ".....AACCEEDAACCEDAACCEECED.....",
+   ".....BBCCFGDBBECFDBBECFGIE......",
+   "......CEIEEEDCEICEDCEICEED......",
+   "......DDDDDDJDDDDDDDDDDDDK......",
+   "......LLLBCCJJJCCJJKEEEKKE......",
+   ".......LLBCCJJJCCJJKEEEKK.......",
+   ".......LLBBCJJJCCJJKEEKKK.......",
+   ".......LLLBCJJJCCJJKEEKKK.......",
+   ".......LLLBCJJJCCJJKEEKKK.......",
+   ".......LLLBCJJJCCJJKEEKKE.......",
+   "........LLBCJJJCCJJKEEKK........",
+   "........LLBCCJJCCJJEEEKK........",
+   "........LLBCCJJCCJJEEEKK........",
+   "........LLBCCJJCCJJEEKKK........",
+   "........LLLCCJJCCJJEEKKE........",
+   "................................",
+   "................................"
+  ]
+ }
+}

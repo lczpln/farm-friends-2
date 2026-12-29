@@ -1,0 +1,61 @@
+{
+ "id": "doce-de-melancia",
+ "label": "Doce de melancia",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@pinho+1",
+   "B": "@algodao+1",
+   "C": "@fruta+2",
+   "D": "@fruta",
+   "E": "@fruta+3",
+   "F": "@fruta-1",
+   "G": "@fruta+1",
+   "H": "@contorno+1",
+   "I": "@agua-brilho+3",
+   "J": "@agua-brilho+2",
+   "K": "@agua-brilho+1",
+   "L": "@agua-brilho-1",
+   "M": "@agua-brilho",
+   "N": "@agua-brilho-2"
+  },
+  "rows": [
+   "................................",
+   "................AAAAAAAAAAAAA...",
+   ".................BBBBBBBBBBB....",
+   "..................CCCCDDDDDD....",
+   "...................CCCCDDDD.....",
+   "....................CCCDDDD.....",
+   ".............EEEEE...CCDDD......",
+   "............CCCCCF....CDDD......",
+   "...........CEGGGFF.....DD.......",
+   ".......EEEECGGGGFF.EEEEED.......",
+   "......CCCCCCGHGGFFCCCCCF........",
+   "....ICEGGGFEEEEEFCEGGGFFII......",
+   "...IICGHGGCCCCCFFCEEEEEFFII.....",
+   "..IIFCGGGCEGGGFFFCCHCCFFFFII....",
+   "..JJFGDDDCGGGGFFCEGGGFFFFFKK....",
+   "..JJJFFFFCGHGGFFCGGGGFFFFKKL....",
+   "...KJJJJFGDDDDFFCGHGGFFKKKL.....",
+   "...KKKKJJJJJJJJJGDDDDFKLLLL.....",
+   "....KKKMMMMMMLLLLLLLLLLLLL......",
+   ".....MMMMMMMLLLLLLLLLLLLL.......",
+   "......MMMMMLLLLLLLLLLLLL........",
+   "........LLLLLLLLLLLLLL..........",
+   "...........LLLLLLLL.............",
+   "..............KMN...............",
+   "..............KMN...............",
+   "..............KMN...............",
+   "..........KKJKMLNMML............",
+   "........KKKKKKKMMMLLLN..........",
+   "........MMMMMMMLLLNNNN..........",
+   "..........NNNNNNNNNN............",
+   "................................",
+   "................................"
+  ]
+ }
+}

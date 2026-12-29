@@ -1,0 +1,63 @@
+{
+ "id": "bolo-de-laranja",
+ "label": "Bolo de laranja",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@laranja",
+   "B": "@laranja+1",
+   "C": "@milho+3",
+   "D": "@laranja-1",
+   "E": "@laranja-2",
+   "F": "@algodao+2",
+   "G": "@algodao+3",
+   "H": "@algodao-1",
+   "I": "@milho+1",
+   "J": "@algodao+1",
+   "K": "@algodao",
+   "L": "@milho",
+   "M": "@milho-2",
+   "N": "@milho-1",
+   "O": "@milho+2",
+   "P": "@terra-4"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".........AA.........BA..........",
+   "......BBCCCCAD...BBCCCCAD.......",
+   ".....ABCBBCBCDDEBBCBBCBCAD......",
+   ".....BCBBBBBBEEEEEBBBBBBCD......",
+   ".....ACCBCCEEBBAAAEECCBCCDE.....",
+   "....EAACBBEBBCBBBCADECBCDDEF....",
+   "....FEDDCCEBCBBBCBCDECCDDEFF....",
+   "...GFFEEEEACBBBBBBBCDEEEEFFFH...",
+   "...FFFFFFEEACCBCCBCDEEFFFFFFH...",
+   "...GFFFFFFEAACBBCCDDEFFFFFFHH...",
+   "...FFFFFFFFEEDDDDDEEFFFFFHHHH...",
+   "...IIFFFFFJFFEEEEEFFFKKKHHHHH...",
+   "...ILFFFFFFJJJJJJKKKKKKKKHHMM...",
+   "...IIFFFFFJJJJJJJJKKKKKKHHMMM...",
+   "...LIIFFILFJJNJJJKKKKKMKKHMMM...",
+   "...OIIFFIIJJLNJJJNNKKNNKHMMMM...",
+   "..PIIIFIIILJLLJJJNNKKNNNKMMMMP..",
+   ".KKPLIILIILJLLLJLLNNKNNNHMMMPHH.",
+   ".KKPIIIIIIINLLLJLNNNMMNNNMMMPHH.",
+   "..KKPIIIIILLLLLLLLNNMNNNMMMPHH..",
+   "...KKPPIILILNLLLLNNNNNNNNPPHH...",
+   ".....HHPPPPLLLLLLLMMNPPPPHH.....",
+   ".........HHPPPPPPPPPPHH.........",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

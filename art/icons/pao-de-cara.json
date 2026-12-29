@@ -1,0 +1,57 @@
+{
+ "id": "pao-de-cara",
+ "label": "Pão de cará",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@laranja+1",
+   "B": "@palha+2",
+   "C": "@laranja",
+   "D": "@laranja+2",
+   "E": "@palha+3",
+   "F": "@laranja-1",
+   "G": "@terra-4",
+   "H": "@laranja-2",
+   "I": "@algodao+2",
+   "J": "@palha+1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".......ABBACC......AAC..........",
+   "......BDBBAACC...DAAABCC........",
+   ".....ADBEEEBCFF.BBBBBBBBF.......",
+   "....AAAEEEEBBBGBBBEEEEBCFH......",
+   "....AAABBBBCBFGAABEEEBCFFH......",
+   "....CACCBBCFFFGAAABBCCBFHHH.....",
+   "....CCCCCFFFFHGCCCCCCFFHHHH.....",
+   ".....FFFFFFHHHGCCCCFFFHHHH......",
+   "......FFFHHHHH..FFFFFHGGGG......",
+   ".......GGGGGG....HHHGGAACC......",
+   "......AAAAAACC.....GDABBBCCF....",
+   "....ADAAAAAACCCF...DABEEBCCFH...",
+   "...ADAAAIIIIICCFF.ABBEEEEBCFH...",
+   "..AAAAIIIIIIIIIIFHGABEEEBCFFHH..",
+   ".AAAIIIIIJBIIIIIIHHGABBBCFFHHH..",
+   ".AAAIIIIIIIIIJBIIIHGCCCCFFHHH...",
+   ".AAIIIJBIIJBIIIIIIHGCFFFFHHHH...",
+   ".CCIIIIIIIIIIIIJBIHGFFFFHHHH....",
+   ".CCIIJBIIIIIJBIIIIH.HHHHHHH.....",
+   "..FCIIIIJBIIIIIIIH....HHH.......",
+   "...FFIIIIIIIIIJBI...............",
+   "....HFIIIIJBIIIH................",
+   ".....HHHHIIIIHH.................",
+   "........HHHH....................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "id": "cuca-de-uva",
+ "label": "Cuca de uva",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@uva+1",
+   "B": "@uva",
+   "C": "@madeira-2",
+   "D": "@palha+2",
+   "E": "@algodao+2",
+   "F": "@algodao+1",
+   "G": "@uva-1",
+   "H": "@uva-2",
+   "I": "@milho-2",
+   "J": "@madeira+2",
+   "K": "@palha",
+   "L": "@madeira",
+   "M": "@milho+1",
+   "N": "@milho",
+   "O": "@madeira-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   ".................AAAB...AAB.....",
+   "..........CABCDCAAEFGHCAAABGCD..",
+   ".........CAABGCCBBBGHHCAEFGHCI..",
+   "........CAAEFGHCCGHHHCCBGGHHCI..",
+   ".......CCCBGGHCDJCCCCABCHHHCII..",
+   "......AAABCHHCCCCCAAEFGHCCCIII..",
+   ".....AAEFGHCCAAABCBBBGHHCIIIII..",
+   "....CBBBGHHCAAEFGHCGHHHCIIIIII..",
+   "...DDCGHHHCCBBBGHHCCCCCIIIIIII..",
+   "..DKLKCCCCDJCGHHHCDJKLIIIIIIII..",
+   ".MNNNNNNNDNDNCCCCNNDNIIIIIIIII..",
+   ".MNNNNNNNNNNNNNNNNNNNIIIIIIII...",
+   ".MNNNNNNNNNNNNNNABNNNIIIIIII....",
+   ".MNNNABNNNNNNNNNBGNNNIIIIII.....",
+   ".MNNNBGNNNNABNNNNNNNNIIIII......",
+   ".MNNNNNNNNNBGNNNNNNNNIIII.......",
+   ".MNNNNNNNNNNNNNNNNNNNIII........",
+   ".MNNNNNNNNNNNNNNNNNNNII.........",
+   ".LLLLLLLLLLLLLLLLLLLLI..........",
+   ".OOOOOOOOOOOOOOOOOOOO...........",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

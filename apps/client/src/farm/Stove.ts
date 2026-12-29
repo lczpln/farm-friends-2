@@ -1,4 +1,4 @@
-import { panLoadOf, STOVE_SIDE, type StoveRecipe, type UsePlace } from '@ff2/shared'
+import { STOVE_SIDE, type StoveRecipe, type UsePlace } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PAN_STEAM } from '../constants/ambient'
 import { SOUND } from '../constants/audio'
@@ -8,7 +8,7 @@ import type { PieceLight } from '../constants/lighting'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import type { ChosenAction } from '../interaction/Interactable'
-import { stoveView } from '../ui/StoveBook'
+import { recipeBook } from '../ui/RecipeBook'
 import { ChimneySmoke } from '../world/ChimneySmoke'
 import { pieceCoversPoint } from '../world/pieceOpacity'
 import { RisingPuffs } from '../world/RisingPuffs'
@@ -115,7 +115,8 @@ export class Stove extends CookingPlace {
 
   protected book() {
     const { session, ui } = this.parts
-    return stoveView(
+    return recipeBook(
+      'stove',
       session.store.doc,
       (recipe) => {
         ui.bag.close()
@@ -125,10 +126,8 @@ export class Stove extends CookingPlace {
     )
   }
 
-  private cook({ product, ingredients }: StoveRecipe): void {
-    // The Bolsa may have changed on the way: what goes in is what it holds as he gets there, as the server sees it.
-    const load = panLoadOf(this.parts.session.store.doc.inventory, ingredients)
-    if (this.start({ type: COOKING_PLACE.stove.start, product }, load?.taken ?? [])) this.getItGoing()
+  private cook(recipe: StoveRecipe): void {
+    if (this.start({ type: COOKING_PLACE.stove.start, product: recipe.product }, recipe)) this.getItGoing()
   }
 
   /** One gesture after the other. Walking away ends them: the dish cooks by itself. */
