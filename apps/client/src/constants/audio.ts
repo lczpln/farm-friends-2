@@ -247,6 +247,8 @@ export interface SpeechSound {
 export const SPEECH_SOUNDS: readonly SpeechSound[] = [
   // Guilherme's "Iiirrrí!" (#888): the horses' own neigh.
   { word: /^i{2,}r{2,}í$/iu, id: SOUND.neigh, gain: 0.4, ms: 1200 },
+  // Patricia's "Atchim!", also when her mother tells of it. The one the cat gives her sounds by itself (VillageCatFigure).
+  { word: /^atchim$/iu, id: SOUND.sneeze, gain: 0.8, ms: 800 },
 ]
 
 /** Day ambience per biome (amb_<biome>). */
