@@ -40,8 +40,46 @@ BUILDS = {
         hind=dict(x=0.28, y=0.54, hip=1.0, knee=0.53, r=(0.28, 0.17, 0.145)),
         hoof=0.17, tuft=True, seat=(0.0, 1.55),
     ),
+    # Cleiton, the colt: all legs, a small round barrel, ears too long for him and a mane that still stands like a brush
+    "cleiton": dict(
+        size=1.14, mane="brush", star="star", nostril=-0.03, bow=42,
+        body=[(0.66, 1.56, 0.16, 0.18), (0.6, 1.55, 0.34, 0.34), (0.42, 1.51, 0.46, 0.43), (0.12, 1.47, 0.48, 0.43),
+              (-0.16, 1.47, 0.48, 0.43), (-0.4, 1.51, 0.43, 0.42), (-0.6, 1.56, 0.34, 0.36), (-0.7, 1.58, 0.18, 0.2)],
+        neck=[(-0.38, 1.64, 0.31, 0.36), (-0.54, 1.88, 0.27, 0.3), (-0.64, 2.1, 0.24, 0.26), (-0.7, 2.24, 0.21, 0.22)],
+        head=[(-0.54, 2.32, 0.2, 0.23), (-0.68, 2.34, 0.33, 0.35), (-0.9, 2.27, 0.34, 0.35), (-1.1, 2.15, 0.26, 0.26)],
+        muzzle=[(-1.04, 2.18, 0.245, 0.25), (-1.2, 2.08, 0.245, 0.22), (-1.32, 2.02, 0.21, 0.17), (-1.38, 2.0, 0.12, 0.09)],
+        poll=(-0.66, 2.46), eye=(0.29, -1.02, 2.31), ear=0.4,
+        front=dict(x=0.24, y=-0.4, hip=1.4, knee=0.74, r=(0.18, 0.13, 0.105)),
+        hind=dict(x=0.25, y=0.44, hip=1.42, knee=0.78, r=(0.23, 0.135, 0.105)),
+        hoof=0.13, tuft=False, seat=(0.0, 1.89),
+    ),
+    # Jurandir, the Mangalarga: long in the leg, the neck arched and held high, dapples over the barrel, a tail to the ground
+    "jurandir": dict(
+        size=1.2, mane="long", star=None, nostril=-0.03, bow=30, dapples=True,
+        body=[(0.92, 1.5, 0.2, 0.24), (0.84, 1.49, 0.38, 0.39), (0.6, 1.46, 0.5, 0.47), (0.2, 1.42, 0.51, 0.46),
+              (-0.18, 1.42, 0.5, 0.46), (-0.5, 1.47, 0.47, 0.47), (-0.76, 1.53, 0.38, 0.42), (-0.88, 1.56, 0.2, 0.24)],
+        neck=[(-0.5, 1.66, 0.35, 0.44), (-0.76, 1.94, 0.31, 0.38), (-0.92, 2.22, 0.26, 0.32), (-0.96, 2.42, 0.22, 0.25)],
+        head=[(-0.8, 2.5, 0.18, 0.22), (-0.95, 2.51, 0.3, 0.33), (-1.18, 2.4, 0.32, 0.34), (-1.4, 2.22, 0.25, 0.26)],
+        muzzle=[(-1.34, 2.26, 0.245, 0.25), (-1.52, 2.1, 0.245, 0.23), (-1.66, 2.0, 0.215, 0.18), (-1.73, 1.96, 0.12, 0.1)],
+        poll=(-0.94, 2.64), eye=(0.27, -1.3, 2.44), ear=0.28,
+        front=dict(x=0.27, y=-0.56, hip=1.34, knee=0.7, r=(0.22, 0.155, 0.13)),
+        hind=dict(x=0.28, y=0.62, hip=1.36, knee=0.74, r=(0.28, 0.16, 0.13)),
+        hoof=0.155, tuft=False, seat=(0.0, 1.87),
+    ),
+    # Wanderlei, the Quarter Horse: the biggest, all chest and hindquarters over legs made to run
+    "wanderlei": dict(
+        size=1.3, mane="long", star="star", nostril=0.02, bow=14,
+        body=[(0.98, 1.46, 0.24, 0.28), (0.9, 1.45, 0.45, 0.45), (0.64, 1.42, 0.57, 0.53), (0.2, 1.37, 0.51, 0.48),
+              (-0.18, 1.37, 0.51, 0.49), (-0.52, 1.41, 0.54, 0.53), (-0.8, 1.46, 0.45, 0.47), (-0.94, 1.49, 0.24, 0.28)],
+        neck=[(-0.52, 1.58, 0.4, 0.48), (-0.82, 1.78, 0.35, 0.42), (-1.04, 1.98, 0.29, 0.35), (-1.14, 2.12, 0.24, 0.27)],
+        head=[(-0.98, 2.18, 0.2, 0.24), (-1.13, 2.19, 0.32, 0.36), (-1.36, 2.09, 0.34, 0.37), (-1.58, 1.92, 0.27, 0.28)],
+        muzzle=[(-1.52, 1.95, 0.265, 0.27), (-1.7, 1.81, 0.265, 0.25), (-1.84, 1.72, 0.235, 0.2), (-1.91, 1.69, 0.13, 0.1)],
+        poll=(-1.12, 2.34), eye=(0.29, -1.5, 2.15), ear=0.26,
+        front=dict(x=0.29, y=-0.58, hip=1.26, knee=0.64, r=(0.27, 0.18, 0.145)),
+        hind=dict(x=0.31, y=0.68, hip=1.28, knee=0.68, r=(0.35, 0.185, 0.145)),
+        hoof=0.17, tuft=False, seat=(0.0, 1.84),
+    ),
 }
-
 
 
 def scaled(b):
@@ -57,11 +95,21 @@ def scaled(b):
 
 HOOF_Z = 0.09            # the foot of a leg's lower bone: the middle of its hoof
 
-# The gaits: where in the cycle each hoof lands (0..1), the share of it spent on the ground, and how the body goes with it.
+# The gaits: where in the cycle each hoof lands (0..1), the share of it spent on the ground, and how the body goes with it:
+# up and down `beats` times a cycle, lowest at `low`, the nose furthest down at `dips`.
 GAITS = {
     # a short, quick trot: the legs go in diagonal pairs, both off the ground between one and the other
     "robson": dict(lands=dict(fl=0.0, hr=0.0, fr=0.5, hl=0.5), ground=0.42, reach=0.34, lift=dict(f=0.36, h=0.24),
-                   bob=0.085, beats=2, pitch=2.5, nod=5, tail=16),
+                   bob=0.085, beats=2, low=0.21, dips=0.125, pitch=2.5, nod=5, tail=16),
+    # a canter in three beats and a hop, rocking: one hind leg, the other with the front one across from it, the last front one
+    "cleiton": dict(lands=dict(hl=0.0, hr=0.26, fl=0.26, fr=0.5), ground=0.34, reach=0.42, lift=dict(f=0.42, h=0.3),
+                    bob=0.13, beats=1, low=0.42, dips=0.6, pitch=7, nod=8, tail=20),
+    # the marcha: four even beats, two or three feet always down, so the back hardly moves and the rider's coffee stays in its cup
+    "jurandir": dict(lands=dict(hl=0.0, fl=0.22, hr=0.5, fr=0.72), ground=0.58, reach=0.4, lift=dict(f=0.4, h=0.22),
+                     bob=0.022, beats=2, low=0.2, dips=0.12, pitch=0.8, nod=4, tail=9),
+    # a long, low gallop: the hind legs push, the front ones reach far out, and all four gather under him in the air
+    "wanderlei": dict(lands=dict(hl=0.0, hr=0.1, fl=0.34, fr=0.46), ground=0.27, reach=0.74, lift=dict(f=0.44, h=0.34),
+                      bob=0.12, beats=1, low=0.34, dips=0.55, pitch=8, nod=9, tail=24),
 }
 
 
@@ -122,6 +170,8 @@ def model(arm, b):
     legs(arm, b)
     face(arm, b)
     hair(arm, b)
+    if b.get("dapples"):
+        dapples(arm, b)
     tack(arm, b)
 
 
@@ -145,19 +195,26 @@ def face(arm, b):
     (tip_y, tip_z, tip_w, tip_h) = b["muzzle"][2]
     for side, sx, hand in (("l", 1, "e"), ("r", -1, "d")):
         bind(ellipsoid(f"olho.{side}", (0.06, 0.06, 0.085), (sx * ex, ey, ez), f"olho-{hand}", 8, 6), arm, "head")
-        bind(ellipsoid(f"narina.{side}", (0.05, 0.05, 0.05), (sx * tip_w * 0.62, tip_y - 0.13, tip_z + tip_h * 0.72), f"narina-{hand}", 8, 6),
+        bind(ellipsoid(f"narina.{side}", (0.05, 0.05, 0.05), (sx * tip_w * 0.62, tip_y - b.get("nostril", 0.13), tip_z + tip_h * 0.72), f"narina-{hand}", 8, 6),
              arm, "head")
         root, tip = Vector((sx * 0.17, poll_y, poll_z + 0.02)), Vector((sx * 0.25, poll_y - 0.03, poll_z + 0.06 + b["ear"]))
         bind(capsule(f"orelha.{side}", root, tip, 0.15, 0.075, "pelo", 10), arm, f"ear.{side}")
         bind(capsule(f"orelha.dentro.{side}", root + Vector((0, -0.07, 0.05)), root.lerp(tip, 0.8) + Vector((0, -0.06, 0)),
                      0.085, 0.045, "orelha-dentro", 8), arm, f"ear.{side}")
-    # a blaze down the middle of the face, a hair over the skull
-    blaze = [(y - high * 0.32, z + high * 0.86, 0.1, 0.06) for y, z, _, high in b["head"][1:]]
-    bind(sweep("estrela", blaze, "estrela", 10), arm, "head")
+    # a blaze down the middle of the face, a hair over the skull; or only a star on the forehead
+    if "star" not in b:
+        blaze = [(y - high * 0.32, z + high * 0.86, 0.1, 0.06) for y, z, _, high in b["head"][1:]]
+        bind(sweep("estrela", blaze, "estrela", 10), arm, "head")
+    elif b["star"]:
+        y, z, _, high = b["head"][2]
+        bind(ellipsoid("estrela", (0.12, 0.1, 0.13), (0, y - high * 0.42, z + high * 0.8), "estrela", 10, 8), arm, "head")
 
 
 def hair(arm, b):
     """The mane in locks along the crest, falling to both sides, a forelock between the ears and the tail."""
+    if b.get("mane") == "brush":
+        return brush(arm, b)
+    long = 1.0 if b.get("mane") == "long" else 0.0
     crest = b["neck"]
     locks = 6
     for i in range(locks):
@@ -168,7 +225,7 @@ def hair(arm, b):
         bind(ellipsoid(f"crina.{i}", (0.19, 0.2, 0.19), top, "crina", 10, 8), arm, "mane")
         for sx in (1, -1):
             # every other lock falls lower, so the edge of the mane is ragged
-            low = Vector((sx * (wide + 0.07), y + high * 0.42, z - high * (0.5 if i % 2 else 0.2)))
+            low = Vector((sx * (wide + 0.07 + 0.07 * long), y + high * 0.42, z - high * ((0.5 if i % 2 else 0.2) + 0.3 * long)))
             bind(capsule(f"mecha.{i}.{sx}", top + Vector((sx * 0.09, 0, 0)), low, 0.17, 0.09, "crina", 8), arm, "mane")
     poll_y, poll_z = b["poll"]
     bind(ellipsoid("topete.raiz", (0.21, 0.2, 0.15), (0, poll_y + 0.05, poll_z + 0.13), "crina", 10, 8), arm, "head")
@@ -177,9 +234,48 @@ def hair(arm, b):
         bind(capsule(f"topete.{x}", (x * 0.6, poll_y - 0.02, poll_z + 0.16), (x * 1.3, poll_y - 0.34, brow_z + brow_h - drop + 0.05), 0.13, 0.06, "crina", 8),
              arm, "fringe")
     y, z = b["body"][0][:2]
+    if long:
+        bind(capsule("cauda.raiz", (0, y - 0.06, z + 0.16), (0, y + 0.22, z - 0.02), 0.11, 0.16, "cauda", 10), arm, "tail")
+        bind(capsule("cauda.meio", (0, y + 0.22, z - 0.02), (0, y + 0.3, z - 0.45), 0.16, 0.2, "cauda", 10), arm, "tail")
+        bind(capsule("cauda.ponta", (0, y + 0.3, z - 0.45), (0, y + 0.26, z - 1.16), 0.2, 0.08, "cauda", 10), arm, "tail.tip")
+        return
     bind(capsule("cauda.raiz", (0, y - 0.06, z + 0.16), (0, y + 0.2, z - 0.05), 0.11, 0.18, "cauda", 10), arm, "tail")
     bind(capsule("cauda.meio", (0, y + 0.2, z - 0.05), (0, y + 0.27, z - 0.4), 0.18, 0.2, "cauda", 10), arm, "tail")
     bind(capsule("cauda.ponta", (0, y + 0.27, z - 0.4), (0, y + 0.22, z - 0.86), 0.2, 0.07, "cauda", 10), arm, "tail.tip")
+
+
+def brush(arm, b):
+    """A colt's hair: short and on end from the withers to the brow, and a tail like a duster."""
+    crest = b["neck"] + [(b["poll"][0] - 0.06, b["poll"][1], 0.2, 0.1)]
+    tufts = 9
+    for i in range(tufts):
+        t = i / (tufts - 1) * (len(crest) - 1)
+        k = min(int(t), len(crest) - 2)
+        y, z, _, high = (p + (q - p) * (t - k) for p, q in zip(crest[k], crest[k + 1]))
+        root = Vector((0, y + high * 0.62, z + high * 0.66))
+        up = Vector((0, 0.17, 0.27 if i % 2 else 0.18))
+        bind(capsule(f"crina.{i}", root, root + up, 0.16, 0.08, "crina", 8), arm, "mane")
+    y, z = b["body"][0][:2]
+    bind(capsule("cauda.raiz", (0, y - 0.05, z + 0.12), (0, y + 0.18, z + 0.02), 0.08, 0.12, "cauda", 10), arm, "tail")
+    bind(capsule("cauda.meio", (0, y + 0.18, z + 0.02), (0, y + 0.24, z - 0.2), 0.12, 0.15, "cauda", 10), arm, "tail")
+    bind(capsule("cauda.ponta", (0, y + 0.24, z - 0.2), (0, y + 0.2, z - 0.5), 0.15, 0.07, "cauda", 10), arm, "tail.tip")
+
+
+# Where a grey's dapples lie on each side: along the barrel (y, before its size) and how far up round it (degrees)
+DAPPLES = [(0.72, 24), (0.64, -4), (0.55, 34), (0.5, 12), (0.42, -14), (-0.42, 28), (-0.5, 2), (-0.62, 18), (-0.4, -18), (0.72, -18)]
+
+
+def dapples(arm, b):
+    for side, sx in (("l", 1), ("r", -1)):
+        for i, (along, round_) in enumerate(DAPPLES):
+            y = along * b["size"]
+            s = next((p, q) for p, q in zip(b["body"], b["body"][1:]) if q[0] <= y <= p[0])
+            t = (y - s[0][0]) / (s[1][0] - s[0][0])
+            z, wide, high = (s[0][k] + (s[1][k] - s[0][k]) * t for k in (1, 2, 3))
+            a = math.radians(round_)
+            at = Vector((sx * math.cos(a) * wide, y, z + math.sin(a) * high))
+            r = 0.1 if i % 3 else 0.13
+            bind(ellipsoid(f"malha.{side}.{i}", (0.035, r, r), at, "malha", 8, 6), arm, "body")
 
 
 def shell(name, sections, slot, y0, y1, low, out, segments=24):
@@ -300,10 +396,9 @@ def ride(arm, b, g):
         v = {}
         for leg in LEGS:
             v[f"ahead.{leg}"], v[f"up.{leg}"] = step((t - g["lands"][leg]) % 1, g["ground"], g["reach"], g["lift"][leg[0]])
-        # highest half way between two landings
-        beat = TAU * (t * g["beats"] - g["ground"] * g["beats"] / 2)
+        beat = TAU * g["beats"] * (t - g["low"])
         v["lift"] = -g["bob"] * math.cos(beat)
-        v["pitch"] = g["pitch"] * math.sin(TAU * t * g["beats"])
+        v["pitch"] = g["pitch"] * math.cos(TAU * g["beats"] * (t - g["dips"]))
         late = beat - TAU * 0.22
         v["neck"] = g["nod"] * math.cos(beat)
         v["head"] = -g["nod"] * 0.8 * math.cos(late)
@@ -321,6 +416,14 @@ IDLE = {"tail": -4}
 GRAZE = {"neck": 78, "head": -46, "pitch": 7, "lift": -0.05, "ahead.fl": 0.16, "ahead.fr": -0.1, "mane": 10, "fringe": 24, "tail": 4}
 PULL = {**GRAZE, "neck": 72, "head": -30, "turn": 10}
 CHEW = {**GRAZE, "head": -53, "ear.l": 22}
+
+
+def bowed(v, b):
+    """Grazing on taller legs: the neck goes further down by up to `bow` degrees, the head still turned to the grass."""
+    more = b.get("bow", 0) * v.get("neck", 0) / GRAZE["neck"]
+    return {**v, "neck": v.get("neck", 0) + more, "head": v.get("head", 0) - more}
+
+
 # A neigh, up on its hind legs for a moment
 GATHER = {"pitch": 6, "lift": -0.1, "neck": 16, "head": 10, "tail": -6}
 REAR = {"pitch": -24, "lift": 0.16, "neck": -14, "head": -20, "ahead.fl": 0.3, "up.fl": 0.75, "ahead.fr": 0.12, "up.fr": 0.55, "tail": 26,
@@ -346,6 +449,8 @@ def build(name, b):
     model(arm, b)
     rider(arm, b)
     for cycle, (frames, keys) in CYCLES.items():
+        if cycle == "pastar":
+            keys = [(t, bowed(v, b)) for t, v in keys]
         action(arm, cycle, frames, lambda t, frame, k=keys: pose(arm, b, frame, lerp_keys(k, t)))
     ride(arm, b, GAITS[name])
     # rig.action keys from frame 1, which leaves one still frame before each clip: start the clips at 0 (as cachorro.py)
