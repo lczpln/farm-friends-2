@@ -84,85 +84,155 @@
    }
   },
   {
-   "id": "fruta",
+   "id": "cima-1",
    "material": "@fruta",
    "shape": {
     "scale": "$art",
     "rot": [0, 22, 0],
     "union": [
-     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [-39, 52.6, 1]},
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [-39, 52.6, 1]}
+    ]
+   }
+  },
+  {
+   "id": "baixo-5",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 22, 0],
+    "union": [
      {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [13, 29.73, 1]}
     ]
    }
   },
   {
-   "id": "milho",
+   "id": "cima-2",
    "material": "@milho",
    "shape": {
     "scale": "$art",
     "rot": [0, 22, 0],
     "union": [
-     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [-26, 48.93, 1]},
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [-26, 48.93, 1]}
+    ]
+   }
+  },
+  {
+   "id": "baixo-6",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 22, 0],
+    "union": [
      {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [26, 31.93, 1]}
     ]
    }
   },
   {
-   "id": "agua",
+   "id": "cima-3",
    "material": "@agua",
    "shape": {
     "scale": "$art",
     "rot": [0, 22, 0],
     "union": [
-     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [-13, 46.73, 1]},
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [-13, 46.73, 1]}
+    ]
+   }
+  },
+  {
+   "id": "baixo-7",
+   "material": "@agua",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 22, 0],
+    "union": [
      {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [39, 35.6, 1]}
     ]
    }
   },
   {
-   "id": "rabanete",
+   "id": "cima-4",
    "material": "@rabanete",
    "shape": {
     "scale": "$art",
     "rot": [0, 22, 0],
     "union": [
-     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [0, 46, 1]},
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [0, 46, 1]}
+    ]
+   }
+  },
+  {
+   "id": "baixo-1",
+   "material": "@rabanete",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 22, 0],
+    "union": [
      {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [-39, 35.6, 1]}
     ]
    }
   },
   {
-   "id": "couve",
+   "id": "cima-5",
    "material": "@couve",
    "shape": {
     "scale": "$art",
     "rot": [0, 22, 0],
     "union": [
-     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [13, 46.73, 1]},
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [13, 46.73, 1]}
+    ]
+   }
+  },
+  {
+   "id": "baixo-2",
+   "material": "@couve",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 22, 0],
+    "union": [
      {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [-26, 31.93, 1]}
     ]
    }
   },
   {
-   "id": "laranja",
+   "id": "cima-6",
    "material": "@laranja",
    "shape": {
     "scale": "$art",
     "rot": [0, 22, 0],
     "union": [
-     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [26, 48.93, 1]},
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [26, 48.93, 1]}
+    ]
+   }
+  },
+  {
+   "id": "baixo-3",
+   "material": "@laranja",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 22, 0],
+    "union": [
      {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [-13, 29.73, 1]}
     ]
    }
   },
   {
-   "id": "flor",
+   "id": "cima-7",
    "material": "@flor",
    "shape": {
     "scale": "$art",
     "rot": [0, 22, 0],
     "union": [
-     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [39, 52.6, 1]},
+     {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [39, 52.6, 1]}
+    ]
+   }
+  },
+  {
+   "id": "baixo-4",
+   "material": "@flor",
+   "shape": {
+    "scale": "$art",
+    "rot": [0, 22, 0],
+    "union": [
      {"solid": "extrude", "profile": [ [-5, 0], [5, 0], [5, -13], [0, -9], [-5, -13] ], "depth": 1.8, "at": [0, 29, 1]}
     ]
    }

@@ -1,0 +1,12 @@
+{
+ "id": "vento-balao-de-enfeite",
+ "label": "Vento: balão de enfeite",
+ "of": "balao-de-enfeite",
+ "frames": 6,
+ "fps": 4,
+ "durations": [300, 300, 300, 300, 300, 300],
+ "animate": [
+  {"op": "set", "param": "brisa", "value": {"frames": [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]]}},
+  {"op": "move", "name": "parado", "x": {"frames": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0]]}, "y": {"frames": [[0, -1], [1, -1], [2, -1], [3, -1], [4, -1], [5, -1]]}}
+ ]
+}

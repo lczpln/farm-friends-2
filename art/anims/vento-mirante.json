@@ -1,0 +1,11 @@
+{
+ "id": "vento-mirante",
+ "label": "Vento: bandeira do mirante",
+ "of": "mirante",
+ "frames": 4,
+ "fps": 4,
+ "durations": [180, 180, 180, 180],
+ "animate": [
+  {"op": "wave", "parts": ["bandeira"], "amp": 2, "length": 14, "phase": {"frames": [[0, 0], [1, -0.25], [2, -0.5], [3, -0.75]]}, "axis": "y", "grow": 1, "anchor": "left"}
+ ]
+}

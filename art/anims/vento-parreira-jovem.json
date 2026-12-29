@@ -1,0 +1,11 @@
+{
+ "id": "vento-parreira-jovem",
+ "label": "Vento: parreira jovem",
+ "of": "parreira@Jovem",
+ "frames": 4,
+ "fps": 4,
+ "durations": [700, 450, 700, 450],
+ "animate": [
+  {"op": "set", "param": "brisa", "value": {"frames": [[0, 1], [1, 2], [2, 3], [3, 4]]}}
+ ]
+}

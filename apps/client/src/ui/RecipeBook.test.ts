@@ -72,6 +72,12 @@ describe("the stove's recipe book", () => {
     expect(start).toHaveBeenCalledWith(expect.objectContaining({ product: 'moqueca' }))
   })
 
+  it('asks for no lenha where the recipe burns none', () => {
+    const { plank } = bookOf(cook(['peixe-lambari', 1]))
+    expect(plank('sashimi')).toMatchObject({ label: 'Preparar', cost: undefined })
+    expect(plank('sashimi').disabled).toBeFalsy()
+  })
+
   it('opens on a dish that takes nothing with stars', () => {
     const { view, entries } = bookOf(cook(['lenha', 1], ['peixe-lambari', 1, 2], ['milho', 2]))
     expect(entries[view.firstPick!(entries)]!.itemId).toBe('pamonha')

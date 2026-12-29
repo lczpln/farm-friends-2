@@ -26,10 +26,13 @@ function materialOf({ itemId, units }: Ingredient): Material {
   return { icon: itemsServingAs(itemId)[0]!, key, name, qty: units }
 }
 
+/** The lenha is one more thing to bring; a dish that never meets the fire asks for none. */
+const fuelOf = ({ lenha }: Recipe): Ingredient[] => (lenha > 0 ? [{ itemId: OVEN.fuel, units: lenha }] : [])
+
 const rowOf = (recipe: Recipe): DishRow => ({
   ...recipe,
   xp: cookingXp(recipe.level, recipe.work),
-  materials: recipe.ingredients.map(materialOf),
+  materials: [...recipe.ingredients, ...fuelOf(recipe)].map(materialOf),
 })
 
 export const stoveDishes: readonly DishRow[] = STOVE.recipes.map(rowOf)

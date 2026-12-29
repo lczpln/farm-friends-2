@@ -1,5 +1,6 @@
 import { atDensity, type DishId } from '@ff2/shared'
 import { PAN_STEAM, type PuffLook } from './ambient'
+import { SOUND } from './audio'
 
 /** The point of the farmer's sheet the dish is held by (the hand that throws the seeds). */
 export const MEAL_HAND = 'semente-mao'
@@ -113,3 +114,6 @@ export const inHandIcon = (dish: DishId): string => (DRAWN_ALONE.has(dish) ? `${
 
 export const wareOf = (dish: DishId): Ware =>
   EATEN_FROM_HAND.has(dish) ? WARE.hand : IN_JAR.has(dish) ? WARE.jar : WARE.served
+
+/** What the bite sounds like, to whoever eats and to who is near. */
+export const biteSoundOf = (dish: DishId): string => (wareOf(dish) === WARE.hand ? SOUND.bite : SOUND.mouthful)
