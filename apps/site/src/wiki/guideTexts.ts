@@ -131,7 +131,8 @@ export const WEATHER = {
   forest: 'Quanto mais árvores de pé houver no Morro de todos, mais chove na região. Saiba mais em ',
   readTitle: 'Como saber o tempo',
   clock: 'Toque no relógio no topo da tela para conferir o tempo atual.',
-  uncle: 'Pergunte “Como vai o tempo?” ao Tio Cedinho para saber a previsão de amanhã na sua fazenda.',
+  uncle:
+    'Pergunte “Como vai o tempo?” ao Tio Cedinho para saber a previsão de amanhã na sua fazenda. Ele não está na vila enquanto faz uma obra para você.',
   toolsHead: ['Instrumento', 'Nível', 'Como conseguir', 'O que mostra'],
   tool: {
     termometro: {

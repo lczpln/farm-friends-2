@@ -1,0 +1,11 @@
+{
+ "id": "vento-mesa-com-toalha-xadrez",
+ "label": "Vento: flor da mesa",
+ "of": "mesa-com-toalha-xadrez",
+ "frames": 4,
+ "fps": 4,
+ "durations": [700, 450, 700, 450],
+ "animate": [
+  {"op": "move", "parts": ["folhas", "margarida", "miolo"], "x": {"frames": [[0, 0], [1, 1], [2, 1], [3, 0]]}, "y": 0}
+ ]
+}

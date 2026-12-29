@@ -1,0 +1,11 @@
+{
+ "id": "vento-gazebo",
+ "label": "Vento: flores do gazebo",
+ "of": "gazebo",
+ "frames": 4,
+ "fps": 4,
+ "durations": [700, 450, 700, 450],
+ "animate": [
+  {"op": "set", "param": "brisa", "value": {"frames": [[0, 1], [1, 2], [2, 3], [3, 4]]}}
+ ]
+}
