@@ -3,7 +3,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { RepairPieces, type RepairPiecesParts } from './RepairPieces'
 
 vi.mock('phaser', () => ({
-  default: { Geom: { Circle: class {} }, GameObjects: { Container: class {} }, Input: { Events: {} } },
+  default: {
+    Geom: { Circle: class {} },
+    GameObjects: { Container: class {} },
+    Input: { Events: {} },
+    Renderer: { WebGL: { RenderNodes: { SubmitterQuad: class {} } } },
+  },
 }))
 
 /** The station's image as Phaser keeps it: the piece it draws is its name. */

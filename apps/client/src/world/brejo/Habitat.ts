@@ -6,6 +6,7 @@ import type { PaintedWater } from '../../world/water/PaintedWater'
 import { FloodPass, threshold } from './floodFinish'
 import { FloodWave } from './FloodWave'
 import { POST_COVER_PX, postSortY } from './post'
+import { bendInWind } from '../windBend'
 import { GroveBank } from './GroveBank'
 import { Frog } from './Frog'
 import { depthOfFoot } from '../../world/depth'
@@ -143,6 +144,7 @@ export class Habitat {
     const root = stump ? this.prop('brejo-raizes', p) : undefined
     const image = this.prop(frame === 'argila' ? 'zona-sitio-argila' : 'brejo-' + frame, p)
     if (frame === 'argila') image.setDepth(DEPTH.flatPieces)
+    bendInWind(image)
     this.nodes.push({
       itemId: frame,
       land,

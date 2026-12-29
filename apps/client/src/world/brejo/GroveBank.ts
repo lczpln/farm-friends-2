@@ -18,6 +18,7 @@ import { SHADOW_ALPHA } from '../../constants/shadow'
 import { DEPTH } from '../../constants/depth'
 import { tileMasksOf } from '../../world/water/tilePixels'
 import { TILE_PX } from '../../world/water/waterMap'
+import { bendInWind } from '../windBend'
 import { cell, deckRise } from './land'
 import { showRows, type Image } from './MarshAtlas'
 
@@ -113,7 +114,9 @@ export class GroveBank {
             .setDepth(DEPTH.shadows)
             .setAlpha(SHADOW_ALPHA),
         )
-      this.grass.push(scene.add.image(x, y, PIECES_ATLAS_KEY, name).setFlipX(flip).setDepth(DEPTH.flatPieces))
+      const plant = scene.add.image(x, y, PIECES_ATLAS_KEY, name).setFlipX(flip).setDepth(DEPTH.flatPieces)
+      bendInWind(plant)
+      this.grass.push(plant)
     }
   }
   update(line: number) {

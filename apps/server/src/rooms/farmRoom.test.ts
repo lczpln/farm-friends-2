@@ -334,6 +334,8 @@ interface RoomState {
   floor: number
   /** The trail only (#763). */
   stalls: Map<string, string>
+  /** The trail only. */
+  gateDecorations: Map<string, string>
   rocks?: Map<string, { ore: string; size: string; x: number; y: number }>
   passage?: MinePassageView
 }
@@ -5741,6 +5743,53 @@ describe('trail rooms (#337)', () => {
       const [farmer] = [...stateOf(back.room).farmers!.values()]
       expect(farmer!.x).toBeCloseTo(map.spawns.get(gateSpawnOf('Sítio da Ana junto'))!.x + 1)
       await back.room.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'shows what a farm’s gate wears on its gate on the trail, and changes it there as the owner does at home',
+    async () => {
+      const ribbons = 'fitas-do-bonfim'
+      const farm = 'Sítio das Fitas'
+      const owner = await newFarmer('FitaDona', farm)
+      const passer = await newFarmer('FitaPassa', 'Sítio de quem passa')
+      const [left, right] = world.map.pieces
+        .filter(({ piece }) => piece === FARM_PIECE.gate)
+        .map(({ position }) => position)
+        .sort((one, other) => one.x - other.x)
+      const doc = store.getPlayer(owner.id)!
+      doc.layout.placed.push({
+        id: doc.layout.nextPlacedId++,
+        frame: ribbons,
+        map: MAP_ID.farm,
+        position: { ...right! },
+      })
+      addItem(doc.inventory, ribbons, 1)
+
+      store.getPlayer(passer.id)!.location = { mapId: MAP_ID.trail, x: 0, y: 0 }
+      const reply = (await (await post(TRAIL_ROOM_JOIN_PATH, passer.cookie, {})).json()) as TrailSeatReply
+      const trail = await new Client(`${url}${ROOMS_WS_PATH}`).consumeSeatReservation(reply.seat as SeatReservation)
+      const worn = () => {
+        const told = stateOf(trail).gateDecorations?.get(farm)
+        return told && JSON.parse(told)
+      }
+      await until(() => worn() !== undefined)
+      expect(worn()).toEqual([null, ribbons])
+
+      const room = await joinRoom(owner.cookie)
+      const applied = inbox(room, FARM_MSG.applied)
+      room.send(FARM_MSG.command, { seq: 1, command: { type: 'colocar', decoration: ribbons, position: left } })
+      await applied.next()
+      await until(() => worn()?.[0] === ribbons)
+      const placed = doc.layout.placed.map(({ id }) => id)
+      for (const [index, id] of placed.entries()) {
+        room.send(FARM_MSG.command, { seq: 2 + index, command: { type: 'guardar', placed: id } })
+        await applied.next()
+      }
+      await until(() => worn() === undefined)
+      await room.leave()
+      await trail.leave()
     },
     TIMEOUT_MS,
   )

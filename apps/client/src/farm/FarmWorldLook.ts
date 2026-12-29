@@ -67,7 +67,6 @@ export class FarmWorldLook {
       sky,
       pieces: pieceImages,
       lighting: this.lighting,
-      grass: this.grass,
       ambient: this.ambient,
       ground: groundLayer,
     })

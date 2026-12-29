@@ -2,9 +2,10 @@ import Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../../constants/assets'
 import { BACKDROP_LIFE, BACKDROP_SIDES, ENTRY_DEPTH } from '../../constants/entry'
 import { PIECES_FILE_PREFIX, liveSceneInfoKey, type LiveSceneInfo } from '../../constants/entryArt'
-import { LOOP_SPEED_SPREAD, PIECE_LOOPS } from '../../constants/motion'
+import { PIECE_LOOPS } from '../../constants/motion'
 import { addAtlasLoop } from '../../world/atlasLoop'
-import { loopSpreadAt } from '../../world/loopSpread'
+import { windOver } from '../../world/SceneWind'
+import { bendInWind } from '../../world/windBend'
 import { flyDistantBirds, type SkyBand } from './DistantBirds'
 
 const MS_PER_SECOND = 1000
@@ -34,10 +35,10 @@ interface Offset {
 
 /**
  * A screen scene drawn by the game from atelier's placements instead of its flat picture, so it lives: the sky band
- * drifts sideways (its clouds wrap, atelier sky puffs `wrap`), birds cross it far away (DistantBirds), and grass, bushes and trees play their wind sway
- * (PIECE_LOOPS). Everything is drawn in atelier's order (background layers, then each placement's shadow and sprite),
- * so it looks like the picture when still. Laid like addBackdrop: centred across, from `top` (0: the screen's top);
- * a wider screen gets the sky and ground on both sides too (BACKDROP_SIDES).
+ * drifts sideways (its clouds wrap, atelier sky puffs `wrap`), birds cross it far away (DistantBirds), and grass, bushes
+ * and trees sway in calm air (PIECE_LOOPS, WIND_BENDS). Everything is drawn in atelier's order (background layers, then
+ * each placement's shadow and sprite), so it looks like the picture when still. Laid like addBackdrop: centred across,
+ * from `top` (0: the screen's top); a wider screen gets the sky and ground on both sides too (BACKDROP_SIDES).
  * Returns undefined when the scene's info is not loaded (the caller keeps the flat picture).
  */
 export function addLiveBackdrop(scene: Phaser.Scene, sceneId: string, top = 0): LiveBackdrop | undefined {
@@ -80,6 +81,7 @@ export function addLiveBackdrop(scene: Phaser.Scene, sceneId: string, top = 0): 
     pieces.push(piece)
   }
   const container = scene.add.container(0, 0, parts).setDepth(ENTRY_DEPTH.backdrop)
+  blowSoftly(scene)
   if (sky) driftSky(scene, sky)
   if (sky && birds) flyDistantBirds(scene, birds, skyBand(sky))
   const bounds = { x: at.x, y: at.y, width: info.art[0], height: info.art[1] }
@@ -132,6 +134,14 @@ function driftSky(scene: Phaser.Scene, sky: Phaser.GameObjects.TileSprite): void
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, drift))
 }
 
+/** These screens have no weather: calm air, as the drawn sways are played. */
+function blowSoftly(scene: Phaser.Scene): void {
+  const wind = windOver(scene)
+  const blow = (_time: number, deltaMs: number) => wind.blow(deltaMs, 0, wind.swaySpeed)
+  scene.events.on(Phaser.Scenes.Events.UPDATE, blow)
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, blow))
+}
+
 /** The sky layer's rectangle, in the backdrop's px. */
 function skyBand(sky: Phaser.GameObjects.TileSprite): SkyBand {
   return { x: sky.x, y: sky.y, width: sky.width, height: sky.height }
@@ -140,14 +150,13 @@ function skyBand(sky: Phaser.GameObjects.TileSprite): SkyBand {
 /** The placement's piece: its wind sway when it has one, else its still picture. */
 function addPiece(scene: Phaser.Scene, sprite: SpriteInfo, placement: Placement): Piece {
   const loopKey = PIECE_LOOPS[loopName(placement)]
-  const frames = loopKey ? addAtlasLoop(scene, PIECES_ATLAS_KEY, loopKey) : 0
-  if (!loopKey || !frames) return addStill(scene, sprite, placement)
-  const spread = loopSpreadAt(placement.x, placement.y)
-  const swaying = scene.add.sprite(placement.x, placement.y, PIECES_ATLAS_KEY, `${loopKey} 0`).play({
-    key: loopKey,
-    startFrame: Math.floor(spread * frames),
-    timeScale: 1 + (spread * 2 - 1) * LOOP_SPEED_SPREAD,
-  })
+  if (!loopKey || !addAtlasLoop(scene, PIECES_ATLAS_KEY, loopKey)) {
+    const still = addStill(scene, sprite, placement)
+    bendInWind(still)
+    return still
+  }
+  const swaying = scene.add.sprite(placement.x, placement.y, PIECES_ATLAS_KEY, `${loopKey} 0`)
+  windOver(scene).sway(swaying, loopKey)
   return flipAboutFoot(swaying, placement)
 }
 
