@@ -26,6 +26,8 @@ const middle = 146
 const buttonY = 404
 const buttonH = 46
 const heroX = 54
+/** A figure looking right leans out of its frame's middle, head first: this far left it stands between paper and words. */
+const FIGURE_LEAN = 8
 const infoY = 323
 const lineGap = 27
 const WARNING_INK = 0x9d301e
@@ -409,7 +411,7 @@ export class ShopControls {
     if (!entry) return
     const frame = entry.previewFrame ? this.scene.textures.getFrame(PIECES_ATLAS_KEY, entry.previewFrame) : undefined
     const hero = entry.preview
-      ? this.scene.add.image(rows.heroX, infoY, entry.preview.texture, entry.preview.frame)
+      ? this.scene.add.image(rows.heroX - FIGURE_LEAN, infoY, entry.preview.texture, entry.preview.frame)
       : frame
         ? this.scene.add
             .image(rows.heroX, infoY, PIECES_ATLAS_KEY, entry.previewFrame)
