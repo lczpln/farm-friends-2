@@ -1,0 +1,7 @@
+{
+ "id": "porteira-ninho",
+ "label": "Ninho de joão-de-barro",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "porteira-ninho", "fit": true}
+}

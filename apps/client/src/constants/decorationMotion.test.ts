@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { TOUCH_DECORATIONS } from '@ff2/shared'
-import { audibleShare, lookoutZoom, seasonFrame, DECOR_TIMING, RIDE, DECOR_AUDIO } from './decorationMotion'
+import { audibleShare, lookoutZoom, ipeFrame, DECOR_TIMING, RIDE, DECOR_AUDIO } from './decorationMotion'
 
 describe('decoration gestures', () => {
   it('covers every interactive piece with a gesture or sound', () => {
@@ -16,7 +16,8 @@ describe('decoration gestures', () => {
     expect(lookoutZoom(500)).toBeCloseTo(lookoutZoom(4500))
   })
   it('shows flowers only in winter', () => {
-    expect([5, 6, 7, 8, 9].map(seasonFrame)).toEqual([
+    const middleOf = (month: number) => Date.UTC(2027, month - 1, 15)
+    expect([5, 6, 7, 8, 9].map((month) => ipeFrame(middleOf(month)))).toEqual([
       'ipe-amarelo_verde',
       'ipe-amarelo_florido',
       'ipe-amarelo_florido',

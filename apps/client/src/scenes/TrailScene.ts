@@ -667,6 +667,7 @@ export class TrailScene extends Phaser.Scene {
     this.weather.update(deltaMs, this.player.position.x, this.store.now(), this.feet)
     this.lighting.update(this.store.now())
     this.gateDecorations.update(deltaMs, this.store.now(), this.player.position, this.weather.seen)
+    this.gateDecorations.greet(deltaMs, this.feet)
     this.audio.playMusic(musicAt(TRAIL_MUSIC, this.lighting.hour.minute))
     this.hud.updateClock(this.lighting.hour, this.weather.sky)
     this.shadows.update(this.lighting.hour.minute, this.lighting.hour)

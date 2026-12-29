@@ -9,7 +9,7 @@ export interface CameraTarget {
   readonly y: number
 }
 
-/** What the view may be centred on in a room (art px): a stretch across it, at one height. */
+/** Where the view rests in a room while it follows somebody (art px): a stretch across it, at one height. */
 export interface ViewStretch {
   left: number
   right: number
@@ -40,6 +40,7 @@ export class PixelCamera {
   private focusY: number
   private target: CameraTarget | null = null
   private glide: Glide | null = null
+  private room: ViewStretch | undefined
 
   constructor(private readonly camera: Phaser.Cameras.Scene2D.Camera) {
     camera.roundPixels = true
@@ -60,8 +61,9 @@ export class PixelCamera {
   follow(target: CameraTarget): void {
     this.target = target
     this.glide = null
-    this.focusX = target.x
-    this.focusY = target.y
+    const { x, y } = this.restFor(target)
+    this.focusX = x
+    this.focusY = y
     this.apply()
   }
 
@@ -82,28 +84,32 @@ export class PixelCamera {
   }
 
   /** Moves the view by a drag of this many art pixels (the world slides with the finger). */
-  panBy(dx: number, dy: number, grid?: CollisionGrid): void {
+  panBy(dx: number, dy: number, grid?: CollisionGrid, scale = 1): void {
     const x = this.focusX - dx
     const y = this.focusY - dy
-    const point = grid ? clampFocus(x, y, grid) : { x, y }
+    const point = grid ? clampFocus(x, y, grid, scale) : { x, y }
     this.focusX = point.x
     this.focusY = point.y
     this.apply()
   }
 
   /**
-   * Keeps the view on a room, never past its ends: what it is centred on stays between `left` and `right`, at `y`. The
-   * next drag or glide starts from what is shown, so a drag at the end moves the view back at once.
+   * In a room, following somebody never leaves its stretch, so the room stays well framed; a drag goes where it likes.
+   * None outdoors.
    */
-  keepWithin({ left, right, y }: ViewStretch): void {
-    this.focusX = Math.max(left, Math.min(right, this.focusX))
-    this.focusY = y
-    this.apply()
+  frameRoom(room: ViewStretch | undefined): void {
+    this.room = room
+  }
+
+  private restFor({ x, y }: CameraTarget): CameraTarget {
+    const { room } = this
+    return room ? { x: Math.max(room.left, Math.min(room.right, x)), y: room.y } : { x, y }
   }
 
   /** Once a frame, before drawing: glide toward the target, then show the focus on whole pixels. */
   update(deltaMs: number): void {
-    const { target, glide } = this
+    const { glide } = this
+    const target = this.target && this.restFor(this.target)
     if (target && glide) {
       glide.elapsedMs += deltaMs
       const share = easeInOutCubic(Math.min(1, glide.elapsedMs / glide.ms))

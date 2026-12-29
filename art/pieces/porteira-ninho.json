@@ -1,0 +1,576 @@
+{
+ "id": "porteira-ninho",
+ "label": "Ninho de joão-de-barro",
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "footprint": false,
+ "groups": [
+  {
+   "id": "gesto",
+   "label": "Movimento",
+   "params": [{"id": "passo", "label": "Pássaro (0 dentro)", "type": "range", "min": 0, "max": 14, "step": 1, "default": 0}]
+  }
+ ],
+ "parts": [
+  {
+   "id": "barro",
+   "material": "@terra",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [-26, 41, 0],
+      "rot": [0, 30, 0],
+      "union": [
+       {
+        "solid": "lathe",
+        "profile": [[0, -2], [10.4, -2], [13, -1], [13.6, 2], [13, 7], [10.8, 12], [7, 15.6], [3.2, 17], [0, 17.4]],
+        "displace": {"kind": "bumps", "amount": 1.7, "scale": 3.2}
+       },
+       {"solid": "ellipsoid", "size": [8, 9, 3.4], "at": [-1, -3.4, 7.4]},
+       {"solid": "ellipsoid", "size": [5, 6, 3], "at": [3.6, -3, 6.6]}
+      ]
+     }
+    ]
+   },
+   "values": {"brightness": 0.04}
+  },
+  {
+   "id": "porta",
+   "material": "@terra-molhada",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [-26, 41, 0],
+      "rot": [0, 30, 0],
+      "union": [
+       {
+        "at": [0, 0, 8.4],
+        "union": [
+         {
+          "solid": "extrude",
+          "profile": [[-4.6, 0], [4.6, 0], [4.8, 6], [3, 10.4], [0, 11.8], [-3, 10.4], [-4.8, 6]],
+          "depth": 11,
+          "at": [0, 0, 0]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "values": {"brightness": -0.14}
+  },
+  {
+   "id": "beirada",
+   "material": "@terra",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [-26, 41, 0],
+      "rot": [0, 30, 0],
+      "union": [
+       {
+        "solid": "tube",
+        "points": [
+         [5.4, 0.4, 12.6],
+         [5.8, 6, 12.6],
+         [3.8, 11.4, 11.4],
+         [0, 13.2, 10.6],
+         [-3.8, 11.4, 11.4],
+         [-5.8, 6, 12.6],
+         [-5.4, 0.4, 12.6]
+        ],
+        "r": 1.5,
+        "curve": true
+       }
+      ]
+     }
+    ]
+   },
+   "values": {"brightness": 0.16}
+  },
+  {
+   "id": "espia",
+   "if": "$passo == 1",
+   "outline": "over",
+   "pixels": {
+    "at": ["(-29 + 24) * $art", "(41.6 + 19.596) * $art", "24 * $art"],
+    "legend": {
+     "c": "@madeira",
+     "C": "@madeira+1",
+     "w": "@telhado",
+     "W": "@telhado+1",
+     "p": "@janela",
+     "P": "@janela+1",
+     "k": "@contorno",
+     "o": "@laranja",
+     "q": "@janela-1",
+     "l": "@contorno+1",
+     "x": "@contorno"
+    },
+    "rows": ["..xxxx...", ".xccccx..", "xcCCCCcx.", "xcCkCCoox", "xcCCPPox.", ".xqPPqx..", "..xxxx..."]
+   }
+  },
+  {
+   "id": "vai-0",
+   "if": "$passo == 2",
+   "outline": "over",
+   "pixels": {
+    "at": ["(-14.48 + 24) * $art", "(46.20096853314312 + 19.596) * $art", "24 * $art"],
+    "legend": {
+     "c": "@madeira",
+     "C": "@madeira+1",
+     "w": "@telhado",
+     "W": "@telhado+1",
+     "p": "@janela",
+     "P": "@janela+1",
+     "k": "@contorno",
+     "o": "@laranja",
+     "q": "@janela-1",
+     "l": "@contorno+1",
+     "x": "@contorno"
+    },
+    "rows": [
+     ".....xx...........",
+     "....xwwx..........",
+     "....xwWwx.........",
+     "....xwWWwx.xxxx...",
+     ".....xwWWwxccccx..",
+     ".xx..xxwWWcCCkCcx.",
+     "xwwxxcccWWCCCCPoox",
+     "xwwwcCCCWCCPPPPxx.",
+     ".xwwccPPPPPPPqx...",
+     "..xxxxqqPPPqqx....",
+     "......xxxxxxx....."
+    ]
+   }
+  },
+  {
+   "id": "vai-1",
+   "if": "$passo == 3",
+   "outline": "over",
+   "pixels": {
+    "at": ["(-4.800000000000001 + 24) * $art", "(53.39722092687432 + 19.596) * $art", "24 * $art"],
+    "legend": {
+     "c": "@madeira",
+     "C": "@madeira+1",
+     "w": "@telhado",
+     "W": "@telhado+1",
+     "p": "@janela",
+     "P": "@janela+1",
+     "k": "@contorno",
+     "o": "@laranja",
+     "q": "@janela-1",
+     "l": "@contorno+1",
+     "x": "@contorno"
+    },
+    "rows": [
+     "...........xxxx...",
+     "..........xccccx..",
+     ".xx..xxxxxcCCkCcx.",
+     "xwwxxccccCCCCCPoox",
+     "xwwwcCCWWCCPPPPxx.",
+     ".xwwcCWWWPPPPqx...",
+     "..xxxwWWwqqqqx....",
+     "....xwWWwxxxx.....",
+     "....xwWwx.........",
+     "....xwwx..........",
+     ".....xx..........."
+    ]
+   }
+  },
+  {
+   "id": "vai-2",
+   "if": "$passo == 4",
+   "outline": "over",
+   "pixels": {
+    "at": ["(4.880000000000003 + 24) * $art", "(55.766347469567535 + 19.596) * $art", "24 * $art"],
+    "legend": {
+     "c": "@madeira",
+     "C": "@madeira+1",
+     "w": "@telhado",
+     "W": "@telhado+1",
+     "p": "@janela",
+     "P": "@janela+1",
+     "k": "@contorno",
+     "o": "@laranja",
+     "q": "@janela-1",
+     "l": "@contorno+1",
+     "x": "@contorno"
+    },
+    "rows": [
+     "...........xxxx...",
+     "..........xccccx..",
+     ".xx..xxxxxcCCkCcx.",
+     "xwwxxccccCCCCCPoox",
+     "xwwwcCWWWCCPPPPxx.",
+     ".xwWWWWWWPPPPqx...",
+     "xwWWWwwwqqqqqx....",
+     "xwwwwxxxxxxxx.....",
+     ".xxxx............."
+    ]
+   }
+  },
+  {
+   "id": "vai-3",
+   "if": "$passo == 5",
+   "outline": "over",
+   "pixels": {
+    "at": ["(14.560000000000002 + 24) * $art", "(52.18059215647835 + 19.596) * $art", "24 * $art"],
+    "legend": {
+     "c": "@madeira",
+     "C": "@madeira+1",
+     "w": "@telhado",
+     "W": "@telhado+1",
+     "p": "@janela",
+     "P": "@janela+1",
+     "k": "@contorno",
+     "o": "@laranja",
+     "q": "@janela-1",
+     "l": "@contorno+1",
+     "x": "@contorno"
+    },
+    "rows": [
+     ".....xx...........",
+     "....xwwx..........",
+     "....xwWwx.........",
+     "....xwWWwx.xxxx...",
+     ".....xwWWwxccccx..",
+     ".xx..xxwWWcCCkCcx.",
+     "xwwxxcccWWCCCCPoox",
+     "xwwwcCCCWCCPPPPxx.",
+     ".xwwccPPPPPPPqx...",
+     "..xxxxqqPPPqqx....",
+     "......xxxxxxx....."
+    ]
+   }
+  },
+  {
+   "id": "vai-4",
+   "if": "$passo == 6",
+   "outline": "over",
+   "pixels": {
+    "at": ["(22.480000000000004 + 24) * $art", "(45.86496853314311 + 19.596) * $art", "24 * $art"],
+    "legend": {
+     "c": "@madeira",
+     "C": "@madeira+1",
+     "w": "@telhado",
+     "W": "@telhado+1",
+     "p": "@janela",
+     "P": "@janela+1",
+     "k": "@contorno",
+     "o": "@laranja",
+     "q": "@janela-1",
+     "l": "@contorno+1",
+     "x": "@contorno"
+    },
+    "rows": [
+     ".....xx...........",
+     "....xwwx..........",
+     "....xwWwx.........",
+     "....xwWWwx.xxxx...",
+     ".....xwWWwxccccx..",
+     ".xx..xxwWWcCCkCcx.",
+     "xwwxxcccWWCCCCPoox",
+     "xwwwcCCCWCCPPPPxx.",
+     ".xwwccPPPPPPPqx...",
+     "..xxxxqqPPPqqx....",
+     "......xxxxxxx....."
+    ]
+   }
+  },
+  {
+   "id": "parado",
+   "if": "$passo == 7",
+   "outline": "over",
+   "pixels": {
+    "at": ["(26 + 24) * $art", "(41 + 19.596) * $art", "24 * $art"],
+    "legend": {
+     "c": "@madeira",
+     "C": "@madeira+1",
+     "w": "@telhado",
+     "W": "@telhado+1",
+     "p": "@janela",
+     "P": "@janela+1",
+     "k": "@contorno",
+     "o": "@laranja",
+     "q": "@janela-1",
+     "l": "@contorno+1",
+     "x": "@contorno"
+    },
+    "rows": [
+     "..........xxxx....",
+     ".........xccccx...",
+     "........xcCCCCcx..",
+     ".......xcCCkCCox..",
+     ".......xcCCCCPoox.",
+     ".....xxccCPPPPxx..",
+     "...xxcccCPPPPPqx..",
+     "..xccCCCcPPPPPqx..",
+     ".xcWWWCCcPPPPPqx..",
+     "xcWwwWCccPPPPqx...",
+     "xwwwwWcccPPPqx....",
+     "xwwwxxqqPPqqx.....",
+     "xwwx..xxlxxlx.....",
+     ".xx...xllxllx.....",
+     ".......xx.xx......"
+    ]
+   }
+  },
+  {
+   "id": "canta",
+   "if": "$passo == 8",
+   "outline": "over",
+   "pixels": {
+    "at": ["(26 + 24) * $art", "(41 + 19.596) * $art", "24 * $art"],
+    "legend": {
+     "c": "@madeira",
+     "C": "@madeira+1",
+     "w": "@telhado",
+     "W": "@telhado+1",
+     "p": "@janela",
+     "P": "@janela+1",
+     "k": "@contorno",
+     "o": "@laranja",
+     "q": "@janela-1",
+     "l": "@contorno+1",
+     "x": "@contorno"
+    },
+    "rows": [
+     "..........xxx..x..",
+     ".........xcccxxox.",
+     "........xcCCCcoox.",
+     ".......xcCCkCoxx..",
+     ".......xcCCCCPoox.",
+     ".....xxccCPPPPPx..",
+     "...xxcccCPPPPPPqx.",
+     "..xccCCCcPPPPPPqx.",
+     ".xcWWWCCcPPPPPPqx.",
+     "xcWwwWCccPPPPPqx..",
+     "xwwwwWcccPPPPqx...",
+     "xwwwxxqqPPPqqx....",
+     "xwwx..xxlxxlx.....",
+     ".xx...xllxllx.....",
+     ".......xx.xx......"
+    ]
+   }
+  },
+  {
+   "id": "volta-0",
+   "if": "$passo == 9",
+   "outline": "over",
+   "pixels": {
+    "at": ["(22.480000000000004 + 24) * $art", "(45.86496853314311 + 19.596) * $art", "24 * $art"],
+    "legend": {
+     "c": "@madeira",
+     "C": "@madeira+1",
+     "w": "@telhado",
+     "W": "@telhado+1",
+     "p": "@janela",
+     "P": "@janela+1",
+     "k": "@contorno",
+     "o": "@laranja",
+     "q": "@janela-1",
+     "l": "@contorno+1",
+     "x": "@contorno"
+    },
+    "rows": [
+     "...........xx.....",
+     "..........xwwx....",
+     ".........xwWwx....",
+     "...xxxx.xwWWwx....",
+     "..xccccxwWWwx.....",
+     ".xcCkCCcWWwxx..xx.",
+     "xooPCCCCWWcccxxwwx",
+     ".xxPPPPCCWCCCcwwwx",
+     "...xqPPPPPPPccwwx.",
+     "....xqqPPPqqxxxx..",
+     ".....xxxxxxx......"
+    ]
+   }
+  },
+  {
+   "id": "volta-1",
+   "if": "$passo == 10",
+   "outline": "over",
+   "pixels": {
+    "at": ["(12.799999999999997 + 24) * $art", "(53.237220926874315 + 19.596) * $art", "24 * $art"],
+    "legend": {
+     "c": "@madeira",
+     "C": "@madeira+1",
+     "w": "@telhado",
+     "W": "@telhado+1",
+     "p": "@janela",
+     "P": "@janela+1",
+     "k": "@contorno",
+     "o": "@laranja",
+     "q": "@janela-1",
+     "l": "@contorno+1",
+     "x": "@contorno"
+    },
+    "rows": [
+     "...xxxx...........",
+     "..xccccx..........",
+     ".xcCkCCcxxxxx..xx.",
+     "xooPCCCCCccccxxwwx",
+     ".xxPPPPCCWWCCcwwwx",
+     "...xqPPPPWWWCcwwx.",
+     "....xqqqqwWWwxxx..",
+     ".....xxxxwWWwx....",
+     ".........xwWwx....",
+     "..........xwwx....",
+     "...........xx....."
+    ]
+   }
+  },
+  {
+   "id": "volta-2",
+   "if": "$passo == 11",
+   "outline": "over",
+   "pixels": {
+    "at": ["(3.1199999999999974 + 24) * $art", "(55.782347469567526 + 19.596) * $art", "24 * $art"],
+    "legend": {
+     "c": "@madeira",
+     "C": "@madeira+1",
+     "w": "@telhado",
+     "W": "@telhado+1",
+     "p": "@janela",
+     "P": "@janela+1",
+     "k": "@contorno",
+     "o": "@laranja",
+     "q": "@janela-1",
+     "l": "@contorno+1",
+     "x": "@contorno"
+    },
+    "rows": [
+     "...xxxx...........",
+     "..xccccx..........",
+     ".xcCkCCcxxxxx..xx.",
+     "xooPCCCCCccccxxwwx",
+     ".xxPPPPCCWWWCcwwwx",
+     "...xqPPPPWWWWWWwx.",
+     "....xqqqqqwwwWWWwx",
+     ".....xxxxxxxxwwwwx",
+     ".............xxxx."
+    ]
+   }
+  },
+  {
+   "id": "volta-3",
+   "if": "$passo == 12",
+   "outline": "over",
+   "pixels": {
+    "at": ["(-6.559999999999999 + 24) * $art", "(52.37259215647835 + 19.596) * $art", "24 * $art"],
+    "legend": {
+     "c": "@madeira",
+     "C": "@madeira+1",
+     "w": "@telhado",
+     "W": "@telhado+1",
+     "p": "@janela",
+     "P": "@janela+1",
+     "k": "@contorno",
+     "o": "@laranja",
+     "q": "@janela-1",
+     "l": "@contorno+1",
+     "x": "@contorno"
+    },
+    "rows": [
+     "...........xx.....",
+     "..........xwwx....",
+     ".........xwWwx....",
+     "...xxxx.xwWWwx....",
+     "..xccccxwWWwx.....",
+     ".xcCkCCcWWwxx..xx.",
+     "xooPCCCCWWcccxxwwx",
+     ".xxPPPPCCWCCCcwwwx",
+     "...xqPPPPPPPccwwx.",
+     "....xqqPPPqqxxxx..",
+     ".....xxxxxxx......"
+    ]
+   }
+  },
+  {
+   "id": "volta-4",
+   "if": "$passo == 13",
+   "outline": "over",
+   "pixels": {
+    "at": ["(-14.480000000000002 + 24) * $art", "(46.20096853314311 + 19.596) * $art", "24 * $art"],
+    "legend": {
+     "c": "@madeira",
+     "C": "@madeira+1",
+     "w": "@telhado",
+     "W": "@telhado+1",
+     "p": "@janela",
+     "P": "@janela+1",
+     "k": "@contorno",
+     "o": "@laranja",
+     "q": "@janela-1",
+     "l": "@contorno+1",
+     "x": "@contorno"
+    },
+    "rows": [
+     "...........xx.....",
+     "..........xwwx....",
+     ".........xwWwx....",
+     "...xxxx.xwWWwx....",
+     "..xccccxwWWwx.....",
+     ".xcCkCCcWWwxx..xx.",
+     "xooPCCCCWWcccxxwwx",
+     ".xxPPPPCCWCCCcwwwx",
+     "...xqPPPPPPPccwwx.",
+     "....xqqPPPqqxxxx..",
+     ".....xxxxxxx......"
+    ]
+   }
+  },
+  {
+   "id": "entra",
+   "if": "$passo == 14",
+   "outline": "over",
+   "pixels": {
+    "at": ["(-29 + 24) * $art", "(41.6 + 19.596) * $art", "24 * $art"],
+    "legend": {
+     "c": "@madeira",
+     "C": "@madeira+1",
+     "w": "@telhado",
+     "W": "@telhado+1",
+     "p": "@janela",
+     "P": "@janela+1",
+     "k": "@contorno",
+     "o": "@laranja",
+     "q": "@janela-1",
+     "l": "@contorno+1",
+     "x": "@contorno"
+    },
+    "rows": ["...xxxx..", "..xccccx.", ".xcCCCCcx", "xooCCkCcx", ".xoPPCCcx", "..xqPPqx.", "...xxxx.."]
+   }
+  }
+ ],
+ "accept": [
+  {"axis": "tones", "why": "O barro e o passarinho têm poucos tons, como os outros bichos pequenos."},
+  {"axis": "chroma", "why": "O barro molhado do ninho é mais quente que a madeira."},
+  {"axis": "steps", "why": "O passarinho é desenhado pixel a pixel, com asas abertas em voo."},
+  {"axis": "spread", "why": "O peito claro do passarinho se lê contra o céu e a mata."},
+  {"axis": "detail", "why": "Barro alisado à mão: pouca textura de propósito."},
+  {"axis": "volume", "why": "O passarinho é um desenho de 16 px; o ninho é todo em volume."}
+ ],
+ "presets": {
+  "passaro-1": {"passo": 1},
+  "passaro-2": {"passo": 2},
+  "passaro-3": {"passo": 3},
+  "passaro-4": {"passo": 4},
+  "passaro-5": {"passo": 5},
+  "passaro-6": {"passo": 6},
+  "passaro-7": {"passo": 7},
+  "passaro-8": {"passo": 8},
+  "passaro-9": {"passo": 9},
+  "passaro-10": {"passo": 10},
+  "passaro-11": {"passo": 11},
+  "passaro-12": {"passo": 12},
+  "passaro-13": {"passo": 13},
+  "passaro-14": {"passo": 14}
+ }
+}

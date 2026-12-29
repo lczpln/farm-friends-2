@@ -3,7 +3,7 @@ import { fireflyBank, landscape, cutThreshold, marshWater, deckRise, type Place 
 import { ClinicVisit } from '../world/brejo/ClinicVisit'
 import { indoors } from '../world/brejo/Clinic'
 import { weatherKindOf } from '../world/weatherLook'
-import { ROOM_LAYER } from '../constants/interiors'
+import { CLINIC_VIEW, ROOM_LAYER } from '../constants/interiors'
 import {
   BREJO_MSG,
   BREJO_SPOT,
@@ -480,10 +480,10 @@ export class RiverScene extends Phaser.Scene {
     const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
     this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard, () => this.fishing.cancel())
     if (clinic) {
-      this.walker.setAreaScale(1, true)
       this.walker.changeArea(map.collision, ROOM_LAYER.walkTarget)
-      this.walker.cutTo(0, 60)
-    } else this.walker.snapCamera()
+      this.walker.frameRoom(CLINIC_VIEW)
+    }
+    this.walker.snapCamera()
     const walker = this.walker
     this.horses =
       this.place === 'rio'
@@ -624,12 +624,7 @@ export class RiverScene extends Phaser.Scene {
         },
       })
     const canPan = (over: readonly Phaser.GameObjects.GameObject[]) =>
-      !clinic &&
-      !this.blocked &&
-      !this.fishing.ownsTap &&
-      !this.bag.isOpen &&
-      !this.hud.isMenuOpen &&
-      !this.startsOnUi(over)
+      !this.blocked && !this.fishing.ownsTap && !this.bag.isOpen && !this.hud.isMenuOpen && !this.startsOnUi(over)
     this.pan = new CameraPan(
       this,
       canPan,
@@ -712,7 +707,7 @@ export class RiverScene extends Phaser.Scene {
     this.approach?.advance()
     if (!this.fishing.active) this.walker!.update(deltaMs, this.blocked || this.meals?.isEating)
     this.fishing.update(deltaMs, this.bag.isOpen || this.hud.isMenuOpen)
-    this.farmerPin.update(this.time.now, this.blocked || !!this.clinic)
+    this.farmerPin.update(this.time.now, this.blocked)
     this.homePin?.update(this.time.now, this.blocked)
     if (
       !this.approach?.drowning &&

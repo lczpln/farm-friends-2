@@ -18,6 +18,8 @@ import {
 const CENTRED_SHARE = 0.05
 /** A drag across the whole canvas starts and ends this far inside its edges (CSS px). */
 const PIN_DRAG_INSET_PX = 4
+/** A drag inside the house, each way (CSS px). */
+const ROOM_DRAG_PX = 60
 /** How far from the pin a drag that ends on it starts (CSS px). */
 const PIN_DROP_DRAG_PX = 120
 /** Half the side of the picture taken of the pin's middle, and the colours its head must show beyond plain paper. */
@@ -46,6 +48,22 @@ async function cookPamonha(page: Page): Promise<void> {
   })
 }
 
+/** Indoors the view is dragged both ways like on any map (Lucas, 2026-12-29), and stays where it was left. */
+async function dragTheRoom(page: Page): Promise<void> {
+  await cameraSettled(page)
+  const before = await tileOnPage(page, 3, 3)
+  const box = (await page.locator('canvas').boundingBox())!
+  const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  await page.mouse.move(from.x + ROOM_DRAG_PX, from.y + ROOM_DRAG_PX, { steps: 10 })
+  await page.mouse.up()
+  await cameraSettled(page)
+  const after = await tileOnPage(page, 3, 3)
+  expect(after.x).toBeGreaterThan(before.x + ROOM_DRAG_PX / 2)
+  expect(after.y).toBeGreaterThan(before.y + ROOM_DRAG_PX / 2)
+}
+
 test('the same farm opens the renovated house, where one sleeps and cooks, and returns through its sill', async ({
   page,
 }) => {
@@ -69,6 +87,7 @@ test('the same farm opens the renovated house, where one sleeps and cooks, and r
     await page.waitForFunction((area) => window.__ff2?.area === area, area)
     expect(await position(page)).toEqual({ u: x, v: y })
     if (area === 'casa-quarto') {
+      await dragTheRoom(page)
       const mat = await tileOnPage(page, 1, 2)
       await page.mouse.click(mat.x, mat.y)
       const sleep = await stillOnPage(page, () => bubbleOf(page, 'sleep'))

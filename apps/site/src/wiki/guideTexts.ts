@@ -316,19 +316,19 @@ export const DECORATE = {
     'O portão de cerca vai na abertura que você deixar. Se ali já tem cerca, guarde aquele pedaço primeiro. Ele abre sozinho quando alguém chega perto e fecha depois que passa.',
   fenceStore: 'Para guardar, toque na cerca. Dá para levar só aquela ou a linha inteira de volta para a Bolsa.',
   fenceMost: (most: number): string => `Cabem até ${most} cercas e portões em cada fazenda.`,
-  seasonTitle: 'Enfeites de festa',
-  season: {
-    natal: 'Natal: de dezembro até o Dia de Reis, em janeiro.',
-    'festa-junina': 'Festa junina: junho e julho.',
-    carnaval: 'Carnaval: fevereiro.',
-  },
+  seasonTitle: 'Enfeites de época',
+  season: (name: string, dates: string): string => `${name}: ${dates}.`,
   seasonKeep: 'Esses enfeites só ficam à venda nessas épocas, mas depois de comprados ficam com você o ano inteiro.',
   fairTitle: 'Decoração da semana',
   fair: (count: number): string =>
     `Toda semana a Tia Lurdinha vende na feira um enfeite que não existe na carpintaria. São ${count} no total, um por semana.`,
   fairHead: ['Enfeite', 'Nível', 'Preço'],
+  gateTitle: 'Como enfeitar a porteira',
   gate: (pieces: string): string =>
-    `${pieces}: amarre na porteira da sua fazenda, uma de cada lado. Quem passa pela Trilha também vê.`,
+    `${pieces} vão só na porteira da sua fazenda, um enfeite de cada lado. Selecione na Bolsa, toque em Colocar e confirme.`,
+  gateChange: 'Para trocar, toque no enfeite e escolha Guardar.',
+  gateTrail: 'Quem passa pela Trilha também vê os enfeites da sua porteira.',
+  gateConfetti: (piece: string): string => `A ${piece} solta confete quando alguém passa.`,
   catalogue: 'Enfeites da carpintaria',
 } as const
 
