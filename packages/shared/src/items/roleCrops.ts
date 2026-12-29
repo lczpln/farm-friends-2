@@ -14,66 +14,67 @@ export type RoleCropRow = readonly [
   water: WaterNeed,
 ]
 
-const { fast, slow, xp } = CROP_ROLE
+const { fast, reis, xp } = CROP_ROLE
 const { low, medium, high } = WATER_NEED
 
 /**
- * The crops that stand beside the 17 of the ladder (#324, Lucas 2026-12-27; docs/design/crops-future.md): each trades
- * réis, XP and time against the newest ladder crop of its Nível, so none of them moves the pace the ladder sets. Their
- * times follow the crops' real cycles. crops.test.ts holds each role to its rule.
+ * The crops that stand beside the 17 of the ladder (#324, Lucas 2026-12-27; docs/design/crops-future.md), each measured
+ * against the newest ladder crop of its Nível, so none of them moves the pace the ladder sets. Planting is one simple
+ * choice, balance, réis or XP (Lucas 2026-12-29): the three kinds take about the same time, but for the quick
+ * balanced ones, which give about half of both. crops.test.ts holds each role to its rule.
  */
 export const ROLE_CROPS: readonly RoleCropRow[] = [
   ['abobrinha', 'Abobrinha', xp, 8, 2, 9, 8, 3, 12, medium],
-  ['milheto', 'Milheto', slow, 13, 2, 10, 6, 5, 10, low],
+  ['milheto', 'Milheto', reis, 8, 2, 11, 8, 4, 10, low],
   ['manjericao', 'Manjericão', fast, 6, 3, 11, 14, 2, 8, medium],
-  ['pepino', 'Pepino', xp, 10, 3, 15, 10, 4, 16, high],
+  ['pepino', 'Pepino', xp, 11, 3, 15, 10, 4, 16, high],
   ['mostarda', 'Mostarda', fast, 7, 4, 10, 15, 2, 9, medium],
-  ['nabo', 'Nabo', xp, 11, 4, 16, 14, 3, 17, medium],
-  ['maxixe', 'Maxixe', slow, 19, 4, 18, 13, 4, 14, medium],
+  ['nabo', 'Nabo', xp, 12, 4, 16, 14, 3, 17, medium],
+  ['maxixe', 'Maxixe', reis, 12, 4, 21, 14, 4, 14, medium],
   ['rucula', 'Rúcula', fast, 8, 5, 14, 18, 2, 9, high],
-  ['painco', 'Painço', slow, 28, 5, 35, 18, 5, 20, low],
-  ['coentro', 'Coentro', fast, 12, 6, 20, 18, 3, 13, medium],
+  ['painco', 'Painço', reis, 20, 5, 35, 19, 5, 20, low],
+  ['coentro', 'Coentro', fast, 12, 6, 21, 19, 3, 13, medium],
   ['vagem', 'Vagem', xp, 21, 6, 25, 17, 4, 25, medium],
   ['beterraba', 'Beterraba', fast, 14, 7, 30, 25, 3, 14, medium],
   ['feijao-de-corda', 'Feijão-de-corda', xp, 26, 7, 40, 28, 4, 34, low],
   ['agriao', 'Agrião', fast, 16, 8, 30, 40, 2, 16, high],
-  ['taioba', 'Taioba', slow, 42, 8, 55, 75, 2, 28, high],
+  ['taioba', 'Taioba', reis, 30, 8, 55, 78, 2, 28, high],
   ['salsa', 'Salsa', fast, 17, 9, 40, 55, 2, 16, medium],
   ['cebolinha', 'Cebolinha', xp, 45, 9, 85, 110, 2, 47, medium],
   ['almeirao', 'Almeirão', fast, 18, 10, 45, 40, 3, 17, medium],
-  ['chuchu', 'Chuchu', slow, 70, 10, 120, 75, 4, 39, high],
+  ['chuchu', 'Chuchu', reis, 45, 10, 120, 77, 4, 39, high],
   ['ervilha-torta', 'Ervilha-torta', fast, 23, 11, 65, 40, 4, 20, medium],
-  ['gergelim', 'Gergelim', xp, 50, 11, 115, 60, 5, 59, low],
+  ['gergelim', 'Gergelim', xp, 55, 11, 115, 60, 5, 59, low],
   ['espinafre', 'Espinafre', fast, 25, 12, 65, 85, 2, 22, high],
-  ['couve-flor', 'Couve-flor', slow, 95, 12, 150, 400, 1, 49, medium],
+  ['couve-flor', 'Couve-flor', reis, 60, 12, 150, 410, 1, 49, medium],
   ['hortela', 'Hortelã', fast, 33, 13, 95, 50, 5, 27, high],
   ['repolho', 'Repolho', xp, 80, 13, 200, 520, 1, 82, medium],
   ['quiabo', 'Quiabo', fast, 34, 14, 100, 65, 4, 28, medium],
-  ['trigo', 'Trigo', slow, 125, 14, 270, 140, 5, 68, high],
+  ['trigo', 'Trigo', reis, 90, 14, 270, 140, 5, 68, high],
   ['pimenta', 'Pimenta', xp, 105, 15, 280, 150, 5, 103, medium],
   ['brocolis', 'Brócolis', fast, 55, 16, 180, 230, 2, 42, medium],
-  ['arroz', 'Arroz', slow, 170, 16, 380, 200, 5, 86, high],
+  ['arroz', 'Arroz', reis, 120, 16, 380, 205, 5, 86, high],
   ['jilo', 'Jiló', fast, 60, 17, 210, 130, 4, 46, medium],
   ['amaranto', 'Amaranto', fast, 65, 19, 230, 120, 5, 46, low],
   ['ora-pro-nobis', 'Ora-pro-nóbis', fast, 110, 20, 390, 340, 3, 78, low],
   ['ervilha-seca', 'Ervilha seca', xp, 225, 22, 690, 370, 5, 180, medium],
-  ['inhame', 'Inhame', slow, 375, 24, 1090, 720, 4, 150, high],
+  ['inhame', 'Inhame', reis, 255, 24, 1090, 720, 4, 150, high],
   ['pimentao', 'Pimentão', fast, 135, 25, 560, 370, 4, 80, medium],
   ['aveia', 'Aveia', xp, 245, 26, 860, 450, 5, 182, medium],
-  ['alho', 'Alho', slow, 420, 28, 1150, 610, 5, 150, medium],
+  ['alho', 'Alho', reis, 270, 28, 1150, 610, 5, 150, medium],
   ['mamona', 'Mamona', xp, 255, 29, 880, 580, 4, 184, low],
   ['berinjela', 'Berinjela', fast, 150, 31, 630, 550, 3, 84, medium],
   ['soja', 'Soja', xp, 270, 32, 900, 480, 5, 186, medium],
-  ['araruta', 'Araruta', slow, 500, 34, 1260, 830, 4, 150, low],
+  ['araruta', 'Araruta', reis, 300, 34, 1260, 830, 4, 150, low],
   ['sorgo', 'Sorgo', fast, 180, 38, 730, 380, 5, 87, low],
-  ['mandioca', 'Mandioca', slow, 600, 40, 1300, 890, 4, 150, low],
+  ['mandioca', 'Mandioca', reis, 320, 40, 1300, 890, 4, 150, low],
   ['linhaca', 'Linhaça', xp, 290, 42, 980, 520, 5, 188, low],
   ['grao-de-bico', 'Grão-de-bico', fast, 190, 44, 770, 400, 5, 92, medium],
-  ['gengibre', 'Gengibre', slow, 660, 47, 1450, 985, 4, 150, high],
+  ['gengibre', 'Gengibre', reis, 360, 47, 1450, 985, 4, 150, high],
   ['cara-do-ar', 'Cará-do-ar', xp, 300, 50, 1000, 660, 4, 190, medium],
   ['lentilha', 'Lentilha', fast, 205, 53, 820, 430, 5, 99, low],
   ['quinoa', 'Quinoa', xp, 315, 56, 1040, 540, 5, 192, low],
-  ['curcuma', 'Cúrcuma', slow, 720, 59, 1600, 890, 5, 150, high],
+  ['curcuma', 'Cúrcuma', reis, 405, 59, 1600, 890, 5, 150, high],
   ['cevada', 'Cevada', fast, 235, 62, 1000, 520, 5, 114, high],
   ['cara', 'Cará', xp, 330, 66, 1080, 710, 4, 194, medium],
 ]

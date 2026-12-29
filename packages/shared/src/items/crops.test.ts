@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { HOUR_MS, MINUTE_MS } from '../constants/time'
-import { cropById, cropOfSeed, itemInfo, seedsUnlockedAt } from './catalogue'
 import { newestSeedAt } from '../progress/sideWork'
+import { cropById, cropOfSeed, itemInfo, seedsUnlockedAt } from './catalogue'
 import { rollQuality } from '../quality/harvestQuality'
 import { MAX_QUALITY, priceAtQuality } from '../quality/quality'
 import { CROPS, STEADY_CROPS } from './crops'
@@ -109,44 +109,90 @@ describe('the crops with a role (#324)', () => {
     }
   })
 
-  it('gives a slow crop more réis a harvest and clearly less an hour', () => {
+  it('gives a réis crop more réis for a little less XP, in the time of the ladder’s seed', () => {
     const ladderEnd = STEADY_CROPS.at(-1)!.unlockLevel
-    for (const crop of ofRole(CROP_ROLE.slow)) {
-      const { time, reis, reisPerHour, xp } = against(crop)
-      expect(time, crop.id).toBeGreaterThanOrEqual(1.35)
+    for (const crop of ofRole(CROP_ROLE.reis)) {
+      const { time, reis, xp } = against(crop)
+      // Past the ladder no new seed of it sets the time, and each has to climb over the stars of the one before it.
+      const pastLadder = crop.unlockLevel > ladderEnd
+      expect(time, crop.id).toBeGreaterThanOrEqual(0.9)
+      expect(time, crop.id).toBeLessThanOrEqual(pastLadder ? 1.25 : 1.05)
       expect(reis, crop.id).toBeGreaterThanOrEqual(1.08)
-      // Past the ladder each has to climb over the stars of the one before it (next test).
-      expect(reis, crop.id).toBeLessThanOrEqual(crop.unlockLevel > ladderEnd ? 1.5 : 1.2)
-      expect(reisPerHour, crop.id).toBeLessThanOrEqual(0.85)
-      expect(xp, crop.id).toBeLessThan(1)
+      expect(reis, crop.id).toBeLessThanOrEqual(pastLadder ? 1.5 : 1.25)
+      expect(xp, crop.id).toBeGreaterThanOrEqual(0.9)
     }
   })
 
-  it('gives an XP crop a little more XP, a harvest and an hour alike, for fewer réis', () => {
+  it('gives an XP crop a little more XP for fewer réis, in the time of the ladder’s seed', () => {
     const ladderTopXp = STEADY_CROPS.at(-1)!.xp
     for (const crop of ofRole(CROP_ROLE.xp)) {
-      const { reis, xp, xpPerHour: xpRate } = against(crop)
+      const { time, reis, xp } = against(crop)
+      expect(time, crop.id).toBeGreaterThanOrEqual(0.85)
+      expect(time, crop.id).toBeLessThanOrEqual(1.05)
       expect(xp, crop.id).toBeGreaterThan(1.05)
       // From the tomato on the ladder gives no more XP, and each has to give a little more than the one before it.
       expect(xp, crop.id).toBeLessThanOrEqual(newestSeedAt(crop.unlockLevel).xp === ladderTopXp ? 1.22 : 1.15)
-      expect(xpRate, crop.id).toBeGreaterThan(1.05)
       expect(reis, crop.id).toBeLessThanOrEqual(0.93)
     }
   })
 
-  it('names a kind for what no other seed open at its Nível gives as much of, a harvest, with any number of stars', () => {
-    const othersOpenAt = (crop: CropSheet) => seedsUnlockedAt(crop.unlockLevel).filter((other) => other !== crop)
-    for (const crop of ofRole(CROP_ROLE.xp))
-      for (const other of othersOpenAt(crop)) expect(crop.xp, `${crop.id} over ${other.id}`).toBeGreaterThan(other.xp)
-    for (const crop of ofRole(CROP_ROLE.slow))
-      for (const other of othersOpenAt(crop))
-        for (let stars = 0; stars <= MAX_QUALITY; stars++)
-          expect(profitWith(stars, crop), `${crop.id} over ${other.id}, ${stars} stars`).toBeGreaterThan(
-            profitWith(stars, other),
-          )
+  describe('a simple choice: balance, réis or XP (Lucas 2026-12-29)', () => {
+    const STARS = Array.from({ length: MAX_QUALITY + 1 }, (_, stars) => stars)
+    const reisRate = (stars: number, crop: CropSheet) => profitWith(stars, crop) / hoursOf(crop)
+    const xpRate = (crop: CropSheet) => crop.xp / hoursOf(crop)
+
+    it('names a kind for what no other seed open at its Nível gives as much of, a harvest', () => {
+      const othersOpenAt = (crop: CropSheet) => seedsUnlockedAt(crop.unlockLevel).filter((other) => other !== crop)
+      for (const crop of ofRole(CROP_ROLE.xp))
+        for (const other of othersOpenAt(crop)) expect(crop.xp, `${crop.id} over ${other.id}`).toBeGreaterThan(other.xp)
+      for (const crop of ofRole(CROP_ROLE.reis))
+        for (const other of othersOpenAt(crop))
+          for (const stars of STARS)
+            expect(profitWith(stars, crop), `${crop.id} over ${other.id}, ${stars} stars`).toBeGreaterThan(
+              profitWith(stars, other),
+            )
+    })
+
+    it('keeps the balanced seed between the two that open with it or after it, a harvest and in the same time', () => {
+      for (const balanced of STEADY_CROPS) {
+        const openWith = (role: CropSheet['role']) =>
+          ofRole(role).filter((crop) => newestSeedAt(crop.unlockLevel) === balanced)
+        for (const forReis of openWith(CROP_ROLE.reis)) {
+          expect(forReis.xp, forReis.id).toBeLessThan(balanced.xp)
+          expect(xpRate(forReis), forReis.id).toBeLessThan(xpRate(balanced))
+        }
+        for (const forXp of openWith(CROP_ROLE.xp))
+          for (const stars of STARS) {
+            expect(profitWith(stars, forXp), `${forXp.id}, ${stars} stars`).toBeLessThan(profitWith(stars, balanced))
+            expect(reisRate(stars, forXp), `${forXp.id}, ${stars} stars`).toBeLessThan(reisRate(stars, balanced))
+          }
+      }
+    })
+
+    it('keeps each name true in the same time too, until the ladder brings its next seed', () => {
+      const { fast, reis, xp } = CROP_ROLE
+      const newest = (role: CropSheet['role'], level: number) =>
+        seedsUnlockedAt(level)
+          .filter((crop) => crop.role === role)
+          .slice(-1)
+      for (let level = 1; level <= CROPS.at(-1)!.unlockLevel; level++) {
+        const balanced = newestSeedAt(level)
+        const isOfNow = (crop: CropSheet) => crop.unlockLevel >= balanced.unlockLevel
+        for (const crop of newest(reis, level).filter(isOfNow))
+          for (const other of [balanced, ...newest(fast, level), ...newest(xp, level)])
+            for (const stars of STARS)
+              expect(
+                reisRate(stars, crop),
+                `Nível ${level}, ${crop.id} over ${other.id}, ${stars} stars`,
+              ).toBeGreaterThanOrEqual(reisRate(stars, other))
+        for (const crop of newest(xp, level).filter(isOfNow))
+          for (const other of [balanced, ...newest(fast, level), ...newest(reis, level)])
+            expect(xpRate(crop), `Nível ${level}, ${crop.id} over ${other.id}`).toBeGreaterThan(xpRate(other))
+      }
+    })
   })
 
-  it('opens each slow crop ahead of the older ones, whose Níveis bring them more stars', () => {
+  it('opens each réis crop ahead of the older ones, whose Níveis bring them more stars', () => {
     const ROLLS = 1000
     /** The réis a well watered harvest leaves at a Nível, over every roll of the stars. */
     const averageProfit = (crop: CropSheet, level: number) => {
@@ -159,8 +205,8 @@ describe('the crops with a role (#324)', () => {
       )
       return (prices.reduce((sum, price) => sum + price, 0) / ROLLS) * crop.units - crop.seedPrice
     }
-    for (const crop of ofRole(CROP_ROLE.slow)) {
-      const older = ofRole(CROP_ROLE.slow).filter((other) => other.unlockLevel < crop.unlockLevel)
+    for (const crop of ofRole(CROP_ROLE.reis)) {
+      const older = ofRole(CROP_ROLE.reis).filter((other) => other.unlockLevel < crop.unlockLevel)
       for (const other of older)
         expect(averageProfit(crop, crop.unlockLevel), `${crop.id} over ${other.id}`).toBeGreaterThan(
           averageProfit(other, crop.unlockLevel),

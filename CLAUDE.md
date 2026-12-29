@@ -211,12 +211,15 @@ it was drawn by the same artist as that house.
   The client's `farm/SeedCrate` has two tabs (Lucas 2026-12-27), 'Hoje' and 'Sempre tem', newest seed first; it opens on 'Hoje', on
   'Sempre tem' when all of today's are sold out, and has only 'Sempre tem' with none drawn. A new day's draw closes an open sheet with a toast.
 - Crops with a role (#324, Lucas 2026-12-27, docs/design/crops-future.md): beside the ladder's 17 (`STEADY_CROPS`, `items/crops.ts`), which
-  never change, stand fast, slow and XP crops (`CropSheet.role`, `items/roleCrops.ts`), each balanced against the ladder's newest seed of
+  never change, stand fast, réis and XP crops (`CropSheet.role`, `items/roleCrops.ts`), each balanced against the ladder's newest seed of
   its Nível. They must not move the XP curve or the income: whatever measures "the newest seed" or "the last crop" asks
   the ladder (`newestSeedAt`, tools `LADDER_CROPS`), never `CROPS`. `CROPS` is every crop, by Nível, then the quicker first; at most
-  three new ones a Nível. Players read three kinds, Equilibrada (steady and fast), Mais réis (slow) and Mais XP, one name and
+  three new ones a Nível. Players read three kinds, Equilibrada (steady and fast), Mais réis and Mais XP, one name and
   one colour each everywhere, shared `CROP_ROLE_LOOK` (Lucas 2026-12-28): the slip on the seed's receipt (`ui/bag/roleTag`)
-  and on its wiki card. A crop's numbers must earn its name (`crops.test.ts`): an XP crop gives more XP a harvest and an hour.
+  and on its wiki card. It is one simple choice, balance, réis or XP (Lucas 2026-12-29): the three take the same time (only the
+  fast ones less, for about half of both), and a crop's numbers must earn its name with 0 to 3 stars, a harvest and in the same
+  time (`crops.test.ts`): as it opens no other open seed gives more réis, or more XP, and the balanced one stands between the
+  two. The Níveis stay spread: never move the three to one Nível (Lucas).
   The receipt says the same in the Bolsa, the crate and the stall (`SEED_RECEIPT`): how long the crop grows beside the slip;
   behind the "i" what a harvest gives (`harvestWords`, the Bolsa's own rows too), what the seed asks for and, last, what
   its kind is good for (`SEED_FACT_TEXT.note`), in the wiki's words (`CROP_ROLE_GUIDE`).

@@ -153,7 +153,7 @@ export const CROP_ROLES = {
 export const CROP_ROLE_GUIDE: Record<Exclude<CropRole, 'fast'>, string> = {
   steady:
     'Réis e XP na medida. A que cresce mais rápido paga menos por colheita, mas você colhe mais vezes. Na dúvida, escolha a que fica pronta quando você volta.',
-  slow: 'Demora e paga mais em cada colheita. Boa para plantar quando você só volta bem mais tarde.',
+  reis: 'Paga mais réis e dá um pouco menos de XP. Boa para juntar dinheiro.',
   xp: 'Paga menos réis e dá mais XP. Boa para subir de nível.',
 }
 
