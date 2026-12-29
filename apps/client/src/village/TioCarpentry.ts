@@ -81,6 +81,8 @@ export class TioCarpentry {
   private minute?: number
   private busy = false
   private framed = false
+  /** From the server's yes until Tio sets off: he is still here to take the pay and say his line. */
+  private isTakingJob = false
 
   constructor(private readonly parts: TioCarpentryParts) {
     const { scene, room, bag, store } = parts
@@ -139,6 +141,11 @@ export class TioCarpentry {
     })
     onRoomMessage<DecorationResultReply>(room, VILLAGE_MSG.decorationResult, (reply) => this.onPurchase(reply))
     onRoomMessage<RepairResultReply>(room, VILLAGE_MSG.repairResult, (reply) => this.onResult(reply))
+  }
+
+  /** Whether Tio, on this player's job by now, is still in the village to be seen off. */
+  get keepsTio(): boolean {
+    return this.isTakingJob
   }
 
   plankCentre(repair: RepairId): ScreenPoint | undefined {
@@ -252,6 +259,7 @@ export class TioCarpentry {
       if (reply.refusal === REPAIR_REFUSAL.away) this.close()
       return
     }
+    this.isTakingJob = true
     Object.assign(store.doc, reply.doc)
     store.changed()
     this.parts.hud.showChange(-(paid?.reis ?? 0))
@@ -269,12 +277,18 @@ export class TioCarpentry {
           audio.play(SOUND.buy)
           const line = CARPENTRY_LINES.taken[reply.line ?? 0] ?? CARPENTRY_LINES.taken[0]!
           // Once the sheet has dropped out: his words never lie over it.
-          this.parts.scene.time.delayedCall(WOOD_SHEET.motion.closeMs, () =>
-            talk.say('cedinho', line, () => this.parts.sendTioAway(this.parts.pathOut())),
-          )
+          this.parts.scene.time.delayedCall(WOOD_SHEET.motion.closeMs, () => {
+            if (talk.isOpen) this.seeOff()
+            else talk.say('cedinho', line, () => this.seeOff())
+          })
         })
       },
     )
+  }
+
+  private seeOff(): void {
+    this.parts.sendTioAway(this.parts.pathOut())
+    this.isTakingJob = false
   }
 
   /** The paid réis fly from the HUD's pill and the materials out of the Bolsa, into the selected repair. */

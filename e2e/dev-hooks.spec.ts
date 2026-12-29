@@ -44,7 +44,9 @@ import {
   tileOnPage,
   waitForWorkDone,
   walkTo,
+  dialogOnPage,
 } from './game'
+import { TIO_ON_JOB_NOTE } from '../apps/client/src/constants/village'
 import { befriend, test } from './online'
 
 const HOUR_MS = 3_600_000
@@ -294,6 +296,12 @@ async function openVillageShop(owner: Page, target: string | { u: number; v: num
   await tapNpc(owner, target, action)
   await owner.waitForFunction(() => window.__ff2world!.bagActionOnPage())
 }
+
+/** A point on the carpentry's front, this far over its foot on the page. */
+const CARPENTRY_WALL_PX = 60
+
+/** The end of a line, which shows once the whole of it is typed. */
+const lastWordOf = (line: string) => line.slice(line.lastIndexOf(' ') + 1)
 
 /** Walks up to someone (or a spot) and picks an action from their bubbles. */
 async function tapNpc(owner: Page, target: string | { u: number; v: number }, action: string) {
@@ -573,6 +581,20 @@ test("dev: Tio Cedinho charges for the doghouse's repair and delivers it at home
   expect(line.npc).toBe('cedinho')
   const said = (taken: string) => NEPHEW_WORDS.some((word) => taken.replace('{sobrinho}', word) === line.line)
   expect(CARPENTRY_LINES.taken.some(said)).toBe(true)
+  // Once he has said it he walks off to the farm: this player no longer finds him in the village.
+  await owner.waitForFunction(
+    (words) => window.__ff2entry!.texts().some((text) => text.endsWith(words)),
+    lastWordOf(line.line),
+  )
+  const box = await dialogOnPage(owner)
+  await owner.mouse.click(box.x, box.y)
+  await owner.waitForFunction(() => window.__ff2world!.npcLine() === null)
+  await owner.waitForFunction(() => !window.__ff2world!.npcs().some(({ name }) => name === 'Tio Cedinho'))
+  await cameraSettled(owner)
+  // The carpentry's own wall, over its foot, says where he is.
+  const wall = await owner.evaluate(() => window.__ff2world!.tileToPage(27.5, 37.9))
+  await owner.mouse.click(wall.x, wall.y - CARPENTRY_WALL_PX)
+  await owner.waitForFunction((note) => window.__ff2entry!.texts().includes(note), TIO_ON_JOB_NOTE.text)
 
   // A friend visits the farm while the owner is still at the carpentry. Tap the broken doghouse (#447).
   const visitor = await newFarmer(`Ajuda${tag}`, `Sitio Ajuda ${tag}`)

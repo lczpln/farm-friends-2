@@ -646,10 +646,12 @@ it was drawn by the same artist as that house.
 - Build clock (#242, PlayerDoc v23 `builds`, shared `builds/` + `constants/builds.ts`): Tio Cedinho does one job at a time (`startBuild` refuses `workBusy`), its hours (`BUILD_HOURS`: coop 6/12/18, silo 4, bancada 4, barn 12/18/24) count only while the village is open, 05:00 to 19:00 Brasília (`addWorkingTime`, `workingTimeBetween`: a 6 h job from 15:00 is ready 07:00 next day). A job is done when the server's time reaches `readyAt`: the farm `tick` runs `settleBuilds`, which applies the effect once (coop/barn size, silo) and answers `built`. A visitor helps once per job (`helpBuild`: `JOB_HELP_MINUTES` 10 of working time off, never finishing it on the spot, refused at night). Not built yet: the order commands per build (#229, #243, #244), the room wiring of the visitor's help, the work site, scaffold, Tio and celebration (art issues). Repairs (#271) will share this clock.
 - Repairs (#271, PlayerDoc v24 `repairs`): the table is shared `REPAIRS` (`constants/repairs.ts`: Nível, réis, wood, stone, hours, copper bars per level; `REPAIRS_SOON` = no behaviour yet). `orderRepair` (`repairs/repairs.ts`, only `atCarpentry`) pays and starts a build job `what: {repair, level}` on the build clock; `settleBuilds` sets `doc.repairs[id]` to the level.
 - Carpentry (#273, #446, #280). Tio Cedinho's Consertos bubble (`ACTION.repairs`) opens `village/TioCarpentry`.
+  While a player has a job running (`isTioOnJob`, nights too) he is not in their village, only in the others' (Lucas 2026-12-29): no
+  decorations, talk or forecast until it is done; the server's `isTioAtPost` and `talk` follow it, a tap on the carpentry says where he is, and order-board deliveries get his note.
   `CarpentrySheet.repairView` builds the Consertos tab from `carpentryRows`. The receipt shows requirements
   or work time left. `VILLAGE_MSG.orderRepair {repair}` goes to the room, which checks `isAtPost('cedinho')`
   and replies with `repairResult`. Paid materials fly into the selected cell. Tio says his `CARPENTRY_LINES`
-  line and leaves for that player and visit only (`VillageNpcFigures.sendAway`).
+  line and walks off (`VillageNpcFigures.sendAway`).
   `DecorationGrid.decorationView` builds the Decoração tab by family. `isDecorationAtCarpentry` filters out fair-only
   and out-of-season pieces. `VILLAGE_MSG.buyDecoration {id, qty?}` defaults to one piece. The room checks the post,
   season, Nível, whole price and space via `decoration/purchase.ts` and sends `decorationResult`. A purchase takes

@@ -55,15 +55,16 @@ export class VillageNpcFigures implements NameNeighbour {
   private readonly cat: VillageCatFigure
   private readonly villagers = new Map<VillageNpcId, Villager>()
   private readonly bySprite = new Map<Phaser.GameObjects.GameObject, VillageNpcId>()
-  /** NPCs this player saw leave (Tio Cedinho off to their farm, #273): walked here, then never drawn again. */
+  /** NPCs this player sees leave now (Tio Cedinho off to their farm, #273): walked here, then drawn no more. */
   private readonly leaving = new Map<VillageNpcId, Leaving>()
-  private readonly gone = new Set<VillageNpcId>()
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly room: Room,
     private readonly anaPost: Vec2 | undefined,
     play: (id: string) => void,
+    /** Whether an NPC is not in this player's village, though the room has them there for the others. */
+    private readonly isElsewhere: (id: VillageNpcId) => boolean,
   ) {
     this.cat = new VillageCatFigure(scene, room, play)
   }
@@ -73,13 +74,12 @@ export class VillageNpcFigures implements NameNeighbour {
     this.views().forEach((view, id) => {
       if (!isVillageNpcId(id)) return
       let villager = this.villagers.get(id)
-      if (this.gone.has(id)) return
       const leaving = this.leaving.get(id)
       if (leaving && villager) {
         this.walkAway(id, villager, leaving, deltaMs, now)
         return
       }
-      if (!view.outside) {
+      if (!view.outside || this.isElsewhere(id)) {
         if (villager) this.remove(id, villager)
         return
       }
@@ -146,9 +146,9 @@ export class VillageNpcFigures implements NameNeighbour {
   }
 
   /**
-   * Only for this player: the NPC walks along `path` (tiles) from where they stand, fades and stays away for the rest
-   * of the visit (the room still has them at their post for everyone else, Lucas 2026-12-18). `onGone` runs once they
-   * have faded.
+   * Only for this player: the NPC walks along `path` (tiles) from where they stand and fades (the room still has them
+   * at their post for everyone else, Lucas 2026-12-18). They stay away for as long as `isElsewhere` says. `onGone` runs
+   * once they have faded.
    */
   sendAway(id: VillageNpcId, path: readonly Vec2[], tilesPerSecond: number, fadeMs: number, onGone: () => void): void {
     const from = this.positionOf(id)
@@ -156,9 +156,9 @@ export class VillageNpcFigures implements NameNeighbour {
     this.leaving.set(id, { path: [...path], at: { ...from }, tilesPerSecond, fadeMs, onGone, fading: false })
   }
 
-  /** Whether an NPC left this player's village (#273). */
+  /** Whether an NPC left this player's village (#273), or is on the way out. */
   isAway(id: VillageNpcId): boolean {
-    return this.leaving.has(id) || this.gone.has(id)
+    return this.leaving.has(id) || this.isElsewhere(id)
   }
 
   /** One step of a leaving NPC: along their path, then a fade. */
@@ -176,7 +176,6 @@ export class VillageNpcFigures implements NameNeighbour {
         onComplete: () => {
           this.remove(id, villager)
           this.leaving.delete(id)
-          this.gone.add(id)
           leaving.onGone()
         },
       })
@@ -216,10 +215,10 @@ export class VillageNpcFigures implements NameNeighbour {
     return !this.isAway(id) && (this.views().get(id)?.outside ?? false)
   }
 
-  /** Where an NPC stands as the room has them (tiles), if out. */
+  /** Where an NPC stands as the room has them (tiles), if out and in this player's village. */
   positionOf(id: VillageNpcId): { x: number; y: number } | undefined {
     const view = this.views().get(id)
-    return view?.outside && !this.gone.has(id) ? { x: view.x, y: view.y } : undefined
+    return view?.outside && !this.isElsewhere(id) ? { x: view.x, y: view.y } : undefined
   }
 
   figureOf(id: VillageNpcId): RemoteFigure | undefined {

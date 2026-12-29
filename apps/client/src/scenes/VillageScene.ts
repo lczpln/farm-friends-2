@@ -1,5 +1,7 @@
 import {
   VILLAGE_MSG,
+  VILLAGE_NPC,
+  isTioOnJob,
   placeClinic,
   brazilMinuteOfDay,
   isVillageOpen,
@@ -377,8 +379,12 @@ export class VillageScene extends Phaser.Scene {
       ear: () => this.player.position,
     })
     this.remote.keepNamesOff(this.player)
-    this.npcs = new VillageNpcFigures(this, room, this.map.spawns.get(npcSpawn('ana', 'posto')), (id) =>
-      this.audio.play(id),
+    this.npcs = new VillageNpcFigures(
+      this,
+      room,
+      this.map.spawns.get(npcSpawn('ana', 'posto')),
+      (id) => this.audio.play(id),
+      (id) => id === VILLAGE_NPC.cedinho && isTioOnJob(this.store.doc, this.store.now()) && !this.carpentry.keepsTio,
     )
     this.remote.keepNamesOff(this.npcs)
     this.closedHomes = new ClosedHomes(this, this.map)
@@ -934,10 +940,14 @@ export class VillageScene extends Phaser.Scene {
     })
   }
 
-  /** A tap on the home of an NPC who is in for the night: "z z z" from the tapped spot, and when they open. */
+  /**
+   * A tap on the home of an NPC who is in for the night: "z z z" from the tapped spot, and when they open. Tio Cedinho's
+   * answers that he is at work while this player's farm has him.
+   */
   private answerIfAsleep(over: readonly Phaser.GameObjects.GameObject[]): void {
     const npc = over.map((gameObject) => this.homes.get(gameObject)).find((id) => id !== undefined)
     if (!npc || this.npcs.isOutside(npc)) return
+    if (npc === VILLAGE_NPC.cedinho && isTioOnJob(this.store.doc, this.store.now())) return this.talk.atWork()
     this.closedHomes.snore(npc)
     this.talk.asleep()
   }

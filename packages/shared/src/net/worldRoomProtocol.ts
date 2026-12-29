@@ -165,8 +165,8 @@ export interface NpcSaidReply extends NpcTalkRequest {
   prediction?: string
   primeiraLata?: boolean
   doc?: PlayerDoc
-  /** Index into ANA_TIPS for a tip, otherwise NPC_LINES; `asleep` while they are in for the night; `far` when the player is out of reach. */
-  line: number | 'asleep' | 'far'
+  /** Index into ANA_TIPS for a tip, otherwise NPC_LINES; `asleep` while they are in for the night; `far` when the player is out of reach; `at-work` while Tio Cedinho is on this player's farm. */
+  line: number | 'asleep' | 'far' | 'at-work'
 }
 
 export interface StallSellRequest {
@@ -246,7 +246,7 @@ export interface OrdersReply {
   serverTime: number
   /**
    * A delivery: which order, what it paid, the Nível XP it gave and the NPC's line (an index into ORDER_LINES), or why not. While the
-   * village is closed the NPC sleeps: `note` is true and the line is a note left on the mural (ORDER_NOTES).
+   * village is closed the NPC sleeps, and Tio Cedinho may be at work on the player's farm: `note` is true and the line is a note left on the mural (ORDER_NOTES).
    */
   delivered?: { index: number; reis: number; xpGain: XpGain; line: number; note: boolean }
   refusal?: OrderRefusal | PlaceRefusal
