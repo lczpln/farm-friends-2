@@ -1,4 +1,4 @@
-import { ORDER_NPCS, VILLAGE_NPCS, type VillageOrder } from '@ff2/shared'
+import { ORDER_CUSTOMERS, ORDER_NPCS, type VillageOrder } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { BUTTON_FONT_KEY, HUD_FONT_KEY } from '../constants/entry'
 import { CARPENTRY_SCENE } from '../constants/entryArt'
@@ -66,7 +66,7 @@ export class OrderPaper {
     ensureRingedDisc(scene, backdropKey, radius + ring, ring, { ring: colours.ring, fill: colours.backdrop })
     ensurePixelTexture(scene, pin)
     // The heads are painted before the first look at the board, so none pops in on it.
-    for (const npc of ORDER_NPCS) void portraits.portraitOf(VILLAGE_NPCS[npc].look)
+    for (const npc of ORDER_NPCS) void portraits.portraitOf(ORDER_CUSTOMERS[npc].look)
     this.setVisible(false)
   }
 

@@ -35,7 +35,7 @@ describe("what is written on an order's ticket", () => {
   it('has room for the name of any crop, fish, material or ore an order may ask', () => {
     const { ask, ticket } = ORDERS_LOOK
     const asked: readonly string[] = [ITEM_KIND.crop, ITEM_KIND.fish, ITEM_KIND.material]
-    const room = ticket.bodyWidth - ask.x
+    const room = ticket.bodyWidth - ask.x - ask.nameGap
     const ores = ASKED_ORES.map((ore) => itemInfo(itemOfOre(ore))!)
     const items = [...catalogueItems().filter(({ kind }) => asked.includes(kind)), ...ores]
     const long = items.map(({ name }) => name).filter((name) => widthOf(name.toLowerCase()) > room)
