@@ -1,4 +1,6 @@
+export * from './dailyCount'
 export * from './friends'
+export * from './luck'
 export * from './theft'
 export * from './gifts'
 export * from './reputation'

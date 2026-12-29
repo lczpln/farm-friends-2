@@ -10,5 +10,6 @@ export function plotViewOf(tile: FarmTile, now: EpochMs, growth?: GrowthSpeed): 
   const stage =
     tile.crop && sheet ? (sheet.stages[stageIndex(grownMsAt(tile.crop, tile, sheet, now, growth), sheet)] ?? '') : ''
   const spare = tile.crop ? canSpare(tile.crop) : false
-  return { tilled: tile.tilled, water: soilWaterOf(tile, now), cropId: sheet?.id ?? '', stage, spare }
+  const lucky = tile.crop?.lucky ?? false
+  return { tilled: tile.tilled, water: soilWaterOf(tile, now), cropId: sheet?.id ?? '', stage, spare, lucky }
 }

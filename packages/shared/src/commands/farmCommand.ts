@@ -110,6 +110,8 @@ export const FARM_COMMAND = {
   announcePayout: 'announcePayout',
   /** Server only: a visiting friend's bar filled over the plot (u, v) and they took the harvest (#191). */
   robbed: 'robbed',
+  /** Server only: a visiting friend threw good luck powder on the plant at (u, v) (#359). */
+  blessed: 'blessed',
 } as const
 export type FarmCommandType = (typeof FARM_COMMAND)[keyof typeof FARM_COMMAND]
 
@@ -295,6 +297,13 @@ export interface RobbedCommand {
   sky?: TheftScene[]
 }
 
+/** A friend's good luck powder landed on the owner's plant (#359). */
+export interface BlessedCommand {
+  type: typeof FARM_COMMAND.blessed
+  u: number
+  v: number
+}
+
 /** What a player may send. */
 export type PlayerCommand =
   | CellCommand
@@ -347,7 +356,8 @@ export type PlayerCommand =
   | StoreMatchingCommand
   | GrowChestCommand
 /** Everything that changes a doc, the server's own commands included. */
-export type FarmCommand = PlayerCommand | TickCommand | RobbedCommand | { type: typeof FARM_COMMAND.announcePayout }
+export type FarmCommand =
+  PlayerCommand | TickCommand | RobbedCommand | BlessedCommand | { type: typeof FARM_COMMAND.announcePayout }
 
 /** Commands aimed at a farm cell (the server checks the cell is in the field and within the farmer's reach). */
 export type CellTargetCommand = CellCommand | PlantCommand

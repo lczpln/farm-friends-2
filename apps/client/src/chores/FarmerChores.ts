@@ -205,6 +205,11 @@ export class FarmerChores {
     return !this.list.on(errand.key) && this.add({ kind: 'errand', errand })
   }
 
+  /** How many errands of one kind he was told and has not finished. */
+  errandsOf(action: ActionId): number {
+    return this.list.all.filter(({ work }) => work.kind === 'errand' && work.errand.action === action).length
+  }
+
   /** Whether his energy pays for more work on top of everything he was told already. */
   canPay(energy: number): boolean {
     const { clearing, markedEnergy } = this.parts

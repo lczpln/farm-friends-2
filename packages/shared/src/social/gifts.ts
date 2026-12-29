@@ -8,7 +8,7 @@ import { fitsInBag } from '../inventory/bag'
 import { HORSE_WHISTLE } from '../constants/horses'
 import { itemInfo } from '../items/catalogue'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
-import { countToday, countToward } from './theft'
+import { countToday, countToward } from './dailyCount'
 
 /** Why a gift cannot be sent (the `error` of the gift route). */
 export const GIFT_REFUSAL = {

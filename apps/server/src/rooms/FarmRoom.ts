@@ -141,6 +141,13 @@ import {
   theftWait,
   wasCaught,
   THEFT,
+  LUCK_REFUSAL,
+  checkLuck,
+  creditLuck,
+  cellDeed,
+  CELL_DEED,
+  type LuckRequest,
+  type LuckRefused,
   isLineClear,
   type TheftNotice,
   receiveStolen,
@@ -272,7 +279,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   private readonly thefts = new FarmThefts({
     later: (run, ms) => this.clock.setTimeout(run, ms),
     takeMs: (sessionId) => {
-      const thief = this.thiefDoc(sessionId)
+      const thief = this.visitorDoc(sessionId)
       return thief ? theftMsOf(thief, this.deps.now()) : THEFT.takeMs
     },
     refusal: (sessionId, u, v, target) => this.theftRefusal(sessionId, u, v, target),
@@ -466,6 +473,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.sky = new SkyFeed(this.deps.weather, doc.farm.world)
     this.watchSky(this.sky, () => this.sky.tick(this.broadcastSky))
     this.onMessage(FARM_MSG.helpBuild, (client, message) => this.onHelpBuild(client, message))
+    this.onMessage(FARM_MSG.throwLuck, (client, message) => this.onThrowLuck(client, message))
     this.onMessage(FARM_MSG.steal, (client, message) => this.onSteal(client, message))
     this.onMessage(FARM_MSG.catchThief, (client, message) => this.onCatchThief(client, message))
     this.clock.setInterval(() => this.tickOwner(), OWNER_TICK_MS)
@@ -1149,6 +1157,35 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       this.thefts.start(client.sessionId, farmer.name, farmer, message.u, message.v)
   }
 
+  // --- Good luck powder between friends (#359) -----------------------------------------------------------------------
+
+  /** A visiting friend throws it on a plant: the owner's doc takes it as a server command, which their screen replays. */
+  private onThrowLuck(client: SeatClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const friend = this.visitorDoc(client.sessionId)
+    if (!farmer || !friend || client.userData?.traveled || client.userData?.replaced || !isCellRequest(message)) return
+    const refuse = (refusal: string) => client.send(FARM_MSG.luckRefused, { refusal } satisfies LuckRefused)
+    if (this.state.arrumando) return refuse('visita')
+    if (farmer.riding) return refuse(HORSE_REFUSAL.onHorse)
+    const { u, v } = message
+    const now = this.deps.now()
+    const estufa = farmer.area === INTERIOR_MAP.estufa
+    const farm = farmContext(this.farm, now)
+    const ctx = estufa ? estufaContext(farm) : farm
+    if (!ctx || (!estufa && farmer.area !== MAP_ID.farm)) return refuse(LUCK_REFUSAL.nothingGrows)
+    const refusal =
+      checkPlace(estufa ? this.estufa : this.map, farmer, { type: FARM_COMMAND.harvest, u, v }, POSITION_SLACK_TILES) ??
+      checkLuck(ctx, friend, u, v) ??
+      this.apply({ type: FARM_COMMAND.blessed, u, v }, undefined, undefined, estufa).refusal
+    if (refusal) return refuse(refusal)
+    creditLuck(friend, this.ownerId, now)
+    this.deps.store.markPlayerDirty(friend.id)
+    this.showDeed(client, cellDeed(CELL_DEED.wishLuck, [{ u, v }]))
+    this.sendDoc(client, friend)
+    this.refreshPlot(u, v, estufa)
+    this.setLuckView(now)
+  }
+
   /** The owner reached a marked visitor. Interrupt the current bar or return the latest harvest, never both. */
   private onCatchThief(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
@@ -1174,7 +1211,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     )
       return
     if (this.thefts.caught(message.sessionId)) return
-    const thief = this.thiefDoc(message.sessionId)
+    const thief = this.visitorDoc(message.sessionId)
     if (!thief) return
     const result = recoverStolen(this.farm.doc, thief, target.name, this.deps.now())
     if (!result) return
@@ -1203,7 +1240,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   /** Why this visitor may not start taking from (u, v): where they stand, then the theft rules on both docs. */
   private theftRefusal(sessionId: string, u: number, v: number, target?: AnimalTheft): string | null {
     const farmer = this.state.farmers.get(sessionId)
-    const thief = this.thiefDoc(sessionId)
+    const thief = this.visitorDoc(sessionId)
     if (!farmer || !thief || (thief.steal.visit && thief.steal.visit.ownerId !== this.ownerId))
       return THEFT_REFUSAL.notRipe
     if (wasCaught(thief, this.ownerId, this.deps.now())) return THEFT_REFUSAL.caught
@@ -1245,7 +1282,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
    */
   private takeUnit(sessionId: string, u: number, v: number, target?: AnimalTheft): StolenUnit | string {
     const now = this.deps.now()
-    const thief = this.thiefDoc(sessionId)
+    const thief = this.visitorDoc(sessionId)
     const name = this.state.farmers.get(sessionId)?.name
     if (!thief || !name || thief.steal.visit?.ownerId !== this.ownerId) return THEFT_REFUSAL.notRipe
     const refusal = this.theftRefusal(sessionId, u, v, target)
@@ -1277,7 +1314,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     return outcome.stolen
   }
 
-  private thiefDoc(sessionId: string): PlayerDoc | undefined {
+  private visitorDoc(sessionId: string): PlayerDoc | undefined {
     // Read from the farmer, not the connection: one whose player closed the game can still be caught.
     const playerId = this.state.farmers.get(sessionId)?.playerId
     return playerId && playerId !== this.ownerId ? this.deps.store.getPlayer(playerId) : undefined
@@ -1552,6 +1589,11 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.state.theftCeiling = victimDayLimit(doc)
   }
 
+  /** How many of the farm's plants took good luck powder today (#359). */
+  private setLuckView(now: EpochMs): void {
+    this.state.luckReceived = countToday(this.farm.doc.luck.received, now)
+  }
+
   private refreshPlots(): void {
     // Check the midnight crossing even if the weather service has not advanced its hour yet.
     if (this.ownerClient()) this.ensureRound()
@@ -1561,6 +1603,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     for (const key of Object.keys(this.farm.doc.tiles)) this.setPlot(key, now)
     for (const key of Object.keys(this.farm.doc.estufa ?? {})) this.setPlot(key, now, true)
     this.setTheftView(now)
+    this.setLuckView(now)
     // Twigs fall again and stumps grow back with time, the map's own stumps too (#149); planted seeds grow (#150).
     let grownChanged = false
     for (const id of wildIdsTimeChanges(this.farm.doc, this.world.wilds)) {
@@ -1666,6 +1709,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     plot.cropId = view.cropId
     plot.stage = view.stage
     plot.spare = view.spare
+    plot.lucky = view.lucky
   }
 
   // --- Seats --------------------------------------------------------------------------------------------------------
@@ -1716,6 +1760,10 @@ function isStealRequest(value: unknown): value is StealRequest {
   if ('stall' in value) return Number.isSafeInteger(value.stall) && !('u' in value || 'v' in value || 'nest' in value)
   if ('nest' in value) return Number.isSafeInteger(value.nest) && !('u' in value || 'v' in value)
   return Number.isInteger(value.u) && Number.isInteger(value.v)
+}
+
+function isCellRequest(value: unknown): value is LuckRequest {
+  return isRecord(value) && Number.isInteger(value.u) && Number.isInteger(value.v)
 }
 
 function isCatchThiefRequest(value: unknown): value is CatchThiefRequest {

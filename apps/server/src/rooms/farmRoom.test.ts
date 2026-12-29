@@ -269,6 +269,10 @@ import {
   TRAIL_PIECE,
   type TrailGateMessage,
   type TrailSeatReply,
+  FARM_COMMAND,
+  CELL_DEED,
+  LUCK_REFUSAL,
+  type LuckRefused,
 } from '@ff2/shared'
 import { onTestFinished, afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { AccountService } from '../account/AccountService'
@@ -328,6 +332,8 @@ interface RoomState {
   presses: string
   arrumando: boolean
   robbable: boolean
+  /** Plants that took good luck powder today (#359). */
+  luckReceived: number
   /** Village rooms only (#174). */
   donated: number
   /** Mine rooms only (#180). */
@@ -1922,6 +1928,56 @@ describe('farm room', () => {
       sky.mockRestore()
       stopHearing()
       await visit.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'lets a visiting friend throw good luck powder on a growing plant, for everyone there to see (#359)',
+    async () => {
+      const owner = await newFarmer('Dalva', 'Sítio da Dalva')
+      const friend = await newFarmer('Tomé', 'Sítio do Tomé')
+      const cell = fieldCell()
+      const key = tileKey(cell.u, cell.v)
+      const doc = store.getPlayer(owner.id)!
+      doc.garden = { cols: 5, rows: 4 }
+      const now = Date.now() + clockShiftMs
+      const crop = { cropId: 'rabanete', plantedAt: now, grownMs: 0, wetMs: 0, checkedAt: now }
+      doc.tiles[key] = { tilled: true, wetUntil: now + DAY_MS, crop }
+
+      const home = await joinRoom(owner.cookie)
+      const applied = inbox<AppliedCommand>(home, FARM_MSG.applied)
+      const seen = inbox<{ action: string }>(home, FARM_MSG.deed)
+      const visit = await joinRoom(friend.cookie, 'sitio da dalva')
+      const friendDocs = inbox<DocMessage>(visit, FARM_MSG.doc)
+      const refused = inbox<LuckRefused>(visit, FARM_MSG.luckRefused)
+      await friendDocs.next()
+      await until(() => stateOf(visit).plots?.get(key)?.lucky === false)
+
+      const throwIt = () => visit.send(FARM_MSG.throwLuck, { u: cell.u, v: cell.v })
+      throwIt()
+      expect((await refused.next()).refusal).toBe(PLACE_REFUSAL.tooFar)
+      const seats = matchMaker.getLocalRoomById(visit.roomId).state as unknown as RoomState
+      Object.assign(seats.farmers.get(visit.sessionId)!, cell.stand)
+      throwIt()
+      const thrown = (await friendDocs.next()).doc
+      expect(thrown.luck.thrown[owner.id]?.count).toBe(1)
+      expect(thrown.reputation).toBe(REPUTATION_POINTS.luck)
+      expect((await seen.next()).action).toBe(CELL_DEED.wishLuck)
+      let told = await applied.next()
+      while (told.command.type !== FARM_COMMAND.blessed) told = await applied.next()
+      await until(() => stateOf(visit).plots.get(key)?.lucky === true && stateOf(visit).luckReceived === 1)
+      throwIt()
+      expect((await refused.next()).refusal).toBe(LUCK_REFUSAL.alreadyLucky)
+
+      // The owner cannot throw it on their own plants.
+      delete doc.tiles[key]!.crop!.lucky
+      home.send(FARM_MSG.throwLuck, { u: cell.u, v: cell.v })
+      throwIt()
+      expect((await friendDocs.next()).doc.luck.thrown[owner.id]?.count).toBe(2)
+      expect(doc.luck.received.count).toBe(2)
+      await visit.leave()
+      await home.leave()
     },
     TIMEOUT_MS,
   )

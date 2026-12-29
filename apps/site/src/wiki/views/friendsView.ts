@@ -1,5 +1,5 @@
-/** "Amigos": requests, visits, voice and the reputation bar. */
-import { JOB_HELP_MINUTES, PLAYER_GROUP_MAX, VOICE_DISTANCE } from '@ff2/shared'
+/** "Amigos": requests, visits, good luck powder, voice and the reputation bar. */
+import { JOB_HELP_MINUTES, LUCK, PLAYER_GROUP_MAX, VOICE_DISTANCE } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { percent } from '../format'
 import { FRIENDS, GUIDE_SECTION } from '../guideTexts'
@@ -33,6 +33,17 @@ export function friendsSection(): HTMLElement {
         FRIENDS.help(JOB_HELP_MINUTES),
         seeAlso(FRIENDS.theftLead, SECTION.theft, SECTION_TEXT.roubo.title),
       ]),
+      heading3(FRIENDS.luckTitle, 'trevo-sorte'),
+      bullets(
+        [
+          FRIENDS.luck.how,
+          FRIENDS.luck.gives(LUCK.minStars),
+          FRIENDS.luck.limits(LUCK.perFriendFarmDay, LUCK.perFarmDay),
+          FRIENDS.luck.once,
+          FRIENDS.luck.name(points.luck),
+        ],
+        'ajudar ajuda sorte trevo pó planta amigo horta estrela',
+      ),
       heading3(FRIENDS.voiceTitle, 'conversar'),
       bullets(
         [
@@ -49,7 +60,7 @@ export function friendsSection(): HTMLElement {
       bullets([
         FRIENDS.reputation(reputation.max),
         FRIENDS.titles(reputation.title.side, reputation.title.top),
-        FRIENDS.good(points.gift, points.forestPlanted, points.buildHelp, points.villageOrder),
+        FRIENDS.good(points.gift, points.luck, points.forestPlanted, points.buildHelp, points.villageOrder),
         FRIENDS.bad(-points.theft, -points.forestFelled, -points.forestStumpPulled),
         FRIENDS.goodPerks(percent(reputation.shopDiscount), percent(reputation.orderBonus)),
         FRIENDS.badPerks(theftFacts.takeSeconds, reputation.theftSeconds, percent(reputation.stallRatio)),

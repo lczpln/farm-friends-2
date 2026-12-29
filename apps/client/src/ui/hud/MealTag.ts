@@ -3,7 +3,7 @@ import { TAP_MAX_TRAVEL_ART_PX } from '../../constants/input'
 import { SOUND } from '../../constants/audio'
 import { ICONS_KEY } from '../../constants/entry'
 import { HUD_LAYER, MEAL_RING, WEATHER_LAYER } from '../../constants/hud'
-import { THEFT_DISC } from '../../constants/theft'
+import { COUNT_DISC } from '../../constants/countDisc'
 import { UI_DEPTH } from '../../constants/ui'
 import type { PlayerStore } from '../../state/PlayerStore'
 import { DURATION_ICON, waitWords } from '../duration'
@@ -21,7 +21,7 @@ export class MealTag {
   private readonly pixels: ImageData
   private readonly disc: Phaser.GameObjects.Image
   private readonly icon: Phaser.GameObjects.Image
-  private readonly hit = new Phaser.Geom.Circle(MEAL_RING.size / 2, MEAL_RING.size / 2, THEFT_DISC.touch / 2)
+  private readonly hit = new Phaser.Geom.Circle(MEAL_RING.size / 2, MEAL_RING.size / 2, COUNT_DISC.touch / 2)
   private readonly ring: Phaser.GameObjects.Image
   private readonly shadow: DropShadow
   private shown = 0
@@ -35,12 +35,12 @@ export class MealTag {
     private readonly play: (sound: string) => void,
   ) {
     const { key, size, iconSize } = MEAL_RING
-    ensurePipTexture(scene, THEFT_DISC)
+    ensurePipTexture(scene, COUNT_DISC)
     if (scene.textures.exists(key)) scene.textures.remove(key)
     this.canvas = scene.textures.createCanvas(key, size, size)!
     this.pixels = this.canvas.context.createImageData(size, size)
     this.disc = scene.add
-      .image(0, 0, THEFT_DISC.key)
+      .image(0, 0, COUNT_DISC.key)
       .setDepth(UI_DEPTH + HUD_LAYER.base)
       .setScrollFactor(0)
     this.ring = scene.add
@@ -139,10 +139,9 @@ export class MealTag {
     return this.ring.visible
   }
 
-  place(firstX: number, y: number, besideThief: boolean) {
-    const x = firstX + (besideThief ? (THEFT_DISC.size + MEAL_RING.size) / 2 + MEAL_RING.gapLeft : 0)
+  place(x: number, y: number, isBesideDisc: boolean) {
     // Keep the extra finger room on the outside when the two discs share a row.
-    this.hit.x = besideThief ? this.hit.radius : MEAL_RING.size / 2
+    this.hit.x = isBesideDisc ? this.hit.radius : MEAL_RING.size / 2
     const { width, height } = this.ring.scene.scale
     this.shield.setDisplaySize(width, height)
     this.disc.setPosition(x, y)

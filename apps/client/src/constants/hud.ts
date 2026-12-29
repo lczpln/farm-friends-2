@@ -97,7 +97,6 @@ export const XP_RING_COLOURS = {
 /** The meal clock shares the medal's gold ring, with a smaller face for the dish. */
 export const MEAL_RING = {
   key: 'hud-anel-prato',
-  gapLeft: atDensity(3),
   size: atDensity(18),
   innerLine: 12.5,
   bandFrom: 13.5,

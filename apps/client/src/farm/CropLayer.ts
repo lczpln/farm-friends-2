@@ -22,6 +22,7 @@ import { depthOfFoot } from '../world/depth'
 import { leaningOf, leanWith, type Leaning } from '../world/leaningImage'
 import { windOver } from '../world/SceneWind'
 import { cropRime } from './cropRime'
+import { LuckGlints } from './LuckGlints'
 import { ThirstSigns } from './ThirstSigns'
 
 const CELL_CENTRE = 0.5
@@ -41,9 +42,11 @@ export class CropLayer {
   /** The pulled crop's jump plays on this copy, so the cell's own image can be hidden at once. */
   private popper: Phaser.GameObjects.Image | undefined
   private readonly thirst: ThirstSigns
+  private readonly luck: LuckGlints
 
   constructor(private readonly scene: Phaser.Scene) {
     this.thirst = new ThirstSigns(scene)
+    this.luck = new LuckGlints(scene)
     const melt = (share: number) => {
       this.frost = share
       for (const [key, plant] of this.images) this.showIce(key, plant)
@@ -120,6 +123,7 @@ export class CropLayer {
       if (!tile.crop || !sheet) continue
       const index = stageIndex(grownMsAt(tile.crop, tile, sheet, now, growth), sheet)
       this.place(key, sheet.id, sheet.stages[index]!, isThirsty(tile, sheet, now, growth), index > 0)
+      this.luck.set(key, this.images.get(key)!, !!tile.crop.lucky)
     }
     this.hideUnseen()
   }
@@ -142,6 +146,7 @@ export class CropLayer {
       const grown = plot.stage !== stages?.[0]
       const dry = plot.water === SOIL_WATER.dry
       this.place(key, plot.cropId, plot.stage, dry && plot.stage !== stages?.at(-1), grown)
+      this.luck.set(key, this.images.get(key)!, plot.lucky)
     })
     this.hideUnseen()
   }
@@ -173,6 +178,7 @@ export class CropLayer {
       image.setVisible(false)
       this.ice.get(key)?.setVisible(false)
       this.thirst.hide(key, image)
+      this.luck.hide(key)
     }
   }
 

@@ -91,6 +91,7 @@ export const REPUTATION_ICONS = {
     forestFelled: 'machado',
     forestStumpPulled: 'toco',
     gift: 'presente',
+    luck: 'pozinho-sorte',
     forestPlanted: 'broto',
     buildHelp: 'tabua',
     villageOrder: 'carta',
@@ -113,6 +114,7 @@ export const REPUTATION_WORDS = {
     forestFelled: 'Corte uma árvore\ndo Morro',
     forestStumpPulled: 'Arranque um toco\ndo Morro',
     gift: 'Dê um presente',
+    luck: 'Jogue pozinho\nde boa sorte',
     forestPlanted: 'Plante no Morro',
     buildHelp: 'Ajude numa obra',
     villageOrder: 'Entregue uma\nencomenda',
@@ -153,7 +155,7 @@ export const REPUTATION_PAGE = {
     height: atDensity(62),
   },
   /** What moves the score: one row each, a thin rule above each. Both sides' cards have room for the longer list. */
-  action: { row: atDensity(22), rows: 4, wordsGap: atDensity(4), foot: atDensity(1.5) },
+  action: { row: atDensity(22), rows: 5, wordsGap: atDensity(4), foot: atDensity(1.5) },
   /** Two rows of words stand closer than their line; and from one row's middle to the next one's. */
   words: { spacing: -4, step: 20 },
   rule: 0xc9a97c,

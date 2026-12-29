@@ -80,6 +80,11 @@ function runApplied(ctx: FarmContext, applied: AppliedCommand): CommandOutcome {
   if (!applied.estufa) return runFarmCommand(ctx, command)
   if (isCellCommand(command)) return runEstufaCommand(ctx, ctx.doc.id, command)
   const room = estufaContext(ctx)
-  if (room && command.type === FARM_COMMAND.robbed) return runFarmCommand(room, command)
+  if (room && isFriendsDoing(command)) return runFarmCommand(room, command)
   return { refusal: FARM_REFUSAL.locked }
+}
+
+/** What a visiting friend did to a plot, which the server runs on its owner's doc. */
+function isFriendsDoing({ type }: FarmCommand): boolean {
+  return type === FARM_COMMAND.robbed || type === FARM_COMMAND.blessed
 }

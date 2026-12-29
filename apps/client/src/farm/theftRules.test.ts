@@ -8,7 +8,7 @@ const ripe = rabanete.stages[rabanete.stages.length - 1]!
 const room = (plot: Partial<PlotView>, robbable = true) => ({
   robbable,
   plots: new Map<string, PlotView>([
-    ['2,3', { tilled: true, water: 0, cropId: rabanete.id, stage: ripe, spare: true, ...plot }],
+    ['2,3', { tilled: true, water: 0, cropId: rabanete.id, stage: ripe, spare: true, lucky: false, ...plot }],
   ]),
 })
 

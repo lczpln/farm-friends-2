@@ -1,6 +1,7 @@
 import { THEFT } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { THEFT_LIMIT, THEFT_TEXT } from '../../constants/theft'
+import { COUNT_LIMIT } from '../../constants/countDisc'
+import { THEFT_TEXT } from '../../constants/theft'
 import { theftFooter, theftLimit, theftRows, type TheftCounts } from './theftCounts'
 
 const visit: TheftCounts = { visiting: true, today: 1, here: 1, suffered: 1, ceiling: 5 }
@@ -9,17 +10,17 @@ const home: TheftCounts = { visiting: false, today: 0, here: 0, suffered: 1, cei
 describe('theftLimit', () => {
   it('blocks a visitor at any of the three limits', () => {
     expect(theftLimit(visit)).toBeNull()
-    expect(theftLimit({ ...visit, today: THEFT.perThiefDay })).toBe(THEFT_LIMIT.blocked)
-    expect(theftLimit({ ...visit, here: THEFT.perThiefFarmDay })).toBe(THEFT_LIMIT.blocked)
-    expect(theftLimit({ ...visit, suffered: visit.ceiling })).toBe(THEFT_LIMIT.blocked)
+    expect(theftLimit({ ...visit, today: THEFT.perThiefDay })).toBe(COUNT_LIMIT.blocked)
+    expect(theftLimit({ ...visit, here: THEFT.perThiefFarmDay })).toBe(COUNT_LIMIT.blocked)
+    expect(theftLimit({ ...visit, suffered: visit.ceiling })).toBe(COUNT_LIMIT.blocked)
   })
 
   it('says the own farm is safe once it lost all it may, and nothing about what its owner took elsewhere', () => {
     expect(theftLimit(home)).toBeNull()
-    expect(theftLimit({ ...home, suffered: home.ceiling })).toBe(THEFT_LIMIT.safe)
+    expect(theftLimit({ ...home, suffered: home.ceiling })).toBe(COUNT_LIMIT.safe)
     const spent = { ...home, today: THEFT.perThiefDay }
     expect(theftLimit(spent)).toBeNull()
-    expect(theftRows(spent).map((line) => line.limit)).toEqual([null, THEFT_LIMIT.blocked])
+    expect(theftRows(spent).map((line) => line.limit)).toEqual([null, COUNT_LIMIT.blocked])
   })
 })
 

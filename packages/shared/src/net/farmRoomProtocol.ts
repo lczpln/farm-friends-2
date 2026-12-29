@@ -77,6 +77,10 @@ export const FARM_MSG = {
   gauges: 'gauges',
   /** client -> server: a visiting friend starts taking from a ripe plot (`StealRequest`, #191). */
   steal: 'steal',
+  /** client -> server: a visiting friend throws good luck powder on a plant (`LuckRequest`, #359). */
+  throwLuck: 'throw-luck',
+  /** server -> that friend: why it was not thrown (`LuckRefused`). */
+  luckRefused: 'luck-refused',
   helpBuild: 'helpBuild',
   buildHelp: 'buildHelp',
   /** client -> server: the owner tapped a thief in the act (`CatchThiefRequest`, #191). */
@@ -108,6 +112,14 @@ export const THEFT_EVENT = {
   refused: 'refused',
 } as const
 export type TheftEvent = (typeof THEFT_EVENT)[keyof typeof THEFT_EVENT]
+
+export interface LuckRequest {
+  u: number
+  v: number
+}
+export interface LuckRefused {
+  refusal: string
+}
 
 export type StealRequest = { u: number; v: number } | { nest: number } | { stall: number }
 
@@ -299,6 +311,8 @@ export interface FarmRoomView {
   /** Thefts the farm suffered today and its ceiling from what it can produce (#651). */
   theftsSuffered?: number
   theftCeiling?: number
+  /** Plants of the farm that took good luck powder today (#359). */
+  luckReceived?: number
   /** Session id to whether a marked visitor can still be caught. */
   thieves?: Map<string, boolean>
 }
@@ -333,4 +347,6 @@ export interface PlotView {
   stage: string
   /** A visitor may take this crop once ripe, including crops that yield a single unit. */
   spare: boolean
+  /** It has a friend's good luck powder on it (#359). */
+  lucky: boolean
 }

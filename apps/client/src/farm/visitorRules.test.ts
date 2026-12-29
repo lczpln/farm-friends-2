@@ -1,7 +1,7 @@
 import { SOIL_WATER, cropById, type PlotView } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { ACTION } from '../constants/interaction'
-import { isLockedOnVisit, visitorPlotAction } from './visitorRules'
+import { isLockedOnVisit, takesLuck, visitorPlotAction } from './visitorRules'
 
 const rabanete = cropById('rabanete')!
 const plot = (over: Partial<PlotView>): PlotView => ({
@@ -10,12 +10,21 @@ const plot = (over: Partial<PlotView>): PlotView => ({
   cropId: '',
   stage: '',
   spare: false,
+  lucky: false,
   ...over,
 })
 
 describe('what a visitor may do on a friend farm', () => {
   it("knocks, walks, fishes, takes, calls that off and goes home; everything else is the owner's", () => {
-    for (const open of [ACTION.walk, ACTION.knock, ACTION.fish, ACTION.steal, ACTION.dropChore, ACTION.goHome])
+    for (const open of [
+      ACTION.walk,
+      ACTION.knock,
+      ACTION.fish,
+      ACTION.steal,
+      ACTION.wishLuck,
+      ACTION.dropChore,
+      ACTION.goHome,
+    ])
       expect(isLockedOnVisit(open)).toBe(false)
     for (const owner of [
       ACTION.ship,
@@ -30,6 +39,15 @@ describe('what a visitor may do on a friend farm', () => {
       expect(isLockedOnVisit(owner)).toBe(true)
     }
     for (const wild of [ACTION.cut, ACTION.chop, ACTION.gather, ACTION.mine]) expect(isLockedOnVisit(wild)).toBe(true)
+  })
+
+  it('offers the good luck powder on a plant still growing that has none (#359)', () => {
+    const growing = { cropId: rabanete.id, stage: rabanete.stages[0]! }
+    expect(takesLuck(plot(growing))).toBe(true)
+    expect(takesLuck(plot({ ...growing, lucky: true }))).toBe(false)
+    expect(takesLuck(plot({ cropId: rabanete.id, stage: rabanete.stages.at(-1)! }))).toBe(false)
+    expect(takesLuck(plot({}))).toBe(false)
+    expect(takesLuck(undefined)).toBe(false)
   })
 
   it("reads a plot's one bubble from the room view", () => {

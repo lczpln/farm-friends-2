@@ -3,27 +3,40 @@ import { SOUND } from '../../constants/audio'
 import { ICONS_KEY } from '../../constants/entry'
 import { MENU_SCENE, weatherFrameScene, weatherPaperScene } from '../../constants/entryArt'
 import { MENU, WEATHER_LAYER, WEATHER_PANEL } from '../../constants/hud'
-import { THEFT_ICON, THEFT_LIMIT_PIP, THEFT_PANEL, THEFT_TEXT } from '../../constants/theft'
+import { COUNT_LIMIT_PIP, COUNT_PANEL, type CountLimit } from '../../constants/countDisc'
 import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
 import { WoodSheet } from '../kit/WoodSheet'
 import { addScreenText } from '../paperSlice'
 import { ensurePipTexture } from '../kit/Pip'
-import { theftFooter, theftRows, type TheftCounts, type TheftRow } from './theftCounts'
 
-/** Where the panel hangs: from the theft tag's icon by a strap, its left edge at the HUD's. */
-export interface TheftPanelAnchor {
+/** One line of the panel, with the limit it reached, if any. */
+export interface CountRow {
+  label: string
+  used: number
+  most: number
+  limit: CountLimit | null
+}
+
+/** What the panel says now. */
+export interface CountSheet {
+  rows: readonly CountRow[]
+  footer: string
+}
+
+/** Where the panel hangs: from its disc's icon by a strap, its left edge at the HUD's. */
+export interface CountPanelAnchor {
   iconX: number
   left: number
   top: number
 }
 
 /**
- * The day's theft counts in full (#651, Lucas 2026-12-23): a tap on the thief tag drops a wood sheet hung from its icon
- * by the menu's strap, like the weather panel, whose frame it shares. A title, one line per count with its number on
+ * A count of the day in full (#651, Lucas 2026-12-23): a tap on its disc drops a wood sheet hung from the disc's icon by
+ * the menu's strap, like the weather panel, whose frame it shares. A title, one line per count with its number on
  * the right, and when they start over.
  */
-export class TheftPanel {
+export class CountPanel {
   private readonly sheet: WoodSheet
   private readonly strap: Phaser.GameObjects.Image
   private readonly icon: Phaser.GameObjects.Image
@@ -32,16 +45,17 @@ export class TheftPanel {
   private readonly labels: Phaser.GameObjects.BitmapText[]
   private readonly numbers: Phaser.GameObjects.BitmapText[]
   private readonly rules: Phaser.GameObjects.Rectangle[]
-  /** The padlock before a full line's count, the thief disc's own. */
-  private readonly locks: Phaser.GameObjects.Image[]
-  private rows: readonly TheftRow[] = []
-  private anchor: TheftPanelAnchor = { iconX: 0, left: 0, top: 0 }
+  /** The mark before a full line's count, the disc's own. */
+  private readonly marks: Phaser.GameObjects.Image[]
+  private rows: readonly CountRow[] = []
+  private anchor: CountPanelAnchor = { iconX: 0, left: 0, top: 0 }
 
   constructor(
     scene: Phaser.Scene,
-    private readonly place: () => TheftPanelAnchor,
+    head: { iconId: string; title: string },
+    private readonly place: () => CountPanelAnchor,
     private readonly play: (id: string) => void,
-    /** The tag rises over the dim while the panel is open. */
+    /** The disc rises over the dim while the panel is open. */
     private readonly onOpenChange: (open: boolean) => void,
   ) {
     this.sheet = new WoodSheet(scene, {
@@ -69,16 +83,16 @@ export class TheftPanel {
         .setTintMode(Phaser.TintModes.FILL)
         .setTint(MENU.card.ink)
         .setDepth(depth)
-    this.icon = scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, THEFT_ICON)).setScrollFactor(0).setDepth(depth)
-    this.title = ink(THEFT_TEXT.panelTitle)
-    this.footer = ink(THEFT_TEXT.footer.startsOver).setCenterAlign()
-    this.labels = Array.from({ length: THEFT_PANEL.maxRows }, () => ink())
-    this.numbers = Array.from({ length: THEFT_PANEL.maxRows }, () => ink())
-    for (const look of Object.values(THEFT_LIMIT_PIP)) ensurePipTexture(scene, look)
-    this.locks = Array.from({ length: THEFT_PANEL.maxRows }, () =>
-      scene.add.image(0, 0, THEFT_LIMIT_PIP.blocked.key).setScrollFactor(0).setDepth(depth),
+    this.icon = scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, head.iconId)).setScrollFactor(0).setDepth(depth)
+    this.title = ink(head.title)
+    this.footer = ink().setCenterAlign()
+    this.labels = Array.from({ length: COUNT_PANEL.maxRows }, () => ink())
+    this.numbers = Array.from({ length: COUNT_PANEL.maxRows }, () => ink())
+    for (const look of Object.values(COUNT_LIMIT_PIP)) ensurePipTexture(scene, look)
+    this.marks = Array.from({ length: COUNT_PANEL.maxRows }, () =>
+      scene.add.image(0, 0, COUNT_LIMIT_PIP.blocked.key).setScrollFactor(0).setDepth(depth),
     )
-    this.rules = Array.from({ length: THEFT_PANEL.maxRows }, () =>
+    this.rules = Array.from({ length: COUNT_PANEL.maxRows }, () =>
       scene.add
         .rectangle(0, 0, 1, WEATHER_PANEL.divider.width, WEATHER_PANEL.divider.colour)
         .setOrigin(0, 0)
@@ -111,21 +125,19 @@ export class TheftPanel {
   }
 
   /** The counts to read; an open panel follows them live. */
-  set(counts: TheftCounts): void {
-    const rows = theftRows(counts)
-    const same = (row: TheftRow, i: number) => row.used === this.rows[i]!.used && row.most === this.rows[i]!.most
+  set({ rows, footer }: CountSheet): void {
+    const same = (row: CountRow, i: number) => row.used === this.rows[i]!.used && row.most === this.rows[i]!.most
     if (rows.length === this.rows.length && rows.every(same)) return
     this.rows = rows
-    const footer = theftFooter(counts)
     this.footer.setText(footer)
     // The weather's papers grow by a line at a time, so a footer of two lines gets the next one.
     const paper = footer.split('\n').length - 1
     this.sheet.setPictures(weatherFrameScene(paper), weatherPaperScene(paper))
     rows.forEach(({ label, used, most, limit }, i) => {
-      const ink = limit ? THEFT_PANEL.limitInk[limit] : MENU.card.ink
+      const ink = limit ? COUNT_PANEL.limitInk[limit] : MENU.card.ink
       this.labels[i]!.setText(label).setTint(ink)
       this.numbers[i]!.setText(`${used}/${most}`).setTint(ink)
-      if (limit) this.locks[i]!.setTexture(THEFT_LIMIT_PIP[limit].key)
+      if (limit) this.marks[i]!.setTexture(COUNT_LIMIT_PIP[limit].key)
     })
     if (this.isOpen) {
       this.setContentVisible(true)
@@ -138,7 +150,7 @@ export class TheftPanel {
     for (const list of [this.labels, this.numbers, this.rules]) {
       list.forEach((part, i) => part.setVisible(visible && i < this.rows.length))
     }
-    this.locks.forEach((lock, i) => lock.setVisible(visible && !!this.rows[i]?.limit))
+    this.marks.forEach((mark, i) => mark.setVisible(visible && !!this.rows[i]?.limit))
   }
 
   private layout(x: number, y: number, alpha: number): void {
@@ -150,23 +162,23 @@ export class TheftPanel {
     const head = Math.max(this.icon.height, this.title.height)
     this.icon.setPosition(left + this.icon.width / 2, Math.round(top + head / 2)).setAlpha(alpha)
     this.title
-      .setPosition(left + this.icon.width + THEFT_PANEL.gap, Math.round(top + (head - this.title.height) / 2))
+      .setPosition(left + this.icon.width + COUNT_PANEL.gap, Math.round(top + (head - this.title.height) / 2))
       .setAlpha(alpha)
     top += head
     this.rows.forEach((_, i) => {
       const label = this.labels[i]!
       const count = this.numbers[i]!
-      this.rules[i]!.setPosition(left, top + Math.round(THEFT_PANEL.gap / 2))
+      this.rules[i]!.setPosition(left, top + Math.round(COUNT_PANEL.gap / 2))
         .setSize(right - left, WEATHER_PANEL.divider.width)
         .setAlpha(alpha)
-      top += THEFT_PANEL.gap
-      const textTop = Math.round(top + (THEFT_PANEL.row - label.height) / 2)
+      top += COUNT_PANEL.gap
+      const textTop = Math.round(top + (COUNT_PANEL.row - label.height) / 2)
       label.setPosition(left, textTop).setAlpha(alpha)
       count.setPosition(Math.round(right - count.width), textTop).setAlpha(alpha)
-      const lock = this.locks[i]!
-      const lockX = Math.round(count.x - THEFT_PANEL.gap - lock.width / 2)
-      lock.setPosition(lockX, Math.round(top + THEFT_PANEL.row / 2)).setAlpha(alpha)
-      top += THEFT_PANEL.row
+      const mark = this.marks[i]!
+      const markX = Math.round(count.x - COUNT_PANEL.gap - mark.width / 2)
+      mark.setPosition(markX, Math.round(top + COUNT_PANEL.row / 2)).setAlpha(alpha)
+      top += COUNT_PANEL.row
     })
     const bottom = y + this.sheet.frame.height - border - padding
     this.footer
@@ -174,8 +186,8 @@ export class TheftPanel {
       .setAlpha(alpha * this.footerAlpha())
   }
 
-  /** Faint while it only says when the counts start over, in full ink when it explains a padlock (critic). */
+  /** Faint while it only says when the counts start over, in full ink when it explains a mark (critic). */
   private footerAlpha(): number {
-    return this.rows.some((row) => row.limit) ? 1 : THEFT_PANEL.quietAlpha
+    return this.rows.some((row) => row.limit) ? 1 : COUNT_PANEL.quietAlpha
   }
 }

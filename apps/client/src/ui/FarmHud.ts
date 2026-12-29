@@ -4,7 +4,11 @@ import { LuckyLightning } from '../world/LuckyLightning'
 import type { ListenableRoom } from '../net/onRoomMessage'
 import type { Player } from '../entities/Player'
 import { CausoCelebration } from './menu/CausoCelebration'
-import { THEFT_DISC } from '../constants/theft'
+import { COUNT_DISC, COUNT_LIMIT } from '../constants/countDisc'
+import { ICONS_KEY } from '../constants/entry'
+import { LUCK_TEXT, LUCKY_ICON } from '../constants/luck'
+import { THEFT_ICON, THEFT_TEXT } from '../constants/theft'
+import { THIEF_FACE } from '../constants/thiefFace'
 import { DESKTOP_HUD_MARGIN, isDesktopLayout } from '../constants/render'
 import {
   brazilMinuteOfDay,
@@ -22,7 +26,17 @@ import {
 import type { CountTiming } from './kit/feel'
 import { TRADE_FEEL } from '../constants/shop'
 import Phaser from 'phaser'
-import { CLOCK, ENERGY_BAR, HUD_ARRIVED, HUD_BOTTOM, HUD_MARGIN, MENU, WEATHER_PANEL, XP_RING } from '../constants/hud'
+import {
+  CLOCK,
+  ENERGY_BAR,
+  HUD_ARRIVED,
+  HUD_BOTTOM,
+  HUD_MARGIN,
+  MEAL_RING,
+  MENU,
+  WEATHER_PANEL,
+  XP_RING,
+} from '../constants/hud'
 import { playJarSounds } from '../jar/playJarSounds'
 import { FriendBook } from '../state/FriendBook'
 import type { PlayerStore } from '../state/PlayerStore'
@@ -33,9 +47,11 @@ import { showBalanceChange } from './kit/ShopExchange'
 import type { SkyHour } from './hud/skyIcon'
 import { DayClock } from './hud/DayClock'
 import { MealTag } from './hud/MealTag'
-import { TheftTag } from './hud/TheftTag'
-import { theftCounts, type TheftCounts } from './theft/theftCounts'
-import { TheftPanel } from './theft/TheftPanel'
+import { iconFrame } from './icons'
+import { CountTag, type CountTagLook } from './hud/CountTag'
+import { ensurePixelTexture } from './kit/pixelTexture'
+import type { LuckCounts } from './luck/luckCounts'
+import { theftCounts, theftSays, theftSheet, type TheftCounts } from './theft/theftCounts'
 import { EnergyBar } from './hud/EnergyBar'
 import { isDaytime, restedReach, type RingFill } from './hud/hudMath'
 import { LevelMedal } from './hud/LevelMedal'
@@ -96,10 +112,10 @@ export class FarmHud {
   /** How the next rise of the réis rolls: while paid coins fly in (set just before the pay shows). */
   private coinTiming: CountTiming | undefined
   private readonly clock: DayClock
-  private readonly theftTag: TheftTag
+  private readonly theftTag: CountTag
+  /** The good luck powder a visitor may still throw here (#359). */
+  private readonly luckTag: CountTag
   private readonly mealTag: MealTag
-  private thiefVisible = false
-  private readonly theftPanel: TheftPanel
   private readonly weather: WeatherPanel
   /** The sky's reading and gauges last shown (a new one refreshes an open panel). */
   private skyShown: { reading: SkyReading | undefined; gauges: WeatherGauges | undefined } = {
@@ -184,7 +200,19 @@ export class FarmHud {
       () => this.bottom,
       (id) => options.play(id),
     )
-    this.theftTag = new TheftTag(scene, () => this.toggleThefts(options))
+    ensurePixelTexture(scene, THIEF_FACE)
+    this.theftTag = this.countTag(options, {
+      face: THIEF_FACE,
+      limits: [COUNT_LIMIT.blocked, COUNT_LIMIT.safe],
+      iconId: THEFT_ICON,
+      title: THEFT_TEXT.panelTitle,
+    })
+    this.luckTag = this.countTag(options, {
+      face: { key: ICONS_KEY, frame: iconFrame(scene, LUCKY_ICON) },
+      limits: [COUNT_LIMIT.done],
+      iconId: LUCKY_ICON,
+      title: LUCK_TEXT.panelTitle,
+    })
     this.mealTag = new MealTag(
       scene,
       store,
@@ -195,16 +223,6 @@ export class FarmHud {
         return true
       },
       options.play,
-    )
-    this.theftPanel = new TheftPanel(
-      scene,
-      () => ({
-        iconX: this.theftTag.iconX,
-        left: this.margin,
-        top: this.bottom + WEATHER_PANEL.belowHud,
-      }),
-      (id) => options.play(id),
-      (open) => this.theftTag.setRaised(open),
     )
     const book = FriendBook.of(scene.game)
     this.friends = new FriendsSheet(
@@ -284,7 +302,7 @@ export class FarmHud {
       this.energy.owns(gameObject) ||
       this.theftTag.owns(gameObject) ||
       this.mealTag.owns(gameObject) ||
-      this.theftPanel.owns(gameObject) ||
+      this.luckTag.owns(gameObject) ||
       this.menu.owns(gameObject) ||
       this.friends.owns(gameObject) ||
       this.guests.some((guest) => guest.owns(gameObject))
@@ -303,7 +321,8 @@ export class FarmHud {
       this.friends.isOpen ||
       this.wiki.isOpen ||
       this.weather.isOpen ||
-      this.theftPanel.isOpen ||
+      this.theftTag.isOpen ||
+      this.luckTag.isOpen ||
       this.mealTag.isOpen
     )
   }
@@ -313,7 +332,8 @@ export class FarmHud {
     this.friends.close()
     this.wiki.close()
     this.weather.close()
-    this.theftPanel.close()
+    this.theftTag.close()
+    this.luckTag.close()
     this.mealTag.close()
   }
 
@@ -370,13 +390,17 @@ export class FarmHud {
 
   /** The day's theft counts for the farm on screen (#651); null hides the thief disc. */
   setThefts(counts: TheftCounts | null): void {
-    if (counts) this.theftPanel.set(counts)
-    else this.theftPanel.close()
-    this.theftTag.set(counts)
-    if (this.thiefVisible !== !!counts) {
-      this.thiefVisible = !!counts
-      this.placeMeal()
-    }
+    if (this.theftTag.set(counts && { says: theftSays(counts), sheet: theftSheet(counts) })) this.placeDiscs()
+  }
+
+  /** The day's good luck powder on the friend's farm on screen (#359); null on one's own. */
+  setLuck(counts: LuckCounts | null): void {
+    if (this.luckTag.set(counts)) this.placeDiscs()
+  }
+
+  /** A try past the powder's limit jolts its disc. */
+  refuseLuck(): void {
+    this.luckTag.refuse()
   }
 
   /**
@@ -448,19 +472,24 @@ export class FarmHud {
     if (this.friends.isOpen) return this.friends.close()
     if (!this.menu.isOpen) options.onMenuOpen()
     this.weather.close()
-    this.theftPanel.close()
+    this.theftTag.close()
+    this.luckTag.close()
     this.mealTag.close()
     this.menu.toggle()
   }
 
-  /** A tap on the thief tag opens its panel (#651), closing the others first. */
-  private toggleThefts(options: FarmHudOptions): void {
-    if (options.panelsBlocked?.()) return
-    if (!this.theftPanel.isOpen) {
-      options.onMenuOpen()
-      this.closeMenu()
-    }
-    this.theftPanel.toggle()
+  /** A count's disc; its panel opens once the others are closed. */
+  private countTag(options: FarmHudOptions, look: CountTagLook): CountTag {
+    return new CountTag(this.scene, look, {
+      panelAt: () => ({ left: this.margin, top: this.bottom + WEATHER_PANEL.belowHud }),
+      play: (id) => options.play(id),
+      beforeOpen: () => {
+        if (options.panelsBlocked?.()) return false
+        options.onMenuOpen()
+        this.closeMenu()
+        return true
+      },
+    })
   }
 
   /** A tap on the clock opens the weather panel (#306), closing the menu or the friends sheet first. */
@@ -470,7 +499,8 @@ export class FarmHud {
       options.onMenuOpen()
       this.menu.close()
       this.friends.close()
-      this.theftPanel.close()
+      this.theftTag.close()
+      this.luckTag.close()
       this.mealTag.close()
     }
     this.weather.toggle()
@@ -528,8 +558,9 @@ export class FarmHud {
   /** The energy at `now` (energy refills with time, so the scene's refresh calls this). */
   updateEnergy(now: number): void {
     const doc = this.store.doc
+    const wasFed = this.mealTag.isVisible
     this.mealTag.update(now)
-    this.theftTag.setMealBeside(this.mealTag.isVisible)
+    if (wasFed !== this.mealTag.isVisible) this.placeDiscs()
     // Only hold back the flying reward. Spending and regeneration still come from the live document.
     const pending = (this.lightning?.inFlight ?? 0) + this.energyOnItsWay
     this.energy.set(Math.max(0, Math.floor(energyAt(doc.energy, now)) - pending), doc.energy.max)
@@ -617,13 +648,21 @@ export class FarmHud {
     const right = this.scene.scale.width - margin
     this.coins.setTopRight(right, margin)
     this.clock.setTopRight(right, margin + this.coins.height + CLOCK.gap)
-    const barBottom = middleY + this.energy.height / 2
-    this.theftTag.setTopLeft(margin + ringSize + THEFT_DISC.gapLeft, barBottom + THEFT_DISC.gapAbove)
-    this.placeMeal()
+    this.placeDiscs()
   }
 
-  private placeMeal() {
-    const y = this.margin + (this.medal.size + this.energy.height + THEFT_DISC.size) / 2 + THEFT_DISC.gapAbove
-    this.mealTag.place(this.theftTag.iconX, y, this.thiefVisible)
+  /** The discs under the energy bar, side by side from the medal on: the day's counts, then the last meal. */
+  private placeDiscs(): void {
+    const { size, gapLeft, gapBetween, gapAbove } = COUNT_DISC
+    const top = this.margin + (this.medal.size + this.energy.height) / 2 + gapAbove
+    let left = this.margin + this.medal.size + gapLeft
+    const counts = [this.theftTag, this.luckTag].filter((tag) => tag.isVisible)
+    counts.forEach((tag, i) => {
+      tag.setTopLeft(left, top)
+      tag.setNeighbour(i < counts.length - 1 || this.mealTag.isVisible)
+      left += size + gapBetween
+    })
+    const isFirst = counts.length === 0
+    this.mealTag.place(left + (isFirst ? size : MEAL_RING.size) / 2, top + size / 2, !isFirst)
   }
 }

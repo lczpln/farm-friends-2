@@ -30,7 +30,7 @@ import type { LetterKind, UnlockId } from '../mail/letters'
 import type { TheftScene } from '../village/theftLetters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 45
+export const PLAYER_DOC_VERSION = 47
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -116,6 +116,8 @@ export interface PlayerDoc {
   /** Unused since every farm is on the trail (#671); kept so older docs need no upgrade (version 25, #337). */
   trail: TrailSuggestions
   steal: StealLedger
+  /** The good luck powder thrown and received (version 47, #359). */
+  luck: LuckLedger
   story: StoryProgress
   /** Players whose voice this player muted for themselves (version 34, #662), oldest first. */
   voiceMutes: PlayerId[]
@@ -591,6 +593,8 @@ export interface CropState {
   slowMs?: number
   /** Units friends took from this ripening (#191): one theft per plot per ripening. Missing = 0. */
   stolen?: number
+  /** A friend threw good luck powder on it (#359): it is harvested with stars. */
+  lucky?: true
 }
 
 /** Provisional (design 6b): the three gauges shown to the player, 0-100 each. */
@@ -660,6 +664,13 @@ export type TheftNote = { name: string; qty: number } & (
   /** `scenes`: how it was on the farm as they took it, for what Danilo writes; absent when there is nothing to tell. */
   | { attempt?: false; itemId: string; scenes?: TheftScene[] }
 )
+
+export interface LuckLedger {
+  /** Throws on each friend's farm today, by its owner's id. */
+  thrown: Record<PlayerId, DailyCount>
+  /** Plants of this farm that took it today, from everyone together. */
+  received: DailyCount
+}
 
 export interface DailyCount {
   day: number

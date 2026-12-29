@@ -7,7 +7,7 @@ import { isSellableItem, itemInfo } from '../items/catalogue'
 import type { EpochMs, PlayerDoc, StallSlot } from '../player/PlayerDoc'
 import { dayIncomeAt } from '../progress/dayIncome'
 import { priceAtQuality } from '../quality/quality'
-import { countToday, countToward } from '../social/theft'
+import { countToday, countToward } from '../social/dailyCount'
 
 /**
  * The stall before a farm's gate (#756). A sale never pays the owner at once: the réis wait on the slot, in the owner's

@@ -73,6 +73,8 @@ export const CHARACTER_CYCLE = {
   whistle: 'apitar',
   /** A dish tossed up, caught, one bite and chewed (`constants/meals.ts`). */
   eat: 'comer',
+  /** Good luck powder thrown up over a friend's plant with both hands (`constants/luck.ts`). */
+  wishLuck: 'jogar-pozinho',
 } as const
 export type CharacterCycle = (typeof CHARACTER_CYCLE)[keyof typeof CHARACTER_CYCLE]
 

@@ -85,7 +85,7 @@ export function reputationDetails(doc: PlayerDoc, now: EpochMs): Record<Reputati
     good: {
       mine: good,
       bonuses: [bonus('shop', shareText(shopDiscount * share)), bonus('orders', shareText(orderBonus * share))],
-      actions: [action('villageOrder'), action('buildHelp'), action('forestPlanted'), action('gift')],
+      actions: [action('villageOrder'), action('buildHelp'), action('luck'), action('forestPlanted'), action('gift')],
     },
   }
 }

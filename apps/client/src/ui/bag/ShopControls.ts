@@ -15,7 +15,7 @@ import { BUBBLE_EMPTY } from '../../constants/interaction'
 import { BAG_LAYER, COIN_ICON, LABEL_FONT_INFO_KEY, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import type { BagAction, BagEntry, BagLine, BagPoint, BagRecipe, BagView, PriceChoice } from '../BagPanel'
 import { formatReis } from '../formatReis'
-import { THEFT_DISC, THEFT_PIP } from '../../constants/theft'
+import { COUNT_DISC, COUNT_PIP } from '../../constants/countDisc'
 import { addIcon } from '../icons'
 import { prefersReducedMotion, pressFeel, shakeFeel } from '../kit/feel'
 import { ensurePipTexture } from '../kit/Pip'
@@ -73,7 +73,7 @@ const DISCOUNT_ROWS = { heroX: 48, x: 88, max: 200, besideTag: 108 } as const
 const QUICK = { x: 237, y: 21, width: 46, height: 44, iconShift: -1, pop: { from: 0, ms: 220 } } as const
 /** Its round key, the thief disc's size and rim, on the lighter paper of the quantity's keys. */
 const QUICK_DISC = {
-  ...THEFT_DISC,
+  ...COUNT_DISC,
   key: 'disco-atalho',
   colours: { fill: 0xffe9c4, light: 0xffe9c4, rim: 0x30140f },
 } as const
@@ -344,13 +344,13 @@ export class ShopControls {
     const { x, y, width, height, iconShift, pop } = QUICK
     const key = this.target('quick', x, y, width, height)
     ensurePipTexture(this.scene, QUICK_DISC)
-    ensurePipTexture(this.scene, THEFT_PIP)
+    ensurePipTexture(this.scene, COUNT_PIP)
     const digits = this.scene.add.bitmapText(0, 0, COUNT_FONT_KEY, String(count))
-    centreInkOn(digits, THEFT_PIP.offsetX, THEFT_PIP.offsetY)
+    centreInkOn(digits, COUNT_PIP.offsetX, COUNT_PIP.offsetY)
     key.add([
       this.scene.add.image(0, 0, QUICK_DISC.key),
       addIcon(this.scene, iconShift, iconShift, iconId),
-      this.scene.add.image(THEFT_PIP.offsetX, THEFT_PIP.offsetY, THEFT_PIP.key),
+      this.scene.add.image(COUNT_PIP.offsetX, COUNT_PIP.offsetY, COUNT_PIP.key),
       digits,
     ])
     if (!appears || prefersReducedMotion()) return

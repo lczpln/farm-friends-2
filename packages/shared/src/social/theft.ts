@@ -9,8 +9,9 @@ import { cropById } from '../items/catalogue'
 import { checkRipe, FARM_REFUSAL, takeRipeCrop, tileOf, unitsLeft, type FarmContext } from '../farming/plots'
 import { GARDEN_START } from '../farming/garden'
 import { estufaSideOf, repairLevelOf } from '../repairs/repairs'
-import type { CropState, DailyCount, EpochMs, PlayerDoc, PlayerId } from '../player/PlayerDoc'
+import type { CropState, EpochMs, PlayerDoc, PlayerId } from '../player/PlayerDoc'
 import { DAY_MS } from '../constants/time'
+import { countToday, countToward } from './dailyCount'
 import { addReputation } from './reputation'
 import { BRAZIL_UTC_OFFSET_MS, brazilDay, isBrazilNight } from '../time/brazilTime'
 import { THEFT_SCENE, type TheftScene } from '../village/theftLetters'
@@ -48,21 +49,6 @@ export interface StolenUnit {
   itemId: string
   qty: number
   quality: number
-}
-
-/** A daily count as it stands today (0 when it was last counted on another day). */
-export function countToday(count: DailyCount, now: EpochMs): number {
-  return count.day === brazilDay(now) ? count.count : 0
-}
-
-/** Adds to today's count (starting again on a new Brasília day). */
-export function countToward(count: DailyCount, now: EpochMs, amount = 1): void {
-  const day = brazilDay(now)
-  if (count.day !== day) {
-    count.day = day
-    count.count = 0
-  }
-  count.count += amount
 }
 
 export function theftLevelRefusal(owner: PlayerDoc, visitor?: PlayerDoc): TheftRefusal | null {

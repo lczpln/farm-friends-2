@@ -29,6 +29,8 @@ export const CELL_DEED = {
   plant: 'plant',
   harvest: 'harvest',
   plantTree: 'plantTree',
+  /** Good luck powder thrown on a friend's plant (#359). */
+  wishLuck: 'wishLuck',
 } as const
 export type CellDeedAction = (typeof CELL_DEED)[keyof typeof CELL_DEED]
 

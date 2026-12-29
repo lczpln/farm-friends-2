@@ -63,7 +63,7 @@ import {
   type ActionId,
 } from '../constants/interaction'
 import { isWildAction, toolTierIcon, WILD_TEXT, type WildAction } from '../constants/wilds'
-import { isLockedOnVisit, lockedLineIsFishing, visitorPlotAction } from './visitorRules'
+import { isLockedOnVisit, lockedLineIsFishing, takesLuck, visitorPlotAction } from './visitorRules'
 import { FENCE_TARGET } from '../constants/fence'
 import type { Player } from '../entities/Player'
 import type { FishingSpot } from '../fishing/FishingSpot'
@@ -100,6 +100,7 @@ import type { FarmFence } from './fence/FarmFence'
 import type { ChestGrowth } from './ChestGrowth'
 import type { FarmSites } from './FarmSites'
 import type { FarmThefts } from './FarmThefts'
+import type { LuckErrands, LuckyPlant } from './LuckErrands'
 import type { Loot, TheftErrands } from './TheftErrands'
 import type { FarmWorkFlow } from './FarmWorkFlow'
 import type { AreaControl } from './AreaControl'
@@ -193,6 +194,8 @@ export interface FarmTouchParts {
   thefts: () => FarmThefts | undefined
   /** What a visitor was told to take; none on one's own farm. */
   theftErrands: TheftErrands | undefined
+  /** The good luck powder a visitor throws; none on one's own farm. */
+  luckErrands: LuckErrands | undefined
   /** The work area of the hoe and the can (#401): its pick and its outline. */
   area: () => AreaControl | undefined
   /** Keep name-sheet taps out of the farm after a save or close. */
@@ -604,6 +607,8 @@ export class FarmTouch {
     else if (choice.action === ACTION.chest) this.walkToUse(choice, () => p.sites.openChest())
     else if (choice.action === ACTION.growChest) this.walkToUse(choice, () => p.sites.growChest())
     else if (choice.action === ACTION.steal) p.theftErrands?.tell(this.plantLoot(cellOf(choice.tile.x, choice.tile.y)))
+    else if (choice.action === ACTION.wishLuck)
+      p.luckErrands?.tell(this.luckyPlant(cellOf(choice.tile.x, choice.tile.y)))
     else if (choice.action === ACTION.repairInfo) {
       const repair = RepairPieces.repairOfTarget(choice.target)
       const mill = p.monjolo()
@@ -902,7 +907,8 @@ export class FarmTouch {
   }
 
   /**
-   * A visitor walks, fishes and, takes the whole yield from a friend's eligible ripe plot: 'Pegar' (#191). Everything
+   * A visitor walks, fishes, takes the whole yield from a friend's eligible ripe plot: 'Pegar' (#191), and throws good
+   * luck powder on a plant still growing (#359). Everything
    * else the owner would be offered stays, shown locked (#405, #439), so the rule is seen before any tap. Plots show
    * the one bubble their room state would give the owner, never the visitor's own doc.
    */
@@ -911,6 +917,8 @@ export class FarmTouch {
     if (target.target !== `zone:${ZONE_KIND.plot}`) return this.visitorPieceTarget(target)
     const plant = this.plantLoot(cell)
     if (p.theftErrands && plant.isReady()) return p.theftErrands.target(plant)
+    const growing = this.luckyPlant(cell)
+    if (p.luckErrands && growing.isReady()) return p.luckErrands.target(growing)
     const walk = target.actions.filter((action) => action === ACTION.walk)
     const shown = visitorPlotAction(this.roomPlots()?.get(`${cell.u},${cell.v}`))
     return { ...target, actions: shown ? [...walk, shown] : walk }
@@ -953,7 +961,18 @@ export class FarmTouch {
 
   /** A friend's plant, which the visitor takes from the plot's edge. */
   private plantLoot(cell: Cell): Loot {
-    const { interior, crops, thefts } = this.parts
+    const { u, v } = cell
+    return { ...this.friendsPlant(cell, ACTION.steal), isReady: () => this.parts.thefts()?.canTake(u, v) ?? false }
+  }
+
+  /** A friend's plant that the visitor may throw good luck powder on, from the same place. */
+  private luckyPlant(cell: Cell): LuckyPlant {
+    const isReady = () => takesLuck(this.roomPlots()?.get(`${cell.u},${cell.v}`))
+    return { ...this.friendsPlant(cell, ACTION.wishLuck), isReady }
+  }
+
+  private friendsPlant(cell: Cell, action: ActionId): Omit<LuckyPlant, 'isReady'> {
+    const { interior, crops } = this.parts
     const { u, v } = cell
     const middle = vec2(u + 0.5, v + 0.5)
     const picture = () => (interior?.estufa ?? crops).imageOn(u, v)
@@ -961,13 +980,12 @@ export class FarmTouch {
       key: `plot:${u},${v}`,
       request: { u, v },
       place: { position: middle, reach: WORK_REACH_TILES, gap: WORK_STAND_TILES },
-      isReady: () => thefts()?.canTake(u, v) ?? false,
       picture,
       tapped: () => {
         const plot = this.plotAt(cell)
         const plant = picture()
         const outline = { ...plot.outline, images: plant ? [plant] : [] }
-        return { ...plot, actions: [ACTION.walk, ACTION.steal], outline }
+        return { ...plot, actions: [ACTION.walk, action], outline }
       },
     }
   }

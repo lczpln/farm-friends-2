@@ -12,6 +12,7 @@ import type Phaser from 'phaser'
 import type { ChoreTaps } from '../chores/ChoreTaps'
 import type { Errand } from '../chores/Errand'
 import type { FarmerChores } from '../chores/FarmerChores'
+import { ACTION } from '../constants/interaction'
 import { THEFT_ICON, THEFT_TEXT } from '../constants/theft'
 import type { Player } from '../entities/Player'
 import type { Interactable } from '../interaction/Interactable'
@@ -68,7 +69,7 @@ export class TheftErrands {
       return
     }
     const errand = this.errandFor(loot)
-    if (this.toldCount >= left) {
+    if (chores.errandsOf(ACTION.steal) >= left) {
       chores.sayFull({ kind: 'errand', errand })
       toast.show(THEFT_TEXT.mostToday(farmTheftsToday(store.doc, this.ownerId, store.now()) + left), THEFT_ICON)
       return
@@ -97,17 +98,13 @@ export class TheftErrands {
     return this.parts.store.doc.steal.visit?.ownerId ?? ''
   }
 
-  /** Thefts told and not over yet: on a friend's farm nothing else is an errand. */
-  private get toldCount(): number {
-    return this.parts.chores.all.filter(({ work }) => work.kind === 'errand').length
-  }
-
   private errandFor(loot: Loot): Errand {
     const { thefts, session, player } = this.parts
     const { key, place, request } = loot
     return {
       key,
       place,
+      action: ACTION.steal,
       leavesView: true,
       use: () => {
         // The room judges his reach by where he stands.
