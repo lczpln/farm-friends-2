@@ -1,5 +1,5 @@
 /** "Cavalos": what Guilherme sells, how one rides, and the whistle that brings the horse. */
-import { HORSES, HORSE_WHISTLE } from '@ff2/shared'
+import { HORSE_GOES_HOME_DAYS, HORSES, HORSE_WHISTLE } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { multiplier, reis } from '../format'
 import { villageFacts } from '../model/village'
@@ -37,7 +37,14 @@ export function horsesSection(): HTMLElement {
     paper(
       heading3(HORSES_GUIDE.rideTitle, 'sela'),
       bullets(
-        [ride.mount, ride.work, ride.doors, ride.waits, ride.call(villageFacts.openHour, villageFacts.closeHour)],
+        [
+          ride.mount,
+          ride.work,
+          ride.doors,
+          ride.waits,
+          ride.goesHome(HORSE_GOES_HOME_DAYS),
+          ride.call(villageFacts.openHour, villageFacts.closeHour),
+        ],
         HORSES_GUIDE.search,
       ),
       heading3(HORSES_GUIDE.whistleTitle, HORSE_WHISTLE.itemId, HORSE_WHISTLE.itemId),

@@ -617,6 +617,8 @@ export const HORSES_GUIDE = {
       'Cavalo não entra na mina, nas construções nem na fazenda de um amigo. Você desce na entrada, e ele espera do lado de fora. Na sua fazenda ele entra.',
     waits:
       'Ele fica parado onde você desceu, mesmo com o jogo fechado, e todos podem ver. Uma plaquinha mostra o nome dele e o do dono.',
+    goesHome: (days: number): string =>
+      `Se você passar ${days} dias sem entrar no jogo, ele volta sozinho para o estábulo.`,
     call: (open: number, close: number): string =>
       `Deixou o cavalo longe? O Guilherme chama de graça, das ${open}h às ${close}h.`,
   },

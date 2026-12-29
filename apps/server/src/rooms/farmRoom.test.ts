@@ -233,6 +233,7 @@ import {
   HORSE_MSG,
   HORSE_REFUSAL,
   HORSE_WHISTLE,
+  HORSE_GOES_HOME_DAYS,
   HORSES,
   STABLE_MSG,
   type StableReply,
@@ -6261,6 +6262,14 @@ describe('horses (#888)', () => {
       // Home on the farm, she has it brought to her: it leaves every copy of the village at once.
       ana.doc.horses.out = { horse: PONY, at: { mapId: MAP_ID.farm, x: 23, y: 32.5, facing: 'down', owner: 'Peao' } }
       parkedHorsesOf(store).changed(ana.id)
+      await until(() => !stateOf(betos).horses!.has(ana.id))
+
+      // Left in the village again, and then not seen for a week: it goes to the stable with nobody asking.
+      ana.doc.horses.out = { horse: PONY, at: { mapId: MAP_ID.village, x: 20, y: 20, facing: 'down', owner: 'Peao' } }
+      parkedHorsesOf(store).changed(ana.id)
+      await until(() => stateOf(betos).horses!.has(ana.id))
+      parkedHorsesOf(store).sendHome(ana.doc.progress.seenAt! + HORSE_GOES_HOME_DAYS * DAY_MS)
+      expect(ana.doc.horses).toEqual({ owned: [PONY], out: null })
       await until(() => !stateOf(betos).horses!.has(ana.id))
       await betos.leave()
     },

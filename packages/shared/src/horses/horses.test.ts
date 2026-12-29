@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account/characterLook'
-import { HORSE_ID, HORSE_WHISTLE, HORSES, type HorseId } from '../constants/horses'
+import { HORSE_GOES_HOME_DAYS, HORSE_ID, HORSE_WHISTLE, HORSES, type HorseId } from '../constants/horses'
+import { DAY_MS } from '../constants/time'
 import { WALK_SPEED_TILES_PER_SECOND } from '../constants/movement'
 import { INVENTORY } from '../constants/inventory'
 import { addItem, countOf } from '../inventory/inventory'
@@ -14,6 +15,7 @@ import { checkSell } from '../farming/plots'
 import { canGoOnStall } from '../stall/stall'
 import {
   dismountHorse,
+  goesHomeAlone,
   HORSE_REFUSAL,
   horseSheet,
   mountHorse,
@@ -109,6 +111,19 @@ describe('horses (#888)', () => {
     expect(dismountHorse(doc, AT_THE_RIVER)).toBeNull()
     expect(riddenHorse(doc)).toBeUndefined()
     expect(waitingPlace(doc)).toEqual(AT_THE_RIVER)
+  })
+
+  it('goes back to the stable by itself once its owner has been away for days, unless they are on it', () => {
+    const doc = owner()
+    const back = NOON + HORSE_GOES_HOME_DAYS * DAY_MS
+    // Nobody has seen them leave yet.
+    doc.progress.seenAt = undefined
+    expect(goesHomeAlone(doc, back)).toBe(false)
+    doc.progress.seenAt = NOON
+    expect(goesHomeAlone(doc, back - 1)).toBe(false)
+    expect(goesHomeAlone(doc, back)).toBe(true)
+    mountHorse(doc)
+    expect(goesHomeAlone(doc, back)).toBe(false)
   })
 
   it('swaps for another one owned, and brings back the one left far away', () => {

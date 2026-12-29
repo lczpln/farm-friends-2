@@ -1,4 +1,5 @@
-import { HORSES, type HorseId, type HorseSheet } from '../constants/horses'
+import { HORSE_GOES_HOME_DAYS, HORSES, type HorseId, type HorseSheet } from '../constants/horses'
+import { DAY_MS } from '../constants/time'
 import { WALK_SPEED_TILES_PER_SECOND } from '../constants/movement'
 import { FARM_REFUSAL } from '../farming/plots'
 import type { EpochMs, HorsePlace, PlayerDoc } from '../player/PlayerDoc'
@@ -60,6 +61,12 @@ export function waitingPlace({ horses: { out } }: Pick<PlayerDoc, 'horses'>): Ho
 export function callHorse(doc: PlayerDoc, horse: HorseId, to: HorsePlace, now: EpochMs): void {
   const fromStable = doc.horses.out?.horse !== horse
   doc.horses.out = { horse, at: { ...to, came: { at: now, fromStable } } }
+}
+
+/** Whether the horse has waited so long for an owner who does not come in that it goes back to the stable by itself. */
+export function goesHomeAlone(doc: Pick<PlayerDoc, 'horses' | 'progress'>, now: EpochMs): boolean {
+  const away = now - (doc.progress.seenAt ?? now)
+  return waitingPlace(doc) !== undefined && away >= HORSE_GOES_HOME_DAYS * DAY_MS
 }
 
 /** The horse that is out goes back to Guilherme's stable. */

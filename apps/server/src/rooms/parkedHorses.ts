@@ -1,4 +1,4 @@
-import { waitingPlace, type PlayerId } from '@ff2/shared'
+import { goesHomeAlone, stableHorse, waitingPlace, type EpochMs, type PlayerId } from '@ff2/shared'
 import type { GameStore } from '../store/GameStore'
 
 /**
@@ -30,6 +30,16 @@ export class ParkedHorses {
     this.store.markPlayerDirty(ownerId)
     this.keep(ownerId)
     for (const listener of this.listeners) listener(ownerId)
+  }
+
+  /** The horses of who stopped playing go back to the stable, so the maps do not fill up with them. */
+  sendHome(now: EpochMs): void {
+    for (const ownerId of [...this.mapOf.keys()]) {
+      const doc = this.store.getPlayer(ownerId)
+      if (!doc || !goesHomeAlone(doc, now)) continue
+      stableHorse(doc)
+      this.changed(ownerId)
+    }
   }
 
   private keep(ownerId: PlayerId): void {

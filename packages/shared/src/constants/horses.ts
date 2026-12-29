@@ -61,5 +61,7 @@ export const HORSE_WALK_OFF_TILES = 8
 export const CALLED_HORSE_TILES = 1.3
 /** Getting off, the farmer lands this far from the horse, in tiles. */
 export const STEP_DOWN_TILES = 0.9
+/** A horse whose owner has not come in for this long goes back to the stable by itself, in days (Lucas 2026-12-29). */
+export const HORSE_GOES_HOME_DAYS = 7
 /** The most horses a map shows waiting at once: those of whoever is there, then of who played last. */
 export const HORSES_SHOWN_MAX = 30
