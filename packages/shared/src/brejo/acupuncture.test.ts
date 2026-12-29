@@ -33,8 +33,8 @@ describe('the price of a session', () => {
   it('leaves the farmer a gain at every Nível, about the same share of what the energy earns', () => {
     for (const level of LEVELS) {
       const share = acupuncturePrice(level) / (newestSeedReisPerEnergy(level) * ACUPUNCTURE.energy)
-      expect(share, `Nível ${level}`).toBeGreaterThan(0.55)
-      expect(share, `Nível ${level}`).toBeLessThan(0.63)
+      expect(share, `Nível ${level}`).toBeGreaterThan(0.18)
+      expect(share, `Nível ${level}`).toBeLessThan(0.27)
     }
   })
 
@@ -43,7 +43,7 @@ describe('the price of a session', () => {
     expect([...prices].sort((a, b) => a - b)).toEqual(prices)
     for (const level of LATE_GAME) {
       const gain = newestSeedReisPerEnergy(level) * ACUPUNCTURE.energy - acupuncturePrice(level)
-      expect(gain / dayIncomeAt(level), `Nível ${level}`).toBeLessThan(0.05)
+      expect(gain / dayIncomeAt(level), `Nível ${level}`).toBeLessThan(0.09)
     }
   })
 })

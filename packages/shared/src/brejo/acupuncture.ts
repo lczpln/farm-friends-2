@@ -10,8 +10,8 @@ import { brazilDay } from '../time/brazilTime'
 export const ACUPUNCTURE = {
   /** Forty minutes of rest awake: about six plantings. */
   energy: 20,
-  /** Share of what it earns planting the newest seed. The rest is the farmer's gain. */
-  priceShare: 0.6,
+  /** Share of what it earns planting the newest seed: about a common dish's price for the same energy (Lucas 2026-12-29). */
+  priceShare: 0.25,
   /** Friendly prices: below each limit, to its step. */
   priceSteps: [
     [100, 5],

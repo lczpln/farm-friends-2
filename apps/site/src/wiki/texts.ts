@@ -587,7 +587,7 @@ export const VILLAGE = {
       `Uma sessão devolve ${energy} de energia na hora. É uma por dia, e a próxima libera à meia-noite.`,
     fits: 'Ele só atende se a energia toda couber na sua barra, para você não pagar por ponto perdido.',
     worth: (share: string): string =>
-      `O preço acompanha o seu nível: é cerca de ${share} do que essa energia rende plantando a semente mais nova que você já pode comprar. Compensa para quem vai plantar. Para pescar ou minerar, costuma sair mais caro do que rende.`,
+      `O preço acompanha o seu nível: é cerca de ${share} do que essa energia rende plantando a semente mais nova que você já pode comprar. Compensa quando falta energia e ainda há canteiro para plantar. Para pescar ou minerar, costuma sair mais caro do que rende.`,
   },
   clinicHead: ['A partir do nível', 'Sessão'],
   whoTitle: 'Quem é quem',
