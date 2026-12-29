@@ -1523,87 +1523,6 @@
         "audio/sfx/morder_3.m4a"
       ]
     },
-    "morder_b_1": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "sfx",
-      "urls": [
-        "audio/sfx/morder_b_1.ogg",
-        "audio/sfx/morder_b_1.m4a"
-      ]
-    },
-    "morder_b_2": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "sfx",
-      "urls": [
-        "audio/sfx/morder_b_2.ogg",
-        "audio/sfx/morder_b_2.m4a"
-      ]
-    },
-    "morder_b_3": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "sfx",
-      "urls": [
-        "audio/sfx/morder_b_3.ogg",
-        "audio/sfx/morder_b_3.m4a"
-      ]
-    },
-    "morder_c_1": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "sfx",
-      "urls": [
-        "audio/sfx/morder_c_1.ogg",
-        "audio/sfx/morder_c_1.m4a"
-      ]
-    },
-    "morder_c_2": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "sfx",
-      "urls": [
-        "audio/sfx/morder_c_2.ogg",
-        "audio/sfx/morder_c_2.m4a"
-      ]
-    },
-    "morder_c_3": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "sfx",
-      "urls": [
-        "audio/sfx/morder_c_3.ogg",
-        "audio/sfx/morder_c_3.m4a"
-      ]
-    },
-    "morder_d_1": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "sfx",
-      "urls": [
-        "audio/sfx/morder_d_1.ogg",
-        "audio/sfx/morder_d_1.m4a"
-      ]
-    },
-    "morder_d_2": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "sfx",
-      "urls": [
-        "audio/sfx/morder_d_2.ogg",
-        "audio/sfx/morder_d_2.m4a"
-      ]
-    },
-    "morder_d_3": {
-      "kind": "sfx",
-      "loop": false,
-      "bus": "sfx",
-      "urls": [
-        "audio/sfx/morder_d_3.ogg",
-        "audio/sfx/morder_d_3.m4a"
-      ]
-    },
     "morro_dia": {
       "kind": "music",
       "loop": true,
@@ -2770,21 +2689,6 @@
       "morder_1",
       "morder_2",
       "morder_3"
-    ],
-    "morder_b": [
-      "morder_b_1",
-      "morder_b_2",
-      "morder_b_3"
-    ],
-    "morder_c": [
-      "morder_c_1",
-      "morder_c_2",
-      "morder_c_3"
-    ],
-    "morder_d": [
-      "morder_d_1",
-      "morder_d_2",
-      "morder_d_3"
     ],
     "ordenhar": [
       "ordenhar_1",
