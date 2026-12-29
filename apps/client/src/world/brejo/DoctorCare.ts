@@ -95,7 +95,8 @@ export class DoctorCare {
       target: DOCTOR_TARGET,
       anchor: vec2(top.x, top.y + BUBBLE_ARC_RADIUS),
       tile: vec2(position.x, position.y),
-      actions: [ACTION.walk, ACTION.talk, ACTION.acupuncture],
+      // In the middle, his is the highest bubble: the tag over it covers neither the others nor him.
+      actions: [ACTION.walk, ACTION.acupuncture, ACTION.talk],
       outline: { images: [sprite] },
     }
   }
@@ -110,8 +111,9 @@ export class DoctorCare {
         empty: refusal !== null,
         caption:
           refusal === ACUPUNCTURE_REFUSAL.usedToday
-            ? { text: ACUPUNCTURE_TEXT.tomorrow }
+            ? { above: true, text: ACUPUNCTURE_TEXT.tomorrow }
             : {
+                above: true,
                 lead: ACUPUNCTURE_TEXT.gain(ACUPUNCTURE.energy),
                 text: price,
                 coin: true,

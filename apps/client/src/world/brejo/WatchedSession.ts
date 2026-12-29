@@ -8,14 +8,17 @@ import type { DoctorCareParts } from './DoctorCare'
 import { DoctorRound } from './DoctorRound'
 import { Needles } from './Needles'
 
+/** They lie until they are woken, whenever the needles started. */
+const LIES_FOR_MS = SHOW.climb.ms + SHOW.watched.wakesAfterMs + SHOW.watched.wakeMs
+
 /** Somebody else on the stretcher, as the others in the room see it: the needles, and none of the dark. */
 export class WatchedSession {
   private patient?: RemoteFigure
   private needles?: Needles
   private timers: Phaser.Time.TimerEvent[] = []
-  /** Scene ms: when they got to the stretcher, and when they are off it. */
-  private liesSince?: number
-  private endsAt = 0
+  /** Scene ms: when they got to the stretcher, and once they have lain down, when they are off it. */
+  private climbsSince?: number
+  private endsAt?: number
   private readonly round: DoctorRound
   private readonly place
 
@@ -27,23 +30,29 @@ export class WatchedSession {
 
   start(sessionId: string): void {
     this.drop()
-    const { scene, remote, doctor } = this.parts
+    const { scene, remote } = this.parts
     this.patient = remote.figureOf(sessionId)
     if (!this.patient) return
-    this.liesSince = undefined
-    this.endsAt = scene.time.now + SHOW.watched.ms
-    const needles = (this.needles = new Needles(scene, this.place, PATIENT_DEPTH + 1))
+    this.climbsSince = undefined
+    this.endsAt = undefined
+    this.needles = new Needles(scene, this.place, PATIENT_DEPTH + 1)
     void this.round.toPatient()
-    let at = SHOW.watched.needlesAfterMs
+  }
+
+  /** They lie still: only now do the needles come, so none is ever seen without them. */
+  private treat(needles: Needles): void {
+    const { scene, doctor } = this.parts
+    const { needlesAfterMs, wakesAfterMs, wakeMs } = SHOW.watched
+    this.endsAt = scene.time.now + wakesAfterMs + wakeMs
+    let at: number = needlesAfterMs
     this.after(at, () => doctor.loopWork(CHARACTER_CYCLE.harvest))
     for (const ms of SHOW.needleAfterMs) this.after((at += ms), () => needles.stick(() => undefined))
     this.after(at + SHOW.needleRestMs, () => doctor.endWork())
-    const { wakesAfterMs, ms } = SHOW.watched
     this.after(wakesAfterMs, () => {
       needles.remove()
-      this.patient?.swing(CHARACTER_CYCLE.wake, SHOW.bed.at, ms - wakesAfterMs)
+      this.patient?.swing(CHARACTER_CYCLE.wake, SHOW.bed.at, wakeMs)
     })
-    this.after(ms, () => this.finish())
+    this.after(wakesAfterMs + wakeMs, () => this.finish())
   }
 
   private after(ms: number, run: () => void): void {
@@ -72,14 +81,18 @@ export class WatchedSession {
     if (!patient) return
     if (patient.gone) return this.finish()
     const { now } = this.parts.scene.time
-    if (!patient.isSwinging) {
-      // They may still be drawn on their way here, and a last step ends whatever a figure does.
-      this.liesSince = undefined
-      return patient.swing(CHARACTER_CYCLE.lieDown, SHOW.bed.at, this.endsAt - now)
-    }
-    this.liesSince ??= now
     const { ms: climbMs, hopPx } = SHOW.climb
-    const share = Phaser.Math.Clamp(Math.min(now - this.liesSince, this.endsAt - now) / climbMs, 0, 1)
+    if (!patient.isSwinging) {
+      // Up again before their time here is over: they are never laid down twice.
+      if (this.endsAt !== undefined) return this.finish()
+      // They may still be drawn on their way here, and a last step ends whatever a figure does.
+      this.climbsSince = undefined
+      return patient.swing(CHARACTER_CYCLE.lieDown, SHOW.bed.at, LIES_FOR_MS)
+    }
+    this.climbsSince ??= now
+    if (this.endsAt === undefined && now - this.climbsSince >= climbMs) this.treat(this.needles!)
+    const left = this.endsAt === undefined ? climbMs : this.endsAt - now
+    const share = Phaser.Math.Clamp(Math.min(now - this.climbsSince, left) / climbMs, 0, 1)
     const { x, y } = patient.foot
     patient.decorate(undefined, {
       x: Phaser.Math.Linear(x, this.place.x, share),

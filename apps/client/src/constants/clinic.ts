@@ -35,13 +35,13 @@ export const ACUPUNCTURE_SHOW = {
   needleGain: 0.5,
   /** The farmer feels only the first three. */
   jolt: { px: atDensity(2), ms: 70, last: 2 },
-  admireMs: 520,
-  dark: { colour: 0x0b0710, fadeMs: 620, holdMs: 1900 },
+  admireMs: 800,
+  dark: { colour: 0x0b0710, fadeMs: 620, holdMs: 1500 },
   /** Asleep in the dark. */
   marks: { count: 3, everyMs: 460, ms: 1300, risePx: atDensity(22), driftPx: atDensity(12), fromPx: vec2(-20, -38) },
-  reward: { afterMs: 160, aboveHeadPx: atDensity(8), holdMs: 420, flyMs: 430, semitones: 5, restMs: 260 },
-  /** What the others in the room see of it: they never know when the patient taps the talk away. */
-  watched: { needlesAfterMs: 900, wakesAfterMs: 6_000, ms: 7_100 },
+  reward: { afterMs: 160, aboveHeadPx: atDensity(20), holdMs: 420, flyMs: 430, semitones: 5, restMs: 260 },
+  /** What the others in the room see of it, from the patient lying still: they never know when the talk is tapped away. */
+  watched: { needlesAfterMs: 280, wakesAfterMs: 5_400, wakeMs: 1_100 },
 } as const
 
 /** A needle: a thin steel pin with a red bead, stuck in from above, each one leaning its own way. */
@@ -61,7 +61,7 @@ export const NEEDLE = {
     { x: 1, y: -10, lean: 0 },
     { x: -20, y: -17, lean: -1 },
     { x: 6, y: -10, lean: 1 },
-    { x: -10, y: -22, lean: 1 },
+    { x: -25, y: -16, lean: 0 },
     { x: -5, y: -8, lean: -1 },
   ],
 } as const
