@@ -73,8 +73,6 @@ export const NIGHT_ZZZ = {
   startScale: 0.5,
 } as const
 export const NPC_CLOSED_NOTE = 'Abre às 5h'
-/** Tio Cedinho is at work on this player's farm: what the carpentry and his house answer to a tap. */
-export const TIO_ON_JOB_NOTE = { text: 'Tio Cedinho está na sua obra', icon: 'tora' } as const
 /** The village's hanging signs. Cord length, nail and inset from the plank corners in world pixels. */
 export const HANGING_PLAQUE = {
   drop: 14,

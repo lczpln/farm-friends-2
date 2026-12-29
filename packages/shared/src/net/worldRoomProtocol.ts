@@ -165,8 +165,8 @@ export interface NpcSaidReply extends NpcTalkRequest {
   prediction?: string
   primeiraLata?: boolean
   doc?: PlayerDoc
-  /** Index into ANA_TIPS for a tip, otherwise NPC_LINES; `asleep` while they are in for the night; `far` when the player is out of reach; `at-work` while Tio Cedinho is on this player's farm. */
-  line: number | 'asleep' | 'far' | 'at-work'
+  /** Index into ANA_TIPS for a tip, otherwise NPC_LINES; `asleep` while they are in for the night; `far` when the player is out of reach. */
+  line: number | 'asleep' | 'far'
 }
 
 export interface StallSellRequest {

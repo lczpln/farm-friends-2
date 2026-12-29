@@ -940,14 +940,10 @@ export class VillageScene extends Phaser.Scene {
     })
   }
 
-  /**
-   * A tap on the home of an NPC who is in for the night: "z z z" from the tapped spot, and when they open. Tio Cedinho's
-   * answers that he is at work while this player's farm has him.
-   */
+  /** A tap on the home of an NPC who is in for the night: "z z z" from the tapped spot, and when they open. */
   private answerIfAsleep(over: readonly Phaser.GameObjects.GameObject[]): void {
     const npc = over.map((gameObject) => this.homes.get(gameObject)).find((id) => id !== undefined)
-    if (!npc || this.npcs.isOutside(npc)) return
-    if (npc === VILLAGE_NPC.cedinho && isTioOnJob(this.store.doc, this.store.now())) return this.talk.atWork()
+    if (!npc || this.npcs.isUp(npc)) return
     this.closedHomes.snore(npc)
     this.talk.asleep()
   }

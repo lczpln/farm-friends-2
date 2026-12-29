@@ -163,11 +163,6 @@ export class VillageNpcFigures implements NameNeighbour {
     this.leaving.set(id, { path: [...path], at: { ...from }, tilesPerSecond, fadeMs, onGone, fading: false })
   }
 
-  /** Whether an NPC left this player's village (#273), or is on the way out. */
-  isAway(id: VillageNpcId): boolean {
-    return this.leaving.has(id) || this.isElsewhere(id)
-  }
-
   /** One step of a leaving NPC: along their path, then a fade. */
   private walkAway(id: VillageNpcId, villager: Villager, leaving: Leaving, deltaMs: number, now: number): void {
     villager.tag.fadeTowards(0, 1)
@@ -215,11 +210,6 @@ export class VillageNpcFigures implements NameNeighbour {
       if (id) return id
     }
     return undefined
-  }
-
-  /** Whether an NPC is out of doors now (the room says) and has not left this player's village. */
-  isOutside(id: VillageNpcId): boolean {
-    return !this.isAway(id) && (this.views().get(id)?.outside ?? false)
   }
 
   /** Whether an NPC is up and about, in this player's village or not: their door's "Fechado" is only for the night. */

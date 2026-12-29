@@ -361,10 +361,8 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     const seen = [...doc.story.seen]
     const now = this.deps.now()
     const at = { x: farmer.x, y: farmer.y }
-    if (message.npc === VILLAGE_NPC.cedinho && isTioOnJob(doc, now)) {
-      client.send(VILLAGE_MSG.said, { npc: message.npc, line: 'at-work' } satisfies NpcSaidReply)
-      return
-    }
+    // He is not here for this player, so nobody answers.
+    if (message.npc === VILLAGE_NPC.cedinho && isTioOnJob(doc, now)) return
     const line = this.npcs.talk(message.npc, at, now, seen, tip, Math.random, this.momentsOf(doc, now))
     const heard = typeof line === 'number'
     const primeiraLata = heard && message.npc === 'ana' && !tip && giveFirstCan(doc)

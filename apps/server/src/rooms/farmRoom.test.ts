@@ -4061,11 +4061,11 @@ describe('village rooms', () => {
       expect((await answers.next()).refusal).toBe(REPAIR_REFUSAL.away)
       const lines = inbox<NpcSaidReply>(near, VILLAGE_MSG.said)
       near.send(VILLAGE_MSG.talk, { npc: 'cedinho', forecast: true })
-      expect((await lines.next()).line).toBe('at-work')
       const sales = inbox<DecorationResultReply>(near, VILLAGE_MSG.decorationResult)
       near.send(VILLAGE_MSG.buyDecoration, { id: 'canteiro-de-margaridas' })
       expect((await sales.next()).refusal).toBe(REPAIR_REFUSAL.away)
-      // The job over, he is back, even though the farm has not settled it yet.
+      // The job over, he is back, even though the farm has not settled it yet: his first answer is a line, as nobody
+      // answered while he was away.
       clockShiftMs = untilBrazilHour(13)
       near.send(VILLAGE_MSG.talk, { npc: 'cedinho' })
       expect((await lines.next()).line).toEqual(expect.any(Number))

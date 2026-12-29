@@ -647,7 +647,7 @@ it was drawn by the same artist as that house.
 - Repairs (#271, PlayerDoc v24 `repairs`): the table is shared `REPAIRS` (`constants/repairs.ts`: Nível, réis, wood, stone, hours, copper bars per level; `REPAIRS_SOON` = no behaviour yet). `orderRepair` (`repairs/repairs.ts`, only `atCarpentry`) pays and starts a build job `what: {repair, level}` on the build clock; `settleBuilds` sets `doc.repairs[id]` to the level.
 - Carpentry (#273, #446, #280). Tio Cedinho's Consertos bubble (`ACTION.repairs`) opens `village/TioCarpentry`.
   While a player has a job running (`isTioOnJob`, nights too) he is not in their village, only in the others' (Lucas 2026-12-29): no
-  decorations, talk or forecast until it is done; the server's `isTioAtPost` and `talk` follow it, a tap on the carpentry says where he is, and order-board deliveries get his note.
+  decorations, talk or forecast until it is done; the server's `isTioAtPost` and `talk` follow it, no notice says where he is (Lucas), and order-board deliveries get his note.
   `CarpentrySheet.repairView` builds the Consertos tab from `carpentryRows`. The receipt shows requirements
   or work time left. `VILLAGE_MSG.orderRepair {repair}` goes to the room, which checks `isAtPost('cedinho')`
   and replies with `repairResult`. Paid materials fly into the selected cell. Tio says his `CARPENTRY_LINES`

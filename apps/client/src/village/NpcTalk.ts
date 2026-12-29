@@ -21,7 +21,7 @@ import { SOUND, VILLAGE_NPC_VOICE } from '../constants/audio'
 import { WALL_ECHO } from '../constants/mine'
 import { DURATION_ICON } from '../ui/duration'
 import { addIcon } from '../ui/icons'
-import { NPC_CLOSED_NOTE, TIO_ON_JOB_NOTE, NPC_TOO_FAR_LINE } from '../constants/village'
+import { NPC_CLOSED_NOTE, NPC_TOO_FAR_LINE } from '../constants/village'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { DialogBox } from '../ui/DialogBox'
@@ -89,20 +89,10 @@ export class NpcTalk {
     this.play(SOUND.tap)
   }
 
-  /** Tio Cedinho is at work on this player's farm, not in the village. */
-  atWork(): void {
-    this.toast.show(TIO_ON_JOB_NOTE.text, TIO_ON_JOB_NOTE.icon)
-    this.play(SOUND.tap)
-  }
-
   private onSaid(reply: NpcSaidReply): void {
     if (!isVillageNpcId(reply.npc) || !this.scene.scene.isActive()) return
     if (reply.line === 'asleep') {
       this.asleep()
-      return
-    }
-    if (reply.line === 'at-work') {
-      this.atWork()
       return
     }
     if (reply.line === 'far') {
