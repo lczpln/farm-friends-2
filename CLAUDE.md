@@ -681,7 +681,8 @@ it was drawn by the same artist as that house.
 - Eating (Lucas 2026-12-29): "Comer" closes the Bolsa at once and the farmer tosses the dish up, catches it, takes one bite and it is gone
   (`farm/MealTime` is the flow, `farm/EatenDish` the dish, cycle `comer`, numbers in `constants/meals.ts`); friends there see it too
   (`BODY_DEED.eat`). The farm waits meanwhile and what they were at goes on. Out of a bowl, a plate or a jar only the food goes up into the
-  mouth and the dish stays whole, then goes at once in two small puffs: nobody bites the china, nor does it shrink (critic). A new dish is
+  mouth and the dish stays whole, then goes at once in two small puffs: nobody bites the china, nor does it shrink (critic). The bite is heard
+  by everyone near, `morder` from the hand and `saborear` out of dishware (`biteSoundOf`). A new dish is
   served unless it joins `EATEN_FROM_HAND` or `IN_JAR`. Its icon comes from `tools/item-art` (`pratos-*`, dishware in `louca.ts`). It is held at
   16 px, where whatever stands beside the dish sticks to it: such a dish gets a second icon without that, `<id>-na-mao` (`inHandIcon`).
 - Online only (Lucas, 2026-12-07): no mode without the server, the farm included; a PWA may cache assets, nothing

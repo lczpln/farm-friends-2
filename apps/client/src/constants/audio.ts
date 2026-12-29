@@ -103,6 +103,9 @@ export const SOUND = {
   treePlant: 'muda_plantar',
   water: 'regar',
   harvest: 'colher',
+  /** The one bite of a dish held in the hand; the mouthful out of a bowl, a plate or a jar (variants _1.._3). */
+  bite: 'morder',
+  mouthful: 'saborear',
   drawWater: 'gotas',
   /** A blow of the machado on a trunk (variants machado_1..3). */
   chop: 'machado',

@@ -1,6 +1,7 @@
 import { addItem, createPlayerDoc, defaultStarterLook, dishOf, FARM_COMMAND, type PlayerDoc } from '@ff2/shared'
 import { describe, expect, it, vi } from 'vitest'
-import { MEAL_SHOW } from '../constants/meals'
+import { SOUND } from '../constants/audio'
+import { biteSoundOf, MEAL_SHOW } from '../constants/meals'
 import { MealTime, type MealTimeParts } from './MealTime'
 
 vi.mock('./EatenDish', () => ({ EatenDish: vi.fn() }))
@@ -77,10 +78,17 @@ describe('eating a dish from the Bolsa', () => {
     expect(ui.hud.holdEnergy).toHaveBeenCalledWith(ENERGY)
     wait(MEAL_SHOW.biteMs)
     expect(ui.labels.riseThenFly.mock.calls[0]?.[0]).toBe(`+${ENERGY}`)
+    expect(ui.audio.play).toHaveBeenLastCalledWith(SOUND.bite)
     expect(meals.isEating).toBe(true)
     wait(MEAL_SHOW.ms + MEAL_SHOW.biteHoldMs)
     expect(meals.isEating).toBe(false)
     expect(cycle()).toBeUndefined()
+  })
+
+  it('sounds like a bite from the hand and like a mouthful out of a bowl or a jar', () => {
+    expect(biteSoundOf('pamonha')).toBe(SOUND.bite)
+    expect(biteSoundOf('caldo-de-mandioca')).toBe(SOUND.mouthful)
+    expect(biteSoundOf('geleia-de-jabuticaba')).toBe(SOUND.mouthful)
   })
 
   it('brings the view back to them before the dish goes up', () => {
