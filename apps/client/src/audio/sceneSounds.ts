@@ -5,6 +5,7 @@ import {
   ENTRY_MUSIC,
   NPC_VOICE,
   SOUND,
+  SPEECH_SOUNDS,
   VILLAGE_NPC_VOICE,
   VILLAGE_SOUNDS,
 } from '../constants/audio'
@@ -79,6 +80,7 @@ export function villageSoundIds(): string[] {
     RESTORATION.bell,
     RESTORATION.jingle,
     ...voices,
+    ...SPEECH_SOUNDS.map((sound) => sound.id),
     ...PlaceSoundscape.soundIds(VILLAGE_SOUNDS),
     ...WeatherSounds.soundIds(),
   ]

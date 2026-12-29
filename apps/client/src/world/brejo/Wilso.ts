@@ -21,7 +21,14 @@ export function wilsoHead(scene: Phaser.Scene) {
 
 /** His speech box, his head on it once that is baked. */
 export function wilsoBox(scene: Phaser.Scene, audio: GameAudio, bottom: number, head: ReturnType<typeof wilsoHead>) {
-  const box = openSpeechBox(scene, 'Wilso', ORDER_VOICE.wilso, (id, pitch) => audio.play(id, pitch), bottom, true)
+  const box = openSpeechBox(
+    scene,
+    'Wilso',
+    ORDER_VOICE.wilso,
+    (id, pitch, gain) => audio.play(id, pitch, gain),
+    bottom,
+    true,
+  )
   box.showHead(head)
   return box
 }

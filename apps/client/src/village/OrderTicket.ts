@@ -1,6 +1,7 @@
 import { itemInfo, ORDER_CUSTOMERS, type OrderNpc, type VillageOrder } from '@ff2/shared'
 import Phaser from 'phaser'
-import { DialogVoice } from '../audio/dialogVoice'
+import type { DialogVoice } from '../audio/dialogVoice'
+import { TypingPace } from '../audio/speechSounds'
 import { ICONS_KEY, NAME_FONT_KEY, TIMING } from '../constants/entry'
 import { HUD_SCENE } from '../constants/entryArt'
 import { FRIEND_PORTRAIT } from '../constants/friends'
@@ -259,8 +260,8 @@ export class OrderTicket {
     this.spend(ORDERS_FEEL.drop.spendMs)
   }
 
-  /** The NPC's thanks, typed where the ask was; `speak` at each syllable (none for a note), `onRead` once it can be read. */
-  reply(line: string, speed: number, speak: (semitones: number) => void, onRead: () => void): void {
+  /** The NPC's thanks, typed where the ask was; heard in `voice` (none for a note), `onRead` once it can be read. */
+  reply(line: string, speed: number, voice: DialogVoice, onRead: () => void): void {
     if (!this.alive) return
     const { reply } = ORDERS_LOOK
     const { clearMs, startMs } = ORDERS_FEEL.reply
@@ -275,17 +276,17 @@ export class OrderTicket {
     this.root.addAt(words, this.root.getIndex(this.stampMark))
     const text = wrapWords(line, (row) => words.setText(row).width <= reply.width).join('\n')
     words.setText('')
-    const voice = new DialogVoice(speak)
     voice.startLine(text)
-    const typed = { letters: 0 }
+    const pace = new TypingPace(text, TIMING.typewriterCharMs / speed)
+    const typed = { ms: 0 }
     this.scene.tweens.add({
       targets: typed,
-      letters: text.length,
+      ms: pace.durationMs,
       delay: startMs,
-      duration: (text.length * TIMING.typewriterCharMs) / speed,
+      duration: pace.durationMs,
       onUpdate: () => {
         if (!this.alive) return
-        const shown = Math.floor(typed.letters)
+        const shown = pace.shownAt(typed.ms)
         if (words.text.length === shown) return
         words.setText(text.slice(0, shown))
         voice.reached(shown)

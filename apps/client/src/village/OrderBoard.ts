@@ -18,6 +18,7 @@ import {
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
+import { DialogVoice, type SpeechPlay } from '../audio/dialogVoice'
 import { ORDER_VOICE, SOUND } from '../constants/audio'
 import { ORDERS_CLOCK_MS, ORDERS_FEEL, ORDERS_LOOK, ORDERS_SOUND } from '../constants/orders'
 import { COIN_ICON, MONEY_FLIGHT, UI_DEPTH } from '../constants/ui'
@@ -281,11 +282,12 @@ export class OrderBoard {
   private thank(ticket: OrderTicket | undefined, { npc }: VillageOrder, { line, note }: Delivery): void {
     if (!isOrderNpc(npc)) return
     const voice = ORDER_VOICE[npc]
-    const speak = (semitones: number) => {
+    const play: SpeechPlay = (id, semitones, gain) => {
       const celebrating = this.parts.levelUp.shownLevel !== null
-      if (!note && !celebrating) this.parts.audio.play(voice.id, voice.semitones + semitones, ORDERS_SOUND.voiceGain)
+      if (!note && !celebrating) this.parts.audio.play(id, semitones, gain)
     }
+    const speech = new DialogVoice(voice, play, ORDERS_SOUND.voiceGain)
     const words = (note ? ORDER_NOTES : ORDER_LINES)[npc][line] ?? ''
-    ticket?.reply(words, voice.speed ?? 1, speak, () => this.paper.gatherIfDone())
+    ticket?.reply(words, voice.speed ?? 1, speech, () => this.paper.gatherIfDone())
   }
 }
