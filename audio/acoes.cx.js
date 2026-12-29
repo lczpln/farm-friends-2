@@ -244,11 +244,14 @@ V3.forEach((i) => sfx("morder_" + (i + 1), { norm: -11, fx: BOCADO(1900 + i * 12
   at([0.1, 0.096, 0.106][i], miolo(640 + i * 60, 0.075, 1.9, CASCA[i] + 20)),
   at(0.03, tone({ wave: "triangle", freq: 250 + i * 18, to: 185 + i * 12, slide: 0.13, dur: 0.09, env: [0.02, 0.09, 0.3, 0.07], filter: { type: "lp", from: 1300, to: 420, q: 0.8 }, vol: 0.13 }))))
 // Out of a bowl, a plate or a jar ("nhom"): the lips close on it and a short warm hum falls; hardly any breath, no slurp.
-V3.forEach((i) => sfx("saborear_" + (i + 1), { norm: -14, fx: BOCADO(1500 + i * 80) },
-  tone({ wave: "sine", freq: 230 + i * 14, to: 175 + i * 10, slide: 0.05, dur: 0.02, env: [0.008, 0.05, 0, 0.03], vol: 0.35 }),
+// Its body is in the partials at 500 to 1100 Hz: a phone's speaker plays nothing of the low hum.
+V3.forEach((i) => sfx("saborear_" + (i + 1), { norm: -13.4, fx: BOCADO(1500 + i * 80) },
+  tone({ wave: "sine", freq: 230 + i * 14, to: 175 + i * 10, slide: 0.05, dur: 0.02, env: [0.008, 0.05, 0, 0.03], vol: 0.25 }),
   miolo(620 + i * 60, 0.05, 0.5, 730 + i),
-  tone({ wave: "triangle", freq: 255 + i * 20, to: [178, 200, 205][i], slide: 0.2, dur: 0.13, env: [0.022, 0.1, 0.45, 0.09], filter: { type: "lp", from: 1250, to: 380, q: 1.1 }, vol: 0.5 }),
-  tone({ wave: "sine", freq: 510 + i * 40, to: [356, 400, 410][i], slide: 0.2, dur: 0.1, env: [0.025, 0.11, 0.3, 0.08], vol: 0.36 })))
+  tone({ wave: "triangle", freq: 255 + i * 20, to: [178, 200, 205][i], slide: 0.2, dur: 0.13, env: [0.022, 0.1, 0.45, 0.09], filter: { type: "lp", from: 1250, to: 380, q: 1.1 }, vol: 0.36 }),
+  tone({ wave: "sine", freq: 510 + i * 40, to: [356, 400, 410][i], slide: 0.2, dur: 0.1, env: [0.025, 0.11, 0.3, 0.08], vol: 0.4 }),
+  tone({ wave: "sine", freq: 765 + i * 60, to: [534, 600, 615][i], slide: 0.2, dur: 0.08, env: [0.022, 0.1, 0.2, 0.07], vol: 0.3 }),
+  tone({ wave: "sine", freq: 1020 + i * 80, to: [712, 800, 820][i], slide: 0.2, dur: 0.05, env: [0.02, 0.07, 0.1, 0.05], vol: 0.12 })))
 sfx("cafe", { norm: -13, fx: [reverb({ size: 0.35, mix: 0.15 })] },
   noise({ color: "pink", dur: 0.5, env: [0.05, 0.2, 0.6, 0.1], filter: { type: "bp", from: 1200, to: 2200, q: 1 }, vol: 0.35 }),
   espalhar(6, 0.45, 480, (r) => bolha(400 + r() * 400, { vol: 0.15 })),
