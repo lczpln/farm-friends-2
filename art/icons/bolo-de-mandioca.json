@@ -1,0 +1,60 @@
+{
+ "id": "bolo-de-mandioca",
+ "label": "Bolo de mandioca",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@madeira+3",
+   "B": "@madeira-2",
+   "C": "@palha",
+   "D": "@madeira",
+   "E": "@palha-1",
+   "F": "@palha+3",
+   "G": "@palha+2",
+   "H": "@palha+1",
+   "I": "@terra-4",
+   "J": "@folha",
+   "K": "@grama+2",
+   "L": "@folha-1",
+   "M": "@folha+1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "............AAAAAAAAAA..........",
+   "...........AAAAAAAAAAB..........",
+   "..........AAAAAAAAAABC..........",
+   ".........AAAAAAAAAABCC..........",
+   "........DDDDDDDDDDBECC..........",
+   "........FGGGFGGHGGCCCC..........",
+   "........FGHGGGGGGGHECC..........",
+   "........FGFGHGGFFHCCEH..........",
+   "........FGHGGGHFGGCEHC..........",
+   "........FGGGGGGGFHECC...........",
+   ".....AAIGGGGGFGHFHEC............",
+   "....AAAIGHCCCGGCHHHIAAAAAAAAA...",
+   "...AAAAAIIIIIII...IAAAAAAAAAB...",
+   "..AAAAAAAAAABCC..AAAAAAAAAABC...",
+   ".DDDDDDDDDDBCCC.AAAAAAAAAABCC...",
+   ".FGFHGGGFFGEECIDDDDDDDDDDBCCC...",
+   ".FGFHGGGGFFCCEIFGGGHHHFGGCCCE...",
+   ".FGGGHHGGHGCCEIFHFGHGGGHGCCCCI..",
+   ".FHGGGGGHGFHCCIFGHGFHGGGHECCC...",
+   ".FGHFGGHGGGHCCIFGGGGHHGGFCCCC...",
+   ".GHFHGGHHGGHCIIFGGGGFFGGGCEC....",
+   ".HCCHHHHHCHCIJIFGGGGHGGGGCE.....",
+   ".IIIIIIIIIIIJJIGHHHHCHHHHC......",
+   ".KLJJJJMJJJJMJJIIIII............",
+   "...LLJJJMJJJJMLLL...............",
+   ".....LLLLLLLLL..................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

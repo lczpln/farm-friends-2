@@ -1,7 +1,14 @@
 import Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../../constants/assets'
 import { MYSTERY_COLOUR, PLANK_LOOK, SHOP_TEXT } from '../../constants/shop'
-import { COUNT_FONT_KEY, HUD_FONT_KEY, NAME_FONT_KEY } from '../../constants/entry'
+import {
+  COUNT_FONT_KEY,
+  HUD_FONT_KEY,
+  NAME_FONT_INFO_KEY,
+  NAME_FONT_KEY,
+  PLAQUE_FONT_INFO_KEY,
+  PLAQUE_FONT_KEY,
+} from '../../constants/entry'
 import { FRIENDS_SCENE } from '../../constants/entryArt'
 import { SEED_RECEIPT } from '../../constants/seedReceipt'
 import { BUBBLE_EMPTY } from '../../constants/interaction'
@@ -18,7 +25,18 @@ import { seedCard } from './seedCard'
 import { wholePaper } from './tearPose'
 import type { TornPaper } from './TornPaper'
 import { perkTag } from './perkTag'
-import { RECEIPT_ROW, receiptFit, ROOMY, STRUCK_TOTAL } from './receiptFit'
+import {
+  ingredientFits,
+  MATERIAL_COST,
+  NAME_WIDTH,
+  PLANK_EDGES,
+  PLANK_ROOM,
+  RECEIPT_ROW,
+  receiptFit,
+  RECIPE,
+  ROOMY,
+  STRUCK_TOTAL,
+} from './receiptFit'
 import { receiptOf } from './shopModel'
 
 /** Within the carpenter's 292 × 428 inner paper. The action stays on its baseline even without quantity. */
@@ -33,21 +51,15 @@ const lineGap = 27
 const WARNING_INK = 0x9d301e
 /** A row across the whole receipt. */
 const rowWidth = 284
-/** The item's name has its row to itself: up to the paper's edges, so "Semente de feijão-de-corda" keeps its spacing. */
-const NAME_WIDTH = 296
-/** A recipe: its name, what it gives and takes long, then up to three ingredients beside the dish. */
-const RECIPE = {
-  nameY: 262,
-  summaryY: 286,
-  heroX: 42,
-  centreY: 337,
-  left: 86,
-  right: 280,
-  gap: 27,
-  countWidth: 54,
-  countGap: 7,
-} as const
-const MATERIAL_COST = { icon: 30, dotWidth: 10, countWidth: 22, before: 10, after: 8, gap: 4 } as const
+/** An action's label and, under it, what it uses up: both clear of the plank's edges. */
+const PLANK_NOTE = { labelY: -8, y: 11 } as const
+/** The fonts whose words stand on their capitals; the others are laid by their ink. */
+const CAPITALS: Readonly<Record<string, string>> = {
+  [LABEL_FONT_KEY]: LABEL_FONT_INFO_KEY,
+  [NAME_FONT_KEY]: NAME_FONT_INFO_KEY,
+  [PLAQUE_FONT_KEY]: PLAQUE_FONT_INFO_KEY,
+}
+type Spent = Required<Pick<BagAction, 'cost'>> & Pick<BagAction, 'note'>
 /** Where a reputation tag hangs (#646): beside the quantity or a sale's old price, lower under a description (the quantity row ends before it). */
 const PERK = { x: 243, y: 298, describedY: 324, spreadY: 321, besideMax: 95, packedGap: 22 } as const
 /** Description, quantity and total of a discounted purchase: spread so the tag fits between them. */
@@ -284,19 +296,20 @@ export class ShopControls {
     const word = this.scene.add.bitmapText(0, 0, font, value)
     if (word.width > max) word.setLetterSpacing(-1)
     // Words stand on one baseline: a "q" or a "ç" must not lift its line off the others. A lone sign (the stepper's) has none.
-    if (font === LABEL_FONT_KEY && /[\p{L}\d]/u.test(value)) centreCapitalsOn(word, LABEL_FONT_INFO_KEY, x, y)
+    const info = CAPITALS[font]
+    if (info && /[\p{L}\d]/u.test(value)) centreCapitalsOn(word, info, x, y)
     else centreInkOn(word, x, y)
     if (word.width > max) word.setScale(max / word.width, 1)
     return word
   }
 
-  private plank(label: string, x: number, y: number, width: number, icon?: string, cost?: BagAction['cost']) {
+  private plank(label: string, x: number, y: number, width: number, icon?: string, spent?: Spent) {
     const part = this.target('act', x, y, width, buttonH)
     const edge = 8
     part.add(this.scene.add.nineslice(0, 0, FRIENDS_SCENE.askButton, undefined, width, buttonH, edge, edge, edge, edge))
-    const room = width - 14 - (icon ? 30 : 0)
-    const title = cost
-      ? this.costLabel(part, label, room, cost)
+    const room = width - PLANK_EDGES - (icon ? 30 : 0)
+    const title = spent
+      ? this.costLabel(part, label, room, spent)
       : this.label(label, icon ? 15 : 0, 0, room, HUD_FONT_KEY)
     if (icon) part.add(addIcon(this.scene, -Math.round(title.displayWidth / 2) - 1, 0, icon).setDisplaySize(26, 26))
     this.actionText = title
@@ -305,20 +318,17 @@ export class ShopControls {
     return part
   }
 
-  private costLabel(
-    part: Phaser.GameObjects.Container,
-    label: string,
-    room: number,
-    cost: NonNullable<BagAction['cost']>,
-  ) {
+  private costLabel(part: Phaser.GameObjects.Container, label: string, room: number, { cost, note }: Spent) {
     const { icon, dotWidth, countWidth, before, after, gap } = MATERIAL_COST
     const dot = this.label('·', 0, 0, dotWidth, HUD_FONT_KEY)
     const material = addIcon(this.scene, 0, 0, cost.itemId).setDisplaySize(icon, icon)
     const count = this.label(String(cost.qty), 0, 0, countWidth, HUD_FONT_KEY)
     const tail = before + dot.displayWidth + after + icon + gap + count.displayWidth
-    const title = this.label(label, 0, 0, room - tail, HUD_FONT_KEY)
-    const right = Math.round((title.displayWidth + tail) / 2)
+    const title = this.label(label, 0, note ? PLANK_NOTE.labelY : 0, room - tail, HUD_FONT_KEY)
+    const words = note ? this.label(note.toUpperCase(), 0, PLANK_NOTE.y, room - tail, PLAQUE_FONT_KEY) : undefined
+    const right = Math.round((Math.max(title.displayWidth, words?.displayWidth ?? 0) + tail) / 2)
     title.x -= Math.round(tail / 2)
+    if (words) part.add(words.setX(words.x - Math.round(tail / 2)))
     dot.x += right - tail + before + Math.round(dot.displayWidth / 2)
     material.x = right - count.displayWidth - gap - icon / 2
     count.x += right - Math.round(count.displayWidth / 2)
@@ -464,10 +474,12 @@ export class ShopControls {
         this.paperKey(key, value, stepW, buttonH - 2, part === 'value' ? KEY.fill : KEY.side, off)
       }
     }
-    const [x, width] = stepper ? [217, 146] : [middle, 288]
+    const [x, width] = stepper ? [217, 146] : [middle, PLANK_ROOM + PLANK_EDGES]
     // What can no longer be bought says why at once, instead of a check on a plank that will not come back.
     if (trade && (trade.stage === 'waiting' || !action.disabled)) return this.heldPlank(trade, action.label, x, width)
-    const plank = this.plank(action.label, x, buttonY, width, action.locked ? 'cadeado' : action.icon, action.cost)
+    const { cost, note } = action
+    const spent = cost && { cost, note }
+    const plank = this.plank(action.label, x, buttonY, width, action.locked ? 'cadeado' : action.icon, spent)
     plank.setAlpha(action.disabled ? 0.62 : 1)
   }
 
@@ -475,14 +487,17 @@ export class ShopControls {
     const { summaryY, centreY, gap, left, right, countWidth, countGap } = RECIPE
     const { row, width } = this.line(summary, summaryY, false, 0, rowWidth)
     this.detail.add(row.setX(middle - Math.round(width / 2)))
-    ingredients.forEach(({ itemId, name, have, need }, i) => {
+    const rows = ingredients.map(({ itemId, name, have, need }, i) => {
       const y = centreY + Math.round((i - (ingredients.length - 1) / 2) * gap)
       const count = this.label(have + '/' + need, 0, y, countWidth)
       count.x += right - Math.round(count.displayWidth / 2)
       if (have < need) count.setTintMode(Phaser.TintModes.FILL).setTint(WARNING_INK)
-      const width = right - left - count.displayWidth - countGap
-      this.detail.add([this.line([{ icon: itemId }, name], y, false, left, width).row, count])
+      return { itemId, name, y, count, width: right - left - count.displayWidth - countGap }
     })
+    // One name too long for its row (Feijão-de-corda) puts all of them in the small capitals: letters are never squeezed.
+    const small = rows.some(({ name, width }) => !ingredientFits(this.widthOf(name), name, width))
+    for (const { itemId, name, y, count, width } of rows)
+      this.detail.add([this.line([{ icon: itemId }, { text: name, small }], y, false, left, width).row, count])
   }
 
   private paperKey(

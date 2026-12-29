@@ -1,0 +1,62 @@
+{
+ "id": "cara-do-ar-gratinado-na-mao",
+ "label": "Cará-do-ar gratinado na mão",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@agua+2",
+   "B": "@milho",
+   "C": "@laranja+2",
+   "D": "@madeira",
+   "E": "@laranja",
+   "F": "@laranja+1",
+   "G": "@milho+1",
+   "H": "@milho-1",
+   "I": "@madeira-escura",
+   "J": "@agua+1",
+   "K": "@palha+3",
+   "L": "@agua",
+   "M": "@agua-2",
+   "N": "@palha+1",
+   "O": "@agua-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..........AAAAAAAAAAAA..........",
+   "........AAABBBBCDDDEBAAA........",
+   "......AACDDFBBBFDDDEBBBAAA......",
+   ".....AABFDDEBBBBBBGGBBCFFAA.....",
+   "....AABBBBBBBBBBBBGGBFDDEEAA....",
+   "...AAHBBBBBBCCFFBBGGBBEEEGHAA...",
+   "...AABBBBBBBFDDEBBBBGGGGBBBAA...",
+   "...AABBIIIIBBEEBBBBBGGGGBBBAA...",
+   "...JJIIKKKKIIBBBGGIIIIIIBBBLL...",
+   "...JJIKKKKKKIIKKIIKKKKKKIBBLL...",
+   "...JJIKKKKKIKKKKKIKKKKKKIGLLM...",
+   "....LIIKNNNIKKKKKIKKKKKKILLM....",
+   "....LLJIIIIIKKKKKKIKNNNILLMM....",
+   ".....LLJJJHBIKNNNIGIIIILLMM.....",
+   ".....LOOOJJJJJIIJJJJJLLMMMM.....",
+   "......OOOOOOOMJJJJMMMMMMMM......",
+   ".......OOOMMMMMMMMMMMMMMM.......",
+   ".........MMMMMMMMMMMMMM.........",
+   "...........MMMMMMMMMM...........",
+   "..............MMMM..............",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

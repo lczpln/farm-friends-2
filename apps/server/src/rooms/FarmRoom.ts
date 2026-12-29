@@ -843,7 +843,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       this.growGarden(client, message.seq, command)
       return
     }
-    const deed = deedOf(command, this.deedScene(map))
+    const deed = deedOf(command, this.deedScene(map, farmer))
     const outcome = this.apply(command, message.seq, client, estufa && isCellCommand(command))
     if (outcome.refusal) {
       this.refuse(client, message.seq, outcome.refusal)
@@ -864,12 +864,12 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     if (!command || !farmer?.owner || client.userData?.replaced) return
     const map = this.mapWith(command, farmer.area)
     if (this.placeRefusalOf(command, farmer, map)) return
-    const deed = beginningOf(command, this.deedScene(map))
+    const deed = beginningOf(command, this.deedScene(map, farmer))
     if (deed) this.showDeed(client, deed, true)
   }
 
-  private deedScene(map: GameMap): DeedScene {
-    return { doc: this.farm.doc, map, workFootOf: (pieceId) => this.workFootOf(pieceId) }
+  private deedScene(map: GameMap, { x, y }: FarmerState): DeedScene {
+    return { doc: this.farm.doc, map, standsAt: { x, y }, workFootOf: (pieceId) => this.workFootOf(pieceId) }
   }
 
   /** Whether the farmer stands where the command can be done. */

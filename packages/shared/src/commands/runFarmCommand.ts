@@ -269,7 +269,7 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
     case FARM_COMMAND.comerFornada:
       return outcome(eatDish(ctx.doc, command.product, command.quality, ctx.now))
     case FARM_COMMAND.assar:
-      return outcome(bake(ctx.doc, command.product, command.quality, ctx.now))
+      return outcome(bake(ctx.doc, command.product, ctx.now))
     case FARM_COMMAND.retirarFornada:
       return outcome(collectBatch(ctx.doc, ctx.now))
     case FARM_COMMAND.cozinhar:

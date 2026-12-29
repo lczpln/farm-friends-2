@@ -1,4 +1,4 @@
-import { atDensity, BARN_ITEM_ID, COMMON_FISH, FARM_COMMAND, OVEN, STOVE } from '@ff2/shared'
+import { atDensity, FARM_COMMAND, OVEN, STOVE } from '@ff2/shared'
 import { CHARACTER_CYCLE, type CharacterCycle } from './character'
 import type { PieceLight } from './lighting'
 
@@ -79,12 +79,13 @@ interface Loading {
   everyMs: number
 }
 
-/** What each place says, its commands and where its dish is kept in the player's doc. */
+/** What each place says and makes, its commands and where its dish is kept in the player's doc. */
 export const COOKING_PLACE = {
   oven: {
     icon: 'forno',
     title: 'Forno a lenha',
     verb: 'Assar',
+    recipes: OVEN.recipes,
     fuel: OVEN.fuel,
     start: FARM_COMMAND.assar,
     take: FARM_COMMAND.retirarFornada,
@@ -94,6 +95,7 @@ export const COOKING_PLACE = {
     icon: 'desbloqueio-cozinha',
     title: 'Fogão a lenha',
     verb: 'Cozinhar',
+    recipes: STOVE.recipes,
     fuel: STOVE.fuel,
     start: FARM_COMMAND.cozinhar,
     take: FARM_COMMAND.tirarDoFogao,
@@ -102,6 +104,7 @@ export const COOKING_PLACE = {
   },
 } as const satisfies Record<string, { loading: Loading } & Record<string, unknown>>
 export type CookingPlaceId = keyof typeof COOKING_PLACE
+export type RecipeOf<Place extends CookingPlaceId> = (typeof COOKING_PLACE)[Place]['recipes'][number]
 
 /** Getting a dish going on the stove (2 to 3 s, #803): he bends to feed the fire, puts things in the pan, then stirs. */
 export const COOKING_GESTURE = [
@@ -122,9 +125,3 @@ export const COOKING_TEXT = {
   missing: (ingredient: string) => `Falta ${ingredient.toLowerCase()}`,
   commonFish: 'Peixe comum',
 } as const
-
-/** What the plank calls an ingredient whose own name is too long to stand beside the verb and the lenha. */
-export const PLANK_NAMES: Readonly<Partial<Record<string, string>>> = {
-  [COMMON_FISH]: 'Peixe',
-  [BARN_ITEM_ID.leiteVaca]: 'Leite',
-}

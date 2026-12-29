@@ -1,0 +1,56 @@
+{
+ "id": "biscoito-de-araruta",
+ "label": "Biscoito de araruta",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@palha+2",
+   "B": "@palha+3",
+   "C": "@palha-1",
+   "D": "@madeira-2",
+   "E": "@laranja",
+   "F": "@laranja-1",
+   "G": "@algodao",
+   "H": "@algodao-1",
+   "I": "@algodao-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "............AAAAAAAA............",
+   "..........AABBBBBBBBAA..........",
+   ".........AABBBBBBBBBBAA.........",
+   ".........ABBBBCBCBCBCBA.........",
+   ".........ABBBCBCBCBCBBA.........",
+   ".........DDDBCBCBCBCDDD.........",
+   ".....AAAAAAADDCBCBDDAAAAAAA.....",
+   "...AABBBBBBBAADBBDAABBBBBBBAA...",
+   "..ABBBBBBBBBBBADDABBBBBBBBBBBA..",
+   ".AABBBBCBCBCBCBDABBBBCBCBCBCBAA.",
+   ".ABBBBCBCBCBCBBDABBBCBCBCBCBBBA.",
+   ".ABBBBCBCBCBCDDDDDDBCBCBCBCBBBA.",
+   ".EABBCBCBCBDDAAAAAADDCBCBCBBBAF.",
+   ".EAABBBBBBDAABBBBBBAADBBBBBBAAF.",
+   "..EEAAABBDABBBBBBBBBBADBBAAAFF..",
+   "..FEEEFADABBBBCBCBCBCBADAFFFFF..",
+   ".GDDFFFFDABBBBCBCBCBCBADFFFFDDH.",
+   ".GGGDDDFDABBBCBCBCBCBBADFDDDHHH.",
+   ".GGGGGHDDABBBCBCBCBCBBADDIGGHHH.",
+   ".GGGGGGHDEABCBCBCBCBBAFDIGGGHHH.",
+   "..GGGGGGDEEAABBBBBBAAFFDGGHHHH..",
+   "...GGGGGGDEEEAAAAAAFFFDGHHHHH...",
+   ".....HGGGGDFFFFFFFFFFDHHHHH.....",
+   "........HHHDDFFFFFFDDHHH........",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

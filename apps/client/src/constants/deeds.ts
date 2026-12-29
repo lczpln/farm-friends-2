@@ -16,6 +16,7 @@ import { EFFECT, WORK_LOOK, WORK_SOUND, type EffectArt, type WorkArc } from './e
 import { OTHERS_FISHING } from './fishing'
 import { WHISTLE_BLOW } from './horses'
 import { ACTION, WORK_DURATION_MS, WORK_IMPACT_MS } from './interaction'
+import { MEAL_SHOW } from './meals'
 import { chopFeelOf, ROCK_HIT_FEEL, SLASH_FEEL, WILD_SWING, type WildAction } from './wilds'
 
 /** How an action looks and sounds when somebody else does it. */
@@ -104,6 +105,11 @@ export const DEED_LOOK: Readonly<Record<DeedAction, DeedLook>> = {
   [BODY_DEED.whistle]: {
     swing: { cycle: CHARACTER_CYCLE.whistle, durationMs: WHISTLE_BLOW.ms, impactMs: WHISTLE_BLOW.notesMs[0] },
     sound: SOUND.horseWhistle,
+  },
+  [BODY_DEED.eat]: {
+    swing: { cycle: CHARACTER_CYCLE.eat, durationMs: MEAL_SHOW.ms + MEAL_SHOW.biteHoldMs, impactMs: MEAL_SHOW.biteMs },
+    holdMs: () => MEAL_SHOW.biteHoldMs,
+    sound: SOUND.harvest,
   },
 }
 

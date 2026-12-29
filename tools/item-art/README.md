@@ -23,7 +23,9 @@ be made in the JSON by hand, but a redraw is easier here and keeps every file in
   and stay within 30 px. Modules: `icones-colheita` (crops, fruit; the families' own icons in
   `colheita-*.ts`), `icones-semente` (seed packets: the crop's own icon shrunk onto
   the label, or its picture in `rotulos.ts`, drawn at the label's size when the icon is too busy to shrink),
-  `icones-peixe` (one fish builder, baits), `icones-receita` (bowls, pans, plates),
+  `icones-peixe` (one fish builder, baits), `icones-receita` (every dish: its first ones, and
+  those of `pratos-tigelas`, `pratos-mesa` and `pratos-forno`, served in the bowls, plates, tins and jars of `louca.ts`;
+  `<dish>-na-mao` is the same dish with nothing beside it, held at half the size while it is eaten),
   `icones-extra` (goods, materials, tools), `icones-interface` (actions, menus, biomes).
 - `icon-kit.ts`: the shapes every icon is drawn with, one canvas px = one art px: `ball`/`tiltedBall` (lumps lit as
   domes), `tube` (roots, handles, stalks lit as cylinders), `leaf`, `box`, `polygonRows`, `emboss`, `castShadow`,

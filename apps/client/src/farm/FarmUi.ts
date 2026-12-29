@@ -1,6 +1,4 @@
-import { waitWords } from '../ui/duration'
-import { FARM_COMMAND, FARM_REFUSAL, mealBlock, energyAt, isRodItem } from '@ff2/shared'
-import { SOUND } from '../constants/audio'
+import { FARM_COMMAND, isRodItem, type DishId } from '@ff2/shared'
 import { SHOP_TEXT } from '../constants/shop'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
@@ -61,6 +59,8 @@ export interface FarmUiParts {
   restart: () => void
   /** The horse's whistle (#888). */
   whistle: BagWhistle
+  /** "Comer" on a dish (`MealTime`). */
+  eat: (dish: DishId, quality: number) => void
   /** The garden gate's sign, once made (the level-up's "Horta maior" flies to it, #140). */
   garden: () => LevelUpGarden | undefined
 }
@@ -124,30 +124,7 @@ export class FarmUi {
         place: parts.placeAction,
         onLockedSeed: (level, seedId) => this.toast.show(SHOP_TEXT.plantLocked(level), seedId),
         whistle: parts.whistle,
-        eat: (product, quality) => {
-          const now = store.now()
-          const blocked = mealBlock(store.doc, now)
-          if (blocked === FARM_REFUSAL.satisfied) {
-            this.toast.showCooldown(
-              'Saciedade restante',
-              waitWords(store.doc.satisfiedUntil - now),
-              store.doc.lastMeal ?? product,
-            )
-            return
-          }
-          if (blocked === FARM_REFUSAL.fullEnergy) {
-            this.toast.show('Energia cheia', 'energia')
-            return
-          }
-          const before = energyAt(store.doc.energy, now)
-          const { refusal } = session.run({ type: FARM_COMMAND.comerFornada, product, quality })
-          this.audio.play(refusal ? SOUND.denied : SOUND.itemIn)
-          if (!refusal)
-            this.toast.show(
-              '+' + (Math.floor(store.doc.energy.current) - Math.floor(before)) + ' de energia',
-              'energia',
-            )
-        },
+        eat: parts.eat,
       },
     )
     this.bag = new BagPanel(scene, this.bagViews.bag, (id) => this.audio.play(id), store, parts.fishingBusy)

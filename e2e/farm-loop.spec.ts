@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { CHEST_STEPS, ENERGY_COST } from '@ff2/shared'
+import { CHEST_STEPS, ENERGY_COST, recipeFor } from '@ff2/shared'
 import { TOUR_LINES } from '../apps/client/src/constants/tour'
 import { CONTINUE_MARK } from '../apps/client/src/constants/ui'
 import {
@@ -35,6 +35,8 @@ const ROCK = [30.5, 24.4] as const
 const TWIGS = [29.8, 17.9] as const
 const WEEDS = [29.5, 22.4] as const
 const AMONG_THEM = [29.5, 20.5] as const
+/** A dish the farmer eats out of the Bolsa. */
+const LOAF = 'broa-de-milho'
 /** Free plots of the starting garden, one after another, for every lettuce of the starter Bolsa. */
 const LETTUCE_ROWS: [number, number][] = [
   [18.5, 19.5],
@@ -272,8 +274,13 @@ test("a tap closes Tio Cedinho's line and Pular ends his tour for good (#137, #6
   expect(errors).toEqual([])
 })
 
-test('a bronze can set to the line on the chip waters 3 plots in one swing for 2 energy (#401)', async ({ page }) => {
-  const errors = await openGame(page, `${startingAt(19.5, 21.5)}&ferramentas=regador:1`)
+test('a bronze can set to the line on the chip waters 3 plots in one swing for 2 energy, which a loaf eaten there gives back (#401)', async ({
+  page,
+}) => {
+  const errors = await openGame(
+    page,
+    `${startingAt(19.5, 21.5)}&ferramentas=regador:1&nivel=${recipeFor(LOAF)!.level}&bolsa=${LOAF}:1`,
+  )
   // Taking the can out on a plot: the chip shows the area slot, on one plot; a tap on it picks the line.
   await cameraSettled(page)
   await tapTile(page, 21.5, 18.5)
@@ -295,6 +302,24 @@ test('a bronze can set to the line on the chip waters 3 plots in one swing for 2
   const after = await api(page, () => window.__ff2!.player())
   expect(before.energy - after.energy).toBeCloseTo(2, 0)
   expect(before.canCharges - after.canCharges).toBe(3)
+
+  // "Comer" closes the Bolsa at once, so the farmer is seen eating (Lucas 2026-12-29); then they stand as before.
+  await recordAnimations(page)
+  const bag = await stillOnPage(page, () => api(page, () => window.__ff2!.bagButtonOnPage()))
+  await page.mouse.click(bag.x, bag.y)
+  await page.waitForFunction(() => window.__ff2!.bagCellOnPage(0))
+  const index = await page.evaluate((id) => window.__ff2!.bagStacks().findIndex((s) => s.itemId === id), LOAF)
+  const loaf = await stillOnPage(page, () => page.evaluate((i) => window.__ff2!.bagCellOnPage(i)!, index))
+  await page.mouse.click(loaf.x, loaf.y)
+  const eat = await stillOnPage(page, () => page.evaluate(() => window.__ff2!.bagActionOnPage()!))
+  await page.mouse.click(eat.x, eat.y)
+  await expect.poll(() => recordedAnimations(page)).toContainEqual(expect.stringMatching(/^comer-/))
+  expect(await api(page, () => window.__ff2!.bagTab())).toBe(-1)
+  await expect.poll(() => api(page, () => window.__ff2!.animation())).toMatch(/^idle-/)
+  await page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
+  const fed = await api(page, () => window.__ff2!.player())
+  expect(fed.energy).toBeGreaterThan(after.energy)
+  expect(fed.inventory.some(({ itemId }) => itemId === LOAF)).toBe(false)
   expect(errors).toEqual([])
 })
 

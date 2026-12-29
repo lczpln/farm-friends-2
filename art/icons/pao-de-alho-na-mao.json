@@ -1,0 +1,58 @@
+{
+ "id": "pao-de-alho-na-mao",
+ "label": "Pão de alho na mão",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@laranja+1",
+   "B": "@laranja+2",
+   "C": "@palha+3",
+   "D": "@milho+2",
+   "E": "@madeira-1",
+   "F": "@laranja",
+   "G": "@folha",
+   "H": "@folha+1",
+   "I": "@laranja-1",
+   "J": "@laranja-2",
+   "K": "@laranja+3"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "......................ABAAAA....",
+   ".....................CDEAAAAF...",
+   "...................BABCDEAFFFF..",
+   ".................CDEABAGHEFAII..",
+   "................ABCDEAAACDEFII..",
+   "..............AABAACDEFFCDEIIJ..",
+   ".............CDEAAAGHEFFIGHEIJ..",
+   "...........ABACDEAAFCDEIIJCDE...",
+   "..........ABAACDEBFFFCDEJIJCDE..",
+   "........ACDEAAGHDEAIIGHDEJJ.....",
+   ".......KAACDEAFFCDEIJJCDE.......",
+   ".....ABAAAGHEFFACDEJIJJCDE......",
+   "....ACDEAABCDEFIGHDEJJ..........",
+   "..AABACDEAFFCDEIJCDEJ...........",
+   "..AABAGHEFFFGHEJIJCDE...........",
+   ".AAAAAACDEAIICDEJJ..............",
+   ".AABBAFFCDEIJCDEJ...............",
+   ".AAAAFFIGHDEJJCDE...............",
+   ".AFFFFIIICDEJJ..................",
+   "..FAAIIJJJCDE...................",
+   "..FIIIJJJJJ.....................",
+   "....IJJJJ.......................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

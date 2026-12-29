@@ -1,7 +1,7 @@
 import type { RepairsView } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { FIRE_LOOK } from '../constants/cooking'
-import { ovenView } from '../ui/OvenBook'
+import { COOKING_PLACE, FIRE_LOOK } from '../constants/cooking'
+import { recipeBook } from '../ui/RecipeBook'
 import type { WorldLighting } from '../world/WorldLighting'
 import { CookingFire } from './CookingFire'
 import { CookingPlace, type CookingParts } from './CookingPlace'
@@ -46,10 +46,11 @@ export class Oven extends CookingPlace {
 
   protected book() {
     const { session, ui } = this.parts
-    return ovenView(
+    return recipeBook(
+      'oven',
       session.store.doc,
-      ({ product, input, units }, quality) => {
-        if (this.start({ type: 'assar', product, quality }, [{ itemId: input, qty: units, quality }])) ui.bag.close()
+      (recipe) => {
+        if (this.start({ type: COOKING_PLACE.oven.start, product: recipe.product }, recipe)) ui.bag.close()
         else ui.bag.refresh()
       },
       (text, icon) => ui.toast.show(text, icon),

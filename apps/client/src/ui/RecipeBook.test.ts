@@ -9,7 +9,7 @@ import {
   type StoveProduct,
 } from '@ff2/shared'
 import { describe, expect, it, vi } from 'vitest'
-import { stoveView } from './StoveBook'
+import { recipeBook } from './RecipeBook'
 
 type Held = readonly [itemId: string, qty: number, quality?: Quality]
 
@@ -32,7 +32,7 @@ function cook(...held: Held[]) {
 function bookOf(doc: ReturnType<typeof cook>) {
   const start = vi.fn()
   const notify = vi.fn()
-  const view = stoveView(doc, start, notify)
+  const view = recipeBook('stove', doc, start, notify)
   const entries = view.entries()
   const cell = (dish: StoveProduct) => entries.find(({ itemId }) => itemId === dish)!
   return { view, entries, cell, plank: (dish: StoveProduct) => view.actionOf!(cell(dish))!, start, notify }
@@ -60,10 +60,14 @@ describe("the stove's recipe book", () => {
       ),
     )
     expect(cell('moqueca').quality).toBe(1)
-    expect(plank('moqueca')).toMatchObject({ label: 'Cozinhar · tomate perfeito', cost: { itemId: 'lenha', qty: 1 } })
-    expect(plank('sashimi').label).toBe('Cozinhar · peixe bom')
-    expect(plank('bolo-de-fuba').label).toBe('Cozinhar · leite perfeito')
-    expect(plank('pamonha').label).toBe('Cozinhar')
+    expect(plank('moqueca')).toMatchObject({
+      label: 'Cozinhar',
+      note: 'com tomate perfeito',
+      cost: { itemId: 'lenha', qty: 1 },
+    })
+    expect(plank('sashimi').note).toBe('com peixe comum bom')
+    expect(plank('bolo-de-fuba').note).toBe('com leite de vaca perfeito')
+    expect(plank('pamonha')).toMatchObject({ label: 'Cozinhar', note: undefined })
     plank('moqueca').run!(1, { x: 0, y: 0 })
     expect(start).toHaveBeenCalledWith(expect.objectContaining({ product: 'moqueca' }))
   })
@@ -71,6 +75,26 @@ describe("the stove's recipe book", () => {
   it('opens on a dish that takes nothing with stars', () => {
     const { view, entries } = bookOf(cook(['lenha', 1], ['peixe-lambari', 1, 2], ['milho', 2]))
     expect(entries[view.firstPick!(entries)]!.itemId).toBe('pamonha')
+  })
+
+  it('lists what can be made from the newest dish to the oldest, then what lacks something, then the locked ones', () => {
+    const doc = cook(['lenha', 1], ['peixe-lambari', 1], ['milho', 2])
+    doc.progress.level = 20
+    const { view, entries } = bookOf(doc)
+    const levelOf = new Map<string, number>(STOVE.recipes.map(({ product, level }) => [product, level]))
+    const levels = (kept: (entry: (typeof entries)[number]) => boolean) =>
+      entries.filter(kept).map(({ itemId }) => levelOf.get(itemId)!)
+    const ready = entries.filter(({ dimmed, locked }) => !dimmed && !locked)
+    expect(entries.slice(0, ready.length)).toEqual(ready)
+    expect(ready.map(({ itemId }) => itemId)).toEqual(['pamonha', 'sashimi'])
+    const lacking = levels(({ dimmed }) => !!dimmed)
+    expect(lacking).toEqual([...lacking].sort((a, b) => b - a))
+    const locked = levels(({ locked }) => !!locked)
+    expect(locked).toEqual([...locked].sort((a, b) => a - b))
+    expect(entries.at(-1)!.locked).toBeTruthy()
+    // nothing moves while the book is open, whatever leaves the Bolsa
+    doc.inventory = []
+    expect(view.entries().map(({ itemId }) => itemId)).toEqual(entries.map(({ itemId }) => itemId))
   })
 
   it('says what is missing, the lenha first, and cooks nothing', () => {
