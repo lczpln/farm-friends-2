@@ -116,13 +116,13 @@ describe('seed card in a receipt (#648)', () => {
   const price = { kind: 'price', qty: 1, unit: 2 } as const
   const stall: BagView = { ...view, cropOfSeed, dealOf: () => price }
 
-  it('keeps the stall quote beside the card, while the Bolsa card stands alone', () => {
+  it('keeps the stall quote beside the card, while the Bolsa says what a harvest gives', () => {
     const shop = receiptOf(stall, seed, 3, price)
     expect(shop.crop?.id).toBe('rabanete')
-    expect(shop.quoted).toBe(true)
     expect(shop.lines).toEqual(shopDetails(stall, seed, 3, price))
     const bag = receiptOf(stall, seed, 1, { kind: 'note', words: 'SEMENTE' })
-    expect(bag).toMatchObject({ quoted: false, lines: [] })
+    const { sellPrice, units, xp } = cropOfSeed(seed.itemId)!
+    expect(bag.lines).toEqual([[`Rende ${sellPrice * units}`, { icon: COIN_ICON }], [`e ${xp} XP`]])
     expect(bag.crop?.id).toBe('rabanete')
   })
 
@@ -130,6 +130,6 @@ describe('seed card in a receipt (#648)', () => {
     const mystery = { ...seed, ...levelLock(true, 'Nível 9') }
     expect(receiptOf(stall, mystery, 1, price)).toMatchObject({ crop: undefined, lines: [['Nível 9']] })
     expect(receiptOf(stall, { ...seed, itemId: 'racao' }, 1, price).crop).toBeUndefined()
-    expect(receiptOf(view, seed, 1, price)).toMatchObject({ crop: undefined, quoted: false })
+    expect(receiptOf(view, seed, 1, price)).toMatchObject({ crop: undefined })
   })
 })

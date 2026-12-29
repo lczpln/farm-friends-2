@@ -96,6 +96,7 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   apagar: list('retirar'),
   dinheiro: list('lucro vender paga caixote encomenda'),
   grana: list('vender lucro paga caixote encomenda'),
+  gold: list('reis vender lucro'),
   moeda: list('reis vender lucro'),
   moedas: list('reis vender lucro'),
   ouro: list('minerio'),

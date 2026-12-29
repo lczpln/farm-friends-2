@@ -2,10 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { HOUR_MS, MINUTE_MS } from '../constants/time'
 import { cropById, cropOfSeed, itemInfo, seedsUnlockedAt } from './catalogue'
 import { newestSeedAt } from '../progress/sideWork'
+import { rollQuality } from '../quality/harvestQuality'
+import { MAX_QUALITY, priceAtQuality } from '../quality/quality'
 import { CROPS, STEADY_CROPS } from './crops'
 import { CROP_ROLE, ITEM_KIND, type CropSheet } from './types'
 
-const profitOf = (crop: CropSheet) => crop.sellPrice * crop.units - crop.seedPrice
+const profitWith = (stars: number, crop: CropSheet) =>
+  priceAtQuality(crop.sellPrice, stars) * crop.units - crop.seedPrice
+const profitOf = (crop: CropSheet) => profitWith(0, crop)
 const hoursOf = (crop: CropSheet) => crop.growMs / HOUR_MS
 const profitPerHour = (i: number) => profitOf(STEADY_CROPS[i]!) / hoursOf(STEADY_CROPS[i]!)
 const profitPerHarvest = (i: number) => profitOf(STEADY_CROPS[i]!)
@@ -64,6 +68,12 @@ describe('crop ladder (crops-balance.md rules)', () => {
     for (const crop of CROPS) expect(crop.sellPrice * crop.units).toBeGreaterThan(crop.seedPrice)
   })
 
+  it('pays more for every star, down to the cheapest crop', () => {
+    for (const crop of CROPS)
+      for (let stars = 1; stars <= MAX_QUALITY; stars++)
+        expect(profitWith(stars, crop), `${crop.id}, ${stars} stars`).toBeGreaterThan(profitWith(stars - 1, crop))
+  })
+
   it('finds crops by id and by seed, and names both items', () => {
     expect(cropById('milho')?.seedId).toBe('semente-milho')
     expect(cropOfSeed('semente-milho')?.id).toBe('milho')
@@ -100,22 +110,61 @@ describe('the crops with a role (#324)', () => {
   })
 
   it('gives a slow crop more réis a harvest and clearly less an hour', () => {
+    const ladderEnd = STEADY_CROPS.at(-1)!.unlockLevel
     for (const crop of ofRole(CROP_ROLE.slow)) {
       const { time, reis, reisPerHour, xp } = against(crop)
       expect(time, crop.id).toBeGreaterThanOrEqual(1.35)
       expect(reis, crop.id).toBeGreaterThanOrEqual(1.08)
-      expect(reis, crop.id).toBeLessThanOrEqual(1.2)
+      // Past the ladder each has to climb over the stars of the one before it (next test).
+      expect(reis, crop.id).toBeLessThanOrEqual(crop.unlockLevel > ladderEnd ? 1.5 : 1.2)
       expect(reisPerHour, crop.id).toBeLessThanOrEqual(0.85)
       expect(xp, crop.id).toBeLessThan(1)
     }
   })
 
-  it('gives an XP crop a little more XP for fewer réis', () => {
+  it('gives an XP crop a little more XP, a harvest and an hour alike, for fewer réis', () => {
+    const ladderTopXp = STEADY_CROPS.at(-1)!.xp
     for (const crop of ofRole(CROP_ROLE.xp)) {
-      const { reis, xp } = against(crop)
+      const { reis, xp, xpPerHour: xpRate } = against(crop)
       expect(xp, crop.id).toBeGreaterThan(1.05)
-      expect(xp, crop.id).toBeLessThanOrEqual(1.15)
+      // From the tomato on the ladder gives no more XP, and each has to give a little more than the one before it.
+      expect(xp, crop.id).toBeLessThanOrEqual(newestSeedAt(crop.unlockLevel).xp === ladderTopXp ? 1.22 : 1.15)
+      expect(xpRate, crop.id).toBeGreaterThan(1.05)
       expect(reis, crop.id).toBeLessThanOrEqual(0.93)
+    }
+  })
+
+  it('names a kind for what no other seed open at its Nível gives as much of, a harvest, with any number of stars', () => {
+    const othersOpenAt = (crop: CropSheet) => seedsUnlockedAt(crop.unlockLevel).filter((other) => other !== crop)
+    for (const crop of ofRole(CROP_ROLE.xp))
+      for (const other of othersOpenAt(crop)) expect(crop.xp, `${crop.id} over ${other.id}`).toBeGreaterThan(other.xp)
+    for (const crop of ofRole(CROP_ROLE.slow))
+      for (const other of othersOpenAt(crop))
+        for (let stars = 0; stars <= MAX_QUALITY; stars++)
+          expect(profitWith(stars, crop), `${crop.id} over ${other.id}, ${stars} stars`).toBeGreaterThan(
+            profitWith(stars, other),
+          )
+  })
+
+  it('opens each slow crop ahead of the older ones, whose Níveis bring them more stars', () => {
+    const ROLLS = 1000
+    /** The réis a well watered harvest leaves at a Nível, over every roll of the stars. */
+    const averageProfit = (crop: CropSheet, level: number) => {
+      const levelsAbove = level - crop.unlockLevel
+      const prices = Array.from({ length: ROLLS }, (_, i) =>
+        priceAtQuality(
+          crop.sellPrice,
+          rollQuality({ care: 1, levelsAbove }, () => (i + 0.5) / ROLLS),
+        ),
+      )
+      return (prices.reduce((sum, price) => sum + price, 0) / ROLLS) * crop.units - crop.seedPrice
+    }
+    for (const crop of ofRole(CROP_ROLE.slow)) {
+      const older = ofRole(CROP_ROLE.slow).filter((other) => other.unlockLevel < crop.unlockLevel)
+      for (const other of older)
+        expect(averageProfit(crop, crop.unlockLevel), `${crop.id} over ${other.id}`).toBeGreaterThan(
+          averageProfit(other, crop.unlockLevel),
+        )
     }
   })
 
