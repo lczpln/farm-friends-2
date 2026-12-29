@@ -2,7 +2,6 @@ import type { Room } from '@colyseus/sdk'
 import {
   checkDeliverOrder,
   isOrderNpc,
-  isVillageNpcId,
   nextOrdersAt,
   ORDER_LINES,
   ORDER_NOTES,
@@ -20,7 +19,7 @@ import {
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { DialogVoice, type SpeechPlay } from '../audio/dialogVoice'
-import { SOUND, VILLAGE_NPC_VOICE } from '../constants/audio'
+import { ORDER_VOICE, SOUND } from '../constants/audio'
 import { ORDERS_CLOCK_MS, ORDERS_FEEL, ORDERS_LOOK, ORDERS_SOUND } from '../constants/orders'
 import { COIN_ICON, MONEY_FLIGHT, UI_DEPTH } from '../constants/ui'
 import { onRoomMessage } from '../net/onRoomMessage'
@@ -281,8 +280,8 @@ export class OrderBoard {
 
   /** By day the NPC says their line in their voice; by night they sleep, and it is a note they left, in silence. */
   private thank(ticket: OrderTicket | undefined, { npc }: VillageOrder, { line, note }: Delivery): void {
-    if (!isVillageNpcId(npc) || !isOrderNpc(npc)) return
-    const voice = VILLAGE_NPC_VOICE[npc]
+    if (!isOrderNpc(npc)) return
+    const voice = ORDER_VOICE[npc]
     const play: SpeechPlay = (id, semitones, gain) => {
       const celebrating = this.parts.levelUp.shownLevel !== null
       if (!note && !celebrating) this.parts.audio.play(id, semitones, gain)

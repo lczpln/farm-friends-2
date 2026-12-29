@@ -11,6 +11,7 @@ import {
   type PaidRescue,
   tileToWorld,
   vec2,
+  WILSO_LOOK,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import { CHARACTER_CYCLE } from '../../constants/character'
@@ -31,7 +32,7 @@ import { sendIfOpen } from '../../net/sendIfOpen'
 import type { MapLoading } from '../../ui/MapLoading'
 import type { WorldWalker } from '../WorldWalker'
 import { DoctorCare } from './DoctorCare'
-import { consultation, wilso, wilsoBox, wilsoHead } from './Wilso'
+import { consultation, wilsoBox, wilsoHead } from './Wilso'
 import { prepareFocus } from './Submersion'
 
 /** What the river's scene lends the clinic once the map is on show. */
@@ -72,7 +73,7 @@ export class ClinicVisit {
     this.sill = images.find((image) => image.name === 'quarto-soleira')!
     // His only walk is his round of the stretcher, by a gap narrower than the furniture's cells leave.
     const open = new CollisionGrid(map.widthTiles, map.heightTiles)
-    this.doctor = new Player(scene, vec2(doctorAt.x, doctorAt.y), open, wilso, {})
+    this.doctor = new Player(scene, vec2(doctorAt.x, doctorAt.y), open, WILSO_LOOK, {})
     this.doctor.face(bedside.x, bedside.y)
     this.space = new ScreenSpace(scene, map, () => this.doctor.sprite)
     // MapLoading reveals the scene while the last character textures finish loading.
