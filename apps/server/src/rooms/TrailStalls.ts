@@ -18,28 +18,14 @@ import {
 } from '@ff2/shared'
 import type { PlayerNotices } from '../social/PlayerNotices'
 import type { GameStore } from '../store/GameStore'
+import type { GateNews } from './GateNews'
 import { isRecord } from './walking'
-
-/** Tells every open trail that a farm's stall changed: a farm has its gate on each of them. */
-export class StallNews {
-  private readonly listeners = new Set<(ownerId: PlayerId) => void>()
-
-  /** The returned function stops listening (the trail closed). */
-  listen(listener: (ownerId: PlayerId) => void): () => void {
-    this.listeners.add(listener)
-    return () => this.listeners.delete(listener)
-  }
-
-  changed(ownerId: PlayerId): void {
-    for (const listener of this.listeners) listener(ownerId)
-  }
-}
 
 export interface TrailStallsDeps {
   store: GameStore
   notices: PlayerNotices
   now: () => EpochMs
-  news: StallNews
+  news: GateNews
   /** The farms with a gate on this trail. */
   farms: () => readonly { farm: string; ownerId: PlayerId }[]
   /** Where a farm's stall stands on this trail. */

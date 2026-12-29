@@ -11,6 +11,8 @@ export const TrailRoomState = schema(
     horses: t.map(HorseState),
     /** By farm: what its stall sells, `StallGoods[]` as JSON (#763). A farm not listed has its stall closed. */
     stalls: t.map('string'),
+    /** By farm: what its gate wears, `GateDecorations` as JSON. A farm not listed has a bare gate. */
+    gateDecorations: t.map('string'),
   },
   'TrailRoom',
 )

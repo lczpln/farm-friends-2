@@ -93,6 +93,8 @@ export interface WorldDebugApi {
   minePassage(): { u: number; v: number; open: boolean } | null
   /** The trail's doors by name, with their middles (trail, #337). */
   trailDoors(): { name: string; u: number; v: number }[]
+  /** What the gates on the trail wear, by farm; a farm not listed has a bare gate or none yet. */
+  gateDecorations(): Record<string, string[]>
   /** The stalls on the trail (#756): whose, whether the sign says ABERTO, and where they stand. */
   gateStalls(): { farm: string; open: boolean; own: boolean; u: number; v: number }[]
   /** Where the coin over the player's own stall is on the page; null while no réis wait there. */
@@ -160,6 +162,7 @@ export interface WorldDebugSource {
   minePassage?: () => { u: number; v: number; open: boolean } | null
   /** The trail's doors (trail, #337). */
   trailDoors?: () => { name: string; u: number; v: number }[]
+  gateDecorations?: () => Record<string, string[]>
   gateStalls?: () => { farm: string; open: boolean; own: boolean; u: number; v: number }[]
   /** In world px. */
   stallCoin?: () => ScreenPoint | null
@@ -301,6 +304,7 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     mineRocks: () => source.mineRocks?.() ?? [],
     minePassage: () => source.minePassage?.() ?? null,
     trailDoors: () => source.trailDoors?.() ?? [],
+    gateDecorations: () => source.gateDecorations?.() ?? {},
     gateStalls: () => source.gateStalls?.() ?? [],
     stallCoinOnPage: () => {
       const at = source.stallCoin?.()
