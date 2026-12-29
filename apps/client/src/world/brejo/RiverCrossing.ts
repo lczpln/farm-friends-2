@@ -1,5 +1,5 @@
 import type Phaser from 'phaser'
-import { elevation, swamped, BREJO_CROSSING, vec2, type BrejoTide, type Vec2 } from '@ff2/shared'
+import { elevation, onRiverStones, swamped, BREJO_CROSSING, vec2, type BrejoTide, type Vec2 } from '@ff2/shared'
 import { PIECES_ATLAS_KEY } from '../../constants/assets'
 import { DEPTH } from '../../constants/depth'
 import { WATER_RINGS, WATER_TONES } from '../../constants/water'
@@ -114,7 +114,7 @@ export class RiverCrossing {
   }
 
   exposed(tide: BrejoTide, point: Vec2) {
-    return Math.abs(point.x - riverGate.x) < 0.75 && swamped(tide, point.y, this.near, this.far, this.stones.length)
+    return onRiverStones(point.x, point.y) && swamped(tide, point.y, this.near, this.far, this.stones.length)
   }
 
   private pulse(point: Vec2, time: number, reach: number, strength: number) {

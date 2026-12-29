@@ -1,6 +1,6 @@
 import { MAP_ID } from '../maps/mapIds'
 import type { PlayerDoc } from '../player/PlayerDoc'
-import { bedside, BREJO_CROSSING, BREJO_PAD, marshDepth, riverGate, swamped } from './maps'
+import { bedside, BREJO_CROSSING, BREJO_PAD, marshDepth, onRiverStones, swamped } from './maps'
 import { brejoDistance } from './deck'
 import { brejoTideAt, CONSULTATION_FEE, settleBrejoVisit } from './tide'
 
@@ -36,12 +36,10 @@ export function settleFlood(doc: PlayerDoc, now: number) {
     const enteredAtMs = doc.brejoEnteredAt
     if (enteredAtMs === undefined || settleBrejoVisit({ enteredAtMs, distanceTiles }, now, marshDepth).rescued)
       return rescueAtClinic(doc)
-  } else if (mapId === MAP_ID.river && Math.abs(x - riverGate.x) < 0.75 && y < BREJO_CROSSING.near) {
+  } else if (mapId === MAP_ID.river && doc.brejoEnteredAt !== undefined && onRiverStones(x, y)) {
+    // Only who set out on the crossing drowns: a place saved before it existed may lie under it (RiverRoom.arrivalOf).
     const { near, far, count } = BREJO_CROSSING
-    if (
-      swamped(brejoTideAt(now), y, near, far, count) ||
-      (doc.brejoEnteredAt !== undefined && now >= brejoTideAt(doc.brejoEnteredAt).closesAtMs)
-    )
+    if (swamped(brejoTideAt(now), y, near, far, count) || now >= brejoTideAt(doc.brejoEnteredAt).closesAtMs)
       return rescueAtClinic(doc, true)
   }
 }

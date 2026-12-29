@@ -43,10 +43,14 @@ export function swamped(tide: BrejoTide, v: number, near: number, far: number, c
 export const BREJO_PAD = 13
 const pad = BREJO_PAD
 export const riverGate = vec2(9.5, 1.5)
-export const BREJO_CROSSING = { near: 9.328125, far: 1.03125, count: 9 } as const
+export const BREJO_CROSSING = { near: 9.328125, far: 1.03125, count: 9, halfWidth: 0.5 } as const
+/** On the stones themselves, where the flood catches a farmer. The grass on either side of them is always dry. */
+export const onRiverStones = (x: number, y: number) =>
+  Math.abs(x - riverGate.x) < BREJO_CROSSING.halfWidth && y < BREJO_CROSSING.near
 // The solid bank starts partway through the final cell. Keep the crossing
 // collision until the whole footprint has had room to reach dry ground.
 const crossingEnd = Math.ceil(BREJO_CROSSING.near)
+/** A little wider than the stones: whoever stands half on the bank as the water closes may still step back to it. */
 export const onRiverCrossing = (x: number, y: number) => Math.abs(x - riverGate.x) < 0.75 && y < crossingEnd
 
 export const riverDoor: MapDoor = {

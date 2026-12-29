@@ -56,6 +56,7 @@ import {
   type CorrectMessage,
   type PaidRescue,
   riverGate,
+  settleFlood,
   marshGate,
   bedside,
   RIVER_ROOM_JOIN_PATH,
@@ -278,6 +279,7 @@ import { loadTrailMapBuilder } from './trailMaps'
 import type { TrailRoom } from './TrailRoom'
 import { registerTrailRoomRoute } from './trailRoomRoute'
 import { registerVillageRoomRoute } from './villageRoomRoute'
+import { isFreeSpot } from './walking'
 import { loadWorldMaps, type WorldMaps } from './worldMaps'
 
 const CLIENT_ORIGIN = 'http://localhost:5173'
@@ -5120,6 +5122,47 @@ describe('mine rooms', () => {
       await clinic.leave()
       expect(doc.wallet.reis).toBe(200)
       expect(doc.rescue).toBeUndefined()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'Brejo: the bank beside the sunken stones is dry, also for a farmer saved there before the crossing existed',
+    async () => {
+      const lu = await newFarmer('Gil Margem', 'Sitio Gil Margem')
+      const doc = store.getPlayer(lu.id)!
+      atLowTide(doc)
+      clockShiftMs = untilBrazilHour(9)
+      doc.wallet.reis = 500
+      // No free ground counts as the stones, even for somebody whose own tide is long over.
+      const drownedOnLand: Vec2[] = []
+      for (let x = 8.5; x <= 11; x += 0.02) {
+        for (let y = 8.5; y <= 10; y += 0.02) {
+          if (!isFreeSpot(maps.river.collision, { x, y })) continue
+          const walker = structuredClone(doc)
+          walker.location = { mapId: MAP_ID.river, x, y }
+          walker.brejoEnteredAt = Date.now() + clockShiftMs - DAY_MS
+          if (settleFlood(walker, Date.now() + clockShiftMs)) drownedOnLand.push({ x, y })
+        }
+      }
+      expect(drownedOnLand).toEqual([])
+      // Grass on the old river map, water beside the first stone on the new one.
+      delete doc.brejoEnteredAt
+      doc.location = { mapId: MAP_ID.river, x: 9.72, y: 9.18 }
+      const river = await openGame(lu.cookie)
+      const arrival = await inbox<DocMessage>(river, FARM_MSG.doc).next()
+      expect(arrival.doc.location.mapId).toBe(MAP_ID.river)
+      expect(isFreeSpot(maps.river.collision, arrival.doc.location)).toBe(true)
+      const byTheStones = { x: 10.234375, y: 9.234375 }
+      river.send(FARM_MSG.move, { ...byTheStones, facing: 'up', moving: false })
+      await until(() => stateOf(river).farmers?.get(river.sessionId)?.x === byTheStones.x)
+      await river.leave()
+      const again = await openGame(lu.cookie)
+      const back = await inbox<DocMessage>(again, FARM_MSG.doc).next()
+      expect(back.doc.location).toEqual({ mapId: MAP_ID.river, ...byTheStones })
+      expect(back.doc.rescue).toBeUndefined()
+      expect(back.doc.wallet.reis).toBe(500)
+      await again.leave()
     },
     TIMEOUT_MS,
   )

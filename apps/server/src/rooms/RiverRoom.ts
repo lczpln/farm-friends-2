@@ -7,8 +7,8 @@ import {
   deckGrid,
   riverGrid,
   onRiverCrossing,
+  onRiverStones,
   riverOpen,
-  riverGate,
   BREJO_CROSSING,
   swamped,
   settleFlood,
@@ -47,12 +47,13 @@ import {
   type VisitorCommand,
 } from '@ff2/shared'
 import { CastLines } from './castLines'
+import { STEP_OFF_REACH_TILES } from './constants'
 import type { FarmRoomDeps } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
 import { MapRoom, type Place, type SeatClient } from './MapRoom'
 import { SkyFeed } from './skyFeed'
 import { answerTravel } from './travel'
-import { applyMove, isFreeSpot, isRecord } from './walking'
+import { applyMove, isFreeSpot, isRecord, nearestFreeSpot } from './walking'
 import { openRoomVoice } from '../voice/roomVoice'
 
 type RiverArea = typeof MAP_ID.river | typeof MAP_ID.brejo | typeof MAP_ID.clinic
@@ -137,8 +138,13 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     for (const client of this.clients) this.canAct(client)
   }
 
-  protected override arrivalOf({ location: { mapId, x, y } }: PlayerDoc): Place {
+  protected override arrivalOf({ location: { mapId, x, y }, brejoEnteredAt }: PlayerDoc): Place {
     if (mapId !== this.area) throw new Error('Not on this map')
+    if (mapId === MAP_ID.river && brejoEnteredAt === undefined && onRiverStones(x, y)) {
+      // Saved here before the crossing existed, when this was grass: they wake on the dry bank, not in the water.
+      const bank = nearestFreeSpot(this.map.collision, { x, y }, STEP_OFF_REACH_TILES) ?? this.entranceOf()
+      return { area: mapId, x: bank.x, y: bank.y }
+    }
     return { area: mapId, x, y }
   }
 
@@ -264,8 +270,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
       message.y >= farmer.y
     const grid = retreat ? (this.crossing ??= riverGrid(this.map, true)) : this.collisionOf()
     const result = applyMove(farmer, message, grid, client.userData!.steps, now)
-    const onStones =
-      this.area === MAP_ID.river && Math.abs(farmer.x - riverGate.x) < 0.75 && farmer.y < BREJO_CROSSING.near
+    const onStones = this.area === MAP_ID.river && onRiverStones(farmer.x, farmer.y)
     if (result === 'moved' && (this.area === MAP_ID.brejo || atCrossing || onStones)) {
       const doc = this.deps.store.getPlayer(farmer.playerId)!
       if (this.area === MAP_ID.river) {

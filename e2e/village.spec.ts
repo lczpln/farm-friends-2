@@ -72,10 +72,10 @@ test('online: the farm gate leads out to the trail, its road to one shared villa
   expect(await lu.evaluate(() => window.__ff2entry!.hensShown())).toBeGreaterThan(hensBefore)
   await expect.poll(() => lu.evaluate(() => window.__ff2entry!.hen())).toBeNull()
 
-  // Tap the trunk of the pine at (41, 37.6) in vila.tmj. Village trees are scenery (#458).
-  await walkTo(lu, 36, 40)
+  // Tap the pine at (24, 28.2) in vila.tmj, which no building covers. Village trees are scenery (#458).
+  await walkTo(lu, 31.5, 34)
   await readyAfterWalk(lu)
-  const tree = await lu.evaluate(() => window.__ff2world!.tileToPage(40, 36.6))
+  const tree = await lu.evaluate(() => window.__ff2world!.tileToPage(23, 27.2))
   await lu.mouse.click(tree.x, tree.y)
   expect(await lu.evaluate(() => window.__ff2world!.bubbleActions())).toEqual(['walk'])
 
