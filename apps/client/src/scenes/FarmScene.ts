@@ -115,6 +115,7 @@ import { SeedCrate } from '../farm/SeedCrate'
 import { GardenGate, type GardenSource } from '../farm/GardenGate'
 import { FarmThefts } from '../farm/FarmThefts'
 import { LuckErrands } from '../farm/LuckErrands'
+import { PowderThrow } from '../farm/PowderThrow'
 import { luckCounts } from '../ui/luck/luckCounts'
 import { TheftErrands } from '../farm/TheftErrands'
 import { theftCounts } from '../ui/theft/theftCounts'
@@ -1536,6 +1537,7 @@ export class FarmScene extends Phaser.Scene {
       player: this.player,
       walker: this.walker,
       effects: this.workEffects,
+      powder: new PowderThrow(this),
       audio: this.ui.audio,
       toast: this.ui.toast,
       feedback: this.feedback,

@@ -1,40 +1,252 @@
 {
  "id": "pozinho-grao",
  "label": "Pozinho no ar",
- "note": "A pinch of the powder flying from the hands to the plant (#359): the game throws a few in an arc.",
- "frames": 2,
+ "note": "The grains of the good luck powder (#359), one a frame, in three golds: the game gives each grain in the air a frame of its own and never plays the strip (its last frame is empty).",
+ "frames": 11,
  "fps": 12,
  "burst": true,
  "canvas": [
-  10,
-  10
+  8,
+  8
  ],
  "origin": [
-  5,
-  5
+  4,
+  4
  ],
  "colors": [
+  "@milho+2",
   "@milho+1",
   "@milho"
  ],
  "layers": [
   {
    "count": 1,
-   "life": 2,
+   "life": 1,
+   "start": 0,
    "velocity": [
     0,
     0
    ],
    "radius": [
-    1.6,
-    1.6
+    0.6,
+    0.6
    ],
    "shape": "dot",
    "fade": false,
    "lit": false,
    "origin": [
-    5,
-    5
+    4.5,
+    4.5
+   ],
+   "colors": [
+    "@milho+1"
+   ]
+  },
+  {
+   "count": 1,
+   "life": 1,
+   "start": 1,
+   "velocity": [
+    0,
+    0
+   ],
+   "radius": [
+    1,
+    1
+   ],
+   "shape": "dot",
+   "fade": false,
+   "lit": false,
+   "origin": [
+    4,
+    4
+   ],
+   "colors": [
+    "@milho"
+   ]
+  },
+  {
+   "count": 1,
+   "life": 1,
+   "start": 2,
+   "velocity": [
+    0,
+    0
+   ],
+   "radius": [
+    0.6,
+    0.6
+   ],
+   "shape": "dot",
+   "fade": false,
+   "lit": false,
+   "origin": [
+    4.5,
+    4.5
+   ],
+   "colors": [
+    "@milho+2"
+   ]
+  },
+  {
+   "count": 1,
+   "life": 1,
+   "start": 3,
+   "velocity": [
+    0,
+    0
+   ],
+   "radius": [
+    1,
+    1
+   ],
+   "shape": "dot",
+   "fade": false,
+   "lit": false,
+   "origin": [
+    4,
+    4
+   ],
+   "colors": [
+    "@milho+1"
+   ]
+  },
+  {
+   "count": 1,
+   "life": 1,
+   "start": 4,
+   "velocity": [
+    0,
+    0
+   ],
+   "radius": [
+    0.6,
+    0.6
+   ],
+   "shape": "dot",
+   "fade": false,
+   "lit": false,
+   "origin": [
+    4.5,
+    4.5
+   ],
+   "colors": [
+    "@milho"
+   ]
+  },
+  {
+   "count": 1,
+   "life": 1,
+   "start": 5,
+   "velocity": [
+    0,
+    0
+   ],
+   "radius": [
+    1,
+    1
+   ],
+   "shape": "dot",
+   "fade": false,
+   "lit": false,
+   "origin": [
+    4,
+    4
+   ],
+   "colors": [
+    "@milho+2"
+   ]
+  },
+  {
+   "count": 1,
+   "life": 1,
+   "start": 6,
+   "velocity": [
+    0,
+    0
+   ],
+   "radius": [
+    0.6,
+    0.6
+   ],
+   "shape": "dot",
+   "fade": false,
+   "lit": false,
+   "origin": [
+    4.5,
+    4.5
+   ],
+   "colors": [
+    "@milho+1"
+   ]
+  },
+  {
+   "count": 1,
+   "life": 1,
+   "start": 7,
+   "velocity": [
+    0,
+    0
+   ],
+   "radius": [
+    1.5,
+    1.5
+   ],
+   "shape": "dot",
+   "fade": false,
+   "lit": false,
+   "origin": [
+    4.5,
+    4.5
+   ],
+   "colors": [
+    "@milho+1"
+   ]
+  },
+  {
+   "count": 1,
+   "life": 1,
+   "start": 8,
+   "velocity": [
+    0,
+    0
+   ],
+   "radius": [
+    0.6,
+    0.6
+   ],
+   "shape": "dot",
+   "fade": false,
+   "lit": false,
+   "origin": [
+    4.5,
+    4.5
+   ],
+   "colors": [
+    "@milho+2"
+   ]
+  },
+  {
+   "count": 1,
+   "life": 1,
+   "start": 9,
+   "velocity": [
+    0,
+    0
+   ],
+   "radius": [
+    1,
+    1
+   ],
+   "shape": "dot",
+   "fade": false,
+   "lit": false,
+   "origin": [
+    4,
+    4
+   ],
+   "colors": [
+    "@milho"
    ]
   }
  ]

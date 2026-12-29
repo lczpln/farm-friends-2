@@ -63,13 +63,13 @@ export const EFFECT = {
   /** Dew glints twinkling over a plot at dawn, looped. */
   dew: effect('orvalho', [64, 32], [32, 16]),
   /**
-   * Good luck powder (#359): shining in the joined hands, one pinch of it in the air, raining down on the plant, and the
-   * glint of a plant that has it, looped.
+   * Good luck powder (#359): shining in the joined hands, its grains in the air (one a frame), a twinkle as it lands, and
+   * the glint of a plant that has it, looped.
    */
   luckInHands: { ...effect('pozinho-mao', [32, 32], [16, 18]), glows: true },
-  luckDust: { ...effect('pozinho', [84, 92], [42, 72]), glows: true },
-  luckPinch: { ...effect('pozinho-grao', [10, 10], [5, 5]), glows: true },
-  luckGlint: effect('pozinho-brilho', [64, 64], [32, 48]),
+  luckDust: { ...effect('pozinho', [16, 16], [8, 8]), glows: true },
+  luckPinch: { ...effect('pozinho-grao', [8, 8], [4, 4]), glows: true },
+  luckGlint: effect('pozinho-brilho', [24, 24], [12, 12]),
   /** A band of fog lying low, looped. */
   fog: effect('neblina', [400, 64], [200, 40]),
 } as const satisfies Record<string, EffectArt>
@@ -92,8 +92,6 @@ export interface WorkArc {
   lift: number
   /** How far (world px) the pieces part sideways by the time they land: 0 keeps one line (a stream breaking up). */
   scatter: number
-  /** How far (world px) over the cell they are bound for, where the effect starts high: none lands on the ground. */
-  over?: number
 }
 
 /** Sowing: the plantar cycle throws one seed from the hand into the cell, which puffs seeds where it lands. */

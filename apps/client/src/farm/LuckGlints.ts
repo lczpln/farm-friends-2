@@ -4,8 +4,17 @@ import { LUCK_GLINT } from '../constants/luck'
 import { addStripAnimation } from '../entities/asepriteSheet'
 
 const LOOP_FOREVER = -1
+/** Each glint starts this share of the loop after the one before: neighbours never twinkle together. */
+const APART = 0.618
 
-/** The gold specks over each plant with a friend's good luck powder on it (#359), until it is harvested. */
+/** The middle of what the plant's picture shows (world px), whatever its size and the empty room round it. */
+function middleOfLeaves({ x, y, frame, originX, originY, scaleX, scaleY }: Phaser.GameObjects.Image): [number, number] {
+  const middleX = frame.x + frame.cutWidth / 2 - originX * frame.realWidth
+  const middleY = frame.y + frame.cutHeight / 2 - originY * frame.realHeight
+  return [Math.round(x + middleX * scaleX), Math.round(y + middleY * scaleY)]
+}
+
+/** A small gold glint on the leaves of each plant with a friend's good luck powder on it (#359), until it is harvested. */
 export class LuckGlints {
   private readonly glints = new Map<string, Phaser.GameObjects.Sprite>()
 
@@ -17,7 +26,7 @@ export class LuckGlints {
     const glint = this.glints.get(key) ?? this.newGlint(key)
     // Just over its plant, never over the night's light: whoever stands before the plant covers it.
     glint
-      ?.setPosition(plant.x, plant.y)
+      ?.setPosition(...middleOfLeaves(plant))
       .setScale(plant.scaleX)
       .setDepth(plant.depth + 1)
   }
@@ -41,7 +50,7 @@ export class LuckGlints {
       .setOrigin(...origin)
       .setAlpha(0)
       // Each at its own point of the loop: a row of them never twinkles as one.
-      .play({ key: art, startFrame: this.glints.size % strip.frames })
+      .play({ key: art, startFrame: Math.floor(((this.glints.size * APART) % 1) * strip.frames) })
     this.glints.set(key, glint)
     this.scene.tweens.add({ targets: glint, alpha: 1, delay: LUCK_GLINT.afterMs, duration: LUCK_GLINT.fadeMs })
     return glint

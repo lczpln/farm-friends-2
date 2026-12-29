@@ -26,6 +26,7 @@ import type { RemoteFigure } from '../net/RemoteFarmers'
 import { iconFrame } from '../ui/icons'
 import type { Blow } from './TreeChop'
 import { showOthersMeals } from './othersMeals'
+import { PowderThrow } from './PowderThrow'
 import { WorkEffects } from './WorkEffects'
 
 /** What a map shows of its own as somebody's tool bites. */
@@ -75,6 +76,7 @@ export class OthersDeeds implements NameNeighbour {
   /** When the last blows that were heard landed (scene ms). */
   private heardAt: number[] = []
   private readonly effects: WorkEffects
+  private readonly powder: PowderThrow
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -84,6 +86,7 @@ export class OthersDeeds implements NameNeighbour {
     private readonly parts: DeedsParts,
   ) {
     this.effects = new WorkEffects(scene)
+    this.powder = new PowderThrow(scene)
     showOthersMeals(scene, this, parts.audio)
     const stop = onRoomMessage<DeedNotice>(room, FARM_MSG.deed, (deed) => {
       if (parts.isWatching?.() ?? true) this.onceDrawn(deed, () => this.told(deed))
@@ -298,10 +301,12 @@ export class OthersDeeds implements NameNeighbour {
 
   /** As the doer sees it: drops or a seed fly onto the middle cell, and an area bursts from there out. */
   private landsOnCells(action: DeedAction, cells: readonly AreaCell[], sessionId: string): void {
-    const { effect, arc } = DEED_LOOK[action]
+    const { effect, arc, isPowder } = DEED_LOOK[action]
     const [middle] = cells
-    if (!effect || !middle) return
+    if (!middle) return
     const figure = this.figureOf(sessionId)
+    if (isPowder && figure && !figure.gone) this.powder.throwOn(figure, middle.u, middle.v)
+    if (!effect) return
     const isThrown = arc && figure && !figure.gone
     if (isThrown) this.effects.throwOnto(arc, effect, figure.pointOf(arc.from), figure.sprite.depth, middle.u, middle.v)
     if (!isThrown || cells.length > 1) this.effects.playAcross(effect, cells, AREA_FEEL.staggerMs)

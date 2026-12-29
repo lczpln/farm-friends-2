@@ -28,6 +28,7 @@ import type { PlayerStore } from '../state/PlayerStore'
 import type { Toast } from '../ui/kit/Toast'
 import type { WorldWalker } from '../world/WorldWalker'
 import type { FarmSession } from './FarmSession'
+import type { PowderThrow } from './PowderThrow'
 import type { WorkEffects } from './WorkEffects'
 
 const CELL_CENTRE = 0.5
@@ -53,6 +54,7 @@ export interface LuckErrandParts {
   player: Player
   walker: Pick<WorldWalker, 'stopFollowing'>
   effects: WorkEffects
+  powder: Pick<PowderThrow, 'throwOn'>
   audio: Pick<GameAudio, 'play'>
   toast: Pick<Toast, 'show'>
   feedback: Pick<GameFeedback, 'emit'>
@@ -151,12 +153,11 @@ export class LuckErrands {
   }
 
   private leavesHands({ u, v }: LuckRequest): void {
-    const { room, player, effects, audio } = this.parts
+    const { room, player, powder, audio } = this.parts
     if (!this.isThrowing || !sendIfOpen(room, FARM_MSG.throwLuck, { u, v } satisfies LuckRequest)) return
     this.throwing!.isThrown = true
-    const { arc, effect, sound } = LUCK_THROW
-    effects.throwOnto(arc, effect, player.pointOf(arc.from), player.sprite.depth, u, v)
-    audio.play(sound)
+    powder.throwOn(player, u, v)
+    audio.play(LUCK_THROW.sound)
   }
 
   private stop(): void {

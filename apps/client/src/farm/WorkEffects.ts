@@ -9,7 +9,7 @@ import { depthOfFoot } from '../world/depth'
 
 const CELL_CENTRE = 0.5
 /** Where an effect is drawn: over the hour's light when it gives light of its own. */
-const glowingDepth = ({ glows }: EffectArt, depth: number): number =>
+export const glowingDepth = ({ glows }: EffectArt, depth: number): number =>
   glows ? Math.max(depth, LIGHT_MAP_DEPTH + NIGHT_EFFECT_OVER_MAP) : depth
 /** Over the crop and the farmer standing on the same cell. */
 const ABOVE_FOOT = 1
@@ -142,8 +142,8 @@ export class WorkEffects {
     }
     tileToWorld(u + CELL_CENTRE, v + CELL_CENTRE, this.foot)
     const scale = destination ? 1 : (estufaOf(this.scene)?.scale ?? 1)
-    const to = destination ?? { x: this.foot.x * scale, y: (this.foot.y - (arc.over ?? 0)) * scale }
-    const depth = glowingDepth(arc.art, bodyDepth + (from.front ? FRONT_OF_BODY : -FRONT_OF_BODY))
+    const to = destination ?? { x: this.foot.x * scale, y: this.foot.y * scale }
+    const depth = bodyDepth + (from.front ? FRONT_OF_BODY : -FRONT_OF_BODY)
     for (let i = 0; i < arc.count; i++) {
       const flyer = this.takeFlyer(arc.art)
       flyer.setPosition(from.x, from.y).setScale(scale).setDepth(depth).setVisible(false)

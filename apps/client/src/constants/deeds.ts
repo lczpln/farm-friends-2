@@ -30,6 +30,8 @@ export interface DeedLook {
   inHands?: EffectArt
   /** What they throw from the hand or the can onto the cell. */
   arc?: WorkArc
+  /** They throw good luck powder on it, which flies in a way of its own. */
+  isPowder?: true
   /** What it is seen and heard doing on a map that shows nothing more of it. */
   effect?: EffectArt
   sound?: string
@@ -79,8 +81,7 @@ const CELL_LOOK: Readonly<Record<CellDeedAction, DeedLook>> = {
   [CELL_DEED.wishLuck]: {
     swing: { cycle: LUCK_THROW.cycle, durationMs: LUCK_THROW.ms, impactMs: LUCK_THROW.impactMs },
     inHands: LUCK_THROW.inHands,
-    effect: LUCK_THROW.effect,
-    arc: LUCK_THROW.arc,
+    isPowder: true,
     sound: LUCK_THROW.sound,
   },
 }

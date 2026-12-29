@@ -1940,7 +1940,7 @@ describe('farm room', () => {
   it(
     'lets a visiting friend throw good luck powder on a growing plant, for everyone there to see (#359)',
     async () => {
-      const owner = await newFarmer('Dalva', 'Sítio da Dalva')
+      const owner = await newFarmer('Noêmia', 'Sítio da Noêmia')
       const friend = await newFarmer('Tomé', 'Sítio do Tomé')
       const cell = fieldCell()
       const key = tileKey(cell.u, cell.v)
@@ -1953,7 +1953,7 @@ describe('farm room', () => {
       const home = await joinRoom(owner.cookie)
       const applied = inbox<AppliedCommand>(home, FARM_MSG.applied)
       const seen = inbox<{ action: string }>(home, FARM_MSG.deed)
-      const visit = await joinRoom(friend.cookie, 'sitio da dalva')
+      const visit = await joinRoom(friend.cookie, 'sitio da noemia')
       const friendDocs = inbox<DocMessage>(visit, FARM_MSG.doc)
       const refused = inbox<LuckRefused>(visit, FARM_MSG.luckRefused)
       await friendDocs.next()

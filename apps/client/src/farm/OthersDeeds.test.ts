@@ -9,6 +9,7 @@ import { OthersDeeds } from './OthersDeeds'
 const playAtPoint = vi.fn()
 const playAcross = vi.fn()
 const throwOnto = vi.fn()
+const throwOn = vi.fn()
 vi.mock('phaser', () => ({ default: { Scenes: { Events: { SHUTDOWN: 'shutdown' } } } }))
 vi.mock('./WorkEffects', () => ({
   WorkEffects: class {
@@ -16,6 +17,11 @@ vi.mock('./WorkEffects', () => ({
     playAcross = playAcross
     throwOnto = throwOnto
     holdIn = () => {}
+  },
+}))
+vi.mock('./PowderThrow', () => ({
+  PowderThrow: class {
+    throwOn = throwOn
   },
 }))
 
