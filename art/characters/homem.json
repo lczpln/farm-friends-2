@@ -819,7 +819,7 @@
     "material": "plain",
     "values": {
      "amplitude": 0,
-     "brightness": -0.04
+     "brightness": -0.12
     },
     "light": {
      "contrast": 0,
@@ -830,11 +830,6 @@
     },
     "bands": 1,
     "outline": false
-   },
-   "barbicha-b-*": {
-    "values": {
-     "brightness": -0.12
-    }
    },
    "barbicha": {
     "material": "plain",
@@ -962,7 +957,6 @@
        "face.bigode-e-y"
       ],
       "slots": [
-       "barbicha-a-e",
        "barbicha-b-e"
       ],
       "size": [
@@ -1102,7 +1096,6 @@
        "face.bigode-d-y"
       ],
       "slots": [
-       "barbicha-a-d",
        "barbicha-b-d"
       ],
       "size": [

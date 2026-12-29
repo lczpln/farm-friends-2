@@ -21,11 +21,12 @@ SLEEVE_RUNG = (0.0, 0.062, 0.12)
 OPEN_LOW_Z = 1.5
 OPEN_HALF_WIDTH = 0.125
 
-# half a goatee in cells, from the nose outwards: a full moustache (a), a row of skin and the chin (b); and what is left of the
-# moustache on the far side of a face in three quarters (f). More of it would lie past the edge of the face with no outline, so
-# the snap of characters/homem.json shows each only where it belongs, and nothing in cells in a profile (Lucas 2026-12-29: it
-# looked broken from some sides). No mouth and no brows: nobody in the game has them
-GOATEE = ("aaa", "aa.", "...", "bbb", "bb.")
+# half a goatee in cells, from the nose outwards: a full moustache whose tips drop, as a flat bar would read as a mouth, a line of
+# skin and the tuft on the chin (b); and what is left of the moustache on the far side of a face in three quarters (f). More of
+# it would lie past the edge of the face with no outline, so the snap of characters/homem.json shows each only where it belongs,
+# and nothing in cells in a profile (Lucas 2026-12-29: it looked broken from some sides). No mouth and no brows: nobody in the
+# game has them (Lucas)
+GOATEE = ("bb.", "bbb", "..b", "b..", "bb.")
 GOATEE_FAR = ("f", "f")
 
 
@@ -70,8 +71,8 @@ def flannel(arm, b, bones, arm_top, cloth):
 def goatee(arm, places):
     """A moustache and a goatee, the cheeks and the jaw clean."""
     cut = Cut(arm, "barbicha")
-    # in three quarters the tuft is a body too, so its far side has an outline
-    cut.strand([on_jaw(0, -0.55, 0.0), on_jaw(0, -0.65, 0.04), on_jaw(0, -0.74, 0.02)], 0.34, 0.12, tip=0.8, root=0.5, n=8)
+    # in three quarters the tuft is a body too, so its far side has an outline; low, to leave skin under the moustache
+    cut.strand([on_jaw(0, -0.70, 0.0), on_jaw(0, -0.75, 0.04), on_jaw(0, -0.82, 0.02)], 0.34, 0.12, tip=0.8, root=0.7, n=8)
     # in profile all of it is: the moustache keeps to the line of the face, only the tuft stands out
     cut.strand([on_jaw(-0.36, -0.36, 0.05), on_jaw(-0.16, -0.31, 0.07), on_jaw(0.16, -0.31, 0.07), on_jaw(0.36, -0.36, 0.05)], 0.14, 0.08, "lado", tip=0.8, root=0.8, n=12)
     cut.strand([on_jaw(0, -0.55, 0.0), on_jaw(0, -0.72, 0.05), hang(0, -0.70, -0.88)], 0.44, 0.14, "lado", tip=0.8, root=0.4, n=8)

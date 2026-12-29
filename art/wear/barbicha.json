@@ -6,14 +6,12 @@
  "slots": [
   "barbicha",
   "barbicha-lado",
-  "barbicha-a-*",
   "barbicha-f-*",
   "barbicha-b-*"
  ],
  "colors": {
   "barbicha": "@cabelo",
   "barbicha-lado": "@cabelo",
-  "barbicha-a-*": "@cabelo",
   "barbicha-f-*": "@cabelo",
   "barbicha-b-*": "@cabelo"
  },

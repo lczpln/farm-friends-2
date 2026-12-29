@@ -1423,6 +1423,20 @@
    ]
   },
   {
+   "item": "cabelo-ondulado",
+   "slot": "hair",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null
+     ],
+     "atlas": "personagens/homem/cabelo-ondulado.png",
+     "sheet": "personagens/homem/cabelo-ondulado.json"
+    }
+   ]
+  },
+  {
    "item": "cabelo-rabo-de-cavalo",
    "slot": "hair",
    "layer": 4,
@@ -1727,20 +1741,6 @@
    ]
   },
   {
-   "item": "sobrancelhas",
-   "slot": "brows",
-   "layer": 5,
-   "sheets": [
-    {
-     "variants": [
-      null
-     ],
-     "atlas": "personagens/homem/sobrancelhas.png",
-     "sheet": "personagens/homem/sobrancelhas.json"
-    }
-   ]
-  },
-  {
    "item": "barba",
    "slot": "beard",
    "layer": 6,
@@ -1783,7 +1783,7 @@
    ]
   },
   {
-   "item": "barba-rala",
+   "item": "barbicha",
    "slot": "beard",
    "layer": 6,
    "sheets": [
@@ -1791,8 +1791,8 @@
      "variants": [
       null
      ],
-     "atlas": "personagens/homem/barba-rala.png",
-     "sheet": "personagens/homem/barba-rala.json"
+     "atlas": "personagens/homem/barbicha.png",
+     "sheet": "personagens/homem/barbicha.json"
     }
    ]
   },
@@ -1940,20 +1940,6 @@
      ],
      "atlas": "personagens/homem/chapeu_branca.png",
      "sheet": "personagens/homem/chapeu_branca.json"
-    }
-   ]
-  },
-  {
-   "item": "chapeu-desfiado",
-   "slot": "hat",
-   "layer": 6,
-   "sheets": [
-    {
-     "variants": [
-      null
-     ],
-     "atlas": "personagens/homem/chapeu-desfiado.png",
-     "sheet": "personagens/homem/chapeu-desfiado.json"
     }
    ]
   },

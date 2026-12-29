@@ -1201,6 +1201,26 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__cabelo-ondulado",
+    "textureURL": "personagens/homem/cabelo-ondulado.png",
+    "atlasURL": "personagens/homem/cabelo-ondulado.json",
+    "painted": {
+     "character": "homem",
+     "item": "cabelo-ondulado",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__cabelo-rabo-de-cavalo",
     "textureURL": "personagens/homem/cabelo-rabo-de-cavalo.png",
     "atlasURL": "personagens/homem/cabelo-rabo-de-cavalo.json",
@@ -1607,26 +1627,6 @@
    },
    {
     "type": "aseprite",
-    "key": "personagem_homem__sobrancelhas",
-    "textureURL": "personagens/homem/sobrancelhas.png",
-    "atlasURL": "personagens/homem/sobrancelhas.json",
-    "painted": {
-     "character": "homem",
-     "item": "sobrancelhas",
-     "skins": [
-      null,
-      "morena",
-      "escura",
-      "clara",
-      "retinta"
-     ],
-     "variants": [
-      null
-     ]
-    }
-   },
-   {
-    "type": "aseprite",
     "key": "personagem_homem__barba",
     "textureURL": "personagens/homem/barba.png",
     "atlasURL": "personagens/homem/barba.json",
@@ -1681,12 +1681,12 @@
    },
    {
     "type": "aseprite",
-    "key": "personagem_homem__barba-rala",
-    "textureURL": "personagens/homem/barba-rala.png",
-    "atlasURL": "personagens/homem/barba-rala.json",
+    "key": "personagem_homem__barbicha",
+    "textureURL": "personagens/homem/barbicha.png",
+    "atlasURL": "personagens/homem/barbicha.json",
     "painted": {
      "character": "homem",
-     "item": "barba-rala",
+     "item": "barbicha",
      "skins": [
       null,
       "morena",
@@ -1912,26 +1912,6 @@
      "variants": [
       "branca",
       "rosa"
-     ]
-    }
-   },
-   {
-    "type": "aseprite",
-    "key": "personagem_homem__chapeu-desfiado",
-    "textureURL": "personagens/homem/chapeu-desfiado.png",
-    "atlasURL": "personagens/homem/chapeu-desfiado.json",
-    "painted": {
-     "character": "homem",
-     "item": "chapeu-desfiado",
-     "skins": [
-      null,
-      "morena",
-      "escura",
-      "clara",
-      "retinta"
-     ],
-     "variants": [
-      null
      ]
     }
    },
