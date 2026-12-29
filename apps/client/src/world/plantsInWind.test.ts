@@ -17,7 +17,7 @@ const readJson = (path: string): unknown => JSON.parse(readFileSync(join(here, p
 const { frames } = readJson('../../public/assets/atelier/phaser/pecas.json') as { frames: Record<string, AtlasFrame> }
 
 /** How the frame of anything green begins, on the maps and among what grows. */
-const PLANT = /^(arbusto|arvore|canteiro|florzinhas|jabuticabeira|laranjeira|mangueira|mato|pinheiro|tufo)/
+const PLANT = /^(arbusto|arvore|canteiro|florzinhas|jabuticabeira|laranjeira|mangueira|mato|parreira|pinheiro|tufo)/
 /** Lying trunks: nothing left to sway. */
 const LYING = /-caida_/
 
@@ -30,7 +30,8 @@ function plantsOf(file: string): string[] {
 describe('plants in the wind', () => {
   it('moves every plant of the maps, every stage of what grows and every drawing of a tree', () => {
     const shown = [...OUTDOORS.flatMap(plantsOf), ...WILD_SHEETS.keys(), ...Object.values(TREE_LOOKS).flat()]
-    const plants = shown.filter((frame) => PLANT.test(frame) && !LYING.test(frame))
+    // The vine has no flower stage of its own, so nothing is drawn by that name.
+    const plants = shown.filter((frame) => frames[frame] && PLANT.test(frame) && !LYING.test(frame))
     const still = plants.filter((frame) => !PIECE_LOOPS[frame] && !WIND_BENDS[frame])
     expect([...new Set(still)]).toEqual([])
   })
