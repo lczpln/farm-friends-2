@@ -89,6 +89,8 @@ export function groundTarget(tile: Vec2, lift = 0): Interactable {
 export interface LooseThings {
   /** What a tap on one of these pictures offers; undefined for any other. */
   under(gameObject: Phaser.GameObjects.GameObject, tile: Vec2): Interactable | undefined
+  /** The player's own that is drawn where this ground point is, whatever stands before it. */
+  ownBehind(tile: Vec2): Interactable | undefined
   /** For the keyboard: the nearest within reach, and how far it is (tiles). */
   nearest(position: Vec2): { target: Interactable; tiles: number } | undefined
 }
@@ -200,8 +202,10 @@ export class Interactions {
       const gate = this.doorByImage.get(gameObject)
       if (gate) return this.gateTarget(gate)
       const piece = this.byImage.get(gameObject)
-      if (piece) return this.pieceTarget(piece, tapped)
+      if (piece) return (this.onlyWalks(piece) && this.loose?.ownBehind(tapped)) || this.pieceTarget(piece, tapped)
     }
+    const own = this.loose?.ownBehind(tapped)
+    if (own) return own
     const door = doorAt(this.map, tapped)
     if (door) return this.doorTarget(door, cellCentreOf(tapped))
     const near = this.nearSprite(tapped)
@@ -215,6 +219,11 @@ export class Interactions {
     )
       return undefined
     return groundTarget(cell)
+  }
+
+  /** A building with nothing to do at it: the roof a rider is seen through must not keep the taps meant for them. */
+  private onlyWalks({ actions }: PieceTarget): boolean {
+    return actions.every((action) => action === ACTION.walk)
   }
 
   /** Phaser already tried direct hits in draw order. Only expand a miss, before falling through to a plot or ground. */

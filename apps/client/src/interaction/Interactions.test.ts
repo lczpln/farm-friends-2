@@ -3,6 +3,8 @@ import { resolve } from 'node:path'
 import type Phaser from 'phaser'
 import {
   ATELIER_TILESET_DIR,
+  BUILD_FRAME,
+  BUILD_ID,
   buildTrailMap,
   gateDoorOf,
   doorCentre,
@@ -88,6 +90,25 @@ describe('Mover on an owner farm', () => {
     expect(actions('poco', true, PLACED_PIECE_FIRST_ID)).not.toContain(ACTION.storeDecoration)
     for (const frame of ['porteira', 'placa', 'gravetos', 'caixote_sementes'])
       expect(actions(frame)).not.toContain(ACTION.move)
+  })
+})
+
+describe("The player's own horse behind a piece (#888)", () => {
+  const mount = { target: 'horse', anchor: vec2(), tile: vec2(4, 5), actions: [ACTION.dismount] }
+
+  it('takes the tap from a building with nothing to do at it, never from a piece with actions of its own', () => {
+    const position = vec2(4, 5)
+    const tapped = (piece: string) => {
+      const image = stubImage()
+      const map = { ...plainGround, pieces: [{ piece, id: 1, position, footprint: [], scenery: false }] }
+      const interactions = new Interactions(map, [image])
+      interactions.loose = { under: () => undefined, ownBehind: () => mount, nearest: () => undefined }
+      return interactions.at(position, [image])
+    }
+    // One that takes no taps here (a villager's home), and one that only lets the player walk there.
+    expect(tapped('forja')).toBe(mount)
+    expect(tapped(BUILD_FRAME[BUILD_ID.workbench])).toBe(mount)
+    expect(tapped('poco')?.actions).toContain(ACTION.drawWater)
   })
 })
 

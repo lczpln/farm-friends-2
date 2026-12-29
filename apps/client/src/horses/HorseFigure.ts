@@ -152,6 +152,13 @@ export class HorseFigure {
     if (this.frames) this.listen(area)
   }
 
+  /** Whether a finger here (world px) is on it, though something stands before it. */
+  isUnder({ x, y }: Vec2): boolean {
+    if (!this.taps) return false
+    const { halfWidth, height, below } = this.taps
+    return Math.abs(x - this.body.x) <= halfWidth && y >= this.body.y - height && y <= this.body.y + below
+  }
+
   /** Nobody taps it any more. */
   stopTaps(): void {
     this.taps = undefined

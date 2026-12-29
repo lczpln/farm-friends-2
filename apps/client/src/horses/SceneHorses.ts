@@ -13,6 +13,7 @@ import {
   type MapDoor,
   type MapId,
   type UsePlace,
+  tileToWorld,
   type Vec2,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
@@ -219,6 +220,14 @@ export class SceneHorses implements LooseThings, ChoreRide {
       return this.waitingTarget(owner, horse, tile)
     }
     return undefined
+  }
+
+  ownBehind(tile: Vec2): Interactable | undefined {
+    const { player } = this.parts
+    const finger = tileToWorld(tile.x, tile.y, vec2())
+    if (player.riding) return player.horse!.isUnder(finger) ? this.riddenTarget() : undefined
+    const own = this.waiting.all.get(this.rider)
+    return own?.figure.isUnder(finger) ? this.waitingTarget(this.rider, own, tile) : undefined
   }
 
   nearest(position: Vec2): { target: Interactable; tiles: number } | undefined {
