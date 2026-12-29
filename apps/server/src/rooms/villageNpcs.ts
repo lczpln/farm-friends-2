@@ -1,16 +1,15 @@
 import {
-  NPC_NOTICE_TILES,
-  NPC_TALK_HOLD_MS,
   NPC_TALK_REACH_TILES,
   NPC_WALK_SPEED_TILES_PER_SECOND,
   VILLAGE_NPCS,
   VILLAGE_NPC_IDS,
   brazilDay,
   brazilMinuteOfDay,
-  facingOfTileDelta,
+  facingTowards,
   isFacing,
   isVillageOpen,
   nextAnaLine,
+  NpcAttention,
   nextGuilhermeLine,
   npcPlanAt,
   npcSpawn,
@@ -77,7 +76,7 @@ export function npcSpotsOf(map: GameMap): Map<VillageNpcId, NpcSpots> {
 class NpcActor {
   private readonly walker: NpcWalker
   private errand: Errand = 'post'
-  private heldUntil = 0
+  private readonly attention = new NpcAttention()
   /** A temporary detour leaves the ordinary walk and its goals intact. */
   private retreat: { origin: Vec2; walker: NpcWalker; stepAt: number; returnAt: number; returning: boolean } | undefined
   private strolledOnDay = -1
@@ -119,7 +118,7 @@ class NpcActor {
       return
     }
     this.followTheClock(now)
-    const near = this.nearest(players, NPC_NOTICE_TILES)
+    const near = this.attention.lookFrom(this.state, players, now)
     const walking = this.walker.walking && this.state.outside
     if (!walking) {
       this.state.moving = false
@@ -127,7 +126,7 @@ class NpcActor {
       return
     }
     // Easy to tap: a walker waits while a player is close or just talked to them.
-    if (near || now < this.heldUntil) {
+    if (near || this.attention.isHeld(now)) {
       this.state.moving = false
       if (near) this.state.facing = this.facingTo(near)
       return
@@ -153,7 +152,7 @@ class NpcActor {
   ): NpcSaidReply['line'] {
     if (!this.state.outside) return 'asleep'
     if (Math.hypot(player.x - this.state.x, player.y - this.state.y) > NPC_TALK_REACH_TILES) return 'far'
-    this.heldUntil = now + NPC_TALK_HOLD_MS
+    this.attention.talkTo(player, now)
     this.state.moving = false
     this.state.facing = this.facingTo(player)
     if (this.id === 'ana') return nextAnaLine(seen, tip)
@@ -178,7 +177,7 @@ class NpcActor {
       ) > NPC_TALK_REACH_TILES
     )
       return false
-    this.heldUntil = now + NPC_TALK_HOLD_MS
+    this.attention.talkTo(player, now)
     this.state.facing = this.facingTo(player)
     return true
   }
@@ -223,21 +222,8 @@ class NpcActor {
     this.errand = 'post'
   }
 
-  private nearest(players: readonly Vec2[], within: number): Vec2 | undefined {
-    let best: Vec2 | undefined
-    let bestDistance = within
-    for (const player of players) {
-      const distance = Math.hypot(player.x - this.state.x, player.y - this.state.y)
-      if (distance <= bestDistance) {
-        best = player
-        bestDistance = distance
-      }
-    }
-    return best
-  }
-
   private facingTo(target: Vec2): Facing {
-    return facingOfTileDelta(target.x - this.state.x, target.y - this.state.y, this.facing)
+    return facingTowards(this.state, target, this.facing)
   }
 
   private get facing(): Facing {

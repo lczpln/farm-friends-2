@@ -1,4 +1,5 @@
 export * from './villageNpcs'
+export * from './npcAttention'
 export * from './npcRoutine'
 export * from './npcLines'
 export * from './rehearsal'
