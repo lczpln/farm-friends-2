@@ -10,7 +10,7 @@ import type { BagAction, BagEntry, BagLine, BagPoint, BagRecipe, BagView, PriceC
 import { formatReis } from '../formatReis'
 import { THEFT_DISC, THEFT_PIP } from '../../constants/theft'
 import { addIcon } from '../icons'
-import { popFeel, prefersReducedMotion, pressFeel, shakeFeel } from '../kit/feel'
+import { prefersReducedMotion, pressFeel, shakeFeel } from '../kit/feel'
 import { ensurePipTexture } from '../kit/Pip'
 import { centreCapitalsOn, centreInkOn } from '../textInk'
 import { isTagged, type Deal } from './footerDeal'
@@ -341,7 +341,8 @@ export class ShopControls {
       this.scene.add.image(THEFT_PIP.offsetX, THEFT_PIP.offsetY, THEFT_PIP.key),
       digits,
     ])
-    if (appears) popFeel(this.scene, key, pop)
+    if (!appears || prefersReducedMotion()) return
+    this.scene.tweens.add({ targets: key, scale: { from: pop.from, to: 1 }, duration: pop.ms, ease: 'Back.easeOut' })
   }
 
   setHeader(view: BagView, heading: string, page: number, pages: number) {

@@ -25,6 +25,6 @@ export const ROLE_TAG = {
   wordY: 1,
   padding: 8,
   corner: 2,
-  /** As another seed is picked its slip lands on the paper: how much larger it comes in (just short of the clock), and for how long. */
-  lands: { from: 1.15, ms: 180 },
+  /** As another seed is picked its slip comes down on the paper: from how far above, and for how long. */
+  lands: { above: 4, ms: 180 },
 } as const

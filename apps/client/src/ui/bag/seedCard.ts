@@ -6,7 +6,7 @@ import { PERK_TAG } from '../../constants/reputation'
 import { ROLE_TAG, SEED_RECEIPT } from '../../constants/seedReceipt'
 import { INFO_KEY, TEAR_HOLE } from '../../constants/seedTear'
 import { addIcon } from '../icons'
-import { popFeel } from '../kit/feel'
+import { dropFeel } from '../kit/feel'
 import { paintSeedFacts, seedClock, startAt, type ReceiptLabel } from './seedFacts'
 import type { TearState } from './tearPose'
 import { roleTag } from './roleTag'
@@ -30,7 +30,7 @@ interface SeedReceipt {
 function kindRow(scene: Phaser.Scene, crop: CropSheet, label: ReceiptLabel, lands: boolean) {
   const { left, kindY, clock, timeMax } = SEED_RECEIPT
   const slip = roleTag(scene, left, kindY, crop.role)
-  if (lands) popFeel(scene, slip, ROLE_TAG.lands)
+  if (lands) dropFeel(scene, slip, ROLE_TAG.lands)
   const clockLeft = left + slip.width + clock.before
   const time = label(formatDuration(crop.growMs), 0, kindY, timeMax)
   return [
