@@ -9,7 +9,7 @@ import { depthOfFoot } from '../world/depth'
 
 const CELL_CENTRE = 0.5
 /** Where an effect is drawn: over the hour's light when it gives light of its own. */
-export const glowingDepth = ({ glows }: EffectArt, depth: number): number =>
+const glowingDepth = ({ glows }: EffectArt, depth: number): number =>
   glows ? Math.max(depth, LIGHT_MAP_DEPTH + NIGHT_EFFECT_OVER_MAP) : depth
 /** Over the crop and the farmer standing on the same cell. */
 const ABOVE_FOOT = 1

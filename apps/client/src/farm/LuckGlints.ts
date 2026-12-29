@@ -2,7 +2,6 @@ import type Phaser from 'phaser'
 import { EFFECT } from '../constants/effects'
 import { LUCK_GLINT } from '../constants/luck'
 import { addStripAnimation } from '../entities/asepriteSheet'
-import { glowingDepth } from './WorkEffects'
 
 const LOOP_FOREVER = -1
 
@@ -16,10 +15,11 @@ export class LuckGlints {
   set(key: string, plant: Phaser.GameObjects.Image, isLucky: boolean): void {
     if (!isLucky) return this.hide(key)
     const glint = this.glints.get(key) ?? this.newGlint(key)
+    // Just over its plant, never over the night's light: whoever stands before the plant covers it.
     glint
       ?.setPosition(plant.x, plant.y)
       .setScale(plant.scaleX)
-      .setDepth(glowingDepth(EFFECT.luckGlint, plant.depth + 1))
+      .setDepth(plant.depth + 1)
   }
 
   hide(key: string): void {

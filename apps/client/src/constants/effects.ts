@@ -69,7 +69,7 @@ export const EFFECT = {
   luckInHands: { ...effect('pozinho-mao', [32, 32], [16, 18]), glows: true },
   luckDust: { ...effect('pozinho', [84, 92], [42, 72]), glows: true },
   luckPinch: { ...effect('pozinho-grao', [10, 10], [5, 5]), glows: true },
-  luckGlint: { ...effect('pozinho-brilho', [64, 64], [32, 48]), glows: true },
+  luckGlint: effect('pozinho-brilho', [64, 64], [32, 48]),
   /** A band of fog lying low, looped. */
   fog: effect('neblina', [400, 64], [200, 40]),
 } as const satisfies Record<string, EffectArt>
