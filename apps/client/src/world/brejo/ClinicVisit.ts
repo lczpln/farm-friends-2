@@ -2,6 +2,8 @@ import Phaser from 'phaser'
 import {
   bedside,
   doctorAt,
+  facingTowards,
+  NpcAttention,
   doorCentre,
   BREJO_MSG,
   CollisionGrid,
@@ -11,6 +13,7 @@ import {
   type PaidRescue,
   tileToWorld,
   vec2,
+  type Vec2,
   WILSO_LOOK,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
@@ -53,6 +56,8 @@ export interface ClinicHost {
 export class ClinicVisit {
   readonly doctor: Player
   private speech?: DialogBox
+  private readonly attention = new NpcAttention()
+  private readonly people: Readonly<Vec2>[] = []
   private portrait: ReturnType<typeof wilsoHead>
   private readonly sharpen?: ReturnType<typeof prepareFocus>
   private readonly space: ScreenSpace
@@ -116,6 +121,20 @@ export class ClinicVisit {
   update(deltaMs: number): void {
     this.doctor.update(deltaMs, 0, 0)
     this.care?.update()
+    this.lookAtPeople()
+  }
+  /** He turns to whoever talks to him or comes close, by the rule of every NPC. */
+  private lookAtPeople(): void {
+    const { host, doctor, people, attention } = this
+    if (!host || this.care?.isWithPatient) return
+    const { player, remote } = host
+    const now = this.scene.time.now
+    people.length = 0
+    people.push(player.position)
+    for (const figure of remote.figures.values()) people.push(figure.ground)
+    if (this.blocked) attention.talkTo(player.position, now)
+    const facing = facingTowards(doctor.position, attention.lookFrom(doctor.position, people, now) ?? bedside, 'down')
+    if (facing !== doctor.facing) doctor.turnTo(facing)
   }
   /** Whether a tapped object belongs to what he says. */
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {

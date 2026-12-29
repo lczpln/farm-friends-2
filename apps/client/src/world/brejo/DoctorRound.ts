@@ -7,11 +7,14 @@ const THERE_TILES = 0.1
 /** Wilso's way round the stretcher and back. */
 export class DoctorRound {
   private arrived?: () => void
+  /** From setting out to a patient until he leaves them: he looks at nobody else. */
+  isWithPatient = false
 
   constructor(private readonly doctor: Player) {}
 
   /** Settles as he stands behind the patient. */
   toPatient(): Promise<void> {
+    this.isWithPatient = true
     const { doctorPath } = ACUPUNCTURE_SHOW
     const beside = doctorPath[doctorPath.length - 1]!
     const { x, y } = this.doctor.position
@@ -24,6 +27,7 @@ export class DoctorRound {
   /** Back at his place at once, or on foot. */
   home(onFoot = false): void {
     this.arrived = undefined
+    this.isWithPatient = false
     if (onFoot) this.doctor.walkPath([...ACUPUNCTURE_SHOW.doctorPath.slice(0, -1).reverse(), doctorAt])
     else this.doctor.placeAt(doctorAt.x, doctorAt.y)
   }

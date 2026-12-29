@@ -13,7 +13,7 @@ import { FlyingIcons } from '../../ui/kit/FlyingIcons'
 import { payFee } from '../../ui/kit/payCoins'
 import { depthOfFoot } from '../depth'
 import type { DoctorCareParts } from './DoctorCare'
-import { DoctorRound } from './DoctorRound'
+import type { DoctorRound } from './DoctorRound'
 import { Needles } from './Needles'
 
 const bedOnGround = tileToWorld(SHOW.bed.at.x, SHOW.bed.at.y, vec2())
@@ -28,22 +28,19 @@ const CLOSE_UP_AT = vec2(bedOnGround.x + SHOW.closeUp.fromFootPx.x, bedOnGround.
 export class AcupunctureShow {
   isPlaying = false
   isLyingDown = false
-  private readonly round: DoctorRound
   private readonly labels: FloatingLabels
   private readonly flying: FlyingIcons
 
-  constructor(private readonly parts: DoctorCareParts) {
-    this.round = new DoctorRound(parts.doctor)
+  constructor(
+    private readonly parts: DoctorCareParts,
+    private readonly round: DoctorRound,
+  ) {
     this.labels = new FloatingLabels(parts.scene)
     this.flying = new FlyingIcons(parts.scene)
   }
 
-  update(): void {
-    this.round.update()
-  }
-
   async play(charge: number): Promise<void> {
-    const { store, hud, player, doctor, walker, say } = this.parts
+    const { store, hud, player, walker, say } = this.parts
     this.isPlaying = true
     hud.holdEnergy(ACUPUNCTURE.energy)
     store.changed()
@@ -63,7 +60,6 @@ export class AcupunctureShow {
     })
     await this.getUp(bedside)
     player.face(doctorAt.x, doctorAt.y)
-    doctor.face(bedside.x, bedside.y)
     await this.reward()
     await say(acupunctureLine('after', day))
     this.isPlaying = false
