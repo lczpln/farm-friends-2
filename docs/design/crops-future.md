@@ -14,7 +14,9 @@ for a later batch (below).
   - **fast**: about half the time; 12 % more réis an hour, about 55 % of the réis a harvest, the same XP an hour.
     Pimentão gives 6 % more an hour and Berinjela 15 %, so that Berinjela and Sorgo are each worth planting as they open
     (Lucas, 2026-12-27);
-  - **slow**: 1.4 to 2.2 times as long; 12 % more réis a harvest, far less an hour, 7 % less XP;
+  - **slow**: 1.4 to 2.2 times as long; 12 % more réis a harvest, far less an hour, 7 % less XP. The three that open after the
+    ladder ends (Mandioca, Gengibre, Cúrcuma) pay 18, 30 and 49 % more a harvest than Algodão since 2026-12-28: an older seed
+    has better odds of stars, and at 12 % each opened 4 to 10 % behind the one before it;
   - **XP**: about the same time; 12 % more XP (180 at most) for 15 % fewer réis, and more XP an hour too. Abobrinha (9 to
     8 min) and Cará (6 h 40 to 5 h 30) take the time of the ladder's seed of their Nível since 2026-12-28: they gave less an
     hour than a balanced one.
@@ -101,14 +103,14 @@ Seed and sell in réis (sell per unit × units a harvest), water L/M/H as in `cr
 | 32 | Soja | XP | 100–150 days | G2 | 4 h 30 | 900 | 480 × 5 | 180 | M | 20–30 |
 | 34 | Araruta | slow | 180–210 days | G16 | 8 h 20 | 1260 | 830 × 4 | 150 | L | 20–31 |
 | 38 | Sorgo | fast | 100–120 days | G3 | 3 h | 730 | 380 × 5 | 87 | L | 20–32 |
-| 40 | Mandioca | slow | 180–360 days | crops-balance.md | 10 h | 1300 | 860 × 4 | 150 | L | 15–32 |
+| 40 | Mandioca | slow | 180–360 days | crops-balance.md | 10 h | 1300 | 890 × 4 | 150 | L | 15–32 |
 | 42 | Linhaça | XP | 120–150 days | — | 4 h 50 | 980 | 520 × 5 | 180 | L | 11–22, hates rain, takes frost |
 | 44 | Grão-de-bico | fast | 100–120 days | G8 | 3 h 10 | 770 | 400 × 5 | 92 | M | 14–24, hates rain, takes frost |
-| 47 | Gengibre | slow | 240–300 days | H1 | 11 h | 1330 | 880 × 4 | 150 | H | 19–30 |
+| 47 | Gengibre | slow | 240–300 days | H1 | 11 h | 1450 | 985 × 4 | 150 | H | 19–30 |
 | 50 | Cará-do-ar | XP | 120–150 days | G16 | 5 h | 1000 | 660 × 4 | 180 | M | 20–31 |
 | 53 | Lentilha | fast | 100–120 days | — | 3 h 25 | 820 | 430 × 5 | 99 | L | 11–21, hates rain, takes frost |
 | 56 | Quinoa | XP | 145 days | G14 | 5 h 15 | 1040 | 540 × 5 | 180 | L | 14–26, hates rain |
-| 59 | Cúrcuma | slow | 240–300 days | H7 | 12 h | 1360 | 720 × 5 | 150 | H | 20–31 |
+| 59 | Cúrcuma | slow | 240–300 days | H7 | 12 h | 1600 | 890 × 5 | 150 | H | 20–31 |
 | 62 | Cevada | fast | 110–120 days | G5 | 3 h 55 | 1000 | 520 × 5 | 114 | H | 11–21, hates rain, takes frost |
 | 66 | Cará | XP | 150–180 days | H1 | 5 h 30 | 1080 | 710 × 4 | 180 | M | 20–31 |
 
