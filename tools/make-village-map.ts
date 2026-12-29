@@ -152,12 +152,11 @@ const STREETS: readonly CellRect[] = [
     [25, 7],
     [25, 18],
   ]),
-  // Guilherme's stable, right of the road at the arrival: a yard of its own, where his horses come out (#888).
+  // The yard of Guilherme's stable, where his horses come out, at the end of a lane from the bandstand (#888).
   ...street([
-    [30, 27],
-    [33, 27],
+    [26, 7],
+    [31, 7],
   ]),
-  { u0: 31, v0: 26, u1: 33, v1: 27 },
   // The forge's yard.
   ...street([
     [31, 18],
@@ -182,8 +181,8 @@ const BUILDINGS: readonly (readonly [piece: Placed, lot: CellRect])[] = [
   [['venda', 20.12, 13.07], { u0: 18, v0: 11, u1: 23, v1: 15 }],
   [['forja', 30, 12.4], { u0: 28, v0: 11, u1: 33, v1: 14 }],
   [['carpintaria', 17.5, 27.9], { u0: 16, v0: 26, u1: 20, v1: 30 }],
-  // The one stretch of the road with nothing on its right, a screen away from the stalls and the forge (#888).
-  [['estabulo', 31.9, 23.4], { u0: 29, v0: 22, u1: 34, v1: 25 }],
+  // In the empty corner past the bandstand: far enough right for the forge's roof to leave its yard in sight (#888).
+  [['estabulo', 31, 3.6], { u0: 29, v0: 2, u1: 33, v1: 5 }],
   [['casa-ana', 5.8, 23.2], { u0: 4, v0: 21, u1: 8, v1: 25 }],
   [['casa-cedinho', 2.6, 14.5], { u0: 0, v0: 13, u1: 4, v1: 17 }],
   // The chapel square: the chapel's facade (+v) opens on it, the bell tower beside.
@@ -221,10 +220,10 @@ const NPC_SPOTS: Readonly<Record<VillageNpcId, { casa: readonly [number, number]
     cida: { casa: [31.25, 14.47], posto: [31, 15.7] },
     ana: { casa: [6.4, 26.33], posto: [6, 27.33] },
     cedinho: { casa: CEDINHO_DOOR, posto: [17.13, 31.2] },
-    guilherme: { casa: [31.8, 25.8], posto: [32.4, 26.6] },
+    guilherme: { casa: [30.9, 6], posto: [31.5, 6.8] },
   }
 /** Before the stable's door, beside Guilherme: his horses come out to here. */
-const STABLE_YARD = [31.2, 27.2] as const
+const STABLE_YARD = [30.2, 7.4] as const
 /** The NPCs' daily walk: a loop around the fountain, through the fair square (spawns passeio-1..). */
 const STROLL_LOOP: readonly (readonly [number, number])[] = [
   [17.6, 20.9],
@@ -297,17 +296,17 @@ const DRESSING: readonly Placed[] = [
   ['pilha-de-lenha', 14.2, 28],
   ['fardo-de-feno', 30.4, 17.4],
   // Around the stable's yard (#888).
-  ['fardo-de-feno', 29.5, 24.4],
-  ['balde', 30.3, 25.8],
-  ['cerca-curta', 31.5, 28.9],
-  ['cerca-curta', 32.65, 28.9],
-  ['florzinhas_g', 30.6, 28.9],
-  ['tufo_flor', 33.6, 28.6],
+  ['fardo-de-feno', 28.6, 4.6],
+  ['balde', 29.4, 6],
+  ['cerca-curta', 30.6, 9.1],
+  ['cerca-curta', 31.75, 9.1],
+  ['florzinhas_g', 29.7, 9.1],
+  ['tufo_flor', 32.7, 8.8],
   ['canteiro-de-margaridas', 26.2, 4.4],
   ['canteiro-de-margaridas', 9.8, 23.4],
   ['banco', 10.9, 12.0],
   ['banco', 9.6, 28.9],
-  ['florzinhas_g', 26, 7],
+  ['florzinhas_g', 26, 8.9],
   ['florzinhas_m', 19.4, 8.6],
   ['florzinhas_g', 4.4, 19],
   ['florzinhas_p', 7, 13],
@@ -327,6 +326,7 @@ const DRESSING: readonly Placed[] = [
   ['tufo_m', 15.6, 22.8],
   ['florzinhas_p', 22.8, 22.6],
   // Verges along the streets.
+  ['tufo_m', 30.3, 27.6],
   ['tufo_p', 26.6, 26.8],
   ['florzinhas_m', 24.2, 24.8],
   ['tufo_g', 15.5, 13.5],
@@ -337,6 +337,7 @@ const DRESSING: readonly Placed[] = [
   ['tufo_m', 28.8, 21.2],
   // More grass in clumps beside the verge tufts (Lucas 2026-12-10): tall grass, a flowering tuft, sparse blades.
   ['tufo_capim', 27.9, 30.5],
+  ['tufo_flor', 30.7, 27.2],
   ['tufo_ralo', 26.2, 27.2],
   ['tufo_capim', 15.1, 13.9],
   ['tufo_flor', 18.8, 16],
@@ -386,15 +387,13 @@ const TREES: readonly Placed[] = [
   ['arvore', 11.2, 18.6],
   ['arbusto', 7.6, 18.4],
   ['arbusto', 22, 26],
+  ['arbusto', 32, 24],
+  ['pinheiro', 31, 27.6],
   ['pinheiro', 17, 1.6],
   ['arvore', 19, 1.2],
   ['pinheiro', 16.6, 10],
   ['arvore', 18.6, 10.2],
   ['arvore_larga', 27.8, 3],
-  ['pinheiro', 29.8, 5],
-  ['arvore', 31.6, 2.5],
-  ['arbusto', 28.2, 6.6],
-  ['arvore_alta', 31.6, 7],
   ['pinheiro', 25, 1.5],
   ['arbusto', 16.6, 0.6],
   ['arbusto', 2, 8],

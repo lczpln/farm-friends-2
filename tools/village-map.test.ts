@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { CHAPEL_LAMP, findPath, loadTiledMap, npcSpawn, vec2, type TiledMap, type Vec2 } from '@ff2/shared'
+import { CHAPEL_LAMP, findPath, loadTiledMap, npcSpawn, placeClinic, vec2, type TiledMap, type Vec2 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 
-const village = loadTiledMap(JSON.parse(readFileSync(join(process.cwd(), 'maps/vila.tmj'), 'utf8')) as TiledMap)
+const tiled = JSON.parse(readFileSync(join(process.cwd(), 'maps/vila.tmj'), 'utf8')) as TiledMap
+const village = loadTiledMap(tiled)
 
 /** Where a farmer comes from at the front of the fair square (map tiles): the gate road, the bench and the forge side. */
 const SQUARE_FRONT = [vec2(33.5, 33.5), vec2(30.9, 31.7), vec2(32.3, 30.5)] as const
@@ -24,6 +25,16 @@ describe('Vila do Sino', () => {
       expect(path.length).toBeGreaterThan(0)
       expect(walkLength(from, path) / distance(from, post)).toBeLessThan(MOST_DETOUR)
     }
+  })
+
+  it("leaves the ground of Wilso's clinic free, as it is only put there when the map loads", () => {
+    const withClinic = loadTiledMap(tiled)
+    placeClinic(withClinic)
+    const clinic = withClinic.pieces.at(-1)!.footprint
+    const [us, vs] = [clinic.map(({ x }) => x), clinic.map(({ y }) => y)]
+    const isUnder = ({ x, y }: Vec2) =>
+      x > Math.min(...us) && x < Math.max(...us) && y > Math.min(...vs) && y < Math.max(...vs)
+    expect(village.pieces.filter(({ position }) => isUnder(position)).map(({ piece }) => piece)).toEqual([])
   })
 
   it("keeps the ground closed where the restored chapel's lamp will stand", () => {

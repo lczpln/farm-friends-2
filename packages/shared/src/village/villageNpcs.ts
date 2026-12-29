@@ -56,7 +56,7 @@ const GUILHERME_LOOK: CharacterLook = {
   body: 'homem',
   wearing: [
     { item: 'botas' },
-    { item: 'calca', variant: 'jeans' },
+    { item: 'calca' },
     { item: 'camisa-xadrez', variant: 'flanela' },
     { item: 'flanela' },
     { item: 'cabelo-raspado' },
