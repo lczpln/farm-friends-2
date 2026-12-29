@@ -5,7 +5,7 @@ import type { RemoteFigure } from '../../net/RemoteFarmers'
 import { CHARACTER_CYCLE } from '../../constants/character'
 import { PATIENT_DEPTH } from './AcupunctureShow'
 import type { DoctorCareParts } from './DoctorCare'
-import { DoctorRound } from './DoctorRound'
+import type { DoctorRound } from './DoctorRound'
 import { Needles } from './Needles'
 
 /** They lie until they are woken, whenever the needles started. */
@@ -19,11 +19,12 @@ export class WatchedSession {
   /** Scene ms: when they got to the stretcher, and once they have lain down, when they are off it. */
   private climbsSince?: number
   private endsAt?: number
-  private readonly round: DoctorRound
   private readonly place
 
-  constructor(private readonly parts: DoctorCareParts) {
-    this.round = new DoctorRound(parts.doctor)
+  constructor(
+    private readonly parts: DoctorCareParts,
+    private readonly round: DoctorRound,
+  ) {
     const { x, y } = tileToWorld(SHOW.bed.at.x, SHOW.bed.at.y, vec2())
     this.place = { x, y: y - SHOW.bed.risePx, depth: PATIENT_DEPTH }
   }
@@ -76,7 +77,6 @@ export class WatchedSession {
 
   /** After the others are drawn where they stand. */
   update(): void {
-    this.round.update()
     const { patient } = this
     if (!patient) return
     if (patient.gone) return this.finish()

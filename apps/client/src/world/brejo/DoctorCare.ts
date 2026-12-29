@@ -29,6 +29,7 @@ import type { ScreenPoint } from '../../ui/kit/FlyingIcons'
 import { npcLine } from '../../village/npcLine'
 import { AcupunctureShow } from './AcupunctureShow'
 import type { ClinicHost } from './ClinicVisit'
+import { DoctorRound } from './DoctorRound'
 import { WatchedSession } from './WatchedSession'
 
 export interface DoctorCareParts extends Omit<ClinicHost, 'bottom'> {
@@ -43,13 +44,15 @@ export interface DoctorCareParts extends Omit<ClinicHost, 'bottom'> {
 export class DoctorCare {
   /** Sent for, not answered yet. */
   private asked = false
+  private readonly round: DoctorRound
   private readonly show: AcupunctureShow
   private readonly watched: WatchedSession
 
   constructor(private readonly parts: DoctorCareParts) {
     const { room, remote } = parts
-    this.show = new AcupunctureShow(parts)
-    this.watched = new WatchedSession(parts)
+    this.round = new DoctorRound(parts.doctor)
+    this.show = new AcupunctureShow(parts, this.round)
+    this.watched = new WatchedSession(parts, this.round)
     onRoomMessage<WilsoSaid>(room, BREJO_MSG.said, ({ line }) => this.says(line))
     onRoomMessage<Treated>(room, BREJO_MSG.treated, (reply) => void this.treated(reply))
     // The answer may have been lost with the connection. A second ask is never charged.
@@ -67,13 +70,17 @@ export class DoctorCare {
   get isTreating(): boolean {
     return this.show.isPlaying
   }
+  /** Going round the stretcher, or with whoever lies on it: he has no eyes for anybody else. */
+  get isWithPatient(): boolean {
+    return this.round.isWithPatient || this.parts.doctor.isWalkingPath
+  }
   /** The farmer lies where nobody can walk: the server must not hear of it. */
   get isLyingDown(): boolean {
     return this.show.isLyingDown
   }
 
   update(): void {
-    this.show.update()
+    this.round.update()
     this.watched.update()
   }
 
