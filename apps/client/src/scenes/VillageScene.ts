@@ -1,5 +1,7 @@
 import {
   VILLAGE_MSG,
+  VILLAGE_NPC,
+  isTioOnJob,
   placeClinic,
   brazilMinuteOfDay,
   isVillageOpen,
@@ -220,7 +222,7 @@ export class VillageScene extends Phaser.Scene {
     bubblesOpen: false,
     hudBottomWorldY: 0,
   }
-  private readonly isOutside = (npc: VillageNpcId) => this.npcs.isOutside(npc)
+  private readonly isUp = (npc: VillageNpcId) => this.npcs.isUp(npc)
   private closedHomes!: ClosedHomes
   private talk!: NpcTalk
   private fair?: FairStall
@@ -377,8 +379,12 @@ export class VillageScene extends Phaser.Scene {
       ear: () => this.player.position,
     })
     this.remote.keepNamesOff(this.player)
-    this.npcs = new VillageNpcFigures(this, room, this.map.spawns.get(npcSpawn('ana', 'posto')), (id) =>
-      this.audio.play(id),
+    this.npcs = new VillageNpcFigures(
+      this,
+      room,
+      this.map.spawns.get(npcSpawn('ana', 'posto')),
+      (id) => this.audio.play(id),
+      (id) => id === VILLAGE_NPC.cedinho && isTioOnJob(this.store.doc, this.store.now()) && !this.carpentry.keepsTio,
     )
     this.remote.keepNamesOff(this.npcs)
     this.closedHomes = new ClosedHomes(this, this.map)
@@ -762,7 +768,7 @@ export class VillageScene extends Phaser.Scene {
     this.tagContext.hudBottomWorldY = this.cameras.main.worldView.y + this.hud.bottom / this.cameras.main.zoom
     this.npcs.update(deltaMs, this.tagContext)
     this.remote.updateNames()
-    this.closedHomes.update(this.isOutside)
+    this.closedHomes.update(this.isUp)
     const open = this.clinicOpen()
     this.clinic.update(open)
     if (!open && !this.leaving && this.clinic.selected) this.bubbles.close()
@@ -937,7 +943,7 @@ export class VillageScene extends Phaser.Scene {
   /** A tap on the home of an NPC who is in for the night: "z z z" from the tapped spot, and when they open. */
   private answerIfAsleep(over: readonly Phaser.GameObjects.GameObject[]): void {
     const npc = over.map((gameObject) => this.homes.get(gameObject)).find((id) => id !== undefined)
-    if (!npc || this.npcs.isOutside(npc)) return
+    if (!npc || this.npcs.isUp(npc)) return
     this.closedHomes.snore(npc)
     this.talk.asleep()
   }

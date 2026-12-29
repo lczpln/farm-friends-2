@@ -44,8 +44,8 @@ export class ClosedHomes {
   }
 
   /** Hangs the plank on the doors of those who are in. */
-  update(isOutside: (npc: VillageNpcId) => boolean): void {
-    for (const [npc, plaque] of this.plaques) plaque.setVisible(!isOutside(npc))
+  update(isUp: (npc: VillageNpcId) => boolean): void {
+    for (const [npc, plaque] of this.plaques) plaque.setVisible(!isUp(npc))
   }
 
   /** "z z z" floating up from a villager's door, over its "Fechado" plank: light letters with an outline, so they read on the night. */

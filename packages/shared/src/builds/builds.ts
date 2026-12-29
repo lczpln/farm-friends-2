@@ -16,6 +16,15 @@ export function hasJobRunning(doc: PlayerDoc): boolean {
   return doc.builds.length > 0
 }
 
+/**
+ * Whether Tio Cedinho is away from the village for this player (Lucas 2026-12-29): from the order until their job is
+ * done, nights too, he is their farm's alone. Nobody else misses him. Read from the clock, as a finished job stays on
+ * the list until the farm's next tick.
+ */
+export function isTioOnJob(doc: Pick<PlayerDoc, 'builds'>, now: EpochMs): boolean {
+  return doc.builds.some((build) => now < build.readyAt)
+}
+
 // Only queue a reveal where the farm has a physical target. The bridge (#275) and the
 // greenhouse's interior upgrades (#276) don't have a site on today's maps; the house has its own (`houseWorkSite`).
 export function hasFarmRepairSite(
