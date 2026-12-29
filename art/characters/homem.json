@@ -881,6 +881,32 @@
     "values": {
      "brightness": 0.03
     }
+   },
+   "barbicha-lado": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0.1,
+     "brightness": -0.1
+    },
+    "light": {
+     "contrast": 0.95,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 4,
+    "outline": true
+   },
+   "barbicha-g-*": {
+    "values": {
+     "brightness": 0.02
+    }
+   },
+   "barbicha-lado-boca": {
+    "values": {
+     "brightness": 0.02
+    }
    }
   },
   "snap": [
@@ -968,14 +994,35 @@
       ],
       "slots": [
        "barbicha-a-e",
-       "barbicha-b-e",
-       "barbicha-m-e"
+       "barbicha-m-e",
+       "barbicha-b-e"
       ],
       "size": [
        2,
        3
       ],
-      "from": "face.bigode"
+      "from": "face.bigode",
+      "aside": 0.6
+     },
+     {
+      "at": "face.bigode-e",
+      "cell": [
+       "face.bigode-e-x",
+       "face.bigode-e-y"
+      ],
+      "slots": [
+       "barbicha-f-e",
+       "barbicha-g-e"
+      ],
+      "size": [
+       2,
+       3
+      ],
+      "from": "face.bigode",
+      "aside": [
+       0.68,
+       0.8
+      ]
      },
      {
       "at": "face.bigode-e",
@@ -1089,14 +1136,35 @@
       ],
       "slots": [
        "barbicha-a-d",
-       "barbicha-b-d",
-       "barbicha-m-d"
+       "barbicha-m-d",
+       "barbicha-b-d"
       ],
       "size": [
        2,
        3
       ],
-      "from": "face.bigode"
+      "from": "face.bigode",
+      "aside": 0.6
+     },
+     {
+      "at": "face.bigode-d",
+      "cell": [
+       "face.bigode-d-x",
+       "face.bigode-d-y"
+      ],
+      "slots": [
+       "barbicha-f-d",
+       "barbicha-g-d"
+      ],
+      "size": [
+       2,
+       3
+      ],
+      "from": "face.bigode",
+      "aside": [
+       0.68,
+       0.8
+      ]
      },
      {
       "at": "face.bigode-d",
@@ -1134,8 +1202,28 @@
      {
       "at": "face.bigode",
       "slots": [
-       "cavanhaque",
+       "cavanhaque"
+      ],
+      "aside": [
+       0.65,
+       1
+      ]
+     },
+     {
+      "at": "face.bigode",
+      "slots": [
        "barbicha"
+      ],
+      "aside": [
+       0.35,
+       0.65
+      ]
+     },
+     {
+      "at": "face.bigode",
+      "slots": [
+       "barbicha-lado",
+       "barbicha-lado-boca"
       ],
       "aside": [
        0.65,
