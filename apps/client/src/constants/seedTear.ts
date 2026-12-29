@@ -88,28 +88,32 @@ export const TEAR_FLECKS = {
 export const INFO_KEY = { size: 40, letterScale: 1.18, closeSize: 33, closeIcon: 31 } as const
 
 export const SEED_FACT_INK = { fact: 0x48220e, note: 0x5f3018 } as const
-/** Rows of the sheet underneath, from the hole's top left corner; words start at `wordsX`. */
+/**
+ * Rows of the sheet underneath, from the hole's top left corner: what a harvest gives, what the seed asks for, what it is
+ * good for. The last two end before the round X.
+ */
 export const SEED_FACTS = {
-  iconX: 41,
-  wordsX: 58,
-  growthY: 22,
-  growthMax: 215,
+  left: 31,
+  harvest: { y: 22, max: 245 },
+  iconX: 36,
+  wordsX: 47,
   climateY: 46,
   climateMax: 106,
-  drop: { x: 175, icon: 'gota-cheia' },
-  water: { x: 186, max: 70 },
-  note: { x: 31, y: 70, max: 246 },
+  drop: { x: 168, icon: 'gota-cheia' },
+  water: { x: 179, max: 58 },
+  note: { y: 70, max: 212 },
 } as const
 
 export const SEED_FACT_TEXT = {
-  growth: (time: string) => `Cresce em ${time}`,
+  /** One harvest without stars, sold whole to Danilo: the wiki's "Rende" and "XP". */
+  harvest: { reis: (amount: string) => `Rende ${amount}`, xp: (xp: number) => `e ${xp} XP` },
   climate: (minC: number, maxC: number) => `${minC} a ${maxC} °C`,
   water: { low: 'Baixa', medium: 'Média', high: 'Alta' } satisfies Record<WaterNeed, string>,
-  /** The last line: what a crop with a role is good for beside the others of its Nível (#324), else what slows it. */
+  /** The last line: what the crop's kind is good for beside the others of its Nível (#324), as the wiki says it. */
   note: {
-    steady: 'Frio ou seca atrasam',
-    fast: 'Boa para voltar logo',
-    slow: 'Mais réis por colheita',
+    steady: 'Réis e XP na medida',
+    fast: 'Cresce mais rápido',
+    slow: 'Demora e paga mais',
     xp: 'Mais XP, menos réis',
   } satisfies Record<CropRole, string>,
 } as const

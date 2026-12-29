@@ -1,4 +1,5 @@
 import type { CropSheet } from '@ff2/shared'
+import { SEED_FACT_TEXT } from '../../constants/seedTear'
 import { COIN_ICON } from '../../constants/ui'
 import { formatReis } from '../formatReis'
 import type { BagAction, BagEntry, BagLine, BagRecipe, BagView, PriceChoice } from '../BagPanel'
@@ -97,10 +98,16 @@ export function shopDetails(
   return rows
 }
 
+/** What one harvest of a crop gives, in words: the same on the Bolsa's rows and behind the "i" (Lucas 2026-12-28). */
+export function harvestWords({ sellPrice, units, xp }: CropSheet): { reis: string; xp: string } {
+  const { harvest } = SEED_FACT_TEXT
+  return { reis: harvest.reis(formatReis(sellPrice * units)), xp: harvest.xp(xp) }
+}
+
 /**
- * What the receipt shows for a selection: the seed card when the view offers one, and the quote rows. The Bolsa's
- * seed card stands alone; a shop's (`price`) keeps its quote beside and under the card (#648). A level-gated mystery
- * never shows a card.
+ * What the receipt shows for a selection: the seed card when the view offers one, and the rows. A shop's seed (`price`)
+ * keeps its quote beside and under the card (#648), the Bolsa's says what a harvest gives. A level-gated mystery never
+ * shows a card.
  */
 export function receiptOf(
   view: BagView,
@@ -108,10 +115,13 @@ export function receiptOf(
   qty: number,
   deal: Deal | undefined,
   fitOf: (quoted: boolean) => ReceiptFit = () => ROOMY,
-): { crop?: CropSheet; recipe?: BagRecipe; quoted: boolean; lines: readonly BagLine[] } {
-  if (entry && !entry.mystery && view.recipeOf) return { recipe: view.recipeOf(entry), quoted: false, lines: [] }
+): { crop?: CropSheet; recipe?: BagRecipe; lines: readonly BagLine[] } {
+  if (entry && !entry.mystery && view.recipeOf) return { recipe: view.recipeOf(entry), lines: [] }
   const crop = entry && !entry.mystery ? view.cropOfSeed?.(entry.itemId) : undefined
   const quoted = !!crop && deal?.kind === 'price'
-  const lines = entry && deal && (!crop || quoted) ? shopDetails(view, entry, qty, deal, fitOf(quoted)) : []
-  return { crop, quoted, lines }
+  if (crop && !quoted) {
+    const { reis, xp } = harvestWords(crop)
+    return { crop, lines: [[reis, { icon: COIN_ICON }], [xp]] }
+  }
+  return { crop, lines: entry && deal ? shopDetails(view, entry, qty, deal, fitOf(quoted)) : [] }
 }
