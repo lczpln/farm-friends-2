@@ -13,6 +13,7 @@ import {
   type TourStep,
 } from '@ff2/shared'
 import Phaser from 'phaser'
+import type { SpeechPlay } from '../audio/dialogVoice'
 import { VILLAGE_NPC_VOICE } from '../constants/audio'
 import { DEPTH } from '../constants/depth'
 import { TAP_OUTLINE } from '../constants/interaction'
@@ -54,7 +55,7 @@ export interface CedinhoTourParts {
   hudBottomRowTop: () => number
   /** Sends "Pular" to the server. */
   skip: () => void
-  play: (id: string, semitones?: number) => void
+  play: SpeechPlay
   /** Something else holds the screen (bubbles, a sheet, a menu, a show, Danilo): the tour steps aside meanwhile. */
   quiet: () => boolean
   /** How the tour borrows the view to show what is off the screen. */

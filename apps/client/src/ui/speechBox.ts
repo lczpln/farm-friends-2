@@ -2,16 +2,8 @@ import type Phaser from 'phaser'
 import { LAYOUT } from '../constants/entry'
 import { UI_DEPTH } from '../constants/ui'
 import { NPC_TALK_DEPTH_OVER_UI } from '../constants/village'
+import { DialogVoice, type SpeechPlay, type SpeechVoice } from '../audio/dialogVoice'
 import { DialogBox } from './DialogBox'
-
-/** A voice: one of the dialogue sounds, shifted by semitones for a speaker. */
-export interface SpeechVoice {
-  id: string
-  semitones: number
-  speed?: number
-}
-
-type Play = (id: string, semitones?: number) => void
 
 /**
  * Opens the speech box at the bottom of the screen for someone in the world (a villager, Danilo on the farm): fixed
@@ -23,12 +15,12 @@ export function openSpeechBox(
   scene: Phaser.Scene,
   speaker: string,
   voice: SpeechVoice,
-  play: Play,
+  play: SpeechPlay,
   bottom = scene.scale.height - LAYOUT.dialogFromBottom,
   fitsText = false,
 ): DialogBox {
-  const speak = (semitones: number) => play(voice.id, semitones + voice.semitones)
-  const box = new DialogBox(scene, scene.scale.width / 2, bottom, speaker, speak, fitsText, voice.speed)
+  const speech = new DialogVoice(voice, play)
+  const box = new DialogBox(scene, scene.scale.width / 2, bottom, speaker, speech, fitsText, voice.speed)
   // Fixed on the screen; each child too, since the input tests a child's own scroll factor.
   box.container.setScrollFactor(0).setDepth(UI_DEPTH + NPC_TALK_DEPTH_OVER_UI)
   for (const child of box.container.list) (child as Phaser.GameObjects.Image).setScrollFactor(0)

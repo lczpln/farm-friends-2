@@ -532,7 +532,7 @@ export class FarmScene extends Phaser.Scene {
       })
       this.danilo = new DaniloOnFarm(this, this.room, {
         boxBottom: () => Math.min(this.cornerTop, this.ui.chip.top ?? Infinity) - NPC_TALK_OVER_BAG,
-        play: (id, semitones) => this.ui.audio.play(id, semitones),
+        play: (id, semitones, gain) => this.ui.audio.play(id, semitones, gain),
         pay: (reis, from, afterMs) => this.feedback.emit('paid', { reis, from, afterMs }),
         payout: () => (session.canWork ? session.store.doc.shipping.lastPayout : null),
         readNote: () => session.run({ type: 'readNote' }),
@@ -930,7 +930,7 @@ export class FarmScene extends Phaser.Scene {
             this,
             this.store.doc.look.body,
             () => this.cornerTop,
-            (id, pitch) => this.ui.audio.play(id, pitch),
+            (id, pitch, gain) => this.ui.audio.play(id, pitch, gain),
           )
         : undefined
     this.ui.audio.load([SOUND.bobberSplash])
@@ -1766,8 +1766,8 @@ export class FarmScene extends Phaser.Scene {
       farmerFoot: () => this.player.sprite,
       hudBottomRowTop: () => Math.min(this.cornerTop, this.ui.chip.top ?? Infinity),
       skip: () => session.run(SKIP_TOUR_COMMAND),
-      play: (id, semitones) => {
-        if (!fishing()) this.ui.audio.play(id, semitones)
+      play: (id, semitones, gain) => {
+        if (!fishing()) this.ui.audio.play(id, semitones, gain)
       },
       quiet: () => this.screenHeld || fishing() || (this.jar?.takesStage ?? false),
       view: {

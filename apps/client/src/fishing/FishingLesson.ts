@@ -1,5 +1,6 @@
 import { VILLAGE_NPCS, type CharacterBody } from '@ff2/shared'
 import type Phaser from 'phaser'
+import type { SpeechPlay } from '../audio/dialogVoice'
 import { VILLAGE_NPC_VOICE } from '../constants/audio'
 import { FISHING_INTRO, LESSON } from '../constants/fishing'
 import { TOUR_FEEL } from '../constants/tour'
@@ -23,7 +24,7 @@ export class FishingLesson {
     private readonly scene: Phaser.Scene,
     private readonly body: CharacterBody,
     private readonly bottom: () => number,
-    private readonly play: (id: string, semitones?: number) => void,
+    private readonly play: SpeechPlay,
   ) {
     this.portrait = speechHead(scene, 'ana')
   }
