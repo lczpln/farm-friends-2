@@ -120,6 +120,16 @@ describe('the crops with a role (#324)', () => {
     }
   })
 
+  it('names a kind for what no other seed open at its Nível does better, a harvest', () => {
+    const named = [
+      { role: CROP_ROLE.slow, worth: profitOf },
+      { role: CROP_ROLE.xp, worth: (crop: CropSheet) => crop.xp },
+    ]
+    for (const { role, worth } of named)
+      for (const crop of ofRole(role))
+        expect(Math.max(...seedsUnlockedAt(crop.unlockLevel).map(worth)), crop.id).toBe(worth(crop))
+  })
+
   it('keeps each worth planting for three Níveis: until then none gives as much réis and XP in as little time', () => {
     // Below, a Nível passes in hours and most bring a better seed.
     const FROM_LEVEL = 16
