@@ -1,0 +1,56 @@
+{
+ "id": "acupuntura",
+ "label": "Acupuntura",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "L": "@pele+1",
+   "S": "@pele",
+   "D": "@pele-1",
+   "T": "@madeira-escura-1",
+   "R": "@pele-2",
+   "A": "@ferro+3",
+   "P": "@madeira+3",
+   "C": "@madeira+2",
+   "K": "@madeira"
+  },
+  "rows": [
+   "................................",
+   "................PK..............",
+   "................CK..............",
+   ".........PK.....CK....PK........",
+   ".........CK.....CK....CK........",
+   ".........CK.....A.....CK........",
+   "..........CK....A....CK.........",
+   "..PK......A.....A....A.......PK.",
+   "...CK.....A.....A....A......CK..",
+   "...CK.....A.....A....A......CK..",
+   "....CK....A.....A....A.....CK...",
+   "....A......A....A...A......A....",
+   ".....A.....ALLLLSSSSA.....A.....",
+   ".....A....LLLLLSSSSSSS....A.....",
+   "......A.LLLLLLSSSSSSSSSS.A......",
+   "......ALLLLLLSSSSSSSSSSSSA......",
+   ".......LLLLLSSSSSSSSSSSSS.......",
+   ".......LLLLLSSSSSSSSSSSSS.......",
+   "......LLLLLSSSSSSSSSSSSSSS......",
+   "....SSLLLLSSSSSSSSSSSSSSSSDD....",
+   "...LSSLLLTTTSSSSSSSTTTSSSSDDD...",
+   "...SDSLLTSSSTSSSSSTSSSTSSSDRD...",
+   "...SDSLSTSSSTSSSSSTSSSTSSDDRD...",
+   "...SSSSSSSSSSSSSSSSSSSSSDDDDD...",
+   "....SSSRRRSSSSSSSSSSSRRRDDDD....",
+   ".......SSSSSSTSSSSTSSSDDD.......",
+   ".......SSSSSSSTTTTSSSDDDD.......",
+   ".......SSSSSSSSSSSSSDDDDD.......",
+   "........SSSSSSSSSSSDDDDD........",
+   "..........SSSSSSSSDDDD..........",
+   "............SSSSSDDD............",
+   "................................"
+  ]
+ }
+}
