@@ -214,10 +214,12 @@ it was drawn by the same artist as that house.
   never change, stand fast, slow and XP crops (`CropSheet.role`, `items/roleCrops.ts`), each balanced against the ladder's newest seed of
   its Nível. They must not move the XP curve or the income: whatever measures "the newest seed" or "the last crop" asks
   the ladder (`newestSeedAt`, tools `LADDER_CROPS`), never `CROPS`. `CROPS` is every crop, by Nível, then the quicker first; at most
-  three new ones a Nível. Players read three
-  kinds, Equilibrada (steady and fast), Mais réis (slow) and Mais XP, one name and one colour each everywhere, shared `CROP_ROLE_LOOK`
-  (Lucas 2026-12-28): the slip on the seed's receipt (`ui/bag/roleTag`) and on its wiki card;
-  the last line of the seed's "i" (`SEED_FACT_TEXT.note`) says what it is good for.
+  three new ones a Nível. Players read three kinds, Equilibrada (steady and fast), Mais réis (slow) and Mais XP, one name and
+  one colour each everywhere, shared `CROP_ROLE_LOOK` (Lucas 2026-12-28): the slip on the seed's receipt (`ui/bag/roleTag`)
+  and on its wiki card. A crop's numbers must earn its name (`crops.test.ts`): an XP crop gives more XP a harvest and an hour.
+  The receipt says the same in the Bolsa, the crate and the stall (`SEED_RECEIPT`): how long the crop grows beside the slip;
+  behind the "i" what a harvest gives (`harvestWords`, the Bolsa's own rows too), what the seed asks for and, last, what
+  its kind is good for (`SEED_FACT_TEXT.note`), in the wiki's words (`CROP_ROLE_GUIDE`).
 - Bolsa limit and Baú (#410, PlayerDoc v21). The Bolsa holds `INVENTORY.bagSlots` stacks of up to `stackMax`. Every
   source checks `fitsInBag` before its work. On `bagFull` the touched thing and the Bolsa button shake, and "Bolsa
   cheia" appears with the bag icon. The Baú (`bau`, `FARM_PIECE.chest`, right of the house door) holds `doc.chest`.

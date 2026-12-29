@@ -548,6 +548,7 @@ body:not(.buscando) .fora-da-familia,
 
 .wk-clima {
   flex-wrap: wrap;
+  column-gap: 12px;
   font-size: 14px;
 }
 

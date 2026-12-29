@@ -3,17 +3,18 @@ import { PIECES_ATLAS_KEY } from '../../constants/assets'
 import { MYSTERY_COLOUR, PLANK_LOOK, SHOP_TEXT } from '../../constants/shop'
 import { COUNT_FONT_KEY, HUD_FONT_KEY, NAME_FONT_KEY } from '../../constants/entry'
 import { FRIENDS_SCENE } from '../../constants/entryArt'
+import { SEED_RECEIPT } from '../../constants/seedReceipt'
 import { BUBBLE_EMPTY } from '../../constants/interaction'
 import { BAG_LAYER, COIN_ICON, LABEL_FONT_INFO_KEY, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import type { BagAction, BagEntry, BagLine, BagPoint, BagRecipe, BagView, PriceChoice } from '../BagPanel'
 import { formatReis } from '../formatReis'
 import { THEFT_DISC, THEFT_PIP } from '../../constants/theft'
 import { addIcon } from '../icons'
-import { prefersReducedMotion, pressFeel, shakeFeel } from '../kit/feel'
+import { popFeel, prefersReducedMotion, pressFeel, shakeFeel } from '../kit/feel'
 import { ensurePipTexture } from '../kit/Pip'
 import { centreCapitalsOn, centreInkOn } from '../textInk'
 import { isTagged, type Deal } from './footerDeal'
-import { seedCard, SEED_HERO_X } from './seedCard'
+import { seedCard } from './seedCard'
 import { wholePaper } from './tearPose'
 import type { TornPaper } from './TornPaper'
 import { perkTag } from './perkTag'
@@ -45,19 +46,8 @@ const RECIPE = {
   countGap: 7,
 } as const
 const MATERIAL_COST = { icon: 30, dotWidth: 10, countWidth: 22, before: 10, after: 8, gap: 4 } as const
-/**
- * Where a reputation tag hangs (#646): beside the quantity or a sale's old price, lower under a description (the quantity row ends before it), and between a seed's "i", which moves up, and its total.
- */
-const PERK = {
-  x: 243,
-  y: 298,
-  describedY: 324,
-  spreadY: 321,
-  seedY: 308,
-  infoY: 267,
-  besideMax: 95,
-  packedGap: 22,
-} as const
+/** Where a reputation tag hangs (#646): beside the quantity or a sale's old price, lower under a description (the quantity row ends before it). */
+const PERK = { x: 243, y: 298, describedY: 324, spreadY: 321, besideMax: 95, packedGap: 22 } as const
 /** Description, quantity and total of a discounted purchase: spread so the tag fits between them. */
 const SPREAD_ROWS_Y = [288, 314, 353] as const
 /** The line through an old price, corner to corner so it never reads as a minus, under the ink so every digit stays whole. */
@@ -65,8 +55,6 @@ const STRIKE = { colour: 0xd63a22, thick: 2, rise: 16, step: 2 } as const
 /** Where the rows stand, right of the item; a discounted purchase needs more width, its sum ending before the tag. */
 const ROWS = { x: 100, max: 188 } as const
 const DISCOUNT_ROWS = { heroX: 48, x: 88, max: 200, besideTag: 108 } as const
-/** A shop's price rows beside a seed, under its kind's slip: right of the moved hero and clear of the "i" (#648). */
-const QUOTE_ROWS = { x: 72, max: 160, y: [325, 352], besideTag: 114, totalMax: 246 } as const
 /** The small key at the header's right (#409): clear of the sheet's X, its pip ending with the grid's last column. */
 const QUICK = { x: 237, y: 21, width: 46, height: 44, iconShift: -1, pop: { from: 0, ms: 220 } } as const
 /** Its round key, the thief disc's size and rim, on the lighter paper of the quantity's keys. */
@@ -129,7 +117,7 @@ interface LoadedFont {
 /** The widths a discounted purchase's two rows may take, beside a seed's packet or any other item. */
 function roomOf(quoted: boolean): { sum: number; total: number } {
   return quoted
-    ? { sum: QUOTE_ROWS.besideTag, total: QUOTE_ROWS.totalMax }
+    ? { sum: SEED_RECEIPT.tagged.sumMax, total: SEED_RECEIPT.tagged.totalMax }
     : { sum: DISCOUNT_ROWS.besideTag, total: DISCOUNT_ROWS.max }
 }
 
@@ -353,8 +341,7 @@ export class ShopControls {
       this.scene.add.image(THEFT_PIP.offsetX, THEFT_PIP.offsetY, THEFT_PIP.key),
       digits,
     ])
-    if (!appears || prefersReducedMotion()) return
-    this.scene.tweens.add({ targets: key, scale: { from: pop.from, to: 1 }, duration: pop.ms, ease: 'Back.easeOut' })
+    if (appears) popFeel(this.scene, key, pop)
   }
 
   setHeader(view: BagView, heading: string, page: number, pages: number) {
@@ -391,7 +378,7 @@ export class ShopControls {
   setReceipt({ view, entry, action, name, qty, price, deal, plank: trade }: ShopReceipt) {
     const discounted = deal?.kind === 'price' && deal.total !== undefined && !entry?.mystery
     const rows = discounted ? DISCOUNT_ROWS : { ...ROWS, heroX, besideTag: PERK.besideMax }
-    const { crop, recipe, quoted, lines } = receiptOf(view, entry, qty, deal, (inQuote) =>
+    const { crop, recipe, lines } = receiptOf(view, entry, qty, deal, (inQuote) =>
       discounted ? receiptFit(deal, Math.max(qty, action?.max ?? 1), roomOf(inQuote), this.widthOf) : ROOMY,
     )
     const perk = deal?.kind === 'price' && !entry?.mystery ? deal.perk : undefined
@@ -400,7 +387,8 @@ export class ShopControls {
     if (key === this.detailKey) return
     this.detailKey = key
     this.clearDetail()
-    if (entry?.itemId !== this.detailItem) this.tear = wholePaper()
+    const picked = entry?.itemId !== this.detailItem
+    if (picked) this.tear = wholePaper()
     this.detailItem = entry?.itemId
     this.detail.add(this.scene.add.rectangle(middle, 244, 288, 1, 0xbc8d69))
     this.detail.add(this.label(name, middle, recipe ? RECIPE.nameY : 268, NAME_WIDTH))
@@ -422,11 +410,12 @@ export class ShopControls {
       this.detail.add(hero.setPosition(this.heroAt.x, this.heroAt.y))
       this.recipeInfo(recipe)
     } else if (crop) {
-      const info = this.target('info', 266, tagged ? PERK.infoY : 322, 46, 46)
-      this.heroAt.x = SEED_HERO_X
-      const front = quoted ? this.quoteRows(lines, tagged) : undefined
-      const tag = perk && perkTag(this.scene, PERK.x, PERK.seedY, perk)
-      this.card = seedCard(this.scene, this.detail, hero, info, crop, this.label.bind(this), this.tear, front, tag)
+      const { heroX: seedX, info, tagged: beside } = SEED_RECEIPT
+      const button = this.target('info', info.x, tagged ? beside.infoY : info.y, 46, 46)
+      this.heroAt.x = seedX
+      const seed = { hero, button, crop, rows: this.seedRows(lines, tagged), picked }
+      const tag = perk && perkTag(this.scene, beside.tag.x, beside.tag.y, perk)
+      this.card = seedCard(this.scene, this.detail, this.label.bind(this), this.tear, { ...seed, tag })
     } else if (action?.price && price !== undefined) {
       this.detail.add(hero)
       this.pricePicker(action.price, price)
@@ -525,13 +514,13 @@ export class ShopControls {
     })
   }
 
-  /** The price rows beside a shop's seed, narrowed for its "i" and, with a discount, the total under its tag; the open card covers them until it closes. */
-  private quoteRows(lines: readonly BagLine[], tagged: boolean) {
+  /** A seed's two rows under its kind, narrowed for its "i" or, with a price tag, the quantity for the tag; the open card covers them until it closes. */
+  private seedRows(lines: readonly BagLine[], tagged: boolean) {
+    const { left, rows, tagged: beside } = SEED_RECEIPT
     return lines.map((line, i) => {
-      const total = i === lines.length - 1
-      const y = QUOTE_ROWS.y[i]!
-      const max = !tagged ? QUOTE_ROWS.max : total ? QUOTE_ROWS.totalMax : QUOTE_ROWS.besideTag
-      const placed = this.line(line, y, false, QUOTE_ROWS.x, max)
+      const y = (tagged ? beside.y : rows.y)[i]!
+      const max = !tagged ? rows.max : i === lines.length - 1 ? beside.totalMax : beside.sumMax
+      const placed = this.line(line, y, false, left, max)
       if (placed.coin) this.coin = placed.coin
       return placed.row
     })

@@ -9,7 +9,7 @@ import { starterSeeds } from '../model/routine'
 import { villageFacts } from '../model/village'
 import {
   CROP_ROLE_GUIDE,
-  CROP_ROLES_TITLE,
+  CROP_ROLES,
   CROP_STAT,
   SECTION_TEXT,
   SEEDS,
@@ -39,10 +39,12 @@ function stat(label: string, value: string | HTMLElement): HTMLElement {
   return el('div', {}, el('small', {}, label), el('strong', {}, value))
 }
 
+/** How much water a crop asks for: drops, and the game's word for it. */
 function drops(water: CropCard['water']): HTMLElement {
   const full = WATER_DROPS[water]
-  const row = el('span', { class: 'wk-gotas', role: 'img', 'aria-label': WATER_LABEL[water] })
+  const row = el('span', { class: 'wk-gotas' })
   for (let drop = 0; drop < MAX_WATER_DROPS; drop++) row.append(icon(drop < full ? 'gota-cheia' : 'gota-vazia'))
+  row.append(WATER_LABEL[water])
   return row
 }
 
@@ -96,7 +98,7 @@ function card(crop: CropCard, cards: readonly CropCard[]): HTMLElement {
       'div',
       { class: 'wk-clima' },
       drops(crop.water),
-      el('span', {}, `${number(crop.climate.minC)}–${number(crop.climate.maxC)} °C`),
+      el('span', {}, `${number(crop.climate.minC)} a ${number(crop.climate.maxC)} °C`),
       crop.climate.hatesRain ? el('span', { class: 'wk-chuva' }, icon('sol-nuvem'), CROP_STAT.rain) : null,
     ),
   )
@@ -134,8 +136,12 @@ export function cropsSection(): HTMLElement {
       note(SECTION_TEXT.culturas.profitNote),
     ),
     paper(
-      heading3(CROP_ROLES_TITLE, 'semente-milho'),
-      bullets(NAMED_ROLES.map((role) => el('span', {}, roleTag(role), ' ', CROP_ROLE_GUIDE[role]))),
+      heading3(CROP_ROLES.title, 'semente-milho'),
+      el('p', {}, CROP_ROLES.intro),
+      bullets(
+        NAMED_ROLES.map((role) => el('span', {}, el('b', {}, roleTag(role)), ' ', CROP_ROLE_GUIDE[role])),
+        CROP_ROLES.search,
+      ),
     ),
     list,
     pair(
@@ -148,7 +154,7 @@ export function cropsSection(): HTMLElement {
         heading3(SEEDS.title, 'caixote-sementes'),
         bullets([
           SEEDS.start(reis(STARTING_REIS), starting),
-          SEEDS.crate(crate.basicUpToLevel, crate.dailyKinds, crate.dailyRoleKinds, crate.dailyStock),
+          SEEDS.crate(crate.basicUpToLevel, crate.dailyKinds + crate.dailyRoleKinds, crate.dailyStock),
           seeAlso(SEEDS.climate, SECTION.weather, GUIDE_SECTION.clima.title),
         ]),
       ),

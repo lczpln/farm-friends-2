@@ -134,7 +134,8 @@ export const CROP_STAT = {
   seed: 'Semente',
   sell: 'Venda/un.',
   units: 'Unidades',
-  harvest: 'Colheita',
+  /** The word of the seed's receipt in the game. */
+  harvest: 'Rende',
   xp: 'XP',
   profitPerHour: 'Lucro por hora',
   xpPerHour: 'XP por hora',
@@ -145,21 +146,29 @@ export const CROP_STAT = {
   rain: 'Não gosta de chuva',
 } as const
 
-export const CROP_ROLES_TITLE = 'Qual semente escolher'
-/** What each kind of crop is good for (#324), beside the others of the same Nível; its name is `CROP_ROLE_LOOK`'s. The quick ones read as balanced. */
+export const CROP_ROLES = {
+  title: 'Qual semente escolher',
+  intro:
+    'Toda semente tem uma etiqueta, aqui e no jogo, que diz no que ela é melhor. Use a etiqueta para escolher entre sementes do mesmo nível: em geral, uma semente de nível mais alto rende mais, seja qual for a etiqueta.',
+  search: 'escolher semente etiqueta',
+} as const
+/**
+ * What each kind of crop is good for (#324), beside the others of the same Nível, in the words of the seed's "i" in the
+ * game; its name is `CROP_ROLE_LOOK`'s. The quick ones read as balanced.
+ */
 export const CROP_ROLE_GUIDE: Record<Exclude<CropRole, 'fast'>, string> = {
   steady:
-    'Réis e XP na medida. Quanto mais rápida, menos ela paga em cada colheita, mas você colhe mais vezes. Na dúvida, escolha a que fica pronta quando você volta.',
-  slow: 'É a que mais paga em cada colheita, mas demora mais para crescer. Boa para plantar quando você vai demorar a voltar.',
-  xp: 'Rende um pouco menos em dinheiro e mais em XP. Boa para subir de nível.',
+    'Réis e XP na medida. A que fica pronta antes paga menos por colheita, mas você colhe mais vezes. Na dúvida, escolha a que fica pronta quando você volta.',
+  slow: 'Demora e paga mais em cada colheita. Boa para plantar quando você só volta bem mais tarde.',
+  xp: 'Paga menos réis e dá mais XP. Boa para subir de nível.',
 }
 
 export const NUMBERS_TITLE = 'Para quem gosta de números'
 
 export const WATER_LABEL: Record<WaterNeed, string> = {
-  low: 'pouca água',
-  medium: 'água média',
-  high: 'muita água',
+  low: 'Água baixa',
+  medium: 'Água média',
+  high: 'Água alta',
 }
 
 export const WATERING = {
@@ -173,8 +182,8 @@ export const WATERING = {
 export const SEEDS = {
   title: 'Sementes',
   start: (reis: string, seeds: string): string => `Você começa com ${reis}, além de ${seeds}.`,
-  crate: (basic: number, steady: number, others: number, stock: number): string =>
-    `Compre sementes no caixote da Tia Lurdinha, ao lado da porteira da fazenda, a qualquer hora. As sementes até o nível ${basic} têm estoque infinito. Das demais, chegam todo dia até ${steady} equilibradas e até ${others} das outras, com ${stock} unidades de cada.`,
+  crate: (basic: number, kinds: number, stock: number): string =>
+    `Compre sementes no caixote da Tia Lurdinha, ao lado da porteira da fazenda, a qualquer hora. As sementes até o nível ${basic} têm estoque infinito. Das demais, chegam até ${kinds} por dia, sorteadas entre as que você já liberou, com ${stock} unidades de cada.`,
   climate: 'Cada cultura tem uma temperatura ideal; fora dela, cresce mais devagar. Veja como funciona em ',
 } as const
 

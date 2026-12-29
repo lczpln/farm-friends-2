@@ -27,6 +27,12 @@ export function pulseFeel(scene: Phaser.Scene, targets: readonly Scalable[], bas
   })
 }
 
+/** Something comes in from another size and settles: a key grown from nothing, a slip that lands from a little nearer. */
+export function popFeel(scene: Phaser.Scene, target: Scalable, look: { from: number; ms: number }): void {
+  if (prefersReducedMotion()) return
+  scene.tweens.add({ targets: target, scale: { from: look.from, to: 1 }, duration: look.ms, ease: 'Back.easeOut' })
+}
+
 /** When a count starts rolling and how long it rolls (ms). */
 export interface CountTiming {
   delayMs: number
