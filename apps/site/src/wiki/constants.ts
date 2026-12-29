@@ -106,6 +106,7 @@ export const SECTION = {
   fishing: 'pesca',
   animals: 'bichos',
   village: 'vila',
+  horses: 'cavalos',
   friends: 'amigos',
   theft: 'roubo',
   places: 'lugares',

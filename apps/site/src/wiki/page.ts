@@ -12,6 +12,7 @@ import { decorationsSection } from './views/decorationsView'
 import { farmsSection } from './views/farmsView'
 import { fishingSection } from './views/fishingView'
 import { friendsSection } from './views/friendsView'
+import { horsesSection } from './views/horsesView'
 import { mineSection } from './views/mineView'
 import { placesSection } from './views/placesView'
 import { repairsSection } from './views/repairsView'
@@ -46,6 +47,7 @@ const SECTIONS: readonly (() => HTMLElement)[] = [
   fishingSection,
   animalsSection,
   villageSection,
+  horsesSection,
   friendsSection,
   theftSection,
   placesSection,

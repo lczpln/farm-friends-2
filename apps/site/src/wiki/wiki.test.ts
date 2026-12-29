@@ -23,6 +23,8 @@ import {
   FORGE_UPGRADES,
   GOAT_NIVEL,
   GARDEN_STEPS,
+  HORSES,
+  HORSE_WHISTLE,
   OVEN,
   STOVE,
   levelSpan,
@@ -182,6 +184,8 @@ describe('timeline', () => {
     add(THEFT.minLevel, UNLOCK.theft)
     add(COW_NIVEL, UNLOCK.cow)
     add(GOAT_NIVEL, UNLOCK.goat)
+    for (const horse of HORSES) add(horse.nivel, UNLOCK.horse(horse.name, horse.kind))
+    add(HORSE_WHISTLE.nivel, HORSE_WHISTLE.name)
     for (const piece of DECORATION)
       if (!piece.fairOnly) add(piece.nivel, CARPENTRY.decoration(piece.name, !!piece.season))
     for (const row of repairRows()) add(row.nivel, CARPENTRY.chip(row.name))

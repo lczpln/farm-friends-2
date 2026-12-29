@@ -12,6 +12,8 @@ import {
   GARDEN_STEPS,
   COW_NIVEL,
   GOAT_NIVEL,
+  HORSES,
+  HORSE_WHISTLE,
   MINE_OPEN_LEVEL,
   ORCHARD,
   FISHING_SHOP,
@@ -89,6 +91,10 @@ function worldUnlocks(level: number): Unlock[] {
     if (machine.nivel === level) out.push({ icon: machine.icon, label: UNLOCK.recipe(machine.name) })
   for (const dish of [...stoveDishes, ...ovenDishes])
     if (dish.level === level) out.push({ icon: dish.product, label: UNLOCK.dish(dish.name) })
+  for (const horse of HORSES)
+    if (horse.nivel === level)
+      out.push({ icon: 'cavalo', key: horse.id, label: UNLOCK.horse(horse.name, horse.kind) })
+  if (level === HORSE_WHISTLE.nivel) out.push({ icon: HORSE_WHISTLE.itemId, label: HORSE_WHISTLE.name })
   if (level === COW_NIVEL) out.push({ icon: 'leite', label: UNLOCK.cow })
   if (level === GOAT_NIVEL) out.push({ icon: 'leite-de-cabra', label: UNLOCK.goat })
   for (const offer of FISHING_SHOP) {
