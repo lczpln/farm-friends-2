@@ -60,7 +60,6 @@ const GUILHERME_LOOK: CharacterLook = {
     { item: 'camisa-xadrez', variant: 'flanela' },
     { item: 'flanela' },
     { item: 'cabelo-ondulado' },
-    { item: 'sobrancelhas' },
     { item: 'barbicha' },
   ],
 }

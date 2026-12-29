@@ -831,30 +831,9 @@
     "bands": 1,
     "outline": false
    },
-   "sobrancelhas-*": {
-    "material": "plain",
-    "values": {
-     "amplitude": 0,
-     "brightness": -0.14
-    },
-    "light": {
-     "contrast": 0,
-     "self": 0
-    },
-    "dither": {
-     "bands": 0
-    },
-    "bands": 1,
-    "outline": false
-   },
    "barbicha-b-*": {
     "values": {
      "brightness": -0.12
-    }
-   },
-   "barbicha-m-*": {
-    "values": {
-     "brightness": 0.02
     }
    },
    "barbicha": {
@@ -897,16 +876,6 @@
     },
     "bands": 4,
     "outline": true
-   },
-   "barbicha-g-*": {
-    "values": {
-     "brightness": 0.02
-    }
-   },
-   "barbicha-lado-boca": {
-    "values": {
-     "brightness": 0.02
-    }
    }
   },
   "snap": [
@@ -994,7 +963,6 @@
       ],
       "slots": [
        "barbicha-a-e",
-       "barbicha-m-e",
        "barbicha-b-e"
       ],
       "size": [
@@ -1011,8 +979,7 @@
        "face.bigode-e-y"
       ],
       "slots": [
-       "barbicha-f-e",
-       "barbicha-g-e"
+       "barbicha-f-e"
       ],
       "size": [
        2,
@@ -1136,7 +1103,6 @@
       ],
       "slots": [
        "barbicha-a-d",
-       "barbicha-m-d",
        "barbicha-b-d"
       ],
       "size": [
@@ -1153,8 +1119,7 @@
        "face.bigode-d-y"
       ],
       "slots": [
-       "barbicha-f-d",
-       "barbicha-g-d"
+       "barbicha-f-d"
       ],
       "size": [
        2,
@@ -1222,8 +1187,7 @@
      {
       "at": "face.bigode",
       "slots": [
-       "barbicha-lado",
-       "barbicha-lado-boca"
+       "barbicha-lado"
       ],
       "aside": [
        0.65,
@@ -1233,34 +1197,6 @@
      {
       "slots": [
        "lenco*bolinha"
-      ]
-     },
-     {
-      "at": "face.olho-e",
-      "cell": [
-       "face.olho-e-x",
-       "face.olho-e-y"
-      ],
-      "slots": [
-       "sobrancelhas-b-e"
-      ],
-      "size": [
-       2,
-       3
-      ]
-     },
-     {
-      "at": "face.olho-d",
-      "cell": [
-       "face.olho-d-x",
-       "face.olho-d-y"
-      ],
-      "slots": [
-       "sobrancelhas-b-d"
-      ],
-      "size": [
-       2,
-       3
       ]
      }
     ]
@@ -2304,8 +2240,7 @@
   "jaleco-wilso",
   "flanela",
   "cabelo-ondulado",
-  "barbicha",
-  "sobrancelhas"
+  "barbicha"
  ],
  "variants": {
   "morena": {

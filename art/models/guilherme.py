@@ -1,5 +1,5 @@
 """Guilherme's own pieces (Lucas 2026-12-29: drawn from the real Guilherme), on the man's body: a flannel worn open at the
-neck over a black T-shirt with its sleeves down to the wrists, full wavy hair swept to the side, a thin moustache and a
+neck over a black T-shirt with its sleeves down to the wrists, full wavy hair swept to the side, a moustache and a
 goatee. He thinks he is a horse, but looks like anybody (Lucas): nothing of him is a joke. Like the other villagers' wear,
 reusable by players later. personagem.py builds them with the body.
 """
@@ -21,14 +21,12 @@ SLEEVE_RUNG = (0.0, 0.062, 0.12)
 OPEN_LOW_Z = 1.5
 OPEN_HALF_WIDTH = 0.125
 
-# half a goatee in cells, from the nose outwards: a thin moustache (a) a little wider than the mouth (m), the tuft under the lip
-# and the chin (b); and what is left of the moustache and the mouth on the far side of a face in three quarters (f, g). More
-# of it would lie past the edge of the face with no outline, so the snap of characters/homem.json shows each only where it
-# belongs, and nothing in cells in a profile (Lucas 2026-12-29: it looked broken from some sides)
-GOATEE = ("aaa", "mm.", "b..", "bbb", "bb.")
-GOATEE_FAR = ("f", "g")
-# a brow low over the eye: its inner end never the higher, which would read as fear
-BROW = (".bbb",)
+# half a goatee in cells, from the nose outwards: a full moustache (a), a row of skin and the chin (b); and what is left of the
+# moustache on the far side of a face in three quarters (f). More of it would lie past the edge of the face with no outline, so
+# the snap of characters/homem.json shows each only where it belongs, and nothing in cells in a profile (Lucas 2026-12-29: it
+# looked broken from some sides). No mouth and no brows: nobody in the game has them
+GOATEE = ("aaa", "aa.", "...", "bbb", "bb.")
+GOATEE_FAR = ("f", "f")
 
 
 def flannel(arm, b, bones, arm_top, cloth):
@@ -70,17 +68,16 @@ def flannel(arm, b, bones, arm_top, cloth):
 
 
 def goatee(arm, places):
-    """A thin moustache and a goatee, the cheeks and the jaw clean; and the brows."""
+    """A moustache and a goatee, the cheeks and the jaw clean."""
     cut = Cut(arm, "barbicha")
     # in three quarters the tuft is a body too, so its far side has an outline
     cut.strand([on_jaw(0, -0.55, 0.0), on_jaw(0, -0.65, 0.04), on_jaw(0, -0.74, 0.02)], 0.34, 0.12, tip=0.8, root=0.5, n=8)
-    # in profile all of it is: the moustache and the mouth keep to the line of the face, only the tuft stands out
+    # in profile all of it is: the moustache keeps to the line of the face, only the tuft stands out
     cut.strand([on_jaw(-0.36, -0.36, 0.05), on_jaw(-0.16, -0.31, 0.07), on_jaw(0.16, -0.31, 0.07), on_jaw(0.36, -0.36, 0.05)], 0.14, 0.08, "lado", tip=0.8, root=0.8, n=12)
-    cut.strand([on_jaw(-0.22, -0.43, 0.03), on_jaw(0, -0.44, 0.04), on_jaw(0.22, -0.43, 0.03)], 0.12, 0.05, "lado-boca", tip=0.9, root=0.9, n=8)
     cut.strand([on_jaw(0, -0.55, 0.0), on_jaw(0, -0.72, 0.05), hang(0, -0.70, -0.88)], 0.44, 0.14, "lado", tip=0.8, root=0.4, n=8)
     for side, _ in SIDES:
-        for name, place, rows, first in (("barbicha", "bigode", GOATEE, (1, 0)), ("barbicha", "bigode", GOATEE_FAR, (1, 0)), ("sobrancelhas", "olho", BROW, (1, 2))):
-            for mesh in cell_marks(places[f"{place}-{side}"], side, name, rows, first):
+        for rows in (GOATEE, GOATEE_FAR):
+            for mesh in cell_marks(places[f"bigode-{side}"], side, "barbicha", rows, (1, 0)):
                 on_head(mesh, arm)
 
 
