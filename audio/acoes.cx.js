@@ -67,7 +67,7 @@ sfx("bau_fechar", { norm: -10, fx: [reverb({ size: 0.3, mix: 0.14 })] }, rangido
   at(0.19, toc(820, { vol: 0.4 })))
 // A garden fence board landing a cell out (#139): a light wooden knock on a soft earth thud, a little grit.
 sfx("cerca_toc", { norm: -11, fx: [reverb({ size: 0.3, mix: 0.12 })] }, toc(380, { vol: 0.55 }),
-  baque(115, { body: 0.02, body: 0.08, crack: 0.03, cutoff: 1200, vol: 0.6 }),
+  baque(115, { body: 0.02, decay: 0.07, crack: 0.03, cutoff: 1200, vol: 0.6 }),
   at(0.02, noise({ color: "pink", dur: 0.06, env: [0.002, 0.03, 0.05, 0.03], filter: { type: "lp", cutoff: 2200 }, vol: 0.15 })))
 // Lying down: cloth/straw rustle + a contented low sigh.
 sfx("deitar", { norm: -14, fx: [reverb({ size: 0.4, mix: 0.15 })] },
