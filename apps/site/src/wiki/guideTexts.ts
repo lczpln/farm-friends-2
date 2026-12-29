@@ -172,7 +172,7 @@ export const BUILDINGS = {
   /** "1 barra de cobre" vs "5 barras de cobre", while wood and loose stone stay uncountable. */
   material: (qty: number, formatted: string, name: string): string => {
     const lower = name.toLowerCase()
-    return `${formatted} ${qty === 1 ? lower : lower.replace(/^(barra|minério) /, '$1s ').replace(/^diamante$/, 'diamantes')}`
+    return `${formatted} ${qty === 1 ? lower : lower.replace(/^(barra|minério) /, '$1s ').replace(/^(diamante|ametista|cenoura)$/, '$1s')}`
   },
   title: 'Construções',
   garden: (cols: number, rows: number): string =>
@@ -330,6 +330,25 @@ export const DECORATE = {
   gateTrail: 'Quem passa pela Trilha também vê os enfeites da sua porteira.',
   gateConfetti: (piece: string): string => `A ${piece} solta confete quando alguém passa.`,
   catalogue: 'Enfeites da carpintaria',
+} as const
+
+/** The rare gate decorations. */
+export const RARES = {
+  title: 'Enfeites raros',
+  intro: (most: number): string =>
+    `Estes ninguém vende. Eles também vão só na porteira, e dá para ter até ${most} de cada, um para cada lado. Ninho, só um.`,
+  head: ['Enfeite', 'Como conseguir'],
+  fish: (spots: readonly string[] | undefined, oneIn: string): string =>
+    `Vem na linha junto com o peixe, ${spots ? `só no ${spots.join(' ou no ')}` : 'em qualquer água'}: mais ou menos um a cada ${oneIn} peixes pescados.`,
+  craft: (level: number, cost: string, hour: string): string =>
+    `A partir do nível ${level}, a Dona Cida faz por ${cost}. Peça na aba Enfeites da forja ou do mural dela: chega pelo correio às ${hour}.`,
+  horseshoe: (carrots: string, stars: number): string =>
+    `O Guilherme troca por ${carrots} de ${stars} estrelas, com quem já tem um cavalo dele.`,
+  nest: (hour: number, oneIn: number): string =>
+    `Um joão-de-barro pode aparecer às ${hour}h, depois de um dia de chuva na sua fazenda: uma chance em ${oneIn} a cada manhã dessas. Deixe o poste do meio da porteira livre, sem enfeite no lado direito.`,
+  keep: 'Não dá para vender nem dar de presente.',
+  fishing: 'Às vezes um enfeite raro vem na linha junto com o peixe. Veja quais em ',
+  search: 'raro raros premio ganhar conseguir porteira',
 } as const
 
 export const FRIENDS = {

@@ -2,10 +2,15 @@ import {
   HORSES,
   HORSE_REFUSAL,
   HORSE_WHISTLE,
+  HORSESHOE_SWAP,
+  countOf,
   horseBuyBlock,
+  horseshoeBlock,
   horseSheet,
   isHorseId,
   MAP_ID,
+  RARE_ID,
+  raresOwned,
   ownsWhistle,
   shopPriceFor,
   STABLE_LINES,
@@ -13,12 +18,14 @@ import {
   whistleBuyBlock,
   type HorseId,
   type HorseRefusal,
+  type StableAction,
   type StableReply,
   type StableRequest,
 } from '@ff2/shared'
 import { SOUND } from '../constants/audio'
-import { HORSE_LOOK, STABLE_PICTURE, STABLE_TEXT, WHISTLE_TEXT } from '../constants/horses'
+import { HORSE_LOOK, HORSESHOE_SHOW, STABLE_PICTURE, STABLE_TEXT, WHISTLE_TEXT } from '../constants/horses'
 import { SHOP_TEXT } from '../constants/shop'
+import { MONEY_FLIGHT } from '../constants/ui'
 import { STALL_TEXT } from '../constants/village'
 import { CharacterSheets } from '../entities/characterSheets'
 import { shopFeedback } from '../farm/shopFeedback'
@@ -26,14 +33,18 @@ import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import { buyDeal } from '../ui/bag/perkPrice'
 import { levelLock } from '../ui/bag/shopModel'
-import type { BagAction, BagEntry, BagPoint, BagView } from '../ui/BagPanel'
+import type { BagAction, BagEntry, BagLine, BagPoint, BagView } from '../ui/BagPanel'
 import { formatReis } from '../ui/formatReis'
+import type { FlyingIcons, ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { NpcTalk } from './NpcTalk'
 import type { StallTrade } from './StallTrade'
 
 export interface GuilhermeStableParts {
   shop: StallTrade['parts']
   talk: NpcTalk
+  flying: FlyingIcons
+  /** His head on the screen. */
+  head: () => ScreenPoint | undefined
   /** Runs once the player is out of the saddle: a horse is bought, taken and left on foot. */
   offSaddle: (run: () => void) => void
 }
@@ -57,17 +68,26 @@ export class GuilhermeStable {
       title: () => STABLE_TEXT.tab,
       heading: STABLE_TEXT.heading,
       emptyTitle: STABLE_TEXT.empty,
-      entries: () => [...HORSES.map(({ id }) => this.horseEntry(id)), this.whistleEntry()],
+      entries: () => [...HORSES.map(({ id }) => this.horseEntry(id)), this.whistleEntry(), HORSESHOE_ENTRY],
       nameOf: ({ itemId }) => {
         if (!isHorseId(itemId)) return undefined
         const { kind, name } = horseSheet(itemId)
         return `${kind} ${name}`
       },
-      descriptionOf: ({ itemId }) =>
-        isHorseId(itemId) ? STABLE_TEXT.speed(horseSheet(itemId).speed).toUpperCase() : STABLE_TEXT.whistle,
-      dealOf: ({ itemId }) => buyDeal(store.doc, priceOf(itemId), store.now()),
-      detailsOf: ({ itemId }) => this.ownDetails(itemId)?.map((row) => [row]),
-      actionOf: ({ itemId }) => (isHorseId(itemId) ? this.horseAction(itemId) : this.whistleAction()),
+      descriptionOf: ({ itemId }) => {
+        if (isHorseshoe(itemId)) return STABLE_TEXT.horseshoe.use
+        return isHorseId(itemId) ? STABLE_TEXT.speed(horseSheet(itemId).speed).toUpperCase() : STABLE_TEXT.whistle
+      },
+      dealOf: ({ itemId }) =>
+        isHorseshoe(itemId)
+          ? { kind: 'note', words: STABLE_TEXT.horseshoe.use }
+          : buyDeal(store.doc, priceOf(itemId), store.now()),
+      detailsOf: ({ itemId }) =>
+        isHorseshoe(itemId) ? this.horseshoeDetails() : this.ownDetails(itemId)?.map((row) => [row]),
+      actionOf: ({ itemId }) => {
+        if (isHorseshoe(itemId)) return this.horseshoeAction()
+        return isHorseId(itemId) ? this.horseAction(itemId) : this.whistleAction()
+      },
     }
     onRoomMessage<StableReply>(room, STABLE_MSG.result, (reply) => this.answered(reply))
     // An answer lost with the connection never comes.
@@ -170,6 +190,29 @@ export class GuilhermeStable {
     return this.buyAction(block, HORSE_WHISTLE, { action: 'buyWhistle' }, explain)
   }
 
+  private horseshoeDetails(): readonly BagLine[] {
+    const { itemId, quality, qty } = HORSESHOE_SWAP
+    const held = countOf(this.parts.shop.store.doc.inventory, itemId, quality)
+    return [[{ icon: itemId }, { text: `${held}/${qty}`, warn: held < qty }], [STABLE_TEXT.horseshoe.stars(quality)]]
+  }
+
+  private horseshoeAction(): BagAction {
+    const { store, bag } = this.parts.shop
+    const { swap, needsHorse, most, missing } = STABLE_TEXT.horseshoe
+    switch (horseshoeBlock(store.doc)) {
+      case null:
+        return { label: swap, run: (_qty, cell) => this.ask({ action: 'swapHorseshoe' }, 0, cell) }
+      case HORSE_REFUSAL.needsHorse:
+        return { label: needsHorse, locked: true, disabled: true }
+      case HORSE_REFUSAL.horseshoeMost:
+        return { label: most(raresOwned(store.doc, RARE_ID.horseshoe)), disabled: true }
+      case HORSE_REFUSAL.notEnoughCarrots:
+        return { label: missing, disabled: true }
+      default:
+        return { label: SHOP_TEXT.full, disabled: true, onDisabled: () => bag.refuseFull() }
+    }
+  }
+
   private buyAction(
     block: HorseRefusal | null,
     { nivel, reis }: { nivel: number; reis: number },
@@ -198,15 +241,16 @@ export class GuilhermeStable {
   private ask(request: StableRequest, price = 0, cell?: BagPoint): void {
     if (this.pending) return
     const { room, bag } = this.parts.shop
-    this.pending = { price, ...(request.action === 'buyWhistle' && { cell }) }
-    if (price > 0) bag.awaitTrade()
+    const goesToBag = GOES_TO_BAG.has(request.action)
+    this.pending = { price, ...(goesToBag && { cell }) }
+    if (price > 0 || goesToBag) bag.awaitTrade()
     else bag.close()
     const send = () => {
       if (sendIfOpen(room, STABLE_MSG.ask, request)) return
       this.pending = undefined
       bag.tradeRefused()
     }
-    if (request.action === 'buyWhistle') send()
+    if (goesToBag) send()
     else this.parts.offSaddle(send)
   }
 
@@ -227,6 +271,7 @@ export class GuilhermeStable {
       return bag.refresh()
     }
     store.changed()
+    if (request.action === 'swapHorseshoe') return this.showSwap(cell)
     if (bag.isShowing(this.view)) bag.close()
     if (request.action === 'buy') {
       hud.showChange(-price)
@@ -234,6 +279,33 @@ export class GuilhermeStable {
       this.say([STABLE_LINES.horse[request.horse], STABLE_LINES.bought])
     } else if (request.action === 'leave') this.say(STABLE_LINES.left)
     else this.say(wasFar ? STABLE_LINES.called : STABLE_LINES.horse[request.horse])
+  }
+
+  /** The carrots go to him, and the horseshoe comes back to the Bolsa. */
+  private showSwap(cell: BagPoint | undefined): void {
+    const { shop, flying, head } = this.parts
+    const { bag, audio, toast } = shop
+    bag.tradeDone()
+    bag.refresh()
+    const him = () => head() ?? bag.buttonMouth()
+    let flown: number = HORSESHOE_SHOW.carrots
+    const land = () => {
+      if (--flown > 0) return
+      audio.play(SOUND.anvil)
+      flying.fly(
+        RARE_ID.horseshoe,
+        him(),
+        () => bag.buttonMouth(),
+        1,
+        () => {
+          bag.pulseButton()
+          audio.play(SOUND.buy)
+          toast.show(STABLE_TEXT.horseshoe.taken, RARE_ID.horseshoe)
+        },
+        MONEY_FLIGHT,
+      )
+    }
+    flying.fly(HORSESHOE_SWAP.itemId, cell ?? bag.buttonMouth(), him, HORSESHOE_SHOW.carrots, land, MONEY_FLIGHT)
   }
 
   private refused(refusal: HorseRefusal): void {
@@ -253,5 +325,10 @@ export class GuilhermeStable {
     this.parts.talk.say(GUILHERME, lines)
   }
 }
+
+const isHorseshoe = (itemId: string): boolean => itemId === RARE_ID.horseshoe
+const HORSESHOE_ENTRY: BagEntry = { itemId: RARE_ID.horseshoe, quality: 0, qty: 0, label: '' }
+/** What is handed over the counter: it flies to the Bolsa from its cell. The rest closes the sheet. */
+const GOES_TO_BAG: ReadonlySet<StableAction> = new Set(['buyWhistle', 'swapHorseshoe'])
 
 const priceOf = (itemId: string): number => (isHorseId(itemId) ? horseSheet(itemId).reis : HORSE_WHISTLE.reis)

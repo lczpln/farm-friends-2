@@ -1,5 +1,5 @@
-import { footAnchor, placedShape } from './footAnchor'
-import { ZONE_KIND } from '../constants/reach'
+import { footAnchor, isTiedToGate, placedShape } from './footAnchor'
+import { FARM_PIECE, ZONE_KIND } from '../constants/reach'
 import { BUILD_ID } from '../constants/builds'
 import { GARDEN_START, fieldZoneOrigin } from '../farming/garden'
 import { gardenPiece, gardenBica, gardenOrigin, moveFieldZone } from './gardenLayout'
@@ -71,7 +71,15 @@ export function placedMapPiece(map: GameMap, placed: PlacedPiece): MapPiece {
     piece: placed.frame,
     position: { x, y },
     footprint: shape.map((point) => ({ x: x + point.x, y: y + point.y })),
+    ...(isTiedToGate(placed.frame) && { onRight: isRightOfGate(map, placed.position) }),
   }
+}
+
+/** Whether the gate goes on to the left of this spot of it. */
+export function isRightOfGate(map: GameMap, spot: Vec2): boolean {
+  return map.pieces.some(
+    ({ piece, position }) => piece === FARM_PIECE.gate && position.y === spot.y && position.x < spot.x,
+  )
 }
 
 /** The map's pieces as the layout has them: moved ones at their new foot, and the placed ones of this map after them. */

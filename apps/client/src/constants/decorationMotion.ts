@@ -38,6 +38,7 @@ export const WIND_DRIVEN: ReadonlySet<DecorationId> = new Set([
   'porteira-sao-joao',
   'porteira-folia',
   'porteira-ipe',
+  'porteira-sino',
 ])
 export const RIDE: Readonly<
   Partial<Record<DecorationId, { cycle: CharacterCycle; x: number; y: number; slope?: number; travel?: number }>>

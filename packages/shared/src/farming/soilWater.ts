@@ -34,6 +34,8 @@ export interface SoilHour {
   grow?: GrowthHour
   /** A storm over the farm ended as this hour began (#305): the wind it blew with, cells per hour east and south. */
   stormPassed?: StormWind
+  /** It is dawn and it rained on the farm since the last one (`isWetDawn`). */
+  wetDawn?: true
 }
 
 /** The wind of a storm's last hour, toward east (u) and south (v) in cells per hour. */

@@ -172,6 +172,18 @@ it was drawn by the same artist as that house.
   and, if it moves or lights, gets a line in `GATE_LOOKS` (client `constants/gateDecorations.ts`): each step is a preset of its piece
   (`vento-1`.., `noite-0`.. with the lamps lit), so it keeps its own light; `farm/DecorationMotion` plays it on the farm and the trail.
   Each lit bulb needs its own pool in `PIECE_LIGHTS`, or the night darkens it. `farm/GateConfetti` greets who comes by the Carnaval mask.
+  What stands on the gate's outer post (`GateLook.onPost`) has drawings of its own for the right side (`direita...`): ask `gateFrame`, never build the name.
+  Its icon is drawn from the front, never the leaning piece shrunk, so the ten read as one set (critic).
+- Rare gate decorations (Lucas 2026-12-29, shared `constants/rares.ts`, PlayerDoc v46): nobody sells them (`Decoration.isRare`, so Tio's shop, his level-up
+  badge and the wiki's catalogue leave them out: `isMadeByCedinho`). At most `RARE_MOST` of each, wherever they are: every way of getting one
+  asks `mayHaveAnother`, which counts the Bolsa, the Baú, the gate, what is on order and the mailbox. How each comes:
+  - Fishing (sino, carranca): everything a landed fish brings besides itself is one line in `CATCH_PRIZES` (`fishing/catchPrizes.ts`), for
+    any prize, never a rule of its own (Lucas: one system). The server's last roll of the cast draws it (`CastLine.prize`), it is lost
+    with the fish, goes over the Bolsa's limit when the fish took the last slot, and shows after the fish (`FishingSpot.showPrize`).
+  - Dona Cida (lampião): `FORGE_CRAFTS` (`village/forgeCraft.ts`), her Enfeites tab (`village/CidaCrafts`) at the anvil or on the board, `VILLAGE_MSG.forgeCraft`; it comes by mail.
+  - Guilherme (ferradura): `HORSESHOE_SWAP`, the stable's action `swapHorseshoe`. It moves no horse, so the sheet stays open.
+  - The nest: `decoration/nest.ts`, by the farm's `tick`. `SoilHour.wetDawn` marks each dawn after a rainy day, so an offline farm gets it too;
+    only when the gate's right piece is free (its left post is the middle one).
 - Calendar (Lucas 2026-12-29: one central system for what is seasonal): every date of the year lives in shared `calendar/gameCalendar.ts`
   (`SEASONS`, `IPE_BLOOM`, `FAIR_ROTATION`; Brasília days, a span may cross the new year). Shop, fair, wiki and what blooms ask it (`isSeasonOn`,
   `isWithin`, `fairTurn`) and write no date or month of their own; the wiki says the dates by `calendarWords.ts`. A new season is one line there. (The
@@ -253,7 +265,7 @@ it was drawn by the same artist as that house.
   day and floor, ore by `oreOdds`, size by chance; hits by ore, size and pickaxe, `hitsToBreak`; Lucas 2026-12-26); client `mine/MineRocks` + `mine/MineMining`
   (farm WildWork, blows as `mine-hit`, ore hop + "+N cobre"). Every ore sells (`ORE_SELL_PRICE`: more per energy than plain
   stone, kept under the newest seed's, `orePrice.test.ts`), every bar too (`BAR_SELL_PRICE`: its ore + Dona Cida's fee + at most a tenth; Lucas 2026-12-27: at
-  Danilo's and the gate's stall; not at Tia Lurdinha's), and so do the gems of floors 16-30 (`GEM_SELL_PRICE`, amethyst and topaz only for selling; diamonds also forge the diamond tools, a band alone at most a third of a casual day, Lucas 2026-12-26). A pickaxe too weak for
+  Danilo's and the gate's stall; not at Tia Lurdinha's), and so do the gems of floors 16-30 (`GEM_SELL_PRICE`, topaz only for selling; diamonds also forge the diamond tools and amethysts the crystal lantern of the gate, a band alone at most a third of a casual day, Lucas 2026-12-26). A pickaxe too weak for
   the ore (#182, shared `pickaxeForOre`: silver bronze Nível 10, gold and amethyst prata Nível 22, topaz and diamond ouro Nível 41) spends nothing: the pickaxe bounces back
   (`WEAK_PICKAXE_FEEL`, `Player.bounceBack`), the rock jolts, and the feedback event `toolMissing` shows a `ui/kit/PaperNote`
   'Precisa de cobre|prata|ouro' (as the trees, Lucas 2026-12-18) with the pickaxe's icon over the rock, shrinking away.
@@ -313,7 +325,7 @@ it was drawn by the same artist as that house.
   fee per bar at once (`SMELT_FEE`, `smeltPrice`, Lucas 2026-12-26: small, so she never works for free).
   The bars come in the mailbox. Ores have their own icons (#188).
 - Orders come by mail (Lucas 2026-12-27, shared `mail/parcels.ts`): all that is ordered from an NPC and comes later (Ana's rods and
-  baits, Dona Cida's tools and bars) is in the farm's mailbox at 05:00 Brasília, as the village opens (`parcelDay`), in one envelope
+  baits, Dona Cida's tools, bars and crafts) is in the farm's mailbox at 05:00 Brasília, as the village opens (`parcelDay`), in one envelope
   per NPC and day; Danilo's midnight round brings only the NPCs' news. The farm `tick` runs `deliverParcels`; a new kind of order is one more
   queue there, never a way of its own. `claimOrder` takes one thing or all: what the Bolsa has no room for waits in the envelope
   for as long as it takes; a `Parcel` with `tier` is a forged tool, which takes no slot and counts as ordered until taken

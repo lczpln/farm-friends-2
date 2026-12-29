@@ -13,6 +13,11 @@ export const FORGE_PIECE = 'forja'
 /** The forge's bubble and Bolsa tab: the copper bar, what the forge works (#170). */
 export const FORGE_ICON = 'barra-cobre'
 
+const SHORT_OF: Readonly<Record<string, string>> = {
+  [ORE_ITEM_ID.diamond]: 'Faltam diamantes',
+  [ORE_ITEM_ID.amethyst]: 'Faltam ametistas',
+}
+
 /** Dona Cida's forge (#170): the Bolsa's 'Forja' tab, one slot per tool, with the next tier on its receipt. */
 export const FORGE_TEXT = {
   tab: 'Forja',
@@ -20,7 +25,7 @@ export const FORGE_TEXT = {
   heading: 'Ferramentas',
   lowBalance: 'Faltam réis',
   /** What the tier is made of is short: bars, or the diamond tools' gems. */
-  needMaterial: (itemId: string) => (itemId === ORE_ITEM_ID.diamond ? 'Faltam diamantes' : 'Faltam barras'),
+  needMaterial: (itemId: string) => SHORT_OF[itemId] ?? 'Faltam barras',
   /** "Regador de cobre": the tool at a tier. */
   toolAt: forgedToolName,
   forge: 'Forjar',
@@ -86,6 +91,16 @@ export const FORGE_FEEL = {
   },
   /** The fire's bloom picture (BLOOM_LOOK.forge): punched to `peak` x its scale at the strike, back over `peakMs`, gone by `ms`. */
   flare: { scale: 1.4, peak: 1.5, peakMs: 120, alpha: 1, ms: 320 },
+} as const
+
+/** What she makes besides tools: the 'Enfeites' tab. */
+export const CRAFT_TEXT = {
+  tab: 'Enfeites',
+  heading: 'Enfeites de encomenda',
+  hint: 'Brilha à noite',
+  most: (owned: number) => `Você já tem ${owned}`,
+  /** One line, so the paper stays clear of the sheet's X; its icon says what comes. */
+  ordered: (isToday: boolean) => `Chega ${isToday ? 'hoje' : 'amanhã'} às 5h`,
 } as const
 
 /** The Fundir tab's icon: copper ore, what goes in (#173). */

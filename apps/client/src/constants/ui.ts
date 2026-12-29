@@ -4,9 +4,10 @@ import { atDensity, BAR_ITEM_ID, FENCE_ITEM, HORSES } from '@ff2/shared'
 import { BAG_SHEET_ART, NOTICE_ART } from './entryArt'
 /**
  * Where notices hang (the toast): under the HUD's lowest piece, the sun/moon clock at the top right
- * (margin 4 + coin pill 15 + gap 2 + clock 20 at density 1), so a wide notice never covers it (Lucas, 2026-12-11).
+ * (margin 4 + coin pill 15 + gap 2 + clock 20 at density 1), so a wide notice never covers it (Lucas, 2026-12-11), and one line
+ * of it ends clear of a shop sheet's heading.
  */
-export const NOTICE_TOP = atDensity(45)
+export const NOTICE_TOP = atDensity(43)
 
 /** Screen UI drawn over the world (art px of the game canvas, fixed to the camera; sizes designed at density 1). */
 

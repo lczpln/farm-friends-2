@@ -1,7 +1,7 @@
 import type { SeasonId } from '../calendar/gameCalendar'
 import { FENCE_ITEM, type FenceItemId } from '../constants/fence'
 
-export type DecorationFamily = 'Pequenos' | 'Médios' | 'Grandes' | 'Sazonais' | 'Feira'
+export type DecorationFamily = 'Pequenos' | 'Médios' | 'Grandes' | 'Sazonais' | 'Raras' | 'Feira'
 export type DecorationEffect = 'mexe' | 'som' | 'toque' | 'luz'
 
 function piece<Id extends string>(
@@ -13,7 +13,14 @@ function piece<Id extends string>(
   effects: readonly DecorationEffect[] = [],
   season?: SeasonId,
 ) {
-  return { id, name, family, nivel, reis, effects, season, fairOnly: family === 'Feira' } as const
+  const isRare = family === 'Raras'
+  return { id, name, family, nivel, reis, effects, season, fairOnly: family === 'Feira', isRare } as const
+}
+
+const NOT_FOR_SALE = { nivel: 1, reis: 0 } as const
+
+function rare<Id extends string>(id: Id, name: string, effects: readonly DecorationEffect[]) {
+  return piece(id, name, 'Raras', NOT_FOR_SALE.nivel, NOT_FOR_SALE.reis, effects)
 }
 
 /**
@@ -75,6 +82,13 @@ export const DECORATION = [
   piece('porteira-folia', 'estandarte de Reis', 'Sazonais', 9, 1_500, ['mexe'], 'folia-de-reis'),
   piece('porteira-ipe', 'coroa de ipê', 'Sazonais', 10, 2_500, ['mexe'], 'primavera'),
 
+  // Tied to the gate too, and never for sale: each has its own way to come (`rares.ts`), approved by Lucas 2026-12-29.
+  rare('porteira-sino', 'sino de bambu', ['mexe']),
+  rare('porteira-carranca', 'carranca do rio', ['luz']),
+  rare('porteira-lampiao', 'lampião de cristal', ['luz']),
+  rare('porteira-ferradura', 'ferradura da sorte', ['mexe']),
+  rare('porteira-ninho', 'ninho de joão-de-barro', ['mexe']),
+
   // The order of the fair's eight-week rotation (#281).
   piece('galo-de-barro', 'galo de barro', 'Feira', 4, 350, ['som']),
   piece('fitas-do-bonfim', 'fitas do Bonfim', 'Feira', 5, 450, ['mexe']),
@@ -120,6 +134,11 @@ export const GATE_DECORATIONS: ReadonlySet<DecorationId> = new Set([
   'porteira-natal',
   'porteira-folia',
   'porteira-ipe',
+  'porteira-sino',
+  'porteira-carranca',
+  'porteira-lampiao',
+  'porteira-ferradura',
+  'porteira-ninho',
 ])
 
 const byId = new Map<string, Decoration>(DECORATION.map((piece) => [piece.id, piece]))

@@ -29,8 +29,8 @@ export const SILVER_ORE_SELL_PRICE = 50
 export const GOLD_ORE_SELL_PRICE = 2_000
 
 /**
- * The gems (Lucas 2026-12-26): amethyst and topaz are only for selling, the diamond also makes the forge's last tools
- * (Lucas 2026-12-27). Same rule as gold: the best rock of each pays less per energy
+ * The gems (Lucas 2026-12-26) are for selling; the diamond also makes the forge's last tools (Lucas 2026-12-27) and the
+ * amethyst the gate's crystal lantern (`village/forgeCraft`, 2026-12-29). Same rule as gold: the best rock of each pays less per energy
  * than a harvest of the newest seed at the Nível its pickaxe opens (orePrice.test.ts).
  */
 export const GEM_SELL_PRICE = { amethyst: 2_400, topaz: 3_600, diamond: 8_000 } as const

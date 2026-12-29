@@ -56,6 +56,14 @@ describe('createPlayerDoc', () => {
 })
 
 describe('upgradePlayerDoc', () => {
+  it('gives a v45 save an empty list of crafts at the forge and leaves her other orders alone', () => {
+    const doc = playedDoc()
+    doc.forge.orders = [{ tool: 'enxada', tier: 1, day: 20_000 }]
+    const forge: Partial<typeof doc.forge> = { ...doc.forge }
+    delete forge.crafts
+    expect(upgradePlayerDoc({ ...doc, v: 45, forge })).toEqual(doc)
+  })
+
   it('starts a v33 save with nobody muted and keeps the mutes made since (#662)', () => {
     const doc = playedDoc()
     const old: Record<string, unknown> = { ...doc, v: 33 }
