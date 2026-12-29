@@ -6,7 +6,9 @@ import { cropById } from '../items/catalogue'
 import type { EpochMs, PlayerDoc, PlayerId } from '../player/PlayerDoc'
 import { brazilDay } from '../time/brazilTime'
 import { countToday, countToward } from './dailyCount'
+import type { TheftScene } from '../village/theftLetters'
 import { addReputation } from './reputation'
+import { theftScenes } from './theft'
 
 /** The good luck powder between friends (#359): the owner's side runs as a farm command, so their client replays it. */
 
@@ -55,14 +57,36 @@ export function checkLuck(owner: FarmContext, friend: PlayerDoc, u: number, v: n
   return plantLuckRefusal(owner, u, v) ?? luckOutlook(owner.doc.id, received, friend, owner.now).block
 }
 
-/** The powder lands on the owner's plant. */
-export function blessPlot(owner: FarmContext, u: number, v: number): LuckRefusal | null {
+/** The powder lands on the owner's plant; away, Danilo tells them which friend it was. */
+export function blessPlot(
+  owner: FarmContext,
+  u: number,
+  v: number,
+  friendName: string,
+  ownerAway: boolean,
+  sky?: readonly TheftScene[],
+): LuckRefusal | null {
   const refusal = plantLuckRefusal(owner, u, v)
   if (refusal) return refusal
   if (countToday(owner.doc.luck.received, owner.now) >= LUCK.perFarmDay) return LUCK_REFUSAL.farmLimit
   tileOf(owner, u, v).crop!.lucky = true
   countToward(owner.doc.luck.received, owner.now)
+  if (ownerAway) noteLuck(owner.doc, friendName, theftScenes(owner, sky))
   return null
+}
+
+/** One line per friend: another plant adds to its count, and to what Danilo saw. */
+function noteLuck(doc: PlayerDoc, name: string, seen: readonly TheftScene[]): void {
+  let note = doc.luck.whileAway.find((line) => line.name === name)
+  if (!note) doc.luck.whileAway.push((note = { name, qty: 0 }))
+  note.qty++
+  const scenes = new Set([...(note.scenes ?? []), ...seen])
+  if (scenes.size > 0) note.scenes = [...scenes]
+}
+
+/** Danilo's note was read: its lines about the powder are gone. */
+export function readLuckNote(doc: PlayerDoc): void {
+  doc.luck.whileAway = []
 }
 
 /** The friend's side: one throw less on that farm today, and the day's first one, wherever it was, is good for their name. */

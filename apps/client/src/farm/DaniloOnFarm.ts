@@ -2,11 +2,12 @@ import {
   DANILO_LINES,
   DANILO_LOOK,
   DANILO_NAME,
-  drawTheftLetter,
+  drawAwayLetter,
   FARM_MSG,
   type DaniloSaidMessage,
   type NpcView,
   type Payout,
+  type LuckNote,
   type TheftNote,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
@@ -46,7 +47,9 @@ interface DaniloParts {
   readNote: () => void
   /** His lines on who took what from the plots while the owner was away (#191); none for a visitor. */
   theftLines: () => readonly TheftNote[]
-  /** Tells the server the thefts note was read. */
+  /** His lines on which friends threw good luck powder meanwhile (#359); none for a visitor. */
+  luckLines: () => readonly LuckNote[]
+  /** Tells the server the note on thefts and help was read. */
   readThefts: () => void
   /** The shipping box's picture on the map (it squashes as he empties it). */
   box: Phaser.GameObjects.Image | undefined
@@ -190,7 +193,7 @@ export class DaniloOnFarm implements NameNeighbour {
     if (!this.notesAllowed || this.speaking || this.isHere) return
     const payout = this.parts.payout()
     if (!payout || payout.seen) {
-      this.openTheftsNote()
+      this.openAwayNote()
       return
     }
     this.showPayout(payout, () => this.parts.readNote())
@@ -205,11 +208,11 @@ export class DaniloOnFarm implements NameNeighbour {
     })
   }
 
-  /** Who took what while the owner was away (#191), in one of his letters: after the payout's note. */
-  private openTheftsNote(): void {
-    const lines = theftLosses(this.parts.theftLines())
-    if (lines.length === 0) return
-    this.note.show({ words: drawTheftLetter(lines, Math.random), lines }, () => this.parts.readThefts())
+  /** Who took what (#191) and who helped (#359) while the owner was away, in one letter: after the payout's note. */
+  private openAwayNote(): void {
+    const news = { losses: theftLosses(this.parts.theftLines()), luck: this.parts.luckLines() }
+    if (news.losses.length + news.luck.length === 0) return
+    this.note.show({ words: drawAwayLetter(news, Math.random), news }, () => this.parts.readThefts())
   }
 
   private onSaid(said: DaniloSaidMessage): void {

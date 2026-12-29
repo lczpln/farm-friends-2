@@ -375,7 +375,17 @@ describe('upgradePlayerDoc', () => {
     const doc = playedDoc()
     const v46: Record<string, unknown> = { ...doc, v: 46 }
     delete v46.luck
-    expect(upgradePlayerDoc(v46)).toEqual({ ...doc, luck: { thrown: {}, received: { day: 0, count: 0 } } })
+    expect(upgradePlayerDoc(v46)).toEqual({
+      ...doc,
+      luck: { thrown: {}, received: { day: 0, count: 0 }, whileAway: [] },
+    })
+  })
+
+  it('upgrades a version 47 doc: no powder noted for Danilo yet', () => {
+    const v47 = { ...playedDoc(), v: 47 }
+    const luck: Record<string, unknown> = { ...v47.luck }
+    delete luck.whileAway
+    expect(upgradePlayerDoc({ ...v47, luck })).toEqual(playedDoc())
   })
 
   it('starts v40 farms with no werewolf encounter', () => {

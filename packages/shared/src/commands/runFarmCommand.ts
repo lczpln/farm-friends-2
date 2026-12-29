@@ -54,7 +54,7 @@ import { growWilds } from '../wilds/wildGrowth'
 import { cutWild, type CutResult } from '../wilds/wilds'
 import { plantTree } from '../wilds/treePlanting'
 import { advanceTour, skipTour } from '../tour/firstDayTour'
-import { blessPlot } from '../social/luck'
+import { blessPlot, readLuckNote } from '../social/luck'
 import { readTheftNote, robMilk, robNest, robPlot, type StolenUnit } from '../social/theft'
 import { settleBuilds } from '../builds/builds'
 import { FARM_COMMAND, type FarmCommand } from './farmCommand'
@@ -209,6 +209,7 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return ALLOWED
     case FARM_COMMAND.readThefts:
       readTheftNote(ctx.doc)
+      readLuckNote(ctx.doc)
       return ALLOWED
     case FARM_COMMAND.readBuild:
       if (ctx.doc.buildDeliveries?.[0]?.startedAt === command.startedAt) ctx.doc.buildDeliveries.shift()
@@ -229,7 +230,7 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return typeof result === 'string' ? { refusal: result } : { refusal: null, stolen: result }
     }
     case FARM_COMMAND.blessed:
-      return outcome(blessPlot(ctx, command.u, command.v))
+      return outcome(blessPlot(ctx, command.u, command.v, command.friend, command.away, command.sky))
     case FARM_COMMAND.alimentar:
       return outcome(feedAnimal(ctx.doc, command.target))
     case FARM_COMMAND.prensar:

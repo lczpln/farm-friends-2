@@ -302,6 +302,12 @@ export interface BlessedCommand {
   type: typeof FARM_COMMAND.blessed
   u: number
   v: number
+  /** The friend's character name. */
+  friend: string
+  /** The owner was not on the farm: Danilo's note tells them who it was. */
+  away: boolean
+  /** What the sky was like, as the server read it, for Danilo's letter. */
+  sky?: TheftScene[]
 }
 
 /** What a player may send. */

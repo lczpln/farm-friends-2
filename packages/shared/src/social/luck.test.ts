@@ -15,6 +15,7 @@ import { cropById } from '../items/catalogue'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { tileKey, type PlayerDoc } from '../player/PlayerDoc'
 import { blessPlot, checkLuck, creditLuck, LUCK_REFUSAL, luckOutlook } from './luck'
+import { THEFT_SCENE } from '../village/theftLetters'
 import { reputationOf } from './reputation'
 import { robPlot } from './theft'
 
@@ -52,7 +53,7 @@ function growingFarm(count: number, random = () => 0.999): FarmContext {
 
 /** The friend throws it on (u, 1), as the room does. */
 function throwLuck(owner: FarmContext, friend: PlayerDoc, u: number): string | null {
-  const refusal = checkLuck(owner, friend, u, 1) ?? blessPlot(owner, u, 1)
+  const refusal = checkLuck(owner, friend, u, 1) ?? blessPlot(owner, u, 1, 'Rosa', false)
   if (!refusal) creditLuck(friend, owner.doc.id, owner.now)
   return refusal
 }
@@ -74,15 +75,15 @@ describe('good luck powder between friends (#359)', () => {
     const plain = growingFarm(1)
     expect(harvestPlot({ ...plain, now: RIPE }, 0, 1)).toMatchObject({ quality: 0 })
     const lucky = growingFarm(2)
-    blessPlot(lucky, 0, 1)
-    blessPlot(lucky, 1, 1)
+    blessPlot(lucky, 0, 1, 'Rosa', false)
+    blessPlot(lucky, 1, 1, 'Rosa', false)
     const ripe = { ...lucky, now: RIPE }
     expect(harvestPlot(ripe, 0, 1)).toMatchObject({ quality: LUCK.minStars })
     expect(robPlot(ripe, 1, 1, 'Rosa', false)).toMatchObject({ quality: LUCK.minStars })
     const bestDice = () => 0
     const best = growingFarm(2, bestDice)
     best.doc.progress.level = 30
-    blessPlot(best, 0, 1)
+    blessPlot(best, 0, 1, 'Rosa', false)
     const [blessed, untouched] = [0, 1].map((u) => harvestPlot({ ...best, now: RIPE }, u, 1))
     expect(untouched).toMatchObject({ quality: expect.toSatisfy((stars: number) => stars > LUCK.minStars) })
     expect(blessed).toMatchObject({ quality: (untouched as { quality: number }).quality })
@@ -134,10 +135,29 @@ describe('good luck powder between friends (#359)', () => {
   it("replays on the owner's screen as the server ran it", () => {
     const server = growingFarm(1)
     const screen = { ...server, doc: JSON.parse(JSON.stringify(server.doc)) as PlayerDoc }
-    const { outcome, applied } = executeFarmCommand(server, { type: FARM_COMMAND.blessed, u: 0, v: 1 }, T0)
+    const { outcome, applied } = executeFarmCommand(
+      server,
+      { type: FARM_COMMAND.blessed, u: 0, v: 1, friend: 'Rosa', away: true },
+      T0,
+    )
     expect(outcome.refusal).toBeNull()
     replayFarmCommand(screen, applied)
     expect(screen.doc.tiles).toEqual(server.doc.tiles)
     expect(screen.doc.luck).toEqual(server.doc.luck)
+  })
+
+  it('keeps for Danilo who threw it while the owner was away, a line for each friend, until the note is read', () => {
+    const farm = growingFarm(4)
+    blessPlot(farm, 0, 1, 'Rosa', false)
+    expect(farm.doc.luck.whileAway).toEqual([])
+    blessPlot(farm, 1, 1, 'Rosa', true)
+    blessPlot(farm, 2, 1, 'Rosa', true, [THEFT_SCENE.rain])
+    blessPlot(farm, 3, 1, 'Caio', true)
+    expect(farm.doc.luck.whileAway).toEqual([
+      { name: 'Rosa', qty: 2, scenes: [THEFT_SCENE.rain] },
+      { name: 'Caio', qty: 1 },
+    ])
+    executeFarmCommand(farm, { type: FARM_COMMAND.readThefts }, T0)
+    expect(farm.doc.luck.whileAway).toEqual([])
   })
 })

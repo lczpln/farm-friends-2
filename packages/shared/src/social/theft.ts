@@ -237,8 +237,8 @@ export function robMilk(
   return recordLoss(owner, thiefName, ownerAway ? theftScenes(owner, sky) : null, milk)
 }
 
-/** What Danilo may tell of a theft now: the hour, the sky and whether a dog was there to see it. */
-function theftScenes({ doc, now }: FarmContext, sky: readonly TheftScene[] = []): TheftScene[] {
+/** What Danilo may tell of a visit now: the hour, the sky and whether a dog was there to see it. */
+export function theftScenes({ doc, now }: FarmContext, sky: readonly TheftScene[] = []): TheftScene[] {
   const scenes = [...sky]
   if (isBrazilNight(now)) scenes.push(THEFT_SCENE.night)
   if (repairLevelOf(doc, REPAIR_ID.casinha) > 0) scenes.push(THEFT_SCENE.dog)

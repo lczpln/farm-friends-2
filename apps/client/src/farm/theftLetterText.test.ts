@@ -1,6 +1,13 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { THEFT_LETTERS, THEMED_THEFT_LETTERS } from '@ff2/shared'
+import {
+  GOOD_LETTERS,
+  MIXED_LETTERS,
+  THEFT_LETTERS,
+  THEMED_GOOD_LETTERS,
+  THEMED_MIXED_LETTERS,
+  THEMED_THEFT_LETTERS,
+} from '@ff2/shared'
 import { expect, it } from 'vitest'
 import { DANILO_NOTE_LOOK } from '../constants/danilo'
 import type { AtelierFontData } from '../ui/atelierFont'
@@ -21,7 +28,13 @@ const widthOf = (line: string): number =>
 /** More rows than this and the paper outgrows a small phone. */
 const MAX_ROWS = 7
 
-it.each([...THEFT_LETTERS, ...THEMED_THEFT_LETTERS])('fits "$opening"', ({ opening, closing }) => {
+const LETTERS = [
+  ...[...THEFT_LETTERS, ...THEMED_THEFT_LETTERS],
+  ...[...GOOD_LETTERS, ...THEMED_GOOD_LETTERS],
+  ...[...MIXED_LETTERS, ...THEMED_MIXED_LETTERS],
+]
+
+it.each(LETTERS)('fits "$opening"', ({ opening, closing }) => {
   const rows = [opening, closing].flatMap((text) => wrapEvenly(text, widthOf, DANILO_NOTE_LOOK.textWidth))
   expect(rows.length).toBeLessThanOrEqual(MAX_ROWS)
   const words = [opening, closing].join(' ')

@@ -1178,7 +1178,19 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     const refusal =
       checkPlace(estufa ? this.estufa : this.map, farmer, { type: FARM_COMMAND.harvest, u, v }, POSITION_SLACK_TILES) ??
       checkLuck(ctx, friend, u, v) ??
-      this.apply({ type: FARM_COMMAND.blessed, u, v }, undefined, undefined, estufa).refusal
+      this.apply(
+        {
+          type: FARM_COMMAND.blessed,
+          u,
+          v,
+          friend: farmer.name,
+          away: !this.ownerClient(),
+          sky: this.sky.theftScenes(),
+        },
+        undefined,
+        undefined,
+        estufa,
+      ).refusal
     if (refusal) return refuse(refusal)
     creditLuck(friend, this.ownerId, now)
     this.deps.store.markPlayerDirty(friend.id)
