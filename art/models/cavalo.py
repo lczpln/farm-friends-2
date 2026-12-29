@@ -40,18 +40,22 @@ BUILDS = {
         hind=dict(x=0.28, y=0.54, hip=1.0, knee=0.53, r=(0.28, 0.17, 0.145)),
         hoof=0.17, tuft=True, seat=(0.0, 1.55),
     ),
-    # Cleiton, the colt: all legs, a small round barrel, ears too long for him and a mane that still stands like a brush
+    # Cleiton, the colt: still all legs, with big joints on them, a head too big for him, a short thick mane that stands on
+    # end and falls over his eyes, and a chestnut coat with white over it
     "cleiton": dict(
-        size=1.14, mane="brush", star="star", nostril=-0.03, bow=42,
-        body=[(0.66, 1.56, 0.16, 0.18), (0.6, 1.55, 0.34, 0.34), (0.42, 1.51, 0.46, 0.43), (0.12, 1.47, 0.48, 0.43),
-              (-0.16, 1.47, 0.48, 0.43), (-0.4, 1.51, 0.43, 0.42), (-0.6, 1.56, 0.34, 0.36), (-0.7, 1.58, 0.18, 0.2)],
-        neck=[(-0.38, 1.64, 0.31, 0.36), (-0.54, 1.88, 0.27, 0.3), (-0.64, 2.1, 0.24, 0.26), (-0.7, 2.24, 0.21, 0.22)],
-        head=[(-0.54, 2.32, 0.2, 0.23), (-0.68, 2.34, 0.33, 0.35), (-0.9, 2.27, 0.34, 0.35), (-1.1, 2.15, 0.26, 0.26)],
-        muzzle=[(-1.04, 2.18, 0.245, 0.25), (-1.2, 2.08, 0.245, 0.22), (-1.32, 2.02, 0.21, 0.17), (-1.38, 2.0, 0.12, 0.09)],
-        poll=(-0.66, 2.46), eye=(0.29, -1.02, 2.31), ear=0.4,
-        front=dict(x=0.24, y=-0.4, hip=1.4, knee=0.74, r=(0.18, 0.13, 0.105)),
-        hind=dict(x=0.25, y=0.44, hip=1.42, knee=0.78, r=(0.23, 0.135, 0.105)),
-        hoof=0.13, tuft=False, seat=(0.0, 1.89),
+        size=1.21, mane="colt", nostril=-0.03, bow=30, joints=1.3,
+        body=[(0.8, 1.42, 0.18, 0.2), (0.72, 1.41, 0.37, 0.37), (0.5, 1.38, 0.47, 0.45), (0.15, 1.34, 0.46, 0.42),
+              (-0.16, 1.33, 0.47, 0.44), (-0.45, 1.36, 0.45, 0.46), (-0.66, 1.41, 0.37, 0.41), (-0.78, 1.44, 0.2, 0.23)],
+        neck=[(-0.42, 1.53, 0.35, 0.42), (-0.64, 1.77, 0.31, 0.36), (-0.79, 1.99, 0.27, 0.31), (-0.86, 2.13, 0.23, 0.25)],
+        head=[(-0.69, 2.2, 0.2, 0.24), (-0.84, 2.22, 0.35, 0.38), (-1.08, 2.13, 0.36, 0.38), (-1.29, 1.99, 0.27, 0.28)],
+        muzzle=[(-1.24, 2.02, 0.26, 0.265), (-1.4, 1.9, 0.265, 0.245), (-1.53, 1.83, 0.235, 0.195), (-1.6, 1.8, 0.13, 0.1)],
+        poll=(-0.82, 2.36), eye=(0.3, -1.21, 2.2), ear=0.28,
+        front=dict(x=0.25, y=-0.46, hip=1.24, knee=0.68, r=(0.21, 0.13, 0.1)),
+        hind=dict(x=0.26, y=0.54, hip=1.26, knee=0.74, r=(0.28, 0.135, 0.1)),
+        hoof=0.135, tuft=False, seat=(0.0, 1.74),
+        # white over the rump, and down both shoulders, in another shape on each side
+        patches=[((0.05, 0.84, 1.62), (0.8, 0.42, 0.56)), ((0.45, -0.5, 1.66), (0.6, 0.26, 0.58)),
+                 ((-0.45, -0.62, 1.86), (0.6, 0.24, 0.5))],
     ),
     # Jurandir, the Mangalarga: long in the leg, the neck arched and held high, dapples over the barrel, a tail to the ground
     "jurandir": dict(
@@ -172,6 +176,8 @@ def model(arm, b):
     hair(arm, b)
     if b.get("dapples"):
         dapples(arm, b)
+    for i, (at, reach) in enumerate(b.get("patches", ())):
+        patch(arm, i, Vector(at), reach)
     tack(arm, b)
 
 
@@ -181,7 +187,12 @@ def legs(arm, b):
         x, y = sx * q["x"], q["y"]
         top, knee, foot = q["r"]
         bind(capsule(f"coxa.{leg}", (x, y, q["hip"]), (x, y, q["knee"]), top, knee, "pelo"), arm, f"up.{leg}")
-        bind(capsule(f"canela.{leg}", (x, y, q["knee"]), (x, y, 0.3), knee, foot, "pelo"), arm, f"low.{leg}")
+        bind(capsule(f"canela.{leg}", (x, y, q["knee"]), (x, y, 0.3), knee, foot, "meia" if "joints" in b else "pelo"), arm, f"low.{leg}")
+        if "joints" in b:
+            # a young horse's: the knee and the hock stand out of a thin leg, the hock to the back
+            back = 0.0 if leg[0] == "f" else 0.05
+            bind(ellipsoid(f"junta.{leg}", (foot * b["joints"], foot * b["joints"] * 1.1, foot * b["joints"] * 1.35),
+                           (x, y + back, q["knee"]), "meia", 10, 8), arm, f"low.{leg}")
         bind(capsule(f"meia.{leg}", (x, y, 0.32), (x, y, 0.16), foot + 0.012, foot + (0.045 if b["tuft"] else 0.015), "meia"),
              arm, f"low.{leg}")
         hoof = b["hoof"]
@@ -204,6 +215,8 @@ def face(arm, b):
     # a blaze down the middle of the face, a hair over the skull; or only a star on the forehead
     if "star" not in b:
         blaze = [(y - high * 0.32, z + high * 0.86, 0.1, 0.06) for y, z, _, high in b["head"][1:]]
+        if b.get("mane") == "colt":
+            blaze[0] = tuple((p + q) / 2 for p, q in zip(*blaze[:2]))          # its first half is under the mop
         bind(sweep("estrela", blaze, "estrela", 10), arm, "head")
     elif b["star"]:
         y, z, _, high = b["head"][2]
@@ -212,8 +225,8 @@ def face(arm, b):
 
 def hair(arm, b):
     """The mane in locks along the crest, falling to both sides, a forelock between the ears and the tail."""
-    if b.get("mane") == "brush":
-        return brush(arm, b)
+    if b.get("mane") == "colt":
+        return colt_hair(arm, b)
     long = 1.0 if b.get("mane") == "long" else 0.0
     crest = b["neck"]
     locks = 6
@@ -244,21 +257,31 @@ def hair(arm, b):
     bind(capsule("cauda.ponta", (0, y + 0.27, z - 0.4), (0, y + 0.22, z - 0.86), 0.2, 0.07, "cauda", 10), arm, "tail.tip")
 
 
-def brush(arm, b):
-    """A colt's hair: short and on end from the withers to the brow, and a tail like a duster."""
+def colt_hair(arm, b):
+    """A colt's hair: short and thick, on end along the crest and tipping over to both sides, a mop over the brow and a
+    tail like a duster."""
     crest = b["neck"] + [(b["poll"][0] - 0.06, b["poll"][1], 0.2, 0.1)]
-    tufts = 9
+    tufts = 8
     for i in range(tufts):
         t = i / (tufts - 1) * (len(crest) - 1)
         k = min(int(t), len(crest) - 2)
-        y, z, _, high = (p + (q - p) * (t - k) for p, q in zip(crest[k], crest[k + 1]))
-        root = Vector((0, y + high * 0.62, z + high * 0.66))
-        up = Vector((0, 0.17, 0.27 if i % 2 else 0.18))
-        bind(capsule(f"crina.{i}", root, root + up, 0.16, 0.08, "crina", 8), arm, "mane")
+        y, z, wide, high = (p + (q - p) * (t - k) for p, q in zip(crest[k], crest[k + 1]))
+        root = Vector((0, y + high * 0.6, z + high * 0.64))
+        tall = 0.3 if i % 2 else 0.2
+        bind(capsule(f"crina.{i}", root, root + Vector((0, tall * 0.55, tall * 0.85)), 0.2, 0.11, "crina", 8), arm, "mane")
+        for sx in (1, -1):
+            side = Vector((sx * (wide * 0.95 + 0.04), y + high * 0.5, z + high * (0.12 if i % 2 else 0.34)))
+            bind(capsule(f"mecha.{i}.{sx}", root + Vector((sx * 0.08, 0.02, 0.06)), side, 0.17, 0.08, "crina", 8), arm, "mane")
+    poll_y, poll_z = b["poll"]
+    (_, brow_z, _, brow_h) = b["head"][2]
+    bind(ellipsoid("topete.raiz", (0.2, 0.2, 0.17), (0, poll_y, poll_z + 0.14), "crina", 10, 8), arm, "head")
+    for x, drop in ((-0.13, 0.0), (0.02, 0.1), (0.15, -0.02)):
+        bind(capsule(f"topete.{x}", (x * 0.6, poll_y - 0.04, poll_z + 0.18), (x * 1.3, poll_y - 0.27, brow_z + brow_h - drop + 0.1), 0.14, 0.08, "crina", 8),
+             arm, "fringe")
     y, z = b["body"][0][:2]
-    bind(capsule("cauda.raiz", (0, y - 0.05, z + 0.12), (0, y + 0.18, z + 0.02), 0.08, 0.12, "cauda", 10), arm, "tail")
-    bind(capsule("cauda.meio", (0, y + 0.18, z + 0.02), (0, y + 0.24, z - 0.2), 0.12, 0.15, "cauda", 10), arm, "tail")
-    bind(capsule("cauda.ponta", (0, y + 0.24, z - 0.2), (0, y + 0.2, z - 0.5), 0.15, 0.07, "cauda", 10), arm, "tail.tip")
+    bind(capsule("cauda.raiz", (0, y - 0.05, z + 0.12), (0, y + 0.18, z + 0.02), 0.09, 0.15, "cauda", 10), arm, "tail")
+    bind(capsule("cauda.meio", (0, y + 0.18, z + 0.02), (0, y + 0.25, z - 0.25), 0.15, 0.18, "cauda", 10), arm, "tail")
+    bind(capsule("cauda.ponta", (0, y + 0.25, z - 0.25), (0, y + 0.2, z - 0.62), 0.18, 0.07, "cauda", 10), arm, "tail.tip")
 
 
 # Where a grey's dapples lie on each side: along the barrel (y, before its size) and how far up round it (degrees)
@@ -276,6 +299,26 @@ def dapples(arm, b):
             at = Vector((sx * math.cos(a) * wide, y, z + math.sin(a) * high))
             r = 0.1 if i % 3 else 0.13
             bind(ellipsoid(f"malha.{side}.{i}", (0.035, r, r), at, "malha", 8, 6), arm, "body")
+
+
+def patch(arm, i, at, reach):
+    """White over the coat: what of the body, neck and thighs lies within `reach` (x, y, z) of `at`, a hair further out."""
+    for source in [o for o in bpy.data.objects if o.name.split(".")[0] in ("tronco", "pescoco", "coxa")]:
+        bm = bmesh.new()
+        bm.from_mesh(source.data)
+        bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=4, use_grid_fill=True)
+        bm.normal_update()
+        for v in bm.verts:
+            v.co += v.normal * 0.014
+        off = [f for f in bm.faces if sum(((c - a) / r) ** 2 for c, a, r in zip(f.calc_center_median(), at, reach)) > 1]
+        bmesh.ops.delete(bm, geom=off, context="FACES")
+        if bm.faces:
+            bind(link(f"mancha.{i}.{source.name}", bm, "mancha"), arm, BONE_OF[source.name.split(".")[0]](source.name))
+        else:
+            bm.free()
+
+
+BONE_OF = {"tronco": lambda _: "body", "pescoco": lambda _: "neck", "coxa": lambda name: f"up.{name.split('.')[1]}"}
 
 
 def shell(name, sections, slot, y0, y1, low, out, segments=24):

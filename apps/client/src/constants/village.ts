@@ -46,7 +46,6 @@ export const NPC_HEAD_ABOVE_FOOT = { homem: 41, mulher: 39 } as const
 /** Worn items that raise the head's top, and by how much (art px, measured on the 2x sheets). */
 export const NPC_HAT_CROWN: Readonly<Record<string, number>> = {
   chapeu: 5,
-  'chapeu-desfiado': 8,
   'chapeu-pescador': 4,
   boina: 1,
   bone: 1,

@@ -1,7 +1,7 @@
 {
  "id": "cleiton",
  "label": "Cleiton, o potro",
- "note": "Guilherme's colt (#888), modelled in Blender (art/models/cavalo.py); see robson.json for the cycles ending in -frente.",
+ "note": "Guilherme's colt, a chestnut pinto (#888; redrawn for Lucas 2026-12-29), modelled in Blender (art/models/cavalo.py); see robson.json for the cycles ending in -frente.",
  "glb": {
   "file": "models/cleiton.glb",
   "unit": 17.142857,
@@ -10,16 +10,16 @@
    "pelo": {
     "material": "plain",
     "values": {
-     "color": "@palha",
-     "amplitude": 0.08,
-     "brightness": -0.01
+     "color": "@madeira",
+     "amplitude": 0.02,
+     "brightness": -0.06
     }
    },
    "focinho": {
     "material": "plain",
     "values": {
-     "color": "@madeira-escura",
-     "amplitude": 0.04,
+     "color": "@ferro",
+     "amplitude": 0.02,
      "brightness": 0.02
     }
    },
@@ -34,23 +34,22 @@
     "material": "plain",
     "values": {
      "color": "@algodao",
-     "amplitude": 0.06
+     "amplitude": 0.03,
+     "brightness": 0.04
     }
    },
    "crina": {
     "material": "plain",
     "values": {
-     "color": "@madeira-escura",
-     "amplitude": 0.08,
-     "brightness": -0.04
+     "color": "@cabelo",
+     "amplitude": 0.05
     }
    },
    "cauda": {
     "material": "plain",
     "values": {
-     "color": "@madeira-escura",
-     "amplitude": 0.08,
-     "brightness": -0.04
+     "color": "@cabelo",
+     "amplitude": 0.05
     }
    },
    "casco": {
@@ -112,6 +111,14 @@
     "material": "@madeira-escura",
     "outline": false
    },
+   "mancha": {
+    "material": "plain",
+    "values": {
+     "color": "@algodao",
+     "amplitude": 0.02,
+     "brightness": 0.04
+    }
+   },
    "molde": {
     "material": "@flor",
     "outline": false
@@ -139,7 +146,8 @@
     "on": [
      "pelo",
      "estrela",
-     "crina"
+     "crina",
+     "mancha"
     ]
    },
    "olho-d": {
@@ -163,7 +171,8 @@
     "on": [
      "pelo",
      "estrela",
-     "crina"
+     "crina",
+     "mancha"
     ]
    },
    "narina-e": {

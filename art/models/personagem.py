@@ -1254,8 +1254,7 @@ def build(name, b):
     if name == "mulher":
         patricia(arm, bones)
     else:
-        straw_hat = dict(brim_z=HAT_BRIM_Z, crown_r=HAT_CROWN_R, crown_h=HAT_CROWN_H, crown_top=HAT_CROWN_TOP, tip=tip_back, keep_above=keep_above, flat_top=flat_top)
-        guilherme(arm, b, bones, places, arm_top, CLOTH, straw_hat, BRIMMED)
+        guilherme(arm, b, bones, places, arm_top, CLOTH)
     tools(arm, bones, b["height_art"] / BODY_TOP)
     point("assento", (0, 0, HIP_Z - 0.19), arm, "hips")
     sit(arm)

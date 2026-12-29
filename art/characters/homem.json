@@ -91,47 +91,7 @@
     }
    },
    "olho-brilho-e": "@algodao",
-   "olho-brilho-d": "@algodao",
-   "chapeu-desfiado": {
-    "material": "plain",
-    "values": {
-     "color": "@palha",
-     "amplitude": 0.1,
-     "brightness": 0.02
-    }
-   },
-   "chapeu-desfiado-copa": {
-    "material": "plain",
-    "values": {
-     "color": "@palha",
-     "amplitude": 0.1,
-     "brightness": -0.12
-    }
-   },
-   "chapeu-desfiado-tranca": {
-    "material": "plain",
-    "values": {
-     "color": "@palha",
-     "amplitude": 0.1,
-     "brightness": -0.3
-    }
-   },
-   "chapeu-desfiado-fio": {
-    "material": "plain",
-    "values": {
-     "color": "@palha",
-     "amplitude": 0.1,
-     "brightness": -0.32
-    }
-   },
-   "chapeu-desfiado-fio-b": {
-    "material": "plain",
-    "values": {
-     "color": "@palha",
-     "amplitude": 0.1,
-     "brightness": -0.46
-    }
-   }
+   "olho-brilho-d": "@algodao"
   },
   "bands": {
    "botas": 3,
@@ -871,11 +831,6 @@
     "bands": 1,
     "outline": false
    },
-   "barba-rala-b-*": {
-    "values": {
-     "brightness": -0.16
-    }
-   },
    "sobrancelhas-*": {
     "material": "plain",
     "values": {
@@ -892,17 +847,9 @@
     "bands": 1,
     "outline": false
    },
-   "chapeu-desfiado-fio*": {
-    "outline": false,
-    "light": {
-     "contrast": 0,
-     "self": 0
-    },
-    "bands": 1
-   },
-   "barba-rala-c-*": {
+   "barba-rala-a-*": {
     "values": {
-     "brightness": 0.1
+     "brightness": 0.02
     }
    }
   },
@@ -976,9 +923,7 @@
        "cavanhaque-a-e",
        "bigode-b-e",
        "cavanhaque-b-e",
-       "barba-rala-a-e",
-       "barba-rala-b-e",
-       "barba-rala-c-e"
+       "barba-rala-a-e"
       ],
       "size": [
        2,
@@ -1083,9 +1028,7 @@
        "cavanhaque-a-d",
        "bigode-b-d",
        "cavanhaque-b-d",
-       "barba-rala-a-d",
-       "barba-rala-b-d",
-       "barba-rala-c-d"
+       "barba-rala-a-d"
       ],
       "size": [
        2,
@@ -2209,7 +2152,6 @@
   "cabelo-wilso",
   "jaleco-wilso",
   "flanela",
-  "chapeu-desfiado",
   "barba-rala",
   "sobrancelhas"
  ],
