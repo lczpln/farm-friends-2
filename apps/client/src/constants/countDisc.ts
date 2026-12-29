@@ -86,6 +86,9 @@ export const COUNT_LIMIT_FEEL = {
 export const COUNT_PANEL = {
   maxRows: 3,
   row: atDensity(18),
+  /** A footer's line takes half a row; the smallest paper holds three rows and one such line. */
+  rowsPerFooterLine: 0.5,
+  rowsOfFirstPaper: 3.5,
   gap: atDensity(4),
   quietAlpha: 0.6,
   /** A full line's words and count, in its mark's colour, dark enough to read on the paper. */

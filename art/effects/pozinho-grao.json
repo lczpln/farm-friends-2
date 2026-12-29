@@ -2,7 +2,7 @@
  "id": "pozinho-grao",
  "label": "Pozinho no ar",
  "note": "A pinch of the powder flying from the hands to the plant (#359): the game throws a few in an arc.",
- "frames": 4,
+ "frames": 2,
  "fps": 12,
  "burst": true,
  "canvas": [
@@ -14,23 +14,22 @@
   5
  ],
  "colors": [
-  "@algodao+2",
-  "@milho+2"
+  "@milho+1",
+  "@milho"
  ],
  "layers": [
   {
    "count": 1,
-   "life": 4,
-   "speed": [
+   "life": 2,
+   "velocity": [
     0,
     0
    ],
    "radius": [
-    2,
-    3.4,
-    2
+    1.6,
+    1.6
    ],
-   "shape": "star",
+   "shape": "dot",
    "fade": false,
    "lit": false,
    "origin": [

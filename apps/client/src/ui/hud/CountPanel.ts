@@ -130,8 +130,9 @@ export class CountPanel {
     if (rows.length === this.rows.length && rows.every(same)) return
     this.rows = rows
     this.footer.setText(footer)
-    // The weather's papers grow by a line at a time, so a footer of two lines gets the next one.
-    const paper = footer.split('\n').length - 1
+    // The weather's papers grow by a row at a time: a footer taller than what the rows leave free gets the next one.
+    const taken = rows.length + footer.split('\n').length * COUNT_PANEL.rowsPerFooterLine
+    const paper = Math.max(0, Math.ceil(taken - COUNT_PANEL.rowsOfFirstPaper))
     this.sheet.setPictures(weatherFrameScene(paper), weatherPaperScene(paper))
     rows.forEach(({ label, used, most, limit }, i) => {
       const ink = limit ? COUNT_PANEL.limitInk[limit] : MENU.card.ink

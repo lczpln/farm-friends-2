@@ -11,6 +11,8 @@ import { ACTION, type ActionId } from './interaction'
 export interface EffectArt {
   key: string
   origin: readonly [number, number]
+  /** Gives light of its own: drawn over the hour's light, so the night never dims it. */
+  glows?: true
 }
 const effect = (id: string, canvas: [number, number], ground: [number, number]): EffectArt => ({
   key: `efeito_${id}`,
@@ -61,9 +63,9 @@ export const EFFECT = {
   /** Dew glints twinkling over a plot at dawn, looped. */
   dew: effect('orvalho', [64, 32], [32, 16]),
   /** Good luck powder raining down on a plant (#359), one pinch of it in the air, and the glint of a plant that has it, looped. */
-  luckDust: effect('pozinho', [84, 92], [42, 72]),
-  luckPinch: effect('pozinho-grao', [10, 10], [5, 5]),
-  luckGlint: effect('pozinho-brilho', [64, 64], [32, 48]),
+  luckDust: { ...effect('pozinho', [84, 92], [42, 72]), glows: true },
+  luckPinch: { ...effect('pozinho-grao', [10, 10], [5, 5]), glows: true },
+  luckGlint: { ...effect('pozinho-brilho', [64, 64], [32, 48]), glows: true },
   /** A band of fog lying low, looped. */
   fog: effect('neblina', [400, 64], [200, 40]),
 } as const satisfies Record<string, EffectArt>

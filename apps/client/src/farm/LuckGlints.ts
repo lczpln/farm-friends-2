@@ -2,6 +2,7 @@ import type Phaser from 'phaser'
 import { EFFECT } from '../constants/effects'
 import { LUCK_GLINT } from '../constants/luck'
 import { addStripAnimation } from '../entities/asepriteSheet'
+import { glowingDepth } from './WorkEffects'
 
 const LOOP_FOREVER = -1
 
@@ -18,7 +19,7 @@ export class LuckGlints {
     glint
       ?.setPosition(plant.x, plant.y)
       .setScale(plant.scaleX)
-      .setDepth(plant.depth + 1)
+      .setDepth(glowingDepth(EFFECT.luckGlint, plant.depth + 1))
   }
 
   hide(key: string): void {
