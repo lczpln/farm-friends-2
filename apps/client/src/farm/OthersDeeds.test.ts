@@ -15,6 +15,7 @@ vi.mock('./WorkEffects', () => ({
     playAtPoint = playAtPoint
     playAcross = playAcross
     throwOnto = throwOnto
+    holdIn = () => {}
   },
 }))
 

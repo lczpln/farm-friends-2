@@ -1246,8 +1246,8 @@ BLESS = [cupped(-26, -100, 24, head=6, spine=2),
          cupped(-30, -114, 27, head=20, spine=6, drop=0.03),
          cupped(-10, -84, 25, head=22, spine=16, drop=0.16),
          cupped(-54, -62, 20, head=-4, spine=0, lift=0.03),
-         cupped(-64, -28, 24, head=-8, spine=-1, lift=0.05),
-         cupped(-60, -36, 18, head=-2, spine=6, drop=0.02),
+         cupped(-64, -28, 18, head=-8, spine=-1, lift=0.05),
+         cupped(-60, -36, 8, head=-2, spine=6, drop=0.02),
          cupped(-40, -30, 6, head=8, spine=5, drop=0.02),
          both(-14, -16, out=8)]
 
