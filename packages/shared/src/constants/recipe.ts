@@ -33,15 +33,19 @@ export interface Recipe<Product extends string = string> extends RecipeSheet {
   product: Product
   name: string
   ingredients: readonly Ingredient[]
+  /** How many lenha it burns. With none it never meets the fire, which stays out while it is made (Lucas 2026-12-29). */
+  lenha: number
 }
 
-/** A line of a recipe table: the dish, its numbers and the units of each ingredient. */
+const LENHA_A_DISH = 1
+
+/** A line of a recipe table: the dish, its numbers, its `lenha` where it is not one, and the units of each ingredient. */
 export function recipe<const Product extends string>(
   product: Product,
   name: string,
-  sheet: RecipeSheet,
+  sheet: RecipeSheet & Partial<Pick<Recipe, 'lenha'>>,
   units: Readonly<Record<string, number>>,
 ): Recipe<Product> {
   const ingredients = Object.entries(units).map(([itemId, units]) => ({ itemId, units }))
-  return { product, name, ...sheet, ingredients }
+  return { product, name, lenha: LENHA_A_DISH, ...sheet, ingredients }
 }

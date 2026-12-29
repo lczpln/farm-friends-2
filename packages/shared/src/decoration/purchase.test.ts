@@ -129,7 +129,10 @@ describe('weekly fair (#281)', () => {
   it('rotates in catalogue order at midnight in Brasília and wraps in both directions', () => {
     const ids = DECORATION.filter((p) => p.fairOnly).map((p) => p.id)
     expect(ids).toHaveLength(8)
-    expect(Array.from({ length: 9 }, (_, i) => fairPieceOf(FAIR_ROTATION.start + i * week).id)).toEqual([...ids, ids[0]])
+    expect(Array.from({ length: 9 }, (_, i) => fairPieceOf(FAIR_ROTATION.start + i * week).id)).toEqual([
+      ...ids,
+      ids[0],
+    ])
     expect(fairPieceOf(FAIR_ROTATION.start - 1).id).toBe(ids[7])
     expect(fairPieceOf(FAIR_ROTATION.start + week - 1).id).toBe(ids[0])
   })

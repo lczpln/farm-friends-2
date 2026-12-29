@@ -20,7 +20,7 @@ import { FEED_THROW } from '../constants/coop'
 import { OTHERS_AT_WORK } from '../constants/deeds'
 import { WORK_LOOK } from '../constants/effects'
 import { ACTION } from '../constants/interaction'
-import { MEAL_SHOW } from '../constants/meals'
+import { biteSoundOf, MEAL_SHOW } from '../constants/meals'
 import { BarnRoom } from './BarnRoom'
 import type { CoopRoom } from './CoopRoom'
 import { EatenDish } from './EatenDish'
@@ -53,7 +53,7 @@ export class OthersOnFarm {
   private readonly lids = new Map<number, Phaser.Time.TimerEvent>()
 
   constructor(private readonly parts: OthersOnFarmParts) {
-    const { deeds, refreshPlots, popCrop, scene } = parts
+    const { deeds, refreshPlots, popCrop, scene, audio } = parts
     const changesPlots = ({ action, cells, itemId, at, sessionId }: CellDeed & DoneBy) => {
       if (action === CELL_DEED.harvest) cells.forEach(popCrop)
       if (itemId) deeds.picksUp(sessionId, itemId, tileToWorld(at.x, at.y, vec2()), OTHERS_AT_WORK.smallItemScale)
@@ -85,6 +85,9 @@ export class OthersOnFarm {
       if (press) popCheese(scene, press, () => this.taken(deed))
     })
     deeds.begins(BODY_DEED.eat, (deed, loudness) => this.eats(deed, loudness))
+    deeds.changes(BODY_DEED.eat, ({ itemId }, { loudness }) => {
+      if (loudness > 0 && isDish(itemId)) audio.play(biteSoundOf(itemId), undefined, loudness)
+    })
     deeds.shows(THING_DEED.useChest, (deed, blow) => this.chestUsed(deed, blow))
   }
 

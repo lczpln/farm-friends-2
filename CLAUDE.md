@@ -678,6 +678,8 @@ it was drawn by the same artist as that house.
   behind it with the flash (`revealOf`), then the seal. He says one line at a time, over his own head (`speak`).
 - Cooking (#263, #803, Lucas 2026-12-27 and 29; docs/design/cozinha.md, forno-a-lenha.md): the yard's oven and the kitchen's stove follow
   one rule, shared `commands/cooking.ts`, with one shape of recipe (`constants/recipe.ts`, up to three ingredients). A dish burns one lenha
+  (each recipe's own `lenha`, 1 unless its line says otherwise, Lucas 2026-12-29; 0 = the fire stays out, only the sashimi, kept cheap as
+  nothing else holds it back)
   and never energy, takes the cheapest units first, of any stars, has the stars of the worst, and gives XP as it is taken out
   (`cookingXp`: the dish's `work` x the XP per energy of the newest seed, no rested bonus); every dish shares one wait between
   meals. `COMMON_FISH` is any common fish; a rarer one goes in by its own name, only in the oven. Prices and `work` were approved as a
@@ -688,7 +690,8 @@ it was drawn by the same artist as that house.
 - Eating (Lucas 2026-12-29): "Comer" closes the Bolsa at once and the farmer tosses the dish up, catches it, takes one bite and it is gone
   (`farm/MealTime` is the flow, `farm/EatenDish` the dish, cycle `comer`, numbers in `constants/meals.ts`); friends there see it too
   (`BODY_DEED.eat`). The farm waits meanwhile and what they were at goes on. Out of a bowl, a plate or a jar only the food goes up into the
-  mouth and the dish stays whole, then goes at once in two small puffs: nobody bites the china, nor does it shrink (critic). A new dish is
+  mouth and the dish stays whole, then goes at once in two small puffs: nobody bites the china, nor does it shrink (critic). The bite is heard
+  by everyone near, `morder` from the hand and `saborear` out of dishware (`biteSoundOf`). A new dish is
   served unless it joins `EATEN_FROM_HAND` or `IN_JAR`. Its icon comes from `tools/item-art` (`pratos-*`, dishware in `louca.ts`). It is held at
   16 px, where whatever stands beside the dish sticks to it: such a dish gets a second icon without that, `<id>-na-mao` (`inHandIcon`).
 - Online only (Lucas, 2026-12-07): no mode without the server, the farm included; a PWA may cache assets, nothing

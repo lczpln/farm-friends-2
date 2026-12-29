@@ -229,6 +229,32 @@ sfx("oficina_pronta", { norm: -10, fx: [reverb({ size: 0.45, mix: 0.2 })] },
 // ---- food ------------------------------------------------------------------------------
 sfx("comer", { norm: -13 }, [0, 0.16, 0.3].map((t, i) => at(t, noise({ color: "pink", dur: 0.05, env: [0.005, 0.04, 0.2, 0.03], filter: { type: "bp", cutoff: 1400 + i * 300, q: 1.5 }, vol: 0.5, seed: 470 + i }))),
   at(0.45, tone({ wave: "sine", freq: "C5", to: "E5", slide: 0.15, dur: 0.15, env: [0.02, 0.1, 0.4, 0.1], vol: 0.2 })))
+// One bite of a dish (Lucas 2026-12-29), as the teeth close: nothing harsh or wet, and both stay under `colher`.
+const BOCADO = (cutoff) => [filter({ type: "hp", cutoff: 130, q: 0.6 }), filter({ type: "lp", cutoff, q: 0.6 })]
+/** A soft puff of breath: rounded on both sides, so it never clicks. */
+const miolo = (cutoff, dur, vol, seed) => noise({ color: "pink", dur: dur * 0.3, env: [dur * 0.3, dur * 0.7, 0, dur * 0.3], filter: { type: "bp", cutoff, q: 1.2 }, vol, seed })
+/** When each crumb breaks after the snap, thinning out: [seconds, level]. */
+const MIGALHAS = [
+  [[0.031, 0.8], [0.046, 0.5], [0.071, 0.62], [0.09, 0.36], [0.122, 0.3], [0.163, 0.16]],
+  [[0.027, 0.6], [0.049, 0.78], [0.063, 0.42], [0.094, 0.45], [0.113, 0.22], [0.139, 0.25], [0.176, 0.12]],
+  [[0.036, 0.75], [0.055, 0.45], [0.078, 0.55], [0.109, 0.28], [0.15, 0.2]],
+]
+// Held in the hand (the one Lucas picked of four): a crisp crust, a snap and a few crumbs thinning out, almost no pitch. The
+// low-pass and the quiet crumbs keep it from being the bright crackle he found irritating.
+V3.forEach((i) => sfx("morder_" + (i + 1), { norm: [-12.6, -12.4, -12.4][i], fx: [filter({ type: "hp", cutoff: 220, q: 0.6 }), filter({ type: "lp", cutoff: 4300, q: 0.6 })] },
+  noise({ dur: 0.007, env: [0.002, 0.018, 0, 0.012], filter: { type: "lp", from: 4600, to: 1500, q: 0.6 }, vol: 1, seed: [800, 801, 804][i] }),
+  noise({ color: "pink", dur: 0.012, env: [0.002, 0.035, 0, 0.02], filter: { type: "lp", cutoff: 1300, q: 0.6 }, vol: 1.8, seed: [810, 811, 816][i] }),
+  at(0.012, noise({ color: "pink", dur: 0.03, env: [0.012, 0.12, 0, 0.05], filter: { type: "lp", from: 2400, to: 900, q: 0.6 }, vol: 0.45, seed: 815 + i })),
+  MIGALHAS[i].map(([t, vol], k) => at(t, noise({ dur: 0.003, env: [0.001, 0.007 + (k % 3) * 0.002, 0, 0.005], filter: { type: "bp", cutoff: [2300, 1700, 2900, 1400][(k + i) % 4], q: 0.7 }, vol: vol * 0.8, seed: 820 + i * 10 + k })))))
+// Out of a bowl, a plate or a jar ("nhom"): the lips close on it and a short warm hum falls; hardly any breath, no slurp.
+// Its body is in the partials at 500 to 1100 Hz: a phone's speaker plays nothing of the low hum.
+V3.forEach((i) => sfx("saborear_" + (i + 1), { norm: -13.4, fx: BOCADO(1500 + i * 80) },
+  tone({ wave: "sine", freq: 230 + i * 14, to: 175 + i * 10, slide: 0.05, dur: 0.02, env: [0.008, 0.05, 0, 0.03], vol: 0.25 }),
+  miolo(620 + i * 60, 0.05, 0.5, 730 + i),
+  tone({ wave: "triangle", freq: 255 + i * 20, to: [178, 200, 205][i], slide: 0.2, dur: 0.13, env: [0.022, 0.1, 0.45, 0.09], filter: { type: "lp", from: 1250, to: 380, q: 1.1 }, vol: 0.36 }),
+  tone({ wave: "sine", freq: 510 + i * 40, to: [356, 400, 410][i], slide: 0.2, dur: 0.1, env: [0.025, 0.11, 0.3, 0.08], vol: 0.4 }),
+  tone({ wave: "sine", freq: 765 + i * 60, to: [534, 600, 615][i], slide: 0.2, dur: 0.08, env: [0.022, 0.1, 0.2, 0.07], vol: 0.3 }),
+  tone({ wave: "sine", freq: 1020 + i * 80, to: [712, 800, 820][i], slide: 0.2, dur: 0.05, env: [0.02, 0.07, 0.1, 0.05], vol: 0.12 })))
 sfx("cafe", { norm: -13, fx: [reverb({ size: 0.35, mix: 0.15 })] },
   noise({ color: "pink", dur: 0.5, env: [0.05, 0.2, 0.6, 0.1], filter: { type: "bp", from: 1200, to: 2200, q: 1 }, vol: 0.35 }),
   espalhar(6, 0.45, 480, (r) => bolha(400 + r() * 400, { vol: 0.15 })),
