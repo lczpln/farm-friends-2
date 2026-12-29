@@ -274,7 +274,7 @@ export const COOKING = {
   order: 'Os dois são pedidos ao Tio Cedinho. Veja o preço em ',
   howTitle: 'Como cozinhar',
   how: [
-    'Toque no fogão ou no forno, escolha a receita e confirme. Cada prato gasta uma lenha, mas não gasta a sua energia.',
+    'Toque no fogão ou no forno, escolha a receita e confirme. A tabela mostra o que cada prato gasta, com a lenha. O que é servido cru não precisa de fogo nem de lenha. Nenhum prato gasta a sua energia.',
     'Cabe um prato por vez em cada um. Ele cozinha mesmo com o jogo fechado e espera até você tirar.',
     'Tirar o prato do fogo dá XP, e receitas mais trabalhosas dão mais. A tabela mostra o XP no nível em que a receita abre, e ele cresce com o seu nível.',
     'Milho-pipoca não serve no lugar do milho.',

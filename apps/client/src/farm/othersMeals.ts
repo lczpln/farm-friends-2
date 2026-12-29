@@ -2,7 +2,7 @@ import { BODY_DEED, isDish } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
-import { MEAL_SHOW } from '../constants/meals'
+import { biteSoundOf, MEAL_SHOW } from '../constants/meals'
 import { EatenDish } from './EatenDish'
 import type { OthersDeeds } from './OthersDeeds'
 
@@ -22,5 +22,8 @@ export function showOthersMeals(scene: Phaser.Scene, deeds: OthersDeeds, audio: 
       itemId,
     )
     if (loudness > 0) scene.time.delayedCall(MEAL_SHOW.tossMs, () => audio().play(SOUND.toolTaken, undefined, loudness))
+  })
+  deeds.changes(BODY_DEED.eat, ({ itemId }, { loudness }) => {
+    if (loudness > 0 && isDish(itemId)) audio().play(biteSoundOf(itemId), undefined, loudness)
   })
 }

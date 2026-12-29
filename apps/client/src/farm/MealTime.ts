@@ -5,7 +5,7 @@ import { SOUND } from '../constants/audio'
 import { CAMERA_RECENTRE_MS } from '../constants/camera'
 import { CHARACTER_CYCLE } from '../constants/character'
 import { HUD_ICON } from '../constants/hud'
-import { MEAL_ENERGY, MEAL_SHOW } from '../constants/meals'
+import { biteSoundOf, MEAL_ENERGY, MEAL_SHOW } from '../constants/meals'
 import type { Player } from '../entities/Player'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { BagPanel } from '../ui/BagPanel'
@@ -112,7 +112,7 @@ export class MealTime {
     scene.time.delayedCall(MEAL_SHOW.tossMs, () => ui.audio.play(SOUND.toolTaken))
     scene.time.delayedCall(MEAL_SHOW.biteMs, () => {
       player.holdPose(MEAL_SHOW.biteHoldMs)
-      ui.audio.play(SOUND.harvest)
+      ui.audio.play(biteSoundOf(dish))
       this.energyFlies(gained)
     })
     scene.time.delayedCall(MEAL_SHOW.ms + MEAL_SHOW.biteHoldMs, () => {
