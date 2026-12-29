@@ -11,6 +11,7 @@ import {
   roomFor,
   itemInfo,
   isDecorationId,
+  isTiedToGate,
   FORGE_TOOLS,
   FORGE_UPGRADES,
   ROD_TOOL,
@@ -144,7 +145,9 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
       doc.layout.placed.length === 0
     ) {
       const list = request.body.decorations
-      const animated = DECORATION.filter((d) => d.effects.some((e) => e === 'mexe') && d.id !== 'ipe-amarelo')
+      const animated = DECORATION.filter(
+        (d) => d.effects.some((e) => e === 'mexe') && d.id !== 'ipe-amarelo' && !isTiedToGate(d.id),
+      )
       const frames =
         list === '30'
           ? Array.from({ length: 30 }, (_, i) => animated[i % animated.length]!.id)

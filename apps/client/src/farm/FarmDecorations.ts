@@ -12,11 +12,13 @@ import {
   type MapPiece,
   type FarmRoomView,
   type UsePlace,
+  type Vec2,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { CHARACTER_CYCLE } from '../constants/character'
 import { DECOR_TIMING as T, RIDE, lookoutZoom } from '../constants/decorationMotion'
+import { CONFETTI, CONFETTI_PIECE } from '../constants/gateDecorations'
 import type { Player } from '../entities/Player'
 import { onRoomMessage } from '../net/onRoomMessage'
 import type { RemoteFarmers } from '../net/RemoteFarmers'
@@ -25,6 +27,7 @@ import type { SkyWatch } from '../world/SkyWatch'
 import { windKmh } from '../world/weatherLook'
 import type { WorldLighting } from '../world/WorldLighting'
 import { DecorationMotion } from './DecorationMotion'
+import { GateConfetti } from './GateConfetti'
 
 type WalkBeside = (place: UsePlace, use: () => void) => boolean
 interface Ride {
@@ -39,6 +42,7 @@ export class FarmDecorations {
   private readonly rides = new Map<string, Ride>()
   private zoom = 1
   private activeVane?: DecorationMotion
+  private readonly confetti: GateConfetti
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -54,6 +58,7 @@ export class FarmDecorations {
     /** What stands in the room on screen; empty in the yard. */
     private readonly roomPieces: () => Iterable<{ piece: MapPiece; image: Phaser.GameObjects.Image }> = () => [],
   ) {
+    this.confetti = new GateConfetti(scene, CONFETTI.reach.farm)
     this.refresh()
     const off = onRoomMessage<DecorationNotice>(room, USE_DECORATION, ({ pieceId, sessionId }) => {
       const motion = this.pieces.get(pieceId)
@@ -146,6 +151,15 @@ export class FarmDecorations {
       item.update(delta, now, cam.worldView, this.player.position, breeze, riding, hidden, reading)
     }
     for (const [id, ride] of this.rides) this.draw(id, ride, delta)
+  }
+  /** Once a frame, with every farmer's feet (world px): the gate in carnival colours greets who comes by. */
+  greet(delta: number, feet: readonly Vec2[]) {
+    const masks = [...this.pieces.values()].filter(({ id }) => id === CONFETTI_PIECE)
+    this.confetti.update(
+      delta,
+      masks.map(({ image }) => image),
+      feet,
+    )
   }
   private draw(id: string, ride: Ride, delta: number) {
     const local = id === this.room.sessionId

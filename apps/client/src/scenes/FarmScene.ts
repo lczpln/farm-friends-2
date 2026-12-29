@@ -2065,6 +2065,7 @@ export class FarmScene extends Phaser.Scene {
     const danilo = this.danilo?.foot()
     if (danilo) feet.push(danilo)
     this.fence.gates.update(this.time.now, feet, this.player.position)
+    this.decorations?.greet(deltaMs, feet)
     this.look.update(deltaMs, this.player.sprite, feet, this.store.now())
     this.soundscape.update(deltaMs, this.store.now(), this.look.lighting.hour.minute)
     if (

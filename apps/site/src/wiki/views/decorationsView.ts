@@ -1,5 +1,6 @@
 /** The carpenter's catalogue. A global search temporarily looks across all families. */
-import { FENCE_FARM_MAX, FENCE_ITEM } from '@ff2/shared'
+import { decorationById, FENCE_FARM_MAX, FENCE_ITEM, seasonById, SEASONS } from '@ff2/shared'
+import { spanWords } from '../calendarWords'
 import { SEARCH_ATTR, SECTION } from '../constants'
 import { el, icon } from '../dom'
 import { capitalized, listed, number, reis } from '../format'
@@ -13,7 +14,7 @@ import { medal } from './timelineView'
 export function decorationsSection(): HTMLElement {
   const text = SECTION_TEXT.decoracao
   const cards = carpentryPieces.map((piece) => {
-    const season = piece.season ? DECORATION_TEXT.seasons[piece.season] : undefined
+    const season = piece.season ? seasonById(piece.season).name : undefined
     return el(
       'li',
       {
@@ -81,7 +82,13 @@ export function decorationsSection(): HTMLElement {
         DECORATE.fenceMost(FENCE_FARM_MAX),
       ]),
       heading3(DECORATE.seasonTitle, 'arvore-de-natal'),
-      bullets([...Object.values(DECORATE.season), DECORATE.seasonKeep]),
+      bullets([...SEASONS.map((season) => DECORATE.season(season.name, spanWords(season))), DECORATE.seasonKeep]),
+      heading3(DECORATE.gateTitle, 'porteira-natal'),
+      bullets([
+        DECORATE.gate(capitalized(listed(gatePieces.map((piece) => piece.name)))),
+        DECORATE.gateChange,
+        DECORATE.gateConfetti(decorationById('porteira-carnaval').name),
+      ]),
     ),
     paper(
       heading3(DECORATE.catalogue, text.icon),
@@ -91,7 +98,6 @@ export function decorationsSection(): HTMLElement {
     paper(
       heading3(DECORATE.fairTitle, 'galo-de-barro'),
       note(DECORATE.fair(fairPieces.length)),
-      note(DECORATE.gate(capitalized(listed(gatePieces.map((piece) => piece.name))))),
       table(
         DECORATE.fairHead,
         fairPieces.map((piece) => [

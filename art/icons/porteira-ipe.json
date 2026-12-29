@@ -1,0 +1,7 @@
+{
+ "id": "porteira-ipe",
+ "label": "Coroa de ipê",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "porteira-ipe", "fit": true}
+}

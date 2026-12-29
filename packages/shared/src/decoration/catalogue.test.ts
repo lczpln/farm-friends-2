@@ -14,7 +14,7 @@ const regular = DECORATION.filter((piece) => !piece.fairOnly && !piece.season)
 
 describe('the decoration catalogue (#205)', () => {
   it('keeps every name, Nível and price, including the order of the eight fair pieces', () => {
-    expect(new Set(DECORATION.map((piece) => piece.id)).size).toBe(51)
+    expect(new Set(DECORATION.map((piece) => piece.id)).size).toBe(56)
     expect(DECORATION.map(({ name, nivel, reis }) => [name, nivel, reis])).toEqual([
       ['canteiro de margaridas', 2, 20],
       ['vaso de flor', 3, 40],
@@ -59,6 +59,11 @@ describe('the decoration catalogue (#205)', () => {
       ['arco de serpentina', 6, 600],
       ['balão de enfeite', 7, 800],
       ['árvore de Natal', 8, 1200],
+      ['máscara de Carnaval', 6, 700],
+      ['balão de São João', 7, 900],
+      ['guirlanda de porteira', 8, 1200],
+      ['estandarte de Reis', 9, 1500],
+      ['coroa de ipê', 10, 2500],
       ['galo de barro', 4, 350],
       ['fitas do Bonfim', 5, 450],
       ['boneca de pano', 6, 600],
@@ -99,12 +104,17 @@ describe('the decoration catalogue (#205)', () => {
       const calculated = Number((share[family] * day).toPrecision(2))
       if (reis !== calculated) exceptions.push([piece.id, reis, calculated])
     }
-    // #205 explicitly keeps seasonal and fair prices. Nine differ from the two-significant-figure rule in #280.
+    // #205 explicitly keeps seasonal and fair prices, and Lucas approved the gate's (2026-12-29): these differ from the
+    // two-significant-figure rule in #280.
     expect(exceptions).toEqual([
       ['bandeirinhas', 450, 490],
       ['fogueira', 2_500, 2_300],
       ['presepio', 2_500, 2_300],
       ['arco-de-serpentina', 600, 640],
+      ['porteira-carnaval', 700, 640],
+      ['porteira-sao-joao', 900, 800],
+      ['porteira-folia', 1_500, 1_700],
+      ['porteira-ipe', 2_500, 2_300],
       ['fitas-do-bonfim', 450, 490],
       ['boneca-de-pano', 600, 640],
       ['mobile-de-garrafas', 1_600, 1_700],
@@ -128,6 +138,11 @@ describe('the decoration catalogue (#205)', () => {
       'ipe-amarelo',
       'carro-de-boi',
       'arvore-de-natal',
+      'porteira-carnaval',
+      'porteira-sao-joao',
+      'porteira-natal',
+      'porteira-folia',
+      'porteira-ipe',
       'fitas-do-bonfim',
       'mobile-de-garrafas',
     ])
@@ -149,6 +164,13 @@ describe('the decoration catalogue (#205)', () => {
       'mirante',
       'viola-caipira',
     ])
-    expect(ids('luz')).toEqual(['lampiao', 'oratorio', 'arvore-de-natal', 'lanterna-de-papel'])
+    expect(ids('luz')).toEqual([
+      'lampiao',
+      'oratorio',
+      'arvore-de-natal',
+      'porteira-sao-joao',
+      'porteira-natal',
+      'lanterna-de-papel',
+    ])
   })
 })

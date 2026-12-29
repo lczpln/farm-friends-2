@@ -1,0 +1,7 @@
+{
+ "id": "porteira-folia",
+ "label": "Estandarte de Reis",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "porteira-folia", "fit": true}
+}
