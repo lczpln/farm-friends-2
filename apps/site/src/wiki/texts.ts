@@ -442,7 +442,7 @@ export const FISHING = {
   spotWhere: {
     rio: 'Na sua fazenda, se ela for de Beira do rio.',
     brejo:
-      'Procure a passagem no Rio da Estrada quando a água baixar. Na meia-noite depois do conserto da ponte, chega uma carta da Ana com uma pista.',
+      'Procure a passagem no Rio da estrada quando a água baixar. Na meia-noite depois do conserto da ponte, chega uma carta da Ana com uma pista.',
     estrada:
       'Do outro lado da ponte da sua fazenda, depois de consertada. É um rio público, onde você pesca com outros jogadores.',
   } as Record<string, string>,

@@ -54,7 +54,7 @@ export const SPOTS: readonly Spot[] = [
     name: 'Brejo do Sapo',
     byLetter: true,
     level: BRIDGE_LEVEL,
-    where: 'public, through the Rio da Estrada passage at low water, after the bridge repair',
+    where: 'public, through the Rio da estrada passage at low water, after the bridge repair',
   },
   {
     id: 'barco',
