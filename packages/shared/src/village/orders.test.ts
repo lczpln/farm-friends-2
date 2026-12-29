@@ -17,6 +17,7 @@ import {
   drawOrders,
   earnsExtra,
   nextOrdersAt,
+  ORDER_CROPS,
   ORDER_REFUSAL,
   orderBudget,
   orderDay,
@@ -62,12 +63,11 @@ describe('the DAY of a Nível', () => {
 })
 
 describe('the village order board', () => {
-  it('posts 2 or 3 orders a day, one per NPC, within a quarter of the DAY at every Nível', () => {
-    const counts = new Set<number>()
+  it('posts 3 orders a day, one per NPC, within a quarter of the DAY at every Nível', () => {
     for (const level of [1, 3, 8, 15, 24, 36]) {
       for (let seed = 1; seed <= 40; seed++) {
         const orders = drawOrders(player(level), dice(seed))
-        counts.add(orders.length)
+        expect(orders).toHaveLength(ORDERS.perDay)
         expect(new Set(orders.map((order) => order.npc)).size).toBe(orders.length)
         expect(new Set(orders.map((order) => order.itemId)).size).toBe(orders.length)
         const total = orders.reduce((sum, order) => sum + order.pay, 0)
@@ -78,7 +78,6 @@ describe('the village order board', () => {
         }
       }
     }
-    expect([...counts].sort()).toEqual([2, 3])
   })
 
   it('asks only what the player can produce: crops of their Nível, and no fish on a farm without water', () => {
@@ -133,13 +132,13 @@ describe('the village order board', () => {
   })
 
   it.each(['rio', 'mata', 'serra', 'campo'] as const)(
-    'reserves firewood for Cedinho on %s farms when he has no other option',
+    'finds three villagers with something to ask on %s farms at any Nível',
     (biome) => {
       for (const level of [1, 12, 22, 36]) {
         const doc = player(level, biome)
         for (let seed = 1; seed <= 100; seed++) {
           const orders = drawOrders(doc, seededRandom(seed), false, true)
-          expect([2, 3]).toContain(orders.length)
+          expect(orders).toHaveLength(ORDERS.perDay)
           expect(new Set(orders.map((o) => o.itemId)).size).toBe(orders.length)
         }
       }
@@ -170,6 +169,31 @@ describe('the village order board', () => {
     expect(cidaAsks(12, 1, 5)).toEqual(['lenha', 'minerio-cobre', 'pedra'])
     expect(cidaAsks(12, 1, 11)).toEqual(['lenha', 'minerio-cobre', 'minerio-prata', 'pedra'])
     expect(cidaAsks(41, 3, 30)).toEqual(['lenha', 'minerio-cobre', 'minerio-ouro', 'minerio-prata', 'pedra'])
+  })
+
+  it('asks each villager their own things, only once the player can get them (Lucas 2026-12-29)', () => {
+    const asks = (npc: string, level: number, biome: Biome = 'campo', gathered: Record<number, number> = {}) => {
+      const doc = player(level, biome)
+      doc.brejoGathered = gathered
+      const asked = Array.from({ length: 400 }, (_, seed) => drawOrders(doc, dice(seed))).flat()
+      return [...new Set(asked.filter((order) => order.npc === npc).map((order) => order.itemId))].sort()
+    }
+    expect(asks('guilherme', 1)).toEqual(['capim'])
+    expect(asks('guilherme', 7)).toEqual(expect.arrayContaining(['capim', 'cenoura']))
+    expect(asks('guilherme', 6)).not.toContain('cenoura')
+    expect(asks('wilso', 2)).toEqual([])
+    expect(asks('wilso', 3)).toEqual(['manjericao'])
+    expect(asks('wilso', 1, 'mata')).toEqual(['cogumelo'])
+    expect(asks('ana', 12)).toEqual([])
+    expect(asks('ana', 13)).toEqual(['milho'])
+    // The Brejo's finds only for who picked that one there: 0 is the tabôa, 3 the flor de aguapé.
+    expect(asks('ana', 13, 'campo', { 0: 1 })).toEqual(['milho', 'taboa'])
+    expect(asks('wilso', 3, 'campo', { 0: 1 })).toEqual(['manjericao'])
+    expect(asks('wilso', 3, 'campo', { 3: 1 })).toEqual(['aguape', 'manjericao'])
+  })
+
+  it('names real crops', () => {
+    for (const id of Object.values(ORDER_CROPS).flat()) expect(CROPS.map((crop) => crop.id)).toContain(id)
   })
 
   it('caps the units: variety, not volume', () => {

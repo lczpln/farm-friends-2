@@ -196,7 +196,7 @@ The first plan (2026-12-06) had more dishes, each with a buff. These wait for th
 | Peça de conserto (tábua, telha, prego, vidro) | 2,5× o valor de venda |
 | Madeira e pedra (até 40 de cada por dia) | 3× o valor de venda |
 | Decoração da semana | 0,3–2 DIA no nível do jogador |
-| Procura-se (missões da Tia Lurdinha, village.md seção 6) | paga ~1,5× o valor da caixa, 2–3 pedidos por dia |
+| Procura-se (missões da Tia Lurdinha, village.md seção 6) | paga ~1,5× o valor da caixa, 3 pedidos por dia |
 
 ### Decoration
 

@@ -21,6 +21,11 @@ export const BREJO_NODES = [
   { itemId: 'larvas', u: 3, v: 4, rain: true },
 ] as const
 
+/** Whether the player ever picked this in the Brejo: a node keeps its last pick for good. */
+export function hasGatheredInBrejo(doc: PlayerDoc, itemId: string): boolean {
+  return BREJO_NODES.some((node, id) => node.itemId === itemId && doc.brejoGathered?.[id] !== undefined)
+}
+
 export function gatherBrejo(doc: PlayerDoc, id: number, now: number, rain: boolean) {
   const node = BREJO_NODES[id]
   const { mapId, x, y } = doc.location

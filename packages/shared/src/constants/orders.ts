@@ -1,11 +1,11 @@
 /**
  * The village's order board (#194, Lucas 2026-12-14; docs/design/village.md "Procura-se"): every Brasília day from
- * 05:00 each player finds 2 or 3 orders on the `mural`, one per NPC, each for one item they can produce at their
+ * 05:00 each player finds 3 orders on the `mural` (Lucas 2026-12-29), each from another villager and for one item they can produce at their
  * Nível. Delivered at any hour; unmet ones just vanish at 05:00.
  */
 export const ORDERS = {
-  /** Orders a day: drawn between these, both included. */
-  perDay: { min: 2, max: 3 },
+  /** Orders a day, each from another of the villagers who can ask for something the player can get. */
+  perDay: 3,
   /** An order pays this many times the shipping box's price of what it asks for (plain quality). */
   payFactor: 1.5,
   /** The day's orders together pay at most this share of a day's income at the player's Nível (DAY). */
@@ -26,6 +26,11 @@ export const ORDERS = {
   /** Leave trophy catches off daily boards: require at least one bite in ten on average with the equipped rod. */
   minBiteShare: 0.1,
   maxMaterials: 20,
+  /** Grass comes one to a weed and about three weeds grow a day; a Mata farm has three mushrooms every two days. */
+  maxGrass: 4,
+  maxMushrooms: 2,
+  /** The Brejo's finds come one at a time, two days apart. */
+  maxBrejoFinds: 1,
   /** Most units of each ore Dona Cida asks (Lucas 2026-12-27): about what one good day in the mine gives. */
   maxOre: { copper: 10, silver: 8, gold: 2 },
   /** How often Dona Cida asks for ore instead of stone or wood, from a player who can dig it. */

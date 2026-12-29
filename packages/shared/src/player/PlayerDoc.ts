@@ -271,7 +271,7 @@ export interface OrderBoard {
 
 /** One NPC's order: how many of one item, what it pays, and whether it was delivered. */
 export interface VillageOrder {
-  /** The VillageNpcId asking. */
+  /** The OrderNpc asking. */
   npc: string
   itemId: string
   qty: number

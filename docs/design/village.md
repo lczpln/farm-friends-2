@@ -99,7 +99,7 @@ Layout rules (critic, apply to every village map and building):
 ## 6. "Procura-se": Tia Lurdinha's requests (missions)
 
 A mission, not a second shop. They pay coins.
-- 2-3 personal requests a day, each claimable once per player. Pay about 1.5x the shipping-box value, never more on
+- 3 personal requests a day, each claimable once per player. Pay about 1.5x the shipping-box value, never more on
   bulk; requests stay under about 25% of a day's income (*to balance* in the sims).
 - Variety, not volume: "5 tomates ★★ e 3 cenouras", not "20 tomates". Rewards care and quality.
 - Delivery is the moment: hand it over at her counter, she answers with a line written for that item, the coins
