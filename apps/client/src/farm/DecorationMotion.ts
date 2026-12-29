@@ -1,10 +1,11 @@
 import { SOUND } from '../constants/audio'
 import { VaneTurn, WHISTLE } from './Saci'
-import { vaneFrame } from '../world/weatherLook'
+import { swaySpeedOf, vaneFrame, weatherKindOf } from '../world/weatherLook'
 import { type PlayerDoc, type SkyReading, brazilMonth, type DecorationId, type MapPiece, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { DECOR_TIMING as T, DECOR_AUDIO, audibleShare, seasonFrame } from '../constants/decorationMotion'
+import { DECOR_TIMING as T, DECOR_AUDIO, WIND_DRIVEN, audibleShare, seasonFrame } from '../constants/decorationMotion'
 import { LAMPS_LIT_FROM, PIECE_LIGHTS } from '../constants/lighting'
+import { PIECE_LOOPS } from '../constants/motion'
 import type { GameAudio, LevelLoop } from '../audio/GameAudio'
 import type { WorldLighting } from '../world/WorldLighting'
 
@@ -14,11 +15,10 @@ interface Frame {
 }
 /** Read the atelier strip once, retaining the pauses before a bird lands or an ox flicks its tail. */
 function strip(texture: Phaser.Textures.Texture, id: string) {
-  const prefix = id === 'canteiro-de-margaridas' ? 'pilha_vento-' : 'pilha_movimento-'
   const frames: Frame[] = []
   let duration = 0
   for (let n = 0; ; n++) {
-    const name = prefix + id + ' ' + n
+    const name = 'pilha_movimento-' + id + ' ' + n
     if (!texture.has(name)) break
     duration += (texture.get(name).customData as { duration: number }).duration
     frames.push({ name, until: duration })
@@ -116,7 +116,8 @@ export class DecorationMotion {
       image.y - image.height <= view.bottom
     if (this.vane && (hidden || !image.visible)) this.endTale()
     let frame: string = id
-    if (visible) {
+    // A piece with a wind sway of its own (PIECE_LOOPS) plays it by itself.
+    if (visible && !PIECE_LOOPS[id]) {
       if (id === 'ipe-amarelo') frame = seasonFrame(brazilMonth(now))
       const animate =
         ((id !== 'arvore-de-natal' && id !== 'lanterna-de-papel') || lit) &&
@@ -129,7 +130,8 @@ export class DecorationMotion {
           frame = this.strip.frames[index]?.name ?? id
         }
       } else if (animate && this.strip.duration) {
-        this.elapsed = (this.elapsed + delta) % this.strip.duration
+        const pace = WIND_DRIVEN.has(id) ? swaySpeedOf(wind, !!sky && weatherKindOf(sky) === 'tempestade') : 1
+        this.elapsed = (this.elapsed + delta * pace) % this.strip.duration
         const index = this.strip.frames.findIndex((f) => f.until > this.elapsed)
         frame = this.strip.frames[index]?.name ?? id
         if (riding) this.sway = Math.sin((Math.PI * 2 * index) / this.strip.frames.length)

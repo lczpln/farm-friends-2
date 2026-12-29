@@ -20,8 +20,8 @@ import { RIME_CHANGE } from '../constants/weather'
 import { prefersReducedMotion } from '../ui/kit/feel'
 import { depthOfFoot } from '../world/depth'
 import { leaningOf, leanWith, type Leaning } from '../world/leaningImage'
+import { windOver } from '../world/SceneWind'
 import { cropRime } from './cropRime'
-import { blowOnCrops, cropLean, type CropWind } from './cropWind'
 import { ThirstSigns } from './ThirstSigns'
 
 const CELL_CENTRE = 0.5
@@ -33,7 +33,6 @@ const CELL_CENTRE = 0.5
 export class CropLayer {
   private readonly images = new Map<string, Phaser.GameObjects.Image>()
   private readonly ice = new Map<string, Phaser.GameObjects.Image>()
-  private readonly wind: CropWind = { strength: 0, waves: 0 }
   private readonly leaning = new Map<Phaser.GameObjects.Image, Leaning>()
   private readonly still = prefersReducedMotion()
   private frost = 0
@@ -58,11 +57,11 @@ export class CropLayer {
     this.thirst.update(now, farmerX, farmerY)
   }
 
-  /** Each frame: the crops lean in a wind of `kmh` (negative: blowing to the left of the screen). */
-  sway(deltaMs: number, kmh: number): void {
-    blowOnCrops(this.wind, deltaMs, kmh)
+  /** Each frame: the crops lean in the wind over the scene (world/SceneWind). */
+  sway(): void {
+    const wind = windOver(this.scene)
     for (const [image, leaning] of this.leaning) {
-      if (image.visible) leaning.lean = cropLean(this.wind, image.x, image.y)
+      if (image.visible) leaning.lean = wind.leanAt(image.x, image.y)
     }
   }
 

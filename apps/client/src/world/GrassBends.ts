@@ -4,6 +4,7 @@ import { GRASS_BENDS, GRASS_STEP_REACH_TILES, type GrassBend } from '../constant
 import { addAtlasLoop } from './atlasLoop'
 import { footReaches, leansRight } from './grassReach'
 import { pieceNameOf } from './pieceName'
+import { windOver } from './SceneWind'
 
 /** A world point where someone stands (world px). */
 export interface Foot {
@@ -15,7 +16,6 @@ interface Tuft {
   sprite: Phaser.GameObjects.Sprite
   bend: GrassBend
   sway: string
-  swaySpeed: number
   underFoot: boolean
 }
 
@@ -25,10 +25,11 @@ interface Tuft {
  */
 export class GrassBends {
   private readonly tufts: Tuft[] = []
-  /** The weather's sway speed (#304, WindSway): a bent tuft goes back to its sway at it. */
-  wind = 1
 
-  constructor(scene: Phaser.Scene, pieces: readonly Phaser.GameObjects.Image[]) {
+  constructor(
+    private readonly scene: Phaser.Scene,
+    pieces: readonly Phaser.GameObjects.Image[],
+  ) {
     for (const piece of pieces) {
       const bend = GRASS_BENDS[pieceNameOf(piece)]
       if (!bend || !(piece instanceof Phaser.GameObjects.Sprite)) continue
@@ -36,7 +37,7 @@ export class GrassBends {
       if (!sway) continue
       if (!addAtlasLoop(scene, PIECES_ATLAS_KEY, bend.right) || !addAtlasLoop(scene, PIECES_ATLAS_KEY, bend.left))
         continue
-      this.tufts.push({ sprite: piece, bend, sway, swaySpeed: piece.anims.timeScale, underFoot: false })
+      this.tufts.push({ sprite: piece, bend, sway, underFoot: false })
     }
   }
 
@@ -62,7 +63,7 @@ export class GrassBends {
     const key = leansRight(tuft.sprite.x, foot.x) ? tuft.bend.right : tuft.bend.left
     tuft.sprite.off(Phaser.Animations.Events.ANIMATION_COMPLETE).play({ key, timeScale: 1 })
     tuft.sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () =>
-      tuft.sprite.play({ key: tuft.sway, timeScale: tuft.swaySpeed * this.wind }),
+      windOver(this.scene).sway(tuft.sprite, tuft.sway, { fromRest: true }),
     )
   }
 }
