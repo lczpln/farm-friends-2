@@ -368,6 +368,8 @@ it was drawn by the same artist as that house.
   Everybody sees a waiting horse, its owner playing or not, and whose it is (`HorseView.owner`): `HorseNames` shows one's own and the nearest of the
   others', none of theirs beside a villager, any on a tap (critic: names piled up hid the stable). A horse called or bought comes running
   (`HorsePlace.came`, `runs.ts`), seen once by who is there; brought out it stops level with its rider on the screen (`broughtHorseSpot`).
+  A waiting horse goes back to the stable by itself once its owner has not come in for `HORSE_GOES_HOME_DAYS` (Lucas: `goesHomeAlone`, looked
+  at every minute by `ParkedHorses.sendHome`). Hooves never sound louder than the farmer's own steps, however fast the horse (Lucas, `HOOF_SOUND`).
 - Guilherme's stable (`village/GuilhermeStable`, `STABLE_MSG`, lines in `village/guilhermeLines.ts`): Vila do Sino, the corner past the bandstand (keep it
   uncrowded, Lucas). The sheet closes on whatever moves a horse, so it is seen. The whistle `apito` is blown from the Bolsa (`BagWhistle`), which
   closes at once; where no horse comes its plank wears the padlock and says why; like the bamboo rod it is never sold nor given.

@@ -32,9 +32,9 @@ export class HorseSounds {
   hoof(at: Vec2, isRidden: boolean): void {
     const { audio, terrain, ear } = this.parts
     const isGrass = terrain.terrainOf(Math.floor(at.x), Math.floor(at.y)) === GROUND_TERRAIN.grass
-    const { earth, grass, semitones, gain } = HOOF_SOUND
+    const { earth, grass, gain } = HOOF_SOUND
     const loudness = loudnessAt(at, ear())
-    if (loudness > 0) audio.play(isGrass ? grass : earth, semitones, gain * loudness)
+    if (loudness > 0) audio.play(isGrass ? grass : earth, undefined, gain * loudness)
     ;(isRidden ? this.ridden : this.loose).puff(at.x, at.y)
   }
 
