@@ -147,7 +147,7 @@ The landing stays below harvest (`colher`, -10 dBFS). Reuse `ui_negado` for a re
 | `oficina_pronta` | Workshop output ready to collect; also the upgraded tool flying to the Bolsa (#170, stand-in `compra`) | v1 |
 | `comer` / `cafe` | Eat food / Tio Cedinho's coffee | v1 |
 | `morder_1..3` | The one bite of a dish held in the hand (bread, corn cob, cake, baked potato, biscuit), as the teeth close: a muted knock and a soft crust giving in three puffs, 0.19 s, nothing sharp (Lucas 2026-12-29), −11 dBFS | v1 |
-| `saborear_1..3` | The one mouthful out of a bowl, a plate or a jar (soup, rice and beans, jam): the lips close and a short warm hum falls, 0.22 s, never a slurp, −14 dBFS | v1 |
+| `saborear_1..3` | The one mouthful out of a bowl, a plate or a jar (soup, rice and beans, jam): the lips close and a short warm hum falls, 0.22 s, never a slurp, −13.4 dBFS | v1 |
 
 ## Social and stealing (`audio/social.cx.js`)
 
