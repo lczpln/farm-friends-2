@@ -13,6 +13,7 @@ import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { stand } from '../edit/MoveView'
 import { DecorationMotion } from '../farm/DecorationMotion'
+import type { Interactions } from '../interaction/Interactions'
 import type { GroundShadows } from '../world/GroundShadows'
 import { addPieceImage } from '../world/PieceLayer'
 import type { DrawnSky } from '../world/SkyWatch'
@@ -28,6 +29,8 @@ export interface GateDecorationsParts {
   lighting: WorldLighting
   audio: GameAudio
   shadows: GroundShadows
+  /** A tap on the gate outlines what it wears with it. */
+  interactions: Interactions
   /** The scene's lists of what stands on the map. */
   lists: { added: (image: Phaser.GameObjects.Image) => void; removed: (image: Phaser.GameObjects.Image) => void }
 }
@@ -91,16 +94,18 @@ export class GateDecorations {
   }
 
   private hang(piece: MapPiece): DecorationMotion {
-    const { scene, lighting, audio, shadows, lists } = this.parts
+    const { scene, lighting, audio, shadows, interactions, lists } = this.parts
     const image = addPieceImage(scene, piece)
     stand(image, piece, shadows)
+    interactions.addPiece(piece, image)
     lists.added(image)
     return new DecorationMotion(piece, image, lighting, audio)
   }
 
   private takeOff(motion: DecorationMotion): void {
-    const { shadows, lists } = this.parts
+    const { shadows, interactions, lists } = this.parts
     motion.dispose()
+    interactions.removePiece(motion.piece.id)
     shadows.replace(motion.piece.id, null)
     lists.removed(motion.image)
     motion.image.destroy()

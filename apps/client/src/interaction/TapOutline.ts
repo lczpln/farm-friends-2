@@ -29,6 +29,8 @@ const RIM_DIRECTIONS: readonly (readonly [number, number])[] = [
 export class TapOutline {
   private readonly cell: Phaser.GameObjects.Image
   private readonly rim: Phaser.GameObjects.Image[] = []
+  /** What each rim copy on show is a copy of. */
+  private readonly sources: Phaser.GameObjects.Image[] = []
   private readonly at = vec2()
 
   constructor(private readonly scene: Phaser.Scene) {
@@ -39,6 +41,11 @@ export class TapOutline {
       TAP_OUTLINE,
     )
     this.cell = scene.add.image(0, 0, TAP_OUTLINE.cellKey).setDepth(DEPTH.groundMarkers).setVisible(false)
+    // After the scene moved everything: what sways keeps its rim around it.
+    scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.followFrames, this)
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
+      scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.followFrames, this),
+    )
   }
 
   show(target: OutlineTarget | undefined): void {
@@ -62,6 +69,14 @@ export class TapOutline {
     this.scene.tweens.killTweensOf(this.cell)
     this.cell.setVisible(false)
     for (const copy of this.rim) copy.setVisible(false)
+    this.sources.length = 0
+  }
+
+  private followFrames(): void {
+    this.sources.forEach((image, index) => {
+      const copy = this.rim[index]!
+      if (image.active && copy.frame !== image.frame) copy.setTexture(image.texture.key, image.frame.name)
+    })
   }
 
   private rimCopy(
@@ -77,6 +92,7 @@ export class TapOutline {
       .setTint(TAP_OUTLINE.rimColour)
       // A flat rim colour: never shaded by the pieces lighting (world/PieceLighting lights pieces-atlas images).
       .setLighting(false))
+    this.sources[index] = image
     copy
       .setTexture(image.texture.key, image.frame.name)
       .setOrigin(image.originX, image.originY)

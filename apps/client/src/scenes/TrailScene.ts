@@ -454,6 +454,7 @@ export class TrailScene extends Phaser.Scene {
       lighting: this.lighting,
       audio: this.audio,
       shadows,
+      interactions: this.interactions,
       lists: {
         added: (image) => {
           this.occlusion.add(image)
