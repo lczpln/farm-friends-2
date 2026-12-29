@@ -23,6 +23,34 @@ V3.forEach((i) => {
     at(0.03, bolha(380 + i * 70, { up: 1.7, vol: 0.4 })), at(0.07, bolha(620 + i * 50, { up: 1.5, vol: 0.25 })))
 })
 
+// ---- horses (#888) ----------------------------------------------------------------------
+// ONE hoof per file: the game plays one as each foot lands (up to 16 a second at a gallop), so the body dies fast
+// and there is no reverb. A hollow round body, its box resonance (what a phone speaker can play) and the ground.
+const casco = (freq, o) => [
+  tone({ wave: "sine", freq: freq * 1.12, to: freq * 0.9, slide: 0.04, dur: o.body, env: [o.attack, o.body, 0, 0.01], vol: 0.8 }),
+  tone({ wave: "sine", freq: freq * 2.55, to: freq * 2.3, slide: 0.03, dur: o.body * 0.55, env: [o.attack, o.body * 0.55, 0, 0.01], vol: o.hollow }),
+  noise({ color: "pink", dur: 0.004, env: [o.attack, 0.009, 0, 0.006], filter: { type: "bp", cutoff: o.click, q: 1.2 }, vol: o.clickVol, seed: o.seed }),
+]
+const CASCO_TERRA = [{ freq: 172, click: 1250 }, { freq: 184, click: 1600 }, { freq: 162, click: 1050 }]
+const CASCO_GRAMA = [{ freq: 128, click: 520 }, { freq: 137, click: 640 }, { freq: 120, click: 460 }]
+V3.forEach((i) => {
+  const n = i + 1, s = 880 + i * 7, terra = CASCO_TERRA[i], grama = CASCO_GRAMA[i]
+  sfx("casco_terra_" + n, { norm: -14 },
+    casco(terra.freq, { attack: 0.001, body: 0.07, hollow: 0.42, click: terra.click, clickVol: 0.3, seed: s }),
+    at(0.022 + i * 0.003, noise({ color: "pink", dur: 0.018, env: [0.006, 0.022, 0, 0.018], filter: { type: "bp", cutoff: 2100 + i * 250, q: 0.8 }, vol: 0.13, seed: s + 1 })))
+  sfx("casco_grama_" + n, { norm: -16 },
+    casco(grama.freq, { attack: 0.003, body: 0.08, hollow: 0.24, click: grama.click, clickVol: 0.3, seed: s + 2 }),
+    at(0.006, noise({ dur: 0.04, env: [0.012, 0.035, 0.1, 0.025], filter: { type: "bp", cutoff: 2500 + i * 300, q: 0.8 }, vol: 0.1, seed: s + 3 })))
+})
+
+// Guilherme's brass whistle: ONE note, the game plays it twice. A clean tone rising, the pea's light trill, breath under it.
+const APITO = { from: 1900, to: 2300, dur: 0.2, pea: 34 }
+const apitoTom = (ratio, vol) => tone({ wave: "sine", freq: APITO.from * ratio, to: APITO.to * ratio, slide: 0.13, dur: APITO.dur, env: [0.006, 0.05, 0.8, 0.05],
+  vibrato: { rate: APITO.pea, depth: 0.3 }, tremolo: { rate: APITO.pea, depth: 0.3 }, vol })
+sfx("apito", { norm: -12 },
+  apitoTom(1, 0.8), apitoTom(2, 0.07),
+  noise({ color: "pink", dur: APITO.dur, env: [0.003, 0.05, 0.6, 0.06], filter: { type: "bp", cutoff: 2400, q: 1.2 }, vol: 0.16, seed: 902 }))
+
 // Doors: hinge creak (bowed-ish saw through a band) + latch.
 const rangido = (from, to, dur, o = {}) => tone({ wave: "saw", freq: from, to, slide: dur, dur, env: [0.03, 0.05, 0.7, 0.05], vibrato: { rate: 27, depth: 0.9 }, filter: { type: "bp", cutoff: o.cutoff ?? 900, q: 2.5 }, vol: o.vol ?? 0.35 })
 sfx("porta_abrir", { norm: -10, fx: [reverb({ size: 0.35, mix: 0.15 })] }, toc(520, { vol: 0.7 }), at(0.05, rangido(140, 210, 0.35)))
@@ -39,7 +67,7 @@ sfx("bau_fechar", { norm: -10, fx: [reverb({ size: 0.3, mix: 0.14 })] }, rangido
   at(0.19, toc(820, { vol: 0.4 })))
 // A garden fence board landing a cell out (#139): a light wooden knock on a soft earth thud, a little grit.
 sfx("cerca_toc", { norm: -11, fx: [reverb({ size: 0.3, mix: 0.12 })] }, toc(380, { vol: 0.55 }),
-  baque(115, { body: 0.02, decay: 0.07, crack: 0.03, cutoff: 1200, vol: 0.6 }),
+  baque(115, { body: 0.02, body: 0.08, crack: 0.03, cutoff: 1200, vol: 0.6 }),
   at(0.02, noise({ color: "pink", dur: 0.06, env: [0.002, 0.03, 0.05, 0.03], filter: { type: "lp", cutoff: 2200 }, vol: 0.15 })))
 // Lying down: cloth/straw rustle + a contented low sigh.
 sfx("deitar", { norm: -14, fx: [reverb({ size: 0.4, mix: 0.15 })] },
