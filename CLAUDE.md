@@ -173,6 +173,7 @@ it was drawn by the same artist as that house.
   (`vento-1`.., `noite-0`.. with the lamps lit), so it keeps its own light; `farm/DecorationMotion` plays it on the farm and the trail.
   Each lit bulb needs its own pool in `PIECE_LIGHTS`, or the night darkens it. `farm/GateConfetti` greets who comes by the Carnaval mask.
   What stands on the gate's outer post (`GateLook.onPost`) has drawings of its own for the right side (`direita...`): ask `gateFrame`, never build the name.
+  Its icon is drawn from the front, never the leaning piece shrunk, so the ten read as one set (critic).
 - Rare gate decorations (Lucas 2026-12-29, shared `constants/rares.ts`, PlayerDoc v46): nobody sells them (`Decoration.isRare`, so Tio's shop, his level-up
   badge and the wiki's catalogue leave them out: `isMadeByCedinho`). At most `RARE_MOST` of each, wherever they are: every way of getting one
   asks `mayHaveAnother`, which counts the Bolsa, the Baú, the gate, what is on order and the mailbox. How each comes:
