@@ -1,16 +1,16 @@
 /** The coop and the barn, read from the animal rules (what the buildings cost is in buildings.ts). */
 import {
+  BARN_ITEM_ID,
   BARN_SIZES,
   CHEESE_VALUE_FACTOR,
+  COOP_ITEM_ID,
   COOP_SIZES,
   COW_NIVEL,
   COW_PRICE,
-  EGG_BASE_PRICE,
   EGGS_PER_NEST,
   GOAT_NIVEL,
   GOAT_PRICE,
   HEN_PRICE,
-  MILK_BASE_PRICE,
   MILK_PER_MILKING,
   PORTIONS_PER_MEAL,
   PRODUCT_STREAK_STEPS,
@@ -18,7 +18,7 @@ import {
   RACAO_PER_MILHO,
   RACAO_PRICE,
   SILO_CAPACITY,
-  cheeseBasePrice,
+  itemInfo,
   type BarnAnimalKind,
 } from '@ff2/shared'
 
@@ -29,7 +29,6 @@ export const coopFacts = {
   racaoPerMilho: RACAO_PER_MILHO,
   racaoPerCapim: RACAO_PER_CAPIM,
   silo: SILO_CAPACITY,
-  eggPrice: EGG_BASE_PRICE,
   eggsPerNest: EGGS_PER_NEST,
   portionsPerMeal: PORTIONS_PER_MEAL,
   streakSteps: PRODUCT_STREAK_STEPS,
@@ -39,28 +38,23 @@ export interface BarnAnimalRow {
   kind: BarnAnimalKind
   price: number
   level: number
-  milkPrice: number
-  cheesePrice: number
 }
 
 export function barnAnimalRows(): BarnAnimalRow[] {
   return [
-    {
-      kind: 'vaca',
-      price: COW_PRICE,
-      level: COW_NIVEL,
-      milkPrice: MILK_BASE_PRICE.vaca,
-      cheesePrice: cheeseBasePrice('vaca'),
-    },
-    {
-      kind: 'cabra',
-      price: GOAT_PRICE,
-      level: GOAT_NIVEL,
-      milkPrice: MILK_BASE_PRICE.cabra,
-      cheesePrice: cheeseBasePrice('cabra'),
-    },
+    { kind: 'vaca', price: COW_PRICE, level: COW_NIVEL },
+    { kind: 'cabra', price: GOAT_PRICE, level: GOAT_NIVEL },
   ]
 }
+
+/** What the animals give and the press makes of it, as the game names and prices it. */
+export const animalProducts = [
+  COOP_ITEM_ID.ovo,
+  BARN_ITEM_ID.leiteVaca,
+  BARN_ITEM_ID.leiteCabra,
+  BARN_ITEM_ID.queijo,
+  BARN_ITEM_ID.queijoCabra,
+].map((id) => itemInfo(id)!)
 
 export const barnFacts = {
   sizes: BARN_SIZES,

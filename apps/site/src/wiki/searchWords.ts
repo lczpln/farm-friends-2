@@ -73,6 +73,9 @@ export const SAME_WORD: Readonly<Record<string, string>> = {
   x2: 'dobro',
 }
 
+/** Numbers typed in words, where they count stars: "tomate com duas estrelas". */
+export const COUNT_WORDS: Readonly<Record<string, string>> = { uma: '1', duas: '2', tres: '3' }
+
 /** What a player types (left) also finds these words (right), after what matches the word itself. */
 export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   planta: list('cultura'),

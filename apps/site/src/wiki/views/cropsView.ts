@@ -19,21 +19,25 @@ import {
   WATER_LABEL,
 } from '../texts'
 import { bullets, heading3, note, pair, paper, seeAlso, wikiSection } from './section'
+import { starStrip } from './starPrices'
 import { medal } from './timelineView'
 import { CROP_ROLE, CROP_ROLE_LOOK, STARTING_REIS, type CropRole } from '@ff2/shared'
 
-const ORDERS: readonly CropOrder[] = ['level', 'hour', 'harvest', 'xp']
+const ORDERS: readonly CropOrder[] = ['level', 'harvest', 'xp']
 const NAMED_ROLES = [CROP_ROLE.steady, CROP_ROLE.reis, CROP_ROLE.xp] as const
 
-/** A crop's kind on the same coloured slip as on the seed's receipt in the game. */
-function roleTag(role: CropRole): HTMLElement {
-  const { name, fill, light, rim } = CROP_ROLE_LOOK[role]
-  const slip = el('small', { class: 'wk-jeito' }, name)
-  slip.style.setProperty('--cor', fill)
-  slip.style.setProperty('--luz', light)
-  slip.style.setProperty('--borda', rim)
-  return slip
+/** Gives something the colours of a kind of seed. */
+function inColoursOf(role: CropRole, part: HTMLElement): HTMLElement {
+  const { fill, light, rim } = CROP_ROLE_LOOK[role]
+  part.style.setProperty('--cor', fill)
+  part.style.setProperty('--luz', light)
+  part.style.setProperty('--borda', rim)
+  return part
 }
+
+/** A crop's kind on the same coloured slip as on the seed's receipt in the game. */
+const roleTag = (role: CropRole): HTMLElement =>
+  inColoursOf(role, el('small', { class: 'wk-jeito' }, CROP_ROLE_LOOK[role].name))
 
 function stat(label: string, value: string | HTMLElement): HTMLElement {
   return el('div', {}, el('small', {}, label), el('strong', {}, value))
@@ -43,30 +47,20 @@ function stat(label: string, value: string | HTMLElement): HTMLElement {
 function drops(water: CropCard['water']): HTMLElement {
   const full = WATER_DROPS[water]
   const row = el('span', { class: 'wk-gotas' })
-  for (let drop = 0; drop < MAX_WATER_DROPS; drop++) row.append(icon(drop < full ? 'gota-cheia' : 'gota-vazia'))
+  for (let drop = 0; drop < MAX_WATER_DROPS; drop++)
+    row.append(icon(drop < full ? 'gota-cheia' : 'gota-vazia', 'wk-gota'))
   row.append(WATER_LABEL[water])
   return row
 }
 
-/** What the bars compare: each role of crop leads in one of them. */
-const BARS = [
-  { label: CROP_STAT.profitPerHarvest, of: (crop: CropCard) => crop.profit, format: reis },
-  { label: CROP_STAT.profitPerHour, of: (crop: CropCard) => crop.profitPerHour, format: reis },
-  { label: CROP_STAT.xpPerHour, of: (crop: CropCard) => crop.xpPerHour, format: number },
-]
-
-/** The bars of a crop, each against the best crop's. */
-function bars(crop: CropCard, cards: readonly CropCard[]): HTMLElement {
-  const rows = BARS.map(({ label, of, format }) => {
-    const best = Math.max(...cards.map(of))
-    const bar = el('span', { class: 'wk-barra' }, el('i', {}))
-    bar.style.setProperty('--w', String((Math.max(0, of(crop)) / best) * PERCENT))
-    return el('div', { class: 'wk-lucro' }, el('span', {}, `${label}: ${format(Math.round(of(crop)))}`), bar)
-  })
-  return el('div', { class: 'wk-barras' }, ...rows)
+/** A number of the card with its bar, in the colour of the kind of seed that fills it. */
+function bar(label: string, value: string, share: number, role: CropRole): HTMLElement {
+  const track = inColoursOf(role, el('span', { class: 'wk-barra' }, el('i', {})))
+  track.style.setProperty('--w', String(share * PERCENT))
+  return el('div', { class: 'wk-lucro' }, el('span', {}, `${label}: ${value}`), track)
 }
 
-function card(crop: CropCard, cards: readonly CropCard[]): HTMLElement {
+function card(crop: CropCard): HTMLElement {
   return el(
     'li',
     {
@@ -88,12 +82,16 @@ function card(crop: CropCard, cards: readonly CropCard[]): HTMLElement {
       { class: 'wk-stats' },
       stat(CROP_STAT.grow, durationLabel(duration(crop.growMs))),
       stat(CROP_STAT.seed, reis(crop.seedPrice)),
-      stat(CROP_STAT.sell, reis(crop.sellPrice)),
       stat(CROP_STAT.units, number(crop.units)),
-      stat(CROP_STAT.harvest, reis(crop.harvestValue)),
-      stat(CROP_STAT.xp, number(crop.xp)),
     ),
-    bars(crop, cards),
+    starStrip(CROP_STAT.sell, crop.sellPrice),
+    el('p', { class: 'wk-rende' }, `${CROP_STAT.harvest} ${reis(crop.harvestValue)}`),
+    el(
+      'div',
+      { class: 'wk-barras' },
+      bar(CROP_STAT.profit, reis(crop.profit), crop.profitShare, CROP_ROLE.reis),
+      bar(CROP_STAT.xp, number(crop.xp), crop.xpShare, CROP_ROLE.xp),
+    ),
     el(
       'div',
       { class: 'wk-clima' },
@@ -107,7 +105,7 @@ function card(crop: CropCard, cards: readonly CropCard[]): HTMLElement {
 export function cropsSection(): HTMLElement {
   const cards = cropCards()
   const list = el('ul', { class: 'wk-culturas' })
-  const byId = new Map(cards.map((crop) => [crop.id, card(crop, cards)]))
+  const byId = new Map(cards.map((crop) => [crop.id, card(crop)]))
   const show = (order: CropOrder): void => {
     list.replaceChildren(...sortCrops(cards, order).map((crop) => byId.get(crop.id)!))
   }
@@ -142,6 +140,7 @@ export function cropsSection(): HTMLElement {
         NAMED_ROLES.map((role) => el('span', {}, el('b', {}, roleTag(role)), ' ', CROP_ROLE_GUIDE[role])),
         CROP_ROLES.search,
       ),
+      el('p', {}, CROP_ROLES.bars),
     ),
     list,
     pair(

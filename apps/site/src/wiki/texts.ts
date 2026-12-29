@@ -30,6 +30,13 @@ export const PAGE = {
 /** Where the game's notifications are turned on, after any alert the wiki tells about. */
 export const TURN_ON_ALERTS = 'Para ligar, toque na medalha do seu nível, abra Configurações e ative as Notificações.'
 
+/** The columns of what a thing sells for, with none to three stars. */
+export const SALE = {
+  label: 'Venda',
+  /** Said to who hears the page: the stars are pictures. */
+  stars: (count: number): string => (count === 1 ? 'com uma estrela' : `com ${count} estrelas`),
+} as const
+
 export const SECTION_TEXT = {
   niveis: {
     title: 'O que cada nível libera',
@@ -40,14 +47,13 @@ export const SECTION_TEXT = {
     title: 'Culturas',
     icon: 'milho',
     intro: (count: number): string =>
-      `São ${count} culturas para plantar. Cada semente ocupa um canteiro, e o cartão mostra o retorno dele. O preço de venda é o do caixote, para uma colheita sem estrelas.`,
-    profitNote:
-      'O lucro já desconta o valor da semente. Se você entra poucas vezes ao dia, prefira o maior lucro por colheita; se joga com frequência, olhe o lucro por hora. Use o XP por hora para comparar culturas de nível parecido: as primeiras têm o maior, mas pedem colheita a toda hora e gastam mais energia.',
+      `São ${count} culturas para plantar, e cada semente ocupa um canteiro. A venda aparece sem estrelas e com uma, duas e três. O que rende e o lucro são de uma colheita sem estrelas.`,
+    profitNote: 'O lucro já desconta o valor da semente.',
   },
   estrelas: {
     title: 'Estrelas e qualidade',
     icon: 'estrela',
-    intro: 'Colheitas bem cuidadas podem vir com estrelas, e cada estrela aumenta o preço de venda.',
+    intro: 'Colheitas bem cuidadas podem vir com estrelas, e cada estrela aumenta o preço de venda. O XP não muda.',
   },
   xp: {
     title: 'Nível, XP e energia',
@@ -80,7 +86,7 @@ export const SECTION_TEXT = {
   pesca: {
     title: 'Pesca',
     icon: 'peixe-traira',
-    intro: 'Os valores da tabela são de um peixe sem estrelas.',
+    intro: 'Em Venda está o preço sem estrelas. Ao lado, com uma, duas e três.',
   },
   bichos: {
     title: 'Galinheiro e celeiro',
@@ -104,7 +110,6 @@ export const SECTION_TEXT = {
 
 export const SORT_LABEL = {
   level: 'Por nível',
-  hour: 'Lucro por hora',
   harvest: 'Lucro por colheita',
   xp: 'XP por colheita',
 } as const
@@ -126,14 +131,13 @@ export const levelLabel = (level: number) => `Nível ${level}`
 export const CROP_STAT = {
   grow: 'Cresce',
   seed: 'Semente',
-  sell: 'Venda/un.',
+  /** It may break after the bar, for a narrow column. */
+  sell: 'Venda/\u200bun.',
   units: 'Unidades',
   /** The word of the seed's receipt in the game. */
   harvest: 'Rende',
   xp: 'XP',
-  profitPerHour: 'Lucro por hora',
-  xpPerHour: 'XP por hora',
-  profitPerHarvest: 'Lucro por colheita',
+  profit: 'Lucro',
   level: 'Nível',
   water: 'Água',
   climate: 'Clima',
@@ -143,11 +147,12 @@ export const CROP_STAT = {
 export const CROP_ROLES = {
   title: 'Qual semente escolher',
   intro:
-    'Toda semente tem uma etiqueta, aqui e no jogo, que diz no que ela é melhor. Use a etiqueta para escolher entre sementes do mesmo nível: em geral, uma semente de nível mais alto rende mais, seja qual for a etiqueta.',
+    'Toda semente tem uma etiqueta, aqui e no jogo, que diz no que ela é melhor. Entre sementes de nível próximo, escolha pelo que você quer: um pouco de cada, mais réis ou mais XP. Uma semente de nível mais alto costuma render mais, seja qual for a etiqueta.',
+  bars: 'As duas barras do cartão comparam com as sementes de nível próximo: a Mais réis enche a de lucro, a Mais XP enche a de XP, e a Equilibrada fica com as duas parecidas.',
   search: 'escolher semente etiqueta',
 } as const
 /**
- * What each kind of crop is good for (#324), beside the others of the same Nível, in the words of the seed's "i" in the
+ * What each kind of crop is good for (#324), beside the others of about its Nível, in the words of the seed's "i" in the
  * game; its name is `CROP_ROLE_LOOK`'s. The quick ones read as balanced.
  */
 export const CROP_ROLE_GUIDE: Record<Exclude<CropRole, 'fast'>, string> = {
@@ -182,7 +187,15 @@ export const SEEDS = {
 } as const
 
 export const QUALITY = {
-  tableHead: ['Qualidade', 'Preço'],
+  pricesTitle: 'Preços com estrelas',
+  /** What can have stars, one chip each. */
+  priced: {
+    crops: 'Culturas',
+    fish: 'Peixes',
+    dishes: 'Pratos',
+    fruits: 'Frutas',
+    animalProducts: 'Ovo, leite e queijo',
+  },
   how: 'Como conseguir estrelas',
   care: (min: string): string =>
     `Mantenha a terra sempre molhada. Se a planta passar menos de ${min} do crescimento com a terra úmida, a colheita vem sem estrelas.`,
@@ -389,7 +402,9 @@ export const FISHING = {
   },
   rain: (faster: string): string =>
     `Chuva e tempestade atraem as mesmas espécies. Nas duas, a espera fica ${faster} menor.`,
-  fishHead: ['Peixe', 'Quando', 'Onde', 'Venda', 'Vara indicada', 'Tamanho', 'Raridade'],
+  fishHead: ['Peixe', 'Quando', 'Onde', SALE.label, 'Vara indicada', 'Tamanho', 'Raridade'],
+  /** What people call any row of the table. */
+  fishSearch: 'peixe',
   howTitle: 'Como pescar',
   tipsTitle: 'Varas, estrelas e piracema',
   fishTitle: 'Peixes',
@@ -408,7 +423,7 @@ export const FISHING = {
     when === 'both' ? name : `${name} (${when === 'day' ? 'só de dia' : 'só à noite'})`,
   rainLabel: 'com chuva',
   dryLabel: 'sem chuva',
-  size: (min: number, max: number): string => `${min} a ${max} cm`,
+  size: (min: number, max: number): string => `${min}\u00a0a\u00a0${max} cm`,
   piracemaTag: 'piracema',
   exoticTag: 'livre na piracema',
   rodsTitle: 'Varas',
@@ -490,10 +505,10 @@ export const ANIMALS = {
     `A Patricia vende ração pronta por ${price} a porção. Com um Moedor, você produz a sua: cada milho rende ${milho} porções e cada capim rende ${capim}.`,
   silo: (portions: number): string =>
     `O silo armazena até ${portions} porções de ração e abastece automaticamente os cochos do galinheiro e do celeiro toda noite.`,
-  egg: (price: string, eggs: number): string =>
+  nest: (eggs: number): string =>
     eggs === 1
-      ? `Cada ovo sem estrelas vale ${price}. Só cabe um ovo por ninho, então recolha antes da noite seguinte.`
-      : `Cada ovo sem estrelas vale ${price}. Só cabem ${eggs} ovos por ninho, então recolha antes da noite seguinte.`,
+      ? 'Só cabe um ovo por ninho, então recolha antes da noite seguinte.'
+      : `Só cabem ${eggs} ovos por ninho, então recolha antes da noite seguinte.`,
   meal: (portions: number): string =>
     portions === 1
       ? 'Cada animal come uma porção por noite. Lembre de tocar no cocho para encher antes da meia-noite.'
@@ -505,7 +520,9 @@ export const ANIMALS = {
   barnTitle: 'Celeiro',
   barnSizes: (sizes: string): string =>
     `O celeiro também é obra do Tio Cedinho e pode ser ampliado para caber ${sizes} animais, entre vacas e cabras.`,
-  barnHead: ['Animal', 'Nível', 'Preço', 'Leite', 'Queijo'],
+  barnHead: ['Animal', 'Nível', 'Preço'],
+  productsTitle: 'Ovo, leite e queijo',
+  productsHead: ['Produto', SALE.label],
   name: { vaca: 'Vaca', cabra: 'Cabra' } as Record<string, string>,
   milkIcon: { vaca: 'leite', cabra: 'leite-de-cabra' } as Record<string, string>,
   milking: (buckets: number): string =>

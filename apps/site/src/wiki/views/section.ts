@@ -101,6 +101,7 @@ export function table(
   options: TableOptions = {},
 ): HTMLElement {
   const isNumeric = (column: number): boolean => options.numeric === 'all' && Number.isInteger(column)
+  const withStars = rows[0]?.some((cell) => cell instanceof HTMLElement && cell.matches('.wk-por-estrela'))
   const header = el(
     'tr',
     {},
@@ -134,7 +135,9 @@ export function table(
     { class: 'wk-rolar', [SEARCH_ATTR.group]: options.searchable === false ? undefined : '' },
     el(
       'table',
-      { class: LAYOUT_CLASS[layoutOf(options)] },
+      {
+        class: [LAYOUT_CLASS[layoutOf(options)], withStars && 'wk-com-estrelas'].filter(Boolean).join(' ') || undefined,
+      },
       el('thead', { class: options.wrapHead ? 'wk-cabeca-quebra' : undefined }, header),
       el('tbody', {}, ...body),
     ),

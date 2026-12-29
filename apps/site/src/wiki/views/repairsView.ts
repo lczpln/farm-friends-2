@@ -1,5 +1,6 @@
 import { ESTUFA_SIDES, HOUR_MS, type RepairId } from '@ff2/shared'
 import { SECTION } from '../constants'
+import { PRICED_GROUP } from '../itemLinks'
 import { orchardRows, type MonthRun } from '../model/orchard'
 import { spoutHour } from '../model/routine'
 import { GUIDE_SECTION, MONTHS, REPAIR_USE, REPAIR_USE_TEXT } from '../guideTexts'
@@ -7,9 +8,10 @@ import { el, durationLabel } from '../dom'
 import { duration, hours, listed, number, reis } from '../format'
 import { repairName, repairRows } from '../model/repairs'
 import { villageFacts } from '../model/village'
-import { CARPENTRY, SECTION_TEXT } from '../texts'
+import { CARPENTRY, CROP_STAT, SECTION_TEXT } from '../texts'
 import { materialList, named } from './materials'
 import { bullets, heading3, paper, seeAlso, table, wikiSection } from './section'
+import { starCells, starHead } from './starPrices'
 
 /** The jobs that bring a place to cook. */
 const COOKS: ReadonlySet<RepairId> = new Set(['casa', 'forno'])
@@ -47,10 +49,10 @@ export function repairsSection(): HTMLElement {
       el('p', {}, text.intro(villageFacts.openHour, villageFacts.closeHour)),
       heading3(REPAIR_USE_TEXT.title),
       bullets(uses),
-      heading3(REPAIR_USE_TEXT.orchardTitle, 'viveiro'),
+      heading3(REPAIR_USE_TEXT.orchardTitle, 'viveiro', PRICED_GROUP.fruits),
       bullets(REPAIR_USE_TEXT.orchardTips, REPAIR_USE_TEXT.orchardSearch),
       table(
-        REPAIR_USE_TEXT.orchardHead,
+        starHead(REPAIR_USE_TEXT.orchardHead, CROP_STAT.sell),
         orchard.map(({ tree, firstMs, nextMs, nextOffSeasonMs, season }) => [
           named(tree.fruit, tree.name),
           number(tree.level),
@@ -58,9 +60,9 @@ export function repairsSection(): HTMLElement {
           durationLabel(duration(firstMs)),
           durationLabel(duration(nextMs)),
           durationLabel(duration(nextOffSeasonMs)),
-          listed(season.map(monthsLabel)),
+          season.map(monthsLabel).join(REPAIR_USE_TEXT.andMonths),
           number(tree.units),
-          reis(tree.price),
+          ...starCells(CROP_STAT.sell, tree.price),
         ]),
         {
           stack: true,

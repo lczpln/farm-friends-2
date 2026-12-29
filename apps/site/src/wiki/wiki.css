@@ -434,12 +434,18 @@ body:not(.buscando) .fora-da-familia,
 
 .wk-enfeites,
 .wk-culturas {
+  --carta: 250px;
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--carta)), 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Four prices of four figures side by side. */
+.wk-culturas {
+  --carta: 270px;
 }
 
 .wk-carta {
@@ -511,17 +517,92 @@ body:not(.buscando) .fora-da-familia,
   white-space: nowrap;
 }
 
+/* ---------- A price with each number of stars ---------- */
+.wk-stats-estrelas {
+  /* The first cell also has the name of the four and the coin. */
+  grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr));
+}
+
+.wk-stats-estrelas div {
+  padding-inline: 5px 3px;
+}
+
+.wk-selos {
+  display: inline-flex;
+}
+
+/* Drawings that fill only the middle of their cell of the icon sheet: that part alone, so they stand close together. */
+.wk-selo,
+.wk-gota {
+  --icone-k: 1;
+  width: calc(var(--largura) * 1px);
+  height: calc(var(--altura) * 1px);
+  background-position: calc((var(--icon-x, 0) + var(--esquerda)) * -1px) calc((var(--icon-y, 0) + var(--topo)) * -1px);
+}
+
+.wk-selo {
+  --esquerda: 9;
+  --topo: 9;
+  --largura: 13;
+  --altura: 13;
+}
+
+.wk-gota {
+  --esquerda: 11;
+  --topo: 9;
+  --largura: 10;
+  --altura: 14;
+  margin-inline-end: 3px;
+}
+
+/* Before the words. */
+.wk-gota:last-child {
+  margin-inline-end: 7px;
+}
+
+.wk-selo + .wk-selo {
+  margin-inline-start: -2px;
+}
+
+.wk-rende {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* A table with room for its columns has the stars in its head. */
+.wk-por-estrela small {
+  display: none;
+}
+
+.wk-por-estrela strong {
+  font-weight: inherit;
+  white-space: nowrap;
+}
+
+/* Three more columns: they all stand closer, in smaller letters where the index leaves the table less room. */
+@container (min-width: 780px) {
+  .wk-com-estrelas :is(td, th):not(:first-child) {
+    padding-inline: 4px;
+  }
+}
+
+@container (min-width: 780px) and (max-width: 840px) {
+  .wk-com-estrelas {
+    font-size: 14px;
+  }
+}
+
 .wk-lucro {
   font-size: 14px;
 }
 
 /*
- * The numbers in one column and the bars in the other. The column is as wide as the longest text of any card ("Lucro por
- * colheita" with five digits and its coin), so every bar starts at one place and two crops compare at a glance.
+ * The numbers in one column and the bars in the other. The column is as wide as the longest text of any card ("Lucro"
+ * with four digits and its coin), so every bar starts at one place and two crops compare at a glance.
  */
 .wk-barras {
   display: grid;
-  grid-template-columns: minmax(14.25em, max-content) minmax(0, 1fr);
+  grid-template-columns: minmax(7.75em, max-content) minmax(0, 1fr);
   align-items: center;
   gap: 2px 8px;
   font-size: 14px;
@@ -534,16 +615,20 @@ body:not(.buscando) .fora-da-familia,
 .wk-barra {
   position: relative;
   flex: 1;
-  height: 10px;
-  background: var(--papel);
+  height: 12px;
+  background: #8c5f42;
   border: 2px solid var(--contorno);
 }
 
+/* The colours of the seed's kind that fills the bar, from the shared table. */
 .wk-barra i {
   position: absolute;
   inset: 0 auto 0 0;
   width: calc(var(--w, 0) * 1%);
-  background: var(--vantagem);
+  background: var(--cor);
+  box-shadow:
+    inset 0 2px 0 var(--luz),
+    inset -2px 0 0 var(--borda);
 }
 
 .wk-clima {
@@ -689,67 +774,67 @@ tr:last-child td {
  * goes by the room of the table and not of the window: beside the index a computer has less of it than a tablet.
  */
 @container (max-width: 780px) {
+  /* Four columns: the prices with none to three stars stand side by side, anything else takes the whole line or half. */
+  :is(.wk-compacta, .wk-empilha) tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-block: 8px;
+    border-bottom: 1px dashed rgba(48, 20, 15, 0.35);
+  }
+
+  :is(.wk-compacta, .wk-empilha) td {
+    grid-column: 1 / -1;
+  }
+
   .wk-compacta thead {
     display: none;
   }
 
-  .wk-compacta tr {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    padding-block: 8px;
-    border-bottom: 1px dashed rgba(48, 20, 15, 0.35);
-  }
-
-  .wk-compacta tr::after {
-    content: '';
-    order: 2;
-    flex-basis: 100%;
-    height: 0;
-  }
-
   .wk-compacta td {
-    order: 3;
-    padding: 1px 12px 1px 0;
+    padding: 1px 0;
     border: 0;
   }
 
-  .wk-compacta td:first-child {
-    order: 0;
-    flex: 1 1 auto;
-    min-width: 50%;
-    padding-right: 8px;
+  /* The name and, across from it, the last cell. */
+  .wk-compacta td:is(:first-child, :last-child) {
+    grid-row: 1;
+    grid-column: span 2;
+    align-self: center;
   }
 
   .wk-compacta td:last-child {
-    order: 1;
-    margin-left: auto;
-    max-width: 55%;
     text-align: end;
-    padding-right: 0;
     font-size: 14px;
   }
 
-  .wk-compacta td:nth-child(2),
-  .wk-compacta td:nth-child(3) {
-    flex-basis: 100%;
-    padding-right: 0;
+  .wk-compacta td:nth-last-child(2),
+  .wk-compacta td:nth-last-child(3) {
+    grid-column: span 2;
   }
 
-  .wk-compacta td:nth-child(4) {
-    order: 4;
-    margin-left: auto;
-    padding-right: 0;
+  :is(.wk-compacta, .wk-empilha) td:has(> .wk-por-estrela) {
+    grid-column: auto;
+    order: 1;
+    padding: 4px 0 0;
+  }
+
+  .wk-empilha td:has(> .wk-por-estrela)::before {
+    display: none;
+  }
+
+  .wk-por-estrela {
+    display: grid;
+  }
+
+  .wk-por-estrela small {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--tabua-escura);
   }
 
   .wk-empilha thead {
     display: none;
-  }
-
-  .wk-empilha tr {
-    display: grid;
-    padding-block: 8px;
-    border-bottom: 1px dashed rgba(48, 20, 15, 0.35);
   }
 
   .wk-empilha td {

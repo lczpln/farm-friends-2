@@ -13,8 +13,10 @@ import {
   SEASON_STAR_CAP,
 } from '@ff2/shared'
 import type { Biome, MachineId, RepairId, WeatherInstrument } from '@ff2/shared'
+import { listed, number } from './format'
 import type { RoutineTime } from './model/routine'
-import { TURN_ON_ALERTS } from './texts'
+import { pricesByStars } from './model/stars'
+import { CROP_STAT, SALE, TURN_ON_ALERTS } from './texts'
 
 export const GUIDE_SECTION = {
   comeco: { title: 'Como começar', icon: 'broto' },
@@ -199,12 +201,15 @@ export const BUILDINGS = {
   } satisfies Record<MachineId, unknown>,
 } as const
 
+/** The mill's flour has no table of its own: its prices are said in the mill's line. */
+const [flourPrice, ...flourWithStars] = pricesByStars(MONJOLO.price).map((price) => number(price))
+
 /** What each finished repair does for the player; the ones the game does not take orders for have no line. */
 export const REPAIR_USE: Partial<Record<RepairId, string>> = {
   casa: 'Aumenta a casa e abre uma cozinha com fogão a lenha ao lado do quarto. Peça na aba Casa da carpintaria. Durante a obra você entra, sai e dorme normalmente, mas não pode mover a casa.',
   forno: 'Assa pratos no quintal para vender ou recuperar energia.',
   viveiro: `Transforma uma fruta em uma muda da mesma árvore em ${NURSERY_BATCH_MS / HOUR_MS} horas, sem gastar réis (uma por vez). Mudas também podem ser compradas na feira da vila, das ${villageFacts.openHour}h às ${villageFacts.closeHour}h.`,
-  monjolo: `Moenda de milho: coloque ${MONJOLO.units} milhos da mesma qualidade e volte em ${MONJOLO.hours} horas para retirar o fubá. Ele mantém as estrelas do milho e vale ${MONJOLO.price} réis sem estrelas no caixote.`,
+  monjolo: `Moenda de milho: coloque ${MONJOLO.units} milhos da mesma qualidade e volte em ${MONJOLO.hours} horas para retirar o fubá. Ele mantém as estrelas do milho e vale ${flourPrice} réis no caixote, ou ${listed(flourWithStars)} com uma, duas e três estrelas.`,
   casinha: 'Traz o cachorro de guarda, que late para avisar quando alguém tenta roubar sua fazenda.',
   estacao:
     'Mostra a chance de chuva. Com as melhorias, passa a informar também quanto choveu e quanto tempo uma rega vai durar. Peça ao Tio Cedinho e escolha o lugar na sua fazenda. Depois de pronta, pode mudar de lugar pelo botão Mover, menos durante uma melhoria.',
@@ -236,9 +241,11 @@ export const REPAIR_USE_TEXT = {
     'Próximas, fora da safra',
     'Meses de safra',
     'Frutos',
-    'Venda/un.',
+    CROP_STAT.sell,
   ],
   months: (from: string, to: string): string => `${from}\u00a0a\u00a0${to}`,
+  /** Between two seasons of a year: never alone at the end of a line. */
+  andMonths: ' e\u00a0',
   orchardSearch: 'viveiro muda fruta frutífera pomar safra',
   greenhouse: (first: number, later: string): string =>
     `Começa com ${first} canteiros e, com as melhorias, passa a ${later}.`,
@@ -273,7 +280,9 @@ export const COOKING = {
   eat: `Na sua fazenda, abra a Bolsa e toque em Comer. Se a energia estiver cheia, o prato fica na Bolsa. Depois de comer, espere ${MEAL_WAIT_HOURS} horas para comer de novo, mesmo que escolha outro prato. Toque no ícone do prato abaixo da barra de energia para ver a Saciedade, o tempo que falta.`,
   stoveRecipes: 'Receitas do fogão',
   ovenRecipes: 'Receitas do forno',
-  head: ['Receita', 'Nível', 'Ingredientes', 'Preparo', 'Energia', 'XP', 'Venda sem estrelas'],
+  head: ['Receita', 'Nível', 'Ingredientes', 'Preparo', 'Energia', 'XP', SALE.label],
+  /** What people call any row of the tables. */
+  search: 'prato receita',
   commonFish: (units: number): string => (units === 1 ? 'Peixe comum' : 'Peixes comuns'),
   ingredient: (name: string, units: number): string => (units === 1 ? name : name.replace(/m$/, 'n') + 's'),
 } as const

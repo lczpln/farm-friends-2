@@ -26,8 +26,10 @@ import {
   GARDEN_STEPS,
   OVEN,
   STOVE,
+  CROP_ROLE,
   levelSpan,
   maxEnergyForLevel,
+  stallReferencePrice,
   totalXpToReach,
 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
@@ -38,7 +40,9 @@ import { FIRST_LEVEL, LAST_LEVEL, XP_LAST_LEVEL } from './constants'
 import { OPEN_FISH, OPEN_SPOTS, baitRows, fishRows, rodRows } from './model/fishing'
 import { farmRows } from './model/farms'
 import { materialRows } from './model/wilds'
+import { animalProducts } from './model/animals'
 import { cropCards, sortCrops } from './model/crops'
+import { pricesByStars } from './model/stars'
 import { levelRows } from './model/levels'
 import { timeline, unlocksAt } from './model/timeline'
 import { itemId, placesOf } from './itemLinks'
@@ -112,8 +116,8 @@ describe('crop cards', () => {
         seedId: crop.seedId,
         climate: crop.climate,
         profit: crop.sellPrice * crop.units - crop.seedPrice,
-        profitPerHour: (crop.sellPrice * crop.units - crop.seedPrice) / (crop.growMs / HOUR_MS),
-        xpPerHour: crop.xp / (crop.growMs / HOUR_MS),
+        profitShare: expect.any(Number) as number,
+        xpShare: expect.any(Number) as number,
         name: crop.name,
         role: crop.role,
         level: crop.unlockLevel,
@@ -127,9 +131,14 @@ describe('crop cards', () => {
       })
     }
   })
-  it('sort by level, profit per hour and profit per harvest', () => {
-    const perHour = sortCrops(cards, 'hour').map((card) => card.profitPerHour)
-    expect(perHour).toEqual([...perHour].sort((a, b) => b - a))
+  it('fill the bar a seed is named after, and only that one; a balanced seed has the two alike', () => {
+    for (const { name, role, profitShare, xpShare } of cards) {
+      if (role === CROP_ROLE.reis) expect([profitShare, xpShare < 1], name).toEqual([1, true])
+      else if (role === CROP_ROLE.xp) expect([xpShare, profitShare < 1], name).toEqual([1, true])
+      else expect(Math.abs(profitShare - xpShare), name).toBeLessThan(0.15)
+    }
+  })
+  it('sort by level and by profit', () => {
     const perHarvest = sortCrops(cards, 'harvest').map((card) => card.profit)
     expect(perHarvest).toEqual([...perHarvest].sort((a, b) => b - a))
     expect(sortCrops(cards, 'level').map((card) => card.id)).toEqual(cards.map((card) => card.id))
@@ -274,6 +283,10 @@ describe('fishing and animals', () => {
     expect(rows.map((row) => row.id)).toEqual(OPEN_FISH.map((fish) => fish.id))
     for (const row of rows) expect(row.price).toBe(OPEN_FISH.find((fish) => fish.id === row.id)?.price)
   })
+  it('tells what Danilo pays for eggs, milk and cheese with any number of stars', () => {
+    for (const { id, sellPrice } of animalProducts)
+      pricesByStars(sellPrice).forEach((price, stars) => expect(price, id).toBe(stallReferencePrice(id, stars)))
+  })
   it('puts the cow and the goat on the timeline', () => {
     expect(unlocksAt(COW_NIVEL).some((unlock) => unlock.icon === 'leite')).toBe(true)
     expect(unlocksAt(GOAT_NIVEL).some((unlock) => unlock.icon === 'leite-de-cabra')).toBe(true)
@@ -342,6 +355,19 @@ describe('smart search', () => {
     ])
     const { scores } = searchIndex(page, 'quanto vale o tomate')
     expect(Math.max(...scores.values())).toBe(scores.get(2))
+  })
+
+  it('takes "3 estrelas" as one thing: the price of what was asked, never what comes in 3 units', () => {
+    const columns = 'Venda com uma estrela com 2 estrelas com 3 estrelas'
+    const page = buildIndex([
+      { title: 'Estrelas', text: 'Colheitas de 3 estrelas são raras' },
+      { title: 'Culturas', text: 'Tomate 5 unidades 440 réis', name: 'Tomate', columns },
+      { title: 'Culturas', text: 'Feijão 3 unidades 7 réis', name: 'Feijão', columns },
+    ])
+    const found = (query: string): number[] => [...searchIndex(page, query).scores.keys()]
+    expect(found('tomate 3 estrelas')).toEqual([1])
+    expect(found('quanto vale o feijão com duas estrelas')).toEqual([2])
+    expect(found('três estrelas')).toEqual([0])
   })
 
   it('finds a thing by what people call it: "casa cachorro", "casa das galinhas"', () => {
@@ -426,7 +452,7 @@ describe('links to the things the wiki names', () => {
   it('looks for the thing itself before what tells about it under another name', () => {
     expect(placesOf('barra-cobre-prata')[0]).toBe(itemId('barra-cobre-prata'))
     expect(placesOf('semente-milho')).toContain(itemId('milho'))
-    expect(placesOf('leite-vaca')).toContain(itemId('leite'))
+    expect(placesOf('leite-vaca')[0]).toBe(itemId('leite-vaca'))
     expect(placesOf('desbloqueio-mina')[0]).toBe('mina')
   })
 

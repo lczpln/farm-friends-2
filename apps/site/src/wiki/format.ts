@@ -25,6 +25,9 @@ export const multiplier = (value: number): string => `${number(value, MULTIPLIER
 export const times = (value: number): string =>
   `${number(value, MULTIPLIER_DECIMALS)} ${value < PLURAL_FROM ? 'vez' : 'vezes'}`
 
+/** A name that stays on one line, for the narrow columns of a table. */
+export const unbroken = (name: string): string => name.replaceAll(' ', '\u00a0')
+
 export const capitalized = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1)
 
 /** "alface, couve e cebola". */
