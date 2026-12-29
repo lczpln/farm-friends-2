@@ -23,7 +23,7 @@ const { low, medium, high } = WATER_NEED
  * times follow the crops' real cycles. crops.test.ts holds each role to its rule.
  */
 export const ROLE_CROPS: readonly RoleCropRow[] = [
-  ['abobrinha', 'Abobrinha', xp, 9, 2, 9, 8, 3, 12, medium],
+  ['abobrinha', 'Abobrinha', xp, 8, 2, 9, 8, 3, 12, medium],
   ['milheto', 'Milheto', slow, 13, 2, 10, 6, 5, 10, low],
   ['manjericao', 'Manjericão', fast, 6, 3, 11, 14, 2, 8, medium],
   ['pepino', 'Pepino', xp, 10, 3, 15, 10, 4, 16, high],
@@ -75,7 +75,7 @@ export const ROLE_CROPS: readonly RoleCropRow[] = [
   ['quinoa', 'Quinoa', xp, 315, 56, 1040, 540, 5, 180, low],
   ['curcuma', 'Cúrcuma', slow, 720, 59, 1360, 720, 5, 150, high],
   ['cevada', 'Cevada', fast, 235, 62, 1000, 520, 5, 114, high],
-  ['cara', 'Cará', xp, 400, 66, 1080, 710, 4, 180, medium],
+  ['cara', 'Cará', xp, 330, 66, 1080, 710, 4, 180, medium],
 ]
 
 /** Their growth stages, as drawn in each atelier piece: the first is what goes in the ground, the last is ripe. */

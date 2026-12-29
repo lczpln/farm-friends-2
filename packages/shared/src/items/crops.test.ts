@@ -110,11 +110,12 @@ describe('the crops with a role (#324)', () => {
     }
   })
 
-  it('gives an XP crop a little more XP for fewer réis', () => {
+  it('gives an XP crop a little more XP, a harvest and an hour alike, for fewer réis', () => {
     for (const crop of ofRole(CROP_ROLE.xp)) {
-      const { reis, xp } = against(crop)
+      const { reis, xp, xpPerHour: xpRate } = against(crop)
       expect(xp, crop.id).toBeGreaterThan(1.05)
       expect(xp, crop.id).toBeLessThanOrEqual(1.15)
+      expect(xpRate, crop.id).toBeGreaterThan(1.05)
       expect(reis, crop.id).toBeLessThanOrEqual(0.93)
     }
   })

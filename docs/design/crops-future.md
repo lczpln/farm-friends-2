@@ -9,12 +9,15 @@ for a later batch (below).
 - **All 53 come in**, as they are ingredients for later dishes. More than one new seed at a Nível is fine, three at most.
 - **The ladder does not change**: not a price, a time nor a Nível of the 17 players already know.
 - **Three roles**, so that seeds of one Nível are different choices. Each crop is measured against the ladder's newest
-  seed of its Nível:
+  seed of its Nível. Players read three kinds (Lucas, 2026-12-28): **Equilibrada** (the ladder and the fast ones, whose
+  shorter time stands beside the name), **Mais réis** (slow) and **Mais XP** (XP). A crop's numbers must earn its name:
   - **fast**: about half the time; 12 % more réis an hour, about 55 % of the réis a harvest, the same XP an hour.
     Pimentão gives 6 % more an hour and Berinjela 15 %, so that Berinjela and Sorgo are each worth planting as they open
     (Lucas, 2026-12-27);
   - **slow**: 1.4 to 2.2 times as long; 12 % more réis a harvest, far less an hour, 7 % less XP;
-  - **XP**: about the same time; 12 % more XP (180 at most) for 15 % fewer réis.
+  - **XP**: about the same time; 12 % more XP (180 at most) for 15 % fewer réis, and more XP an hour too. Abobrinha (9 to
+    8 min) and Cará (6 h 40 to 5 h 30) take the time of the ladder's seed of their Nível since 2026-12-28: they gave less an
+    hour than a balanced one.
 - **The time in the game follows the real cycle** over all 53. The Nível follows it only inside each role.
 - **The XP curve and the income stay where they are.** Side work, cooking XP and the limits of ore and bar prices go on
   being measured by the ladder alone (`newestSeedAt`), and so do the sims' marks (`LAST_LADDER_LEVEL`).
@@ -55,7 +58,7 @@ Seed and sell in réis (sell per unit × units a harvest), water L/M/H as in `cr
 
 | Nível | Crop | Role | Real cycle | Source | Time in game | Seed | Sell | XP | Water | Climate °C |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2 | Abobrinha | XP | 45–60 days | H1 | 9 min | 9 | 8 × 3 | 12 | M | 16–27 |
+| 2 | Abobrinha | XP | 45–60 days | H1 | 8 min | 9 | 8 × 3 | 12 | M | 16–27 |
 | 2 | Milheto | slow | 50–60 days | G13 | 13 min | 10 | 6 × 5 | 10 | L | 20–32 |
 | 3 | Manjericão | fast | 45 days | H2 | 6 min | 11 | 14 × 2 | 8 | M | 18–30 |
 | 3 | Pepino | XP | 45–60 days | H1 | 10 min | 15 | 10 × 4 | 16 | H | 18–28 |
@@ -107,7 +110,7 @@ Seed and sell in réis (sell per unit × units a harvest), water L/M/H as in `cr
 | 56 | Quinoa | XP | 145 days | G14 | 5 h 15 | 1040 | 540 × 5 | 180 | L | 14–26, hates rain |
 | 59 | Cúrcuma | slow | 240–300 days | H7 | 12 h | 1360 | 720 × 5 | 150 | H | 20–31 |
 | 62 | Cevada | fast | 110–120 days | G5 | 3 h 55 | 1000 | 520 × 5 | 114 | H | 11–21, hates rain, takes frost |
-| 66 | Cará | XP | 150–180 days | H1 | 6 h 40 | 1080 | 710 × 4 | 180 | M | 20–31 |
+| 66 | Cará | XP | 150–180 days | H1 | 5 h 30 | 1080 | 710 × 4 | 180 | M | 20–31 |
 
 ## Waiting for a later batch
 
