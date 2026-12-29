@@ -942,6 +942,11 @@ export class FarmTouch {
     return (this.parts.room?.state as { plots?: { get: (key: string) => PlotView | undefined } } | undefined)?.plots
   }
 
+  /** Whether the room says that a friend's good luck powder lies on this plot (#359), for the scripted checks. */
+  isLucky(u: number, v: number): boolean {
+    return this.roomPlots()?.get(`${u},${v}`)?.lucky ?? false
+  }
+
   /** Walks up to the nearest side of the piece the bubbles opened on, then uses it. */
   private walkToUse({ pieceId, tile }: Pick<ChosenAction, 'pieceId' | 'tile'>, use: () => void): void {
     const piece = this.parts.map.pieces.find((candidate) => candidate.id === pieceId)

@@ -111,6 +111,8 @@ export interface DebugApi {
     u: number,
     v: number,
   ): { tilled: boolean; wet: boolean; crop: string | null; ripe: boolean; thirsty: boolean } | null
+  /** Whether a plot has a friend's good luck powder, as the room tells everyone on the farm. */
+  isLucky(u: number, v: number): boolean
   bagButtonOnPage(): ScreenPoint
   bagActionOnPage(): ScreenPoint | null
   bagQuickOnPage(): ScreenPoint | null
@@ -327,6 +329,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
         thirsty: scene.debugView.showsThirst(u, v),
       }
     },
+    isLucky: (u, v) => scene.debugView.isLucky(u, v),
     otherFarmers: () => scene.debugView.otherFarmerCount,
     connectionState: () => scene.debugView.connectionState,
     takeOverButtonOnPage: () => {
