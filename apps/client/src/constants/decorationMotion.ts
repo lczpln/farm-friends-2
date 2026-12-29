@@ -27,6 +27,14 @@ export const DECOR_TIMING = {
   settle: 280,
   creak: 2100,
 }
+/** Decorations the wind moves: their loop runs faster the harder it blows, like the sway of the plants. */
+export const WIND_DRIVEN: ReadonlySet<DecorationId> = new Set([
+  'fitas-do-bonfim',
+  'lanterna-de-papel',
+  'mobile-de-garrafas',
+  'moinho-de-vento',
+  'varal-de-roupas',
+])
 export const RIDE: Readonly<
   Partial<Record<DecorationId, { cycle: CharacterCycle; x: number; y: number; slope?: number; travel?: number }>>
 > = {

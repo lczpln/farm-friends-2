@@ -2056,7 +2056,7 @@ export class FarmScene extends Phaser.Scene {
       this.stepDust.puff(x, y)
     }
     this.crops.update(this.time.now, this.player.sprite.x, this.player.sprite.y)
-    this.crops.sway(deltaMs, this.look.weather.wind)
+    this.crops.sway()
     this.plots?.holdCan(this.painter.isHolding && this.painter.action === ACTION.water)
     const feet = this.grassFeet
     feet.length = 1
