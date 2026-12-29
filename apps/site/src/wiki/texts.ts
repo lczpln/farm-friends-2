@@ -148,7 +148,7 @@ export const CROP_ROLES = {
   title: 'Qual semente escolher',
   intro:
     'Toda semente tem uma etiqueta, aqui e no jogo, que diz no que ela é melhor. Entre sementes de nível próximo, escolha pelo que você quer: um pouco de cada, mais réis ou mais XP. Uma semente de nível mais alto costuma render mais, seja qual for a etiqueta.',
-  bars: 'As duas barras do cartão comparam com as sementes de nível próximo: a Mais réis enche a de lucro, a Mais XP enche a de XP, e a Equilibrada fica com as duas parecidas.',
+  bars: 'As duas barras do cartão comparam com as sementes de nível próximo: a Mais réis enche a de lucro, a Mais XP enche a de XP, e a Equilibrada dá um pouco de cada, sem encher nenhuma.',
   search: 'escolher semente etiqueta',
 } as const
 /**

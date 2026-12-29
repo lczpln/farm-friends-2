@@ -131,11 +131,10 @@ describe('crop cards', () => {
       })
     }
   })
-  it('fill the bar a seed is named after, and only that one; a balanced seed has the two alike', () => {
+  it('fill the bar of réis only for Mais réis and the bar of XP only for Mais XP', () => {
     for (const { name, role, profitShare, xpShare } of cards) {
-      if (role === CROP_ROLE.reis) expect([profitShare, xpShare < 1], name).toEqual([1, true])
-      else if (role === CROP_ROLE.xp) expect([xpShare, profitShare < 1], name).toEqual([1, true])
-      else expect(Math.abs(profitShare - xpShare), name).toBeLessThan(0.15)
+      expect([profitShare === 1, xpShare === 1], name).toEqual([role === CROP_ROLE.reis, role === CROP_ROLE.xp])
+      expect(Math.max(profitShare, xpShare), name).toBeLessThanOrEqual(1)
     }
   })
   it('sort by level and by profit', () => {

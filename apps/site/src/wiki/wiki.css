@@ -582,14 +582,23 @@ body:not(.buscando) .fora-da-familia,
 
 /* Three more columns: they all stand closer, in smaller letters where the index leaves the table less room. */
 @container (min-width: 780px) {
+  .wk-com-estrelas {
+    font-size: 14px;
+  }
+
   .wk-com-estrelas :is(td, th):not(:first-child) {
     padding-inline: 4px;
   }
+
+  /* Prices too close to each other read as one long number: they get all the room that the widest table can spare. */
+  .wk-com-estrelas :is(td, th):has(.wk-selos) {
+    padding-inline-start: clamp(4px, (100cqi - 764px) / 4, 14px);
+  }
 }
 
-@container (min-width: 780px) and (max-width: 840px) {
+@container (min-width: 840px) {
   .wk-com-estrelas {
-    font-size: 14px;
+    font-size: 15px;
   }
 }
 
@@ -778,13 +787,9 @@ tr:last-child td {
   /* Four columns: the prices with none to three stars stand side by side, anything else takes the whole line or half. */
   :is(.wk-compacta, .wk-empilha) tr {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: var(--quatro-precos);
     padding-block: 8px;
     border-bottom: 1px dashed rgba(48, 20, 15, 0.35);
-  }
-
-  .wk-empilha tr {
-    grid-template-columns: var(--quatro-precos);
   }
 
   :is(.wk-compacta, .wk-empilha) td {

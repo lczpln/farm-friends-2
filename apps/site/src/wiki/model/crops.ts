@@ -29,7 +29,7 @@ export interface CropCard {
   harvestValue: number
   /** Harvest value minus the seed. */
   profit: number
-  /** Its profit and its XP against the best of the seeds that open around it: 1 is the best of them. */
+  /** Its profit against the Mais réis seed that opens around it, and its XP against the Mais XP one: 1 is as much. */
   profitShare: number
   xpShare: number
 }
@@ -56,9 +56,15 @@ function choicesWith(crop: CropSheet): CropSheet[] {
 /**
  * How much of the best choice a crop gives in one harvest. Never by the hour: a quick Mais XP seed would seem to pay more
  * than the Mais réis one, which is only true for who harvests without a stop (Lucas 2026-12-29).
+ *
+ * Only the kind named after a bar fills it: while a balanced seed gives more than the last of that kind (the tomato, until
+ * the yam opens), the next one to give more is the measure, or the card would read as another kind.
  */
-const shareOfBest = (crop: CropSheet, of: (crop: CropSheet) => number): number =>
-  of(crop) / Math.max(...choicesWith(crop).map(of))
+function shareOfBest(crop: CropSheet, role: CropRole, of: (crop: CropSheet) => number): number {
+  const best = choicesWith(crop).reduce((top, other) => (of(other) > of(top) ? other : top))
+  const named = best.role === role ? best : CROPS.find((other) => other.role === role && of(other) > of(best))
+  return of(crop) / of(named ?? best)
+}
 
 export function cropCards(): CropCard[] {
   return CROPS.map((crop) => {
@@ -77,8 +83,8 @@ export function cropCards(): CropCard[] {
       climate: crop.climate,
       harvestValue: valueOf(crop),
       profit: profitOf(crop),
-      profitShare: shareOfBest(crop, profitOf),
-      xpShare: shareOfBest(crop, xpOf),
+      profitShare: shareOfBest(crop, CROP_ROLE.reis, profitOf),
+      xpShare: shareOfBest(crop, CROP_ROLE.xp, xpOf),
     }
   })
 }
