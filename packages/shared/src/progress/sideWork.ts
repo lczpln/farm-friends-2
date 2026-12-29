@@ -11,7 +11,7 @@ export const SIDE_XP_SHARE = 0.35
 
 /**
  * The newest of the ladder's own seeds unlocked at a Nível (the first of its level). The crops with a role are left out
- * (#324): the measure of side work, cooking and ore prices must not jump with a quick or a slow one.
+ * (#324): the measure of side work, cooking and ore prices must not jump with one made for réis or XP.
  */
 export function newestSeedAt(level: number): CropSheet {
   let newest = STEADY_CROPS[0]!

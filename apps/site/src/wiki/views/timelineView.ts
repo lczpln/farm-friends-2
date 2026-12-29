@@ -1,9 +1,9 @@
 /** "O que cada nível libera": one row per Nível with a medal and a chip for each thing it opens. */
 import { DEFAULT_LEVEL_RANGE, LEVEL_RANGES, SEARCH_ATTR, SECTION } from '../constants'
-import { el, icon } from '../dom'
-import { ITEM_ATTR } from '../itemLinks'
+import { el } from '../dom'
 import { timeline } from '../model/timeline'
 import { LEVEL_RANGE_ALL, LEVEL_RANGE_GROUP, SECTION_TEXT, levelLabel, levelRangeLabel } from '../texts'
+import { chip } from './materials'
 import { paper, wikiSection } from './section'
 
 const ROW_RANGE = { from: 'data-de', to: 'data-ate' } as const
@@ -20,12 +20,7 @@ export function medal(level: number, small = ''): HTMLElement {
 function rowOf(level: number, unlocks: ReturnType<typeof timeline>[number]['unlocks']): HTMLElement {
   const label = levelLabel(level)
   const chips = unlocks.map((unlock) =>
-    el(
-      'span',
-      { class: 'wk-chip', [SEARCH_ATTR.item]: '', [SEARCH_ATTR.extra]: label, [ITEM_ATTR]: unlock.key ?? unlock.icon },
-      icon(unlock.icon),
-      unlock.label,
-    ),
+    chip(unlock.icon, unlock.label, unlock.key, { [SEARCH_ATTR.item]: '', [SEARCH_ATTR.extra]: label }),
   )
   return el(
     'li',

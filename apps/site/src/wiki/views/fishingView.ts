@@ -1,13 +1,14 @@
 /** "Pesca": the fish, rods, spots and baits, from the fishing catalogue. */
 import { VILLAGE_OPEN_MINUTE } from '@ff2/shared'
 import { SECTION } from '../constants'
-import { hourOf, number, percent, reis } from '../format'
+import { hourOf, number, percent, reis, unbroken } from '../format'
 import { GUIDE_SECTION } from '../guideTexts'
-import { COMMON_FISH_KEY } from '../itemLinks'
+import { PRICED_GROUP } from '../itemLinks'
 import { baitRows, fishRows, fishingFacts, rodRows, spotRows } from '../model/fishing'
-import { FISHING, SECTION_TEXT } from '../texts'
+import { FISHING, SALE, SECTION_TEXT } from '../texts'
 import { named, namedInline } from './materials'
 import { bullets, heading3, note, paper, seeAlso, table, wikiSection } from './section'
+import { starCells, starHead } from './starPrices'
 
 export function fishingSection(): HTMLElement {
   const facts = fishingFacts
@@ -15,9 +16,10 @@ export function fishingSection(): HTMLElement {
   const [endMonth, endDay] = facts.piracemaEnd
   const fish = fishRows().map((row) => [
     named(row.icon, row.name),
-    [FISHING.period[row.period], row.rain ? FISHING.rainLabel : FISHING.dryLabel].join(' '),
-    row.spots.join(', '),
-    reis(row.price),
+    // "Dia sem" on one line and "chuva" on the next, where the column is narrow.
+    [FISHING.period[row.period], row.rain ? FISHING.rainLabel : FISHING.dryLabel].join('\u00a0'),
+    row.spots.map(unbroken).join(', '),
+    ...starCells(SALE.label, row.price),
     row.rod,
     FISHING.size(row.sizeMin, row.sizeMax),
     [row.rarity, row.piracema ? FISHING.piracemaTag : '', row.exotic ? FISHING.exoticTag : '']
@@ -59,9 +61,14 @@ export function fishingSection(): HTMLElement {
         FISHING.how.album,
         seeAlso(FISHING.how.cook, SECTION.cooking, GUIDE_SECTION.cozinha.title),
       ]),
-      heading3(FISHING.fishTitle, SECTION_TEXT.pesca.icon, COMMON_FISH_KEY),
+      heading3(FISHING.fishTitle, SECTION_TEXT.pesca.icon, PRICED_GROUP.fish),
       note(SECTION_TEXT.pesca.intro),
-      table(FISHING.fishHead, fish, { compact: true, about: fishRows().map((row) => row.icon) }),
+      table(starHead(FISHING.fishHead, SALE.label), fish, {
+        compact: true,
+        wrapHead: true,
+        about: fishRows().map((row) => row.icon),
+        rowSearch: FISHING.fishSearch,
+      }),
     ),
     paper(
       heading3(FISHING.spotsTitle, 'mapa', 'mapa'),

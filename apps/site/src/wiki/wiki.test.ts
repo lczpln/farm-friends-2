@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import {
   BUILD_HOURS,
   BUILD_ID,
+  BUILD_NAME,
   PLACED_BUILDS,
   REPAIRS,
   REPAIRS_SOON,
@@ -25,8 +26,10 @@ import {
   GARDEN_STEPS,
   OVEN,
   STOVE,
+  CROP_ROLE,
   levelSpan,
   maxEnergyForLevel,
+  stallReferencePrice,
   totalXpToReach,
 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
@@ -37,7 +40,9 @@ import { FIRST_LEVEL, LAST_LEVEL, XP_LAST_LEVEL } from './constants'
 import { OPEN_FISH, OPEN_SPOTS, baitRows, fishRows, rodRows } from './model/fishing'
 import { farmRows } from './model/farms'
 import { materialRows } from './model/wilds'
+import { animalProducts } from './model/animals'
 import { cropCards, sortCrops } from './model/crops'
+import { pricesByStars } from './model/stars'
 import { levelRows } from './model/levels'
 import { timeline, unlocksAt } from './model/timeline'
 import { itemId, placesOf } from './itemLinks'
@@ -45,7 +50,7 @@ import { versionedArt } from '../versionedArt'
 import { askedWords, buildIndex, searchIndex } from './searchIndex'
 import { SYNONYMS } from './searchWords'
 import { buildRows, machineRows } from './model/buildings'
-import { BUILDINGS, MONTHS } from './guideTexts'
+import { MONTHS } from './guideTexts'
 
 const WIKI_DIR = import.meta.dirname
 
@@ -111,8 +116,8 @@ describe('crop cards', () => {
         seedId: crop.seedId,
         climate: crop.climate,
         profit: crop.sellPrice * crop.units - crop.seedPrice,
-        profitPerHour: (crop.sellPrice * crop.units - crop.seedPrice) / (crop.growMs / HOUR_MS),
-        xpPerHour: crop.xp / (crop.growMs / HOUR_MS),
+        profitShare: expect.any(Number) as number,
+        xpShare: expect.any(Number) as number,
         name: crop.name,
         role: crop.role,
         level: crop.unlockLevel,
@@ -126,9 +131,13 @@ describe('crop cards', () => {
       })
     }
   })
-  it('sort by level, profit per hour and profit per harvest', () => {
-    const perHour = sortCrops(cards, 'hour').map((card) => card.profitPerHour)
-    expect(perHour).toEqual([...perHour].sort((a, b) => b - a))
+  it('fill the bar of réis only for Mais réis and the bar of XP only for Mais XP', () => {
+    for (const { name, role, profitShare, xpShare } of cards) {
+      expect([profitShare === 1, xpShare === 1], name).toEqual([role === CROP_ROLE.reis, role === CROP_ROLE.xp])
+      expect(Math.max(profitShare, xpShare), name).toBeLessThanOrEqual(1)
+    }
+  })
+  it('sort by level and by profit', () => {
     const perHarvest = sortCrops(cards, 'harvest').map((card) => card.profit)
     expect(perHarvest).toEqual([...perHarvest].sort((a, b) => b - a))
     expect(sortCrops(cards, 'level').map((card) => card.id)).toEqual(cards.map((card) => card.id))
@@ -172,7 +181,7 @@ describe('timeline', () => {
       )
     }
     for (const offer of FISHING_SHOP) add(offer.nivel, offer.name)
-    for (const build of buildRows()) add(build.nivel, UNLOCK.build(BUILDINGS.name[build.id]))
+    for (const build of buildRows()) add(build.nivel, UNLOCK.build(BUILD_NAME[build.id]))
     for (const machine of machineRows()) add(machine.nivel, UNLOCK.recipe(machine.name))
     for (const dish of [...STOVE.recipes, ...OVEN.recipes]) add(dish.level, UNLOCK.dish(dish.name))
     for (const spot of OPEN_SPOTS) add(spot.level, UNLOCK.spot(spot.name))
@@ -184,7 +193,7 @@ describe('timeline', () => {
     add(GOAT_NIVEL, UNLOCK.goat)
     for (const piece of DECORATION)
       if (!piece.fairOnly) add(piece.nivel, CARPENTRY.decoration(piece.name, !!piece.season))
-    for (const row of repairRows()) add(row.nivel, CARPENTRY.chip(row.name))
+    for (const row of repairRows()) add(row.nivel, UNLOCK.build(row.name))
     for (let level = FIRST_LEVEL; level <= LAST_LEVEL; level++) {
       const max = maxEnergyForLevel(level)
       const extra = max - maxEnergyForLevel(level - 1)
@@ -273,6 +282,10 @@ describe('fishing and animals', () => {
     expect(rows.map((row) => row.id)).toEqual(OPEN_FISH.map((fish) => fish.id))
     for (const row of rows) expect(row.price).toBe(OPEN_FISH.find((fish) => fish.id === row.id)?.price)
   })
+  it('tells what Danilo pays for eggs, milk and cheese with any number of stars', () => {
+    for (const { id, sellPrice } of animalProducts)
+      pricesByStars(sellPrice).forEach((price, stars) => expect(price, id).toBe(stallReferencePrice(id, stars)))
+  })
   it('puts the cow and the goat on the timeline', () => {
     expect(unlocksAt(COW_NIVEL).some((unlock) => unlock.icon === 'leite')).toBe(true)
     expect(unlocksAt(GOAT_NIVEL).some((unlock) => unlock.icon === 'leite-de-cabra')).toBe(true)
@@ -341,6 +354,19 @@ describe('smart search', () => {
     ])
     const { scores } = searchIndex(page, 'quanto vale o tomate')
     expect(Math.max(...scores.values())).toBe(scores.get(2))
+  })
+
+  it('takes "3 estrelas" as one thing: the price of what was asked, never what comes in 3 units', () => {
+    const columns = 'Venda com uma estrela com 2 estrelas com 3 estrelas'
+    const page = buildIndex([
+      { title: 'Estrelas', text: 'Colheitas de 3 estrelas são raras' },
+      { title: 'Culturas', text: 'Tomate 5 unidades 440 réis', name: 'Tomate', columns },
+      { title: 'Culturas', text: 'Feijão 3 unidades 7 réis', name: 'Feijão', columns },
+    ])
+    const found = (query: string): number[] => [...searchIndex(page, query).scores.keys()]
+    expect(found('tomate 3 estrelas')).toEqual([1])
+    expect(found('quanto vale o feijão com duas estrelas')).toEqual([2])
+    expect(found('três estrelas')).toEqual([0])
   })
 
   it('finds a thing by what people call it: "casa cachorro", "casa das galinhas"', () => {
@@ -425,7 +451,7 @@ describe('links to the things the wiki names', () => {
   it('looks for the thing itself before what tells about it under another name', () => {
     expect(placesOf('barra-cobre-prata')[0]).toBe(itemId('barra-cobre-prata'))
     expect(placesOf('semente-milho')).toContain(itemId('milho'))
-    expect(placesOf('leite-vaca')).toContain(itemId('leite'))
+    expect(placesOf('leite-vaca')[0]).toBe(itemId('leite-vaca'))
     expect(placesOf('desbloqueio-mina')[0]).toBe('mina')
   })
 

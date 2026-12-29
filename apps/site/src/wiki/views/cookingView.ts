@@ -2,12 +2,14 @@
 import { MINUTE_MS, REPAIRS } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { durationLabel, el } from '../dom'
-import { duration, number, reis } from '../format'
+import { duration, number } from '../format'
 import { COOKING, GUIDE_SECTION } from '../guideTexts'
+import { PRICED_GROUP } from '../itemLinks'
 import { ovenDishes, stoveDishes, type DishRow } from '../model/dishes'
-import { SECTION_TEXT } from '../texts'
+import { SALE, SECTION_TEXT } from '../texts'
 import { materialList, named } from './materials'
 import { bullets, heading3, paper, seeAlso, table, wikiSection } from './section'
+import { starCells, starHead } from './starPrices'
 
 function recipeTable(dishes: readonly DishRow[]): HTMLElement {
   const rows = dishes.map((dish) => [
@@ -17,9 +19,13 @@ function recipeTable(dishes: readonly DishRow[]): HTMLElement {
     durationLabel(duration(dish.minutes * MINUTE_MS)),
     `+${number(dish.energy)}`,
     number(dish.xp),
-    reis(dish.price),
+    ...starCells(SALE.label, dish.price),
   ])
-  return table(COOKING.head, rows, { stack: true, about: dishes.map((dish) => dish.product) })
+  return table(starHead(COOKING.head, SALE.label), rows, {
+    stack: true,
+    about: dishes.map((dish) => dish.product),
+    rowSearch: COOKING.search,
+  })
 }
 
 export function cookingSection(): HTMLElement {
@@ -44,7 +50,7 @@ export function cookingSection(): HTMLElement {
       bullets([COOKING.eat]),
     ),
     paper(
-      heading3(COOKING.stoveRecipes),
+      heading3(COOKING.stoveRecipes, undefined, PRICED_GROUP.dishes),
       recipeTable(stoveDishes),
       heading3(COOKING.ovenRecipes),
       recipeTable(ovenDishes),

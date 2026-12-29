@@ -17,10 +17,13 @@ import {
   TYPOS,
   WORTH_SHOWING,
 } from './constants'
-import { IGNORED_PAIRS, IGNORED_WORDS, ONE_THING, PRICE_WORDS, SAME_WORD, SYNONYMS } from './searchWords'
+import { COUNT_WORDS, IGNORED_PAIRS, IGNORED_WORDS, ONE_THING, PRICE_WORDS, SAME_WORD, SYNONYMS } from './searchWords'
 
 /** Words that make one thing with the number after them: "nível 22" is not a price of 22 réis, nor "andar 20" 20%. */
 const NUMBERED: ReadonlySet<string> = new Set(['nivel', 'andar'])
+/** And with the number before it: "3 estrelas" is not what comes in 3 units. */
+const STARS = /^estrelas?$/
+const DIGITS = /^\d+$/
 const REIS = 'reis'
 const WORD = /[\p{L}\d]+(?:,\d+)?/gu
 const THOUSANDS = /(\d)\.(?=\d\d\d)/g
@@ -97,7 +100,7 @@ export interface SearchEntry {
   title: string
   /** What the entry is about, when it says so: a row's first cell, a card's or a chip's name. */
   name?: string
-  /** The names of its table's columns. */
+  /** The names of its figures: its table's columns, the stars over its prices. */
   columns?: string
 }
 
@@ -107,8 +110,9 @@ interface IndexedEntry {
   title: ReadonlySet<string>
   name: readonly string[]
   columns: ReadonlySet<string>
-  /** "nivel 22", "andar 20". */
+  /** "nivel 22", "andar 20", "3 estrelas". */
   numbered: ReadonlySet<string>
+  numberedColumns: ReadonlySet<string>
 }
 
 export interface SearchIndex {
@@ -119,10 +123,12 @@ export interface SearchIndex {
   written: Map<string, string>
 }
 
-/** The number the word at `place` goes with, as "nivel 22". */
+/** The word at `place` with the next one, when they are a thing and its number: "nivel 22", "3 estrelas". */
 function numberedAt(words: readonly string[], place: number): string | undefined {
-  const [label, number] = [words[place] ?? '', words[place + 1] ?? '']
-  return NUMBERED.has(label) && /^\d+$/.test(number) ? `${label} ${number}` : undefined
+  const [first, second] = [words[place] ?? '', words[place + 1] ?? '']
+  if (NUMBERED.has(first) && DIGITS.test(second)) return `${first} ${second}`
+  const count = COUNT_WORDS[first] ?? first
+  return STARS.test(second) && DIGITS.test(count) ? `${count} estrelas` : undefined
 }
 
 const numberedOf = (words: readonly string[]): Set<string> =>
@@ -143,12 +149,14 @@ export function buildIndex(entries: readonly SearchEntry[]): SearchIndex {
   const written = new Map<string, string>()
   const indexed = entries.map(({ text, title, name = '', columns = '' }) => {
     const words = wordsOf(text)
+    const columnWords = wordsOf(columns)
     const entry = {
       text: placesOf(words),
       title: new Set(wordsOf(title)),
       name: usefulWords(wordsOf(name)),
-      columns: new Set(wordsOf(columns)),
+      columns: new Set(columnWords),
       numbered: numberedOf(words),
+      numberedColumns: numberedOf(columnWords),
     }
     for (const word of new Set([...entry.text.keys(), ...entry.title]))
       vocabulary.set(word, (vocabulary.get(word) ?? 0) + 1)
@@ -161,7 +169,7 @@ export function buildIndex(entries: readonly SearchEntry[]): SearchIndex {
   return { entries: indexed, vocabulary, written }
 }
 
-/** One thing the search asks for: the wiki's words that answer it and how well, or a numbered one ("nivel 22"). */
+/** One thing the search asks for: the wiki's words that answer it and how well, or a numbered one ("3 estrelas"). */
 interface Term {
   typed: string
   numbered?: string
@@ -260,7 +268,10 @@ function termsOf(words: readonly string[], index: SearchIndex): { terms: Term[];
 }
 
 function scoreOf(term: Term, entry: IndexedEntry): number {
-  if (term.numbered !== undefined) return entry.numbered.has(term.numbered) ? MATCH_WEIGHT.exact : 0
+  if (term.numbered !== undefined) {
+    if (entry.numbered.has(term.numbered)) return MATCH_WEIGHT.exact
+    return entry.numberedColumns.has(term.numbered) ? MATCH_WEIGHT.exact * COLUMN_SHARE : 0
+  }
   let best = 0
   for (const [word, weight] of term.matches) {
     const place = entry.text.get(word)

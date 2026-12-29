@@ -73,6 +73,9 @@ export const SAME_WORD: Readonly<Record<string, string>> = {
   x2: 'dobro',
 }
 
+/** Numbers typed in words, where they count stars: "tomate com duas estrelas". */
+export const COUNT_WORDS: Readonly<Record<string, string>> = { uma: '1', duas: '2', tres: '3' }
+
 /** What a player types (left) also finds these words (right), after what matches the word itself. */
 export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   planta: list('cultura'),
@@ -101,14 +104,15 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   moedas: list('reis vender lucro'),
   ouro: list('minerio'),
   rico: list('lucro vender'),
-  vender: list('caixote barraca banca venda'),
-  venda: list('vender caixote barraca'),
+  vender: list('caixote banca venda'),
+  venda: list('vender caixote banca'),
   comprar: list('compre vende vendidos preco loja'),
+  barraca: list('banca'),
   barraquinha: list('banca'),
   negociar: list('banca vender comprar'),
   trocar: list('banca presente'),
-  loja: list('vende barraca banca carpintaria'),
-  mercado: list('barraca vender loja'),
+  loja: list('vende banca carpintaria'),
+  mercado: list('banca vender loja'),
   agua: list('regar rega regador'),
   molhar: list('regar rega molhada'),
   aguar: list('regar rega regador'),

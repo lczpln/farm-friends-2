@@ -178,12 +178,13 @@ export function report(days: number): string[] {
   return lines
 }
 
-/** The longest time away tried when looking for each crop's use: half a day, as the slowest crop (cropsWithoutUse). */
+/** The longest time away tried when looking for each crop's use: half a day, well past the slowest crop (cropsWithoutUse). */
 const LONGEST_AWAY_MINUTES = MINUTES_PER_DAY / 2
 
 /**
- * Crops that are never the best seed to plant, for any Nível and any time until the player comes back, by réis nor by
- * XP. The player types above only look for réis at a few hours, so they cannot tell a fast or an XP crop's use (#324).
+ * Crops that are never the best seed to plant, for any Nível and any time until the player comes back: by réis, by XP,
+ * nor for who wants both, which is what the balanced ones are for (Lucas 2026-12-29). The player types above only look
+ * for réis at a few hours, so they cannot tell a fast or an XP crop's use (#324).
  */
 export function cropsWithoutUse(): string[] {
   const best = new Set<string>()
@@ -193,8 +194,14 @@ export function cropsWithoutUse(): string[] {
     for (let minutes = 1; minutes <= LONGEST_AWAY_MINUTES; minutes++) {
       const ripe = unlocked.filter((crop) => crop.minutes <= minutes)
       if (ripe.length === 0) continue
-      best.add(ripe.reduce((a, b) => (b.profit > a.profit ? b : a)).name)
-      best.add(ripe.reduce((a, b) => (b.xp > a.xp || (b.xp === a.xp && b.profit > a.profit) ? b : a)).name)
+      const topProfit = Math.max(...ripe.map((crop) => crop.profit))
+      const topXp = Math.max(...ripe.map((crop) => crop.xp))
+      /** The best for a wish; of two as good, the one that leaves more réis. */
+      const pick = (wish: (crop: (typeof ripe)[number]) => number): string =>
+        ripe.reduce((a, b) => (wish(b) > wish(a) || (wish(b) === wish(a) && b.profit > a.profit) ? b : a)).name
+      best.add(pick((crop) => crop.profit))
+      best.add(pick((crop) => crop.xp))
+      best.add(pick((crop) => Math.min(crop.profit / topProfit, crop.xp / topXp)))
     }
   }
   return CROPS.filter((crop) => !best.has(crop.name)).map((crop) => crop.name)

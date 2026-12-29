@@ -19,7 +19,7 @@ export type UnlockHome = 'bag' | 'energy' | 'garden' | 'place'
 
 /** What one unlock shows: its icon, its short name, and where it goes. */
 export function unlockLook(unlock: LevelUnlock): { iconId: string; name: string; home: UnlockHome } {
-  if (unlock.kind === 'theft') return { iconId: THEFT_ICON, name: 'Roubo em visitas liberado', home: 'place' }
+  if (unlock.kind === 'theft') return { iconId: THEFT_ICON, name: 'Roubo nas visitas liberado', home: 'place' }
   if (unlock.kind === 'energy') {
     return { iconId: LEVEL_UP.energyIcon, name: LEVEL_UP.energyLabel(unlock.amount), home: 'energy' }
   }

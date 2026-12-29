@@ -4,16 +4,7 @@
  * it from @ff2/shared. Update these in the same PR that changes the game system they describe.
  */
 import { workArea } from '@ff2/shared'
-import type {
-  AreaTool,
-  CropRole,
-  ForgeTool,
-  MineOre,
-  RepairId,
-  VillageNpcId,
-  WaterNeed,
-  WorkAreaShape,
-} from '@ff2/shared'
+import type { AreaTool, CropRole, ForgeTool, MineOre, VillageNpcId, WaterNeed, WorkAreaShape } from '@ff2/shared'
 
 export const PAGE = {
   title: 'Wiki do sítio',
@@ -36,6 +27,16 @@ export const PAGE = {
   home: 'Página inicial',
 } as const
 
+/** Where the game's notifications are turned on, after any alert the wiki tells about. */
+export const TURN_ON_ALERTS = 'Para ligar, toque na medalha do seu nível, abra Configurações e ative as Notificações.'
+
+/** The columns of what a thing sells for, with none to three stars. */
+export const SALE = {
+  label: 'Venda',
+  /** Said to who hears the page: the stars are pictures. */
+  stars: (count: number): string => (count === 1 ? 'com uma estrela' : `com ${count} estrelas`),
+} as const
+
 export const SECTION_TEXT = {
   niveis: {
     title: 'O que cada nível libera',
@@ -46,14 +47,13 @@ export const SECTION_TEXT = {
     title: 'Culturas',
     icon: 'milho',
     intro: (count: number): string =>
-      `São ${count} culturas para plantar. Cada semente ocupa um canteiro, e o cartão mostra o retorno dele. O preço de venda é o do caixote, para uma colheita sem estrelas.`,
-    profitNote:
-      'O lucro já desconta o valor da semente. Se você entra poucas vezes ao dia, prefira o maior lucro por colheita; se joga com frequência, olhe o lucro por hora. Use o XP por hora para comparar culturas de nível parecido: as primeiras têm o maior, mas pedem colheita a toda hora e gastam mais energia.',
+      `São ${count} culturas para plantar, e cada semente ocupa um canteiro. A venda aparece sem estrelas e com uma, duas e três. O que rende e o lucro são de uma colheita sem estrelas.`,
+    profitNote: 'O lucro já desconta o valor da semente.',
   },
   estrelas: {
     title: 'Estrelas e qualidade',
     icon: 'estrela',
-    intro: 'Colheitas bem cuidadas podem vir com estrelas, e cada estrela aumenta o preço de venda.',
+    intro: 'Colheitas bem cuidadas podem vir com estrelas, e cada estrela aumenta o preço de venda. O XP não muda.',
   },
   xp: {
     title: 'Nível, XP e energia',
@@ -67,7 +67,7 @@ export const SECTION_TEXT = {
     title: 'Carpintaria',
     icon: 'tora',
     intro: (open: number, close: number) =>
-      `Converse com o Tio Cedinho na vila e abra a aba Obras. A reforma da casa fica na aba Casa. Ele faz uma obra por vez e trabalha das ${open}h às ${close}h — o que faltar continua no dia seguinte.`,
+      `Toque no Tio Cedinho, na vila, para abrir a carpintaria. Consertos e construções ficam na aba Obras, e a reforma da casa, na aba Casa. Ele faz uma obra por vez e trabalha das ${open}h às ${close}h — o que faltar continua no dia seguinte.`,
   },
   decoracao: {
     title: 'Decoração',
@@ -86,12 +86,12 @@ export const SECTION_TEXT = {
   pesca: {
     title: 'Pesca',
     icon: 'peixe-traira',
-    intro: 'Os valores da tabela são de um peixe sem estrelas.',
+    intro: 'Em Venda está o preço sem estrelas. Ao lado, com uma, duas e três.',
   },
   bichos: {
     title: 'Galinheiro e celeiro',
     icon: 'ovo',
-    intro: 'Os bichos comem à meia-noite. Quem comeu dá ovo ou leite no dia seguinte.',
+    intro: 'Os animais comem à meia-noite. Quem comeu dá ovo ou leite no dia seguinte.',
   },
   vila: {
     title: 'Vila e comércio',
@@ -110,7 +110,6 @@ export const SECTION_TEXT = {
 
 export const SORT_LABEL = {
   level: 'Por nível',
-  hour: 'Lucro por hora',
   harvest: 'Lucro por colheita',
   xp: 'XP por colheita',
 } as const
@@ -123,7 +122,7 @@ export const DECORATION_TEXT = {
   group: 'Filtrar enfeites por família',
   all: 'Todos',
   /** One piece's family; the filter buttons keep the shop's plural. */
-  family: { Pequenos: 'Pequeno', Médios: 'Médio', Grandes: 'Grande', Sazonais: 'De festa', Feira: 'Da feira' },
+  family: { Pequenos: 'Pequeno', Médios: 'Médio', Grandes: 'Grande', Sazonais: 'Sazonal', Feira: 'Feira' },
   seasons: { natal: 'Natal', 'festa-junina': 'Festa junina', carnaval: 'Carnaval' },
 } as const
 
@@ -132,14 +131,13 @@ export const levelLabel = (level: number) => `Nível ${level}`
 export const CROP_STAT = {
   grow: 'Cresce',
   seed: 'Semente',
-  sell: 'Venda/un.',
+  /** It may break after the bar, for a narrow column. */
+  sell: 'Venda/\u200bun.',
   units: 'Unidades',
   /** The word of the seed's receipt in the game. */
   harvest: 'Rende',
   xp: 'XP',
-  profitPerHour: 'Lucro por hora',
-  xpPerHour: 'XP por hora',
-  profitPerHarvest: 'Lucro por colheita',
+  profit: 'Lucro',
   level: 'Nível',
   water: 'Água',
   climate: 'Clima',
@@ -149,17 +147,18 @@ export const CROP_STAT = {
 export const CROP_ROLES = {
   title: 'Qual semente escolher',
   intro:
-    'Toda semente tem uma etiqueta, aqui e no jogo, que diz no que ela é melhor. Use a etiqueta para escolher entre sementes do mesmo nível: em geral, uma semente de nível mais alto rende mais, seja qual for a etiqueta.',
+    'Toda semente tem uma etiqueta, aqui e no jogo, que diz no que ela é melhor. Entre sementes de nível próximo, escolha pelo que você quer: um pouco de cada, mais réis ou mais XP. Uma semente de nível mais alto costuma render mais, seja qual for a etiqueta.',
+  bars: 'As duas barras do cartão comparam com as sementes de nível próximo: a Mais réis enche a de lucro, a Mais XP enche a de XP, e a Equilibrada dá um pouco de cada, sem encher nenhuma.',
   search: 'escolher semente etiqueta',
 } as const
 /**
- * What each kind of crop is good for (#324), beside the others of the same Nível, in the words of the seed's "i" in the
+ * What each kind of crop is good for (#324), beside the others of about its Nível, in the words of the seed's "i" in the
  * game; its name is `CROP_ROLE_LOOK`'s. The quick ones read as balanced.
  */
 export const CROP_ROLE_GUIDE: Record<Exclude<CropRole, 'fast'>, string> = {
   steady:
     'Réis e XP na medida. A que cresce mais rápido paga menos por colheita, mas você colhe mais vezes. Na dúvida, escolha a que fica pronta quando você volta.',
-  slow: 'Demora e paga mais em cada colheita. Boa para plantar quando você só volta bem mais tarde.',
+  reis: 'Paga mais réis e dá um pouco menos de XP. Boa para juntar dinheiro.',
   xp: 'Paga menos réis e dá mais XP. Boa para subir de nível.',
 }
 
@@ -183,12 +182,20 @@ export const SEEDS = {
   title: 'Sementes',
   start: (reis: string, seeds: string): string => `Você começa com ${reis}, além de ${seeds}.`,
   crate: (basic: number, kinds: number, stock: number): string =>
-    `Compre sementes no caixote da Tia Lurdinha, ao lado da porteira da fazenda, a qualquer hora. As sementes até o nível ${basic} têm estoque infinito. Das demais, chegam até ${kinds} por dia, sorteadas entre as que você já liberou, com ${stock} unidades de cada.`,
+    `Compre sementes no caixote da Tia Lurdinha, ao lado da porteira da fazenda, a qualquer hora. As sementes até o nível ${basic} nunca acabam: ficam na aba Sempre tem. Das demais, chegam até ${kinds} por dia na aba Hoje, sorteadas entre as que você já liberou, com ${stock} unidades de cada.`,
   climate: 'Cada cultura tem uma temperatura ideal; fora dela, cresce mais devagar. Veja como funciona em ',
 } as const
 
 export const QUALITY = {
-  tableHead: ['Qualidade', 'Preço'],
+  pricesTitle: 'Preços com estrelas',
+  /** What can have stars, one chip each. */
+  priced: {
+    crops: 'Culturas',
+    fish: 'Peixes',
+    dishes: 'Pratos',
+    fruits: 'Frutas',
+    animalProducts: 'Ovo, leite e queijo',
+  },
   how: 'Como conseguir estrelas',
   care: (min: string): string =>
     `Mantenha a terra sempre molhada. Se a planta passar menos de ${min} do crescimento com a terra úmida, a colheita vem sem estrelas.`,
@@ -299,7 +306,7 @@ export const CAN = {
 export const FORGE = {
   title: 'Forja da Dona Cida',
   intro: (open: string, close: string): string =>
-    `Converse com a Dona Cida das ${open} às ${close} e a ferramenta fica pronta na hora. Com a forja fechada, faça o pedido no mural da porta: a ferramenta chega pelo correio às ${open}. Até você retirar a nova, a antiga continua funcionando.`,
+    `Toque na Dona Cida das ${open} às ${close} e a ferramenta fica pronta na hora. Com a forja fechada, faça o pedido no mural da porta: a ferramenta chega pelo correio às ${open}. Até você retirar a nova, a antiga continua funcionando.`,
   head: ['Ferramenta', 'Cobre', 'Prata', 'Ouro', 'Diamante'],
   barsTitle: 'Barras',
   smeltHead: ['Barra', 'Minério', 'Preço da Dona Cida', 'Vende por'],
@@ -310,22 +317,8 @@ export const FORGE = {
 export const CARPENTRY = {
   title: 'Consertos e melhorias',
   head: ['Obra', 'Nível', 'Preço', 'Materiais', 'Trabalho'],
-  names: {
-    casinha: 'Casinha do cachorro',
-    ponte: 'Ponte',
-    monjolo: 'Monjolo',
-    forno: 'Forno',
-    estufa: 'Estufa',
-    engenho: 'Engenho',
-    viveiro: 'Viveiro',
-    bica: 'Bica',
-    estacao: 'Estação do tempo',
-    casa: 'Cozinha',
-  } satisfies Record<RepairId, string>,
-  order: (name: string, stage: number) => (stage === 1 ? name : `${name} · etapa ${stage}`),
   pricesTitle: 'Preços e materiais',
   decoration: (name: string, seasonal: boolean) => `Decoração · ${name}${seasonal ? ' (só na época da festa)' : ''}`,
-  chip: (name: string) => `Carpintaria · ${name}`,
 } as const
 
 export const MINE = {
@@ -334,7 +327,7 @@ export const MINE = {
   open: (level: number): string =>
     `Ao chegar ao nível ${level}, a Dona Cida envia uma carta. Leia a carta no correio para liberar a mina — a entrada fica no Morro de todos, numa clareira depois da ponte.`,
   floors: (floors: number, stops: string): string =>
-    `A mina tem ${floors} andares. A caçamba leva direto aos andares ${stops}, desde que você já tenha chegado lá a pé.`,
+    `A mina se chama A Lavra e tem ${floors} andares. A caçamba leva direto aos andares ${stops}, desde que você já tenha chegado lá a pé.`,
   wayOut: (floor: number): string =>
     `A saída para o Morro fica só no andar ${floor}. Para voltar de um andar mais fundo, pegue a caçamba, que está em todos os andares.`,
   rocks: (rocks: number, bigShare: string): string =>
@@ -409,7 +402,9 @@ export const FISHING = {
   },
   rain: (faster: string): string =>
     `Chuva e tempestade atraem as mesmas espécies. Nas duas, a espera fica ${faster} menor.`,
-  fishHead: ['Peixe', 'Quando', 'Onde', 'Venda', 'Vara indicada', 'Tamanho', 'Raridade'],
+  fishHead: ['Peixe', 'Quando', 'Onde', SALE.label, 'Vara indicada', 'Tamanho', 'Raridade'],
+  /** What people call any row of the table. */
+  fishSearch: 'peixe',
   howTitle: 'Como pescar',
   tipsTitle: 'Varas, estrelas e piracema',
   fishTitle: 'Peixes',
@@ -428,7 +423,7 @@ export const FISHING = {
     when === 'both' ? name : `${name} (${when === 'day' ? 'só de dia' : 'só à noite'})`,
   rainLabel: 'com chuva',
   dryLabel: 'sem chuva',
-  size: (min: number, max: number): string => `${min} a ${max} cm`,
+  size: (min: number, max: number): string => `${min}\u00a0a\u00a0${max} cm`,
   piracemaTag: 'piracema',
   exoticTag: 'livre na piracema',
   rodsTitle: 'Varas',
@@ -447,7 +442,7 @@ export const FISHING = {
   spotWhere: {
     rio: 'Na sua fazenda, se ela for de Beira do rio.',
     brejo:
-      'Procure a passagem no Rio da Estrada quando a água baixar. Na meia-noite depois do conserto da ponte, chega uma carta da Ana com uma pista.',
+      'Procure a passagem no Rio da estrada quando a água baixar. Na meia-noite depois do conserto da ponte, chega uma carta da Ana com uma pista.',
     estrada:
       'Do outro lado da ponte da sua fazenda, depois de consertada. É um rio público, onde você pesca com outros jogadores.',
   } as Record<string, string>,
@@ -510,22 +505,24 @@ export const ANIMALS = {
     `A Patricia vende ração pronta por ${price} a porção. Com um Moedor, você produz a sua: cada milho rende ${milho} porções e cada capim rende ${capim}.`,
   silo: (portions: number): string =>
     `O silo armazena até ${portions} porções de ração e abastece automaticamente os cochos do galinheiro e do celeiro toda noite.`,
-  egg: (price: string, eggs: number): string =>
+  nest: (eggs: number): string =>
     eggs === 1
-      ? `Cada ovo sem estrelas vale ${price}. Só cabe um ovo por ninho, então recolha antes da noite seguinte.`
-      : `Cada ovo sem estrelas vale ${price}. Só cabem ${eggs} ovos por ninho, então recolha antes da noite seguinte.`,
+      ? 'Só cabe um ovo por ninho, então recolha antes da noite seguinte.'
+      : `Só cabem ${eggs} ovos por ninho, então recolha antes da noite seguinte.`,
   meal: (portions: number): string =>
     portions === 1
-      ? 'Cada bicho come uma porção por noite. Lembre de tocar no cocho para encher antes da meia-noite.'
-      : `Cada bicho come ${portions} porções por noite. Lembre de tocar no cocho para encher antes da meia-noite.`,
+      ? 'Cada animal come uma porção por noite. Lembre de tocar no cocho para encher antes da meia-noite.'
+      : `Cada animal come ${portions} porções por noite. Lembre de tocar no cocho para encher antes da meia-noite.`,
   streak: (steps: string): string =>
-    `Bicho alimentado toda noite produz com mais qualidade: as estrelas sobem após ${steps} noites seguidas. Se passar uma noite sem comer, a contagem recomeça.`,
+    `Animal alimentado toda noite produz com mais qualidade: as estrelas sobem após ${steps} noites seguidas. Se passar uma noite sem comer, a contagem recomeça.`,
   cook: 'Ovo e leite de vaca também são ingredientes do fogão da cozinha. Veja as receitas em ',
   buildLink: 'Preços e materiais das obras estão em ',
   barnTitle: 'Celeiro',
   barnSizes: (sizes: string): string =>
     `O celeiro também é obra do Tio Cedinho e pode ser ampliado para caber ${sizes} animais, entre vacas e cabras.`,
-  barnHead: ['Bicho', 'Nível', 'Preço', 'Leite', 'Queijo'],
+  barnHead: ['Animal', 'Nível', 'Preço'],
+  productsTitle: 'Ovo, leite e queijo',
+  productsHead: ['Produto', SALE.label],
   name: { vaca: 'Vaca', cabra: 'Cabra' } as Record<string, string>,
   milkIcon: { vaca: 'leite', cabra: 'leite-de-cabra' } as Record<string, string>,
   milking: (buckets: number): string =>
@@ -538,7 +535,7 @@ export const VILLAGE = {
   sellTitle: 'Vender',
   sellSearch: 'vender peixe ovo leite queijo prato lenha pedra minério barra',
   sell: (ratio: string): string =>
-    `Coloque sua colheita no caixote da fazenda: o Danilo passa à meia-noite, leva tudo e paga o valor cheio (se mudar de ideia antes disso, retire pela aba “Na caixa”). Precisa do dinheiro na hora? Venda na barraca da Tia Lurdinha, que paga imediatamente, mas ${ratio} do valor. Ela só compra o que se planta e se colhe: lavoura, frutas, sementes de árvore, fubá, capim, pequi, pinhão e cogumelo. O resto, como peixe, lenha, minério, ovo e queijo, você vende para o Danilo ou na sua barraquinha.`,
+    `Coloque sua colheita no caixote da fazenda: o Danilo passa à meia-noite, leva tudo e paga o valor cheio (se mudar de ideia antes disso, retire pela aba “No caixote”). Precisa do dinheiro na hora? Venda na banca da Tia Lurdinha, que paga imediatamente, mas ${ratio} do valor. Ela só compra o que se planta e se colhe: lavoura, frutas, sementes de árvore, fubá, capim, pequi, pinhão e cogumelo. O resto, como peixe, lenha, minério, ovo e queijo, você vende para o Danilo ou na sua banca.`,
   hours: (open: number, close: number): string =>
     `As lojas da vila abrem às ${open}h e fecham às ${close}h. Os murais e a caixa de doações funcionam a qualquer hora.`,
   ordersTitle: 'Mural de encomendas',
@@ -554,15 +551,13 @@ export const VILLAGE = {
     `A partir do nível ${level}, encomendas de pedra, lenha, minério e peixe também dão uma semente rara como recompensa.`,
   lettersTitle: 'Correio',
   letters: {
-    round:
-      'O Danilo passa à meia-noite e deixa as cartas na caixa de correio da fazenda. Bandeirinha levantada significa correspondência nova.',
+    round: 'O Danilo passa à meia-noite e deixa as cartas no correio da fazenda. Bandeirinha levantada é carta nova.',
     news: 'Sempre que você sobe de nível, os moradores escrevem avisando o que foi liberado.',
     gifts: 'Presentes de amigos também chegam pelo correio.',
   },
   parcels: (open: string): string =>
     `Tudo o que você encomenda da Ana e da Dona Cida chega às ${open}, em uma carta de cada uma: varas, iscas, ferramentas e barras. Abra a carta e toque em Retirar. Se a Bolsa estiver cheia, a encomenda fica guardada na carta.`,
-  alerts:
-    'Fora do jogo, o correio avisa no seu aparelho assim que chega uma carta ou um presente. Ligue em Menu > Configurações > Notificações.',
+  alerts: `Fora do jogo, o correio avisa no seu aparelho assim que chega uma carta ou um presente. ${TURN_ON_ALERTS}`,
   donateTitle: 'Doações e Livro de Ouro',
   donate: (amounts: string): string =>
     `Você pode doar na caixa em frente à capela (${amounts}). As doações de todos os jogadores se somam para restaurar a vila, uma construção de cada vez.`,
@@ -587,7 +582,7 @@ export const VILLAGE = {
   who: {
     patricia: 'Filha da Tia Lurdinha. Na banca dela você compra galinhas, vacas, cabras e ração.',
     lurdinha:
-      'Esposa do Tio Cedinho e mãe da Patricia. Cura quase tudo com verdura, chá e vitamina. Vende sementes, compra sua colheita na hora e cuida da peça da semana na feira.',
+      'Esposa do Tio Cedinho e mãe da Patricia. Cura quase tudo com verdura, chá e vitamina. Vende sementes, compra sua colheita na hora e cuida da feira, com a decoração da semana.',
     cida: 'É a ferreira da vila. Melhora suas ferramentas, funde minérios em barras e vende as receitas das máquinas.',
     ana: 'Sua prima, dona do Pancho, da Pantufa e da Pandora. Vende varas e iscas e adora contar como ganhou seus prêmios de pesca — a cada história, o peixe cresce.',
     cedinho:
@@ -643,13 +638,12 @@ export const THEFT_GUIDE = {
     name: (letters: number): string =>
       `Para dar um nome a ele, toque na casinha e escolha Dar nome. Cabem até ${letters} letras, contando os espaços. O nome fica escrito na casinha, quem visita sua fazenda também vê, e você pode trocar quando quiser, sem pagar nada.`,
     pet: 'Para fazer carinho, toque na casinha e escolha Fazer carinho. Ele abana o rabo e late feliz. Não gasta energia, e só o dono da fazenda pode.',
-    bark: 'Ele late na hora em que alguém começa a roubar. Se você estiver na fazenda (mesmo dentro de casa), o retrato dele aparece com “Au! Au! Au!”. Se estiver fora do jogo, o aviso chega como notificação no seu aparelho: ligue em Menu > Configurações > Notificações. No iPhone, adicione antes o jogo à Tela de Início.',
+    bark: `Ele late na hora em que alguém começa a roubar. Se você estiver na fazenda (mesmo dentro de casa), o retrato dele aparece com “Au! Au! Au!”. Se estiver fora do jogo, o aviso chega como notificação no seu aparelho. ${TURN_ON_ALERTS} No iPhone, adicione antes o jogo à Tela de Início.`,
     only: 'O cachorro só avisa: quem corre atrás do ladrão é você. Sem ele, os roubos funcionam do mesmo jeito, só não há alerta.',
   },
   alert: {
     title: 'Aviso de colheita',
-    ready:
-      'Fora do jogo, seu aparelho avisa na hora em que uma colheita, um ovo ou o leite fica pronto, de dia ou de noite, para você chegar antes do ladrão. Ligue em Menu > Configurações > Notificações.',
+    ready: `Fora do jogo, seu aparelho avisa na hora em que uma colheita, um ovo ou o leite fica pronto, de dia ou de noite, para você chegar antes do ladrão. ${TURN_ON_ALERTS}`,
     pace: (first: string, between: string, unanswered: number): string =>
       `Nada chega nos primeiros ${first} depois que você sai, e entre dois avisos passam pelo menos ${between}. Depois de ${unanswered} avisos sem você abrir o jogo, eles param até você voltar.`,
   },

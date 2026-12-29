@@ -165,9 +165,10 @@ export class PatriciaShop {
   }
 
   private explain(refusal: AnimalRefusal, kind: AnimalKind) {
-    const { bag, toast } = this.parts
+    const { bag, store, toast } = this.parts
     if (refusal === FARM_REFUSAL.notEnoughMoney) bag.blinkFooterPrice()
-    if (refusal === 'no-stall') toast.show('Sem baia livre no celeiro')
+    if (refusal === 'no-stall')
+      toast.show(store.doc.barn.size ? 'Seu celeiro está cheio' : 'Você ainda não tem celeiro')
     else if (refusal === 'no-coop') toast.show('Você ainda não tem galinheiro')
     else if (refusal === 'coop-full') toast.show('Seu galinheiro está cheio')
     else toast.show(this.refusalText(refusal, kind))

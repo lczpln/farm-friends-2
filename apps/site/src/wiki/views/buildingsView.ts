@@ -1,5 +1,6 @@
 /** "Construções e máquinas": what Tio Cedinho builds and what the workbench makes. */
 import {
+  BUILD_NAME,
   CHEESE_VALUE_FACTOR,
   GARDEN_START,
   HOUR_MS,
@@ -21,7 +22,7 @@ import { bullets, heading3, paper, table, wikiSection } from './section'
 export function buildingsSection(): HTMLElement {
   const text = GUIDE_SECTION.construcoes
   const builds = buildRows().map((row) => [
-    named(row.icon, BUILDINGS.name[row.id], jobKey(row.id)),
+    named(row.icon, BUILD_NAME[row.id], jobKey(row.id)),
     number(row.nivel),
     row.reis ? reis(row.reis) : BUILDINGS.free,
     materialList(row.materials),

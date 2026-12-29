@@ -3,10 +3,10 @@ import {
   REPAIR_FINISH_LINES,
   REPAIRS,
   REPAIR_UNLOCK,
+  REPAIR_UNLOCK_WORDS,
   type BuildWhat,
   type RepairUnlock,
 } from '@ff2/shared'
-import { REPAIR_UNLOCK_WORDS } from '../constants/carpentry'
 
 export type Repair = Exclude<BuildWhat, string>
 

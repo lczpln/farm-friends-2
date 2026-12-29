@@ -9,6 +9,10 @@ import type { Material } from '../model/materials'
 export const named = (iconId: string, name: string, key = iconId): HTMLElement =>
   el('span', { class: 'wk-nome', [ITEM_ATTR]: key }, icon(iconId), name)
 
+/** The same on a small paper of its own, for things that stand in a row. */
+export const chip = (iconId: string, name: string, key = iconId, search: Record<string, string> = {}): HTMLElement =>
+  el('span', { class: 'wk-chip', [ITEM_ATTR]: key, ...search }, icon(iconId), name)
+
 /** Names in a row, each leading to its thing: "Traíra, Dourado". */
 export const namedInline = (things: readonly { key: string; name: string }[]): HTMLElement =>
   el(

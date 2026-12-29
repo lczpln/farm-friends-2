@@ -271,7 +271,7 @@ export class Builder {
         } else {
           const title =
             this.job.what === BUILD_ID.secondGarden
-              ? 'Horta 2 pronta'
+              ? 'Segunda horta pronta'
               : this.job.what === BUILD_ID.workbench
                 ? 'Bancada pronta'
                 : this.job.what === BUILD_ID.silo

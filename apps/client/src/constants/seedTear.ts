@@ -113,7 +113,7 @@ export const SEED_FACT_TEXT = {
   note: {
     steady: 'Réis e XP na medida',
     fast: 'Cresce mais rápido',
-    slow: 'Demora e paga mais',
+    reis: 'Mais réis, menos XP',
     xp: 'Mais XP, menos réis',
   } satisfies Record<CropRole, string>,
 } as const
