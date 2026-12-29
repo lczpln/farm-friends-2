@@ -11,6 +11,8 @@
   --tabua: #bb6d39;
   --suave: #6b3a22;
   --icone-k: 1;
+  /* The prices with none to three stars side by side: the first also has the name of the four and the coin. */
+  --quatro-precos: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr));
 }
 
 .wk-tabua {
@@ -519,8 +521,7 @@ body:not(.buscando) .fora-da-familia,
 
 /* ---------- A price with each number of stars ---------- */
 .wk-stats-estrelas {
-  /* The first cell also has the name of the four and the coin. */
-  grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr));
+  grid-template-columns: var(--quatro-precos);
 }
 
 .wk-stats-estrelas div {
@@ -780,6 +781,10 @@ tr:last-child td {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     padding-block: 8px;
     border-bottom: 1px dashed rgba(48, 20, 15, 0.35);
+  }
+
+  .wk-empilha tr {
+    grid-template-columns: var(--quatro-precos);
   }
 
   :is(.wk-compacta, .wk-empilha) td {
