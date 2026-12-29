@@ -4055,10 +4055,20 @@ describe('village rooms', () => {
       expect(doc.wallet.reis).toBe(100)
       expect(countOf(doc.inventory, 'lenha')).toBe(5)
       expect(doc.builds).toEqual([expect.objectContaining({ what: { repair: 'casinha', level: 1 } })])
-      // One job at a time.
+      // His job takes him off to the farm: for this player he is not in the village until it is done.
       doc.progress.level = REPAIRS.ponte[0]!.nivel
       near.send(VILLAGE_MSG.orderRepair, { repair: 'ponte' })
-      expect((await answers.next()).refusal).toBe(REPAIR_REFUSAL.busy)
+      expect((await answers.next()).refusal).toBe(REPAIR_REFUSAL.away)
+      const lines = inbox<NpcSaidReply>(near, VILLAGE_MSG.said)
+      near.send(VILLAGE_MSG.talk, { npc: 'cedinho', forecast: true })
+      const sales = inbox<DecorationResultReply>(near, VILLAGE_MSG.decorationResult)
+      near.send(VILLAGE_MSG.buyDecoration, { id: 'canteiro-de-margaridas' })
+      expect((await sales.next()).refusal).toBe(REPAIR_REFUSAL.away)
+      // The job over, he is back, even though the farm has not settled it yet: his first answer is a line, as nobody
+      // answered while he was away.
+      clockShiftMs = untilBrazilHour(13)
+      near.send(VILLAGE_MSG.talk, { npc: 'cedinho' })
+      expect((await lines.next()).line).toEqual(expect.any(Number))
       await near.leave()
 
       // At night he is home: refused beside his post too.
