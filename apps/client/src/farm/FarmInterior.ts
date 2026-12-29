@@ -789,7 +789,10 @@ export class FarmInterior {
   }
 
   /** The house's room is followed across; an animals' room is seen whole, so the view rests on its middle. */
-  private viewStretch(viewWidth: number): ViewStretch {
+  private viewStretch(): ViewStretch | undefined {
+    if (!this.inside) return undefined
+    const { width, zoom } = this.scene.cameras.main
+    const viewWidth = width / zoom
     if (this.house) return this.house.viewStretch(viewWidth, this.scale)
     const { widthTiles = 0, heightTiles = 0 } = this.roomMap ?? {}
     const middle = (widthTiles - heightTiles + 1) * 16 * this.scale
@@ -803,7 +806,8 @@ export class FarmInterior {
     this.fitPlaced()
     this.coop.room?.fit(this.scale)
     this.estufa?.fit(this.scale)
-    this.walker.setAreaScale(this.scale, this.inside)
+    this.walker.setAreaScale(this.scale)
+    this.walker.frameRoom(this.viewStretch())
     this.foot.setScale(this.scale)
     this.light()
   }
@@ -855,7 +859,7 @@ export class FarmInterior {
     }
     const { x, y } = this.player.sprite
     this.player.setRaised(ROOM_DEPTH + ROOM_LAYER.people + y / this.scale)
-    this.walker.keepViewWithin(this.viewStretch(camera.width))
+    this.walker.frameRoom(this.viewStretch())
     this.estufa?.update()
     this.coop.room?.update(this.lighting.hour.minute, this.scale)
     this.bed?.update()

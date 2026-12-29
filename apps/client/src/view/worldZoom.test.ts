@@ -25,4 +25,7 @@ it('clamps the focus to the diamond, including rectangular maps', () => {
   expect(clampFocus(outside.x, outside.y, grid)).toEqual(point(0, 36))
   const inside = point(17, 25)
   expect(clampFocus(inside.x, inside.y, grid)).toEqual(inside)
+  // A room drawn at half its size ends at half the distance.
+  const end = point(0, 36)
+  expect(clampFocus(outside.x, outside.y, grid, 0.5)).toEqual({ x: end.x / 2, y: end.y / 2 })
 })

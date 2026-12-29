@@ -32,6 +32,7 @@ export class WorldWalker {
   private readonly view: PixelCamera
   private onArrival: (() => void) | undefined
   private readonly keyDirection = vec2()
+  private room: ViewStretch | undefined
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -48,10 +49,7 @@ export class WorldWalker {
     this.walkTarget = createWalkTarget(scene)
   }
 
-  private indoors = false
-  setAreaScale(scale: number, indoors = false) {
-    this.indoors = indoors
-    this.scene.cameras.main.setZoom(indoors ? 1 : (preferences.get(this.scene.game) ?? 1))
+  setAreaScale(scale: number) {
     this.player.areaScale = scale
     this.player.sprite.setScale(scale)
     this.walkTarget.setScale(scale)
@@ -202,6 +200,7 @@ export class WorldWalker {
   /** The view comes close to a world point, for a small scene worth seeing well, until `stepBack`. */
   closeUp(at: Vec2, zoom: number, ms: number): void {
     const camera = this.scene.cameras.main
+    this.view.frameRoom(undefined)
     if (prefersReducedMotion()) {
       camera.setZoom(zoom)
       return this.cutTo(at.x, at.y)
@@ -212,6 +211,7 @@ export class WorldWalker {
 
   /** Back on the player from as far as they had chosen, at once (behind a dark screen). */
   stepBack(): void {
+    this.view.frameRoom(this.room)
     this.scene.cameras.main.setZoom(preferences.get(this.scene.game) ?? 1)
     this.snapCamera()
   }
@@ -231,17 +231,17 @@ export class WorldWalker {
 
   /** A drag of this many art pixels moves the view (the world slides with the finger). */
   panBy(dx: number, dy: number): void {
-    this.view.panBy(dx, dy, this.indoors ? undefined : this.collision)
+    this.view.panBy(dx, dy, this.collision, this.player.areaScale)
   }
 
-  /** Keeps the view on the room on show, once a frame after `update` (`farm/roomView`). */
-  keepViewWithin(stretch: ViewStretch): void {
-    this.view.keepWithin(stretch)
+  /** Where the view rests in the room on show while it follows the player (`farm/roomView`); none outdoors. */
+  frameRoom(stretch: ViewStretch | undefined): void {
+    this.room = stretch
+    this.view.frameRoom(stretch)
   }
 
   /** Move from one screen-space pivot to another, accounting for zoom before and after the gesture. */
   frame(fromX: number, fromY: number, x: number, y: number, ratio: number) {
-    if (this.indoors) return
     const camera = this.scene.cameras.main
     const before = camera.zoom
     const zoom = clampZoom(before * ratio)

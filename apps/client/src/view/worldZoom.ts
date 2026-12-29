@@ -8,12 +8,16 @@ export function pivotShift(from: number, to: number, centre: number, oldZoom: nu
   return (to - centre) / zoom - (from - centre) / oldZoom
 }
 
-/** Keep the focus on the isometric island. Its banks may be visible even when standing at the edge. */
-export function clampFocus(x: number, y: number, grid: CollisionGrid) {
-  const tile = worldToTile(x, y, vec2())
-  return tileToWorld(
+/**
+ * Keep the focus on the isometric island. Its banks may be visible even when standing at the edge. `scale` is the size
+ * the map is drawn at: a room shrinks to fit a narrow phone.
+ */
+export function clampFocus(x: number, y: number, grid: CollisionGrid, scale = 1) {
+  const tile = worldToTile(x / scale, y / scale, vec2())
+  const focus = tileToWorld(
     Math.max(0, Math.min(tile.x, grid.mapWidthTiles)),
     Math.max(0, Math.min(tile.y, grid.mapHeightTiles)),
     tile,
   )
+  return vec2(focus.x * scale, focus.y * scale)
 }
