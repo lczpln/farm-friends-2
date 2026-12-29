@@ -1,13 +1,13 @@
 /** "Galinheiro e celeiro": the animals, what they eat and what they give. */
 import { SECTION } from '../constants'
-import { el } from '../dom'
 import { listed, number, reis, times } from '../format'
-import { barnAnimalRows, barnFacts, coopFacts } from '../model/animals'
+import { animalProducts, barnAnimalRows, barnFacts, coopFacts } from '../model/animals'
 import { GUIDE_SECTION } from '../guideTexts'
-import { itemId } from '../itemLinks'
-import { ANIMALS, SECTION_TEXT } from '../texts'
+import { PRICED_GROUP } from '../itemLinks'
+import { ANIMALS, SALE, SECTION_TEXT } from '../texts'
 import { named } from './materials'
 import { bullets, heading3, note, paper, seeAlso, table, wikiSection } from './section'
+import { starCells, starHead } from './starPrices'
 
 const list = (values: readonly number[]): string => listed(values.map((value) => number(value)))
 
@@ -15,12 +15,11 @@ export function animalsSection(): HTMLElement {
   const coop = coopFacts
   const barn = barnFacts
   const animals = barnAnimalRows().map((row) => [
-    named(ANIMALS.milkIcon[row.kind] ?? 'leite', ANIMALS.name[row.kind] ?? row.kind),
+    named(ANIMALS.milkIcon[row.kind] ?? 'leite', ANIMALS.name[row.kind] ?? row.kind, row.kind),
     number(row.level),
     reis(row.price),
-    reis(row.milkPrice),
-    reis(row.cheesePrice),
   ])
+  const products = animalProducts.map((item) => [named(item.id, item.name), ...starCells(SALE.label, item.sellPrice)])
   return wikiSection(
     SECTION.animals,
     SECTION_TEXT.bichos.title,
@@ -34,22 +33,25 @@ export function animalsSection(): HTMLElement {
         ANIMALS.racao(reis(coop.racaoPrice), coop.racaoPerMilho, coop.racaoPerCapim),
         ANIMALS.silo(coop.silo),
         ANIMALS.meal(coop.portionsPerMeal),
-        el('span', { id: itemId('ovo') }, ANIMALS.egg(reis(coop.eggPrice), coop.eggsPerNest)),
-        seeAlso(ANIMALS.cook, SECTION.cooking, GUIDE_SECTION.cozinha.title),
-        ANIMALS.streak(list(coop.streakSteps.slice(1))),
+        ANIMALS.nest(coop.eggsPerNest),
         seeAlso(ANIMALS.buildLink, SECTION.buildings, GUIDE_SECTION.construcoes.title),
       ]),
     ),
     paper(
       heading3(ANIMALS.barnTitle, 'leite'),
+      bullets([ANIMALS.barnSizes(list(barn.sizes)), ANIMALS.milking(barn.milkPerMilking)]),
+      table(ANIMALS.barnHead, animals, { stack: true, about: barnAnimalRows().map((row) => row.kind) }),
+    ),
+    paper(
+      heading3(ANIMALS.productsTitle, 'queijo', PRICED_GROUP.animalProducts),
       bullets([
-        ANIMALS.barnSizes(list(barn.sizes)),
-        ANIMALS.milking(barn.milkPerMilking),
+        ANIMALS.streak(list(coop.streakSteps.slice(1))),
         ANIMALS.cheese(times(barn.cheeseFactor)),
+        seeAlso(ANIMALS.cook, SECTION.cooking, GUIDE_SECTION.cozinha.title),
       ]),
-      table(ANIMALS.barnHead, animals, {
+      table(starHead(ANIMALS.productsHead, SALE.label), products, {
         stack: true,
-        about: barnAnimalRows().map((row) => ANIMALS.milkIcon[row.kind] ?? 'leite'),
+        about: animalProducts.map((item) => item.id),
       }),
     ),
   )

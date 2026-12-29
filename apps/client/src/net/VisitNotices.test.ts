@@ -10,7 +10,7 @@ describe('visit notices', () => {
       soundId: SOUND.visitArrives,
     })
     expect(visitShown({ event: VISITOR_EVENT.waiting, name: 'Bia' })).toMatchObject({
-      text: 'Bia chegou no portão',
+      text: 'Bia chegou na porteira',
       soundId: SOUND.visitArrives,
     })
     const left = visitShown({ event: VISITOR_EVENT.left, name: 'Rosa' })

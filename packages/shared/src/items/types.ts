@@ -67,15 +67,16 @@ export interface CropClimate {
 
 /**
  * What a crop is good for (#324, Lucas 2026-12-27). `steady` are the ladder's 17, which set the pace of XP and income;
- * the others are measured against the newest steady crop of their Nível and each trades one thing for another.
+ * the others are measured against the newest steady crop of their Nível and each trades one thing for another. Players
+ * read `steady` and `fast` as one kind (`CROP_ROLE_LOOK`).
  */
 export const CROP_ROLE = {
   steady: 'steady',
   /** About half the time: more réis an hour, less a harvest. */
   fast: 'fast',
-  /** Much longer: more réis a harvest, less an hour. */
-  slow: 'slow',
-  /** About the same time: more XP, fewer réis. */
+  /** The same time: more réis, a little less XP. */
+  reis: 'reis',
+  /** The same time: more XP, fewer réis. */
   xp: 'xp',
 } as const
 export type CropRole = (typeof CROP_ROLE)[keyof typeof CROP_ROLE]

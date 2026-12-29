@@ -18,15 +18,21 @@ export const jobKey = (id: string, step?: number): string => ['obra', id, step].
 /** Any common fish, as a recipe asks for it: no fish in particular. */
 export const COMMON_FISH_KEY = 'peixe-comum'
 
-/** Things told about under another name: milk in the animal's row, flour where it is ground. */
-const TOLD_AS: Readonly<Record<string, string>> = {
-  'leite-vaca': 'leite',
-  'leite-cabra': 'leite-de-cabra',
-  fuba: jobKey('monjolo', 1),
-}
+/** Each group of things that can have stars, by the place with their prices. */
+export const PRICED_GROUP = {
+  crops: 'culturas',
+  fish: COMMON_FISH_KEY,
+  dishes: 'pratos',
+  fruits: 'frutas',
+  animalProducts: 'ovo-leite-queijo',
+} as const
+
+/** Things told about under another name: flour where it is ground. */
+const TOLD_AS: Readonly<Record<string, string>> = { fuba: jobKey('monjolo', 1) }
 
 /** Things that have a whole subject. */
 const SUBJECT_OF: Readonly<Record<string, string>> = {
+  [PRICED_GROUP.crops]: SECTION.crops,
   'desbloqueio-mina': SECTION.mine,
   'mao-pegar': SECTION.theft,
   energia: SECTION.xp,

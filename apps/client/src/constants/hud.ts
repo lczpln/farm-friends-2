@@ -385,8 +385,8 @@ export const WEATHER_PANEL = {
    * padlock and the Nível that opens it in full ink (the useful part).
    */
   locked: { iconAlpha: 0.5, labelAlpha: 0.75 },
-  /** The lock beside a locked line's Nível, at this scale of an icon. */
-  lockScale: 0.75,
+  /** The padlock on a locked instrument's picture, as on the shops' cells: its middle from the picture's, its scale. */
+  lock: { x: 10, y: 8, scale: 0.56 },
   /** The hairline between instruments (the menu's). */
   divider: { colour: 0xc9b088, width: atDensity(0.5) },
 } as const
@@ -422,7 +422,7 @@ export const WEATHER_TEXT = {
   /** A locked line names its instrument. */
   instrument: {
     termometro: 'Termômetro',
-    galo: 'Cata-vento',
+    galo: 'Galo cata-vento',
     barometro: 'Barômetro',
     pluviometro: 'Pluviômetro',
     higrometro: 'Higrômetro',

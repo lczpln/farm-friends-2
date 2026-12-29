@@ -46,6 +46,7 @@ export const UNLOCK = {
   mangalarga: 'cavalo-mangalarga',
   quartoDeMilha: 'cavalo-quarto-de-milha',
   apito: 'apito',
+  brejo: 'brejo',
 } as const
 export type BuildingUnlock = (typeof UNLOCK)[keyof typeof UNLOCK]
 

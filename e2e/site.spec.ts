@@ -94,6 +94,17 @@ test('the wiki links to the full XP table, navigates subjects and searches acros
   await expect(rows).toHaveCount(100)
   expect(sheets.some((url) => url.includes('/icones.png'))).toBe(true)
   expect(sheets.filter((url) => !/\?v=\w+/.test(url))).toEqual([])
+  // An icon that is not in the picture shows the first one of all, a pumpkin.
+  const unknownIcons = await page.evaluate(
+    async (sheet) => {
+      const { icons } = (await (await fetch(sheet)).json()) as { icons: { id: string }[] }
+      const known = new Set(icons.map((icon) => icon.id))
+      const asked = [...document.querySelectorAll<HTMLElement>('[data-icone]')].map((icon) => icon.dataset.icone!)
+      return asked.filter((id) => !known.has(id))
+    },
+    sheets.find((url) => url.includes('/icones.json'))!,
+  )
+  expect(unknownIcons).toEqual([])
   await expect(rows.last().locator('td').first()).toHaveText('100')
   await expect(page.locator('#indice a')).toHaveCount(21)
   await expect(page.locator('#indice a[aria-current]')).toHaveAttribute('href', '#xp')

@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import {
+  atDensity,
   createPlayerDoc,
   defaultStarterLook,
   farmInstruments,
@@ -8,6 +11,9 @@ import {
   type SkyReading,
 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
+import { WEATHER_SHEET_ART } from '../../constants/entryArt'
+import { WEATHER_PANEL } from '../../constants/hud'
+import type { AtelierFontData } from '../atelierFont'
 import { weatherLines } from './weatherLines'
 
 const NOW = Date.UTC(2026, 11, 18, 15)
@@ -63,11 +69,21 @@ describe('weatherLines', () => {
     })
     expect(lines).toEqual([
       { instrument: 'termometro', locked: false, texts: [{ label: 'Poucas nuvens', value: '24°C' }] },
-      { instrument: 'galo', locked: true, texts: [{ label: 'Cata-vento', value: 'Nível 7' }] },
+      { instrument: 'galo', locked: true, texts: [{ label: 'Galo cata-vento', value: 'Nível 7' }] },
       { instrument: 'barometro', locked: true, texts: [{ label: 'Barômetro', value: 'Nível 7' }] },
       { instrument: 'pluviometro', locked: true, texts: [{ label: 'Pluviômetro', value: 'Nível 15' }] },
       { instrument: 'higrometro', locked: true, texts: [{ label: 'Higrômetro', value: 'Nível 29' }] },
     ])
+  })
+
+  it('leaves the name of a locked instrument clear of its Nível', () => {
+    const file = fileURLToPath(new URL('../../../public/assets/atelier/fontes/rotulo.json', import.meta.url))
+    const font = JSON.parse(readFileSync(file, 'utf8')) as AtelierFontData
+    const widthOf = (line: string) => [...line].reduce((width, letter) => width + font.chars[letter]!.xadvance, 0)
+    const room = atDensity(WEATHER_SHEET_ART.letters * WEATHER_SHEET_ART.letterWidth) - WEATHER_PANEL.gap
+    const have = new Set([WEATHER_INSTRUMENT.thermometer])
+    for (const { texts } of weatherLines({ have, sky: SKY, gauges: undefined, now: NOW }))
+      for (const { label, value } of texts) expect(widthOf(label) + widthOf(value), label).toBeLessThanOrEqual(room)
   })
 
   it('reads every instrument on a farm that has them all', () => {

@@ -5,11 +5,14 @@ import {
   gardenSizeFor,
   bicaBounds,
   GARDEN_START,
-  isBarnBuildId,
   BUILD_ID,
   BUILD_HOURS,
+  BUILD_NAME,
   PLACED_BUILDS,
   REPAIR_ID,
+  REPAIR_NAME,
+  REPAIR_UNLOCK_WORDS,
+  workWithWords,
   countOf,
   readyWhen,
   type PlacedBuildId,
@@ -17,14 +20,7 @@ import {
   isFirstStation,
 } from '@ff2/shared'
 import type { PlayerDoc, RepairId } from '@ff2/shared'
-import {
-  CARPENTRY_TAB_ICON,
-  CARPENTRY_TEXT,
-  HOUSE_ROOMS,
-  REPAIR_NAME,
-  REPAIR_ICON,
-  REPAIR_UNLOCK_WORDS,
-} from '../constants/carpentry'
+import { CARPENTRY_TAB_ICON, CARPENTRY_TEXT, HOUSE_ROOMS, REPAIR_ICON } from '../constants/carpentry'
 import { SHOP_TEXT } from '../constants/shop'
 import { COIN_ICON } from '../constants/ui'
 import type { BagAction, BagEntry, BagLine, BagPoint, BagView } from '../ui/BagPanel'
@@ -96,7 +92,7 @@ function verbOf({ repair, upgrade }: CarpentryRow): string {
 /** The receipt's title: what it is, and what it opens while it can still be ordered. */
 function titleOf({ state, job, cost }: CarpentryRow, name: string): string {
   if (state === 'soon' || state === 'done' || job) return name
-  return CARPENTRY_TEXT.footerName(name, REPAIR_UNLOCK_WORDS[cost.unlocks])
+  return workWithWords(name, REPAIR_UNLOCK_WORDS[cost.unlocks])
 }
 
 /** Keep the rules on the existing repair rows; the bag owns selection, hit targets and the receipt. */
@@ -165,10 +161,9 @@ export function repairView(
     ],
     nameOf: (entry) => {
       const what = jobs.get(entry.itemId)
-      if (what === BUILD_ID.secondGarden) return 'Horta 2 · ' + GARDEN_START.cols + 'x' + GARDEN_START.rows
-      if (what === BUILD_ID.workbench) return 'Bancada'
-      if (isBarnBuildId(what)) return 'Celeiro · ' + what.split('-')[1] + ' baias'
-      if (what) return what === BUILD_ID.silo ? 'Silo' : 'Galinheiro · ' + what.split('-')[1] + ' galinhas'
+      if (what === BUILD_ID.secondGarden)
+        return workWithWords(BUILD_NAME[what], GARDEN_START.cols + 'x' + GARDEN_START.rows)
+      if (what) return BUILD_NAME[what]
       const row = rowOf(entry)
       const name = REPAIR_NAME[row.repair]
       return row.repair === REPAIR_ID.casinha ? name : titleOf(row, name)

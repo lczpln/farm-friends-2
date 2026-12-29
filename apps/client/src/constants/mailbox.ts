@@ -169,6 +169,7 @@ export const UNLOCK_ICON: Readonly<Record<BuildingUnlock, string>> = {
   [UNLOCK.mangalarga]: horseSheet(HORSE_ID.mangalarga).icon,
   [UNLOCK.quartoDeMilha]: horseSheet(HORSE_ID.quarterHorse).icon,
   [UNLOCK.apito]: 'apito',
+  [UNLOCK.brejo]: 'aguape',
 }
 
 export const LETTER_TEXT = {

@@ -1,4 +1,5 @@
 import {
+  HOUSE_ROOM_NAMES,
   GARDEN_START,
   GARDEN_MARGIN_CELLS,
   isBarnBuildId,
@@ -9,11 +10,9 @@ import {
   type Vec2,
   BUILD_ID,
   type PlacedBuildId,
-  REPAIR_UNLOCK,
   atDensity,
   type HouseWorkSite,
   type RepairId,
-  type RepairUnlock,
 } from '@ff2/shared'
 
 /** The barn grows backwards while its door stays fixed. Its scaffold is centred over the occupied rectangle. */
@@ -100,8 +99,6 @@ export const CARPENTRY_TEXT = {
   house: { next: 'Próximo cômodo', running: 'Em obra', done: 'A casa hoje' },
   /** On the plank of a room that stands. */
   built: 'Pronta',
-  /** The footer's line 1: the repair and what it opens. */
-  footerName: (name: string, unlock: string) => `${name} · ${unlock}`,
   /** When it is done, in the receipt's row under how long it takes: short enough that no letter is squeezed. */
   ready: {
     today: 'Hoje às',
@@ -110,42 +107,8 @@ export const CARPENTRY_TEXT = {
   },
 } as const
 
-/** Each repair's name as the player reads it: its carpentry row, its piece's bubble and paper on the farm (#272). */
-export const REPAIR_NAME: Readonly<Record<RepairId, string>> = {
-  casinha: 'Casinha do cachorro',
-  ponte: 'Ponte',
-  monjolo: 'Monjolo',
-  forno: 'Forno',
-  estufa: 'Estufa',
-  engenho: 'Engenho',
-  viveiro: 'Viveiro',
-  bica: 'Bica',
-  estacao: 'Estação do tempo',
-  casa: 'Casa',
-}
-
 /** The room each renovation of the farmhouse brings (#201), first to last, and the icon that stands for it. */
-export const HOUSE_ROOMS = [{ name: 'Cozinha', icon: 'desbloqueio-cozinha' }] as const
-
-/** What a level opens, in a few words (the same words as the unlock seal, #274). */
-export const REPAIR_UNLOCK_WORDS: Readonly<Record<RepairUnlock, string>> = {
-  [REPAIR_UNLOCK.dog]: 'chega o cachorro',
-  [REPAIR_UNLOCK.riverRoad]: 'o Rio da estrada',
-  [REPAIR_UNLOCK.baking]: 'assa broa e doce de abóbora',
-  [REPAIR_UNLOCK.nursery]: 'cultiva mudas frutíferas',
-  [REPAIR_UNLOCK.flour]: 'transforma milho em fubá',
-  [REPAIR_UNLOCK.soon]: 'em breve',
-  [REPAIR_UNLOCK.estufa3]: '9 canteiros',
-  [REPAIR_UNLOCK.estufa4]: '16 canteiros',
-  [REPAIR_UNLOCK.estufa5]: '25 canteiros',
-  [REPAIR_UNLOCK.bica2Rows]: 'rega 2 fileiras',
-  [REPAIR_UNLOCK.bica4Rows]: 'rega 4 fileiras',
-  [REPAIR_UNLOCK.barometer]: 'barômetro',
-  [REPAIR_UNLOCK.gauge]: 'pluviômetro',
-  [REPAIR_UNLOCK.hygrometer]: 'higrômetro',
-  [REPAIR_UNLOCK.bicaAll]: 'rega a horta toda',
-  [REPAIR_UNLOCK.kitchen]: 'fogão e receitas',
-}
+export const HOUSE_ROOMS = [{ name: HOUSE_ROOM_NAMES[0], icon: 'desbloqueio-cozinha' }] as const
 
 /** Each repair's icon on its row and on its piece's bubble. Its upgrades keep it; the unlock letters have their own. */
 export const REPAIR_ICON: Readonly<Record<RepairId, string>> = {

@@ -237,8 +237,8 @@ export const HUD_TEXT = {
   /** The shipping box's tabs: what can be sold, and what is in the box (with what it pays at midnight). */
   sell: 'Vender',
   shippingEmpty: 'Nada para vender',
-  emptyBox: 'Caixa vazia',
-  inBox: 'Na caixa',
+  emptyBox: 'Caixote vazio',
+  inBox: 'No caixote',
 } as const
 
 /**

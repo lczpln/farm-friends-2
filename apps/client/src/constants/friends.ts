@@ -289,7 +289,7 @@ export const FRIENDS_TEXT = {
   wantsFriend: (name: string) => `${name} quer ser seu amigo`,
   acceptedYou: (name: string) => `${name} aceitou seu pedido`,
   /** A friend on the owner's farm (#169). */
-  visitorWaiting: (name: string) => `${name} chegou no portão`,
+  visitorWaiting: (name: string) => `${name} chegou na porteira`,
   hasVisitor: 'Tem visita na fazenda',
   visitorArrived: (name: string) => `${name} está na sua fazenda`,
   /** Heard on any other map (Lucas 2026-12-28); out of the game, the phone says it (`knockWords`). */

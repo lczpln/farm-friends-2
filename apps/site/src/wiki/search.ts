@@ -32,8 +32,11 @@ function nameOf(item: Element): string {
   return item.querySelector('b')?.textContent ?? ''
 }
 
+/** What the item's figures are under: its table's columns, and the stars over a price ("com 3 estrelas"). */
 function columnsOf(item: Element): string {
-  return [...(item.closest('table')?.querySelectorAll('thead th') ?? [])].map((head) => head.textContent).join(' ')
+  const heads = [...(item.closest('table')?.querySelectorAll('thead th') ?? [])].map((head) => head.textContent)
+  const pictures = [...item.querySelectorAll('[role="img"]')].map((picture) => picture.getAttribute('aria-label'))
+  return [...heads, ...pictures].join(' ')
 }
 
 export interface PageSearch {

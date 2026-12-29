@@ -37,13 +37,13 @@ export const DANILO_MAILBOX_PAUSE_MS = 2_500
  */
 export const DANILO_LINES = {
   greet: [
-    'Boa noite! Vim buscar a caixa.',
+    'Boa noite! Vim buscar o caixote.',
     'Ainda de pé a essa hora?',
-    'Opa! Tá frio hoje, hein? Vim pela caixa.',
+    'Opa! Tá frio hoje, hein? Vim pelo caixote.',
     'Colheu bastante hoje?',
   ],
   paid: 'Levei tudo! {reis} réis pra você. Até amanhã!',
-  empty: 'Já acertei a caixa. Até amanhã!',
+  empty: 'Já acertei o caixote. Até amanhã!',
   letters: 'Tem carta pra você!',
 } as const
 

@@ -189,7 +189,7 @@ export function createBagView(
     nameOf: stackName,
     cropOfSeed,
     actionOf: ({ itemId, quality, pendingLoot }) => {
-      if (pendingLoot) return { label: 'Espólio', disabled: true }
+      if (pendingLoot) return { label: 'Roubado', disabled: true }
       const dish = dishOf(itemId)
       if (dish) {
         if (doc.progress.level < dish.level) return { label: SHOP_TEXT.level(dish.level), locked: true, disabled: true }
@@ -241,7 +241,7 @@ export function createBagView(
         return [
           [{ icon: t.fruit }, 'Produz ' + t.name.toLowerCase()],
           ['Plante na grama'],
-          [FRUIT_TREE_SPACING + ' casas entre pés'],
+          [FRUIT_TREE_SPACING + ' espaços entre pés'],
         ]
       if (itemId === HORSE_WHISTLE.itemId) return whistleRows(whistleLock())
       return undefined

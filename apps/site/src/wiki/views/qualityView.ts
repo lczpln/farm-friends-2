@@ -15,8 +15,20 @@ import {
 import { SEARCH_ATTR, SECTION } from '../constants'
 import { el, icon } from '../dom'
 import { multiplier, percent } from '../format'
+import { GUIDE_SECTION } from '../guideTexts'
+import { PRICED_GROUP } from '../itemLinks'
 import { NUMBERS_TITLE, QUALITY, SECTION_TEXT } from '../texts'
+import { chip } from './materials'
 import { bullets, heading3, paper, wikiSection } from './section'
+
+/** Where to see the price of each thing with every number of stars. */
+const PRICED = [
+  chip(SECTION_TEXT.culturas.icon, QUALITY.priced.crops, PRICED_GROUP.crops),
+  chip(SECTION_TEXT.pesca.icon, QUALITY.priced.fish, PRICED_GROUP.fish),
+  chip(GUIDE_SECTION.cozinha.icon, QUALITY.priced.dishes, PRICED_GROUP.dishes),
+  chip('fruta-uva', QUALITY.priced.fruits, PRICED_GROUP.fruits),
+  chip('queijo', QUALITY.priced.animalProducts, PRICED_GROUP.animalProducts),
+]
 
 function qualityBox(quality: number): HTMLElement {
   const stars = el('span', { class: 'wk-estrelinhas' })
@@ -39,6 +51,8 @@ export function qualitySection(): HTMLElement {
     paper(
       el('p', {}, SECTION_TEXT.estrelas.intro),
       el('div', { class: 'wk-estrelas' }, ...boxes),
+      heading3(QUALITY.pricesTitle),
+      el('div', { class: 'wk-chips' }, ...PRICED),
       heading3(QUALITY.how),
       bullets([
         QUALITY.care(percent(MIN_CARE_FOR_STARS)),

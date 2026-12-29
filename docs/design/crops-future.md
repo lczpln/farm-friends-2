@@ -8,24 +8,28 @@ for a later batch (below).
 
 - **All 53 come in**, as they are ingredients for later dishes. More than one new seed at a Nível is fine, three at most.
 - **The ladder does not change**: not a price, a time nor a Nível of the 17 players already know.
-- **Three roles**, so that seeds of one Nível are different choices. Each crop is measured against the ladder's newest
-  seed of its Nível. Players read three kinds (Lucas, 2026-12-28): **Equilibrada** (the ladder and the fast ones, whose
-  shorter time stands beside the name), **Mais réis** (slow) and **Mais XP** (XP). A crop's numbers must earn its name:
-  - **fast**: about half the time; 12 % more réis an hour, about 55 % of the réis a harvest, the same XP an hour.
-    Pimentão gives 6 % more an hour and Berinjela 15 %, so that Berinjela and Sorgo are each worth planting as they open
-    (Lucas, 2026-12-27);
-  - **slow**: 1.4 to 2.2 times as long; 12 % more réis a harvest, far less an hour, 7 % less XP. The three that open after the
-    ladder ends (Mandioca, Gengibre, Cúrcuma) pay 18, 30 and 49 % more a harvest than Algodão since 2026-12-28: an older seed
-    has better odds of stars, and at 12 % each opened 4 to 10 % behind the one before it;
-  - **XP**: about the same time; 12 % more XP for 15 % fewer réis, and more XP an hour too. The first with 180 XP is Ervilha
-    seca; from then on the ladder gives no more XP, so each new one gives 2 XP more than the one before it (182 to 194) since
-    2026-12-28: with 180 for all, the last four opened with fewer réis than an older seed and no more XP. Abobrinha (9 to
-    8 min) and Cará (6 h 40 to 5 h 30) take the time of the ladder's seed of their Nível since the same day: they gave less
-    an hour than a balanced one.
-- **The kinds hold with any number of stars** (0 to 3 on both seeds), and as a seed opens, with the older ones' better
-  odds of stars counted. A star is worth at least one real a unit (`priceAtQuality`).
-- **The time in the game follows the real cycle** over all 53. The Nível follows it only inside each role.
-- **The XP curve and the income stay where they are.** Side work, cooking XP and the limits of ore and bar prices go on
+- **A simple choice: balance, réis or XP** (Lucas, 2026-12-29). Each crop is measured against the ladder's newest seed of
+  its Nível. Players read three kinds (Lucas, 2026-12-28): **Equilibrada** (the ladder and the fast ones, whose shorter
+  time stands beside the name), **Mais réis** and **Mais XP**, and a crop's numbers must earn its name:
+  - **réis**: the same time; 9 to 20 % more réis, 6 to 9 % less XP. The last two (Gengibre, Cúrcuma) pay 30 and 49 % more a
+    harvest than Algodão and take 6 h and 6 h 45 to its 5 h 30: an older seed has better odds of stars, and at 12 % each
+    opened behind the one before it;
+  - **XP**: about the same time; 7 to 21 % more XP, 8 to 17 % fewer réis. The first with 180 XP is Ervilha seca; from then on
+    the ladder gives no more XP, so each new one gives 2 XP more than the one before it (182 to 194);
+  - **fast**: about half the time for about half of both; 12 % more réis an hour, the same XP an hour. Pimentão gives 6 %
+    more an hour and Berinjela 15 %, so that Berinjela and Sorgo are each worth planting as they open (2026-12-27).
+- **The names hold with any number of stars** (0 to 3 on both seeds), a harvest and in the same time: as a seed opens, no
+  other open one gives more of what it is named after, and the balanced one stands between the other two. With the better
+  odds of stars of the older ones counted, each réis crop still opens ahead of them. A star is worth at least one real a unit
+  (`priceAtQuality`). `crops.test.ts` checks all of it.
+- **The three do not open together** (Lucas, 2026-12-29). The réis crop mostly comes a Nível after the balanced one, and
+  until then (Níveis 3, 7, 9, 11, 13, 15, and 18 to 23) the new balanced seed pays more than the old réis one. At 5 and from 18
+  to 21 it also gives more XP than the old XP one.
+- Until 2026-12-29 a réis crop took 1.4 to 2.2 times as long. Players compare what they see: planted again in the same
+  time, the XP seed gave more XP and more réis too, so the names read as wrong. With the shorter time, who comes four times
+  a day earns 7 to 9 % more réis, who plays all day 9 to 14 %, and who comes twice a day the same.
+- **The time in the game follows the real cycle** inside each role, and so does the Nível.
+- **The XP curve and what the ladder pays stay where they are.** Side work, cooking XP and the limits of ore and bar prices go on
   being measured by the ladder alone (`newestSeedAt`), and so do the sims' marks (`LAST_LADDER_LEVEL`).
 - **Seed crate:** besides the ladder's three seeds of the day, three of the ones with a role, drawn apart.
 - **One harvest per planting.** Crops that regrow in life wait for #858.
@@ -39,10 +43,11 @@ Three PRs: Nível 16 to 36 (14 crops, #853), 37 to 66 (11, #854), then 6 to 15 a
 
 - **Plot crops only**, planted from seed or a small seedling. Fruit trees have their own system (`frutiferas.md`).
 - **Worth planting for three Níveis** (from Nível 16; below, a Nível passes in hours): until then no crop gives as much réis and
-  XP in as little time. An old seed also has more stars, so a slow crop must not out-earn the next slow one as it opens.
+  XP in as little time. An old seed also has more stars, so a réis crop must not out-earn the next one as it opens.
 - **Prices**: seed about 38 % of the harvest's gross value; `crops.test.ts` holds every crop to its role, and the sims of
   `tools/crops` (`sim`, `season-sim`, `spending-sim`, `economy-sim`, `energy-sim`, all `--check`) must pass.
-  `cropsWithoutUse` in `sim.ts` fails when a crop is never the best to plant, for any time away, by réis or by XP.
+  `cropsWithoutUse` in `sim.ts` fails when a crop is never the best to plant, for any time away, by réis, by XP or for who
+  wants both.
 - **Game feel first:** each crop must read at a glance in the field at every stage, and its ripe stage must look
   different from the others around it.
 - **Climate**: the ranges are for the game's 7-day mean temperature. Checked for the first batch: rice 20 to 35 °C in the
@@ -65,56 +70,56 @@ Seed and sell in réis (sell per unit × units a harvest), water L/M/H as in `cr
 | Nível | Crop | Role | Real cycle | Source | Time in game | Seed | Sell | XP | Water | Climate °C |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2 | Abobrinha | XP | 45–60 days | H1 | 8 min | 9 | 8 × 3 | 12 | M | 16–27 |
-| 2 | Milheto | slow | 50–60 days | G13 | 13 min | 10 | 6 × 5 | 10 | L | 20–32 |
+| 2 | Milheto | réis | 50–60 days | G13 | 8 min | 11 | 8 × 4 | 10 | L | 20–32 |
 | 3 | Manjericão | fast | 45 days | H2 | 6 min | 11 | 14 × 2 | 8 | M | 18–30 |
-| 3 | Pepino | XP | 45–60 days | H1 | 10 min | 15 | 10 × 4 | 16 | H | 18–28 |
+| 3 | Pepino | XP | 45–60 days | H1 | 11 min | 15 | 10 × 4 | 16 | H | 18–28 |
 | 4 | Mostarda | fast | 45–50 days | H1 | 7 min | 10 | 15 × 2 | 9 | M | 12–24, takes frost |
-| 4 | Nabo | XP | 50–60 days | H1 | 11 min | 16 | 14 × 3 | 17 | M | 11–23, takes frost |
-| 4 | Maxixe | slow | 60–70 days | H1 | 19 min | 18 | 13 × 4 | 14 | M | 20–32 |
+| 4 | Nabo | XP | 50–60 days | H1 | 12 min | 16 | 14 × 3 | 17 | M | 11–23, takes frost |
+| 4 | Maxixe | réis | 60–70 days | H1 | 12 min | 21 | 14 × 4 | 14 | M | 20–32 |
 | 5 | Rúcula | fast | 40–60 days | H1 | 8 min | 14 | 18 × 2 | 9 | H | 12–22, hates rain |
-| 5 | Painço | slow | 60–90 days | — | 28 min | 35 | 18 × 5 | 20 | L | 18–30 |
-| 6 | Coentro | fast | 50–60 days | H1 | 12 min | 20 | 18 × 3 | 13 | M | 18–29 |
+| 5 | Painço | réis | 60–90 days | — | 20 min | 35 | 19 × 5 | 20 | L | 18–30 |
+| 6 | Coentro | fast | 50–60 days | H1 | 12 min | 21 | 19 × 3 | 13 | M | 18–29 |
 | 6 | Vagem | XP | 60–70 days | H1 | 21 min | 25 | 17 × 4 | 25 | M | 16–27 |
 | 7 | Beterraba | fast | 60–70 days | H1 | 14 min | 30 | 25 × 3 | 14 | M | 12–24, takes frost |
 | 7 | Feijão-de-corda | XP | 60–80 days | G6 | 26 min | 40 | 28 × 4 | 34 | L | 20–32 |
 | 8 | Agrião | fast | 60–70 days | H1 | 16 min | 30 | 40 × 2 | 16 | H | 12–23 |
-| 8 | Taioba | slow | 70–100 days | H1, H9 | 42 min | 55 | 75 × 2 | 28 | H | 20–31 |
+| 8 | Taioba | réis | 70–100 days | H1, H9 | 30 min | 55 | 78 × 2 | 28 | H | 20–31 |
 | 9 | Salsa | fast | 60–70 days | H1 | 17 min | 40 | 55 × 2 | 16 | M | 13–24, takes frost |
 | 9 | Cebolinha | XP | 80–100 days | H1 | 45 min | 85 | 110 × 2 | 47 | M | 12–25, takes frost |
 | 10 | Almeirão | fast | 60–70 days | H1 | 18 min | 45 | 40 × 3 | 17 | M | 13–24 |
-| 10 | Chuchu | slow | 80–110 days | H4 | 1 h 10 | 120 | 75 × 4 | 39 | H | 16–26 |
+| 10 | Chuchu | réis | 80–110 days | H4 | 45 min | 120 | 77 × 4 | 39 | H | 16–26 |
 | 11 | Ervilha-torta | fast | 60–70 days | H1 | 23 min | 65 | 40 × 4 | 20 | M | 11–21, hates rain, takes frost |
-| 11 | Gergelim | XP | 90 days | G10 | 50 min | 115 | 60 × 5 | 59 | L | 21–32, hates rain |
+| 11 | Gergelim | XP | 90 days | G10 | 55 min | 115 | 60 × 5 | 59 | L | 21–32, hates rain |
 | 12 | Espinafre | fast | 60–80 days | H1 | 25 min | 65 | 85 × 2 | 22 | H | 15–27 |
-| 12 | Couve-flor | slow | 90–110 days | H1 | 1 h 35 | 150 | 400 × 1 | 49 | M | 13–23, hates rain, takes frost |
+| 12 | Couve-flor | réis | 90–110 days | H1 | 1 h | 150 | 410 × 1 | 49 | M | 13–23, hates rain, takes frost |
 | 13 | Hortelã | fast | 60–90 days | H3 | 33 min | 95 | 50 × 5 | 27 | H | 15–27 |
 | 13 | Repolho | XP | 90–110 days | H1 | 1 h 20 | 200 | 520 × 1 | 82 | M | 11–23, takes frost |
 | 14 | Quiabo | fast | 70–80 days | H1 | 34 min | 100 | 65 × 4 | 28 | M | 21–33 |
-| 14 | Trigo | slow | 105 days | G4 | 2 h 5 | 270 | 140 × 5 | 68 | H | 11–22, hates rain, takes frost |
+| 14 | Trigo | réis | 105 days | G4 | 1 h 30 | 270 | 140 × 5 | 68 | H | 11–22, hates rain, takes frost |
 | 15 | Pimenta | XP | 90–120 days | H1, H5 | 1 h 45 | 280 | 150 × 5 | 103 | M | 19–30 |
 | 16 | Brócolis | fast | 80–110 days | H1 | 55 min | 180 | 230 × 2 | 42 | M | 12–23, takes frost |
-| 16 | Arroz | slow | 100–120 days | G1 | 2 h 50 | 380 | 200 × 5 | 86 | H | 20–32 |
+| 16 | Arroz | réis | 100–120 days | G1 | 2 h | 380 | 205 × 5 | 86 | H | 20–32 |
 | 17 | Jiló | fast | 90–100 days | H1 | 1 h | 210 | 130 × 4 | 46 | M | 19–30 |
 | 19 | Amaranto | fast | 90–100 days | — | 1 h 5 | 230 | 120 × 5 | 46 | L | 18–30 |
 | 20 | Ora-pro-nóbis | fast | 90–120 days | H6, H9 | 1 h 50 | 390 | 340 × 3 | 78 | L | 17–30 |
 | 22 | Ervilha seca | XP | 110–120 days | G9 | 3 h 45 | 690 | 370 × 5 | 180 | M | 11–21, hates rain, takes frost |
-| 24 | Inhame | slow | 150–180 days | H1 | 6 h 15 | 1090 | 720 × 4 | 150 | H | 20–31 |
+| 24 | Inhame | réis | 150–180 days | H1 | 4 h 15 | 1090 | 720 × 4 | 150 | H | 20–31 |
 | 25 | Pimentão | fast | 100–120 days | H1 | 2 h 15 | 560 | 370 × 4 | 80 | M | 18–27 |
 | 26 | Aveia | XP | 110–130 days | — | 4 h 5 | 860 | 450 × 5 | 182 | M | 11–22, takes frost |
-| 28 | Alho | slow | 150–180 days | H1 | 7 h | 1150 | 610 × 5 | 150 | M | 11–20, hates rain, takes frost |
+| 28 | Alho | réis | 150–180 days | H1 | 4 h 30 | 1150 | 610 × 5 | 150 | M | 11–20, hates rain, takes frost |
 | 29 | Mamona | XP | 120 days | G12 | 4 h 15 | 880 | 580 × 4 | 184 | L | 20–31 |
 | 31 | Berinjela | fast | 100–120 days | H1 | 2 h 30 | 630 | 550 × 3 | 84 | M | 19–30 |
 | 32 | Soja | XP | 100–150 days | G2 | 4 h 30 | 900 | 480 × 5 | 186 | M | 20–30 |
-| 34 | Araruta | slow | 180–210 days | G16 | 8 h 20 | 1260 | 830 × 4 | 150 | L | 20–31 |
+| 34 | Araruta | réis | 180–210 days | G16 | 5 h | 1260 | 830 × 4 | 150 | L | 20–31 |
 | 38 | Sorgo | fast | 100–120 days | G3 | 3 h | 730 | 380 × 5 | 87 | L | 20–32 |
-| 40 | Mandioca | slow | 180–360 days | crops-balance.md | 10 h | 1300 | 890 × 4 | 150 | L | 15–32 |
+| 40 | Mandioca | réis | 180–360 days | crops-balance.md | 5 h 20 | 1300 | 890 × 4 | 150 | L | 15–32 |
 | 42 | Linhaça | XP | 120–150 days | — | 4 h 50 | 980 | 520 × 5 | 188 | L | 11–22, hates rain, takes frost |
 | 44 | Grão-de-bico | fast | 100–120 days | G8 | 3 h 10 | 770 | 400 × 5 | 92 | M | 14–24, hates rain, takes frost |
-| 47 | Gengibre | slow | 240–300 days | H1 | 11 h | 1450 | 985 × 4 | 150 | H | 19–30 |
+| 47 | Gengibre | réis | 240–300 days | H1 | 6 h | 1450 | 985 × 4 | 150 | H | 19–30 |
 | 50 | Cará-do-ar | XP | 120–150 days | G16 | 5 h | 1000 | 660 × 4 | 190 | M | 20–31 |
 | 53 | Lentilha | fast | 100–120 days | — | 3 h 25 | 820 | 430 × 5 | 99 | L | 11–21, hates rain, takes frost |
 | 56 | Quinoa | XP | 145 days | G14 | 5 h 15 | 1040 | 540 × 5 | 192 | L | 14–26, hates rain |
-| 59 | Cúrcuma | slow | 240–300 days | H7 | 12 h | 1600 | 890 × 5 | 150 | H | 20–31 |
+| 59 | Cúrcuma | réis | 240–300 days | H7 | 6 h 45 | 1600 | 890 × 5 | 150 | H | 20–31 |
 | 62 | Cevada | fast | 110–120 days | G5 | 3 h 55 | 1000 | 520 × 5 | 114 | H | 11–21, hates rain, takes frost |
 | 66 | Cará | XP | 150–180 days | H1 | 5 h 30 | 1080 | 710 × 4 | 194 | M | 20–31 |
 
