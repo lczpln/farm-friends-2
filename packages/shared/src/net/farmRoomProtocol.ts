@@ -48,6 +48,10 @@ export const FARM_MSG = {
   equipFishingGear: 'equip-fishing-gear',
   /** server -> client: the doc after changing, buying or ordering fishing gear, or why not (`FishingGearReply`). */
   fishingGearResult: 'fishing-gear-result',
+  /** client -> server: eat a dish from the Bolsa (`EatRequest`), on every map; the farm and the river use the command. */
+  eat: 'eat',
+  /** server -> client: the doc after eating, or why not (`EatReply`). */
+  eaten: 'eaten',
   sawWerewolf: 'saw-werewolf',
   readInvitation: 'read-rehearsal-invitation',
   /** client -> server: where my character is. */

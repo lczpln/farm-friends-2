@@ -286,7 +286,7 @@ export const COOKING = {
     'O ingrediente com menos estrelas decide as estrelas do prato, no fogão e no forno. Os que têm menos estrelas são usados primeiro.',
   ],
   eatTitle: 'Como comer',
-  eat: `Na sua fazenda, abra a Bolsa e toque em Comer. Se a energia estiver cheia, o prato fica na Bolsa. Depois de comer, espere ${MEAL_WAIT_HOURS} horas para comer de novo, mesmo que escolha outro prato. Toque no ícone do prato abaixo da barra de energia para ver a Saciedade, o tempo que falta.`,
+  eat: `Em qualquer lugar, até na fazenda dos amigos e na mina, abra a Bolsa e toque em Comer. Se a energia estiver cheia, o prato fica na Bolsa. Depois de comer, espere ${MEAL_WAIT_HOURS} horas para comer de novo, mesmo que escolha outro prato. Toque no ícone do prato abaixo da barra de energia para ver a Saciedade, o tempo que falta.`,
   stoveRecipes: 'Receitas do fogão',
   ovenRecipes: 'Receitas do forno',
   head: ['Receita', 'Nível', 'Ingredientes', 'Preparo', 'Energia', 'XP', SALE.label],

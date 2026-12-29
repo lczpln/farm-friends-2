@@ -59,6 +59,9 @@ import { reportClientError } from '../debug/errorReporter'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { Player } from '../entities/Player'
 import { createBagView } from '../farm/bagViews'
+import { mapMeals } from '../farm/mapMeals'
+import type { MealTime } from '../farm/MealTime'
+import { swallowInRoom } from '../farm/swallow'
 import { GearSwitch } from '../fishing/GearSwitch'
 import { WorkEffects } from '../farm/WorkEffects'
 import { SceneHorses, whistleOf } from '../horses/SceneHorses'
@@ -139,6 +142,8 @@ export class ForestScene extends Phaser.Scene {
   private minePin: MinePin | undefined
   private bag!: BagPanel
   private gear!: GearSwitch
+  private meals?: MealTime
+  private levelUp!: LevelUpCelebration
   private gifts!: GiftFlow
   private toast!: Toast
   private occlusion!: OcclusionFade
@@ -177,6 +182,7 @@ export class ForestScene extends Phaser.Scene {
     this.leaving = false
     this.arrived = false
     this.walker = undefined
+    this.meals = undefined
     this.planting = undefined
     this.tapped = undefined
     this.queue = undefined
@@ -360,6 +366,7 @@ export class ForestScene extends Phaser.Scene {
       callback: () => {
         this.hud.updateEnergy(this.store.now())
         this.hud.updateTheftNews(this.store.now())
+        this.meals?.refresh()
       },
     })
 
@@ -379,20 +386,21 @@ export class ForestScene extends Phaser.Scene {
     const feedback = new GameFeedback()
     const space = new ScreenSpace(this, this.map, () => this.player.sprite)
     const labels = new FloatingLabels(this)
+    this.levelUp = new LevelUpCelebration(this, {
+      now: () => this.store.now(),
+      hud: this.hud,
+      bag: this.bag,
+      audio: this.audio,
+      farmerFeet: () => space.toScreen(this.player.sprite),
+      hopFarmer: (look) => this.player.hop(look),
+      raiseFarmer: (depth) => this.player.setRaised(depth),
+      garden: () => undefined,
+    })
     new FarmFeel(feedback, {
       flying: new FlyingIcons(this),
       labels,
       stars: new StarReveal(this),
-      levelUp: new LevelUpCelebration(this, {
-        now: () => this.store.now(),
-        hud: this.hud,
-        bag: this.bag,
-        audio: this.audio,
-        farmerFeet: () => space.toScreen(this.player.sprite),
-        hopFarmer: (look) => this.player.hop(look),
-        raiseFarmer: (depth) => this.player.setRaised(depth),
-        garden: () => undefined,
-      }),
+      levelUp: this.levelUp,
       toast: this.toast,
       hud: this.hud,
       bag: this.bag,
@@ -475,6 +483,24 @@ export class ForestScene extends Phaser.Scene {
       horses: this.horses,
     })
     this.queue = queue
+    this.meals = mapMeals({
+      scene: this,
+      map: this.map,
+      swallow: swallowInRoom(room, this.store),
+      store: this.store,
+      player: this.player,
+      walker,
+      audio: this.audio,
+      hud: this.hud,
+      bag: this.bag,
+      toast: this.toast,
+      horses: this.horses,
+      isBusy: () => this.leaving || this.levelUp.shownLevel !== null,
+      putWorkDown: () => {
+        this.work.update(0, true)
+        planting.update(0, true)
+      },
+    })
 
     this.sign = new ForestSign(
       this,
@@ -578,10 +604,11 @@ export class ForestScene extends Phaser.Scene {
   }
 
   private step(deltaMs: number): void {
-    this.work.update(deltaMs)
-    this.planting?.update(deltaMs)
-    this.queue?.update()
-    this.walker!.update(deltaMs)
+    const isEating = this.meals?.isEating ?? false
+    this.work.update(deltaMs, isEating)
+    this.planting?.update(deltaMs, isEating)
+    this.queue?.update(isEating)
+    this.walker!.update(deltaMs, isEating)
     this.farmerPin.update(this.time.now)
     this.villagePin?.update(this.time.now)
     this.minePin?.update(this.time.now)
@@ -629,7 +656,7 @@ export class ForestScene extends Phaser.Scene {
 
   /** A tap opens bubbles where it landed, "walk" first; a drag that panned is not a tap. */
   private onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
-    if (this.pan.consumedGesture || this.startsOnUi(over)) return
+    if (this.meals?.isEating || this.pan.consumedGesture || this.startsOnUi(over)) return
     if (this.bag.isOpen) {
       this.bag.close()
       return
@@ -682,7 +709,7 @@ export class ForestScene extends Phaser.Scene {
   }
 
   private openNearest(): void {
-    if (this.planting?.isHolding) return
+    if (this.planting?.isHolding || this.meals?.isEating) return
     const target = this.interactions.nearest(this.player.position)
     if (target) this.showBubbles(target)
   }
@@ -717,6 +744,8 @@ export class ForestScene extends Phaser.Scene {
   private bagView(): BagView {
     const view = createBagView(this.store.doc, {
       equip: (id) => this.gear.equip(id),
+      eat: (dish, quality) => this.meals?.eat(dish, quality),
+      now: () => this.store.now(),
       whistle: whistleOf(() => this.horses),
     })
     return {

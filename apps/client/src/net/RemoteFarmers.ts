@@ -285,6 +285,17 @@ export class RemoteFigure {
     this.doll.playOnce(cycle, this.swingFacing)
   }
 
+  /** Whether this cycle's drawings are here or on their way. */
+  knows(cycle: CharacterCycle): boolean {
+    return this.extraCycles.includes(cycle)
+  }
+
+  /** Loads a cycle's drawings; settles once they are on the figure. */
+  prepare(cycle: CharacterCycle): Promise<void> {
+    this.learn(cycle)
+    return this.ready
+  }
+
   /** Whether they are drawn at a swing: one told while they were still on their way starts as they get there. */
   get isSwinging(): boolean {
     return this.lastDrawnAt < this.swingEndsAt

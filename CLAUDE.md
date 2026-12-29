@@ -379,7 +379,7 @@ it was drawn by the same artist as that house.
 - Guilherme's stable (`village/GuilhermeStable`, `STABLE_MSG`, lines in `village/guilhermeLines.ts`): Vila do Sino, the corner past the bandstand (keep it
   uncrowded, Lucas). The sheet closes on whatever moves a horse, so it is seen. The whistle `apito` is blown from the Bolsa (`BagWhistle`), which
   closes at once; where no horse comes its plank wears the padlock and says why; like the bamboo rod it is never sold nor given.
-- Visiting a friend's farm (#405): a visitor only fishes (and steals, #191). `FarmRoom` runs a visitor's `cast`/`reel`/`equipFishingGear`
+- Visiting a friend's farm (#405): a visitor only fishes (and steals, #191), and eats what they carry. `FarmRoom` runs a visitor's `cast`/`reel`/`equipFishingGear`/`comerFornada`
   (shared `isVisitorCommand`) on their own doc with the farm's water (`FarmState.waterBiome` -> `fishingSpotOf`; spots
   open by the visitor's Nível); every other command from a visitor is refused. Client: `VisitorFarmSession` plays its
   own doc through `net/PredictedPlay` (shared with the owner's session) on a ground of its own; clearing bubbles show
@@ -677,8 +677,9 @@ it was drawn by the same artist as that house.
   caption), `farm/CookingFire` and `ui/RecipeBook`; `Oven` and `Stove` say only what differs (`COOKING_PLACE`). A new place to cook is
   another entry there. Ingredients with stars are named under the plank's label (`BagAction.note`, two lines), never by squeezing letters.
 - Eating (Lucas 2026-12-29): "Comer" closes the Bolsa at once and the farmer tosses the dish up, catches it, takes one bite and it is gone
-  (`farm/MealTime` is the flow, `farm/EatenDish` the dish, cycle `comer`, numbers in `constants/meals.ts`); friends there see it too
-  (`BODY_DEED.eat`). The farm waits meanwhile and what they were at goes on. Out of a bowl, a plate or a jar only the food goes up into the
+  (`farm/MealTime` is the flow, `farm/EatenDish` the dish, cycle `comer`, numbers in `constants/meals.ts`); whoever is near sees it too
+  (`BODY_DEED.eat`). It works on every map, friends' farms and the mine too (Lucas: no restriction of place): where a `FarmSession` plays it is the
+  command `comerFornada`, elsewhere `MapRoom` answers `FARM_MSG.eat`; a new map makes `farm/mapMeals` and gives its Bolsa `eat`. The map waits meanwhile and what they were at goes on. Out of a bowl, a plate or a jar only the food goes up into the
   mouth and the dish stays whole, then goes at once in two small puffs: nobody bites the china, nor does it shrink (critic). A new dish is
   served unless it joins `EATEN_FROM_HAND` or `IN_JAR`. Its icon comes from `tools/item-art` (`pratos-*`, dishware in `louca.ts`). It is held at
   16 px, where whatever stands beside the dish sticks to it: such a dish gets a second icon without that, `<id>-na-mao` (`inHandIcon`).

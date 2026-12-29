@@ -9,12 +9,14 @@ import {
   HORSE_REFUSAL,
   HORSE_WHISTLE,
 } from '@ff2/shared'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import type { FarmSession } from './FarmSession'
 import { SALE_LOCK } from '../constants/saleLock'
 import { decorationName, decorationWords, DECORATION_TEXT } from '../constants/decoration'
 import { WHISTLE_TEXT } from '../constants/horses'
 import {
   createBagView,
+  createFarmBagViews,
   giftEntries,
   giftLock,
   isSellable,
@@ -284,4 +286,28 @@ it('shows everything in the Bolsa where things are sold, fading with a reason ju
   expect(lockedAction(doc, bar.itemId, lurdinhaLock)?.label).toBe('Ela não compra')
   expect(lockedAction(doc, seed.itemId, lurdinhaLock)?.label).toBe('Não se vende')
   expect(atLurdinha.detailsOf?.(bar, 1)).toEqual([['Venda para'], ['o Danilo']])
+})
+
+it('offers "Comer" for a dish on any map, a friend\'s farm too, where nothing can be placed (Lucas 2026-12-29)', () => {
+  const dish = 'pamonha'
+  const doc = createPlayerDoc({
+    id: 'visitor',
+    look: defaultStarterLook('mulher'),
+    farm: { name: 'Sítio', biome: 'campo', world: { x: 0, y: 0 } },
+    spawn: { mapId: 'farm', x: 1, y: 1 },
+    now: 0,
+  })
+  Object.assign(doc.energy, { current: 5, updatedAt: 0 })
+  doc.inventory = [{ itemId: dish, quality: 2, qty: 1 }]
+  const eaten: Array<[string, number]> = []
+  const session = { canWork: false, store: { doc, now: () => 0 } } as unknown as FarmSession
+  const { bag: views } = createFarmBagViews(session, vi.fn(), vi.fn(), {
+    eat: (product, quality) => eaten.push([product, quality]),
+  })
+  const [bag] = views
+  const action = bag!.actionOf?.(bag!.entries()[0]!)
+  expect(action?.label).toMatch(/^Comer/)
+  expect(action?.disabled).toBeFalsy()
+  action?.run?.(1, { x: 0, y: 0 })
+  expect(eaten).toEqual([[dish, 2]])
 })

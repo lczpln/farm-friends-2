@@ -32,6 +32,8 @@ export interface DeedLook {
   sound?: string
   /** Done with a tap from wherever they stand: their body has no part in it, so they walk on. */
   isFromAfar?: boolean
+  /** Nothing on the map changes with it, so on a map that has not loaded its cycle it starts once that is there. */
+  waitsForDrawings?: boolean
 }
 
 const wildLook = (action: WildAction, look: Omit<DeedLook, 'swing'>): DeedLook => ({
@@ -109,6 +111,7 @@ export const DEED_LOOK: Readonly<Record<DeedAction, DeedLook>> = {
   [BODY_DEED.eat]: {
     swing: { cycle: CHARACTER_CYCLE.eat, durationMs: MEAL_SHOW.ms + MEAL_SHOW.biteHoldMs, impactMs: MEAL_SHOW.biteMs },
     holdMs: () => MEAL_SHOW.biteHoldMs,
+    waitsForDrawings: true,
     sound: SOUND.harvest,
   },
 }

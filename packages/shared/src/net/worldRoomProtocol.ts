@@ -1,5 +1,6 @@
 import type { MachineId } from '../constants/machines'
 import type { FishingGearRefusal } from '../fishing/gear'
+import type { EatCommand } from '../commands/farmCommand'
 import type { XpGain } from '../commands/runFarmCommand'
 import type { PlaceRefusal } from '../commands/placeRules'
 import type { DonationAmount } from '../constants/donation'
@@ -193,6 +194,12 @@ export interface FishingGearReply extends BuyFishingGearRequest {
   doc: PlayerDoc
   serverTime: number
   refusal?: FishingGearRefusal
+}
+
+export type EatRequest = Omit<EatCommand, 'type'>
+export interface EatReply {
+  doc: PlayerDoc
+  refusal?: FarmRefusal
 }
 
 export interface BuyAnimalRequest {

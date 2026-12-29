@@ -177,8 +177,8 @@ export class ForestPlanting implements WorkedGround {
     if (this.isHolding) this.showFreeCells()
   }
 
-  update(deltaMs: number): void {
-    this.plots.update(deltaMs)
+  update(deltaMs: number, paused = false): void {
+    this.plots.update(deltaMs, paused)
     this.outlines.keepOff(this.parts.player.sprite)
     const { seedId } = this.painter
     if (!this.isHolding || !isTreeSeedId(seedId)) return
