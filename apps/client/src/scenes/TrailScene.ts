@@ -82,6 +82,7 @@ import { FriendBook } from '../state/FriendBook'
 import { GameClock } from '../state/GameClock'
 import { PlayerStore } from '../state/PlayerStore'
 import { BiomeSignWatch } from '../trail/BiomeSignWatch'
+import { GateDecorations } from '../trail/GateDecorations'
 import { GateRaising } from '../trail/GateRaising'
 import { GateOpening } from '../trail/GateOpening'
 import { GateStalls } from '../trail/GateStalls'
@@ -160,6 +161,7 @@ export class TrailScene extends Phaser.Scene {
   private audio!: GameAudio
   private gateTags!: GateTags
   private stalls!: GateStalls
+  private gateDecorations!: GateDecorations
   private gateRaising!: GateRaising
   private gateOpening!: GateOpening
   /** Farms whose gate stands or is on its way up: the room may tell of one again. */
@@ -444,6 +446,25 @@ export class TrailScene extends Phaser.Scene {
       lists: { added: (image) => this.culling.add(image), removed: (image) => this.culling.remove(image) },
     })
     this.remote.keepNamesOff(this.stalls)
+    this.gateDecorations = new GateDecorations({
+      scene: this,
+      room,
+      map: this.map,
+      gates: () => this.gates,
+      lighting: this.lighting,
+      audio: this.audio,
+      shadows,
+      lists: {
+        added: (image) => {
+          this.occlusion.add(image)
+          this.culling.add(image)
+        },
+        removed: (image) => {
+          this.occlusion.remove(image)
+          this.culling.remove(image)
+        },
+      },
+    })
     this.map.pieces.forEach((piece, index) => this.stalls.add(piece, pieceImages[index]!, this.gates))
     this.voice = new SceneVoice(this, {
       room,
@@ -560,6 +581,7 @@ export class TrailScene extends Phaser.Scene {
           return { name: door.name, u: centre.x, v: centre.y }
         }),
       gateStalls: () => this.stalls.shown(),
+      gateDecorations: () => this.gateDecorations.shown(),
       reis: () => this.store.doc.wallet.reis,
       stallCoin: () => this.stalls.coinAt(),
       gatePlaques: () => this.gateTags.shownPlaques,
@@ -621,6 +643,7 @@ export class TrailScene extends Phaser.Scene {
     this.remote.appendFeet(this.feet)
     this.weather.update(deltaMs, this.player.position.x, this.store.now(), this.feet)
     this.lighting.update(this.store.now())
+    this.gateDecorations.update(deltaMs, this.store.now(), this.player.position, this.weather.seen)
     this.audio.playMusic(musicAt(TRAIL_MUSIC, this.lighting.hour.minute))
     this.hud.updateClock(this.lighting.hour, this.weather.sky)
     this.shadows.update(this.lighting.hour.minute, this.lighting.hour)
