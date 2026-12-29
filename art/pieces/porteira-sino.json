@@ -1,0 +1,277 @@
+{
+ "id": "porteira-sino",
+ "label": "Sino de bambu",
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "footprint": false,
+ "groups": [
+  {
+   "id": "gesto",
+   "label": "Movimento",
+   "params": [{"id": "fase", "label": "Balanço (graus)", "type": "range", "min": 0, "max": 360, "step": 1, "default": 0}]
+  }
+ ],
+ "parts": [
+  {
+   "id": "haste",
+   "material": "@madeira",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [[-26, 14, 6], [-26, 50, 6], [-25, 68, 6], [-18, 82, 6], [-6, 87.5, 6], [1.6, 85, 5.6], [2.6, 80.6, 5.4]],
+      "r": [2.2, 2.1, 2, 1.8, 1.6, 1.5, 1.4],
+      "curve": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "amarra",
+   "material": "@capacho",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [5, 3.4, 1.4], "at": [-26, 20, 7.8]},
+     {"solid": "box", "size": [5, 3.4, 1.4], "at": [-26, 34, 7.8]}
+    ]
+   },
+   "values": {"brightness": -0.1}
+  },
+  {
+   "id": "cordas",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [2.6, 69, 5.4],
+      "rot": [0, 45, 0],
+      "union": [
+       {"solid": "tube", "points": [[-12, 1, 0], [0, 11, 0]], "r": 0.8},
+       {"solid": "tube", "points": [[12, 1, 0], [0, 11, 0]], "r": 0.8},
+       {"solid": "tube", "points": [[0, 10, 0], [0, 13, 0]], "r": 0.9}
+      ]
+     }
+    ]
+   },
+   "values": {"brightness": -0.12}
+  },
+  {
+   "id": "travessa",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [2.6, 69, 5.4],
+      "rot": [0, 45, 0],
+      "union": [{"solid": "tube", "points": [[-15, 0, 0], [15, 0, 0]], "r": 2}]
+     }
+    ]
+   },
+   "values": {"brightness": 0.08}
+  },
+  {
+   "id": "fios",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [2.6, 69, 5.4],
+      "rot": [0, 45, 0],
+      "union": [
+       {
+        "at": [-11.4, 0, 0],
+        "rot": [0, 0, "4 * sin($fase + 0)"],
+        "union": [{"solid": "tube", "points": [[0, 1, 0], [0, -5, 0]], "r": 0.8}]
+       },
+       {
+        "at": [-3.8, 0, 0],
+        "rot": [0, 0, "4 * sin($fase + 50)"],
+        "union": [{"solid": "tube", "points": [[0, 1, 0], [0, -5, 0]], "r": 0.8}]
+       },
+       {
+        "at": [3.8, 0, 0],
+        "rot": [0, 0, "4 * sin($fase + 100)"],
+        "union": [{"solid": "tube", "points": [[0, 1, 0], [0, -5, 0]], "r": 0.8}]
+       },
+       {
+        "at": [11.4, 0, 0],
+        "rot": [0, 0, "4 * sin($fase + 150)"],
+        "union": [{"solid": "tube", "points": [[0, 1, 0], [0, -5, 0]], "r": 0.8}]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bambu",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [2.6, 69, 5.4],
+      "rot": [0, 45, 0],
+      "union": [
+       {
+        "at": [-11.4, 0, 0],
+        "rot": [0, 0, "4 * sin($fase + 0)"],
+        "union": [{"solid": "cylinder", "r": 2.7, "h": 17, "at": [0, -12.5, 0]}]
+       },
+       {
+        "at": [-3.8, 0, 0],
+        "rot": [0, 0, "4 * sin($fase + 50)"],
+        "union": [{"solid": "cylinder", "r": 2.7, "h": 25, "at": [0, -16.5, 0]}]
+       },
+       {
+        "at": [3.8, 0, 0],
+        "rot": [0, 0, "4 * sin($fase + 100)"],
+        "union": [{"solid": "cylinder", "r": 2.7, "h": 20, "at": [0, -14, 0]}]
+       },
+       {
+        "at": [11.4, 0, 0],
+        "rot": [0, 0, "4 * sin($fase + 150)"],
+        "union": [{"solid": "cylinder", "r": 2.7, "h": 12, "at": [0, -10, 0]}]
+       }
+      ]
+     }
+    ]
+   },
+   "values": {"brightness": 0.05}
+  },
+  {
+   "id": "nos",
+   "material": "@madeira",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [2.6, 69, 5.4],
+      "rot": [0, 45, 0],
+      "union": [
+       {
+        "at": [-11.4, 0, 0],
+        "rot": [0, 0, "4 * sin($fase + 0)"],
+        "union": [{"solid": "cylinder", "r": 3.05, "h": 1.4, "at": [0, -12.5, 0]}]
+       },
+       {
+        "at": [-3.8, 0, 0],
+        "rot": [0, 0, "4 * sin($fase + 50)"],
+        "union": [
+         {"solid": "cylinder", "r": 3.05, "h": 1.4, "at": [0, -12.25, 0]},
+         {"solid": "cylinder", "r": 3.05, "h": 1.4, "at": [0, -21.5, 0]}
+        ]
+       },
+       {
+        "at": [3.8, 0, 0],
+        "rot": [0, 0, "4 * sin($fase + 100)"],
+        "union": [
+         {"solid": "cylinder", "r": 3.05, "h": 1.4, "at": [0, -10.6, 0]},
+         {"solid": "cylinder", "r": 3.05, "h": 1.4, "at": [0, -18, 0]}
+        ]
+       },
+       {
+        "at": [11.4, 0, 0],
+        "rot": [0, 0, "4 * sin($fase + 150)"],
+        "union": [{"solid": "cylinder", "r": 3.05, "h": 1.4, "at": [0, -10, 0]}]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "fio-peixe",
+   "material": "@capacho",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [2.6, 69, 5.4],
+      "rot": [0, 45, 0],
+      "union": [
+       {
+        "at": [0, 0, -5],
+        "rot": [0, 0, "5 * sin($fase + 150)"],
+        "union": [{"solid": "tube", "points": [[0, -2, 0], [0, -34, 0]], "r": 0.8}]
+       }
+      ]
+     }
+    ]
+   },
+   "values": {"brightness": 0.1}
+  },
+  {
+   "id": "peixe",
+   "material": "@agua",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [2.6, 69, 5.4],
+      "rot": [0, 45, 0],
+      "union": [
+       {
+        "at": [0, 0, -5],
+        "rot": [0, 0, "5 * sin($fase + 150)"],
+        "union": [
+         {"solid": "ellipsoid", "size": [13, 7.4, 3.4], "at": [-1.4, -36, 0]},
+         {
+          "solid": "extrude",
+          "profile": [[3.4, 0], [9.6, 4.6], [8.2, 0], [9.6, -4.6]],
+          "depth": 2.2,
+          "at": [0, -36, 0]
+         },
+         {"solid": "extrude", "profile": [[-3, 2], [1.4, 6], [3, 2]], "depth": 1.8, "at": [0, -36, 0]}
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "values": {"brightness": 0.08}
+  },
+  {
+   "id": "olho",
+   "material": "@janela",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [2.6, 69, 5.4],
+      "rot": [0, 45, 0],
+      "union": [
+       {
+        "at": [0, 0, -5],
+        "rot": [0, 0, "5 * sin($fase + 150)"],
+        "union": [{"solid": "ellipsoid", "size": [2, 2, 1.8], "at": [-5, -35.2, 2]}]
+       }
+      ]
+     }
+    ]
+   },
+   "keep": true
+  }
+ ],
+ "accept": [
+  {"axis": "tones", "why": "Canudos de bambu em poucos tons cada, como a vara de bambu."},
+  {"axis": "chroma", "why": "O bambu claro se destaca da madeira escura da porteira."},
+  {"axis": "steps", "why": "Os canudos balançam cada um no seu tempo."},
+  {"axis": "spread", "why": "Bambu liso: o contraste vem do contorno."},
+  {"axis": "detail", "why": "Peça fina pendurada num fio: pouca textura de propósito."}
+ ],
+ "presets": {
+  "vento-1": {"fase": 45},
+  "vento-2": {"fase": 90},
+  "vento-3": {"fase": 135},
+  "vento-4": {"fase": 180},
+  "vento-5": {"fase": 225},
+  "vento-6": {"fase": 270},
+  "vento-7": {"fase": 315}
+ }
+}

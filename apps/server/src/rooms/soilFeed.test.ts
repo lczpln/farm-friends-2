@@ -97,6 +97,22 @@ describe('SoilFeed (#302)', () => {
     ])
   })
 
+  it('knows the dawns after a rainy day on the farm, when the ovenbird has mud', async () => {
+    // Row 989 is 05:00 of a day.
+    const dawns = async (rain: Record<number, number>) => {
+      const rows = Array.from({ length: 60 }, (_, index) => row(941 + index, rain[941 + index] ?? 0))
+      const feed = new SoilFeed(sourceOf(rows, 900), POINT, 'campo')
+      const doc = docAt(985)
+      await feed.load(doc)
+      const { fromHour, hours } = feed.weather(doc, NOW)!
+      return hours.flatMap(({ wetDawn }, index) => (wetDawn ? [fromHour + index] : []))
+    }
+    expect(await dawns({ 966: 2 })).toEqual([989])
+    expect(await dawns({ 989: 0.5 })).toEqual([989])
+    // A drizzle that wets no soil leaves no mud, and the rain of the day before has dried.
+    expect(await dawns({ 980: 0.4, 965: 5, 990: 5 })).toEqual([])
+  })
+
   it('has nothing to say once the farm is up to date', () => {
     const feed = new SoilFeed(sourceOf([row(1000, 0)], 900), POINT, 'campo')
     expect(feed.weather(docAt(NOW_HOUR + 1), NOW)).toBeUndefined()

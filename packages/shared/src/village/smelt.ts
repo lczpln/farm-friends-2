@@ -60,7 +60,7 @@ export function barsAffordable(doc: PlayerDoc, oreId: string): number {
   return Math.min(barsFromOre(doc, oreId), Math.floor(doc.wallet.reis / smeltPrice(oreId, 1)))
 }
 
-function placeRefusal(place: SmeltPlace, now: EpochMs): ForgeRefusal | null {
+export function forgePlaceRefusal(place: SmeltPlace, now: EpochMs): ForgeRefusal | null {
   if (place.kind === 'board') return place.atBoard ? null : FORGE_REFUSAL.farFromBoard
   return place.atPost && isForgeOpenAt(now) ? null : FORGE_REFUSAL.closed
 }
@@ -73,7 +73,7 @@ export function checkSmelt(
   now: EpochMs,
   place: SmeltPlace,
 ): SmeltRefusal | null {
-  const refusal = placeRefusal(place, now)
+  const refusal = forgePlaceRefusal(place, now)
   if (refusal) return refusal
   if (!isSmeltableOre(oreId)) return SMELT_REFUSAL.notOre
   if (!Number.isInteger(bars) || bars < 1 || bars > barsFromOre(doc, oreId)) return SMELT_REFUSAL.notEnoughOre

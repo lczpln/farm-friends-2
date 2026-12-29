@@ -172,7 +172,7 @@ export const BUILDINGS = {
   /** "1 barra de cobre" vs "5 barras de cobre", while wood and loose stone stay uncountable. */
   material: (qty: number, formatted: string, name: string): string => {
     const lower = name.toLowerCase()
-    return `${formatted} ${qty === 1 ? lower : lower.replace(/^(barra|minério) /, '$1s ').replace(/^diamante$/, 'diamantes')}`
+    return `${formatted} ${qty === 1 ? lower : lower.replace(/^(barra|minério) /, '$1s ').replace(/^(diamante|ametista|cenoura)$/, '$1s')}`
   },
   title: 'Construções',
   garden: (cols: number, rows: number): string =>
@@ -274,7 +274,7 @@ export const COOKING = {
   order: 'Os dois são pedidos ao Tio Cedinho. Veja o preço em ',
   howTitle: 'Como cozinhar',
   how: [
-    'Toque no fogão ou no forno, escolha a receita e confirme. Cada prato gasta uma lenha, mas não gasta a sua energia.',
+    'Toque no fogão ou no forno, escolha a receita e confirme. A tabela mostra o que cada prato gasta, com a lenha. O que é servido cru não precisa de fogo nem de lenha. Nenhum prato gasta a sua energia.',
     'Cabe um prato por vez em cada um. Ele cozinha mesmo com o jogo fechado e espera até você tirar.',
     'Tirar o prato do fogo dá XP, e receitas mais trabalhosas dão mais. A tabela mostra o XP no nível em que a receita abre, e ele cresce com o seu nível.',
     'Milho-pipoca não serve no lugar do milho.',
@@ -287,7 +287,7 @@ export const COOKING = {
     'O ingrediente com menos estrelas decide as estrelas do prato, no fogão e no forno. Os que têm menos estrelas são usados primeiro.',
   ],
   eatTitle: 'Como comer',
-  eat: `Na sua fazenda, abra a Bolsa e toque em Comer. Se a energia estiver cheia, o prato fica na Bolsa. Depois de comer, espere ${MEAL_WAIT_HOURS} horas para comer de novo, mesmo que escolha outro prato. Toque no ícone do prato abaixo da barra de energia para ver a Saciedade, o tempo que falta.`,
+  eat: `Em qualquer lugar, até na fazenda dos amigos e na mina, abra a Bolsa e toque em Comer. Se a energia estiver cheia, o prato fica na Bolsa. Depois de comer, espere ${MEAL_WAIT_HOURS} horas para comer de novo, mesmo que escolha outro prato. Toque no ícone do prato abaixo da barra de energia para ver a Saciedade, o tempo que falta.`,
   stoveRecipes: 'Receitas do fogão',
   ovenRecipes: 'Receitas do forno',
   head: ['Receita', 'Nível', 'Ingredientes', 'Preparo', 'Energia', 'XP', SALE.label],
@@ -316,20 +316,39 @@ export const DECORATE = {
     'O portão de cerca vai na abertura que você deixar. Se ali já tem cerca, guarde aquele pedaço primeiro. Ele abre sozinho quando alguém chega perto e fecha depois que passa.',
   fenceStore: 'Para guardar, toque na cerca. Dá para levar só aquela ou a linha inteira de volta para a Bolsa.',
   fenceMost: (most: number): string => `Cabem até ${most} cercas e portões em cada fazenda.`,
-  seasonTitle: 'Enfeites de festa',
-  season: {
-    natal: 'Natal: de dezembro até o Dia de Reis, em janeiro.',
-    'festa-junina': 'Festa junina: junho e julho.',
-    carnaval: 'Carnaval: fevereiro.',
-  },
+  seasonTitle: 'Enfeites de época',
+  season: (name: string, dates: string): string => `${name}: ${dates}.`,
   seasonKeep: 'Esses enfeites só ficam à venda nessas épocas, mas depois de comprados ficam com você o ano inteiro.',
   fairTitle: 'Decoração da semana',
   fair: (count: number): string =>
     `Toda semana a Tia Lurdinha vende na feira um enfeite que não existe na carpintaria. São ${count} no total, um por semana.`,
   fairHead: ['Enfeite', 'Nível', 'Preço'],
+  gateTitle: 'Como enfeitar a porteira',
   gate: (pieces: string): string =>
-    `${pieces}: amarre na porteira da sua fazenda, uma de cada lado. Quem passa pela Trilha também vê.`,
+    `${pieces} vão só na porteira da sua fazenda, um enfeite de cada lado. Selecione na Bolsa, toque em Colocar e confirme.`,
+  gateChange: 'Para trocar, toque no enfeite e escolha Guardar.',
+  gateTrail: 'Quem passa pela Trilha também vê os enfeites da sua porteira.',
+  gateConfetti: (piece: string): string => `A ${piece} solta confete quando alguém passa.`,
   catalogue: 'Enfeites da carpintaria',
+} as const
+
+/** The rare gate decorations. */
+export const RARES = {
+  title: 'Enfeites raros',
+  intro: (most: number): string =>
+    `Estes ninguém vende. Eles também vão só na porteira, e dá para ter até ${most} de cada, um para cada lado. Ninho, só um.`,
+  head: ['Enfeite', 'Como conseguir'],
+  fish: (spots: readonly string[] | undefined, oneIn: string): string =>
+    `Vem na linha junto com o peixe, ${spots ? `só no ${spots.join(' ou no ')}` : 'em qualquer água'}: mais ou menos um a cada ${oneIn} peixes pescados.`,
+  craft: (level: number, cost: string, hour: string): string =>
+    `A partir do nível ${level}, a Dona Cida faz por ${cost}. Peça na aba Enfeites da forja ou do mural dela: chega pelo correio às ${hour}.`,
+  horseshoe: (carrots: string, stars: number): string =>
+    `O Guilherme troca por ${carrots} de ${stars} estrelas, com quem já tem um cavalo dele.`,
+  nest: (hour: number, oneIn: number): string =>
+    `Um joão-de-barro pode aparecer às ${hour}h, depois de um dia de chuva na sua fazenda: uma chance em ${oneIn} a cada manhã dessas. Deixe o poste do meio da porteira livre, sem enfeite no lado direito.`,
+  keep: 'Não dá para vender nem dar de presente.',
+  fishing: 'Às vezes um enfeite raro vem na linha junto com o peixe. Veja quais em ',
+  search: 'raro raros premio ganhar conseguir porteira',
 } as const
 
 export const FRIENDS = {

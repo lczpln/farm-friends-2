@@ -1,10 +1,12 @@
-import type { Decoration, DecorationId } from '@ff2/shared'
+import { isTiedToGate, type Decoration, type DecorationId } from '@ff2/shared'
 
 export const DECORATION_TAB = { hiddenIcon: 'casa', iconId: 'canteiro-de-margaridas', title: 'Decoração' } as const
 export const DECORATION_TEXT = {
   season: 'Fora de época',
   fair: 'Só na feira',
   plain: 'ENFEITE',
+  /** What goes nowhere but on the farm's gate says so. */
+  gate: 'COLOQUE NA PORTEIRA',
 } as const
 
 /** Brief descriptions for the receipt font (capitals only), also used in the Bolsa. */
@@ -31,14 +33,13 @@ const ACTIONS: Partial<Record<DecorationId, string>> = {
   fogueira: 'ILUMINA À NOITE',
   'arvore-de-natal': 'PISCA À NOITE',
   'galo-de-barro': 'CANTA',
-  'fitas-do-bonfim': 'AMARRE NA PORTEIRA',
   'mobile-de-garrafas': 'BRILHA AO SOL',
   'lanterna-de-papel': 'ACENDE À NOITE',
   'viola-caipira': 'TOQUE PARA OUVIR',
 }
 
 export function decorationWords(piece: Decoration): string {
-  return ACTIONS[piece.id] ?? DECORATION_TEXT.plain
+  return ACTIONS[piece.id] ?? (isTiedToGate(piece.id) ? DECORATION_TEXT.gate : DECORATION_TEXT.plain)
 }
 
 export function decorationName(piece: Decoration): string {

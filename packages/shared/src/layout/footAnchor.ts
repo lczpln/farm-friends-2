@@ -1,9 +1,10 @@
 import type { GroundPolygon } from '../collision/polygon'
+import { GATE_DECORATIONS } from '../decoration/catalogue'
 import type { Vec2 } from '../iso/vector'
 import type { GameMap } from '../maps/GameMap'
 
-/** What is tied to the farm's gate, one on each of its pieces, and stands nowhere else. */
-export const isTiedToGate = (frame: string): boolean => frame === 'fitas-do-bonfim'
+/** What only the farm's gate wears (GATE_DECORATIONS). */
+export const isTiedToGate = (frame: string): boolean => (GATE_DECORATIONS as ReadonlySet<string>).has(frame)
 
 /** Ribbons attach to a post, so only the attachment cell is reserved. */
 export function placedShape(map: GameMap | undefined, frame: string): GroundPolygon {

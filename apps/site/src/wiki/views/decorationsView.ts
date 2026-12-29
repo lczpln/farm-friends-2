@@ -1,19 +1,22 @@
 /** The carpenter's catalogue. A global search temporarily looks across all families. */
-import { FENCE_FARM_MAX, FENCE_ITEM } from '@ff2/shared'
+import { decorationById, FENCE_FARM_MAX, FENCE_ITEM, RARE_ID, seasonById, SEASONS } from '@ff2/shared'
+import { spanWords } from '../calendarWords'
 import { SEARCH_ATTR, SECTION } from '../constants'
 import { el, icon } from '../dom'
 import { capitalized, listed, number, reis } from '../format'
-import { DECORATE } from '../guideTexts'
+import { DECORATE, RARES } from '../guideTexts'
 import { itemId } from '../itemLinks'
 import { carpentryPieces, decorationIcon, fairPieces, fitsIndoors, gatePieces, touchPieces } from '../model/decorations'
+import { mostOfEach, rareRows } from '../model/rares'
 import { CROP_STAT, DECORATION_TEXT, SECTION_TEXT, levelLabel } from '../texts'
+import { named } from './materials'
 import { bullets, heading3, note, paper, table, wikiSection } from './section'
 import { medal } from './timelineView'
 
 export function decorationsSection(): HTMLElement {
   const text = SECTION_TEXT.decoracao
   const cards = carpentryPieces.map((piece) => {
-    const season = piece.season ? DECORATION_TEXT.seasons[piece.season] : undefined
+    const season = piece.season ? seasonById(piece.season).name : undefined
     return el(
       'li',
       {
@@ -81,7 +84,24 @@ export function decorationsSection(): HTMLElement {
         DECORATE.fenceMost(FENCE_FARM_MAX),
       ]),
       heading3(DECORATE.seasonTitle, 'arvore-de-natal'),
-      bullets([...Object.values(DECORATE.season), DECORATE.seasonKeep]),
+      bullets([...SEASONS.map((season) => DECORATE.season(season.name, spanWords(season))), DECORATE.seasonKeep]),
+      heading3(DECORATE.gateTitle, 'porteira-natal'),
+      bullets([
+        DECORATE.gate(capitalized(listed(gatePieces.map((piece) => piece.name)))),
+        DECORATE.gateChange,
+        DECORATE.gateTrail,
+        DECORATE.gateConfetti(decorationById('porteira-carnaval').name),
+      ]),
+    ),
+    paper(
+      heading3(RARES.title, RARE_ID.chime),
+      note(RARES.intro(mostOfEach)),
+      table(
+        RARES.head,
+        rareRows().map(({ id, name, how }) => [named(id, capitalized(name)), how]),
+        { stack: true, about: rareRows().map(({ id }) => id), rowSearch: RARES.search },
+      ),
+      note(RARES.keep),
     ),
     paper(
       heading3(DECORATE.catalogue, text.icon),
@@ -91,7 +111,6 @@ export function decorationsSection(): HTMLElement {
     paper(
       heading3(DECORATE.fairTitle, 'galo-de-barro'),
       note(DECORATE.fair(fairPieces.length)),
-      note(DECORATE.gate(capitalized(listed(gatePieces.map((piece) => piece.name))))),
       table(
         DECORATE.fairHead,
         fairPieces.map((piece) => [

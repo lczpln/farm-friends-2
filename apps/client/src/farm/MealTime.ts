@@ -1,11 +1,11 @@
-import { energyAt, FARM_COMMAND, FARM_REFUSAL, mealBlock, type DishId } from '@ff2/shared'
+import { FARM_REFUSAL, mealBlock, type DishId } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { CAMERA_RECENTRE_MS } from '../constants/camera'
 import { CHARACTER_CYCLE } from '../constants/character'
 import { HUD_ICON } from '../constants/hud'
-import { MEAL_ENERGY, MEAL_SHOW } from '../constants/meals'
+import { biteSoundOf, MEAL_ENERGY, MEAL_SHOW } from '../constants/meals'
 import type { Player } from '../entities/Player'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { BagPanel } from '../ui/BagPanel'
@@ -15,17 +15,17 @@ import type { FloatingLabels } from '../ui/kit/FloatingLabels'
 import type { Toast } from '../ui/kit/Toast'
 import type { WorldWalker } from '../world/WorldWalker'
 import { EatenDish } from './EatenDish'
-import type { FarmSession } from './FarmSession'
+import type { Swallow } from './swallow'
 
 export interface MealTimeParts {
   scene: Phaser.Scene
-  session: FarmSession
+  swallow: Swallow
   store: PlayerStore
   player: Player
   walker: WorldWalker
   ui: { audio: GameAudio; hud: FarmHud; bag: BagPanel; toast: Toast; labels: FloatingLabels }
   toScreen: (world: Readonly<{ x: number; y: number }>) => { x: number; y: number }
-  /** Whether the farmer is on show and free to eat: not in bed, nor in a show of the farm's. */
+  /** Whether the farmer is on show and free to eat: not in bed, nor in a show of the map's. */
   canShow: () => boolean
   /** On their own feet: up from a seat and off the horse; then `run`. */
   onTheirFeet: (run: () => void) => void
@@ -39,10 +39,20 @@ export interface MealTimeParts {
  */
 export class MealTime {
   private isShown = false
+  private lastBlock?: ReturnType<typeof mealBlock>
 
   constructor(private readonly parts: MealTimeParts) {}
 
-  /** The farm waits while they eat. */
+  /** Called now and then: an open Bolsa says by itself that they may eat again. */
+  refresh(): void {
+    const { store, ui } = this.parts
+    const blocked = mealBlock(store.doc, store.now())
+    if (blocked === this.lastBlock) return
+    this.lastBlock = blocked
+    ui.bag.refresh()
+  }
+
+  /** The map waits while they eat. */
   get isEating(): boolean {
     return this.isShown
   }
@@ -77,12 +87,14 @@ export class MealTime {
   }
 
   private show(dish: DishId, quality: number): void {
+    this.swallow(dish, quality, (gained) => {
+      if (gained === undefined) this.isShown = false
+      else this.toss(dish, gained)
+    })
+  }
+
+  private toss(dish: DishId, gained: number): void {
     const { scene, player, ui } = this.parts
-    const gained = this.swallow(dish, quality)
-    if (gained === undefined) {
-      this.isShown = false
-      return
-    }
     ui.hud.holdEnergy(gained)
     player.turnTo('down')
     player.startWork(CHARACTER_CYCLE.eat)
@@ -100,7 +112,7 @@ export class MealTime {
     scene.time.delayedCall(MEAL_SHOW.tossMs, () => ui.audio.play(SOUND.toolTaken))
     scene.time.delayedCall(MEAL_SHOW.biteMs, () => {
       player.holdPose(MEAL_SHOW.biteHoldMs)
-      ui.audio.play(SOUND.harvest)
+      ui.audio.play(biteSoundOf(dish))
       this.energyFlies(gained)
     })
     scene.time.delayedCall(MEAL_SHOW.ms + MEAL_SHOW.biteHoldMs, () => {
@@ -126,22 +138,20 @@ export class MealTime {
 
   /** In bed, or with another show on: the words alone. */
   private eatUnseen(dish: DishId, quality: number): void {
-    const gained = this.swallow(dish, quality)
-    if (gained === undefined) return
-    const { audio, toast } = this.parts.ui
-    audio.play(SOUND.itemIn)
-    toast.show(`+${gained} de energia`, HUD_ICON.energy)
+    this.swallow(dish, quality, (gained) => {
+      if (gained === undefined) return
+      const { audio, toast } = this.parts.ui
+      audio.play(SOUND.itemIn)
+      toast.show(`+${gained} de energia`, HUD_ICON.energy)
+    })
   }
 
-  /** The energy it gave, or undefined when it is refused after all. */
-  private swallow(product: DishId, quality: number): number | undefined {
-    const { session, store, ui } = this.parts
-    const before = energyAt(store.doc.energy, store.now())
-    const { refusal } = session.run({ type: FARM_COMMAND.comerFornada, product, quality })
-    if (refusal) {
-      ui.audio.play(SOUND.denied)
-      return undefined
-    }
-    return Math.floor(store.doc.energy.current) - Math.floor(before)
+  /** `then` gets the energy it gave, or undefined when it is refused after all. */
+  private swallow(dish: DishId, quality: number, then: (gained: number | undefined) => void): void {
+    const { swallow, ui } = this.parts
+    swallow(dish, quality, (gained) => {
+      if (gained === undefined) ui.audio.play(SOUND.denied)
+      then(gained)
+    })
   }
 }

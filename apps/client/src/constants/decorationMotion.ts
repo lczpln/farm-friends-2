@@ -1,4 +1,4 @@
-import type { DecorationId } from '@ff2/shared'
+import { IPE_BLOOM, isWithin, type DecorationId } from '@ff2/shared'
 import { CHARACTER_CYCLE, type CharacterCycle } from './character'
 
 export const DECOR_SOUND = {
@@ -34,6 +34,11 @@ export const WIND_DRIVEN: ReadonlySet<DecorationId> = new Set([
   'mobile-de-garrafas',
   'moinho-de-vento',
   'varal-de-roupas',
+  'porteira-carnaval',
+  'porteira-sao-joao',
+  'porteira-folia',
+  'porteira-ipe',
+  'porteira-sino',
 ])
 export const RIDE: Readonly<
   Partial<Record<DecorationId, { cycle: CharacterCycle; x: number; y: number; slope?: number; travel?: number }>>
@@ -48,8 +53,8 @@ export function audibleShare(distance: number) {
   const { near, far } = DECOR_TIMING
   return Math.max(0, Math.min(1, (far - distance) / (far - near)))
 }
-export function seasonFrame(month: number) {
-  return month >= 6 && month <= 8 ? 'ipe-amarelo_florido' : 'ipe-amarelo_verde'
+export function ipeFrame(now: number) {
+  return isWithin(IPE_BLOOM, now) ? 'ipe-amarelo_florido' : 'ipe-amarelo_verde'
 }
 export function lookoutZoom(ms: number) {
   const { zoom, watch, wide } = DECOR_TIMING

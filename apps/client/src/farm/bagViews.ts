@@ -172,6 +172,7 @@ export interface BagUses {
   equip?: (id: string) => void
   place?: PlaceAction
   onLockedSeed?: (level: number, seedId: string) => void
+  /** Every map gives it: a dish is eaten anywhere. */
   eat?: (product: DishId, quality: number) => void
   now?: () => number
   /** Missing where no horse comes. */
@@ -193,8 +194,8 @@ export function createBagView(
       const dish = dishOf(itemId)
       if (dish) {
         if (doc.progress.level < dish.level) return { label: SHOP_TEXT.level(dish.level), locked: true, disabled: true }
-        if (!eat) return { label: 'Comer na fazenda', locked: true, disabled: true }
         const label = 'Comer +' + dish.energy
+        if (!eat) return { label, locked: true, disabled: true }
         const run = () => eat(dish.product, quality)
         if (now && mealBlock(doc, now())) return { label, locked: true, disabled: true, onDisabled: run }
         return { label, icon: 'energia', run }
@@ -269,7 +270,7 @@ function bagTipOf(itemId: string): string | undefined {
   return ANA_SHOP.tip[itemId]?.toUpperCase()
 }
 
-/** Only the owner can take a seed from the Bolsa into the hand; a visitor still changes their rod and bait. */
+/** Only the owner can take a seed from the Bolsa into the hand; a visitor still eats and changes their rod and bait. */
 export function createFarmBagViews(
   session: FarmSession,
   play: PlaySound,
@@ -284,10 +285,10 @@ export function createFarmBagViews(
     play(refusal ? SOUND.denied : sound)
     if (refusal === FARM_REFUSAL.bagFull) bagFull()
   }
-  const { holdSeed, place, eat, ...always } = uses
+  const { holdSeed, place, ...always } = uses
   const bag = createBagView(doc, {
     ...always,
-    ...(session.canWork && { holdSeed, place, eat }),
+    ...(session.canWork && { holdSeed, place }),
     now: () => session.store.now(),
   })
   const toShip: BagView = {

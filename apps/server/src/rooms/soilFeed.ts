@@ -5,6 +5,7 @@ import {
   farmInstruments,
   readGauges,
   growthHourAt,
+  isWetDawn,
   WEATHER_MEAN_HOURS,
   soilHourOf,
   weatherCalendarOf,
@@ -117,6 +118,7 @@ export class SoilFeed {
       hours.push({
         ...soilHourOf(cell, rows.get(hour - 1), weatherCalendarOf(hour).hour, this.biome),
         ...(grow && { grow }),
+        ...(isWetDawn(rowAt, hour) && { wetDawn: true as const }),
       })
     }
     // What is older than the week before the first hour is not needed again.

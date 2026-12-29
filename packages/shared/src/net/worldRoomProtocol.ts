@@ -1,5 +1,6 @@
 import type { MachineId } from '../constants/machines'
 import type { FishingGearRefusal } from '../fishing/gear'
+import type { EatCommand } from '../commands/farmCommand'
 import type { XpGain } from '../commands/runFarmCommand'
 import type { PlaceRefusal } from '../commands/placeRules'
 import type { DonationAmount } from '../constants/donation'
@@ -133,6 +134,10 @@ export const VILLAGE_MSG = {
   forgeSmelt: 'forge-smelt',
   /** server -> client: the doc after the ore was left, or why not. */
   smeltResult: 'smelt-result',
+  /** client -> server: order something else Dona Cida makes (`FORGE_CRAFTS`), at her anvil by day or on the board. */
+  forgeCraft: 'forge-craft',
+  /** server -> client: the doc after it was ordered, or why not. */
+  craftResult: 'craft-result',
   /** client -> server: buy a piece of decoration from Tio Cedinho at the carpentry (#280). */
   buyDecoration: 'buy-decoration',
   buyFairPiece: 'buy-fair-piece',
@@ -193,6 +198,12 @@ export interface FishingGearReply extends BuyFishingGearRequest {
   doc: PlayerDoc
   serverTime: number
   refusal?: FishingGearRefusal
+}
+
+export type EatRequest = Omit<EatCommand, 'type'>
+export interface EatReply {
+  doc: PlayerDoc
+  refusal?: FarmRefusal
 }
 
 export interface BuyAnimalRequest {
@@ -307,6 +318,17 @@ export interface SmeltResultReply extends SmeltRequest {
   doc: PlayerDoc
   serverTime: number
   refusal?: SmeltRefusal
+}
+
+export interface CraftRequest {
+  itemId: string
+  at: SmeltPlace['kind']
+}
+
+export interface CraftResultReply extends CraftRequest {
+  doc: PlayerDoc
+  serverTime: number
+  refusal?: ForgeRefusal
 }
 
 export interface BuyDecorationRequest {

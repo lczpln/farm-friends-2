@@ -11,8 +11,10 @@ import {
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
+import { CONFETTI_PIECE } from '../constants/gateDecorations'
 import { stand } from '../edit/MoveView'
 import { DecorationMotion } from '../farm/DecorationMotion'
+import { GateConfetti } from '../farm/GateConfetti'
 import type { Interactions } from '../interaction/Interactions'
 import type { GroundShadows } from '../world/GroundShadows'
 import { addPieceImage } from '../world/PieceLayer'
@@ -49,8 +51,10 @@ export class GateDecorations {
   private readonly dressed = new Map<string, Dressed>()
   /** Not pieces of the map: their ids go down from zero, where the map has none. */
   private lastId = 0
+  private readonly confetti: GateConfetti
 
   constructor(private readonly parts: GateDecorationsParts) {
+    this.confetti = new GateConfetti(parts.scene, 'trail')
     parts.scene.events.once('shutdown', () => {
       for (const { pieces } of this.dressed.values()) for (const piece of pieces) piece.dispose()
     })
@@ -68,6 +72,16 @@ export class GateDecorations {
     }
   }
 
+  /** Once a frame, with every farmer's feet (world px): the gates in carnival colours greet who comes by. */
+  greet(deltaMs: number, feet: readonly Vec2[]): void {
+    const masks = [...this.dressed.values()].flatMap(({ pieces }) => pieces.filter(({ id }) => id === CONFETTI_PIECE))
+    this.confetti.update(
+      deltaMs,
+      masks.map(({ image }) => image),
+      feet,
+    )
+  }
+
   /** What is on show, by farm (scripted checks). */
   shown(): Record<string, string[]> {
     return Object.fromEntries([...this.dressed].map(([farm, { pieces }]) => [farm, pieces.map(({ id }) => id)]))
@@ -79,7 +93,8 @@ export class GateDecorations {
     const leaves = worn.length > 0 ? this.leavesOf(farm) : []
     const pieces = leaves.flatMap(({ position }, leaf) => {
       const piece = worn[leaf]
-      return piece ? [this.hang({ id: --this.lastId, piece, position, footprint: [] })] : []
+      const onRight = leaf > 0
+      return piece ? [this.hang({ id: --this.lastId, piece, position, footprint: [], onRight })] : []
     })
     this.dressed.set(farm, { told, pieces })
   }

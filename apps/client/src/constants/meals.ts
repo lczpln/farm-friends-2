@@ -1,5 +1,6 @@
 import { atDensity, type DishId } from '@ff2/shared'
 import { PAN_STEAM, type PuffLook } from './ambient'
+import { SOUND } from './audio'
 
 /** The point of the farmer's sheet the dish is held by (the hand that throws the seeds). */
 export const MEAL_HAND = 'semente-mao'
@@ -35,6 +36,16 @@ export const MEAL_SHOW = {
   /** Bowls, plates and jars are never bitten: whole while their food goes up, then gone at once in a puff of steam. */
   emptyMs: 250,
 } as const
+
+/** What a meal is heard by, one's own and others': every map loads them. */
+export const MEAL_SOUNDS = [
+  SOUND.toolTaken,
+  SOUND.bite,
+  SOUND.mouthful,
+  SOUND.xpIn,
+  SOUND.itemIn,
+  SOUND.denied,
+] as const
 
 /** Small puffs of the pan's steam a bowl, a plate or a jar goes in, each once. */
 export const MEAL_PUFF = {
@@ -113,3 +124,6 @@ export const inHandIcon = (dish: DishId): string => (DRAWN_ALONE.has(dish) ? `${
 
 export const wareOf = (dish: DishId): Ware =>
   EATEN_FROM_HAND.has(dish) ? WARE.hand : IN_JAR.has(dish) ? WARE.jar : WARE.served
+
+/** What the bite sounds like, to whoever eats and to who is near. */
+export const biteSoundOf = (dish: DishId): string => (wareOf(dish) === WARE.hand ? SOUND.bite : SOUND.mouthful)

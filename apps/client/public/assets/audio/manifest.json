@@ -1496,6 +1496,33 @@
         "audio/sfx/morcego.m4a"
       ]
     },
+    "morder_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/morder_1.ogg",
+        "audio/sfx/morder_1.m4a"
+      ]
+    },
+    "morder_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/morder_2.ogg",
+        "audio/sfx/morder_2.m4a"
+      ]
+    },
+    "morder_3": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/morder_3.ogg",
+        "audio/sfx/morder_3.m4a"
+      ]
+    },
     "morro_dia": {
       "kind": "music",
       "loop": true,
@@ -2147,6 +2174,33 @@
         "audio/sfx/roubo_pego.m4a"
       ]
     },
+    "saborear_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/saborear_1.ogg",
+        "audio/sfx/saborear_1.m4a"
+      ]
+    },
+    "saborear_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/saborear_2.ogg",
+        "audio/sfx/saborear_2.m4a"
+      ]
+    },
+    "saborear_3": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/saborear_3.ogg",
+        "audio/sfx/saborear_3.m4a"
+      ]
+    },
     "sapos_loop": {
       "kind": "sfx",
       "loop": true,
@@ -2631,6 +2685,11 @@
       "martelo_1",
       "martelo_2"
     ],
+    "morder": [
+      "morder_1",
+      "morder_2",
+      "morder_3"
+    ],
     "ordenhar": [
       "ordenhar_1",
       "ordenhar_2"
@@ -2694,6 +2753,11 @@
     "poca_pisar": [
       "poca_pisar_1",
       "poca_pisar_2"
+    ],
+    "saborear": [
+      "saborear_1",
+      "saborear_2",
+      "saborear_3"
     ],
     "sino_vento": [
       "sino_vento_1",

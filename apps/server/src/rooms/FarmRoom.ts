@@ -62,6 +62,7 @@ import {
   checkPlace,
   executeFarmCommand,
   isCellCommand,
+  isOwnThingsCommand,
   isVisitorCommand,
   parsePlayerCommand,
   plotViewOf,
@@ -174,7 +175,7 @@ import { isRecord } from './walking'
 import type { PlayerPush } from '../push/PushService'
 import { openRoomVoice } from '../voice/roomVoice'
 import type { WorldMaps } from './worldMaps'
-import { beginningOf, deedOf, type DeedScene } from './farmDeeds'
+import { beginningOf, deedOf, mealDeed, type DeedScene } from './farmDeeds'
 import { NPC_TICK_MS, OWNER_TICK_MS, PLOT_VIEW_REFRESH_MS } from './constants'
 
 /** How far from the shipping box or the mailbox Danilo looks for a free cell to stand on (tiles). */
@@ -774,7 +775,8 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       return
     }
     const parsed = parsePlayerCommand(message.command)
-    // A visiting friend only fishes, with the rod and bait they like (#405): anything else is not theirs to do here, and is refused like a malformed one.
+    // A visiting friend only fishes, with the rod and bait they like (#405), and eats what they carry: anything else is
+    // not theirs to do here, and is refused like a malformed one.
     if (!parsed || (!farmer.owner && !isVisitorCommand(parsed))) {
       // Not taken, so the seq stays free; the client starts again from the doc.
       this.refuse(client, seat.lastSeq, MALFORMED_COMMAND_REFUSAL)
@@ -824,8 +826,8 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       if (!this.state.arrumando && this.hasVisitor()) return this.refuse(client, message.seq, 'visita')
       this.endEdit(client)
     }
-    const isOwnGear = parsed.type === FARM_COMMAND.equipFishingGear
-    if (!farmer.owner && this.state.arrumando && !isOwnGear) return this.refuse(client, message.seq, 'visita')
+    if (!farmer.owner && this.state.arrumando && !isOwnThingsCommand(parsed))
+      return this.refuse(client, message.seq, 'visita')
     const map = this.mapWith(parsed, farmer.area)
     const placeRefusal = this.placeRefusalOf(parsed, farmer, map)
     if (placeRefusal) {
@@ -1328,7 +1330,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     if (outcome.grown) this.grew(outcome.grown)
     if (outcome.fell) this.grew(outcome.fell)
     if (outcome.planted !== undefined) this.grew([outcome.planted])
-    if (isLayoutCommand(command)) this.relayout()
+    if (isLayoutCommand(command) || outcome.nest !== undefined) this.relayout()
     if (command.type === FARM_COMMAND.mover && 'garden' in command.piece) {
       for (const key of this.state.plots.keys()) if (!this.farm.doc.tiles[key]) this.state.plots.delete(key)
       for (const key of Object.keys(this.farm.doc.tiles)) this.setPlot(key, now)
@@ -1384,7 +1386,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   }
 
   /**
-   * A visiting friend's fishing (#405), run on their own doc: their energy, XP, album and bag; the water and its fish
+   * What a visiting friend does (#405), run on their own doc: their energy, XP, album and bag; the water and its fish
    * are this farm's. The friend's doc is not touched. The answer goes to the visitor alone, as the owner's do.
    */
   private runForVisitor(client: SeatClient, command: VisitorCommand, seq: number): void {
@@ -1398,6 +1400,8 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     }
     this.deps.store.markPlayerDirty(doc.id)
     client.send(FARM_MSG.applied, applied satisfies AppliedCommand)
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (farmer && command.type === FARM_COMMAND.comerFornada) this.showDeed(client, mealDeed(farmer, command.product))
     this.showFishing(client, command, outcome, doc)
   }
 

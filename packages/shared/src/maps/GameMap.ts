@@ -8,6 +8,8 @@ export interface MapPiece {
   piece: string
   /** Decorative scenery placement. Blocks with its real footprint, yields no resources, and has no actions. */
   scenery?: boolean
+  /** Only on what is tied to the farm's gate: whether to the right one of its pieces, as some are drawn for that side. */
+  onRight?: boolean
   position: Vec2
   /** Where it blocks the ground, in tiles on the map (empty when it blocks nothing). */
   footprint: GroundPolygon

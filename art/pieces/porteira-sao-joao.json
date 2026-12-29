@@ -1,0 +1,326 @@
+{
+ "id": "porteira-sao-joao",
+ "label": "Balão de São João",
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "footprint": false,
+ "groups": [
+  {
+   "id": "gesto",
+   "label": "Movimento",
+   "params": [
+    {"id": "fase", "label": "Balanço (graus)", "type": "range", "min": 0, "max": 360, "step": 1, "default": 0},
+    {"id": "luz", "label": "Balão aceso", "type": "range", "min": 0, "max": 1, "step": 1, "default": 0}
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "bambu",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [-25, 33, 6.4],
+       [-24.37, 41.01, 6.4],
+       [-22.52, 48.62, 6.4],
+       [-19.55, 55.45, 6.4],
+       [-15.59, 61.15, 6.4],
+       [-10.85, 65.43, 6.4],
+       [-5.56, 68.1, 6.4],
+       [0, 69, 6.4],
+       [5.56, 68.1, 6.4],
+       [10.85, 65.43, 6.4],
+       [15.59, 61.15, 6.4],
+       [19.55, 55.45, 6.4],
+       [22.52, 48.62, 6.4],
+       [24.37, 41.01, 6.4],
+       [25, 33, 6.4]
+      ],
+      "r": 1.7,
+      "curve": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "nos",
+   "material": "@madeira",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [4.6, 4.6, 4.6], "at": [-22.52, 48.62, 6.4]},
+     {"solid": "ellipsoid", "size": [4.6, 4.6, 4.6], "at": [-10.85, 65.43, 6.4]},
+     {"solid": "ellipsoid", "size": [4.6, 4.6, 4.6], "at": [10.85, 65.43, 6.4]},
+     {"solid": "ellipsoid", "size": [4.6, 4.6, 4.6], "at": [22.52, 48.62, 6.4]}
+    ]
+   }
+  },
+  {
+   "id": "amarra",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "box", "size": [10.6, 3.4, 0.6], "at": [-26, 35.6, 5.3]},
+     {"solid": "box", "size": [0.6, 3.4, 11.2], "at": [-20.7, 35.6, 0.3]},
+     {"solid": "box", "size": [10.6, 3.4, 0.6], "at": [26, 35.6, 5.3]},
+     {"solid": "box", "size": [0.6, 3.4, 11.2], "at": [31.3, 35.6, 0.3]}
+    ]
+   },
+   "values": {"brightness": -0.12}
+  },
+  {
+   "id": "barbante",
+   "material": "@algodao",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [-25, 41.8, 6],
+       [-20, 40, 6],
+       [-15, 38.6, 6],
+       [-10, 37.6, 6],
+       [-5, 37, 6],
+       [0, 36.8, 6],
+       [5, 37, 6],
+       [10, 37.6, 6],
+       [15, 38.6, 6],
+       [20, 40, 6],
+       [25, 41.8, 6]
+      ],
+      "r": 0.9
+     }
+    ]
+   }
+  },
+  {
+   "id": "bandeira-fruta",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [-17, 38.31, 6.5],
+      "rot": [0, 0, "7 * sin($fase + 0)"],
+      "union": [
+       {
+        "solid": "extrude",
+        "profile": [[-4.6, 0.8], [4.6, 0.8], [4.6, -15.5], [0, -9.6], [-4.6, -15.5]],
+        "depth": 1.4,
+        "at": [0, 0, 0]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bandeira-milho",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [-5.8, 36.27, 6.5],
+      "rot": [0, 0, "7 * sin($fase + 55)"],
+      "union": [
+       {
+        "solid": "extrude",
+        "profile": [[-4.6, 0.8], [4.6, 0.8], [4.6, -15.5], [0, -9.6], [-4.6, -15.5]],
+        "depth": 1.4,
+        "at": [0, 0, 0]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bandeira-agua",
+   "material": "@agua",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [5.4, 36.23, 6.5],
+      "rot": [0, 0, "7 * sin($fase + 110)"],
+      "union": [
+       {
+        "solid": "extrude",
+        "profile": [[-4.6, 0.8], [4.6, 0.8], [4.6, -15.5], [0, -9.6], [-4.6, -15.5]],
+        "depth": 1.4,
+        "at": [0, 0, 0]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "bandeira-laranja",
+   "material": "@laranja",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [16.6, 38.2, 6.5],
+      "rot": [0, 0, "7 * sin($fase + 165)"],
+      "union": [
+       {
+        "solid": "extrude",
+        "profile": [[-4.6, 0.8], [4.6, 0.8], [4.6, -15.5], [0, -9.6], [-4.6, -15.5]],
+        "depth": 1.4,
+        "at": [0, 0, 0]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "balao",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [0, 68, 7],
+      "rot": [0, 0, "4 * sin($fase + 20)"],
+      "union": [{"solid": "lathe", "profile": [[0, -21], [3.4, -21], [10, -8], [8.4, -4.2], [0, -0.6]]}]
+     }
+    ]
+   },
+   "glow": {"radius": 0, "strength": "$luz"}
+  },
+  {
+   "id": "gomos",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [0, 68, 7],
+      "rot": [0, 0, "4 * sin($fase + 20)"],
+      "union": [
+       {
+        "intersect": [
+         {"solid": "lathe", "profile": [[0, -21.5], [3.9, -21.5], [10.5, -8], [8.9, -3.7], [0, -0.1]]},
+         {
+          "rot": [0, 0, 0],
+          "union": [
+           {
+            "solid": "extrude",
+            "profile": [[0, 0], [20, -7.6], [20, 7.6]],
+            "depth": 60,
+            "at": [0, -10, 0],
+            "rot": [90, 0, 0]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "intersect": [
+         {"solid": "lathe", "profile": [[0, -21.5], [3.9, -21.5], [10.5, -8], [8.9, -3.7], [0, -0.1]]},
+         {
+          "rot": [0, 90, 0],
+          "union": [
+           {
+            "solid": "extrude",
+            "profile": [[0, 0], [20, -7.6], [20, 7.6]],
+            "depth": 60,
+            "at": [0, -10, 0],
+            "rot": [90, 0, 0]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "intersect": [
+         {"solid": "lathe", "profile": [[0, -21.5], [3.9, -21.5], [10.5, -8], [8.9, -3.7], [0, -0.1]]},
+         {
+          "rot": [0, 180, 0],
+          "union": [
+           {
+            "solid": "extrude",
+            "profile": [[0, 0], [20, -7.6], [20, 7.6]],
+            "depth": 60,
+            "at": [0, -10, 0],
+            "rot": [90, 0, 0]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "intersect": [
+         {"solid": "lathe", "profile": [[0, -21.5], [3.9, -21.5], [10.5, -8], [8.9, -3.7], [0, -0.1]]},
+         {
+          "rot": [0, 270, 0],
+          "union": [
+           {
+            "solid": "extrude",
+            "profile": [[0, 0], [20, -7.6], [20, 7.6]],
+            "depth": 60,
+            "at": [0, -10, 0],
+            "rot": [90, 0, 0]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "glow": {"radius": 0, "strength": "$luz"}
+  },
+  {
+   "id": "boca",
+   "material": "@agua",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [0, 68, 7],
+      "rot": [0, 0, "4 * sin($fase + 20)"],
+      "union": [
+       {"solid": "cylinder", "r": 3.9, "h": 2.4, "at": [0, -21.6, 0]},
+       {"solid": "ellipsoid", "size": [3.4, 3.4, 3.4], "at": [0, 0, 0]}
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {"axis": "tones", "why": "Papel de seda em gomos de cor chapada, como as bandeirinhas."},
+  {"axis": "chroma", "why": "As cores de festa junina se destacam da madeira da porteira; só aparece na época."},
+  {"axis": "steps", "why": "As rabiolas de papel ondulam a cada quadro."},
+  {"axis": "spread", "why": "Papel liso: o contraste vem do contorno e dos gomos."}
+ ],
+ "presets": {
+  "vento-1": {"fase": 45},
+  "vento-2": {"fase": 90},
+  "vento-3": {"fase": 135},
+  "vento-4": {"fase": 180},
+  "vento-5": {"fase": 225},
+  "vento-6": {"fase": 270},
+  "vento-7": {"fase": 315},
+  "noite-0": {"fase": 0, "luz": 1},
+  "noite-1": {"fase": 45, "luz": 1},
+  "noite-2": {"fase": 90, "luz": 1},
+  "noite-3": {"fase": 135, "luz": 1},
+  "noite-4": {"fase": 180, "luz": 1},
+  "noite-5": {"fase": 225, "luz": 1},
+  "noite-6": {"fase": 270, "luz": 1},
+  "noite-7": {"fase": 315, "luz": 1}
+ }
+}

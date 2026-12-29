@@ -163,12 +163,31 @@ it was drawn by the same artist as that house.
   machines and the one-tile pieces of `INDOOR_DECORATIONS` (shared `decoration/catalogue.ts`; no tall trees or scarecrow).
   `roomPlaced` (`layout/interior.ts`) is what stands in a room; `FarmInterior` draws and lights it, and
   `FarmDecorations` animates and plays it (no wind indoors). A tap (`USE_DECORATION`) works on the farmer's own map.
-- Bonfim ribbons (Lucas 2026-12-28): they are tied to the farm's gate, one on each of its pieces, and go nowhere else (shared
+- Gate decorations (Bonfim ribbons, Lucas 2026-12-28; the seasonal ones, 2026-12-29): they are tied to the farm's gate, one on each of its pieces, and go nowhere else (shared
   `isTiedToGate`, refusal `onlyOnGate`), so the game says where: Colocar takes the view to a free gate piece (`freeGateSpot`), the
   item, the toast and the wiki name the gate, and the "Arrumando" board stays off the owner's gate while they are in hand. They draw
   just in front of it, and a tap on them still offers the way out.
   Everything tied to the gate shows on the farm's gate on the trail too, for everyone (Lucas 2026-12-29): shared `gateDecorationsOf`, the room
-  state's `gateDecorations` (by farm; `GateNews` keeps every open trail in step), client `trail/GateDecorations`. A new one only joins `isTiedToGate`.
+  state's `gateDecorations` (by farm; `GateNews` keeps every open trail in step), client `trail/GateDecorations`. A new one joins `GATE_DECORATIONS` (`decoration/catalogue.ts`)
+  and, if it moves or lights, gets a line in `GATE_LOOKS` (client `constants/gateDecorations.ts`): each step is a preset of its piece
+  (`vento-1`.., `noite-0`.. with the lamps lit), so it keeps its own light; `farm/DecorationMotion` plays it on the farm and the trail.
+  Each lit bulb needs its own pool in `PIECE_LIGHTS`, or the night darkens it. `farm/GateConfetti` greets who comes by the Carnaval mask.
+  What stands on the gate's outer post (`GateLook.onPost`) has drawings of its own for the right side (`direita...`): ask `gateFrame`, never build the name.
+  Its icon is drawn from the front, never the leaning piece shrunk, so the ten read as one set (critic).
+- Rare gate decorations (Lucas 2026-12-29, shared `constants/rares.ts`, PlayerDoc v46): nobody sells them (`Decoration.isRare`, so Tio's shop, his level-up
+  badge and the wiki's catalogue leave them out: `isMadeByCedinho`). At most `RARE_MOST` of each, wherever they are: every way of getting one
+  asks `mayHaveAnother`, which counts the Bolsa, the Baú, the gate, what is on order and the mailbox. How each comes:
+  - Fishing (sino, carranca): everything a landed fish brings besides itself is one line in `CATCH_PRIZES` (`fishing/catchPrizes.ts`), for
+    any prize, never a rule of its own (Lucas: one system). The server's last roll of the cast draws it (`CastLine.prize`), it is lost
+    with the fish, goes over the Bolsa's limit when the fish took the last slot, and shows after the fish (`FishingSpot.showPrize`).
+  - Dona Cida (lampião): `FORGE_CRAFTS` (`village/forgeCraft.ts`), her Enfeites tab (`village/CidaCrafts`) at the anvil or on the board, `VILLAGE_MSG.forgeCraft`; it comes by mail.
+  - Guilherme (ferradura): `HORSESHOE_SWAP`, the stable's action `swapHorseshoe`. It moves no horse, so the sheet stays open.
+  - The nest: `decoration/nest.ts`, by the farm's `tick`. `SoilHour.wetDawn` marks each dawn after a rainy day, so an offline farm gets it too;
+    only when the gate's right piece is free (its left post is the middle one).
+- Calendar (Lucas 2026-12-29: one central system for what is seasonal): every date of the year lives in shared `calendar/gameCalendar.ts`
+  (`SEASONS`, `IPE_BLOOM`, `FAIR_ROTATION`; Brasília days, a span may cross the new year). Shop, fair, wiki and what blooms ask it (`isSeasonOn`,
+  `isWithin`, `fairTurn`) and write no date or month of their own; the wiki says the dates by `calendarWords.ts`. A new season is one line there. (The
+  months each plant likes stay with its climate and fruit tables.)
 - Decoration fence (Lucas 2026-12-28, réis only: no wood): `FENCE_ITEM` (a run one tile long and its gate) is a decoration that is
   LAID, never placed (client `isLaid`): it stands on the edge between two cells (`FenceRun {u, v, dir}`, `PlayerDoc.layout.fence`,
   shared `layout/fences.ts`), so runs share posts and straight, corner, T and cross join by themselves. Read it only
@@ -246,7 +265,7 @@ it was drawn by the same artist as that house.
   day and floor, ore by `oreOdds`, size by chance; hits by ore, size and pickaxe, `hitsToBreak`; Lucas 2026-12-26); client `mine/MineRocks` + `mine/MineMining`
   (farm WildWork, blows as `mine-hit`, ore hop + "+N cobre"). Every ore sells (`ORE_SELL_PRICE`: more per energy than plain
   stone, kept under the newest seed's, `orePrice.test.ts`), every bar too (`BAR_SELL_PRICE`: its ore + Dona Cida's fee + at most a tenth; Lucas 2026-12-27: at
-  Danilo's and the gate's stall; not at Tia Lurdinha's), and so do the gems of floors 16-30 (`GEM_SELL_PRICE`, amethyst and topaz only for selling; diamonds also forge the diamond tools, a band alone at most a third of a casual day, Lucas 2026-12-26). A pickaxe too weak for
+  Danilo's and the gate's stall; not at Tia Lurdinha's), and so do the gems of floors 16-30 (`GEM_SELL_PRICE`, topaz only for selling; diamonds also forge the diamond tools and amethysts the crystal lantern of the gate, a band alone at most a third of a casual day, Lucas 2026-12-26). A pickaxe too weak for
   the ore (#182, shared `pickaxeForOre`: silver bronze Nível 10, gold and amethyst prata Nível 22, topaz and diamond ouro Nível 41) spends nothing: the pickaxe bounces back
   (`WEAK_PICKAXE_FEEL`, `Player.bounceBack`), the rock jolts, and the feedback event `toolMissing` shows a `ui/kit/PaperNote`
   'Precisa de cobre|prata|ouro' (as the trees, Lucas 2026-12-18) with the pickaxe's icon over the rock, shrinking away.
@@ -310,7 +329,7 @@ it was drawn by the same artist as that house.
   fee per bar at once (`SMELT_FEE`, `smeltPrice`, Lucas 2026-12-26: small, so she never works for free).
   The bars come in the mailbox. Ores have their own icons (#188).
 - Orders come by mail (Lucas 2026-12-27, shared `mail/parcels.ts`): all that is ordered from an NPC and comes later (Ana's rods and
-  baits, Dona Cida's tools and bars) is in the farm's mailbox at 05:00 Brasília, as the village opens (`parcelDay`), in one envelope
+  baits, Dona Cida's tools, bars and crafts) is in the farm's mailbox at 05:00 Brasília, as the village opens (`parcelDay`), in one envelope
   per NPC and day; Danilo's midnight round brings only the NPCs' news. The farm `tick` runs `deliverParcels`; a new kind of order is one more
   queue there, never a way of its own. `claimOrder` takes one thing or all: what the Bolsa has no room for waits in the envelope
   for as long as it takes; a `Parcel` with `tier` is a forged tool, which takes no slot and counts as ordered until taken
@@ -383,7 +402,7 @@ it was drawn by the same artist as that house.
 - Guilherme's stable (`village/GuilhermeStable`, `STABLE_MSG`, lines in `village/guilhermeLines.ts`): Vila do Sino, the corner past the bandstand (keep it
   uncrowded, Lucas). The sheet closes on whatever moves a horse, so it is seen. The whistle `apito` is blown from the Bolsa (`BagWhistle`), which
   closes at once; where no horse comes its plank wears the padlock and says why; like the bamboo rod it is never sold nor given.
-- Visiting a friend's farm (#405): a visitor only fishes (and steals, #191). `FarmRoom` runs a visitor's `cast`/`reel`/`equipFishingGear`
+- Visiting a friend's farm (#405): a visitor only fishes (and steals, #191), and eats what they carry. `FarmRoom` runs a visitor's `cast`/`reel`/`equipFishingGear`/`comerFornada`
   (shared `isVisitorCommand`) on their own doc with the farm's water (`FarmState.waterBiome` -> `fishingSpotOf`; spots
   open by the visitor's Nível); every other command from a visitor is refused. Client: `VisitorFarmSession` plays its
   own doc through `net/PredictedPlay` (shared with the owner's session) on a ground of its own; clearing bubbles show
@@ -669,12 +688,17 @@ it was drawn by the same artist as that house.
   stands on the sheet's paper by `BagView.stage` (`village/HouseModel`). Each tier has a room map (`houseFileOf`, written by
   `tools/make-farm-map.ts --house-only`); a house only grows to +u, as any other way moves the door or shifts every place saved in
   it. A room bigger than the screen keeps the farm's scale and the view follows the farmer (`farm/roomView`, `farm/HouseRoom`).
+  Every room, the clinic too, is dragged and zoomed like any map (Lucas 2026-12-29), by the same `CameraPan`: `WorldWalker.frameRoom`
+  only says where the view rests while it follows the farmer. A room shrunk to fit a phone backs off less (`farZoomAt`): nobody in it
+  gets smaller than outdoors. Never lock the camera in a new room.
   The work site is worked out from where the house stands (`houseWorkSite`: a scaffold at its right wall, else Tio alone, else the
   gate). It is a picture: it blocks nothing and never refuses an order; what must not move meanwhile asks `isUnderWork`.
   Whatever Tio finishes (`farm/Builder`): the view leaves and the bubbles close, his last blow raises dust, the new thing shows
   behind it with the flash (`revealOf`), then the seal. He says one line at a time, over his own head (`speak`).
 - Cooking (#263, #803, Lucas 2026-12-27 and 29; docs/design/cozinha.md, forno-a-lenha.md): the yard's oven and the kitchen's stove follow
   one rule, shared `commands/cooking.ts`, with one shape of recipe (`constants/recipe.ts`, up to three ingredients). A dish burns one lenha
+  (each recipe's own `lenha`, 1 unless its line says otherwise, Lucas 2026-12-29; 0 = the fire stays out, only the sashimi, kept cheap as
+  nothing else holds it back)
   and never energy, takes the cheapest units first, of any stars, has the stars of the worst, and gives XP as it is taken out
   (`cookingXp`: the dish's `work` x the XP per energy of the newest seed, no rested bonus); every dish shares one wait between
   meals. `COMMON_FISH` is any common fish; a rarer one goes in by its own name, only in the oven. Prices and `work` were approved as a
@@ -683,9 +707,12 @@ it was drawn by the same artist as that house.
   caption), `farm/CookingFire` and `ui/RecipeBook`; `Oven` and `Stove` say only what differs (`COOKING_PLACE`). A new place to cook is
   another entry there. Ingredients with stars are named under the plank's label (`BagAction.note`, two lines), never by squeezing letters.
 - Eating (Lucas 2026-12-29): "Comer" closes the Bolsa at once and the farmer tosses the dish up, catches it, takes one bite and it is gone
-  (`farm/MealTime` is the flow, `farm/EatenDish` the dish, cycle `comer`, numbers in `constants/meals.ts`); friends there see it too
-  (`BODY_DEED.eat`). The farm waits meanwhile and what they were at goes on. Out of a bowl, a plate or a jar only the food goes up into the
-  mouth and the dish stays whole, then goes at once in two small puffs: nobody bites the china, nor does it shrink (critic). A new dish is
+  (`farm/MealTime` is the flow, `farm/EatenDish` the dish, cycle `comer`, numbers in `constants/meals.ts`); whoever is near sees it too
+  (`BODY_DEED.eat`, `farm/othersMeals`). It works on every map, friends' farms and the mine too (Lucas: no restriction of place): where a
+  `FarmSession` plays it is the command `comerFornada`, elsewhere `MapRoom` answers `FARM_MSG.eat`; a new map makes `farm/mapMeals` and
+  gives its Bolsa `eat`. The map waits meanwhile and what they were at goes on. Out of a bowl, a plate or a jar only the food goes up into the
+  mouth and the dish stays whole, then goes at once in two small puffs: nobody bites the china, nor does it shrink (critic). The bite is heard
+  by everyone near, `morder` from the hand and `saborear` out of dishware (`biteSoundOf`). A new dish is
   served unless it joins `EATEN_FROM_HAND` or `IN_JAR`. Its icon comes from `tools/item-art` (`pratos-*`, dishware in `louca.ts`). It is held at
   16 px, where whatever stands beside the dish sticks to it: such a dish gets a second icon without that, `<id>-na-mao` (`inHandIcon`).
 - Online only (Lucas, 2026-12-07): no mode without the server, the farm included; a PWA may cache assets, nothing

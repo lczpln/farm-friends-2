@@ -25,6 +25,10 @@ export const HORSE_REFUSAL = {
   noHorsesHere: 'no-horses-here',
   noWhistle: 'no-whistle',
   whistleOwned: 'whistle-owned',
+  /** The horseshoe is only for whoever has a horse of his, so many each. */
+  needsHorse: 'needs-horse',
+  horseshoeMost: 'horseshoe-most',
+  notEnoughCarrots: 'not-enough-carrots',
   bagFull: FARM_REFUSAL.bagFull,
   stallClosed: FARM_REFUSAL.stallClosed,
   locked: FARM_REFUSAL.locked,

@@ -1,3 +1,4 @@
+import { spanWords } from './calendarWords'
 import { duration } from './format'
 import { orchardRows } from './model/orchard'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
@@ -21,7 +22,13 @@ import {
   CROPS,
   CHEST_STEPS,
   DECORATION,
+  IPE_BLOOM,
+  SEASONS,
   FORGE_UPGRADES,
+  FORGE_CRAFTS,
+  RARE_ID,
+  decorationById,
+  isMadeByCedinho,
   GOAT_NIVEL,
   GARDEN_STEPS,
   HORSES,
@@ -35,7 +42,8 @@ import {
   totalXpToReach,
 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { carpentryPieces } from './model/decorations'
+import { carpentryPieces, fairPieces } from './model/decorations'
+import { rareRows } from './model/rares'
 import { repairRows } from './model/repairs'
 import { CARPENTRY, AREA_SHAPE, AREA_TOOL_LABEL, TIER_NAME, UNLOCK, toolIcon, toolWithTier } from './texts'
 import { FIRST_LEVEL, LAST_LEVEL, XP_LAST_LEVEL } from './constants'
@@ -183,6 +191,7 @@ describe('timeline', () => {
       )
     }
     for (const offer of FISHING_SHOP) add(offer.nivel, offer.name)
+    for (const craft of FORGE_CRAFTS) add(craft.level, UNLOCK.craft(decorationById(craft.itemId).name))
     for (const build of buildRows()) add(build.nivel, UNLOCK.build(BUILD_NAME[build.id]))
     for (const machine of machineRows()) add(machine.nivel, UNLOCK.recipe(machine.name))
     for (const dish of [...STOVE.recipes, ...OVEN.recipes]) add(dish.level, UNLOCK.dish(dish.name))
@@ -196,7 +205,7 @@ describe('timeline', () => {
     for (const horse of HORSES) add(horse.nivel, UNLOCK.horse(horse.name, horse.kind))
     add(HORSE_WHISTLE.nivel, HORSE_WHISTLE.name)
     for (const piece of DECORATION)
-      if (!piece.fairOnly) add(piece.nivel, CARPENTRY.decoration(piece.name, !!piece.season))
+      if (isMadeByCedinho(piece)) add(piece.nivel, CARPENTRY.decoration(piece.name, !!piece.season))
     for (const row of repairRows()) add(row.nivel, UNLOCK.build(row.name))
     for (let level = FIRST_LEVEL; level <= LAST_LEVEL; level++) {
       const max = maxEnergyForLevel(level)
@@ -210,8 +219,27 @@ describe('timeline', () => {
       ).toEqual((expected.get(level) ?? []).sort())
     }
   })
-  it('lists every carpenter decoration, including seasonal pieces, in catalogue order', () => {
-    expect(carpentryPieces).toEqual(DECORATION.filter((piece) => !piece.fairOnly))
+  it('tells of every decoration once: at the carpenter, at the fair, or how a rare one comes', () => {
+    const rares = rareRows()
+    expect(rares.every(({ how }) => how)).toBe(true)
+    const told = [...carpentryPieces, ...fairPieces].map((piece) => piece.id)
+    expect([...told, ...rares.map(({ id }) => id)].sort()).toEqual(DECORATION.map((piece) => piece.id).sort())
+  })
+  it('says what a rare one asks for in the numbers of the rules', () => {
+    const how = Object.fromEntries(rareRows().map(({ id, how }) => [id, how]))
+    expect(how[RARE_ID.figurehead]).toContain('só no Rio da estrada ou no Brejo do Sapo: mais ou menos um a cada 400')
+    expect(how[RARE_ID.lantern]).toContain('5 ametistas, 2 barras de prata e 20.000 réis')
+    expect(how[RARE_ID.horseshoe]).toContain('40 cenouras de 3 estrelas')
+  })
+  it('says each season in whole months, or by its days', () => {
+    expect(SEASONS.map((season) => spanWords(season))).toEqual([
+      'janeiro',
+      'fevereiro',
+      'junho e julho',
+      'setembro',
+      '1º de dezembro a 6 de janeiro',
+    ])
+    expect(spanWords(IPE_BLOOM)).toBe('junho a agosto')
   })
   it('has no empty row and keeps Níveis in order', () => {
     const rows = timeline()

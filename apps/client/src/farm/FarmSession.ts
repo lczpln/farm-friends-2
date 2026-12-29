@@ -28,6 +28,8 @@ export interface FarmSessionEvents {
   cellsChanged: (cells: readonly GroundCell[], byWeather: boolean) => void
   /** The shipping box paid at midnight. */
   paid: (reis: number) => void
+  /** An ovenbird built its nest on the gate at dawn, with the owner playing. */
+  nested: () => void
   /** The server put the farmer back where it last allowed them. */
   corrected: (position: Vec2) => void
   /** The server applied one of this player's commands: what it did there (a cast's bite, a catch). */
@@ -79,6 +81,7 @@ export class SessionEvents {
   private readonly listeners: { [K in keyof FarmSessionEvents]: FarmSessionEvents[K][] } = {
     cellsChanged: [],
     paid: [],
+    nested: [],
     corrected: [],
     answered: [],
     refused: [],

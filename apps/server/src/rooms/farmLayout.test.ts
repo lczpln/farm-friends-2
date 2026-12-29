@@ -41,6 +41,10 @@ import {
   FARM_PIECE,
   FARM_REFUSAL,
   freeGateSpot,
+  gatePieces,
+  buildNest,
+  NEST,
+  RARE_ID,
   growthGroundFor,
   guardDogBy,
   isLayoutEmpty,
@@ -334,6 +338,27 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     expect(placeDecoration(farm, id, other)).toBeNull()
     expect(freeGateSpot(farm, id, post.position)).toBeUndefined()
     expect(movePiece(farm, { placed: farm.doc.layout.placed[0]!.id }, OPEN_SPOT)).toBe(FARM_REFUSAL.onlyOnGate)
+  })
+  it('gives the gate one ovenbird nest, on the free middle post, at a dawn after rain', () => {
+    const farm = farmOn(file)
+    const { layout } = farm.doc
+    const middle = Math.max(...gatePieces(farm.wilds.map!).map(({ position }) => position.x))
+    const lucky = { ...farm, random: () => 0 }
+    expect(buildNest(lucky, 0)).toBeUndefined()
+    expect(buildNest({ ...farm, random: () => 1 / NEST.oneIn }, 30)).toBeUndefined()
+
+    addItem(farm.doc.inventory, 'fitas-do-bonfim', 1)
+    const post = gatePieces(farm.wilds.map!).find(({ position }) => position.x === middle)!
+    expect(placeDecoration(farm, 'fitas-do-bonfim', post.position)).toBeNull()
+    expect(buildNest(lucky, 1)).toBeUndefined()
+
+    expect(storeDecoration(farm, layout.placed[0]!.id)).toBeNull()
+    const id = buildNest(lucky, 1)!
+    expect(layout.placed).toEqual([{ id, frame: RARE_ID.nest, map: MAP_ID.farm, position: post.position }])
+    // Put away or not, it is the only one ever.
+    expect(storeDecoration(farm, id)).toBeNull()
+    expect(countOf(farm.doc.inventory, RARE_ID.nest)).toBe(1)
+    expect(buildNest(lucky, 1)).toBeUndefined()
   })
   it('moves the well: its new foot is kept, the ground blocks there and frees its old spot', () => {
     const farm = farmOn(file)

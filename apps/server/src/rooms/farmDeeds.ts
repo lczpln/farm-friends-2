@@ -23,6 +23,7 @@ import {
   type CommandOutcome,
   type CutResult,
   type Deed,
+  type DishId,
   type GameMap,
   type OvenProduct,
   type PlayerCommand,
@@ -131,10 +132,8 @@ export function deedOf(command: PlayerCommand, scene: DeedScene): Told | undefin
       return pieceDeed(THING_DEED.bake, pieceNamed(map, FARM_PIECE.forno), firstInto(command.product))
     case FARM_COMMAND.retirarFornada:
       return pieceDeed(THING_DEED.takeBatch, pieceNamed(map, FARM_PIECE.forno), doc.oven?.product)
-    case FARM_COMMAND.comerFornada: {
-      const { x, y } = scene.standsAt
-      return () => ({ action: BODY_DEED.eat, at: vec2(x + TO_THE_VIEWER, y + TO_THE_VIEWER), itemId: command.product })
-    }
+    case FARM_COMMAND.comerFornada:
+      return () => mealDeed(scene.standsAt, command.product)
     case FARM_COMMAND.alimentar:
       return 'coop' in command.target
         ? henDeed(THING_DEED.feed, scene, command.target.coop)
@@ -201,4 +200,9 @@ function animalDeed(action: ThingDeedAction, { doc, map }: DeedScene, id: number
 
 function thingDeed(action: ThingDeedAction, { x, y }: Vec2, pieceId: number, itemId?: string): Told {
   return () => ({ action, at: vec2(x, y), pieceId, ...(itemId && { itemId }) })
+}
+
+/** A dish eaten where they stand, on any map, turned to whoever is watching. */
+export function mealDeed({ x, y }: Vec2, dish: DishId): Deed {
+  return { action: BODY_DEED.eat, at: vec2(x + TO_THE_VIEWER, y + TO_THE_VIEWER), itemId: dish }
 }
