@@ -27,6 +27,21 @@ export function pulseFeel(scene: Phaser.Scene, targets: readonly Scalable[], bas
   })
 }
 
+/** Something laid on a paper comes down on it from a little above, by whole px so the pixel art stays on its grid. */
+export function dropFeel(scene: Phaser.Scene, target: Scalable, look: { above: number; ms: number }): void {
+  if (prefersReducedMotion()) return
+  const home = target.y
+  const fall = { above: look.above }
+  target.y = home - look.above
+  scene.tweens.add({
+    targets: fall,
+    above: 0,
+    duration: look.ms,
+    ease: 'Quad.easeIn',
+    onUpdate: () => (target.y = home - Math.round(fall.above)),
+  })
+}
+
 /** When a count starts rolling and how long it rolls (ms). */
 export interface CountTiming {
   delayMs: number

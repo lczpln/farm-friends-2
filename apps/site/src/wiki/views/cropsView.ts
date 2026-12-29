@@ -8,7 +8,7 @@ import { cropCards, sortCrops, wateringFacts, type CropCard, type CropOrder } fr
 import { starterSeeds } from '../model/routine'
 import { villageFacts } from '../model/village'
 import {
-  CROP_ROLE_LABEL,
+  CROP_ROLE_GUIDE,
   CROP_ROLES,
   CROP_STAT,
   SECTION_TEXT,
@@ -20,18 +20,31 @@ import {
 } from '../texts'
 import { bullets, heading3, note, pair, paper, seeAlso, wikiSection } from './section'
 import { medal } from './timelineView'
-import { STARTING_REIS } from '@ff2/shared'
+import { CROP_ROLE, CROP_ROLE_LOOK, STARTING_REIS, type CropRole } from '@ff2/shared'
 
 const ORDERS: readonly CropOrder[] = ['level', 'hour', 'harvest', 'xp']
+const NAMED_ROLES = [CROP_ROLE.steady, CROP_ROLE.slow, CROP_ROLE.xp] as const
+
+/** A crop's kind on the same coloured slip as on the seed's receipt in the game. */
+function roleTag(role: CropRole): HTMLElement {
+  const { name, fill, light, rim } = CROP_ROLE_LOOK[role]
+  const slip = el('small', { class: 'wk-jeito' }, name)
+  slip.style.setProperty('--cor', fill)
+  slip.style.setProperty('--luz', light)
+  slip.style.setProperty('--borda', rim)
+  return slip
+}
 
 function stat(label: string, value: string | HTMLElement): HTMLElement {
   return el('div', {}, el('small', {}, label), el('strong', {}, value))
 }
 
+/** How much water a crop asks for: drops, and the game's word for it. */
 function drops(water: CropCard['water']): HTMLElement {
   const full = WATER_DROPS[water]
-  const row = el('span', { class: 'wk-gotas', role: 'img', 'aria-label': WATER_LABEL[water] })
+  const row = el('span', { class: 'wk-gotas' })
   for (let drop = 0; drop < MAX_WATER_DROPS; drop++) row.append(icon(drop < full ? 'gota-cheia' : 'gota-vazia'))
+  row.append(WATER_LABEL[water])
   return row
 }
 
@@ -67,7 +80,7 @@ function card(crop: CropCard, cards: readonly CropCard[]): HTMLElement {
       'div',
       { class: 'wk-alto' },
       icon(crop.id, 'g'),
-      el('div', {}, el('b', {}, crop.name), el('small', { class: 'wk-jeito' }, CROP_ROLE_LABEL[crop.role])),
+      el('div', {}, el('b', {}, crop.name), roleTag(crop.role)),
       medal(crop.level, CROP_STAT.level),
     ),
     el(
@@ -85,7 +98,7 @@ function card(crop: CropCard, cards: readonly CropCard[]): HTMLElement {
       'div',
       { class: 'wk-clima' },
       drops(crop.water),
-      el('span', {}, `${number(crop.climate.minC)}–${number(crop.climate.maxC)} °C`),
+      el('span', {}, `${number(crop.climate.minC)} a ${number(crop.climate.maxC)} °C`),
       crop.climate.hatesRain ? el('span', { class: 'wk-chuva' }, icon('sol-nuvem'), CROP_STAT.rain) : null,
     ),
   )
@@ -124,7 +137,11 @@ export function cropsSection(): HTMLElement {
     ),
     paper(
       heading3(CROP_ROLES.title, 'semente-milho'),
-      bullets([CROP_ROLES.steady, CROP_ROLES.fast, CROP_ROLES.slow, CROP_ROLES.xp]),
+      el('p', {}, CROP_ROLES.intro),
+      bullets(
+        NAMED_ROLES.map((role) => el('span', {}, el('b', {}, roleTag(role)), ' ', CROP_ROLE_GUIDE[role])),
+        CROP_ROLES.search,
+      ),
     ),
     list,
     pair(
@@ -137,7 +154,7 @@ export function cropsSection(): HTMLElement {
         heading3(SEEDS.title, 'caixote-sementes'),
         bullets([
           SEEDS.start(reis(STARTING_REIS), starting),
-          SEEDS.crate(crate.basicUpToLevel, crate.dailyKinds, crate.dailyRoleKinds, crate.dailyStock),
+          SEEDS.crate(crate.basicUpToLevel, crate.dailyKinds + crate.dailyRoleKinds, crate.dailyStock),
           seeAlso(SEEDS.climate, SECTION.weather, GUIDE_SECTION.clima.title),
         ]),
       ),

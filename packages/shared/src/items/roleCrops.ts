@@ -23,7 +23,7 @@ const { low, medium, high } = WATER_NEED
  * times follow the crops' real cycles. crops.test.ts holds each role to its rule.
  */
 export const ROLE_CROPS: readonly RoleCropRow[] = [
-  ['abobrinha', 'Abobrinha', xp, 9, 2, 9, 8, 3, 12, medium],
+  ['abobrinha', 'Abobrinha', xp, 8, 2, 9, 8, 3, 12, medium],
   ['milheto', 'Milheto', slow, 13, 2, 10, 6, 5, 10, low],
   ['manjericao', 'Manjericão', fast, 6, 3, 11, 14, 2, 8, medium],
   ['pepino', 'Pepino', xp, 10, 3, 15, 10, 4, 16, high],
@@ -59,23 +59,23 @@ export const ROLE_CROPS: readonly RoleCropRow[] = [
   ['ervilha-seca', 'Ervilha seca', xp, 225, 22, 690, 370, 5, 180, medium],
   ['inhame', 'Inhame', slow, 375, 24, 1090, 720, 4, 150, high],
   ['pimentao', 'Pimentão', fast, 135, 25, 560, 370, 4, 80, medium],
-  ['aveia', 'Aveia', xp, 245, 26, 860, 450, 5, 180, medium],
+  ['aveia', 'Aveia', xp, 245, 26, 860, 450, 5, 182, medium],
   ['alho', 'Alho', slow, 420, 28, 1150, 610, 5, 150, medium],
-  ['mamona', 'Mamona', xp, 255, 29, 880, 580, 4, 180, low],
+  ['mamona', 'Mamona', xp, 255, 29, 880, 580, 4, 184, low],
   ['berinjela', 'Berinjela', fast, 150, 31, 630, 550, 3, 84, medium],
-  ['soja', 'Soja', xp, 270, 32, 900, 480, 5, 180, medium],
+  ['soja', 'Soja', xp, 270, 32, 900, 480, 5, 186, medium],
   ['araruta', 'Araruta', slow, 500, 34, 1260, 830, 4, 150, low],
   ['sorgo', 'Sorgo', fast, 180, 38, 730, 380, 5, 87, low],
-  ['mandioca', 'Mandioca', slow, 600, 40, 1300, 860, 4, 150, low],
-  ['linhaca', 'Linhaça', xp, 290, 42, 980, 520, 5, 180, low],
+  ['mandioca', 'Mandioca', slow, 600, 40, 1300, 890, 4, 150, low],
+  ['linhaca', 'Linhaça', xp, 290, 42, 980, 520, 5, 188, low],
   ['grao-de-bico', 'Grão-de-bico', fast, 190, 44, 770, 400, 5, 92, medium],
-  ['gengibre', 'Gengibre', slow, 660, 47, 1330, 880, 4, 150, high],
-  ['cara-do-ar', 'Cará-do-ar', xp, 300, 50, 1000, 660, 4, 180, medium],
+  ['gengibre', 'Gengibre', slow, 660, 47, 1450, 985, 4, 150, high],
+  ['cara-do-ar', 'Cará-do-ar', xp, 300, 50, 1000, 660, 4, 190, medium],
   ['lentilha', 'Lentilha', fast, 205, 53, 820, 430, 5, 99, low],
-  ['quinoa', 'Quinoa', xp, 315, 56, 1040, 540, 5, 180, low],
-  ['curcuma', 'Cúrcuma', slow, 720, 59, 1360, 720, 5, 150, high],
+  ['quinoa', 'Quinoa', xp, 315, 56, 1040, 540, 5, 192, low],
+  ['curcuma', 'Cúrcuma', slow, 720, 59, 1600, 890, 5, 150, high],
   ['cevada', 'Cevada', fast, 235, 62, 1000, 520, 5, 114, high],
-  ['cara', 'Cará', xp, 400, 66, 1080, 710, 4, 180, medium],
+  ['cara', 'Cará', xp, 330, 66, 1080, 710, 4, 194, medium],
 ]
 
 /** Their growth stages, as drawn in each atelier piece: the first is what goes in the ground, the last is ripe. */
