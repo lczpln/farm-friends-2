@@ -384,7 +384,7 @@ export class ShopControls {
     )
     const perk = deal?.kind === 'price' && !entry?.mystery ? deal.perk : undefined
     const tagged = !!deal && !entry?.mystery && isTagged(deal)
-    const key = JSON.stringify([entry?.itemId, action, name, qty, price, lines, crop?.id, recipe, perk, trade])
+    const key = JSON.stringify([entry?.itemId, entry?.artwork?.texture, action, name, qty, price, lines, crop?.id, recipe, perk, trade])
     if (key === this.detailKey) return
     this.detailKey = key
     this.clearDetail()

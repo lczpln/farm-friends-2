@@ -232,7 +232,11 @@ import {
   HORSE_ID,
   HORSE_MSG,
   HORSE_REFUSAL,
+  HORSE_WHISTLE,
   HORSES,
+  STABLE_MSG,
+  type StableReply,
+  type StableRequest,
   PIECE_REACH_TILES,
   type HorseReply,
   type HorseView,
@@ -6052,18 +6056,23 @@ describe('horses (#888)', () => {
   }
 
   it.each(PLACES)(
-    'gets off and on again wherever a horse may come, and brings none where it may not: %s',
+    'gets off, whistles for it and gets on again wherever a horse may come, and brings none where it may not: %s',
     async (area) => {
       const { cookie, doc, id } = await rider(`Peao ${area.slice(0, 6).replace('-', ' ')}`, area)
       buildEverything(doc)
+      addItem(doc.inventory, HORSE_WHISTLE.itemId, 1)
       const game = await openGame(cookie)
       const answers = answersOf(game)
       if (!canHorseEnter(area)) {
         // Back in the stable: nobody is stuck on a horse in the mine or in a room.
         expect(farmerIn(game).riding).toBe('')
         expect(doc.horses).toEqual({ owned: [PONY], out: null })
+        doc.horses.out = { horse: PONY, at: { mapId: MAP_ID.farm, x: 23, y: 32.5, facing: 'down', owner: 'Peao' } }
         game.send(HORSE_MSG.mount)
-        expect((await answers.next()).refusal).toBe(HORSE_REFUSAL.noHorse)
+        expect((await answers.next()).refusal).toBeDefined()
+        game.send(HORSE_MSG.whistle)
+        expect((await answers.next()).refusal).toBe(HORSE_REFUSAL.noHorsesHere)
+        expect(doc.horses.out.at).toMatchObject({ mapId: MAP_ID.farm })
         await game.leave()
         return
       }
@@ -6080,12 +6089,27 @@ describe('horses (#888)', () => {
       // Much later, the game opened again: it still waits there, and takes the farmer to where it stands.
       const spot = { x: horse.x, y: horse.y }
       await game.leave()
-      const back = await openGame(cookie)
-      const again = answersOf(back)
+      let back = await openGame(cookie)
+      let again = answersOf(back)
       back.send(HORSE_MSG.mount)
       expect(await again.next()).toMatchObject({ ...spot, horses: { out: { horse: PONY, at: null } } })
       expect(farmerIn(back).riding).toBe(PONY)
       expect(serverState(back).horses!.has(id)).toBe(false)
+      await back.leave()
+
+      // Left on another map, it comes to the whistle: beside them, and for everybody to see come running.
+      const other = area === MAP_ID.trail ? MAP_ID.village : MAP_ID.trail
+      doc.horses.out = { horse: PONY, at: { mapId: other, x: 30, y: 30, facing: 'down', owner: 'Peao' } }
+      parkedHorsesOf(store).changed(id)
+      back = await openGame(cookie)
+      again = answersOf(back)
+      expect(serverState(back).horses!.has(id)).toBe(false)
+      back.send(HORSE_MSG.whistle)
+      expect((await again.next()).horses.out?.at).toMatchObject({ mapId: area })
+      const called = serverState(back).horses!.get(id)!
+      expect(distance(called, farmerIn(back))).toBeLessThan(PIECE_REACH_TILES)
+      expect(called).toMatchObject({ fromStable: false })
+      expect(called.cameAt).toBeGreaterThan(0)
       await back.leave()
     },
     TIMEOUT_MS,
@@ -6239,6 +6263,52 @@ describe('horses (#888)', () => {
       parkedHorsesOf(store).changed(ana.id)
       await until(() => !stateOf(betos).horses!.has(ana.id))
       await betos.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'comes out of the stable before Guilherme, bought from beside him by day and by nobody far away or at night',
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(11)
+      const { cookie, doc, id } = await rider(
+        'Peao Novo',
+        MAP_ID.village,
+        maps.village.spawns.get(MAP_SPAWN.villageFromFarm),
+      )
+      doc.horses = { owned: [], out: null }
+      doc.progress.level = HORSES[1]!.nivel
+      doc.wallet.reis = HORSES[0]!.reis + HORSES[1]!.reis
+      const room = await openGame(cookie)
+      const answers = inbox<StableReply>(room, STABLE_MSG.result)
+      const ask = (request: StableRequest) => {
+        room.send(STABLE_MSG.ask, request)
+        return answers.next()
+      }
+      const buyPony = { action: 'buy', horse: PONY } as const
+      expect((await ask(buyPony)).refusal).toBe(HORSE_REFUSAL.stallClosed)
+
+      const post = maps.village.spawns.get(npcSpawn('guilherme', 'posto'))!
+      const yard = maps.village.spawns.get(npcSpawn('guilherme', 'patio'))!
+      Object.assign(farmerIn(room), { x: post.x - 1, y: post.y + 1 })
+      expect((await ask(buyPony)).refusal).toBeUndefined()
+      const waits = () => serverState(room).horses!.get(id)!
+      expect(waits()).toMatchObject({ horse: PONY, fromStable: true })
+      expect(distance(waits(), yard)).toBeLessThan(PIECE_REACH_TILES)
+
+      // The next one takes its place in the yard, and the first is home without being led there.
+      const colt = HORSES[1]!.id
+      const { doc: after } = await ask({ action: 'buy', horse: colt })
+      expect(after).toMatchObject({ wallet: { reis: 0 }, horses: { owned: [PONY, colt], out: { horse: colt } } })
+      expect(waits().horse).toBe(colt)
+      await ask({ action: 'leave' })
+      expect(serverState(room).horses!.has(id)).toBe(false)
+
+      clockShiftMs = untilBrazilHour(22)
+      expect((await ask({ action: 'take', horse: PONY })).refusal).toBe(HORSE_REFUSAL.stallClosed)
+      await room.leave()
+      clockShiftMs = before
     },
     TIMEOUT_MS,
   )

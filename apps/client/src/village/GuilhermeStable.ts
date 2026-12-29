@@ -17,7 +17,8 @@ import {
   type StableRequest,
 } from '@ff2/shared'
 import { SOUND } from '../constants/audio'
-import { HORSE_LOOK, STABLE_PICTURE, STABLE_TEXT } from '../constants/horses'
+import { ICONS_KEY } from '../constants/entry'
+import { HORSE_LOOK, STABLE_PICTURE, STABLE_TEXT, WHISTLE_TEXT } from '../constants/horses'
 import { SHOP_TEXT } from '../constants/shop'
 import { STALL_TEXT } from '../constants/village'
 import { CharacterSheets } from '../entities/characterSheets'
@@ -28,6 +29,7 @@ import { buyDeal } from '../ui/bag/perkPrice'
 import { levelLock } from '../ui/bag/shopModel'
 import type { BagAction, BagEntry, BagPoint, BagView } from '../ui/BagPanel'
 import { formatReis } from '../ui/formatReis'
+import { iconFrame } from '../ui/icons'
 import type { NpcTalk } from './NpcTalk'
 import type { StallTrade } from './StallTrade'
 
@@ -113,7 +115,9 @@ export class GuilhermeStable {
       qty: 0,
       label: '',
       ...levelLock(isLocked, STABLE_TEXT.hint[id]),
-      ...(scene.textures.exists(sheet) ? { artwork: { texture: sheet, frame, scale: scale[id] } } : { cellIcon: icon }),
+      artwork: scene.textures.exists(sheet)
+        ? { texture: sheet, frame, scale: scale[id] }
+        : { texture: ICONS_KEY, frame: iconFrame(scene, icon) },
     }
   }
 
@@ -135,8 +139,8 @@ export class GuilhermeStable {
   }
 
   /** The receipt's rows about what is already theirs. */
-  private ownDetails(itemId: string): string[] | undefined {
-    if (!isHorseId(itemId)) return ownsWhistle(this.parts.shop.store.doc) ? [STABLE_TEXT.owned] : undefined
+  private ownDetails(itemId: string): readonly string[] | undefined {
+    if (!isHorseId(itemId)) return ownsWhistle(this.parts.shop.store.doc) ? WHISTLE_TEXT.use : undefined
     if (!this.owns(itemId)) return undefined
     const { inStable, withYou, waits, speed } = STABLE_TEXT
     const place = this.placeOf(itemId)

@@ -262,7 +262,8 @@ export class SceneHorses implements LooseThings, ChoreRide {
       const isTapped = this.tapped?.owner === owner && now < this.tapped.until
       const { name } = horseSheet(figure.horse)
       names.push({
-        id: `${HORSE_TARGET}:${owner}`,
+        // Another horse of the same owner's is another figure, with a name of its own.
+        id: `${HORSE_TARGET}:${owner}:${figure.horse}`,
         name: owner === rider ? name : HORSE_NAME(name, this.waiting.ownerName(owner)),
         x,
         y,

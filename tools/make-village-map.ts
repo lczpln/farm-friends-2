@@ -223,7 +223,7 @@ const NPC_SPOTS: Readonly<Record<VillageNpcId, { casa: readonly [number, number]
     guilherme: { casa: [30.9, 6], posto: [31.5, 6.8] },
   }
 /** Before the stable's door, beside Guilherme: his horses come out to here. */
-const STABLE_YARD = [30.2, 7.4] as const
+const STABLE_YARD = [29.4, 7.7] as const
 /** The NPCs' daily walk: a loop around the fountain, through the fair square (spawns passeio-1..). */
 const STROLL_LOOP: readonly (readonly [number, number])[] = [
   [17.6, 20.9],

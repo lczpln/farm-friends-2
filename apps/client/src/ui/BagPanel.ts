@@ -47,7 +47,7 @@ export interface BagEntry {
   pendingLoot?: boolean
   locked?: boolean
   family?: string
-  artwork?: { texture: string; frame: string; scale?: number }
+  artwork?: { texture: string; frame: string | number; scale?: number }
   /** Larger receipt image independent of the grid ingredient. */
   previewFrame?: string
   itemId: string

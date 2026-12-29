@@ -20,7 +20,7 @@ export const LETTER_NEWS = {
   news: 'Tenho novidade: {lista}.',
   sneeze: 'Atchim!',
   animals: 'Desculpa. Tenho {lista} boas na banca, viu? Passa lá!',
-  horses: 'Iiirrrí! Tem {lista} te esperando no estábulo, bicho!',
+  horses: 'Iiirrrí! Tem {lista} te esperando no estábulo, do lado do coreto, bicho!',
   and: ' e ',
   plainLine: 'Uma carta pra você.',
 } as const
