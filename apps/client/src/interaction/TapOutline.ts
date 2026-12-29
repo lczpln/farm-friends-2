@@ -5,6 +5,7 @@ import { DEPTH } from '../constants/depth'
 import { TAP_OUTLINE } from '../constants/interaction'
 import { paintDiamondTexture } from '../work/workMarkTextures'
 import { leanWith } from '../world/leaningImage'
+import { bendWith } from '../world/windBend'
 import type { OutlineTarget } from './Interactable'
 
 const CELL_CENTRE = 0.5
@@ -102,5 +103,6 @@ export class TapOutline {
       .setDepth(baseDepth - RIM_DEPTH_BELOW)
       .setVisible(true)
     leanWith(copy, image)
+    bendWith(copy, image)
   }
 }

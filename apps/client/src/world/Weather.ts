@@ -5,10 +5,10 @@ import { CLOUD_LIGHT, CLOUD_SHADOWS, FOG, RAIN_DROPS, type WeatherKind } from '.
 import type { AmbientLife } from './AmbientLife'
 import { FogBands } from './FogBands'
 import type { LaidGround } from './GroundLayer'
-import type { GrassBends } from './GrassBends'
 import { Lightning, type StormPlace } from './Lightning'
 import type { Foot } from './lightningLook'
 import { RainDrops } from './RainDrops'
+import { windOver, type SceneWind } from './SceneWind'
 import type { DrawnSky, RainByPlace } from './SkyWatch'
 import { WeatherGround, type GroundWeather } from './WeatherGround'
 import {
@@ -26,7 +26,6 @@ import {
   windKmh,
   windOnScreen,
 } from './weatherLook'
-import { WindSway } from './WindSway'
 import type { WorldLighting } from './WorldLighting'
 
 /** A clear calm sky: what is drawn until the server says otherwise (a room with no weather says nothing). */
@@ -51,8 +50,7 @@ export interface WeatherParts {
   sky: DrawnSky
   pieces: readonly Phaser.GameObjects.Image[]
   lighting: WorldLighting
-  /** The grass that bends under feet and the air's small life, where the place has them. */
-  grass?: GrassBends
+  /** The air's small life, where the place has it. */
   ambient?: AmbientLife
   /** The ground the rain falls on. */
   ground: LaidGround
@@ -84,7 +82,7 @@ export class Weather {
   private readonly onGround: GroundWeather
   private readonly fog: FogBands
   private readonly lightning: Lightning
-  private readonly sway: WindSway
+  private readonly plants: SceneWind
   private readonly place: StormPlace = { night: 0, people: [], indoors: false, stormAway: undefined }
   private cloudDim = 0
   private stormShare = 0
@@ -101,12 +99,12 @@ export class Weather {
     this.onGround = parts.onGround ?? new WeatherGround(scene, parts.ground, parts.pieces)
     this.fog = new FogBands(scene)
     this.lightning = new Lightning(scene, parts.ground, parts.pieces, (distance) => this.flashHeard(distance))
-    this.sway = new WindSway(parts.pieces)
+    this.plants = windOver(scene)
   }
 
   /** Once a frame, after the light: `now` the server's time, `minute` the Brasília minute the light shows, `people` everybody's feet. */
   update(deltaMs: number, now: number, minute: number, people: readonly Foot[]): void {
-    const { sky, lighting, grass, ambient, scene, rainByPlace, lightEaseMs = CLOUD_LIGHT.easeMs } = this.parts
+    const { sky, lighting, ambient, scene, rainByPlace, lightEaseMs = CLOUD_LIGHT.easeMs } = this.parts
     const reading = sky.reading ?? CLEAR_SKY
     const morning = sky.debugMinute ?? minute
     this.kind = weatherKindOf(reading)
@@ -140,9 +138,8 @@ export class Weather {
       CLOUD_SHADOWS.clearAlpha + (CLOUD_SHADOWS.fullAlpha - CLOUD_SHADOWS.clearAlpha) * cloud,
     )
     const swaySpeed = swaySpeedOf(kmh, this.kind === 'tempestade')
-    this.sway.setSpeed(swaySpeed)
-    if (grass) grass.wind = swaySpeed
     this.blowing = wind.x < 0 ? -kmh : kmh
+    this.plants.blow(deltaMs, this.blowing, swaySpeed)
     ambient?.setWind(leafRateOf(kmh), this.blowing)
 
     const dropStep = (DROPS_PER_SECOND * deltaMs) / 1000

@@ -62,6 +62,7 @@ import type { GroundShadows } from '../world/GroundShadows'
 import type { OcclusionFade } from '../world/OcclusionFade'
 import { addPieceImage, shadowStampOf } from '../world/PieceLayer'
 import { treeLook } from '../world/pieceName'
+import { windOver } from '../world/SceneWind'
 import { ForestVisitor, type VisitorObserver } from './ForestVisitor'
 import type { ScreenSpace } from '../farm/ScreenSpace'
 const WOODS = { day: 'amb_morro_aves', dusk: 'amb_morro_cigarras', night: 'amb_morro_grilos', water: 'amb_morro_sapos' }
@@ -276,7 +277,7 @@ export class ForestWork implements ChoreClearing {
     const look = treeLook(stage, piece.id)
     const loop = PIECE_LOOPS[look]
     if (image instanceof Phaser.GameObjects.Sprite) {
-      if (loop && this.scene.anims.exists(loop)) image.play({ key: loop, startFrame: 0 })
+      if (loop && this.scene.anims.exists(loop)) windOver(this.scene).sway(image, loop, { fromRest: true })
       else image.stop()
     }
     if (!loop || !(image instanceof Phaser.GameObjects.Sprite)) image.setFrame(look)

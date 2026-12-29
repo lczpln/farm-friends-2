@@ -3,7 +3,6 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { FARM_MAP_FILE, loadTiledMap, WILD_FRAME, type MapPiece, type TiledMap } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { PIECE_LOOPS } from '../constants/motion'
 import { TREE_LOOKS, looksOf, type VariedTree } from '../constants/treeLooks'
 import { farmPieceArtFrame, pieceArtFrame, treeLook } from './pieceName'
 
@@ -11,19 +10,16 @@ const here = dirname(fileURLToPath(import.meta.url))
 const readJson = (path: string): unknown => JSON.parse(readFileSync(join(here, path), 'utf8'))
 const { frames } = readJson('../../public/assets/atelier/phaser/pecas.json') as { frames: Record<string, unknown> }
 const TREES = Object.keys(TREE_LOOKS) as VariedTree[]
-/** Small trees have no wind sway yet, whatever their crown. */
-const STILL_TREES: readonly string[] = [WILD_FRAME.smallTree]
 
 function piecesOf(file: string): readonly MapPiece[] {
   return loadTiledMap(readJson(`../../../../maps/${file}.tmj`) as TiledMap).pieces
 }
 
 describe('the drawings a tree comes in', () => {
-  it.each(TREES)('%s: each is in the atlas with its shadow, and its neighbours never sway alone', (tree) => {
+  it.each(TREES)('%s: each is in the atlas with its shadow', (tree) => {
     for (const look of looksOf(tree)) {
       expect(frames[look], look).toBeDefined()
       expect(frames[`${look}_sombra`], look).toBeDefined()
-      if (!STILL_TREES.includes(tree)) expect(frames[`${PIECE_LOOPS[look]} 0`], look).toBeDefined()
     }
   })
 

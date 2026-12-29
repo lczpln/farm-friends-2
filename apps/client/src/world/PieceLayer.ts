@@ -1,7 +1,7 @@
 import { FARM_PIECE, isBarnFrame, isFallenTree, tileToWorld, vec2, type GameMap, type MapPiece } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY, SHADOW_FRAME_SUFFIX } from '../constants/assets'
-import { LOOP_SPEED_SPREAD, PIECE_LOOPS } from '../constants/motion'
+import { PIECE_LOOPS } from '../constants/motion'
 import { LYING_SHADOW, SHADOW_COLOUR } from '../constants/shadow'
 import { addAtlasLoop } from './atlasLoop'
 import { depthOfPiece } from './depth'
@@ -9,9 +9,10 @@ import { drawInView } from './drawInView'
 import { GroundShadows } from './GroundShadows'
 import type { ShadowStamp } from './pieceShadow'
 import { hangOnPiece } from './hangOnPiece'
-import { loopSpreadAt } from './loopSpread'
 import { addPieceEffects } from './pieceEffects'
 import { pieceArtFrame } from './pieceName'
+import { windOver } from './SceneWind'
+import { bendInWind } from './windBend'
 import type { WorldBounds } from './worldBounds'
 
 /** What hangs on a piece draws this far over it: right in front, behind whatever stands before the piece. */
@@ -19,8 +20,8 @@ const HUNG_OVER_PIECE = 0.001
 
 /**
  * The map's static pieces (house, props, trees) as y-sorted images, and their ground shadows (GroundShadows: one
- * render texture, baked again as the sun moves). Pieces with a loop
- * (PIECE_LOOPS: wind sway, pond water) are sprites playing it, each from its own frame and at its own speed.
+ * render texture, baked again as the sun moves). Pieces with a loop (PIECE_LOOPS: wind sway) are sprites playing it,
+ * each from its own frame and at its own speed; the other plants bend as they are drawn (world/windBend).
  * Only those in view are drawn (`drawInView`), on every map.
  * `artFrameOf` picks the atlas frame a piece is drawn with, where a map shows some pieces with other art.
  */
@@ -70,6 +71,8 @@ export function addPieceImage(
   const image = (loopingPiece(scene, frame, foot.x, foot.y) ?? scene.add.image(foot.x, foot.y, PIECES_ATLAS_KEY, frame))
     .setName(frame)
     .setDepth(depthOfPiece(piece))
+  // Every piece, as one may grow into a plant that bends (a felled tree's stump and its sapling).
+  bendInWind(image)
   const barn = isBarnFrame(piece.piece)
   if (barn || piece.piece.startsWith('galinheiro_')) {
     const door = scene.add.image(
@@ -117,13 +120,9 @@ function castHeight(piece: Pick<MapPiece, 'footprint'>, spriteTop: number, footY
 
 function loopingPiece(scene: Phaser.Scene, name: string, x: number, y: number): Phaser.GameObjects.Sprite | undefined {
   const key = PIECE_LOOPS[name]
-  const frames = key ? addAtlasLoop(scene, PIECES_ATLAS_KEY, key) : 0
-  if (!key || !frames) return undefined
-  const spread = loopSpreadAt(x, y)
+  if (!key || !addAtlasLoop(scene, PIECES_ATLAS_KEY, key)) return undefined
   // Each atlas frame carries its pivot, so the sprite stands on the piece's foot on every frame.
-  return scene.add.sprite(x, y, PIECES_ATLAS_KEY, `${key} 0`).play({
-    key,
-    startFrame: Math.floor(spread * frames),
-    timeScale: 1 + (spread * 2 - 1) * LOOP_SPEED_SPREAD,
-  })
+  const sprite = scene.add.sprite(x, y, PIECES_ATLAS_KEY, `${key} 0`)
+  windOver(scene).sway(sprite, key)
+  return sprite
 }

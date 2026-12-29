@@ -451,7 +451,7 @@ it was drawn by the same artist as that house.
 - Trees come in several drawings (Lucas 2026-12-25, `TREE_LOOKS` in client `constants/treeLooks.ts`): five shapes and three greens
   for the small tree a player plants, more shapes for `arvore`, `pinheiro`, the vine trees and the araucarias. Looks only: rules,
   docs and maps keep the piece's name, and `treeLook(frame, id)` (`world/pieceName`) picks the drawing by the tree's id, so every
-  image, shadow or falling copy of a tree asks it. A new drawing needs its wind stack (`art/anims/vento-*`, in `PIECE_LOOPS`) and its
+  image, shadow or falling copy of a tree asks it. A new drawing needs its wind (a stack `art/anims/vento-*` in `PIECE_LOOPS`, or `WIND_BENDS`) and its
   kind's `COVERING_BOXES` widened. Another green is another piece file (`arvore-clara`, `arvore-fria`): a preset can't recolour a `.glb`.
   A leaning or lopsided `.glb` needs `"center": false`, or it stands off its foot; nothing in it may hang below the ground (a vine), or the whole tree is lifted.
 - Fences: Tiled cannot turn iso pieces, so each direction is its own frame: `cerca-curta` runs down-right,
@@ -714,11 +714,18 @@ it was drawn by the same artist as that house.
   (Lucas), a storm wholly, never below `DIMMEST_MOONLIGHT`. It also sets the night's shadows (`MOON_SHADOW`) and glints on water; rooms and the mine keep one night
   (`ROOM_MOONLIGHT`). Looks only. The clock's clear and few-clouds icons show the phase (`ui/hud/skyIcon`), the other night icons draw no moon. Debug `?lua=<phase>`,
   with `?tempo=limpo|nublado` for a sky that does not depend on the server's.
-- Wind and life by day (Lucas, 2026-12-24): crops lean in waves that follow the wind (`farm/cropWind`, `CROP_SWAY`). Their
+- Wind and life by day (Lucas, 2026-12-24): crops lean in waves that follow the wind (`world/plantWind`, `PLANT_SWAY`). Their
   quad is sheared as it is drawn, by whole art px (`world/leaningImage`), so it costs no draw and no art; what lies over
   a crop (tap outline, ice) leans with it by `leanWith`. `world/ChimneySmoke` puts smoke on the pieces in `CHIMNEYS` (add
   a new house's chimney there; none in a storm), `world/Butterflies` at most three over the flowers in view.
   Fireflies (looks only, not the porch jar's) shelter from the rain: fewer in a drizzle, none from medium rain on (`firefliesOutIn`).
+- Every plant moves in the wind (Lucas 2026-12-29), on every map: a new plant or tree frame goes in `PIECE_LOOPS` (its sway drawn by atelier)
+  or in `WIND_BENDS` (no art: `stillTo` is the pot or trunk that stands still, `give` how far
+  and how fast the rest goes: the bigger the plant, the less and the slower, `GIVE`), and `plantsInWind.test.ts`
+  fails without it. Bent ones are drawn in bands of rows moved by whole art px (`world/windBend`), by the wind of the scene as they are
+  drawn (`windOver(scene)`, `world/SceneWind`), so what grows, is planted or moved registers nowhere. `PieceLayer` gives it to every
+  piece; an image made elsewhere calls `bendInWind`, what lies over one `bendWith`, and a room's pieces `shelterFromWind`. A
+  decoration's loop the wind drives goes in `WIND_DRIVEN`.
 - Pieces lit by normal maps (Lucas, 2026-12-10, "cor com normal map" all day): atelier `export.delit` exports the
   pieces atlas as de-lit colour + normal map (`pecas_luz`, loaded under `pecas` by `world/litPiecesPack`). Every
   pieces-atlas object is lit (`world/PieceLighting`, owned by WorldLighting): our own `applyLighting`

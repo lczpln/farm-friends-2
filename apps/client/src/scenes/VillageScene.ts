@@ -368,7 +368,6 @@ export class VillageScene extends Phaser.Scene {
       sky: this.sky!,
       pieces: pieceImages,
       lighting: this.lighting,
-      grass: this.grass,
       ambient: this.ambient,
       ground: groundLayer,
     })

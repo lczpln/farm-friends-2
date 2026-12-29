@@ -94,6 +94,7 @@ import type { ScreenSpace } from './ScreenSpace'
 import type { ViewStretch } from '../view/PixelCamera'
 import { buildingDoor, addPieceImage } from '../world/PieceLayer'
 import { pieceNameOf } from '../world/pieceName'
+import { shelterFromWind } from '../world/windBend'
 import type { WorldWalker } from '../world/WorldWalker'
 import { FarmSleep } from './FarmSleep'
 import { Stove } from './Stove'
@@ -279,6 +280,7 @@ export class FarmInterior {
     map.collision = roomCollision(map, this.yard, layout)
     for (const piece of roomPlaced(this.yard, layout, this.area)) {
       const image = addPieceImage(this.scene, piece)
+      shelterFromWind(image)
       image.setDepth(ROOM_DEPTH + ROOM_LAYER.people + image.y)
       this.placed.set(piece.id, { piece, image })
     }

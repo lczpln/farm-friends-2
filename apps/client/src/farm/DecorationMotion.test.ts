@@ -46,6 +46,19 @@ function fixture(piece: DecorationId) {
   }
   return { hour, lighting, radio, audio, image, item, tick, dark }
 }
+it('runs what the wind moves faster in a breeze, and leaves a flower bed to its own sway', () => {
+  const fromFirstFrame = vi.spyOn(Math, 'random').mockReturnValue(0)
+  const almostNextFrame = 90
+  const frameOf = (piece: DecorationId) => {
+    const { image, tick } = fixture(piece)
+    tick(almostNextFrame)
+    return image.frame.name
+  }
+  expect(frameOf('rede')).toBe('pilha_movimento-rede 0')
+  expect(frameOf('varal-de-roupas')).toBe('pilha_movimento-varal-de-roupas 1')
+  expect(frameOf('canteiro-de-margaridas')).toBe('canteiro-de-margaridas')
+  fromFirstFrame.mockRestore()
+})
 it('holds the frame while out of view and resumes on the same beat', () => {
   const { image, tick } = fixture('rede')
   tick(0)
