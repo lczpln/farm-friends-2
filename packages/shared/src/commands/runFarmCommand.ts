@@ -35,6 +35,7 @@ import type { ReadMail } from '../mail/readMail'
 import { bringMail } from '../mail/bringMail'
 import { readLetter } from '../mail/letters'
 import { claimOrder } from '../mail/parcels'
+import { queueBrejoLetter } from '../mail/brejoLetter'
 import { queueMineLetter } from '../mine/mineEntrance'
 import { buyChestStep, storeInChest, storeMatchingInChest, takeOutOfChest } from '../inventory/chest'
 import { feedAnimal, settleAnimals } from '../animals/animals'
@@ -340,6 +341,7 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       const paid = command.holdShipping ? 0 : collectShipping(ctx.doc, ctx.now)
       queueMineLetter(ctx.doc, ctx.now)
       const letters = bringMail(ctx.doc, finished, ctx.now, command.holdLetters)
+      queueBrejoLetter(ctx.doc, ctx.now)
       settleSeedCrate(ctx.doc, ctx.now, ctx.random ?? Math.random)
       const grown = [...storm.grown, ...growWilds(ctx, command.farmers ?? [])]
       const { fell } = storm

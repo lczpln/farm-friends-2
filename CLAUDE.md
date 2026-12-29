@@ -420,6 +420,8 @@ it was drawn by the same artist as that house.
   text is written by the client from `from` + `unlocks` (`ui/letter/letterText.ts`, provisional until #290); the sender's head
   is cut at run time from their look in the NPC table (`ui/letter/npcHead.ts`). Owner only: flag up + envelope balloon
   (`farm/MailboxSigns`), the Bolsa's envelope pip, "Ler"/"Cartas" bubbles (`farm/FarmMailbox`). Dev: `?carta=<unlock>`.
+  Ana's hint of the Brejo (Lucas 2026-12-29, `mail/brejoLetter.ts`) goes by the bridge, not by a Nível: once per player, the first midnight
+  after it is mended (`bringMail` dates it from the finished work; the `tick` queues it for bridges mended before). It never names the place nor its hours.
 - Trees come in several drawings (Lucas 2026-12-25, `TREE_LOOKS` in client `constants/treeLooks.ts`): five shapes and three greens
   for the small tree a player plants, more shapes for `arvore`, `pinheiro`, the vine trees and the araucarias. Looks only: rules,
   docs and maps keep the piece's name, and `treeLook(frame, id)` (`world/pieceName`) picks the drawing by the tree's id, so every

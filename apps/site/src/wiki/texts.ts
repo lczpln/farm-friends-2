@@ -446,7 +446,8 @@ export const FISHING = {
   worm: (reduction: string) => 'Reduz a espera em ' + reduction,
   spotWhere: {
     rio: 'Na sua fazenda, se ela for de Beira do rio.',
-    brejo: 'Procure a passagem no Rio da Estrada quando a água baixar.',
+    brejo:
+      'Procure a passagem no Rio da Estrada quando a água baixar. Na meia-noite depois do conserto da ponte, chega uma carta da Ana com uma pista.',
     estrada:
       'Do outro lado da ponte da sua fazenda, depois de consertada. É um rio público, onde você pesca com outros jogadores.',
   } as Record<string, string>,
