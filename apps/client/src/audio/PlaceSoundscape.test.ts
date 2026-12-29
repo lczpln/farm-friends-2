@@ -5,9 +5,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { BIOMES } from '@ff2/shared'
 import {
   AREA_MUSIC,
+  BREJO_MUSIC,
   farmSounds,
   FOREST_MUSIC,
   mineMusicAt,
+  RIVER_MUSIC,
   SOUND,
   TRAIL_MUSIC,
   VILLAGE_SOUNDS,
@@ -44,6 +46,17 @@ describe('place soundscape', () => {
     ])
   })
 
+  it.each([
+    [RIVER_MUSIC, 'rio'],
+    [BREJO_MUSIC, 'brejo'],
+  ] as const)('keeps the waterside pair %s on demand through dawn and dusk', (music, name) => {
+    const day = name + '_dia'
+    const night = name + '_noite'
+    expect([at(5, 59), at(6), at(17, 59), at(18)].map((m) => musicAt(music, m))).toEqual([night, day, day, night])
+    expect(AREA_MUSIC.has(day)).toBe(true)
+    expect(AREA_MUSIC.has(night)).toBe(true)
+  })
+
   it('changes mine music at floors 16 and 26 and keeps the deep cue beyond 30', () => {
     expect([1, 15, 16, 25, 26, 30, 31].map(mineMusicAt)).toEqual([
       'mina_entrada',
@@ -64,7 +77,7 @@ describe('place soundscape', () => {
       .flatMap((place) => PlaceSoundscape.soundIds(place))
       .filter((id) => !manifest.sounds[id] && !manifest.variants[id])
     expect(missing).toEqual([])
-    expect(AREA_MUSIC.size).toBe(9)
+    expect(AREA_MUSIC.size).toBe(13)
     for (const id of AREA_MUSIC) {
       expect(manifest.sounds[id], id).toMatchObject({ kind: 'music', bus: 'music', loop: true })
     }

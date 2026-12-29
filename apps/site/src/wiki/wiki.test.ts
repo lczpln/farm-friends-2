@@ -36,6 +36,7 @@ import { CARPENTRY, AREA_SHAPE, AREA_TOOL_LABEL, TIER_NAME, UNLOCK, toolIcon, to
 import { FIRST_LEVEL, LAST_LEVEL, XP_LAST_LEVEL } from './constants'
 import { OPEN_FISH, OPEN_SPOTS, baitRows, fishRows, rodRows } from './model/fishing'
 import { farmRows } from './model/farms'
+import { materialRows } from './model/wilds'
 import { cropCards, sortCrops } from './model/crops'
 import { levelRows } from './model/levels'
 import { timeline, unlocksAt } from './model/timeline'
@@ -221,6 +222,12 @@ describe('fishing and animals', () => {
     expect(fishRows().find((row) => row.id === 'cascudo')?.spots).toEqual(['Rio da estrada'])
   })
 
+  it('lists the Brejo as an additional source of clay and the source of its two local materials', () => {
+    const found = materialRows().filter((row) => row.gatheredAt === 'Brejo do Sapo')
+    expect(found.map((row) => row.id).sort()).toEqual(['aguape', 'argila', 'taboa'])
+    expect(found.find((row) => row.id === 'argila')?.biome).toBe('rio')
+    expect(found.filter((row) => row.biome === undefined)).toHaveLength(2)
+  })
   it('publishes the price, icon and level of every item in Ana’s shop', () => {
     const rods = rodRows()
     const baits = baitRows()
@@ -233,10 +240,33 @@ describe('fishing and animals', () => {
     }
     expect(rods.some((rod) => rod.itemId === 'ferramenta-vara-ouro')).toBe(false)
   })
+  it('shows larvae as a gathered bait with the four local fish and no shop price', () => {
+    const row = baitRows().find((bait) => bait.icon === 'larvas')!
+    expect(row).toMatchObject({ level: REPAIRS.ponte[0]!.nivel, price: 0, gatheredAt: 'Brejo do Sapo' })
+    expect(row.attracts.map((fish) => fish.key)).toEqual([
+      'peixe-tuvira',
+      'peixe-mucum',
+      'peixe-jacunda',
+      'peixe-piramboia',
+    ])
+    expect(FISHING_SHOP.some((o) => o.itemId === row.icon)).toBe(false)
+  })
   it('lists every fish a player can reach with its price, and never the boat that is not in the game', () => {
     expect(OPEN_SPOTS.some((spot) => spot.id === 'barco')).toBe(false)
     const rows = fishRows()
-    expect(rows).toHaveLength(22)
+    expect(rows).toHaveLength(26)
+    expect(
+      rows.filter((r) => r.spots.length === 1 && r.spots[0] === 'Brejo do Sapo').map((r) => [r.id, r.period, r.rain]),
+    ).toEqual([
+      ['tuvira', 'day', false],
+      ['mucum', 'night', false],
+      ['jacunda', 'day', true],
+      ['piramboia', 'night', true],
+    ])
+    expect(rows.find((r) => r.id === 'dourado')).toMatchObject({
+      period: 'both',
+      spots: ['Rio do quintal', 'Rio da estrada', 'Brejo do Sapo (só à noite)'],
+    })
     expect(rows.find((r) => r.id === 'piau')).toMatchObject({ rain: true, period: 'night' })
     expect(rows.find((r) => r.id === 'matrinxa')).toMatchObject({ rain: false, period: 'both' })
     expect(rows.find((r) => r.id === 'canivete')).toMatchObject({ rain: true, period: 'day' })

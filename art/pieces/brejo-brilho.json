@@ -1,0 +1,41 @@
+{
+ "id": "brejo-brilho",
+ "label": "Pingo de sol",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "cor",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "g": "@milho+1",
+     "h": "@janela",
+     "w": "@janela+1"
+    },
+    "rows": [
+     "....g....",
+     "....g....",
+     "....h....",
+     "...ghg...",
+     "...gwg...",
+     "..ghwhg..",
+     "gghwwwhgg",
+     "..ghwhg..",
+     "...gwg...",
+     "...ghg...",
+     "....h....",
+     "....g....",
+     "....g...."
+    ]
+   }
+  }
+ ]
+}

@@ -3,7 +3,7 @@ import { parcelDay } from '../mail/parcelDay'
 import { INVENTORY } from '../constants/inventory'
 import { addItem, countOf, roomFor } from '../inventory/inventory'
 import type { PlayerDoc, EpochMs } from '../player/PlayerDoc'
-import { FISHING_SHOP, RODS, isRodItem, isBaitItem, rodItemId, rodRank } from './catalogue'
+import { AVAILABLE_BAITS, baitItemId, FISHING_SHOP, RODS, isRodItem, isBaitItem, rodItemId, rodRank } from './catalogue'
 import { LINE_LASTS_MS } from './fishing'
 
 export type FishingGearRefusal =
@@ -83,9 +83,9 @@ export function equipFishingGear(doc: PlayerDoc, itemId: string, now: EpochMs): 
   const line = doc.fishing.cast
   if (line && now <= line.biteAt + LINE_LASTS_MS) return 'casting'
   const rod = RODS.find((r) => rodItemId(r) === itemId)
-  const gear = rod ?? FISHING_SHOP.find((row) => row.itemId === itemId)
+  const gear = rod ?? AVAILABLE_BAITS.find((bait) => baitItemId(bait) === itemId)
   if (!gear) return 'invalid'
-  if (doc.progress.level < gear.nivel) return 'level'
+  if (gear.nivel !== undefined && doc.progress.level < gear.nivel) return 'level'
   if (!countOf(doc.inventory, itemId)) return 'missing'
   if (!rod) {
     if (doc.fishing.bait === itemId) delete doc.fishing.bait

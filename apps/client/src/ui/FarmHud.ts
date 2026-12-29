@@ -112,6 +112,7 @@ export class FarmHud {
   private catchUp?: Phaser.Time.TimerEvent
   /** Rested XP the doc has and the ring does not show yet: still flying there. */
   private restOnItsWay = 0
+  private energyOnItsWay = 0
   private night: boolean
 
   /** Parts of other features on the HUD's layer (the voice chat's microphone, #662). */
@@ -530,8 +531,14 @@ export class FarmHud {
     this.mealTag.update(now)
     this.theftTag.setMealBeside(this.mealTag.isVisible)
     // Only hold back the flying reward. Spending and regeneration still come from the live document.
-    const pending = this.lightning?.inFlight ?? 0
+    const pending = (this.lightning?.inFlight ?? 0) + this.energyOnItsWay
     this.energy.set(Math.max(0, Math.floor(energyAt(doc.energy, now)) - pending), doc.energy.max)
+  }
+
+  /** `energy` of the doc's is not in the bar yet: it flies there from the farmer (a session at the clinic). */
+  holdEnergy(energy: number): void {
+    this.energyOnItsWay = energy
+    this.updateEnergy(this.store.now())
   }
 
   /** Hides the sun/moon clock where there is no day and night (the mine, #180). */

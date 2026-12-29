@@ -2,7 +2,7 @@ import { OVEN } from '../constants/oven'
 import { STOVE } from '../constants/stove'
 import { MONJOLO } from '../constants/monjolo'
 import { MACHINES, MACHINE_IDS } from '../constants/machines'
-import { FISHING_SHOP, FISH, fishItemId, RODS, rodItemId } from '../fishing/catalogue'
+import { AVAILABLE_BAITS, baitItemId, FISHING_SHOP, FISH, fishItemId, RODS, rodItemId } from '../fishing/catalogue'
 import { CROPS } from './crops'
 import { ORE_ITEM_IDS, ORE_ITEM_NAMES, ORE_SELL_PRICE } from '../mine/ores'
 import { MATERIALS } from './materials'
@@ -36,7 +36,12 @@ for (const fish of FISH) {
 }
 
 for (const { itemId: id, kind, name, price } of FISHING_SHOP)
-  items.set(id, { id, kind, name, sellPrice: kind === 'rod' ? price / 2 : 0 })
+  if (kind === 'rod') items.set(id, { id, kind, name, sellPrice: price / 2 })
+
+for (const bait of AVAILABLE_BAITS) {
+  const id = baitItemId(bait)
+  items.set(id, { id, kind: ITEM_KIND.bait, name: bait.name, sellPrice: 0 })
+}
 
 // A legacy equipped rod remains identifiable even when Ana does not sell it.
 for (const rod of RODS) {

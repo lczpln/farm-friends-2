@@ -221,6 +221,8 @@ export const ENERGY = {
   sleep: (times: string): string =>
     `Para recuperar mais depressa, entre em casa, toque na esteira e escolha Dormir. A energia volta ${times} mais rápido — e continua recuperando mesmo com o jogo fechado.`,
   eat: 'Comer um prato também devolve energia, na hora. Veja como fazer e quanto cada um recupera em ',
+  acupuncture: (energy: number): string =>
+    `Se tiver pressa, a acupuntura do Wilso devolve ${energy} de energia por dia. Veja quanto custa em `,
   cast: (energy: number): string => `Cada lançamento da vara de pescar gasta ${energy} de energia.`,
   costs: (till: number, plant: number, water: number, harvest: number): string =>
     harvest === 0
@@ -422,6 +424,8 @@ export const FISHING = {
     cook: 'Peixe também vira prato no fogão e no forno. Veja as receitas em ',
   },
   period: { day: 'Dia', night: 'Noite', both: 'Dia e noite' },
+  localPeriod: (name: string, when: 'day' | 'night' | 'both') =>
+    when === 'both' ? name : `${name} (${when === 'day' ? 'só de dia' : 'só à noite'})`,
   rainLabel: 'com chuva',
   dryLabel: 'sem chuva',
   size: (min: number, max: number): string => `${min} a ${max} cm`,
@@ -433,13 +437,16 @@ export const FISHING = {
   shop: (count: number, open: string) =>
     `A Ana vende varas e iscas na vila. Na primeira conversa, ela dá uma lata com ${count} minhocas. À noite, peça no mural dela e a encomenda chega pelo correio às ${open}.`,
   bait: 'Escolha a vara ou a isca na Bolsa e toque em Usar, em qualquer lugar do jogo. Dá para pescar sem isca. A isca não muda o horário nem o clima de cada espécie. Se nenhum dos peixes que ela atrai puder morder, você guarda a isca. A minhoca reduz a espera em qualquer condição.',
+  larvae: (qty: number, energy: number) =>
+    `No Brejo do Sapo, procure os tocos com larvas. Catar rende ${qty} larvas por ${energy} de energia. Na hora da mordida, a espécie exclusiva daquele horário e clima conta em dobro com essa isca. Se o peixe escapar ou a Bolsa encher, você conserva a isca.`,
   spotsTitle: 'Onde pescar',
   spotsHead: ['Ponto', 'Nível', 'Onde fica'],
   baitsTitle: 'Iscas',
-  baitsHead: ['Isca', 'Nível', 'Efeito', 'Preço por unidade'],
+  baitsHead: ['Isca', 'Nível', 'Efeito', 'Preço ou local de coleta'],
   worm: (reduction: string) => 'Reduz a espera em ' + reduction,
   spotWhere: {
     rio: 'Na sua fazenda, se ela for de Beira do rio.',
+    brejo: 'Procure a passagem no Rio da Estrada quando a água baixar.',
     estrada:
       'Do outro lado da ponte da sua fazenda, depois de consertada. É um rio público, onde você pesca com outros jogadores.',
   } as Record<string, string>,
@@ -562,6 +569,17 @@ export const VILLAGE = {
   goalName: { capela: 'Capela', torre: 'Torre do sino', coreto: 'Coreto' } as Record<string, string>,
   goldenBook: (first: string): string =>
     `Quem soma ${first} ou mais em doações entra no Livro de Ouro da capela. Continue doando para subir de faixa.`,
+  clinicTitle: 'Clínica do Wilso',
+  clinicSearch: 'acupuntura agulha médico doutor clínica hospital cansado cansaço recuperar energia',
+  clinic: {
+    how: 'Entre na clínica, toque no Wilso e escolha Acupuntura. Ele atende a qualquer hora.',
+    gives: (energy: number): string =>
+      `Uma sessão devolve ${energy} de energia na hora. É uma por dia, e a próxima libera à meia-noite.`,
+    fits: 'Ele só atende se a energia toda couber na sua barra, para você não pagar por ponto perdido.',
+    worth: (share: string): string =>
+      `O preço acompanha o seu nível: é cerca de ${share} do que essa energia rende plantando a semente mais nova que você já pode comprar. Compensa para quem vai plantar. Para pescar ou minerar, costuma sair mais caro do que rende.`,
+  },
+  clinicHead: ['A partir do nível', 'Sessão'],
   whoTitle: 'Quem é quem',
   whoHead: ['Quem', 'O que faz'],
   daniloName: 'Danilo',
@@ -574,6 +592,9 @@ export const VILLAGE = {
     cedinho:
       'Marido da Tia Lurdinha. Aposentou, mas não para quieto: vive de café e faz a própria cerveja. Na carpintaria, faz obras, reforma a sua casa, vende enfeites e prevê o tempo de amanhã na sua fazenda.',
   } satisfies Record<VillageNpcId, string>,
+  wilsoName: 'Wilso',
+  wilso:
+    'É o doutor da vila, apaixonado por medicina chinesa. Faz acupuntura na clínica e busca quem fica preso na maré do Brejo do Sapo.',
   danilo: 'É o entregador. À meia-noite, paga o que está no caixote e deixa as cartas no correio.',
 } as const
 

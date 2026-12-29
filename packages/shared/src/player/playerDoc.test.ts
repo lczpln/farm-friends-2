@@ -414,3 +414,10 @@ it('keeps the donation history when adding the village announcement cursor', () 
   delete old.villageRestorationsSeen
   expect(upgradePlayerDoc(old)).toEqual({ ...newDoc(), donated: 35000 })
 })
+
+it('adds an empty personal Brejo ledger to a version 42 save', () => {
+  const doc = newDoc()
+  const { brejoGathered, ...before } = doc
+  expect(brejoGathered).toEqual({})
+  expect(upgradePlayerDoc({ ...before, v: 42 })).toEqual(doc)
+})

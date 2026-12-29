@@ -1208,6 +1208,12 @@ LEAP = [({"arm.r": -72, "arm.l": -72, "fore.r": -24, "fore.l": -24, "drop": 0.05
         ({**REINS, "spine": -4, "head": -4}, (ASTRIDE_THIGH, ASTRIDE_SHIN))]
 
 
+# Blowing the whistle that calls the horse: the hand to the mouth, chest full, blown with the whole body, twice
+AT_MOUTH = {"arm.r": -84, "army.r": 40, "fore.r": -96, "arm.l": 6}
+WHISTLE = [{"arm.r": -40, "army.r": 10, "fore.r": -50}, {**AT_MOUTH, "spine": -9, "head": -10}, {**AT_MOUTH, "spine": 7, "head": 2, "arm.l": 18, "drop": 0.05},
+           {**AT_MOUTH, "spine": -7, "head": -8}, {**AT_MOUTH, "spine": 8, "head": 3, "arm.l": 20, "drop": 0.05}, {"arm.r": -44, "army.r": 10, "fore.r": -54}]
+
+
 def leap(arm, frame):
     v, legs = LEAP[frame - 1]
     pose(arm, frame, {**v, "free": 1 if legs else 0})
@@ -1220,13 +1226,14 @@ def riding(arm):
     """`montar` onto it, `montado` still in the saddle, `trotar` up and down with each beat, `galopar` leaning over the neck."""
     # played once, first pose to last: one frame shorter than its poses
     action(arm, "montar", len(LEAP) - 1, lambda t, frame: leap(arm, frame))
+    action(arm, "apitar", len(WHISTLE) - 1, lambda t, frame: pose(arm, frame, WHISTLE[frame - 1]))
     action(arm, "montado", 1, lambda t, frame: astride(arm, frame, {}))
     for name, beat in (("trotar", TROT), ("galopar", GALLOP)):
         def at(t, frame, keys=beat):
             rise, spine, head, arms = keys[(frame - 1) % len(keys)]
             astride(arm, frame, {"spine": spine, "head": head, "arm.r": REINS["arm.r"] + arms, "arm.l": REINS["arm.l"] + arms}, rise)
         action(arm, name, len(beat), at)
-    start_at_zero(arm, ("montar", "montado", "trotar", "galopar"))
+    start_at_zero(arm, ("montar", "apitar", "montado", "trotar", "galopar"))
 
 
 def start_at_zero(arm, names):

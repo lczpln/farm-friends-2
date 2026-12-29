@@ -1,0 +1,45 @@
+{
+ "id": "brejo-sapo-nado-1",
+ "label": "Sapo • Nado 1",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "sapo",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "c": "@folha-clara",
+     "d": "@folha-clara+1",
+     "e": "@folha-clara+2",
+     "y": "@palha+1",
+     "u": "@algodao",
+     "x": "@contorno",
+     "b": "@folha-fria",
+     "p": "@pinho-1",
+     "m": "@folha-fria-1"
+    },
+    "rows": [
+     "..........ccc......ccc...",
+     ".........cdeeec..cdeeec..",
+     "........ceyyyyecceyyyec..",
+     "........ceyuuxyecyuxxyc..",
+     ".......cdeyxxxyedyxxxyc..",
+     "...cccccddxxxxdecdxxxdc..",
+     "..cdeeecceyyyyedddyycdcc.",
+     ".cdeeddccdddeeeeeedcdeec.",
+     "cddcccbdddddeeeeeeepccpc.",
+     "ccbbbmmcccccccccdddddedmc",
+     "mmmmbbcccdccppmmmmmmmmmp.",
+     ".mmmmmmmmmmpmmp.........."
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "id": "brejo-espuma-3",
+ "label": "Crista da cheia 3",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "cor",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "g": "@agua-brilho+1",
+     "d": "@couve+3",
+     "c": "@couve+2",
+     "b": "@couve",
+     "m": "@agua-brilho+2"
+    },
+    "rows": [
+     "...................................................gd.........",
+     "...............gd..............................ccccc..........",
+     "...............c..........gd.................ccbbbbbbbbb......",
+     "..ccccccccccc.............c.cccc............bbbdddddd...bb....",
+     "bbbbbbbbbbbbb............cccbbbbbb...bbbbbbbdddmmmmgdddd......",
+     ".ddddddddddddbb..........bbbddddd...........dmmggggcbbbbddb...",
+     "ddgmmmmgggmggd.....bbbbbbdddmmmmddbbbbddddddcggcccc.....b..bbb",
+     ".bcgggggccggcddb....dddddggmggggcb.....bb..b.cbbb.............",
+     "..cccccccccc.b..bbbdddgggcggcccc.............b................",
+     "..bbbgd.............bccccccbbb...gd...........................",
+     ".....c....................b......c............................",
+     ".............................................................."
+    ]
+   }
+  }
+ ]
+}

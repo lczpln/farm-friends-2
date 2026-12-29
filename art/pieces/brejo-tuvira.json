@@ -1,0 +1,57 @@
+{
+ "id": "brejo-tuvira",
+ "label": "Tuvira",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "pivot": "center",
+ "outline": {
+  "place": "outside"
+ },
+ "parts": [
+  {
+   "id": "escamas",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "e": "@agua+1",
+     "f": "@agua+2",
+     "d": "@agua",
+     "c": "@agua-1",
+     "y": "@milho+1",
+     "w": "@algodao",
+     "x": "@contorno",
+     "z": "@palha",
+     "b": "@agua-2",
+     "a": "@agua-3",
+     "j": "@agua-brilho",
+     "i": "@agua-brilho-1",
+     "k": "@agua-brilho+1",
+     "r": "@palha-1",
+     "q": "@madeira"
+    },
+    "rows": [
+     ".......eeeeeee...............",
+     "....effffeeeddeeeee..........",
+     "..eeffeeccdddeeedeeddd.......",
+     ".eefyyyecccccccdcccccdddd....",
+     ".deywxxzebbbbccbbbcbbbcbdde..",
+     "cccyxxxzdbbbbbbabbbbbbbbbbbcd",
+     ".aabdzzdccccdddddcdddddddddda",
+     "..jiijjjbbddddddeeeeeeeccba..",
+     "....iikkbbcrrrijjiiiccddab...",
+     "......iibbaqqzccccddbbaa.....",
+     "........abcbbrrbbaaccb.......",
+     ".........abccccaccca.........",
+     "..........abbccbb............",
+     "...........aabb.............."
+    ]
+   }
+  }
+ ]
+}

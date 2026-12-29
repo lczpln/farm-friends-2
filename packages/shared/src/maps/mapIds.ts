@@ -9,6 +9,8 @@ export const MAP_ID = {
   trail: 'trilha',
   /** The public river past the farm's bridge (#275). */
   river: 'rio-estrada',
+  brejo: 'brejo',
+  clinic: 'clinica-wilso',
 } as const
 export const INTERIOR_MAP = { house: 'casa-quarto', coop: 'galinheiro', barn: 'celeiro', estufa: 'estufa' } as const
 export const ESTUFA_SIDES = [3, 4, 5] as const

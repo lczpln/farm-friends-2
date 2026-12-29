@@ -95,6 +95,8 @@ export const DEED_LOOK: Readonly<Record<DeedAction, DeedLook>> = {
   [THING_DEED.takeBatch]: { sound: SOUND.toolTaken },
   [THING_DEED.useChest]: { sound: CHEST.sounds.open },
   [THING_DEED.donate]: { sound: SOUND.coin },
+  /** Their body is on the stretcher meanwhile (`world/brejo/WatchedSession`). */
+  [THING_DEED.acupuncture]: { sound: SOUND.lieDown },
   [THING_DEED.ringCrystal]: { sound: SOUND.crystalTall, isFromAfar: true },
 }
 

@@ -1,4 +1,4 @@
-import { npcSpawn, tileToWorld, vec2, type GameMap, type VillageNpcId } from '@ff2/shared'
+import { npcSpawn, tileToWorld, vec2, type GameMap, type Vec2, type VillageNpcId } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
 import { HUD_FONT_KEY } from '../constants/entry'
@@ -7,6 +7,16 @@ import { depthOfFoot } from '../world/depth'
 import { plaqueTexture } from './HangingPlaque'
 
 const SLEEP_LETTER = 'Z'
+
+/** Sort at the door's foot so the building is behind and passers-by can stand in front. */
+export function hangClosedPlaque(scene: Phaser.Scene, door: Vec2, nail: Vec2) {
+  const at = tileToWorld(door.x, door.y, vec2())
+  return scene.add
+    .image(Math.round(at.x + nail.x), Math.round(at.y + nail.y), plaqueTexture(scene, 'closed'))
+    .setOrigin(0.5, 0)
+    .setDepth(depthOfFoot(at.y))
+    .setVisible(false)
+}
 
 /**
  * The village at night, at its doors (critic 2026-12-11: a toast far from the venda did not read as "it sleeps"): a
@@ -21,20 +31,15 @@ export class ClosedHomes {
     private readonly scene: Phaser.Scene,
     map: GameMap,
   ) {
-    const texture = plaqueTexture(scene, 'closed')
     for (const npc of new Set(Object.values(NPC_HOME_PIECE))) {
       const shop = map.spawns.get(npcSpawn(npc, 'loja'))
       const door = shop ?? map.spawns.get(npcSpawn(npc, 'casa'))
       const nail = CLOSED_PLAQUE_NAIL[npc]
       if (!door || !nail) continue
-      const at = tileToWorld(door.x, door.y, vec2())
-      const x = Math.round(at.x + nail.x)
-      const y = Math.round(at.y + nail.y)
-      // Sort at the door's foot so the building is behind and passers-by can stand in front.
-      const plaque = scene.add.image(x, y, texture).setOrigin(0.5, 0).setDepth(depthOfFoot(at.y)).setVisible(false)
+      const plaque = hangClosedPlaque(scene, door, nail)
       this.plaques.set(npc, plaque)
       // Nobody sleeps in a shop: it only closes.
-      if (!shop) this.doors.set(npc, { x, y: y + HANGING_PLAQUE.drop })
+      if (!shop) this.doors.set(npc, { x: plaque.x, y: plaque.y + HANGING_PLAQUE.drop })
     }
   }
 

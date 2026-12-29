@@ -1,0 +1,55 @@
+{
+ "id": "brejo-sapo-salto",
+ "label": "Sapo em salto",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "sapo",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "c": "@folha-clara",
+     "e": "@folha-clara+2",
+     "d": "@folha-clara+1",
+     "y": "@palha+1",
+     "x": "@contorno",
+     "u": "@algodao",
+     "p": "@pinho-1",
+     "m": "@folha-fria-1",
+     "h": "@capacho+2",
+     "t": "@capacho"
+    },
+    "rows": [
+     "............ccc......ccc....",
+     "...........ceeecc..cdeeec...",
+     "..........ceyyyyeccdeyyyc...",
+     "..........ceyxxxecdeyxxxc...",
+     ".........cceuuxxeddeyuxxc...",
+     ".........ccdxxxxyecdyxxxc...",
+     ".......cccceyyyeddeddyycdc..",
+     ".....ccddcccdddeeeeeedcdeec.",
+     "....ceeedddddddeeeeeeepccpc.",
+     "...cdddcccccccccccdddddedmc.",
+     "...cdcccdccdccppmmmmmmmmmp..",
+     ".....ceeccdddccccmcpppppppy.",
+     "....ceeeedmcccdddcmheeeey...",
+     "...ceedddmmmcddedcmhhhhycc..",
+     "..cdemmmmccmccccmmmttmcdecc.",
+     ".cdcmppmmmmmccccmmmmppcmcccp",
+     "cdcm....mmmmmpcccmmp..ppcpp.",
+     "ccc.........mpcccmp.........",
+     "cc...........pmcccccp.......",
+     "..............pcccccdcp.....",
+     "...............pccppp......."
+    ]
+   }
+  }
+ ]
+}

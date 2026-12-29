@@ -1,0 +1,34 @@
+{
+ "id": "brejo-faisca",
+ "label": "Faísca",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "cor",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "a": "@madeira+2",
+     "y": "@palha",
+     "g": "@milho+1",
+     "o": "@madeira-1"
+    },
+    "rows": [
+     "..a",
+     ".yg",
+     ".gg",
+     "oy.",
+     "o.."
+    ]
+   }
+  }
+ ]
+}

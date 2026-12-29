@@ -2,6 +2,7 @@ import {
   FARM_MSG,
   isVisitorCommand,
   RIVER_SPOT,
+  type SpotId,
   type CommandOutcome,
   type CorrectMessage,
   type DocMessage,
@@ -31,7 +32,6 @@ export class RiverSession implements FarmSession {
   readonly canWork = false
   readonly visitedFarm = null
   readonly wilds = new WildSpots([])
-  readonly fishingSpot = RIVER_SPOT
   private readonly play: PredictedPlay
   private readonly events = new SessionEvents()
 
@@ -42,11 +42,12 @@ export class RiverSession implements FarmSession {
     private readonly reporter: PositionReporter,
     first: DocMessage,
     ground: Ground,
+    readonly fishingSpot: SpotId = RIVER_SPOT,
   ) {
     this.play = new PredictedPlay(room, clock, sync, reporter, this.events, first, {
       ground,
       drawsGround: false,
-      spot: RIVER_SPOT,
+      spot: fishingSpot,
     })
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (message) => this.events.emit('corrected', message))
   }

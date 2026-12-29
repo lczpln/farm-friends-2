@@ -1,5 +1,8 @@
 import {
   FARM_COMMAND,
+  BREJO_MSG,
+  type BrejoGathered,
+  BREJO_SPOT,
   FARM_MSG,
   PredictedFarm,
   type AppliedMessage,
@@ -68,6 +71,7 @@ export class PredictedPlay {
     room.onDrop(() => {
       this.awaitingDoc = true
     })
+    if (spot === BREJO_SPOT) onRoomMessage<BrejoGathered>(room, BREJO_MSG.gathered, (message) => this.onDoc(message))
     onRoomMessage<DocMessage>(room, FARM_MSG.doc, (message) => this.onDoc(message))
     onRoomMessage<AppliedMessage>(room, FARM_MSG.applied, (message) => this.onApplied(message))
     onRoomMessage<RefusedMessage>(room, FARM_MSG.refused, (message) => this.onRefused(message))

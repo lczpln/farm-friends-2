@@ -2,7 +2,12 @@ import { readFile } from 'node:fs/promises'
 import {
   GroundTileset,
   readGround,
-  type Ground,
+  Ground,
+  GROUND_TERRAIN,
+  placeClinic,
+  connectRiver,
+  brejoMap,
+  clinicMap,
   type GroundTilesetData,
   isTrailSpawnName,
   loadTiledMap,
@@ -42,6 +47,9 @@ export interface WorldMaps {
   /** The Rio da estrada (#275) and its ground (water and grass, never changed by anyone). */
   river: GameMap
   riverGround: Ground
+  brejo: GameMap
+  brejoGround: Ground
+  clinic: GameMap
   /** The mine's first floor, where its mouth leads and the only one with a way out (its spawns are every band's). */
   mine: GameMap
   /** The map a mine floor (1 to 30) is played on: one per band (#180), with no way out below the first. */
@@ -86,6 +94,12 @@ export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
   )
   const { map: morro, ground: morroGround } = await readMapWithGround(MAP_ID.morro, groundTileset)
   const { map: river, ground: riverGround } = await readMapWithGround(MAP_ID.river, groundTileset)
+  placeClinic(village)
+  connectRiver(river)
+  const clinic = clinicMap()
+  // Low water is the permanent geometry. Each room overlays its own live waterline.
+  const brejo = brejoMap({ phase: 'low', canEnter: true, dryFraction: 1, closesAtMs: Infinity })
+  const brejoGround = new Ground(groundTileset, brejo.widthTiles, brejo.heightTiles, GROUND_TERRAIN.water)
   const bands = new Map<MineMapFile, GameMap>()
   for (const file of MINE_MAP_FILES) {
     bands.set(file, loadTiledMap(withoutWayOut(await readTiled(SERVER_PATHS.mineMapFile(file)))))
@@ -101,6 +115,8 @@ export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
     [MAP_ID.village]: village,
     [MAP_ID.morro]: morro,
     [MAP_ID.river]: river,
+    [MAP_ID.brejo]: brejo,
+    [MAP_ID.clinic]: clinic,
     [MAP_ID.mine]: mine,
   }
   return {
@@ -114,6 +130,9 @@ export async function loadWorldMaps(farm: GameMap): Promise<WorldMaps> {
     morroGround,
     river,
     riverGround,
+    brejo,
+    brejoGround,
+    clinic,
     mine,
     mineFloor,
     spawnOf: (mapId, spawn) => {

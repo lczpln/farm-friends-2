@@ -1,5 +1,10 @@
 import {
+  brazilMinuteOfDay,
+  isVillageOpen,
   checkTravel,
+  brejoTideAt,
+  riverOpen,
+  isRiverOpen,
   doorRefusal,
   enterMineByMouth,
   farmOfGateDoor,
@@ -28,8 +33,10 @@ export function travelThroughDoor(
   at: Vec2,
   maps: WorldMaps,
   isFriendFarm: (farm: string) => boolean = () => false,
+  now = Date.now(),
 ): TravelReply | undefined {
   if (!isRecord(request) || typeof request.door !== 'string') return undefined
+  if (doc.rescue?.pending) return { door: request.door, mapId: null }
   const gateFarm = farmOfGateDoor(request.door)
   // One's own gate is a plain door home; any other farm's is a visit.
   if (gateFarm !== null && gateFarm !== doc.farm.name) {
@@ -39,6 +46,17 @@ export function travelThroughDoor(
   const target = checkTravel(from, request.door, at, maps.spawnOf)
   if (typeof target === 'string' || target.door.interior || doorRefusal(doc, request.door))
     return { door: request.door, mapId: null }
+  // Rescues bypass the front door. Only walk-in visits follow village hours.
+  if (target.mapId === MAP_ID.clinic && !isVillageOpen(brazilMinuteOfDay(now)))
+    return { door: request.door, mapId: null }
+  if (target.mapId === MAP_ID.brejo) {
+    if (!isRiverOpen(doc) || !riverOpen(brejoTideAt(now))) return { door: request.door, mapId: null }
+    doc.brejoEnteredAt = now
+  }
+  // On the way back the same flood can still catch the walker. RiverRoom ends
+  // the visit on reaching the bank, even if the connection drops on the stones.
+  if (doc.location.mapId === MAP_ID.clinic) delete doc.rescue
+  if (doc.location.mapId === MAP_ID.river || doc.location.mapId === MAP_ID.brejo) doc.fishing.cast = null
   if (target.mapId === MAP_ID.mine) enterMineByMouth(doc)
   doc.location = { mapId: target.mapId, x: target.position.x, y: target.position.y }
   if (target.mapId === MAP_ID.trail) doc.location.spawn = target.door.targetSpawn
@@ -93,6 +111,7 @@ export interface TravelerSession {
 
 /** How a room's doors treat this traveller. */
 export interface TravelOptions {
+  now?: number
   /** A visitor on this friend's farm: its gate takes them back to the trail in front of it. */
   visiting?: { farm: string; now: number }
   /** The trail: whether a neighbour's gate lets them in (friends only, Lucas 2026-12-18). */
@@ -117,7 +136,7 @@ export function answerTravel(
   if (!doc) return undefined
   const reply =
     options.visiting === undefined
-      ? travelThroughDoor(doc, from, request, at, maps, options.isFriendFarm)
+      ? travelThroughDoor(doc, from, request, at, maps, options.isFriendFarm, options.now)
       : travelOutOfVisit(doc, from, request, at, maps, options.visiting.farm, options.visiting.now)
   if (reply?.mapId) {
     session.traveled = true

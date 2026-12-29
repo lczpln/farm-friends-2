@@ -1,4 +1,4 @@
-/** pnpm exec tsx tools/fish/replay-comparison.ts */
+/** pnpm exec tsx tools/fish/replay-comparison.ts [--brejo] */
 import {
   CAST_ENERGY,
   FISH,
@@ -8,10 +8,10 @@ import {
   rodOf,
   fishQuality,
   seededRandom,
-  type Fish,
 } from '@ff2/shared'
 import { simulateFights } from '../../packages/shared/src/fishing/fairPlayer'
-import { isMain } from '../lib/cli'
+import { isMain, scriptArgs } from '../lib/cli'
+import { marshComparison, type BiteOutcome } from './fish-catalogue'
 
 // Fixed replay of c5930d684. Same fight, seeds and tap profile, using that commit's
 // bite pools without weather filtering. Only spots open at the rod unlock.
@@ -24,15 +24,25 @@ const BEFORE = [
 
 const FIGHTS = 40_000
 
-function replay(fish: Fish, id: (typeof BEFORE)[number][0]) {
+const replay: BiteOutcome = (fish, id, level) => {
   const rod = rodOf(id)
   const rolls = seededRandom(100)
   let sale = 0
-  simulateFights(fish, rod, FIGHTS, (fight) => {
-    const quality = fishQuality(fish, rod.nivel, fight.care, rolls())
+  const landed = simulateFights(fish, rod, FIGHTS, (fight) => {
+    const quality = fishQuality(fish, level, fight.care, rolls())
     sale += priceAtQuality(fish.price, quality)
   })
-  return sale / FIGHTS / CAST_ENERGY
+  return { landed, sale: sale / FIGHTS }
+}
+
+/** A bait changes the pool, but the same species, rod and level replay the same fight. */
+function replayMarsh() {
+  const cache = new Map<string, ReturnType<BiteOutcome>>()
+  return marshComparison((fish, rod, level) => {
+    const key = [fish.id, rod, level].join('/')
+    if (!cache.has(key)) cache.set(key, replay(fish, rod, level))
+    return cache.get(key)!
+  }).join('\n')
 }
 
 export function comparison() {
@@ -42,7 +52,9 @@ export function comparison() {
   ]
   for (const id of ['bambu', 'bronze', 'prata'] as const) {
     const farm = newestSeedReisPerEnergy(rodOf(id).nivel)
-    const income = new Map(FISH.filter((f) => f.spots.estrada).map((f) => [f, replay(f, id)]))
+    const income = new Map(
+      FISH.filter((f) => f.spots.estrada).map((f) => [f, replay(f, id, rodOf(id).nivel).sale / CAST_ENERGY]),
+    )
     for (const [rod, spot, prior] of BEFORE) {
       if (rod !== id) continue
       for (const rain of [false, true])
@@ -75,4 +87,4 @@ export function comparison() {
   return result.join('\n')
 }
 
-if (isMain(import.meta.url)) console.log(comparison())
+if (isMain(import.meta.url)) console.log(scriptArgs().includes('--brejo') ? replayMarsh() : comparison())

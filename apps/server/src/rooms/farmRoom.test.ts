@@ -47,6 +47,23 @@ import {
   MINE_DOOR,
   RIVER_DOOR,
   RIVER_HOME_DOOR,
+  BREJO_ROOM_JOIN_PATH,
+  CLINIC_ROOM_JOIN_PATH,
+  BREJO_MSG,
+  BREJO_GATHER_ENERGY,
+  sideWorkXp,
+  type BrejoGathered,
+  type CorrectMessage,
+  type PaidRescue,
+  ACUPUNCTURE,
+  ACUPUNCTURE_REFUSAL,
+  acupuncturePrice,
+  type Treated,
+  type WilsoSaid,
+  riverGate,
+  settleFlood,
+  marshGate,
+  bedside,
   RIVER_ROOM_JOIN_PATH,
   RIVER_SPAWN,
   RIVER_SPOT,
@@ -247,7 +264,7 @@ import {
   type TrailGateMessage,
   type TrailSeatReply,
 } from '@ff2/shared'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { onTestFinished, afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { AccountService } from '../account/AccountService'
 import { createAuth } from '../auth/createAuth'
 import { loadAuthPlugins } from '../auth/loadAuthPlugins'
@@ -277,6 +294,7 @@ import { loadTrailMapBuilder } from './trailMaps'
 import type { TrailRoom } from './TrailRoom'
 import { registerTrailRoomRoute } from './trailRoomRoute'
 import { registerVillageRoomRoute } from './villageRoomRoute'
+import { isFreeSpot } from './walking'
 import { loadWorldMaps, type WorldMaps } from './worldMaps'
 
 const CLIENT_ORIGIN = 'http://localhost:5173'
@@ -387,7 +405,7 @@ beforeAll(async () => {
     now: () => Date.now() + clockShiftMs,
     mineArrival: maps.mine.spawns.get(MAP_SPAWN.mineFromMouth)!,
   })
-  registerVillageRoomRoute(app, { auth, accounts, store, rooms })
+  registerVillageRoomRoute(app, { auth, accounts, store, rooms, now: () => Date.now() + clockShiftMs })
   registerMineRoomRoute(app, { auth, accounts, store, rooms, allowDevFloor: true })
   const trails = new TrailService({
     db,
@@ -4913,6 +4931,486 @@ describe('mine rooms', () => {
   )
 
   it(
+    'Brejo: travel at low tide, personal harvest, single rescue and clinic re-entry (#877, #880)',
+    async () => {
+      const lu = await newFarmer('Lia Brejo', 'Sitio Lia Brejo')
+      const doc = store.getPlayer(lu.id)!
+      atLowTide(doc)
+      doc.location = { mapId: MAP_ID.river, ...riverGate }
+      doc.wallet.reis = 350
+      doc.progress.xp = levelSpan(1) - 0.01
+      const river = await openGame(lu.cookie)
+      const trips = inbox<TravelReply>(river, TRAVEL_MSG.traveled)
+      doc.repairs.ponte = 0
+      river.send(TRAVEL_MSG.travel, { door: 'brejo' })
+      expect((await trips.next()).mapId).toBeNull()
+      doc.repairs.ponte = 1
+      river.send(TRAVEL_MSG.travel, { door: 'brejo' })
+      expect((await trips.next()).mapId).toBe(MAP_ID.brejo)
+      expect(doc.location).toEqual({ mapId: MAP_ID.brejo, ...marshGate })
+      await river.leave()
+      doc.location = { mapId: MAP_ID.brejo, x: 15.5, y: 18.5 }
+      const brejo = await openGame(lu.cookie)
+      const gathered = inbox<BrejoGathered>(brejo, BREJO_MSG.gathered)
+      brejo.send(BREJO_MSG.gather, { id: 1 })
+      const harvest = await gathered.next()
+      expect(harvest.doc.inventory.at(-1)).toMatchObject({ itemId: 'larvas', qty: 4 })
+      expect(harvest.xpGain).toMatchObject({ levelsGained: 1, level: 2 })
+      expect(harvest.xpGain?.xp).toBeCloseTo(sideWorkXp(1, BREJO_GATHER_ENERGY))
+      brejo.send(BREJO_MSG.gather, { id: 1 })
+      const duplicate = await gathered.next()
+      expect(duplicate.refusal).toBeTruthy()
+      expect(duplicate.xpGain).toBeUndefined()
+      const rescued = inbox<{ charge: number }>(brejo, BREJO_MSG.rescued)
+      const bag = structuredClone(doc.inventory)
+      clockShiftMs += 3 * 60 * 60 * 1000
+      brejo.send(BREJO_MSG.gather, { id: 2 })
+      expect(await rescued.next()).toEqual({ charge: 200, pending: true })
+      expect(doc.location).toEqual({ mapId: MAP_ID.clinic, ...bedside })
+      expect(doc.inventory).toEqual(bag)
+      expect(doc.wallet.reis).toBe(350)
+      await brejo.leave()
+      const firstVisit = await openGame(lu.cookie)
+      const arrival = await inbox<DocMessage>(firstVisit, FARM_MSG.doc).next()
+      expect(arrival.doc.rescue).toEqual({ charge: 200, pending: true })
+      expect(arrival.doc.wallet.reis).toBe(350)
+      const attempt = inbox<TravelReply>(firstVisit, TRAVEL_MSG.traveled)
+      const firstState = matchMaker.getLocalRoomById(firstVisit.roomId).state as unknown as RoomState
+      Object.assign(firstState.farmers.get(firstVisit.sessionId)!, { x: 2.5, y: 6.5 })
+      firstVisit.send(TRAVEL_MSG.travel, { door: 'vila' })
+      expect((await attempt.next()).mapId).toBeNull()
+      await firstVisit.leave()
+      const beforePayment = await openGame(lu.cookie)
+      const returned = await inbox<DocMessage>(beforePayment, FARM_MSG.doc).next()
+      expect(returned.doc.rescue?.pending).toBe(true)
+      expect(returned.doc.wallet.reis).toBe(350)
+      const receipts = inbox<PaidRescue>(beforePayment, BREJO_MSG.paidRescue)
+      beforePayment.send(BREJO_MSG.readRescue, { charge: 0 })
+      expect(await receipts.next()).toMatchObject({ charge: 200, doc: { wallet: { reis: 150 } } })
+      beforePayment.send(BREJO_MSG.readRescue, {})
+      expect(await receipts.next()).toMatchObject({ charge: 0, doc: { wallet: { reis: 150 } } })
+      await beforePayment.leave()
+      const clinic = await openGame(lu.cookie)
+      const paid = await inbox<DocMessage>(clinic, FARM_MSG.doc).next()
+      expect(paid.doc.rescue).toBeUndefined()
+      expect(paid.doc.wallet.reis).toBe(150)
+      await leaveClinic(clinic)
+      const village = await openGame(lu.cookie)
+      const returns = inbox<TravelReply>(village, TRAVEL_MSG.traveled)
+      village.send(TRAVEL_MSG.travel, { door: 'clinica-wilso' })
+      expect((await returns.next()).mapId).toBe(MAP_ID.clinic)
+      await village.leave()
+      expect(doc.rescue).toBeUndefined()
+      expect(doc.wallet.reis).toBe(150)
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'Clinic: Wilso talks to who is by him and sells one session a day, which the others in the room see (#880)',
+    async () => {
+      clockShiftMs = Date.parse('2026-12-29T12:00:00-03:00') - Date.now()
+      const lia = await newFarmer('Lia Agulha', 'Sitio Lia Agulha')
+      const rui = await newFarmer('Rui Agulha', 'Sitio Rui Agulha')
+      const doc = store.getPlayer(lia.id)!
+      for (const { id } of [lia, rui]) store.getPlayer(id)!.location = { mapId: MAP_ID.clinic, x: 2.5, y: 5.5 }
+      const price = acupuncturePrice(doc.progress.level)
+      doc.wallet.reis = price + 1
+      Object.assign(doc.energy, { current: 10, updatedAt: Date.now() + clockShiftMs })
+      const clinic = await openGame(lia.cookie)
+      const watcher = await openGame(rui.cookie)
+      try {
+        const treated = inbox<Treated>(clinic, BREJO_MSG.treated)
+        const said = inbox<WilsoSaid>(clinic, BREJO_MSG.said)
+        const seen = inbox<DeedNotice>(watcher, FARM_MSG.deed)
+        const farmer = (matchMaker.getLocalRoomById(clinic.roomId).state as unknown as RoomState).farmers.get(
+          clinic.sessionId,
+        )!
+        // From the door neither is answered.
+        clinic.send(BREJO_MSG.talk, {})
+        clinic.send(BREJO_MSG.acupuncture, {})
+        const answered = inbox<TimeReply>(clinic, FARM_MSG.time)
+        clinic.send(FARM_MSG.time, { clientTime: 1 })
+        await answered.next()
+        expect([said.count, treated.count, doc.wallet.reis]).toEqual([0, 0, price + 1])
+
+        Object.assign(farmer, bedside)
+        clinic.send(BREJO_MSG.talk, {})
+        expect((await said.next()).line).toBe(0)
+        clinic.send(BREJO_MSG.acupuncture, {})
+        expect(await treated.next()).toMatchObject({ charge: price, doc: { wallet: { reis: 1 } } })
+        expect(await seen.next()).toMatchObject({ action: DEED.acupuncture, sessionId: clinic.sessionId })
+        const energy = doc.energy.current
+        expect(energy).toBeGreaterThanOrEqual(10 + ACUPUNCTURE.energy)
+        clinic.send(BREJO_MSG.acupuncture, {})
+        expect(await treated.next()).toMatchObject({ charge: 0, refusal: ACUPUNCTURE_REFUSAL.usedToday })
+        expect([doc.wallet.reis, doc.energy.current]).toEqual([1, energy])
+      } finally {
+        await clinic.leave()
+        await watcher.leave()
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'Brejo: a rescue at the far dock never stops the wave or the player walking down the last boards',
+    async () => {
+      const a = await newFarmer('Dora Onda', 'Sitio Dora Onda')
+      const b = await newFarmer('Cris Onda', 'Sitio Cris Onda')
+      const deep = store.getPlayer(a.id)!
+      const exit = store.getPlayer(b.id)!
+      atLowTide(deep)
+      deep.location = { mapId: MAP_ID.brejo, x: 17.5, y: 17.5 }
+      deep.wallet.reis = 500
+      exit.brejoEnteredAt = deep.brejoEnteredAt!
+      exit.repairs.ponte = 1
+      exit.wallet.reis = 120
+      exit.location = { mapId: MAP_ID.brejo, ...marshGate, y: marshGate.y - 1 }
+      const first = await openGame(a.cookie)
+      await inbox<DocMessage>(first, FARM_MSG.doc).next()
+      const second = await openGame(b.cookie)
+      await inbox<DocMessage>(second, FARM_MSG.doc).next()
+      try {
+        expect(first.roomId).toBe(second.roomId)
+        const far = inbox<{ charge: number }>(first, BREJO_MSG.rescued)
+        const last = inbox<{ charge: number }>(second, BREJO_MSG.rescued)
+        const other = () => stateOf(second).farmers?.get(first.sessionId)
+        const self = () => stateOf(second).farmers?.get(second.sessionId)
+        await until(() => other()?.area === MAP_ID.brejo && self()?.area === MAP_ID.brejo)
+        const close = deep.brejoEnteredAt! + 3 * HOUR_MS
+        clockShiftMs = close - 5 * MINUTE_MS - Date.now()
+        // Let the room clock catch the stationary angler without any command or disconnect.
+        expect((await far.next()).charge).toBe(200)
+        await until(() => other()?.area === MAP_ID.clinic)
+        expect(other()?.area).not.toBe(self()?.area)
+        expect(exit.rescue).toBeUndefined()
+        expect(deep.wallet.reis).toBe(500)
+        clockShiftMs = close - 25_000 - Date.now()
+        second.send(FARM_MSG.move, { ...marshGate, facing: 'down', moving: true })
+        await until(() => self()?.y === marshGate.y && self()?.moving === true)
+        expect(exit.location.y).toBe(marshGate.y)
+        clockShiftMs = close - 10_000 - Date.now()
+        const corrected = inbox<CorrectMessage>(second, FARM_MSG.correct)
+        second.send(FARM_MSG.move, { ...marshGate, y: marshGate.y - 1, facing: 'up', moving: true })
+        expect(await corrected.next()).toMatchObject(marshGate)
+        expect(exit.rescue).toBeUndefined()
+        expect(exit.location.mapId).toBe(MAP_ID.brejo)
+        // The first player's fade is still pending when the second is finally overtaken.
+        clockShiftMs = close - Date.now()
+        expect((await last.next()).charge).toBe(0)
+        expect(exit.location).toEqual({ mapId: MAP_ID.clinic, ...bedside })
+        expect(exit.rescue).toEqual({ charge: 0, pending: true })
+        expect(deep.rescue).toEqual({ charge: 200, pending: true })
+      } finally {
+        await Promise.all([first.leave(), second.leave()])
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  /** Travel through the real last board. Keep the initial deadline while moving between rooms. */
+  async function leaveBrejo(name: string, secondsLeft: number) {
+    const person = await newFarmer(name, 'Sitio ' + name)
+    const doc = store.getPlayer(person.id)!
+    atLowTide(doc)
+    doc.wallet.reis = 400
+    const entered = doc.brejoEnteredAt!
+    const close = entered + 3 * HOUR_MS
+    clockShiftMs = close - secondsLeft * 1000 - Date.now()
+    const marsh = await openGame(person.cookie)
+    const escape = inbox<TravelReply>(marsh, TRAVEL_MSG.traveled)
+    marsh.send(TRAVEL_MSG.travel, { door: 'rio' })
+    expect((await escape.next()).mapId).toBe(MAP_ID.river)
+    await marsh.leave()
+    expect(doc.location).toEqual({ mapId: MAP_ID.river, ...riverGate })
+    expect(doc.brejoEnteredAt).toBe(entered)
+    return { cookie: person.cookie, doc, close, entered }
+  }
+
+  it(
+    'Brejo: exits on the far stone, reconnects, walks to safety and keeps the money after the flood',
+    async () => {
+      const { cookie, doc, close, entered } = await leaveBrejo('Beto Volta', 23)
+      const river = await openGame(cookie)
+      const arrival = await inbox<DocMessage>(river, FARM_MSG.doc).next()
+      expect(arrival.doc.location).toEqual({ mapId: MAP_ID.river, x: 9.5, y: 1.5 })
+      const blocked = inbox<TravelReply>(river, TRAVEL_MSG.traveled)
+      river.send(TRAVEL_MSG.travel, { door: 'brejo' })
+      expect((await blocked.next()).mapId).toBeNull()
+      river.send(FARM_MSG.move, { ...riverGate, y: 2.5, facing: 'down', moving: true })
+      await until(() => doc.location.y === 2.5)
+      await river.leave()
+      const back = await openGame(cookie)
+      const returned = await inbox<DocMessage>(back, FARM_MSG.doc).next()
+      expect(returned.doc.location).toEqual({ mapId: MAP_ID.river, x: 9.5, y: 2.5 })
+      expect(returned.doc.brejoEnteredAt).toBe(entered)
+      for (const y of [3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.75]) {
+        clockShiftMs += 1000
+        back.send(FARM_MSG.move, { x: riverGate.x, y, facing: 'down', moving: y < 9.75 })
+        await until(() => doc.location.y === y)
+      }
+      expect(doc.brejoEnteredAt).toBeUndefined()
+      await back.leave()
+      clockShiftMs = close - Date.now()
+      const safe = await openGame(cookie)
+      const { doc: bank } = await inbox<DocMessage>(safe, FARM_MSG.doc).next()
+      expect(bank.location).toEqual({ mapId: MAP_ID.river, x: 9.5, y: 9.75 })
+      expect(bank.wallet.reis).toBe(400)
+      expect(bank.rescue).toBeUndefined()
+      await safe.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'Brejo: a walker overtaken in the river after changing maps is rescued and pays once',
+    async () => {
+      const { cookie, doc, close } = await leaveBrejo('Duda Rio', 30)
+      const river = await openGame(cookie)
+      await inbox<DocMessage>(river, FARM_MSG.doc).next()
+      const rescue = inbox<{ charge: number; fromRiver?: boolean }>(river, BREJO_MSG.rescued)
+      river.send(FARM_MSG.move, { x: riverGate.x, y: 3.5, facing: 'down', moving: true })
+      await until(() => doc.location.y === 3.5)
+      clockShiftMs = close - 8_000 - Date.now()
+      expect(await rescue.next()).toMatchObject({ charge: 200, fromRiver: true })
+      expect(doc.location).toEqual({ mapId: MAP_ID.clinic, ...bedside })
+      expect(doc.brejoEnteredAt).toBeUndefined()
+      expect(doc.wallet.reis).toBe(400)
+      await river.leave()
+      const clinic = await openGame(cookie)
+      const initial = await inbox<DocMessage>(clinic, FARM_MSG.doc).next()
+      expect(initial.doc.rescue).toMatchObject({ fromRiver: true, pending: true })
+      const receipts = inbox<PaidRescue>(clinic, BREJO_MSG.paidRescue)
+      clinic.send(BREJO_MSG.readRescue, {})
+      expect((await receipts.next()).charge).toBe(200)
+      clinic.send(BREJO_MSG.readRescue, {})
+      expect((await receipts.next()).charge).toBe(0)
+      await clinic.leave()
+      expect(doc.wallet.reis).toBe(200)
+      expect(doc.rescue).toBeUndefined()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'Brejo: the bank beside the sunken stones is dry, also for a farmer saved there before the crossing existed',
+    async () => {
+      const lu = await newFarmer('Gil Margem', 'Sitio Gil Margem')
+      const doc = store.getPlayer(lu.id)!
+      atLowTide(doc)
+      clockShiftMs = untilBrazilHour(9)
+      doc.wallet.reis = 500
+      // No free ground counts as the stones, even for somebody whose own tide is long over.
+      const drownedOnLand: Vec2[] = []
+      for (let x = 8.5; x <= 11; x += 0.02) {
+        for (let y = 8.5; y <= 10; y += 0.02) {
+          if (!isFreeSpot(maps.river.collision, { x, y })) continue
+          const walker = structuredClone(doc)
+          walker.location = { mapId: MAP_ID.river, x, y }
+          walker.brejoEnteredAt = Date.now() + clockShiftMs - DAY_MS
+          if (settleFlood(walker, Date.now() + clockShiftMs)) drownedOnLand.push({ x, y })
+        }
+      }
+      expect(drownedOnLand).toEqual([])
+      // Grass on the old river map, water beside the first stone on the new one: they leap out of it to the bank.
+      delete doc.brejoEnteredAt
+      const inTheWater = { x: 9.71875, y: 9.1875 }
+      doc.location = { mapId: MAP_ID.river, ...inTheWater }
+      const river = await openGame(lu.cookie)
+      const arrival = await inbox<DocMessage>(river, FARM_MSG.doc).next()
+      expect(arrival.doc.location).toEqual({ mapId: MAP_ID.river, ...inTheWater })
+      const onTheBank = { x: inTheWater.x, y: inTheWater.y + 1 }
+      river.send(FARM_MSG.move, { ...onTheBank, facing: 'down', moving: false })
+      await until(() => stateOf(river).farmers?.get(river.sessionId)?.y === onTheBank.y)
+      expect(isFreeSpot(maps.river.collision, onTheBank)).toBe(true)
+      const byTheStones = { x: 10.234375, y: 9.234375 }
+      river.send(FARM_MSG.move, { ...byTheStones, facing: 'up', moving: false })
+      await until(() => stateOf(river).farmers?.get(river.sessionId)?.x === byTheStones.x)
+      await river.leave()
+      const again = await openGame(lu.cookie)
+      const back = await inbox<DocMessage>(again, FARM_MSG.doc).next()
+      expect(back.doc.location).toEqual({ mapId: MAP_ID.river, ...byTheStones })
+      expect(back.doc.rescue).toBeUndefined()
+      expect(back.doc.wallet.reis).toBe(500)
+      await again.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'Brejo: a submerged return stone redirects the river request to the clinic before opening a socket',
+    async () => {
+      const { cookie, doc } = await leaveBrejo('Lica Rio', 10)
+      const answer = await post(RIVER_ROOM_JOIN_PATH, cookie, {})
+      expect(await answer.json()).toEqual({ onMap: MAP_ID.clinic })
+      expect(doc.rescue).toEqual({ fromRiver: true, pending: true, charge: 200 })
+      expect(doc.wallet.reis).toBe(400)
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'Brejo: a stone sinks between reservation and loading the socket, so the first doc already points at the clinic',
+    async () => {
+      const { cookie, close } = await leaveBrejo('Bela Rio', 30)
+      const reservation = (await (await post(RIVER_ROOM_JOIN_PATH, cookie, {})).json()) as object
+      clockShiftMs = close - 10_000 - Date.now()
+      const river = await takeSeat(reservation)
+      const initial = await inbox<DocMessage>(river, FARM_MSG.doc).next()
+      expect(initial.doc.location).toEqual({ mapId: MAP_ID.clinic, ...bedside })
+      expect(initial.doc.rescue).toMatchObject({ fromRiver: true, pending: true })
+      await river.leave()
+      const clinic = await openGame(cookie)
+      expect((await inbox<DocMessage>(clinic, FARM_MSG.doc).next()).doc.location.mapId).toBe(MAP_ID.clinic)
+      await clinic.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'Brejo: an offline walker cannot wait for another low tide on the return stone',
+    async () => {
+      const { cookie, close, doc } = await leaveBrejo('Luca Rio', 30)
+      const river = await openGame(cookie)
+      await inbox<DocMessage>(river, FARM_MSG.doc).next()
+      await river.leave()
+      clockShiftMs = close + 4 * HOUR_MS - Date.now()
+      const clinic = await openGame(cookie)
+      const initial = await inbox<DocMessage>(clinic, FARM_MSG.doc).next()
+      expect(initial.doc.location).toEqual({ mapId: MAP_ID.clinic, ...bedside })
+      expect(doc.rescue).toMatchObject({ fromRiver: true, pending: true })
+      // 19:00. Wilso still treats a rescued player, who can leave but cannot walk straight back in.
+      expect(initial.doc.wallet.reis).toBe(400)
+      const receipts = inbox<PaidRescue>(clinic, BREJO_MSG.paidRescue)
+      clinic.send(BREJO_MSG.readRescue, {})
+      expect(await receipts.next()).toMatchObject({ charge: 200, doc: { wallet: { reis: 200 } } })
+      await leaveClinic(clinic)
+      const village = await openGame(cookie)
+      const returns = inbox<TravelReply>(village, TRAVEL_MSG.traveled)
+      village.send(TRAVEL_MSG.travel, { door: 'clinica-wilso' })
+      expect((await returns.next()).mapId).toBeNull()
+      expect(doc.location.mapId).toBe(MAP_ID.village)
+      await village.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  async function leaveClinic(clinic: Awaited<ReturnType<typeof openGame>>) {
+    const state = matchMaker.getLocalRoomById(clinic.roomId).state as unknown as RoomState
+    Object.assign(state.farmers.get(clinic.sessionId)!, { x: 2.5, y: 6.5 })
+    const exits = inbox<TravelReply>(clinic, TRAVEL_MSG.traveled)
+    clinic.send(TRAVEL_MSG.travel, { door: 'vila' })
+    expect((await exits.next()).mapId).toBe(MAP_ID.village)
+    await clinic.leave()
+  }
+
+  it(
+    'Wilso: the front door opens at 05:00, closes at 19:00 and never locks a visitor inside',
+    async () => {
+      const player = await newFarmer('Isa Vila', 'Sitio Isa Vila')
+      const doc = store.getPlayer(player.id)!
+      const before = clockShiftMs
+      onTestFinished(() => {
+        clockShiftMs = before
+      })
+      doc.location = { mapId: MAP_ID.village, x: 42.5, y: 42.5 }
+      for (const hour of [5, 19]) {
+        clockShiftMs = untilBrazilHour(hour) - MINUTE_MS
+        const village = await openGame(player.cookie)
+        const replies = inbox<TravelReply>(village, TRAVEL_MSG.traveled)
+        const enter = async () => {
+          village.send(TRAVEL_MSG.travel, { door: 'clinica-wilso' })
+          return (await replies.next()).mapId
+        }
+        if (hour === 5) {
+          expect(await enter()).toBeNull()
+          clockShiftMs += MINUTE_MS
+        }
+        expect(await enter()).toBe(MAP_ID.clinic)
+        await village.leave()
+        const clinic = await openGame(player.cookie)
+        await inbox<DocMessage>(clinic, FARM_MSG.doc).next()
+        clockShiftMs += MINUTE_MS
+        await leaveClinic(clinic)
+      }
+      const village = await openGame(player.cookie)
+      const replies = inbox<TravelReply>(village, TRAVEL_MSG.traveled)
+      village.send(TRAVEL_MSG.travel, { door: 'clinica-wilso' })
+      expect((await replies.next()).mapId).toBeNull()
+      await village.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'Brejo: two anglers can gather the same larvae, and the wave cancels a real cast before the reel',
+    async () => {
+      const a = await newFarmer('Gil Brejo', 'Sitio Gil Brejo')
+      const b = await newFarmer('Luz Brejo', 'Sitio Luz Brejo')
+      const doc = store.getPlayer(a.id)!
+      const other = store.getPlayer(b.id)!
+      atLowTide(doc)
+      other.brejoEnteredAt = doc.brejoEnteredAt!
+      other.repairs.ponte = 1
+      for (const player of [doc, other]) {
+        player.location = { mapId: MAP_ID.brejo, x: 15.5, y: 18.5 }
+        player.progress.level = 18
+      }
+      const first = await openGame(a.cookie),
+        second = await openGame(b.cookie)
+      expect(first.roomId).toBe(second.roomId)
+      for (const room of [first, second]) {
+        const result = inbox<BrejoGathered>(room, BREJO_MSG.gathered)
+        room.send(BREJO_MSG.gather, { id: 1 })
+        expect((await result.next()).doc.inventory.at(-1)).toMatchObject({ itemId: 'larvas', qty: 4 })
+      }
+      const water = { x: 0, y: 0 }
+      closestInZone(maps.brejo, ZONE_KIND.water, doc.location, water)
+      const casts = inbox<AppliedCommand>(first, FARM_MSG.applied)
+      first.send(FARM_MSG.command, { seq: 1, command: { type: 'cast', float: water } })
+      await casts.next()
+      expect(doc.fishing.cast?.spot).toBe('brejo')
+      const xp = doc.progress.xp
+      const caught = inbox<{ charge: number }>(first, BREJO_MSG.rescued)
+      const peer = inbox<{ charge: number }>(second, BREJO_MSG.rescued)
+      clockShiftMs += 3 * HOUR_MS
+      await Promise.all([caught.next(), peer.next()])
+      first.send(FARM_MSG.command, { seq: 2, command: { type: 'reel', hookMs: 200, taps: [] } })
+      first.send(FARM_MSG.move, { x: 16, y: 18.5, facing: 's', moving: true })
+      await first.leave()
+      await second.leave()
+      expect(doc.fishing.cast).toBeNull()
+      expect(doc.progress.xp).toBe(xp)
+      expect(doc.location).toEqual({ mapId: MAP_ID.clinic, ...bedside })
+      expect(other.location).toEqual(doc.location)
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'Brejo: even at low tide a disconnected farmer wakes in the clinic after missing a flood',
+    async () => {
+      const user = await newFarmer('Sol Brejo', 'Sitio Sol Brejo')
+      const doc = store.getPlayer(user.id)!
+      atLowTide(doc)
+      doc.wallet.reis = 199
+      clockShiftMs += DAY_MS
+      const clinic = await openGame(user.cookie)
+      const { doc: arrival } = await inbox<DocMessage>(clinic, FARM_MSG.doc).next()
+      expect(arrival.location.mapId).toBe(MAP_ID.clinic)
+      expect(arrival.rescue).toEqual({ charge: 0, pending: true })
+      const payments = inbox<PaidRescue>(clinic, BREJO_MSG.paidRescue)
+      clinic.send(BREJO_MSG.readRescue, {})
+      expect(await payments.next()).toMatchObject({ charge: 0, doc: { wallet: { reis: 199 } } })
+      expect(doc.rescue).toBeUndefined()
+      expect(arrival.wallet.reis).toBe(199)
+      await clinic.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'keeps the Rio da estrada shut until the bridge is repaired, then two anglers fish there and both see a catch (#275)',
     async () => {
       const ana = await newFarmer('AnaRio', 'Sítio da Ana rio')
@@ -5396,10 +5894,22 @@ const SEAT_PATH: Readonly<Record<MapId, string>> = {
   [MAP_ID.morro]: FOREST_ROOM_JOIN_PATH,
   [MAP_ID.trail]: TRAIL_ROOM_JOIN_PATH,
   [MAP_ID.river]: RIVER_ROOM_JOIN_PATH,
+  [MAP_ID.brejo]: BREJO_ROOM_JOIN_PATH,
+  [MAP_ID.clinic]: CLINIC_ROOM_JOIN_PATH,
   [INTERIOR_MAP.house]: FARM_ROOM_JOIN_PATH,
   [INTERIOR_MAP.coop]: FARM_ROOM_JOIN_PATH,
   [INTERIOR_MAP.barn]: FARM_ROOM_JOIN_PATH,
   [INTERIOR_MAP.estufa]: FARM_ROOM_JOIN_PATH,
+}
+function atLowTide(doc: PlayerDoc) {
+  const before = clockShiftMs
+  onTestFinished(() => {
+    clockShiftMs = before
+  })
+  clockShiftMs = untilBrazilHour(12)
+  doc.location = { mapId: MAP_ID.brejo, ...marshGate }
+  doc.brejoEnteredAt = Date.now() + clockShiftMs
+  doc.repairs.ponte = 1
 }
 const PLACES = Object.keys(SEAT_PATH) as MapId[]
 /** Farms and the buildings on them have friends coming in, but for the house, which is private. */
@@ -5468,6 +5978,7 @@ describe('changing the rod and the bait (Lucas 2026-12-27)', () => {
       const { player, doc } = await fisher(area.slice(0, 6).replace('-', ' '))
       buildEverything(doc)
       if (SEAT_PATH[area] !== FARM_ROOM_JOIN_PATH) doc.location = { ...doc.location, mapId: area }
+      if (area === MAP_ID.brejo) atLowTide(doc)
       const game = await openGame(player.cookie)
       const answers = inbox<FishingGearReply>(game, FARM_MSG.fishingGearResult)
       game.send(FARM_MSG.equipFishingGear, { itemId: ROD })
@@ -5774,6 +6285,7 @@ describe('leaving the game and coming back', () => {
       const { location } = store.getPlayer(player.id)!
       const onFarm = SEAT_PATH[area] === FARM_ROOM_JOIN_PATH
       if (!onFarm) store.getPlayer(player.id)!.location = { ...location, mapId: area }
+      if (area === MAP_ID.brejo) atLowTide(store.getPlayer(player.id)!)
 
       let game = await openGame(player.cookie, friend && `Casa ${name}`)
       const spot = { area, ...oddSpot(gridOf(game, area)) }

@@ -1,5 +1,8 @@
 import {
   VILLAGE_MSG,
+  placeClinic,
+  brazilMinuteOfDay,
+  isVillageOpen,
   danceSpot,
   danceUnlocked,
   equippedRodId,
@@ -83,6 +86,8 @@ import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
 import { ActionBubbles } from '../interaction/ActionBubbles'
+import { bindClinicDoor } from '../world/brejo/ClinicDoor'
+import { DOOR_OPEN_MS } from '../constants/interiors'
 import type { ChosenAction, Interactable } from '../interaction/Interactable'
 import { Interactions } from '../interaction/Interactions'
 import { ClockSync } from '../net/ClockSync'
@@ -167,6 +172,7 @@ interface Arrival {
 export class VillageScene extends Phaser.Scene {
   private map!: GameMap
   private connection?: ConnectionWatch
+  private clinic!: ReturnType<typeof bindClinicDoor>
   private room: Room | undefined
   private sync: ClockSync | undefined
   private store!: PlayerStore
@@ -244,6 +250,7 @@ export class VillageScene extends Phaser.Scene {
 
   create(data?: { splash?: MapSplash }): void {
     this.connection = undefined
+    this.input.enabled = true
     this.leaving = false
     // Phaser restarts a scene on the same object: the last visit's buildings are gone.
     this.homes.clear()
@@ -307,10 +314,12 @@ export class VillageScene extends Phaser.Scene {
       this.room = undefined
       this.sync = undefined
     })
+    placeClinic(this.map)
     this.build(ground, arrival)
     // The shops and the villagers wait for answers that a dropped connection may have taken with it: come in again, at
     // the same spot.
     this.connection = watchMapRoom(this, room, this.toast, () => this.leaving || room !== this.room, true)
+    this.clinic = bindClinicDoor(this, this.map, this.interactions)
     loading.built(this.connection)
     await this.player.waitForLook(loading)
     if (loading !== this.loading || !this.scene.isActive()) return
@@ -405,7 +414,7 @@ export class VillageScene extends Phaser.Scene {
     this.soundscape = new PlaceSoundscape(this, this.audio, VILLAGE_SOUNDS)
     this.weatherSounds = new WeatherSounds(this, this.audio, this.sky!)
     this.weather.onLightning((distance) => this.weatherSounds.thunder(distance))
-    this.audio.load(villageSoundIds())
+    this.audio.load([...villageSoundIds(), SOUND.doorOpen])
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
     this.gifts = new GiftFlow({
@@ -730,6 +739,9 @@ export class VillageScene extends Phaser.Scene {
     this.npcs.update(deltaMs, this.tagContext)
     this.remote.updateNames()
     this.closedHomes.update(this.isOutside)
+    const open = this.clinicOpen()
+    this.clinic.update(open)
+    if (!open && !this.leaving && this.clinic.selected) this.bubbles.close()
     this.fair?.update()
     this.donation.update()
     this.dance?.update(
@@ -833,8 +845,12 @@ export class VillageScene extends Phaser.Scene {
       this.fair && over.includes(this.fair.icon)
         ? this.interactions.onPiece(this.fair.piece.id)
         : this.interactions.at(tile, lamp && this.fishingBoard ? [this.fishingBoard] : over)
-    if (!target) return
-    this.bubbles.show(target, {}, { [ACTION.fishingOrder]: { caption: { text: ACTION_LABELS[ACTION.fishingOrder] } } })
+    if (!target || this.answerIfClinicClosed(target)) return
+    this.bubbles.show(
+      this.clinic.present(target),
+      {},
+      { [ACTION.fishingOrder]: { caption: { text: ACTION_LABELS[ACTION.fishingOrder] } } },
+    )
     this.audio.play(SOUND.bubbles)
   }
 
@@ -902,11 +918,21 @@ export class VillageScene extends Phaser.Scene {
     this.talk.asleep()
   }
 
+  private clinicOpen(): boolean {
+    return isVillageOpen(brazilMinuteOfDay(this.store.now()))
+  }
+
+  private answerIfClinicClosed(target: Interactable): boolean {
+    if (!this.clinic.matches(target) || this.clinicOpen()) return false
+    this.talk.asleep()
+    return true
+  }
+
   private openNearest(): void {
     if (this.restoration.showing) return
     const target = this.interactions.nearest(this.player.position)
-    if (!target) return
-    this.bubbles.show(target)
+    if (!target || this.answerIfClinicClosed(target)) return
+    this.bubbles.show(this.clinic.present(target))
     this.audio.play(SOUND.bubbles)
   }
 
@@ -914,6 +940,7 @@ export class VillageScene extends Phaser.Scene {
     this.audio.play(SOUND.tap)
     const npc = choice.target.startsWith(NPC_TARGET_PREFIX) ? choice.target.slice(NPC_TARGET_PREFIX.length) : ''
     if (npc in VILLAGE_NPCS) this.goToNpc(npc as VillageNpcId, choice.action)
+    else if (choice.action === ACTION.enter) this.goThrough(this.clinic.door)
     else if (choice.action === ACTION.walk) this.walker?.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
     else if (choice.action === ACTION.donate) this.goToPiece(this.donationPiece, () => this.donation.open())
@@ -1045,13 +1072,19 @@ export class VillageScene extends Phaser.Scene {
     if (!door || !room || !this.walker) return
     const centre = doorCentre(door)
     this.walker.walkTo(centre.x, centre.y, () => {
+      if (door === this.clinic.door && !this.clinicOpen()) return this.talk.asleep()
       // The room judges where the player stands: report the stop before asking.
       this.reporter.report(this.player.position, this.player.facing, false)
       void requestTravel(room, door.name).then((mapId) => {
         if (!this.scene.isActive()) return
         if (!mapId) return this.audio.play(SOUND.denied)
         this.leaving = true
-        fadeToMap(this, mapId)
+        if (door === this.clinic.door) {
+          this.input.enabled = false
+          this.clinic.open()
+          this.audio.play(SOUND.doorOpen)
+          this.time.delayedCall(DOOR_OPEN_MS, () => fadeToMap(this, mapId))
+        } else fadeToMap(this, mapId)
       })
     })
   }

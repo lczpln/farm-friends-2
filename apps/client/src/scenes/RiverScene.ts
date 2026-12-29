@@ -1,4 +1,16 @@
+import { TidalPath } from '../world/brejo/TidalPath'
+import { fireflyBank, landscape, cutThreshold, marshWater, deckRise, type Place } from '../world/brejo/land'
+import { ClinicVisit } from '../world/brejo/ClinicVisit'
+import { indoors } from '../world/brejo/Clinic'
+import { wilsoVoice } from '../world/brejo/Wilso'
+import { weatherKindOf } from '../world/weatherLook'
+import { ROOM_LAYER } from '../constants/interiors'
 import {
+  BREJO_MSG,
+  BREJO_SPOT,
+  RIVER_SPOT,
+  brejoTideAt,
+  marshDoor,
   RIVER_NAME,
   RIVER_SPAWN,
   RIVER_WITNESS,
@@ -6,14 +18,10 @@ import {
   MAP_ID,
   ZONE_KIND,
   needsFishingLesson,
-  type TiledMap,
   doorAt,
   doorCentre,
   FARM_COMMAND,
   FARM_MSG,
-  GroundTileset,
-  loadTiledMap,
-  readGround,
   tileToWorld,
   vec2,
   worldToTile,
@@ -21,25 +29,17 @@ import {
   type CorrectMessage,
   type DocMessage,
   type GameMap,
-  type GroundTilesetData,
   type MapDoor,
   type Vec2,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
-import { FarmFeel } from '../farm/FarmFeel'
-import { ScreenSpace } from '../farm/ScreenSpace'
-import { GameFeedback } from '../state/GameFeedback'
-import { BagFullNote } from '../ui/BagFullNote'
-import { PaperNote } from '../ui/kit/PaperNote'
-import { FloatingLabels } from '../ui/kit/FloatingLabels'
-import { FlyingIcons } from '../ui/kit/FlyingIcons'
-import { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
-import { StarReveal } from '../ui/StarReveal'
+import { createRiverFeedback } from '../farm/riverFeedback'
 import Phaser from 'phaser'
+import { isNightMinute, musicAt } from '../audio/PlaceSoundscape'
 import { GameAudio } from '../audio/GameAudio'
 import { WeatherSounds } from '../audio/WeatherSounds'
-import { GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
-import { SOUND } from '../constants/audio'
+import { GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
+import { BREJO_MUSIC, RIVER_MUSIC, SOUND } from '../constants/audio'
 import { BRIDGE_PIECES } from '../constants/depth'
 import { FARM_REFRESH_MS } from '../constants/farm'
 
@@ -50,6 +50,7 @@ import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
 import { TRAIL_UI_SOUNDS } from '../constants/trail'
 import { PAPER_PANEL_KEY } from '../constants/ui'
+import { ACUPUNCTURE_SOUNDS } from '../constants/clinic'
 import { DebugOverlay } from '../debug/DebugOverlay'
 import { DEBUG_HOUR, DEBUG_SKY } from '../debug/debugFlags'
 import { reportClientError } from '../debug/errorReporter'
@@ -78,7 +79,7 @@ import { requestTravel } from '../net/requestTravel'
 import { waitForDoc } from '../net/roomLoad'
 import { GameClock } from '../state/GameClock'
 import type { PlayerStore } from '../state/PlayerStore'
-import { RemoteFarmers, riverCyclesOf } from '../net/RemoteFarmers'
+import { clinicCyclesOf, RemoteFarmers, riverCyclesOf } from '../net/RemoteFarmers'
 import { showPlaceSign } from '../ui/PlaceSign'
 import { CHARACTER_CYCLE } from '../constants/character'
 import { ROD } from '../constants/fishing'
@@ -124,8 +125,15 @@ interface Arrival {
   look: CharacterLook
 }
 
-/** What the river's bubbles offer: walking, the way home and fishing; its trees, bench and sign are scenery. */
-const RIVER_ACTIONS: ReadonlySet<string> = new Set([ACTION.walk, ACTION.travel, ACTION.fish])
+const RIVER_ACTIONS: ReadonlySet<string> = new Set([
+  ACTION.walk,
+  ACTION.travel,
+  ACTION.fish,
+  ACTION.gather,
+  ACTION.enter,
+  ACTION.talk,
+  ACTION.acupuncture,
+])
 
 /**
  * The Rio da estrada (#275): the public river past the farm's repaired bridge. Everyone on it walks and fishes side
@@ -133,6 +141,11 @@ const RIVER_ACTIONS: ReadonlySet<string> = new Set([ACTION.walk, ACTION.travel, 
  * else fights and lands is seen by everyone (OthersFishing). The way back over the bridge leads home.
  */
 export class RiverScene extends Phaser.Scene {
+  private approach: TidalPath | undefined
+  private clinic: ClinicVisit | undefined
+  private get blocked() {
+    return !!this.approach?.blocked || !!this.clinic?.blocked || this.leaving
+  }
   private map!: GameMap
   private connection?: ConnectionWatch
   private room: Room | undefined
@@ -171,12 +184,16 @@ export class RiverScene extends Phaser.Scene {
   private leaving = false
   private loading!: MapLoading
 
-  constructor() {
-    super(SCENE_KEY.river)
+  constructor(private readonly place: Place = 'rio') {
+    super(place === 'rio' ? SCENE_KEY.river : place === 'brejo' ? SCENE_KEY.brejo : SCENE_KEY.clinic)
   }
 
   create(data?: { splash?: MapSplash }): void {
     this.connection = undefined
+    this.approach = undefined
+    this.clinic = undefined
+    this.input.enabled = true
+    this.homePin = undefined
     this.leaving = false
     this.walker = undefined
     this.loading = new MapLoading(this, data?.splash)
@@ -190,8 +207,10 @@ export class RiverScene extends Phaser.Scene {
     let sync: ClockSync | undefined
     let arrival: Arrival
     let clock: GameClock
+    let ready = false
+    let rescued = false
     try {
-      const joined = await joinRiverRoom()
+      const joined = await joinRiverRoom(this.place)
       // The server says the player is not on the river (e.g. they went home in another tab).
       if (joined.onMap) {
         this.scene.start(sceneOfMap(joined.onMap), { splash: loading.splash })
@@ -199,6 +218,11 @@ export class RiverScene extends Phaser.Scene {
       }
       loading.reached('joined')
       room = joined.room
+      // A stone can go under between reserving a place and seeing the river.
+      onRoomMessage(room, BREJO_MSG.rescued, () => {
+        if (!ready) rescued = true
+        else if (room === this.room) this.approach?.rescue()
+      })
       this.sky = new SkyWatch(room, DEBUG_SKY)
       clock = new GameClock()
       sync = new ClockSync(room, clock)
@@ -221,6 +245,12 @@ export class RiverScene extends Phaser.Scene {
       void room.leave()
       return
     }
+    if (this.place !== 'clinica' && (rescued || arrival.doc.doc.location.mapId === MAP_ID.clinic)) {
+      sync.stop()
+      void room.leave()
+      this.scene.start(sceneOfMap(MAP_ID.clinic), { splash: loading.splash })
+      return
+    }
     loading.reached('doc')
     this.room = room
     sync.seed(arrival.doc.serverTime)
@@ -230,14 +260,37 @@ export class RiverScene extends Phaser.Scene {
       this.room = undefined
     })
     this.build(arrival, clock, sync)
-    this.connection = watchMapRoom(this, room, this.toast, () => this.leaving || room !== this.room)
+    this.connection = watchMapRoom(
+      this,
+      room,
+      this.toast,
+      () => this.leaving || !!this.approach?.drowning || room !== this.room,
+    )
     loading.built(this.connection)
-    await this.player.waitForLook(loading)
+    await Promise.all([this.player.waitForLook(loading), this.clinic?.waitForLook(loading)])
     if (loading !== this.loading || !this.scene.isActive()) return
     loading.finish(
       () => {
-        showPlaceSign(this, 'river', RIVER_NAME)
+        if (this.clinic) showPlaceSign(this, 'clinica', 'Clínica do Wilso')
+        else if (this.place === 'brejo') showPlaceSign(this, 'brejo', 'Brejo do Sapo')
+        else showPlaceSign(this, 'river', RIVER_NAME)
         this.hud.arrived()
+        if (this.clinic && !this.store.doc.rescue) this.audio.play(SOUND.doorClose)
+        ready = true
+        if (rescued) this.approach?.rescue()
+        else this.approach?.arrive()
+        this.clinic?.arrive({
+          room: room!,
+          player: this.player,
+          walker: this.walker!,
+          remote: this.remote,
+          body: arrival.look.body,
+          audio: this.audio,
+          store: this.store,
+          hud: this.hud,
+          reportPosition: () => this.reportPosition(),
+          bottom: () => this.voice.top,
+        })
         const bridge = this.map.spawns.get(RIVER_SPAWN.fromFarm)
         if (bridge && expectsShoal(this.store.doc, bridge)) {
           this.audio.load([SOUND.cat])
@@ -252,22 +305,38 @@ export class RiverScene extends Phaser.Scene {
 
   private build(arrival: Arrival, clock: GameClock, sync: ClockSync): void {
     const room = this.room!
-    const tiled = this.cache.tilemap.get(MAP_ID.river).data as TiledMap
-    this.map = loadTiledMap(tiled)
-    const tileset = new GroundTileset(this.cache.json.get(GROUND_TILESET_INFO_KEY) as GroundTilesetData)
-    const problems: string[] = []
-    const ground = readGround(tiled, tileset, problems)
-    if (problems.length > 0) throw new Error(problems.join('\n'))
+    const marsh = this.place === 'brejo',
+      clinic = this.place === 'clinica'
+    const { key, map, ground } = landscape(this, this.place, brejoTideAt(clock.now()))
+    this.map = map
     this.reporter = new PositionReporter(room)
-    this.session = new RiverSession(room, clock, sync, this.reporter, arrival.doc, ground)
+    this.session = new RiverSession(
+      room,
+      clock,
+      sync,
+      this.reporter,
+      arrival.doc,
+      ground,
+      marsh ? BREJO_SPOT : RIVER_SPOT,
+    )
     this.store = this.session.store
     const home = this.map.doors.find((door) => door.targetMap === MAP_ID.farm)
-    const groundLayer = new GroundLayer(this, MAP_ID.river, ground, GROUND_TILESET_TEXTURE_KEY)
+    const groundLayer = new GroundLayer(this, key, ground, GROUND_TILESET_TEXTURE_KEY, marsh ? marshDoor : undefined)
     const { images: pieceImages, shadows } = createPieceLayer(this, this.map, worldBoundsOf(this.map))
+    if (clinic) {
+      indoors(groundLayer, pieceImages)
+      this.clinic = new ClinicVisit(this, map, pieceImages, this.store.doc.rescue)
+      this.cameras.main.setBackgroundColor('#241826')
+    }
     this.shadows = shadows
     this.lighting = new WorldLighting(this, litGroundOfMap(this.map, ground), DEBUG_HOUR)
     this.lighting.addPieceLights(pieceImages)
-    this.ambient = new AmbientLife(this, pieceImages)
+    if (clinic)
+      this.lighting.setInterior([
+        this.lighting.addLight(49, 80, 'lantern'),
+        this.lighting.addLight(-69, 30, 'lanternGround'),
+      ])
+    this.ambient = new AmbientLife(this, pieceImages, marsh ? { bank: fireflyBank } : undefined)
     this.grass = new GrassBends(this, pieceImages)
     this.weather = new Weather({
       scene: this,
@@ -278,12 +347,16 @@ export class RiverScene extends Phaser.Scene {
       ambient: this.ambient,
       ground: groundLayer,
     })
-    this.water = PaintedWater.over(
-      this,
-      groundLayer,
-      this.lighting,
-      () => this.fishing?.float ?? this.othersFishing?.float,
-    )
+    this.water = clinic
+      ? undefined
+      : PaintedWater.over(
+          this,
+          groundLayer,
+          this.lighting,
+          () => this.fishing?.float ?? this.othersFishing?.float,
+          marsh ? marshWater : undefined,
+          cutThreshold(groundLayer, marsh),
+        )
     this.player = new Player(
       this,
       vec2(arrival.x, arrival.y),
@@ -296,16 +369,18 @@ export class RiverScene extends Phaser.Scene {
       () => this.player.wearTools(this.store.doc.tools.tiers),
     )
     this.lighting.carry(this.player.sprite)
-    this.occlusion = new OcclusionFade(pieceImages, pieceCoversPoint, new OcclusionCutout(this))
+    this.occlusion = new OcclusionFade(clinic ? [] : pieceImages, pieceCoversPoint, new OcclusionCutout(this))
     this.farmerGhost = new FarmerGhost(this, this.player.sprite)
     this.remote = new RemoteFarmers(this, room, {
       audio: () => this.audio,
       ear: () => this.player.position,
-      cyclesOf: riverCyclesOf,
+      cyclesOf: clinic ? clinicCyclesOf : riverCyclesOf,
+      hideOthers: () => !!this.approach?.drowning || !!this.clinic?.isPrivate,
+      hides: (view) => !!this.approach?.hides(view),
       gestureOf: (id) => this.othersFishing.gestureOf(id),
     })
     this.remote.keepNamesOff(this.player)
-    this.player.groundRise = this.remote.groundRise = bridgeRise(this.map)
+    this.player.groundRise = this.remote.groundRise = marsh ? () => deckRise : bridgeRise(this.map)
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
       this.reporter.corrected(at)
       this.walker?.putBack(at)
@@ -315,12 +390,22 @@ export class RiverScene extends Phaser.Scene {
     if (home && bridge) this.interactions.addGate(home, bridge)
     this.bubbles = new ActionBubbles(this, {
       onChoose: (choice) => this.onAction(choice),
+      onRefuse: (choice) => {
+        this.bubbles.close()
+        this.clinic?.care?.refuse(choice)
+      },
       topInset: () => this.hud.bottom,
     })
     this.audio = new GameAudio(this)
     this.weatherSounds = new WeatherSounds(this, this.audio, this.sky!)
     this.weather.onLightning((distance) => this.weatherSounds.thunder(distance))
-    this.audio.load([...TRAIL_UI_SOUNDS, SOUND.bobberSplash, ...WeatherSounds.soundIds()])
+    this.audio.load([
+      ...TRAIL_UI_SOUNDS,
+      ...(clinic ? [wilsoVoice.id, SOUND.doorClose, SOUND.coin, ...ACUPUNCTURE_SOUNDS] : []),
+      ...(marsh ? [SOUND.harvest, 'canto_sapo'] : []),
+      SOUND.bobberSplash,
+      ...WeatherSounds.soundIds(),
+    ])
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
     if (!this.textures.exists(PAPER_PANEL_KEY)) createPaperPanelTexture(this, PAPER_PANEL_KEY)
     this.gifts = new GiftFlow({
@@ -331,7 +416,7 @@ export class RiverScene extends Phaser.Scene {
       toast: () => this.toast,
       play: (id) => this.audio.play(id),
     })
-    const fishingBusy = () => !!this.fishing?.ownsTap
+    const fishingBusy = () => this.blocked || !!this.fishing?.ownsTap
     this.hud = new FarmHud(this, this.store, {
       room,
       causos: { player: this.player, blocked: () => this.bag.isOpen },
@@ -347,7 +432,7 @@ export class RiverScene extends Phaser.Scene {
     this.hud.updateTheftNews(this.store.now())
     this.bag = new BagPanel(
       this,
-      [createBagView(this.store.doc, undefined, (id) => this.equipGear(id))],
+      [createBagView(this.store.doc, undefined, clinic ? undefined : (id) => this.equipGear(id))],
       (id) => this.audio.play(id),
       this.store,
       fishingBusy,
@@ -378,7 +463,11 @@ export class RiverScene extends Phaser.Scene {
 
     const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
     this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard, () => this.fishing.cancel())
-    this.walker.snapCamera()
+    if (clinic) {
+      this.walker.setAreaScale(1, true)
+      this.walker.changeArea(map.collision, ROOM_LAYER.walkTarget)
+      this.walker.cutTo(0, 60)
+    } else this.walker.snapCamera()
     const walker = this.walker
     this.farmerPin = new FarmerPin(
       this,
@@ -389,32 +478,14 @@ export class RiverScene extends Phaser.Scene {
         walker.recentre()
       },
     )
-    const feedback = new GameFeedback()
-    const space = new ScreenSpace(this, this.map, () => this.player.sprite)
-    const labels = new FloatingLabels(this)
-    new FarmFeel(feedback, {
-      flying: new FlyingIcons(this),
-      labels,
-      stars: new StarReveal(this),
-      levelUp: new LevelUpCelebration(this, {
-        now: () => this.store.now(),
-        hud: this.hud,
-        bag: this.bag,
-        audio: this.audio,
-        farmerFeet: () => space.toScreen(this.player.sprite),
-        hopFarmer: (look) => this.player.hop(look),
-        raiseFarmer: (depth) => this.player.setRaised(depth),
-        garden: () => undefined,
-      }),
-      toast: this.toast,
+    const { feedback, space } = createRiverFeedback(this, {
+      map: this.map,
+      player: this.player,
+      store: this.store,
       hud: this.hud,
       bag: this.bag,
-      bagFullNote: new BagFullNote(this),
-      toolNote: new PaperNote(this, true),
+      toast: this.toast,
       audio: this.audio,
-      screen: () => ({ width: this.scale.width, height: this.scale.height }),
-      farmer: () => space.farmerOnScreen(),
-      payoutFrom: () => space.payoutFrom(),
     })
     const lesson =
       needsFishingLesson(this.store.doc) && this.map.zones.some((zone) => zone.kind === ZONE_KIND.water)
@@ -475,15 +546,51 @@ export class RiverScene extends Phaser.Scene {
         },
       )
     }
+    if (!clinic)
+      this.approach = new TidalPath({
+        scene: this,
+        marsh,
+        store: this.store,
+        room,
+        map: this.map,
+        audio: this.audio,
+        player: this.player,
+        walker,
+        bubbles: this.bubbles,
+        reporter: this.reporter,
+        water: this.water,
+        pins: [this.farmerPin, this.homePin],
+        band: () => ({ top: this.hud.bottom, bottom: this.voice.top }),
+        feedback,
+        space,
+        close: () => {
+          this.bag.close()
+          this.hud.closeMenu()
+          this.bubbles.close()
+          this.fishing.cancel()
+          this.toast.hide()
+        },
+        rescue: () => {
+          this.leaving = true
+          this.scene.start(SCENE_KEY.clinic)
+        },
+      })
+    const canPan = (over: readonly Phaser.GameObjects.GameObject[]) =>
+      !clinic &&
+      !this.blocked &&
+      !this.fishing.ownsTap &&
+      !this.bag.isOpen &&
+      !this.hud.isMenuOpen &&
+      !this.startsOnUi(over)
     this.pan = new CameraPan(
       this,
-      (over) => !this.startsOnUi(over),
+      canPan,
       () => {
         this.walker?.stopFollowing()
         this.bubbles.close()
       },
       this.walker!,
-      (over) => !this.bag.isOpen && !this.hud.isMenuOpen && !this.startsOnUi(over),
+      canPan,
     )
     const onResize = (size: Phaser.Structs.Size) => this.cameras.main.setSize(size.width, size.height)
     this.scale.on(Phaser.Scale.Events.RESIZE, onResize)
@@ -500,6 +607,10 @@ export class RiverScene extends Phaser.Scene {
       Phaser.Input.Events.POINTER_DOWN,
       (pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
         fishingTaps.delete(pointer)
+        if (this.blocked) {
+          fishingTaps.add(pointer)
+          return
+        }
         if (!this.fishing.ownsTap) return
         fishingTaps.add(pointer)
         this.fishing.pointerDown(pointer, over, this.startsOnUi(over))
@@ -550,14 +661,17 @@ export class RiverScene extends Phaser.Scene {
   }
 
   private step(deltaMs: number): void {
-    if (!this.fishing.active) this.walker!.update(deltaMs)
+    this.approach?.advance()
+    if (!this.fishing.active) this.walker!.update(deltaMs, this.blocked)
     this.fishing.update(deltaMs, this.bag.isOpen || this.hud.isMenuOpen)
-    this.farmerPin.update(this.time.now)
-    this.homePin?.update(this.time.now)
-    this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
+    this.farmerPin.update(this.time.now, this.blocked || !!this.clinic)
+    this.homePin?.update(this.time.now, this.blocked)
+    if (!this.approach?.drowning && !this.approach?.leaping && !this.clinic?.care?.isLyingDown)
+      this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.remote.update()
+    this.clinic?.update(deltaMs)
     this.othersFishing.update()
     this.voice.update(performance.now(), deltaMs)
     this.remote.updateNames()
@@ -566,11 +680,21 @@ export class RiverScene extends Phaser.Scene {
     feet[0] = this.player.sprite
     this.remote.appendFeet(feet)
     this.grass.update(feet)
-    this.weather.update(deltaMs, this.store.now(), this.lighting.hour.minute, feet)
+    if (!this.clinic) this.weather.update(deltaMs, this.store.now(), this.lighting.hour.minute, feet)
     this.lighting.update(this.store.now())
-    this.water?.update(deltaMs, { ...this.lighting.hour, ...this.weather.overWater })
-    this.ambient.update(this.lighting.hour, deltaMs)
-    this.weatherSounds.update(deltaMs, this.store.now(), this.lighting.hour.minute)
+    if (!this.clinic) {
+      const weather = this.sky?.reading ? weatherKindOf(this.sky.reading) : 'limpo'
+      const minute = this.lighting.hour.minute
+      this.audio.playMusic(musicAt(this.place === 'brejo' ? BREJO_MUSIC : RIVER_MUSIC, minute))
+      const rings = this.approach?.update(
+        isNightMinute(minute),
+        weather === 'chuva' || weather === 'tempestade',
+        weather === 'tempestade',
+      )
+      this.water?.update(deltaMs, { ...this.lighting.hour, ...this.weather.overWater }, rings)
+      this.ambient.update(this.lighting.hour, deltaMs)
+      this.weatherSounds.update(deltaMs, this.store.now(), minute)
+    }
     this.hud.updateClock(this.lighting.hour, this.sky)
     this.shadows.update(this.lighting.hour.minute, this.lighting.hour)
   }
@@ -583,13 +707,15 @@ export class RiverScene extends Phaser.Scene {
         this.bag.owns(o) ||
         this.gifts.owns(o) ||
         this.farmerPin.owns(o) ||
-        this.homePin?.owns(o) === true,
+        this.homePin?.owns(o) === true ||
+        this.approach?.owns(o) === true ||
+        this.clinic?.owns(o) === true,
     )
   }
 
   /** A tap opens bubbles where it landed, "walk" first; a drag that panned is not a tap. */
   private onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
-    if (this.pan.consumedGesture || this.startsOnUi(over) || this.fishing.ownsTap) return
+    if (this.blocked || this.pan.consumedGesture || this.startsOnUi(over) || this.fishing.ownsTap) return
     if (this.bag.isOpen) {
       this.bag.close()
       return
@@ -603,31 +729,44 @@ export class RiverScene extends Phaser.Scene {
       return
     }
     const tile = worldToTile(worldX, worldY, vec2())
-    if (tile.x < 1 && !doorAt(this.map, tile)) return
-    const target = this.interactions.at(tile, over)
+    if (this.place === 'rio' && (tile.x < 1 || tile.y < 1) && !doorAt(this.map, tile)) return
+    const target =
+      this.clinic && doorAt(this.map, tile)
+        ? this.clinic.exit()
+        : (this.clinic?.care?.among(over) ??
+          this.approach?.at(tile, worldX, worldY) ??
+          this.interactions.at(tile, over))
     if (!target) return
     this.showBubbles(target)
   }
 
   private openNearest(): void {
-    const target = this.interactions.nearest(this.player.position)
+    if (this.blocked) return
+    const near = this.approach?.nearest() ?? this.interactions.nearest(this.player.position)
+    const target =
+      this.clinic && near && doorAt(this.map, near.tile)
+        ? this.clinic.exit()
+        : (this.clinic?.care?.near(this.player.position) ?? near)
     if (!target) return
     this.showBubbles(target)
   }
 
-  /** Only walking, the way home and fishing: the scenery has nothing to do here. */
   private showBubbles(target: Interactable): void {
     const actions = target.actions.filter((action) => RIVER_ACTIONS.has(action))
     if (actions.length === 0) return
-    this.bubbles.show({ ...target, actions })
+    if (actions.includes(ACTION.travel) && this.approach && !this.approach.canTravel(target.target)) return
+    this.bubbles.show({ ...target, actions }, {}, this.approach?.extras(target) ?? this.clinic?.care?.extras(target))
     this.audio.play(SOUND.bubbles)
   }
 
   private onAction(choice: ChosenAction) {
     this.audio.play(SOUND.tap)
     this.fishing.cancel()
+    if (this.blocked || this.clinic?.care?.choose(choice)) return
     if (choice.action === ACTION.walk) this.walker?.walkTo(choice.tile.x, choice.tile.y)
-    else if (choice.action === ACTION.travel) this.goThrough(doorOfTarget(this.map, choice.target))
+    else if (choice.action === ACTION.gather && choice.pieceId !== undefined) this.approach?.gather(choice.pieceId)
+    else if (choice.action === ACTION.travel || choice.action === ACTION.enter)
+      this.goThrough(doorOfTarget(this.map, choice.target))
     else if (choice.action === ACTION.fish) {
       const walker = this.walker
       if (!walker) return
@@ -658,18 +797,35 @@ export class RiverScene extends Phaser.Scene {
     else if (state === FISHING_STATE.reeling) player.loopWork(CHARACTER_CYCLE.fish)
     else if (state === FISHING_STATE.idle) player.endWork()
   }
+  /** What is asked next is judged where the farmer stands now. */
+  private reportPosition() {
+    this.reporter.report(this.player.position, this.player.facing, false)
+    this.reporter.flush()
+  }
   private goThrough(door: MapDoor | undefined) {
     const room = this.room
     if (!door || !room) return
     const centre = doorCentre(door)
     this.walker?.walkTo(centre.x, centre.y, () => {
-      this.reporter.report(this.player.position, this.player.facing, false)
+      this.reportPosition()
       void requestTravel(room, door.name).then((mapId) => {
         if (room !== this.room || !this.scene.isActive()) return
+        if (this.approach?.drowning) return
         if (!mapId) return this.audio.play(SOUND.denied)
         this.leaving = true
         fadeToMap(this, mapId)
       })
     })
+  }
+}
+
+export class BrejoScene extends RiverScene {
+  constructor() {
+    super('brejo')
+  }
+}
+export class ClinicScene extends RiverScene {
+  constructor() {
+    super('clinica')
   }
 }

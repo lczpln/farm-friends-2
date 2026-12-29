@@ -1,0 +1,60 @@
+{
+ "id": "brejo-sapo-canto-3",
+ "label": "Sapo • Canto 3",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "sapo",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "c": "@folha-clara",
+     "d": "@folha-clara+1",
+     "e": "@folha-clara+2",
+     "y": "@palha+1",
+     "u": "@algodao",
+     "x": "@contorno",
+     "p": "@pinho-1",
+     "m": "@folha-fria-1",
+     "h": "@capacho+2",
+     "w": "@algodao-1",
+     "b": "@folha-fria",
+     "t": "@capacho"
+    },
+    "rows": [
+     "..........ccc......ccc...",
+     ".........cdeeec..cdeeec..",
+     "........ceyyyyecceyyyec..",
+     "........ceyuuxyecyuxxyc..",
+     ".......cdeyxxxyedyxxxyc..",
+     ".......cddxxxxdecdxxxdc..",
+     ".......cceyyyyedddyycdcc.",
+     ".......ccdddeeeeeedcdeec.",
+     ".......dddddeeeeeeepccpc.",
+     ".......cccccccccdddddedmc",
+     "......cccdccppmmmmmmmmmp.",
+     "....ccdcddccmmppppppyp...",
+     "...cdeeedddccdceehhhhey..",
+     "..cccccdccddcchhwhhhhhyh.",
+     ".cdeeedcdcccccccuwhhhhyy.",
+     "cdeeddcccccdeedcwwhhhhyyy",
+     "cddcdccccccdeddchhhyhhyyy",
+     "cddcccbmcmpccddchhhhhhhy.",
+     "cccbbcbbbpmbccbmhhhhhhyt.",
+     "bmmmcbccm.mbccbthhhhyyt..",
+     ".mppmmmpm.mbccb.tttttt...",
+     "..mmccccm..mmcccmbb.bbb..",
+     "..cddcccb..ccddccc.......",
+     "..cc.cccc..ccc.cccc......"
+    ]
+   }
+  }
+ ]
+}

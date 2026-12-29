@@ -1,0 +1,37 @@
+{
+ "id": "brejo-fogo-3",
+ "label": "Rabo de fogo",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "cor",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "o": "@madeira-1",
+     "y": "@palha",
+     "a": "@madeira+2",
+     "g": "@milho+1",
+     "h": "@janela"
+    },
+    "rows": [
+     "..o....",
+     "..yao..",
+     ".oygyo.",
+     "oyghgyo",
+     "ayghhya",
+     "oygggyo",
+     "..oao.."
+    ]
+   }
+  }
+ ]
+}

@@ -8,7 +8,17 @@ import type { KeyboardDirection } from '../input/KeyboardDirection'
 import { tapsOnly } from '../input/tapsOnly'
 import { keepScreensFixed } from '../view/keepScreensFixed'
 import { clampZoom, pivotShift } from '../view/worldZoom'
+import { prefersReducedMotion } from '../ui/kit/feel'
 import { PixelCamera, type ViewStretch } from '../view/PixelCamera'
+
+export function createWalkTarget(scene: Phaser.Scene, depth: number = DEPTH.groundMarkers) {
+  return scene.add.image(0, 0, WALK_TARGET_KEY).setDepth(depth).setVisible(false)
+}
+
+export function showWalkTarget(image: Phaser.GameObjects.Image, destination: Vec2, scale = 1, lift = 0) {
+  const at = tileToWorld(destination.x, destination.y, vec2())
+  image.setPosition(at.x * scale, (at.y - lift) * scale).setVisible(true)
+}
 
 const preferences = new WeakMap<Phaser.Game, number>()
 
@@ -22,7 +32,6 @@ export class WorldWalker {
   private readonly view: PixelCamera
   private onArrival: (() => void) | undefined
   private readonly keyDirection = vec2()
-  private readonly scratch = vec2()
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -36,7 +45,7 @@ export class WorldWalker {
     tapsOnly(scene)
     scene.cameras.main.setZoom(preferences.get(scene.game) ?? 1)
     this.view = new PixelCamera(scene.cameras.main)
-    this.walkTarget = scene.add.image(0, 0, WALK_TARGET_KEY).setDepth(DEPTH.groundMarkers).setVisible(false)
+    this.walkTarget = createWalkTarget(scene)
   }
 
   private indoors = false
@@ -50,6 +59,10 @@ export class WorldWalker {
   changeArea(grid: CollisionGrid, depth: number) {
     this.cancelArrival()
     this.walkTarget.setVisible(false).setDepth(depth)
+    this.setCollision(grid)
+  }
+  /** An evolving walkable area (a rising tide) preserves any path still on dry ground. */
+  setCollision(grid: CollisionGrid) {
     this.collision = grid
     this.player.setCollision(grid)
   }
@@ -85,10 +98,12 @@ export class WorldWalker {
     this.player.walkPath(path)
     if (viewFollows) this.follow()
     const destination = path[path.length - 1]!
-    tileToWorld(destination.x, destination.y, this.scratch)
-    this.walkTarget
-      .setPosition(this.scratch.x * this.player.areaScale, this.scratch.y * this.player.areaScale)
-      .setVisible(true)
+    showWalkTarget(
+      this.walkTarget,
+      destination,
+      this.player.areaScale,
+      this.player.groundRise?.(destination.x, destination.y),
+    )
     return true
   }
 
@@ -176,6 +191,23 @@ export class WorldWalker {
   /** The view is on a world point at once (behind a dark screen), and stays there until a recentre. */
   cutTo(x: number, y: number): void {
     this.view.follow({ x, y })
+  }
+
+  /** The view comes close to a world point, for a small scene worth seeing well, until `stepBack`. */
+  closeUp(at: Vec2, zoom: number, ms: number): void {
+    const camera = this.scene.cameras.main
+    if (prefersReducedMotion()) {
+      camera.setZoom(zoom)
+      return this.cutTo(at.x, at.y)
+    }
+    this.view.glideTo(at, ms)
+    this.scene.tweens.add({ targets: camera, zoom, duration: ms, ease: 'Cubic.easeInOut' })
+  }
+
+  /** Back on the player from as far as they had chosen, at once (behind a dark screen). */
+  stepBack(): void {
+    this.scene.cameras.main.setZoom(preferences.get(this.scene.game) ?? 1)
+    this.snapCamera()
   }
 
   /** The view glides to where a road leaves the map (a tap on its pin), with the road in sight above its end. */

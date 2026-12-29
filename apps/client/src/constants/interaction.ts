@@ -54,6 +54,8 @@ export const ACTION = {
   /** Pick up dry twigs or local finds by hand. */
   gather: 'gather',
   talk: 'talk',
+  /** Wilso's paid session, once a day (#880). */
+  acupuncture: 'acupuncture',
   tip: 'tip',
   forecast: 'forecast',
   fishingShop: 'fishing-shop',
@@ -250,6 +252,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   mine: 'Quebrar',
   gather: 'Catar',
   talk: 'Conversar',
+  acupuncture: 'Acupuntura',
   tip: 'Dica',
   forecast: 'Como vai o tempo?',
   'fishing-shop': 'Loja',
@@ -334,6 +337,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   mine: 'ferramenta-picareta',
   gather: 'mao-catar',
   talk: 'conversar',
+  acupuncture: 'acupuntura',
   tip: 'ferramenta-vara',
   forecast: 'nublado-dia',
   'fishing-shop': 'moeda',

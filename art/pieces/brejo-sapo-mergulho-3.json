@@ -1,0 +1,38 @@
+{
+ "id": "brejo-sapo-mergulho-3",
+ "label": "Sapo • Mergulho 3",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "sapo",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "c": "@folha-clara",
+     "d": "@folha-clara+1",
+     "m": "@folha-fria-1",
+     "b": "@folha-fria"
+    },
+    "rows": [
+     "cc..cc.......",
+     "cccccc.......",
+     ".cdcdc.....cc",
+     "..cddc....ccc",
+     "..mcdcc..cbbc",
+     "...mddcccbbbm",
+     "...mcccbdccbm",
+     "....mbdccddcc",
+     "....mmccddccc",
+     ".....mmmmmbb."
+    ]
+   }
+  }
+ ]
+}

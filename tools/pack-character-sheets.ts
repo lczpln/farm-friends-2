@@ -15,6 +15,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PNG } from 'pngjs'
+import { cutHorseFronts } from './lib/horseFront'
 
 const MAX_ATLAS_WIDTH = 2048
 const RGBA_BYTES = 4
@@ -339,6 +340,7 @@ export function packCharacterSheets(clientAssetsDir: string): PackSheetsSummary 
 
     const atlasSheets = atlasPaths.map((path) => JSON.parse(readFileSync(path, 'utf8')) as AsepriteHashSheet)
     const sources = texturePaths.map((path) => PNG.sync.read(readFileSync(path)))
+    for (const source of sources) cutHorseFronts(source, atlasSheets[0]!)
     const packed = packCharacterSheetGroup(sources, atlasSheets)
     const visitor = atlasPaths.indexOf(join(clientAssetsDir, 'personagens/et-bilu.json'))
     if (visitor >= 0) restoreVisitorCell(packed.sheets[visitor]!)

@@ -11,6 +11,8 @@ export const MATERIAL_ID = {
   pinhao: FORAGE.serra,
   cogumelo: FORAGE.mata,
   argila: FORAGE.rio,
+  taboa: 'taboa',
+  aguape: 'aguape',
   /** Split firewood from trees and stumps (the machado). */
   lenha: 'lenha',
   /** Cut tall grass from the weeds (the foice). */
@@ -35,4 +37,6 @@ export const MATERIALS: readonly MaterialSheet[] = [
   { id: FORAGE.serra, name: 'Pinhão', sellPrice: 5 },
   { id: FORAGE.mata, name: 'Cogumelo', sellPrice: 5 },
   { id: FORAGE.rio, name: 'Argila', sellPrice: 5 },
+  { id: MATERIAL_ID.taboa, name: 'Tabôa', sellPrice: 5 },
+  { id: MATERIAL_ID.aguape, name: 'Flor de aguapé', sellPrice: 10 },
 ]

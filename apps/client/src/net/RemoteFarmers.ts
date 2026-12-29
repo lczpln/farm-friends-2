@@ -67,6 +67,7 @@ export const farmCyclesOf =
 export const forestCyclesOf = (): readonly CharacterCycle[] => [CHARACTER_CYCLE.chop, CHARACTER_CYCLE.plant]
 export const mineCyclesOf = (): readonly CharacterCycle[] => [CHARACTER_CYCLE.mine]
 export const riverCyclesOf = (): readonly CharacterCycle[] => FISHING_CYCLES
+export const clinicCyclesOf = (): readonly CharacterCycle[] => [CHARACTER_CYCLE.lieDown, CHARACTER_CYCLE.wake]
 
 /** A cycle that loops turned to a point of the ground (tiles). */
 export interface AimedCycle {
@@ -226,6 +227,11 @@ export class RemoteFigure {
     this.doll.playOnce(cycle, this.swingFacing)
   }
 
+  /** Whether they are drawn at a swing: one told while they were still on their way starts as they get there. */
+  get isSwinging(): boolean {
+    return this.lastDrawnAt < this.swingEndsAt
+  }
+
   /** Holds the frame on show this long (the pause on a blow that lands), then the cycle goes on. */
   holdPose(ms: number): void {
     this.doll.hold(this.sprite.scene, ms)
@@ -306,6 +312,10 @@ export class RemoteFigure {
 export interface RemoteFarmersParts extends DeedsParts {
   /** How players come and go while the map is on screen; without it they appear and vanish at once. */
   comings?: FigureComings
+  /** A local transition can leave the room connected after this player has left the map. */
+  hideOthers?: () => boolean
+  /** Someone the map does not show for now: they come into view where they next stand. */
+  hides?: (view: FarmerView) => boolean
   /**
    * What a player on this map is mostly seen doing besides standing and walking: its drawings load as they arrive. Any
    * other thing they do loads the first time.
@@ -347,9 +357,10 @@ export class RemoteFarmers {
     const farmers = (this.room.state as { farmers?: Map<string, FarmerView> }).farmers
     if (!farmers) return
     const localArea = farmers.get(this.room.sessionId)?.area
+    const hidden = this.parts.hideOthers?.()
     this.present.clear()
     farmers.forEach((view, sessionId) => {
-      if (sessionId === this.room.sessionId || view.area !== localArea) return
+      if (hidden || sessionId === this.room.sessionId || view.area !== localArea || this.parts.hides?.(view)) return
       this.present.add(sessionId)
       let farmer = this.farmers.get(sessionId) ?? this.cameBack(sessionId, view.playerId, farmers)
       if (!farmer) {

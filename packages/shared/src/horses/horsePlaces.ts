@@ -11,6 +11,9 @@ const HORSE_ENTERS: Readonly<Record<MapId, boolean>> = {
   [MAP_ID.morro]: true,
   [MAP_ID.river]: true,
   [MAP_ID.mine]: false,
+  // The marsh floods: whoever is on the boards when the water comes up is carried off, and a horse would not be.
+  [MAP_ID.brejo]: false,
+  [MAP_ID.clinic]: false,
   [INTERIOR_MAP.house]: false,
   [INTERIOR_MAP.coop]: false,
   [INTERIOR_MAP.barn]: false,

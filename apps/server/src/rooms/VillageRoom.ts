@@ -709,6 +709,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       client.userData,
       farmer,
       message,
+      { now: this.deps.now() },
     )
     this.answerDoor(client, reply)
   }

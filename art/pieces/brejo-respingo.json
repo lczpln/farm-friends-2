@@ -1,0 +1,47 @@
+{
+ "id": "brejo-respingo",
+ "label": "Mergulho",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "cor",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "g": "@agua-brilho+1",
+     "w": "@agua-brilho+3",
+     "z": "@couve-1",
+     "d": "@couve+3",
+     "a": "@couve-1"
+    },
+    "rows": [
+     "...........gg...............",
+     "..........gwg......g........",
+     "...........gg.....gg........",
+     "....gg.............g........",
+     "....wg........gg............",
+     ".....g..g.....ggg.......gg..",
+     ".......gg.....gwg.......gg..",
+     ".......gwg.....gz...g.......",
+     "..gg...ggw.....gdg.gg.......",
+     "..gg....ggg...ggggggg...gg..",
+     "...ggg..dggd..gwwgggg..gg...",
+     "....dgg..ggggggggggg..gg....",
+     ".....dggdggggggdgggdgggdgg..",
+     "..gddgggggggdggddggggdggggdd",
+     "..ggddddddddzzaazzzddgdgggd.",
+     ".....dgggddddddzzdddggggd...",
+     "........dggggggggggggg......"
+    ]
+   }
+  }
+ ]
+}

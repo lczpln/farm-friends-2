@@ -1,5 +1,7 @@
 /** Selling, orders, gifts, donations, the village and the bag, read from the village and economy rules. */
 import {
+  ACUPUNCTURE,
+  acupuncturePrice,
   CHEST_STEPS,
   DONATION_AMOUNTS,
   GIFT,
@@ -48,7 +50,18 @@ export const villageFacts = {
   goldenBook: GOLDEN_BOOK,
   crate: SEED_CRATE,
   bag: INVENTORY,
+  acupuncture: ACUPUNCTURE,
 } as const
+
+/** What a session of acupuncture costs, by the Nível from which each price holds. */
+export function acupunctureRows(): { level: number; price: number }[] {
+  const rows: { level: number; price: number }[] = []
+  for (let level = FIRST_LEVEL; level <= LAST_LEVEL; level++) {
+    const price = acupuncturePrice(level)
+    if (price !== rows.at(-1)?.price) rows.push({ level, price })
+  }
+  return rows
+}
 
 /** The Baú's slots: the ones it starts with, then each step paid (#409). */
 export function chestRows(): { level: number; slots: number; price: number }[] {

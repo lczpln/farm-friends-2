@@ -1,0 +1,67 @@
+{
+ "id": "brejo-boitata",
+ "label": "Boitatá do Brejo",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "cor",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "o": "@madeira-1",
+     "a": "@madeira+2",
+     "y": "@palha",
+     "g": "@milho+1",
+     "h": "@janela",
+     "w": "@janela+1",
+     "i": "@algodao+1",
+     "u": "@laranja+1",
+     "r": "@fruta-2",
+     "x": "@telhado-2",
+     "s": "@terra-molhada-3"
+    },
+    "rows": [
+     "..................oo.........................",
+     "........oo.........aoo.......................",
+     ".........oao.......oayo......................",
+     "...o......oaao......aygo.....................",
+     "....oo.....aygao....ayhyaoo..................",
+     "....oaoo...ayhyyooooayghgyaoo................",
+     "..o..oyyaooayghgyayyghhhgggyaoo..............",
+     "..oa..oyghyyghhhghhhhwihhhggggyaoo...........",
+     "...oaaoyghhhwwwwwwhggggggghhhwgggya..........",
+     "....oyyghhwwhhgggyyaaaooaaayyyghhhyya........",
+     ".....oyghhhgggyyaoooooooooaaauugghhghya......",
+     "..oaooyghggyaaaorrxxxxxxrrooyyyghggaagyaaa...",
+     "...oyyghgyyygooxxggyysyyxxrooaaaaaayyggggya..",
+     "....oyghggggyaoxgwgyysgyyxroayygyaayhhhgggya.",
+     "..ooayghhygyyroxygyyysgyxxroyyyyyaaaayysyyga.",
+     ".oayghwhhgyaaoroxyyyyyyyxroaaaaaaooaaaosragya",
+     "..oyghhhgyaaoaorrxxxxxxxrooooooaaaaaaayyyyya.",
+     "ooyghhgghgyaaaaoorroooorrxrrrrooaaaaaaaoooor.",
+     "oyghgghghggyaaygggyaaaaaorxxxxrrrrrrrxxxxxr..",
+     "ayhggghwgghhggghhhghhgggggyyyaooooorrrrrrr...",
+     "yhhgggggghhhhggggghhhwwwwhgggggggygggggya....",
+     "yhhggggghggyhhggygghhgggghhhhhhhgggggyaoo....",
+     "yghggghhghgygggyyyyyyyyyyyyyyygghgyyaaao.....",
+     "oyggggghghgyyyyyyyaaaaaaaaaaayyyyaaooo.......",
+     ".ayggghghgyyyyaooooorrrroooooooooo...........",
+     "..oyghhhgyyyaooroooo.........................",
+     "...oyghgyyaooo...............................",
+     "..ooyggyyaoo.................................",
+     "..oygyyaoo...................................",
+     "..oyyaoo.....................................",
+     ".oaoo........................................"
+    ]
+   }
+  }
+ ]
+}

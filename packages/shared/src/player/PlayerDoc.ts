@@ -30,7 +30,7 @@ import type { LetterKind, UnlockId } from '../mail/letters'
 import type { TheftScene } from '../village/theftLetters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 43
+export const PLAYER_DOC_VERSION = 45
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -48,6 +48,14 @@ export interface PlayerDoc {
   farm: FarmInfo
   /** Where the character was when they left; sleeping in bed is in `energy.sleep`. */
   location: Location
+  /** Time of entry is saved so a flood during a disconnect cannot be skipped at the next low tide. */
+  brejoEnteredAt?: EpochMs
+  /** Personal respawn times by permanent node id. */
+  brejoGathered?: Record<number, EpochMs>
+  /** A v43 receipt without pending has already been paid at the flood. */
+  rescue?: { charge: number; fromRiver?: boolean; pending?: true }
+  /** The Brasília day (`brazilDay`) of the last acupuncture session (#880); absent before the first one. */
+  acupunctureDay?: number
   progress: LevelProgress
   wallet: Wallet
   energy: EnergyState

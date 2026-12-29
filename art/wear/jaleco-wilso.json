@@ -1,0 +1,696 @@
+{
+ "id": "jaleco-wilso",
+ "label": "Jaleco do Wilso",
+ "slot": "apron",
+ "layer": 4,
+ "drawn": [
+  {
+   "height": 48,
+   "legend": {
+    "o": "@ferro-3",
+    "s": "@ferro+2",
+    "m": "@algodao-3",
+    "l": "@algodao-1",
+    "w": "@algodao",
+    "h": "@algodao+1",
+    "b": "@rocha-funda",
+    "k": "@rocha-funda-1",
+    "v": "@ardosia",
+    "a": "@ardosia+1"
+   },
+   "views": {
+    "down": {
+     "anchor": [
+      8,
+      -8
+     ],
+     "rows": [
+      "..mwo......owm..",
+      ".mwhho....ohhwm.",
+      ".whhhmbkkbmhhwl.",
+      ".lwhhlbkkblhwll.",
+      ".lmslwmbkmwlmsl.",
+      ".lwshwobkowhswm.",
+      ".lwhhmobkomhhwm.",
+      ".lwhhmobkomwhlm.",
+      ".lwwlhobkomwwlm.",
+      ".lwwlobbkkomwvm.",
+      ".lhwlobbbkomaam.",
+      ".lhwlobbbkomllm.",
+      ".lhwlobbkkomllm.",
+      ".lhwlobbkkomllm.",
+      ".lhwlobkkkomllm.",
+      ".lhwlobkkkomllm.",
+      "olwwlobkkkomllmo",
+      "olwwlokkkkomllmo",
+      "omllmo.....ommso",
+      ".oooo.......ooo."
+     ]
+    },
+    "down-left": {
+     "anchor": [
+      8,
+      -8
+     ],
+     "rows": [
+      ".om...mwlmo..",
+      "mlo...hhwwmo.",
+      "whobkmhhhwwlm",
+      "whobkkwhhwwlm",
+      "mlobkkwhmmlm.",
+      "mmobkkmmswlm.",
+      ".wobkkohwwlm.",
+      ".lobkkohwwlm.",
+      ".lobkkohwlvw.",
+      ".lobbkowwvam.",
+      ".lobbkowwmml.",
+      ".lobbkowllm..",
+      ".lobbkowlwm..",
+      ".lobkkowlwm..",
+      ".lobkkowlwm..",
+      ".lobkkowlwm..",
+      ".lokkkowlwm..",
+      ".lokkkowlwm..",
+      ".mokkkowlmso.",
+      ".oo...ooooo.."
+     ]
+    },
+    "left": {
+     "anchor": [
+      6,
+      -7
+     ],
+     "rows": [
+      "...mo.....mmo",
+      "..omho...mlwo",
+      ".olhhhlmmlwlo",
+      ".lhhwllwwwwm.",
+      ".lhwlllwhwlm.",
+      ".mlhwwlwwllm.",
+      ".mlwwllwwllm.",
+      ".mlwwmmwwllm.",
+      ".mlwwmmwwllm.",
+      ".mlw....wllm.",
+      ".mlw....wllm.",
+      ".mlw....wllm.",
+      ".mlw....wllm.",
+      ".mlw....wllm.",
+      ".mlw....wllm.",
+      "omww....wllmo",
+      "olww....wllmo",
+      "olww....wllmo",
+      "omml....lmmso",
+      ".oo......ooo."
+     ]
+    },
+    "up-left": {
+     "anchor": [
+      4,
+      -8
+     ],
+     "rows": [
+      "....o...omo..",
+      "...l..olhhmo.",
+      "..ohhwwwwlmo.",
+      "..mmlwhwwllm.",
+      "..wllmmmllllm",
+      "..mwwwwlwwlm.",
+      "..mwwwllwwlm.",
+      "..mwwwllwwlm.",
+      "..mwwwllwwlm.",
+      "..mwwwllwwlm.",
+      "..mwwwllwwlm.",
+      "..mwwwllwwlm.",
+      "..mwwwllwwlm.",
+      "..mwwwllwwlm.",
+      "..mwwwllwwlm.",
+      "..mwwwllwwlm.",
+      ".olwwwllwwlmo",
+      ".olwwwllwwlmo",
+      ".omllmmlmmso.",
+      "..ooo..oooo.."
+     ]
+    },
+    "up": {
+     "anchor": [
+      8,
+      -8
+     ],
+     "rows": [
+      "..omo......omo..",
+      ".olhhm....lhwmo.",
+      ".ohhhhhhwwwwwmo.",
+      ".lmmlhhhhwwlmml.",
+      ".lwlhmmmmmmlllm.",
+      ".lwwwwwlwwwwllm.",
+      ".lwhwwwlwwwlllm.",
+      ".lwhwwwlwwwlllm.",
+      ".lwlhwwlwwwlllm.",
+      ".lwlwwwlwwwlllm.",
+      ".lwlwwwlwwwlllm.",
+      ".lwlhwwlwwwlllm.",
+      ".lwlhwwlwwwlllm.",
+      ".lwlhwwlwwwlllm.",
+      ".lwlhwwlwwwlllm.",
+      ".lwlhwwlwwwlllm.",
+      "olwlhwwlwwwlllmo",
+      "olwlhwwlwwwlllmo",
+      "omllllmm.mmllmso",
+      ".oooooo...ooooo."
+     ]
+    },
+    "up-right": {
+     "anchor": [
+      9,
+      -8
+     ],
+     "rows": [
+      "..omo...o....",
+      ".omhhlo..l...",
+      ".omlwwwwhho..",
+      ".mllwwhwlmm..",
+      "mllllmmmllw..",
+      ".mlwwlwwwwm..",
+      ".mlwwllwwwm..",
+      ".mlwwllwwwm..",
+      ".mlwwllwwwm..",
+      ".mlwwllwwwm..",
+      ".mlwwllwwwm..",
+      ".mlwwllwwwm..",
+      ".mlwwllwwwm..",
+      ".mlwwllwwwm..",
+      ".mlwwllwwwm..",
+      ".mlwwllwwwm..",
+      "omlwwllwwwlo.",
+      "omlwwllwwwlo.",
+      ".osmmlmmllmo.",
+      "..oooo..ooo.."
+     ]
+    },
+    "right": {
+     "anchor": [
+      7,
+      -7
+     ],
+     "rows": [
+      "omm.....om...",
+      "owlm...ohmo..",
+      "olwlmmlhhhlo.",
+      ".mwwwwllwhhl.",
+      ".mlwhwlllwhl.",
+      ".mllwwlwwhlm.",
+      ".mllwwllwwlm.",
+      ".mllwwmmwwlm.",
+      ".mllwwmmwwlm.",
+      ".mllw....wlm.",
+      ".mllw....wlm.",
+      ".mllw....wlm.",
+      ".mllw....wlm.",
+      ".mllw....wlm.",
+      ".mllw....wlm.",
+      "omllw....wwmo",
+      "omllw....wwlo",
+      "omllw....wwlo",
+      "osmml....lmmo",
+      ".ooo......oo."
+     ]
+    },
+    "down-right": {
+     "anchor": [
+      5,
+      -8
+     ],
+     "rows": [
+      "..omlwm...mo.",
+      ".omwwhh...olm",
+      "mlwwhhhmkbohw",
+      "mlwwhhwkkbohw",
+      ".mlmmhwkkbolm",
+      ".mlwsmmkkbomm",
+      ".mlwwhokkbow.",
+      ".mlwwhokkbol.",
+      ".wvlwhokkbol.",
+      ".mavwwokbbol.",
+      ".lmmwwokbbol.",
+      "..mllwokbbol.",
+      "..mwlwokbbol.",
+      "..mwlwokkbol.",
+      "..mwlwokkbol.",
+      "..mwlwokkbol.",
+      "..mwlwokkkol.",
+      "..mwlwokkkol.",
+      ".osmlwokkkom.",
+      "..ooooo...oo."
+     ]
+    }
+   },
+   "swap": {
+    "walk": {
+     "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "views": {
+      "left": {
+       "anchor": [
+        6,
+        -7
+       ],
+       "rows": [
+        "...mo.....mmo",
+        "..omho...mlwo",
+        ".olhhhlmmlwlo",
+        ".lhhwllwwwwm.",
+        ".lhwlllwhwlm.",
+        ".mlhwwlwwllm.",
+        ".mlwwllwwllm.",
+        ".............",
+        ".............",
+        ".............",
+        ".............",
+        ".............",
+        ".............",
+        ".............",
+        ".............",
+        ".............",
+        ".............",
+        ".............",
+        ".............",
+        "............."
+       ]
+      },
+      "right": {
+       "anchor": [
+        7,
+        -7
+       ],
+       "rows": [
+        "omm.....om...",
+        "owlm...ohmo..",
+        "olwlmmlhhhlo.",
+        ".mwwwwllwhhl.",
+        ".mlwhwlllwhl.",
+        ".mllwwlwwhlm.",
+        ".mllwwllwwlm.",
+        ".............",
+        ".............",
+        ".............",
+        ".............",
+        ".............",
+        ".............",
+        ".............",
+        ".............",
+        ".............",
+        ".............",
+        ".............",
+        ".............",
+        "............."
+       ]
+      },
+      "down-left": {
+       "anchor": [
+        8,
+        -8
+       ],
+       "rows": [
+        ".om...mwlmo..",
+        "mlo...hhwwmo.",
+        "whobkmhhhwwlm",
+        "whobkkwhhwwlm",
+        "mlobkkwhmmlm.",
+        "mmobkkmmswlm.",
+        ".wobkkoh.....",
+        ".lobkkoh.....",
+        ".lobkkoh.....",
+        ".lobbkow.....",
+        ".lobbkow.....",
+        ".lobbkow.....",
+        ".lobbkow.....",
+        ".lobkkow.....",
+        ".lobkkow.....",
+        ".lobkkow.....",
+        ".lokkkow.....",
+        ".lokkkow.....",
+        ".mokkkow.....",
+        ".oo...oo....."
+       ]
+      },
+      "down-right": {
+       "anchor": [
+        5,
+        -8
+       ],
+       "rows": [
+        "..omlwm...mo.",
+        ".omwwhh...olm",
+        "mlwwhhhmkbohw",
+        "mlwwhhwkkbohw",
+        ".mlmmhwkkbolm",
+        ".mlwsmmkkbomm",
+        ".....hokkbow.",
+        ".....hokkbol.",
+        ".....hokkbol.",
+        ".....wokbbol.",
+        ".....wokbbol.",
+        ".....wokbbol.",
+        ".....wokbbol.",
+        ".....wokkbol.",
+        ".....wokkbol.",
+        ".....wokkbol.",
+        ".....wokkkol.",
+        ".....wokkkol.",
+        ".....wokkkom.",
+        ".....oo...oo."
+       ]
+      },
+      "up-left": {
+       "anchor": [
+        4,
+        -8
+       ],
+       "rows": [
+        "....o...omo..",
+        "...l..olhhmo.",
+        "..ohhwwwwlmo.",
+        "..mmlwhwwllm.",
+        "..wllmmmllllm",
+        "..mwwwwlwwlm.",
+        "..mwwwllwwlm.",
+        ".....wllwwlm.",
+        ".....wllwwlm.",
+        ".....wllwwlm.",
+        ".....wllwwlm.",
+        ".....wllwwlm.",
+        ".....wllwwlm.",
+        ".....wllwwlm.",
+        ".....wllwwlm.",
+        ".....wllwwlm.",
+        ".....wllwwlm.",
+        ".....wllwwlm.",
+        ".....mmlmmso.",
+        ".......oooo.."
+       ]
+      },
+      "up-right": {
+       "anchor": [
+        9,
+        -8
+       ],
+       "rows": [
+        "..omo...o....",
+        ".omhhlo..l...",
+        ".omlwwwwhho..",
+        ".mllwwhwlmm..",
+        "mllllmmmllw..",
+        ".mlwwlwwwwm..",
+        ".mlwwllwwwm..",
+        ".mlwwllw.....",
+        ".mlwwllw.....",
+        ".mlwwllw.....",
+        ".mlwwllw.....",
+        ".mlwwllw.....",
+        ".mlwwllw.....",
+        ".mlwwllw.....",
+        ".mlwwllw.....",
+        ".mlwwllw.....",
+        ".mlwwllw.....",
+        ".mlwwllw.....",
+        ".osmmlmm.....",
+        "..oooo......."
+       ]
+      }
+     }
+    },
+    "deitar": {
+     "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "views": {
+      "down": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "down-left": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "left": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "up-left": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "up": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "up-right": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "right": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "down-right": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      }
+     }
+    },
+    "acordar": {
+     "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "views": {
+      "down": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "down-left": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "left": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "up-left": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "up": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "up-right": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "right": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "down-right": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      }
+     }
+    },
+    "deitar-rede": {
+     "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "views": {
+      "down": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "down-left": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "left": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "up-left": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "up": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "up-right": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "right": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      },
+      "down-right": {
+       "anchor": [
+        0,
+        0
+       ],
+       "rows": [
+        "."
+       ]
+      }
+     }
+    }
+   }
+  }
+ ],
+ "note": "Open white clinic coat and black T-shirt. Wear over camisa@branca so the animated sleeves follow the arms."
+}

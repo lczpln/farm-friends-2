@@ -1,6 +1,8 @@
 /** Weeds, rocks and trees, read from the wild sheets and the tree rules. */
 import {
   BIOMES,
+  BREJO_NODES,
+  BREJO_SPOT,
   FORAGE,
   BIG_ROCK_PICKAXE_TIER,
   BIG_TREE_AXE_TIER,
@@ -18,6 +20,7 @@ import {
   WILD_FRAME,
   wildSheetOf,
   stumpRegrowMs,
+  spotOf,
   type WildTool,
 } from '@ff2/shared'
 
@@ -76,6 +79,7 @@ export const materialRows = () =>
       .filter((row) => row.dropId === material.id)
       .map((row) => row.key),
     biome: BIOMES.find((biome) => FORAGE[biome] === material.id),
+    gatheredAt: BREJO_NODES.some((node) => node.itemId === material.id) ? spotOf(BREJO_SPOT).name : undefined,
   }))
 
 /** Each tree's seed: the size of its tree and when it grows, against its stump left in the ground. */

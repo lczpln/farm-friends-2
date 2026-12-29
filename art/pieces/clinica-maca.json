@@ -1,0 +1,561 @@
+{
+ "id": "clinica-maca",
+ "label": "Maca de exame do Wilso",
+ "footprint": false,
+ "density": 2,
+ "shadow": true,
+ "parts": [
+  {
+   "id": "sapatas",
+   "material": "@ardosia",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -65,
+       3,
+       -29
+      ],
+      "size": [
+       10,
+       7,
+       10
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       -65,
+       3,
+       29
+      ],
+      "size": [
+       10,
+       7,
+       10
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       65,
+       3,
+       -29
+      ],
+      "size": [
+       10,
+       7,
+       10
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       65,
+       3,
+       29
+      ],
+      "size": [
+       10,
+       7,
+       10
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "pes",
+   "material": "@agua-brilho",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -65,
+       18,
+       -29
+      ],
+      "size": [
+       8,
+       27,
+       8
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       -65,
+       18,
+       29
+      ],
+      "size": [
+       8,
+       27,
+       8
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       65,
+       18,
+       -29
+      ],
+      "size": [
+       8,
+       27,
+       8
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       65,
+       18,
+       29
+      ],
+      "size": [
+       8,
+       27,
+       8
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.035
+   }
+  },
+  {
+   "id": "travessas",
+   "material": "@ardosia",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -65,
+       13,
+       0
+      ],
+      "size": [
+       5,
+       5,
+       59
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       65,
+       13,
+       0
+      ],
+      "size": [
+       5,
+       5,
+       59
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.12
+   }
+  },
+  {
+   "id": "tubo",
+   "material": "@agua-brilho",
+   "shape": {
+    "solid": "box",
+    "at": [
+     0,
+     13,
+     0
+    ],
+    "size": [
+     135,
+     6,
+     5
+    ]
+   },
+   "values": {
+    "brightness": -0.05
+   }
+  },
+  {
+   "id": "suporte",
+   "material": "@ardosia",
+   "shape": {
+    "solid": "box",
+    "at": [
+     0,
+     29,
+     0
+    ],
+    "size": [
+     148,
+     9,
+     73
+    ]
+   },
+   "values": {
+    "brightness": 0.09
+   }
+  },
+  {
+   "id": "borda",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "at": [
+     0,
+     33,
+     0
+    ],
+    "size": [
+     152,
+     7,
+     77
+    ]
+   },
+   "values": {
+    "brightness": 0.02
+   },
+   "outline": false
+  },
+  {
+   "id": "colchao",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "at": [
+     0,
+     40,
+     0
+    ],
+    "size": [
+     154,
+     11,
+     77
+    ]
+   },
+   "values": {
+    "brightness": 0.07
+   }
+  },
+  {
+   "id": "lencol",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "at": [
+     0,
+     45,
+     0
+    ],
+    "size": [
+     150,
+     5,
+     73
+    ]
+   },
+   "values": {
+    "brightness": 0.1
+   },
+   "outline": false
+  },
+  {
+   "id": "cobertura",
+   "material": "plain",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       24,
+       48,
+       0
+      ],
+      "size": [
+       94,
+       4,
+       76
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       24,
+       41,
+       39
+      ],
+      "size": [
+       94,
+       16,
+       4
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       72,
+       41,
+       0
+      ],
+      "size": [
+       4,
+       16,
+       78
+      ]
+     }
+    ]
+   },
+   "values": {
+    "color": "@couve+1",
+    "brightness": -0.017
+   },
+   "outline": false
+  },
+  {
+   "id": "bainha",
+   "material": "@couve",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -22,
+       50,
+       0
+      ],
+      "size": [
+       5,
+       3,
+       78
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       -22,
+       41,
+       40
+      ],
+      "size": [
+       5,
+       16,
+       4
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       24,
+       34,
+       41
+      ],
+      "size": [
+       96,
+       3,
+       3
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.04
+   },
+   "outline": false
+  },
+  {
+   "id": "dobra",
+   "material": "plain",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -17,
+       51,
+       0
+      ],
+      "size": [
+       7,
+       3,
+       80
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       -17,
+       41,
+       41
+      ],
+      "size": [
+       7,
+       17,
+       4
+      ]
+     }
+    ]
+   },
+   "values": {
+    "color": "@couve+2",
+    "brightness": 0.16
+   },
+   "outline": false
+  },
+  {
+   "id": "pesponto",
+   "material": "plain",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       60,
+       50,
+       0
+      ],
+      "size": [
+       3,
+       2,
+       78
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       60,
+       41,
+       41
+      ],
+      "size": [
+       3,
+       16,
+       2
+      ]
+     }
+    ]
+   },
+   "values": {
+    "color": "@couve+2",
+    "brightness": 0.125
+   },
+   "outline": false
+  },
+  {
+   "id": "travesseiro",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "at": [
+     -49,
+     51,
+     0
+    ],
+    "size": [
+     36,
+     11,
+     56
+    ]
+   },
+   "values": {
+    "brightness": 0.01
+   }
+  },
+  {
+   "id": "fronha",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "at": [
+     -49,
+     57,
+     0
+    ],
+    "size": [
+     31,
+     5,
+     51
+    ]
+   },
+   "values": {
+    "brightness": 0.1
+   },
+   "outline": false
+  },
+  {
+   "id": "vivo",
+   "material": "@agua-brilho",
+   "shape": {
+    "solid": "box",
+    "at": [
+     -34,
+     58,
+     0
+    ],
+    "size": [
+     3,
+     3,
+     50
+    ]
+   },
+   "values": {
+    "brightness": 0.01
+   },
+   "outline": false
+  },
+  {
+   "id": "cabeca",
+   "material": "@ardosia",
+   "shape": {
+    "solid": "tube",
+    "r": 3.3,
+    "points": [
+     [
+      -77,
+      28,
+      -33
+     ],
+     [
+      -77,
+      55,
+      -33
+     ],
+     [
+      -77,
+      59,
+      -29
+     ],
+     [
+      -77,
+      59,
+      29
+     ],
+     [
+      -77,
+      55,
+      33
+     ],
+     [
+      -77,
+      28,
+      33
+     ]
+    ]
+   },
+   "values": {
+    "brightness": 0.16
+   }
+  }
+ ],
+ "polish": {
+  "tones": 5,
+  "drawn": true
+ }
+}

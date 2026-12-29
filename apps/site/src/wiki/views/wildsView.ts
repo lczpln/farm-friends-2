@@ -73,13 +73,13 @@ export function wildsSection(): HTMLElement {
       heading3(WILDS.pricesTitle, 'moeda'),
       table(
         WILDS.pricesHead,
-        materialRows().map(({ id, name, sellPrice, from, biome }) => [
-          named(id, name),
-          biome
-            ? WILDS.fromFarm(BIOME_TEXT[biome].name)
-            : capitalized(listed(from.map((key) => WILDS.name[key]!.toLowerCase()))),
-          reis(sellPrice),
-        ]),
+        materialRows().map(({ id, name, sellPrice, from, biome, gatheredAt }) => {
+          const sources = biome
+            ? [WILDS.fromFarm(BIOME_TEXT[biome].name)]
+            : from.map((key) => WILDS.name[key]!.toLowerCase())
+          if (gatheredAt) sources.push(gatheredAt)
+          return [named(id, name), capitalized(listed(sources)), reis(sellPrice)]
+        }),
         { stack: true, about: materialRows().map((material) => material.id) },
       ),
       note(WILDS.pricesNote),

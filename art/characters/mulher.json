@@ -2387,6 +2387,29 @@
    "clip": "galopar",
    "frames": 4,
    "fps": 12
+  },
+  "apitar": {
+   "clip": "apitar",
+   "frames": 6,
+   "loop": false,
+   "durations": [
+    70,
+    130,
+    170,
+    110,
+    260,
+    90
+   ],
+   "events": [
+    {
+     "frame": 2,
+     "name": "apito"
+    },
+    {
+     "frame": 4,
+     "name": "apito"
+    }
+   ]
   }
  },
  "tools": {

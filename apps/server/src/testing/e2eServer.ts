@@ -223,6 +223,22 @@ async function main(): Promise<void> {
             return reply.status(HTTP_STATUS.noContent).send()
           },
         )
+        // #877 starts the camera at the bank. The crossing, flood and consultation still use the room clock.
+        scope.post('/api/e2e/brejo', async (request, reply) => {
+          const doc = store.getPlayer(request.userId)
+          if (!doc || doc.progress.seenAt !== undefined) return reply.status(HTTP_STATUS.conflict).send()
+          skipTour(doc)
+          doc.progress.level = 22
+          doc.wallet.reis = 1250
+          doc.repairs.ponte = 1
+          addItem(doc.inventory, 'ferramenta-vara-bronze', 1)
+          doc.tools.tiers.vara = 1
+          addItem(doc.inventory, 'larvas', 8)
+          addItem(doc.inventory, 'isca-minhoca', 5)
+          doc.location = { mapId: MAP_ID.river, x: 9.5, y: 10.5 }
+          store.markPlayerDirty(doc.id)
+          return reply.status(HTTP_STATUS.noContent).send()
+        })
         // Seed the signed-in farmer at the real village gate before opening the game.
         scope.post('/api/e2e/village', async (request, reply) => {
           const doc = store.getPlayer(request.userId)

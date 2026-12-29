@@ -159,8 +159,12 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
     const { orders, smelts } = doc.forge as Record<string, unknown>
     return { ...doc, forge: { orders, smelts } }
   },
-  /** 42 -> 43: the horses of #888, none bought yet. */
-  42: (doc) => ({ ...doc, horses: { owned: [], out: null } }),
+  /** 42 -> 43: no marsh node was gathered and no clinic visit is pending on an old save. */
+  42: (doc) => ({ ...doc, brejoGathered: {} }),
+  /** 43 -> 44: existing rescue receipts never acquire the new pending charge flag. */
+  43: (doc) => doc,
+  /** 44 -> 45: the horses of #888, none bought yet. */
+  44: (doc) => ({ ...doc, horses: { owned: [], out: null } }),
 }
 
 /**

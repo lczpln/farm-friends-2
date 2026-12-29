@@ -263,12 +263,12 @@ played one at a time at a random wait from the place's call set.
 | `canto_galinha_1..2` | Village by day |
 | `canto_cao_1..2` | Village by night, a far dog every 30-80 s |
 
-## Music (`audio/musica.cx.js`, `audio/caminhos.cx.js`, `audio/mina.cx.js`)
+## Music (`audio/musica.cx.js`, `audio/caminhos.cx.js`, `audio/mina.cx.js`, `audio/aguas.cx.js`)
 
 Looping, light enough to play for an hour. Brazilian country colours, own melodies.
-The three outdoor places follow the farm's 06:00/18:00 clock independently of the ambience.
-The mine follows depth. These nine tracks load on first use and the worker keeps the versioned
-AAC for return visits. Only the last of the nine stays decoded between scenes.
+The outdoor places follow the farm's 06:00/18:00 clock independently of the ambience.
+The mine follows depth. Area tracks load on first use and the worker keeps the versioned
+AAC for return visits. Only the most recent area track stays decoded between scenes.
 
 | Id | Where | Feel | Status |
 |---|---|---|---|
@@ -278,6 +278,8 @@ AAC for return visits. Only the last of the nine stays decoded between scenes.
 | `vila_dia` / `vila_noite` | Vila do Sino | Na porta da venda (xote) / Janela acesa (waltz) | v1 |
 | `morro_dia` / `morro_noite` | Morro de Todos | Depois da curva (pífano and viola) / Lume no capim (harmonics) | v1 |
 | `trilha_dia` / `trilha_noite` | Trilha | Passo de estrada / Só mais um passo (fingerpicked strings) | v1 |
+| `rio_dia` / `rio_noite` | Rio da Estrada | Linha solta (viola and pífano) / Luar na linha (fingerpicked in three) | v1 |
+| `brejo_dia` / `brejo_noite` | Brejo do Sapo | Pulo de folha (cavaco and woodblock) / Vagalume na taboa (music box and low flute) | v1 |
 | `mina_entrada` | Mine 1–15 | À luz do lampião, ponteio and wood | v1 |
 | `mina_cristais` | Mine 16–25 | O que a pedra ouviu, quartz with space for wings | v1 |
 | `mina_profundezas` | Mine 26+ | O coração do morro, low flute and zabumba | v1 |

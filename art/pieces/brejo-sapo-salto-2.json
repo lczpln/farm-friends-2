@@ -1,0 +1,54 @@
+{
+ "id": "brejo-sapo-salto-2",
+ "label": "Sapo • Salto 2",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "sapo",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "c": "@folha-clara",
+     "d": "@folha-clara+1",
+     "e": "@folha-clara+2",
+     "y": "@palha+1",
+     "u": "@algodao",
+     "x": "@contorno",
+     "p": "@pinho-1",
+     "m": "@folha-fria-1",
+     "w": "@algodao-1",
+     "h": "@capacho+2",
+     "b": "@folha-fria",
+     "t": "@capacho"
+    },
+    "rows": [
+     "..........ccc......ccc...",
+     ".........cdeeec..cdeeec..",
+     "........ceddddeccedddec..",
+     "........cddddddccdccccc..",
+     ".......cceyuuxyedyuxxyc..",
+     ".......cddxxxxdecdxxxdc..",
+     "......ccceyyyyedddyycdcc.",
+     "....ccdccdddeeeeeedcdeec.",
+     "...cdeedddddeeeeeeepccpc.",
+     "..ccccccccccccccdddddedmc",
+     ".cdeeedccdcccccmmmmmmmmp.",
+     "cdeeddccdcdeeedcppppy....",
+     "cddcdcccccdeddcceeeey....",
+     "cddcmmmmcmcmcccmwwhhyc...",
+     "ccmcccccppmmbcccmhhycbb..",
+     "bmmmccccm..mmcccmttb.bbb.",
+     ".mcddcccb..ccddccc.......",
+     "..ccmcccc..ccc.cccc......"
+    ]
+   }
+  }
+ ]
+}
