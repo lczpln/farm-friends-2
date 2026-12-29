@@ -1,0 +1,194 @@
+{
+ "id": "porteira-lampiao",
+ "label": "Lampião de cristal",
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "footprint": false,
+ "groups": [
+  {
+   "id": "lugar",
+   "label": "Lugar",
+   "params": [
+    {
+     "id": "lado",
+     "label": "Mourão (0 esquerda, 1 direita)",
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 1,
+     "default": 0
+    },
+    {"id": "luz", "label": "Aceso", "type": "range", "min": 0, "max": 1, "step": 1, "default": 0}
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "pe",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": ["-26 + 52 * $lado", 42, 0],
+      "union": [{"solid": "lathe", "profile": [[0, -2], [6.4, -2], [6.8, 0], [10.2, 0.8], [10.2, 3.2], [0, 3.2]]}]
+     }
+    ]
+   }
+  },
+  {
+   "id": "vidro",
+   "material": "@uva",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": ["-26 + 52 * $lado", 42, 0],
+      "union": [{"solid": "lathe", "profile": [[0, 3], [7.8, 3], [8.6, 11], [7, 22], [0, 22]]}]
+     }
+    ]
+   },
+   "if": "$luz == 0"
+  },
+  {
+   "id": "vidro-aceso",
+   "material": "@flor",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": ["-26 + 52 * $lado", 42, 0],
+      "union": [{"solid": "lathe", "profile": [[0, 3], [7.8, 3], [8.6, 11], [7, 22], [0, 22]]}]
+     }
+    ]
+   },
+   "values": {"brightness": -0.02},
+   "glow": {"radius": 0, "strength": 1},
+   "if": "$luz == 1"
+  },
+  {
+   "id": "cristal",
+   "if": "$luz == 0",
+   "outline": false,
+   "pixels": {
+    "at": ["(-26 + 52 * $lado + 14) * $art", "(43.6 + 11.431000000000001) * $art", "14 * $art"],
+    "legend": {"h": "@diamante+2", "H": "@diamante", "m": "@diamante-1", "d": "@diamante-2"},
+    "rows": [
+     "....h....",
+     "...hHm...",
+     "..hhHmm..",
+     ".hhHHmmd.",
+     ".hHHHmmd.",
+     ".hHHHmmd.",
+     ".hHHHmmd.",
+     ".hHHHmmd.",
+     ".hHHHmmd.",
+     ".hHHHmmd.",
+     ".hHHHmmd.",
+     "..HHHmd..",
+     "...HHm..."
+    ]
+   }
+  },
+  {
+   "id": "cristal-aceso",
+   "if": "$luz == 1",
+   "outline": false,
+   "glow": {"radius": 0, "strength": 1},
+   "pixels": {
+    "at": ["(-26 + 52 * $lado + 14) * $art", "(43.6 + 11.431000000000001) * $art", "14 * $art"],
+    "legend": {"h": "@algodao+2", "H": "@diamante+2", "m": "@diamante+1", "d": "@diamante"},
+    "rows": [
+     "....h....",
+     "...hHm...",
+     "..hhHmm..",
+     ".hhHHmmd.",
+     ".hHHHmmd.",
+     ".hHHHmmd.",
+     ".hHHHmmd.",
+     ".hHHHmmd.",
+     ".hHHHmmd.",
+     ".hHHHmmd.",
+     ".hHHHmmd.",
+     "..HHHmd..",
+     "...HHm..."
+    ]
+   }
+  },
+  {
+   "id": "grade",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": ["-26 + 52 * $lado", 42, 0],
+      "union": [
+       {
+        "solid": "tube",
+        "points": [[6.08, 3, -6.08], [6.72, 11, -6.72], [5.52, 22, -5.52]],
+        "r": 0.95,
+        "curve": true
+       },
+       {"solid": "tube", "points": [[8.57, 3, 0.75], [9.46, 11, 0.83], [7.77, 22, 0.68]], "r": 0.95, "curve": true},
+       {"solid": "tube", "points": [[0.75, 3, 8.57], [0.83, 11, 9.46], [0.68, 22, 7.77]], "r": 0.95, "curve": true},
+       {
+        "solid": "tube",
+        "points": [[-6.08, 3, 6.08], [-6.72, 11, 6.72], [-5.52, 22, 5.52]],
+        "r": 0.95,
+        "curve": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "chapeu",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": ["-26 + 52 * $lado", 42, 0],
+      "union": [{"solid": "lathe", "profile": [[0, 21.6], [10, 21.6], [10, 23.4], [4.4, 28.4], [3, 29], [3, 31], [0, 31]]}]
+     }
+    ]
+   }
+  },
+  {
+   "id": "alca",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": ["-26 + 52 * $lado", 42, 0],
+      "union": [
+       {
+        "at": [0, 30, 0],
+        "rot": [0, 45, 0],
+        "union": [
+         {
+          "solid": "tube",
+          "points": [[-5.6, -3, 0], [-6.6, 3, 0], [-3.4, 8, 0], [3.4, 8, 0], [6.6, 3, 0], [5.6, -3, 0]],
+          "r": 0.95,
+          "curve": true
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {"axis": "tones", "why": "Ferro e vidro lisos em poucos tons, para o cristal ser o que brilha."},
+  {"axis": "chroma", "why": "O cristal e o vidro acesos são a luz da peça."},
+  {"axis": "volume", "why": "O cristal é um desenho pequeno dentro do lampião, que é todo em volume."},
+  {"axis": "steps", "why": "As grades de ferro curvam para fora do vidro."},
+  {"axis": "spread", "why": "Ferro escuro sobre vidro aceso: o contraste é a peça."}
+ ],
+ "presets": {"noite-0": {"luz": 1}, "direita": {"lado": 1}, "direita-noite-0": {"lado": 1, "luz": 1}}
+}

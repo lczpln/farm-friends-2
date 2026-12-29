@@ -1,0 +1,7 @@
+{
+ "id": "porteira-lampiao",
+ "label": "Lampião de cristal",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "porteira-lampiao", "fit": true}
+}

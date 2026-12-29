@@ -1,0 +1,7 @@
+{
+ "id": "porteira-carranca",
+ "label": "Carranca de porteira",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "porteira-carranca", "fit": true}
+}

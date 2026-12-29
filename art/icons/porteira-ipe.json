@@ -1,7 +1,52 @@
 {
  "id": "porteira-ipe",
  "label": "Coroa de ipê",
+ "outline": "none",
+ "note": "The wreath seen from the front: the piece is too fine to be shrunk to 32 px.",
  "size": 32,
- "outline": {"place": "outside"},
- "from": {"piece": "porteira-ipe", "fit": true}
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "O": "@contorno",
+   "f": "@grama",
+   "F": "@folha",
+   "y": "@milho+2",
+   "Y": "@milho",
+   "m": "@milho-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "..............OO.OO.............",
+   ".............OyyOyyO............",
+   ".........OOOOyYYyYYyOOO.........",
+   "........OffOyYYYYYYYmOfO........",
+   ".......OffffOyYYmYYmOffFO.......",
+   ".......OfFFOyYYmmmYYmOfFO.......",
+   ".....OO.OOFOyYYYmYYYmOOO.OO.....",
+   "....OyyOyyOOOmYYYYYmOOyyOyyO....",
+   "...OyYYYYYmO.OmmOmmOOyYYYYYmO...",
+   "...OyYYmYYmO..OO.OO.OyYYmYYmO...",
+   "....OYmmmYO..........OYmmmYO....",
+   "...OyYYmYYmO........OyYYmYYmO...",
+   "...OOmmOmmO..........OmmOmmOO...",
+   "..OffOOFOO............OOfOOfFO..",
+   "..OfFOOFOO............OOfOOfFO..",
+   "...OOyyOyyO..........OyyOyyOO...",
+   "...OyYYyYYyO........OyYYyYYyO...",
+   "..OyYYYYYYYmO......OyYYYYYYYmO..",
+   "...OyYYmYYmO........OyYYmYYmO...",
+   "..OyYYmmmYYmO......OyYYmmmYYmO..",
+   "..OyYYYmYYYmOOO.OO.OyYYYmYYYmO..",
+   "...OmYYYYYmOOyyOyyOOOmYYYYYmO...",
+   "....OmmOmmOOyYYYYYmOfOmmOmmO....",
+   ".....OOOOOfOyYYmYYmOffOOOOO.....",
+   ".......OfFFfOYmmmYOfFFfFO.......",
+   "........OFFOyYYmYYmOFFFO........",
+   ".........OOOOmmOmmO.OOO.........",
+   ".............OO.OO..............",
+   "................................",
+   "................................"
+  ]
+ }
 }

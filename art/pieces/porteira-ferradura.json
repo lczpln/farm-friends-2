@@ -1,0 +1,230 @@
+{
+ "id": "porteira-ferradura",
+ "label": "Ferradura da sorte",
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "footprint": false,
+ "groups": [
+  {
+   "id": "gesto",
+   "label": "Movimento",
+   "params": [
+    {"id": "fase", "label": "Balanço (graus)", "type": "range", "min": 0, "max": 360, "step": 1, "default": 0},
+    {"id": "brilho", "label": "Brilho", "type": "range", "min": 0, "max": 3, "step": 1, "default": 0}
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "pontas",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [-2.6, 21.6, 6],
+      "rot": [0, 26, 0],
+      "scale": 0.94,
+      "union": [
+       {
+        "at": [-2, -10, 3.4],
+        "rot": [0, 0, "-20 + 5 * sin($fase + -40)"],
+        "union": [
+         {
+          "solid": "extrude",
+          "profile": [[-3.2, 0], [3.2, 0], [4, -15], [0, -11], [-4, -15]],
+          "depth": 1.6,
+          "at": [0, 0, 0]
+         }
+        ]
+       },
+       {
+        "at": [2, -10, 3.4],
+        "rot": [0, 0, "20 + 5 * sin($fase + 40)"],
+        "union": [
+         {
+          "solid": "extrude",
+          "profile": [[-3.2, 0], [3.2, 0], [4, -15], [0, -11], [-4, -15]],
+          "depth": 1.6,
+          "at": [0, 0, 0]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "values": {"brightness": -0.1}
+  },
+  {
+   "id": "ferradura",
+   "material": "@ferro",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [-2.6, 21.6, 6],
+      "rot": [0, 26, 0],
+      "scale": 0.94,
+      "union": [
+       {
+        "solid": "extrude",
+        "profile": [
+         [11.4, 20],
+         [15.6, 9.94],
+         [16.38, 5.72],
+         [15.99, 1.44],
+         [14.44, -2.58],
+         [11.85, -6.06],
+         [8.41, -8.74],
+         [4.36, -10.42],
+         [0, -11],
+         [-4.36, -10.42],
+         [-8.41, -8.74],
+         [-11.85, -6.06],
+         [-14.44, -2.58],
+         [-15.99, 1.44],
+         [-16.38, 5.72],
+         [-15.6, 9.94],
+         [-11.4, 20],
+         [-6.2, 19],
+         [-8.59, 9.42],
+         [-9.36, 6.42],
+         [-9.12, 3.33],
+         [-7.88, 0.48],
+         [-5.79, -1.81],
+         [-3.06, -3.29],
+         [0, -3.8],
+         [3.06, -3.29],
+         [5.79, -1.81],
+         [7.88, 0.48],
+         [9.12, 3.33],
+         [9.36, 6.42],
+         [8.59, 9.42],
+         [6.2, 19]
+        ],
+        "depth": 4,
+        "at": [0, 0, 0],
+        "round": 0.8
+       }
+      ]
+     }
+    ]
+   },
+   "values": {"brightness": 0.16}
+  },
+  {
+   "id": "sulco",
+   "material": "@contorno",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [-2.6, 21.6, 6],
+      "rot": [0, 26, 0],
+      "scale": 0.94,
+      "union": [
+       {"solid": "box", "size": [2, 3, 1], "at": [-13, 11, 2.2]},
+       {"solid": "box", "size": [2, 3, 1], "at": [-13.2, 4, 2.2]},
+       {"solid": "box", "size": [2, 3, 1], "at": [-10.6, -3, 2.2]},
+       {"solid": "box", "size": [2, 3, 1], "at": [10.6, -3, 2.2]},
+       {"solid": "box", "size": [2, 3, 1], "at": [13.2, 4, 2.2]},
+       {"solid": "box", "size": [2, 3, 1], "at": [13, 11, 2.2]}
+      ]
+     }
+    ]
+   },
+   "keep": true
+  },
+  {
+   "id": "laco",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [-2.6, 21.6, 6],
+      "rot": [0, 26, 0],
+      "scale": 0.94,
+      "union": [
+       {"solid": "ellipsoid", "size": [12, 8.6, 5], "at": [-7, -9, 5], "rot": [0, 0, 16]},
+       {"solid": "ellipsoid", "size": [12, 8.6, 5], "at": [7, -9, 5], "rot": [0, 0, -16]},
+       {"solid": "ellipsoid", "size": [5.4, 5.8, 5], "at": [0, -9.4, 6.4]}
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "dobra",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [-2.6, 21.6, 6],
+      "rot": [0, 26, 0],
+      "scale": 0.94,
+      "union": [
+       {"solid": "ellipsoid", "size": [5, 2.6, 2], "at": [-7.4, -9, 7.6], "rot": [0, 0, 16]},
+       {"solid": "ellipsoid", "size": [5, 2.6, 2], "at": [7.4, -9, 7.6], "rot": [0, 0, -16]}
+      ]
+     }
+    ]
+   },
+   "values": {"brightness": -0.3}
+  },
+  {
+   "id": "brilho-1",
+   "if": "$brilho == 1",
+   "outline": false,
+   "glow": {"radius": 0, "strength": 1},
+   "pixels": {
+    "at": ["-17.6 * $art", "30 * $art", "16 * $art"],
+    "legend": {"w": "@algodao", "W": "@algodao+1"},
+    "rows": ["..w..", "..w..", "wwWww", "..w..", "..w.."]
+   }
+  },
+  {
+   "id": "brilho-2",
+   "if": "$brilho == 2",
+   "outline": false,
+   "glow": {"radius": 0, "strength": 1},
+   "pixels": {
+    "at": ["-17.6 * $art", "30 * $art", "16 * $art"],
+    "legend": {"w": "@algodao", "W": "@algodao+1"},
+    "rows": ["...w...", "...w...", "..wWw..", "wwWWWww", "..wWw..", "...w...", "...w..."]
+   }
+  },
+  {
+   "id": "brilho-3",
+   "if": "$brilho == 3",
+   "outline": false,
+   "glow": {"radius": 0, "strength": 1},
+   "pixels": {
+    "at": ["-17.6 * $art", "30 * $art", "16 * $art"],
+    "legend": {"w": "@algodao", "W": "@algodao+1"},
+    "rows": ["w...w", ".w.w.", "..W..", ".w.w.", "w...w"]
+   }
+  }
+ ],
+ "accept": [
+  {"axis": "tones", "why": "Ferro liso em poucos tons, como as ferramentas."},
+  {"axis": "chroma", "why": "A fita vermelha destaca a ferradura da madeira."},
+  {"axis": "steps", "why": "As pontas da fita ondulam a cada quadro."},
+  {"axis": "spread", "why": "Ferro liso: o contraste vem do contorno e do brilho."},
+  {"axis": "detail", "why": "Peça pequena de ferro liso."}
+ ],
+ "presets": {
+  "vento-1": {"fase": 45},
+  "vento-2": {"fase": 90},
+  "vento-3": {"fase": 135},
+  "vento-4": {"fase": 180},
+  "vento-5": {"fase": 225},
+  "vento-6": {"fase": 270},
+  "vento-7": {"fase": 315},
+  "brilho-1": {"brilho": 1},
+  "brilho-2": {"brilho": 2},
+  "brilho-3": {"brilho": 3}
+ }
+}
