@@ -2,7 +2,7 @@ import { STOVE_SIDE, type StoveRecipe, type UsePlace } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PAN_STEAM } from '../constants/ambient'
 import { SOUND } from '../constants/audio'
-import { COOKING_GESTURES, COOKING_PLACE, FIRE_LOOK, RAW_GESTURES, STOVE_LOOK } from '../constants/cooking'
+import { COOKING_GESTURES, COOKING_PLACE, FIRE_LOOK, NO_FIRE_GESTURES, STOVE_LOOK } from '../constants/cooking'
 import { ACTION } from '../constants/interaction'
 import type { PieceLight } from '../constants/lighting'
 import type { Player } from '../entities/Player'
@@ -128,7 +128,7 @@ export class Stove extends CookingPlace {
 
   private cook(recipe: StoveRecipe): void {
     if (this.start({ type: COOKING_PLACE.stove.start, product: recipe.product }, recipe))
-      this.getItGoing(recipe.isRaw ? RAW_GESTURES : COOKING_GESTURES)
+      this.getItGoing(recipe.lenha > 0 ? COOKING_GESTURES : NO_FIRE_GESTURES)
   }
 
   /** One gesture after the other. Walking away ends them: the dish cooks by itself. */

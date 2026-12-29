@@ -51,7 +51,7 @@ export class CookingFire {
     return this.image.active && this.image.name === this.look.idle
   }
 
-  /** Whether a dish is on the fire now; one served raw needs none. */
+  /** Whether a dish is on the fire now; one that burns no lenha never is. */
   get isBurning(): boolean {
     return this.putOut !== undefined
   }
@@ -82,8 +82,8 @@ export class CookingFire {
       this.bar
         .setPosition(this.image.x, this.signY('bar', COOKING_FIRE.barAbove))
         .setProgress(elapsed / (cooking.readyAt - cooking.startedAt))
-      if (dishOf(cooking.product)!.isRaw) this.goOut()
-      else this.burn(elapsed)
+      if (dishOf(cooking.product)!.lenha > 0) this.burn(elapsed)
+      else this.goOut()
     } else this.goOut()
   }
 

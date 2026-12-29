@@ -9,14 +9,14 @@ export const KITCHEN_TIER = 1
 
 /** The wood stove of the farmhouse's kitchen (#803). */
 export const STOVE = {
-  /** One a dish, as the oven burns; none for what is served raw (`fuelUnitsOf`). */
+  /** What it burns, as the oven; how many is each recipe's `lenha`. */
   fuel: OVEN.fuel,
   /** By Nível. Prices and work: Lucas 2026-12-27 and 29 (docs/design/cozinha.md). */
   recipes: [
     recipe(
       'sashimi',
       'Sashimi',
-      { level: 15, minutes: 2, energy: 10, price: 60, work: 0.3, isRaw: true },
+      { level: 15, minutes: 2, energy: 10, price: 60, work: 0.3, lenha: 0 },
       { [COMMON_FISH]: 1 },
     ),
     recipe('pamonha', 'Pamonha', { level: 15, minutes: 10, energy: 15, price: 1_200, work: 2 }, { milho: 2 }),

@@ -1,7 +1,6 @@
 import {
   COMMON_FISH,
   countOf,
-  fuelUnitsOf,
   ingredientsHeld,
   itemInfo,
   itemsServingAs,
@@ -35,7 +34,7 @@ function rowOf<Place extends CookingPlaceId>(
   { inventory, progress }: Pick<PlayerDoc, 'inventory' | 'progress'>,
 ) {
   const { fuel, verb } = COOKING_PLACE[place]
-  const logs = fuelUnitsOf(recipe)
+  const { lenha } = recipe
   const load = panLoadOf(inventory, recipe.ingredients)
   const ingredients = recipe.ingredients.map((ingredient) => ({
     ...lookOf(ingredient, load),
@@ -46,7 +45,7 @@ function rowOf<Place extends CookingPlaceId>(
   const locked = progress.level < recipe.level
   const lacking = ingredients.find(({ have, need }) => have < need)
   const missing =
-    countOf(inventory, fuel) < logs
+    countOf(inventory, fuel) < lenha
       ? { words: COOKING_TEXT.noFuel, icon: fuel }
       : lacking && { words: COOKING_TEXT.missing(lacking.name), icon: lacking.itemId }
   return {
@@ -58,8 +57,8 @@ function rowOf<Place extends CookingPlaceId>(
     /** The dish's stars, those of the worst thing that would go in. */
     quality: load?.quality ?? 0,
     /** What it burns. */
-    cost: logs ? { itemId: fuel, qty: logs } : undefined,
-    label: missing?.words ?? (recipe.isRaw ? COOKING_TEXT.serveRaw : verb),
+    cost: lenha > 0 ? { itemId: fuel, qty: lenha } : undefined,
+    label: missing?.words ?? (lenha > 0 ? verb : COOKING_TEXT.noFire),
     note: missing || !load ? undefined : bestOf(load, takesAnyFish),
   }
 }

@@ -1,7 +1,7 @@
 import { dishOf, type DishId } from '../constants/dishes'
 import { OVEN } from '../constants/oven'
 import { QUALITY_TIERS } from '../constants/player'
-import { fuelUnitsOf, itemsServingAs, type Ingredient, type Recipe } from '../constants/recipe'
+import { itemsServingAs, type Ingredient, type Recipe } from '../constants/recipe'
 import { MINUTE_MS } from '../constants/time'
 import { FARM_REFUSAL, type FarmRefusal } from '../farming/plots'
 import { fitsInBag } from '../inventory/bag'
@@ -58,17 +58,15 @@ export function panLoadOf(inventory: readonly ItemStack[], ingredients: readonly
   return { taken, quality: Math.min(...taken.map(({ quality }) => quality)) }
 }
 
-/** A dish that gets going: its lenha, unless it is served raw, and its ingredients leave the Bolsa. Null, with nothing taken, when something is missing. */
+/** A dish that gets going: its lenha and ingredients leave the Bolsa. Null, with nothing taken, when something is missing. */
 export function putOnFire<Product extends DishId>(
   doc: PlayerDoc,
-  recipe: Recipe<Product>,
+  { product, ingredients, minutes, lenha }: Recipe<Product>,
   now: EpochMs,
 ): CookingDish<Product> | null {
-  const { product, ingredients, minutes } = recipe
   const load = panLoadOf(doc.inventory, ingredients)
-  const logs = fuelUnitsOf(recipe)
-  if (!load || countOf(doc.inventory, OVEN.fuel) < logs) return null
-  if (logs) removeItem(doc.inventory, OVEN.fuel, logs)
+  if (!load || countOf(doc.inventory, OVEN.fuel) < lenha) return null
+  if (lenha > 0) removeItem(doc.inventory, OVEN.fuel, lenha)
   for (const { itemId, qty, quality } of load.taken) removeItem(doc.inventory, itemId, qty, quality)
   return { product, quality: load.quality, startedAt: now, readyAt: now + minutes * MINUTE_MS }
 }

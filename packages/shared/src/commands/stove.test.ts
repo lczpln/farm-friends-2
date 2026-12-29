@@ -27,7 +27,7 @@ import {
   type StoveProduct,
 } from '../index'
 import { eatDish } from './meals'
-import { panLoadOf } from './cooking'
+import { panLoadOf, putOnFire } from './cooking'
 import { cook, takeFromStove } from './stove'
 
 const now = Date.UTC(2026, 11, 27, 12)
@@ -49,7 +49,7 @@ function farmer(level: number) {
 function stocked(product: StoveProduct, quality = 0) {
   const recipe = stoveRecipeFor(product)!
   const doc = farmer(recipe.level)
-  if (!recipe.isRaw) addItem(doc.inventory, STOVE.fuel, 1)
+  if (recipe.lenha > 0) addItem(doc.inventory, STOVE.fuel, recipe.lenha)
   for (const { itemId, units } of recipe.ingredients) addItem(doc.inventory, itemsServingAs(itemId)[0]!, units, quality)
   return doc
 }
@@ -65,7 +65,7 @@ describe('the stove', () => {
     ['omelete-caipira', 24, 20, 20, 4650, 240],
     ['bolo-de-fuba', 30, 30, 25, 9800, 320],
   ] as const)(
-    'cooks %s on one lenha, a raw dish on none, and gives its XP as it is taken out',
+    'cooks %s on the lenha its recipe asks for and gives its XP as it is taken out',
     (product, level, minutes, energy, price, xp) => {
       const doc = stocked(product, 1)
       const before = energyAt(doc.energy, now)
@@ -97,11 +97,19 @@ describe('the stove', () => {
     },
   )
 
-  it('leaves the lenha in the Bolsa for a dish served raw', () => {
+  it('burns as many lenha as the recipe says, none for raw fish', () => {
+    const held = 3
     const doc = stocked('sashimi')
-    addItem(doc.inventory, STOVE.fuel, 1)
+    addItem(doc.inventory, STOVE.fuel, held)
     expect(cook(doc, 'sashimi', now)).toBeNull()
-    expect(countOf(doc.inventory, STOVE.fuel)).toBe(1)
+    expect(countOf(doc.inventory, STOVE.fuel)).toBe(held)
+
+    const twoLogs = { ...stoveRecipeFor('pamonha')!, lenha: 2 }
+    const hungry = stocked('pamonha')
+    expect(putOnFire(hungry, twoLogs, now)).toBeNull()
+    addItem(hungry.inventory, STOVE.fuel, held - 1)
+    expect(putOnFire(hungry, twoLogs, now)).not.toBeNull()
+    expect(countOf(hungry.inventory, STOVE.fuel)).toBe(held - twoLogs.lenha)
   })
 
   it('takes only common fish, the cheapest first, and never a rare one', () => {

@@ -69,7 +69,8 @@ export function recipeBook<Place extends CookingPlaceId>(
         disabled: true,
         onDisabled: () => notify(words, icon),
       })
-      if (locked) return refused(recipe.isRaw ? COOKING_TEXT.serveRaw : verb, SHOP_TEXT.level(recipe.level), 'cadeado')
+      if (locked)
+        return refused(recipe.lenha > 0 ? verb : COOKING_TEXT.noFire, SHOP_TEXT.level(recipe.level), 'cadeado')
       if (!available) return refused(label, label, missing?.icon ?? fuel)
       return { label, note, cost, run: () => cook(recipe) }
     },

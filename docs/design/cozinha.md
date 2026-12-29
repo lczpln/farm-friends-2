@@ -24,7 +24,7 @@ While the job runs the house cannot be moved (`isUnderWork`); things round it ca
 ## The stove
 
 - One dish at a time. It cooks by the server's clock (`doc.stove`: product, stars, start and end) and waits for ever once done. Only the owner cooks and takes.
-- A dish burns one lenha, as in the oven, and costs none of the farmer's energy. The sashimi is raw fish: no lenha, and the stove stays unlit while it is made (`isRaw`; Lucas 2026-12-29). It is the only raw dish of the 72. Lenha was all that held it back: at its first 180 réis (work 1), whoever fished and cut sashimi all day with the energy the garden leaves over would earn up to 78 % more at Nível 15. At 60 réis and work 0.3 that is at most 24 % there, 14 % at 20 and 8 % at 40.
+- A dish burns the lenha its recipe says, one unless its line in the table has another `lenha` (Lucas 2026-12-29), as in the oven, and costs none of the farmer's energy. The sashimi is raw fish: `lenha: 0`, and the stove stays unlit while it is made. It is the only raw dish of the 72. Lenha was all that held it back: at its first 180 réis (work 1), whoever fished and cut sashimi all day with the energy the garden leaves over would earn up to 78 % more at Nível 15. At 60 réis and work 0.3 that is at most 24 % there, 14 % at 20 and 8 % at 40.
 - “Peixe” in a recipe is any **common** fish. A rarer one never goes in the pan.
 - The cheapest units go in first, so good fish and stars are kept for last. A dish has the stars of its worst ingredient. Units of different stars may go in together.
 - A recipe has at most three ingredients, what the receipt of the book fits. It opens no sooner than its newest ingredient and gives back at most a fifth of the energy bar.

@@ -669,7 +669,8 @@ it was drawn by the same artist as that house.
   behind it with the flash (`revealOf`), then the seal. He says one line at a time, over his own head (`speak`).
 - Cooking (#263, #803, Lucas 2026-12-27 and 29; docs/design/cozinha.md, forno-a-lenha.md): the yard's oven and the kitchen's stove follow
   one rule, shared `commands/cooking.ts`, with one shape of recipe (`constants/recipe.ts`, up to three ingredients). A dish burns one lenha
-  (a raw one none, nor lights the fire: `isRaw`, only the sashimi, kept cheap as nothing else holds it back; Lucas 2026-12-29)
+  (each recipe's own `lenha`, 1 unless its line says otherwise, Lucas 2026-12-29; 0 = the fire stays out, only the sashimi, kept cheap as
+  nothing else holds it back)
   and never energy, takes the cheapest units first, of any stars, has the stars of the worst, and gives XP as it is taken out
   (`cookingXp`: the dish's `work` x the XP per energy of the newest seed, no rested bonus); every dish shares one wait between
   meals. `COMMON_FISH` is any common fish; a rarer one goes in by its own name, only in the oven. Prices and `work` were approved as a
