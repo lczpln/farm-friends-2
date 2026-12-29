@@ -54,6 +54,13 @@ describe('words with a sound of their own', () => {
     }
   })
 
+  it('finds the sneeze whatever its case and punctuation', () => {
+    const line = 'Chá de limão... E a Patricia: atchim! Ela não para de espirrar.'
+    expect(spokenSounds(line).map(({ start, sound }) => [start, sound.id])).toEqual([
+      [line.indexOf('atchim'), SOUND.sneeze],
+    ])
+  })
+
   it('plays the sound once, softly, in place of the babble of that word', () => {
     const heard: { id: string; gain?: number }[] = []
     const voice = new DialogVoice({ id: 'fala', semitones: 0 }, (id, _, gain) => heard.push({ id, gain }))
