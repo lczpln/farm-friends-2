@@ -130,6 +130,7 @@ export const PIECE_LOOPS: Readonly<Record<string, string>> = {
   mirante: 'pilha_vento-mirante',
   'mesa-com-toalha-xadrez': 'pilha_vento-mesa-com-toalha-xadrez',
   'espantalho-enfeitado': 'pilha_vento-espantalho-enfeitado',
+  parreira: 'pilha_vento-parreira-com-uva',
   parreira_muda: 'pilha_vento-parreira-muda',
   parreira_jovem: 'pilha_vento-parreira-jovem',
   parreira_adulta: 'pilha_vento-parreira-adulta',

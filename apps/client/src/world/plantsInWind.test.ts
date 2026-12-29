@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { FARM_MAP_FILES, loadTiledMap, MAP_ID, WILD_SHEETS, type TiledMap } from '@ff2/shared'
+import { FARM_MAP_FILES, loadTiledMap, MAP_ID, ORCHARD, WILD_SHEETS, type TiledMap } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { PIECE_LOOPS, WIND_BENDS } from '../constants/motion'
 import { TREE_LOOKS } from '../constants/treeLooks'
@@ -29,7 +29,9 @@ function plantsOf(file: string): string[] {
 
 describe('plants in the wind', () => {
   it('moves every plant of the maps, every stage of what grows and every drawing of a tree', () => {
-    const shown = [...OUTDOORS.flatMap(plantsOf), ...WILD_SHEETS.keys(), ...Object.values(TREE_LOOKS).flat()]
+    // A tree with ripe fruit has no sheet: it goes by the tree's own name.
+    const ripe = ORCHARD.map(({ tree }) => tree)
+    const shown = [...OUTDOORS.flatMap(plantsOf), ...WILD_SHEETS.keys(), ...ripe, ...Object.values(TREE_LOOKS).flat()]
     // The vine has no flower stage of its own, so nothing is drawn by that name.
     const plants = shown.filter((frame) => frames[frame] && PLANT.test(frame) && !LYING.test(frame))
     const still = plants.filter((frame) => !PIECE_LOOPS[frame] && !WIND_BENDS[frame])
