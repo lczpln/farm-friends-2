@@ -41,6 +41,7 @@ export class DialogBox {
   private readonly voice: DialogVoice | undefined
   private portrait?: ReturnType<typeof addSpeechPortrait>
   private speakerId?: SpeakerId
+  private head?: Promise<string | undefined>
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -91,11 +92,17 @@ export class DialogBox {
   showSpeaker(id: SpeakerId): void {
     if (this.speakerId === id) return
     this.speakerId = id
+    this.showHead(speechHead(this.scene, id))
+  }
+
+  /** The speaker's head on its disc, once it is baked; another one takes its place. */
+  showHead(head: Promise<string | undefined>): void {
     this.portrait?.disc.destroy()
     this.portrait?.head.destroy()
     this.portrait = undefined
-    void speechHead(this.scene, id).then((key) => {
-      if (!key || this.speakerId !== id || this.portrait || !this.container.active || !this.scene.sys.isActive()) return
+    this.head = head
+    void head.then((key) => {
+      if (!key || this.head !== head || !this.container.active || !this.scene.sys.isActive()) return
       this.portrait = addSpeechPortrait(this.scene, key, () => this.advance())
       this.container.add([this.portrait.disc, this.portrait.head])
       this.portrait.place(this.paper.width, this.paper.height)

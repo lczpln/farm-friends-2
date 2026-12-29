@@ -67,6 +67,7 @@ export const farmCyclesOf =
 export const forestCyclesOf = (): readonly CharacterCycle[] => [CHARACTER_CYCLE.chop, CHARACTER_CYCLE.plant]
 export const mineCyclesOf = (): readonly CharacterCycle[] => [CHARACTER_CYCLE.mine]
 export const riverCyclesOf = (): readonly CharacterCycle[] => FISHING_CYCLES
+export const clinicCyclesOf = (): readonly CharacterCycle[] => [CHARACTER_CYCLE.lieDown, CHARACTER_CYCLE.wake]
 
 /** A cycle that loops turned to a point of the ground (tiles). */
 export interface AimedCycle {
@@ -224,6 +225,11 @@ export class RemoteFigure {
     this.swingFacing = facingOfTileDelta(at.x - this.tile.x, at.y - this.tile.y, this.facing)
     this.swingEndsAt = this.lastDrawnAt + ms
     this.doll.playOnce(cycle, this.swingFacing)
+  }
+
+  /** Whether they are drawn at a swing: one told while they were still on their way starts as they get there. */
+  get isSwinging(): boolean {
+    return this.lastDrawnAt < this.swingEndsAt
   }
 
   /** Holds the frame on show this long (the pause on a blow that lands), then the cycle goes on. */

@@ -55,6 +55,11 @@ import {
   type BrejoGathered,
   type CorrectMessage,
   type PaidRescue,
+  ACUPUNCTURE,
+  ACUPUNCTURE_REFUSAL,
+  acupuncturePrice,
+  type Treated,
+  type WilsoSaid,
   riverGate,
   settleFlood,
   marshGate,
@@ -4982,6 +4987,53 @@ describe('mine rooms', () => {
       await village.leave()
       expect(doc.rescue).toBeUndefined()
       expect(doc.wallet.reis).toBe(150)
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'Clinic: Wilso talks to who is by him and sells one session a day, which the others in the room see (#880)',
+    async () => {
+      clockShiftMs = Date.parse('2026-12-29T12:00:00-03:00') - Date.now()
+      const lia = await newFarmer('Lia Agulha', 'Sitio Lia Agulha')
+      const rui = await newFarmer('Rui Agulha', 'Sitio Rui Agulha')
+      const doc = store.getPlayer(lia.id)!
+      for (const { id } of [lia, rui]) store.getPlayer(id)!.location = { mapId: MAP_ID.clinic, x: 2.5, y: 5.5 }
+      const price = acupuncturePrice(doc.progress.level)
+      doc.wallet.reis = price + 1
+      Object.assign(doc.energy, { current: 10, updatedAt: Date.now() + clockShiftMs })
+      const clinic = await openGame(lia.cookie)
+      const watcher = await openGame(rui.cookie)
+      try {
+        const treated = inbox<Treated>(clinic, BREJO_MSG.treated)
+        const said = inbox<WilsoSaid>(clinic, BREJO_MSG.said)
+        const seen = inbox<DeedNotice>(watcher, FARM_MSG.deed)
+        const farmer = (matchMaker.getLocalRoomById(clinic.roomId).state as unknown as RoomState).farmers.get(
+          clinic.sessionId,
+        )!
+        // From the door neither is answered.
+        clinic.send(BREJO_MSG.talk, {})
+        clinic.send(BREJO_MSG.acupuncture, {})
+        const answered = inbox<TimeReply>(clinic, FARM_MSG.time)
+        clinic.send(FARM_MSG.time, { clientTime: 1 })
+        await answered.next()
+        expect([said.count, treated.count, doc.wallet.reis]).toEqual([0, 0, price + 1])
+
+        Object.assign(farmer, bedside)
+        clinic.send(BREJO_MSG.talk, {})
+        expect((await said.next()).line).toBe(0)
+        clinic.send(BREJO_MSG.acupuncture, {})
+        expect(await treated.next()).toMatchObject({ charge: price, doc: { wallet: { reis: 1 } } })
+        expect(await seen.next()).toMatchObject({ action: DEED.acupuncture, sessionId: clinic.sessionId })
+        const energy = doc.energy.current
+        expect(energy).toBeGreaterThanOrEqual(10 + ACUPUNCTURE.energy)
+        clinic.send(BREJO_MSG.acupuncture, {})
+        expect(await treated.next()).toMatchObject({ charge: 0, refusal: ACUPUNCTURE_REFUSAL.usedToday })
+        expect([doc.wallet.reis, doc.energy.current]).toEqual([1, energy])
+      } finally {
+        await clinic.leave()
+        await watcher.leave()
+      }
     },
     TIMEOUT_MS,
   )

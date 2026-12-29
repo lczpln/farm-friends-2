@@ -52,6 +52,8 @@ export interface PlayerDoc {
   brejoGathered?: Record<number, EpochMs>
   /** A v43 receipt without pending has already been paid at the flood. */
   rescue?: { charge: number; fromRiver?: boolean; pending?: true }
+  /** The Brasília day (`brazilDay`) of the last acupuncture session (#880); absent before the first one. */
+  acupunctureDay?: number
   progress: LevelProgress
   wallet: Wallet
   energy: EnergyState

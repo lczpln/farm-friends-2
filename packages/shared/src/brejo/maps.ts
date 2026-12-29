@@ -155,6 +155,8 @@ export function connectRiver(map: GameMap) {
   map.spawns = new Map([...map.spawns, [marshDoor.targetSpawn, riverGate]])
 }
 export const bedside = vec2(1.65, 2.85)
+/** The stretcher's piece. */
+export const CLINIC_BED = 'clinica-maca'
 export const doctorAt = vec2(2.32, 1.5)
 
 // Only the room's dimensions and door are borrowed. The furnishings and walkable space are the clinic's own.
@@ -185,7 +187,7 @@ export function clinicMap(): GameMap {
     ['clinica-assoalho', 3, 3, 0, 0],
     ['clinica-parede', 3, 3, 0, 0],
     ['quarto-soleira', 2.5, 6.5, 0, 0],
-    ['clinica-maca', 1.1, 2, 1.7, 0.9],
+    [CLINIC_BED, 1.1, 2, 1.7, 0.9],
     ['clinica-armario', 0.78, 0.45, 1.2, 0.65],
     ['clinica-pia', 3.14, 0.5, 1.8, 0.8],
     ['clinica-mesa', 4.62, 3.63, 0.87, 1.89],

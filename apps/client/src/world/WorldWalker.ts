@@ -8,6 +8,7 @@ import type { KeyboardDirection } from '../input/KeyboardDirection'
 import { tapsOnly } from '../input/tapsOnly'
 import { keepScreensFixed } from '../view/keepScreensFixed'
 import { clampZoom, pivotShift } from '../view/worldZoom'
+import { prefersReducedMotion } from '../ui/kit/feel'
 import { PixelCamera, type ViewStretch } from '../view/PixelCamera'
 
 export function createWalkTarget(scene: Phaser.Scene, depth: number = DEPTH.groundMarkers) {
@@ -190,6 +191,23 @@ export class WorldWalker {
   /** The view is on a world point at once (behind a dark screen), and stays there until a recentre. */
   cutTo(x: number, y: number): void {
     this.view.follow({ x, y })
+  }
+
+  /** The view comes close to a world point, for a small scene worth seeing well, until `stepBack`. */
+  closeUp(at: Vec2, zoom: number, ms: number): void {
+    const camera = this.scene.cameras.main
+    if (prefersReducedMotion()) {
+      camera.setZoom(zoom)
+      return this.cutTo(at.x, at.y)
+    }
+    this.view.glideTo(at, ms)
+    this.scene.tweens.add({ targets: camera, zoom, duration: ms, ease: 'Cubic.easeInOut' })
+  }
+
+  /** Back on the player from as far as they had chosen, at once (behind a dark screen). */
+  stepBack(): void {
+    this.scene.cameras.main.setZoom(preferences.get(this.scene.game) ?? 1)
+    this.snapCamera()
   }
 
   /** The view glides to where a road leaves the map (a tap on its pin), with the road in sight above its end. */

@@ -58,6 +58,8 @@ export const THING_DEED = {
   donate: 'donate',
   /** A crystal of the mine's wall rung by a tap, from wherever they stand. */
   ringCrystal: 'ringCrystal',
+  /** Lying on the clinic's stretcher for a session of acupuncture. */
+  acupuncture: 'acupuncture',
 } as const
 export type ThingDeedAction = (typeof THING_DEED)[keyof typeof THING_DEED]
 
