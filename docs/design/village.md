@@ -75,7 +75,7 @@ Layout rules (critic, apply to every village map and building):
 |---|---|---|
 | Tia Lurdinha | Venda + fair stall at its door; Tio Cedinho's house at night | Tio Cedinho's wife and Patricia's mother. Sells fixed basics and the daily fair; "Procura-se" requests. Good food, vitamins and herbs are her answer to everything, never spells |
 | Patricia | The animals' stall; her parents' house at night | Their daughter. Sells hens, cows and goats |
-| Guilherme | His stable past the bandstand, day and night: he sleeps by his horses | Their son, Patricia's brother (#888). Sells the horses and the whistle, swaps horses and calls one that is far away. Mad about horses, comic and exaggerated: he neighs, and calls everybody "bicho" |
+| Guilherme | His stable past the bandstand, day and night: he sleeps by his horses | Their son, Patricia's brother (#888). Sells the horses and the whistle, swaps horses and calls one that is far away. Mad about horses, comic and exaggerated: he neighs, and calls everybody "bicho". He thinks he is a horse but looks like anybody (Lucas): wavy hair, a goatee, a plaid flannel |
 | Dona Cida | Forge (east side) | The blacksmith: daughter who took over her father's forge; crafts tools to order |
 | Ana | Her house (west side) | Tio Cedinho’s niece and the player’s cousin. She talks about fishing and her cats Pancho, Pantufa and Pandora. Her prize fish grows with each retelling. |
 | Tio Cedinho | Carpentry (left of the arrival) by day; his house (west side) at night | Tia Lurdinha's husband. Story, daily coffee, orders, and big repairs with a real-time timer. Chucro and hardworking, retired but never still; coffee by day, his own craft beer once the work is done |
