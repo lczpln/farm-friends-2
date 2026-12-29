@@ -121,7 +121,7 @@
     "values": {
      "color": "@palha",
      "amplitude": 0.1,
-     "brightness": 0.16
+     "brightness": -0.32
     }
    },
    "chapeu-desfiado-fio-b": {
@@ -129,7 +129,7 @@
     "values": {
      "color": "@palha",
      "amplitude": 0.1,
-     "brightness": -0.04
+     "brightness": -0.46
     }
    }
   },

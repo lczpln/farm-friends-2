@@ -31,10 +31,11 @@ STRAWS = [(12, 0.24, 0.05, 9), (38, 0.36, 0.16, -8), (63, 0.2, 0.0, 12), (88, 0.
           (194, 0.36, 0.18, 12), (219, 0.24, 0.04, -9), (247, 0.38, 0.24, 10), (270, 0.25, 0.04, 9), (296, 0.4, 0.2, -12), (322, 0.22, 0.02, 8), (347, 0.34, 0.12, -9)]
 STRAW_R = 0.04
 
-# half a moustache joined to the beard of the chin round a wide grin, from the nose outwards: a its light, b its shade, c teeth
-SHORT_BEARD = ("aab.", "ccab", "c.ab", "aab.")
-# a brow right over the eye, its inner end the higher
-BROW = ("bb..", ".bbb")
+# half a moustache joined to the beard of the chin round a wide grin, from the nose outwards: a its light, b its shade,
+# c teeth. The corners of the mouth are its highest part.
+SHORT_BEARD = ("aaab", "aacb", "ccab", "aab.")
+# a brow arched over the eye: its inner end never the higher, which would read as fear
+BROW = (".bb.", ".bbb")
 
 
 def flannel(arm, b, bones, arm_top, cloth):
