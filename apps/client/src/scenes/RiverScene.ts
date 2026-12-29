@@ -516,7 +516,6 @@ export class RiverScene extends Phaser.Scene {
       toast: this.toast,
       horses: this.horses,
       isBusy: () => this.blocked,
-      putWorkDown: () => this.fishing.cancel(),
     })
     this.farmerPin = new FarmerPin(
       this,
