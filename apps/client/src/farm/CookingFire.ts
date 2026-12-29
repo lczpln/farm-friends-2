@@ -1,4 +1,4 @@
-import { type CookingDish, type DishId, type EpochMs } from '@ff2/shared'
+import { dishOf, type CookingDish, type DishId, type EpochMs } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio, LevelLoop } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
@@ -51,7 +51,7 @@ export class CookingFire {
     return this.image.active && this.image.name === this.look.idle
   }
 
-  /** Whether a dish is cooking on it now. */
+  /** Whether a dish is on the fire now; one that burns no lenha never is. */
   get isBurning(): boolean {
     return this.putOut !== undefined
   }
@@ -82,7 +82,8 @@ export class CookingFire {
       this.bar
         .setPosition(this.image.x, this.signY('bar', COOKING_FIRE.barAbove))
         .setProgress(elapsed / (cooking.readyAt - cooking.startedAt))
-      this.burn(elapsed)
+      if (dishOf(cooking.product)!.lenha > 0) this.burn(elapsed)
+      else this.goOut()
     } else this.goOut()
   }
 
