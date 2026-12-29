@@ -62,6 +62,15 @@ export const CHARACTER_CYCLE = {
   fish: 'pescar',
   /** The rod hauled up and back while a fish fights. */
   reel: 'puxar',
+  /** From the ground beside a horse into its saddle (#888), played once; backwards, down again. */
+  mount: 'montar',
+  /** Sitting still in the saddle. */
+  astride: 'montado',
+  /** In the saddle of a horse that trots, and of one that gallops. */
+  trot: 'trotar',
+  gallop: 'galopar',
+  /** Blowing the horse's whistle. */
+  whistle: 'apitar',
 } as const
 export type CharacterCycle = (typeof CHARACTER_CYCLE)[keyof typeof CHARACTER_CYCLE]
 

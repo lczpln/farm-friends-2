@@ -85,6 +85,14 @@ export function groundTarget(tile: Vec2, lift = 0): Interactable {
   }
 }
 
+/** Things on a map that are no piece of it and move about (the horses, #888). */
+export interface LooseThings {
+  /** What a tap on one of these pictures offers; undefined for any other. */
+  under(gameObject: Phaser.GameObjects.GameObject, tile: Vec2): Interactable | undefined
+  /** For the keyboard: the nearest within reach, and how far it is (tiles). */
+  nearest(position: Vec2): { target: Interactable; tiles: number } | undefined
+}
+
 /**
  * Turns a tap into what the player can do there: a piece with actions (hit pixel-perfect on its sprite), a zone
  * with actions (hit by the tapped tile), a door to another map (walk + go), or plain ground (walk only).
@@ -95,6 +103,8 @@ export class Interactions {
   /** Gate pieces, by the door they stand in: tapping one opens the door's bubbles. */
   private readonly doorByImage = new Map<Phaser.GameObjects.GameObject, MapDoor>()
   private readonly gatesByDoor = new Map<string, Phaser.GameObjects.Image[]>()
+  /** The map's horses, once it has them. */
+  loose: LooseThings | undefined
   /** Where a door's bubbles open: over its gate piece when it has one. */
   private readonly doorAnchors = new Map<string, Vec2>()
 
@@ -185,6 +195,8 @@ export class Interactions {
   at(tile: Vec2, over: readonly Phaser.GameObjects.GameObject[]): Interactable | undefined {
     const tapped = vec2(tile.x, tile.y)
     for (const gameObject of over) {
+      const loose = this.loose?.under(gameObject, tapped)
+      if (loose) return loose
       const gate = this.doorByImage.get(gameObject)
       if (gate) return this.gateTarget(gate)
       const piece = this.byImage.get(gameObject)
@@ -238,8 +250,9 @@ export class Interactions {
     if (door) return this.doorTarget(door, vec2(position.x, position.y))
     const zone = this.zoneAt(vec2(position.x, position.y))
     if (zone) return zone
+    const loose = this.loose?.nearest(position)
     let best: PieceTarget | undefined
-    let bestDistance = KEYBOARD_REACH_TILES
+    let bestDistance = loose?.tiles ?? KEYBOARD_REACH_TILES
     for (const pieceTarget of this.pieces) {
       // A piece cleared away (cut weeds) is not there to act on.
       if (!pieceTarget.image.visible) continue
@@ -250,7 +263,7 @@ export class Interactions {
         bestDistance = distance
       }
     }
-    return best && this.pieceTarget(best, vec2(position.x, position.y))
+    return best ? this.pieceTarget(best, vec2(position.x, position.y)) : loose?.target
   }
 
   /** A piece stands at a new foot (tiles): the keyboard reaches it there. */

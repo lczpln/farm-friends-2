@@ -68,8 +68,8 @@ export class WorldWalker {
   }
 
   /** Walks the player to a ground point (tiles) along a path; false when there is no way there. */
-  walkTo(u: number, v: number, onArrival?: () => void): boolean {
-    return this.walkAlong(findPath(this.collision, this.player.position, vec2(u, v)), onArrival)
+  walkTo(u: number, v: number, onArrival?: () => void, viewFollows = true): boolean {
+    return this.walkAlong(findPath(this.collision, this.player.position, vec2(u, v)), onArrival, viewFollows)
   }
 
   /**
@@ -90,6 +90,12 @@ export class WorldWalker {
     if (viewFollows) this.follow()
     arrive()
     return true
+  }
+
+  /** The way to a ground point (tiles), or to something as `walkBeside` goes to it; empty when there is none to go. */
+  wayTo(to: Vec2 | UsePlace): readonly Vec2[] {
+    const from = this.player.position
+    return 'position' in to ? (findPathBeside(this.collision, from, to) ?? []) : findPath(this.collision, from, to)
   }
 
   private walkAlong(path: readonly Vec2[], onArrival?: () => void, viewFollows = true): boolean {

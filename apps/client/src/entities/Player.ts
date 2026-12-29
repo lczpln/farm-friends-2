@@ -4,9 +4,10 @@ import {
   screenDirectionToTile,
   tileToWorld,
   vec2,
-  WALK_SPEED_TILES_PER_SECOND,
+  moveSpeedOn,
   type CollisionGrid,
   type Facing,
+  type HorseId,
   type ToolId,
   type Vec2,
 } from '@ff2/shared'
@@ -15,6 +16,9 @@ import { CHARACTER_CYCLE, WALK_CYCLE_FRAMES, type CharacterCycle, type Character
 import type { TheftGesture } from '../constants/theft'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { headAboveFootOfLook } from '../constants/village'
+import type { HorseFigure } from '../horses/HorseFigure'
+import { ridePace } from '../horses/ridePace'
+import { Saddle, type Stand } from '../horses/Saddle'
 import { PathWalker } from '../movement/PathWalker'
 import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
 import type { GroundRise } from '../world/bridgeDeck'
@@ -42,6 +46,9 @@ export class Player implements NameNeighbour {
   readonly sprite: Phaser.GameObjects.Sprite
   private readonly doll: Paperdoll
   private readonly shadow: FigureShadow
+  private readonly saddle: Saddle
+  /** How long they have been riding on without a stop. */
+  private ridingMs = 0
   private readonly walker = new PathWalker()
   private moving = false
   private readonly steps = new WalkSteps(WALK_CYCLE_FRAMES)
@@ -81,6 +88,7 @@ export class Player implements NameNeighbour {
     this.doll = new Paperdoll(scene, this.outfit)
     this.sprite = this.doll.sprite
     this.shadow = new FigureShadow(scene, this.sprite)
+    this.saddle = new Saddle(this.doll)
     this.syncSprites(false)
   }
 
@@ -101,7 +109,7 @@ export class Player implements NameNeighbour {
     while (this.sprite.active) {
       const attempt = this.doll.ready
       try {
-        await attempt
+        await Promise.all([attempt, this.saddle.mount?.ready])
         if (this.doll.ready === attempt) return
       } catch (error) {
         if (!this.sprite.active || this.doll.ready !== attempt) continue
@@ -116,7 +124,65 @@ export class Player implements NameNeighbour {
   }
 
   get headAboveFoot(): number {
-    return headAboveFootOfLook(this.look) * this.sprite.scaleY
+    return (headAboveFootOfLook(this.look) + this.doll.raisedBy) * this.sprite.scaleY
+  }
+
+  // --- On horseback (#888) ----------------------------------------------------------------------------------------------
+
+  /** The horse they ride; undefined on foot. */
+  get riding(): HorseId | undefined {
+    return this.saddle.riding
+  }
+
+  /** The horse under them, also while they get on or off it. */
+  get horse(): HorseFigure | undefined {
+    return this.saddle.mount
+  }
+
+  /** Getting on or off a horse: they go nowhere else until it is done. */
+  get isMounting(): boolean {
+    return this.saddle.isLeaping
+  }
+
+  /** On a horse at once: they came to this map riding. */
+  rideIn(horse: HorseFigure): void {
+    this.saddle.sit(horse)
+    this.syncSprites(false)
+  }
+
+  /** Off their horse at once, where they stand. */
+  stepOff(): HorseFigure | undefined {
+    const left = this.saddle.stepOff()
+    this.syncSprites(false)
+    return left
+  }
+
+  /** Gets on a horse that stands at a ground point (tiles), turned as it is. */
+  getOn(horse: HorseFigure, at: Vec2): void {
+    this.standStill()
+    this.facing = horse.facingNow
+    this.saddle.getOn(horse, this.position, { at, stand: this.standOn(at) }, () => {})
+  }
+
+  /** Gets off to a ground point (tiles) beside the horse; then `done` with it. */
+  getOff(to: Vec2, done: (horse: HorseFigure) => void): void {
+    this.standStill()
+    const at = vec2(this.position.x, this.position.y)
+    this.saddle.getOff(to, { at, stand: this.standOn(at) }, (left) => left && done(left))
+  }
+
+  private standStill(): void {
+    this.walker.stop()
+    this.working = undefined
+    this.theft = undefined
+    this.ridingMs = 0
+  }
+
+  /** Where a ground point (tiles) is drawn on this map. */
+  standOn({ x, y }: Vec2): Stand {
+    const foot = tileToWorld(x, y, vec2())
+    const rise = Math.round(this.groundRise?.(x, y) ?? 0)
+    return { x: foot.x * this.areaScale, y: foot.y * this.areaScale - rise, depth: depthOfFoot(foot.y) }
   }
 
   /** The other players' names keep off the local player's face. */
@@ -168,10 +234,21 @@ export class Player implements NameNeighbour {
     if (paused) {
       this.moving = false
       this.landed = false
+      this.ridingMs = 0
       this.syncSprites(false)
       return
     }
-    const distance = (WALK_SPEED_TILES_PER_SECOND * deltaMs) / MS_PER_SECOND
+    const pace = this.riding ? ridePace(this.ridingMs, this.walker.isWalking ? this.walkLeft : Infinity) : 1
+    const leapt = this.saddle.advance(deltaMs, pace)
+    if (leapt) {
+      this.moving = false
+      this.landed = false
+      Object.assign(this.position, leapt)
+      this.syncSprites(false)
+      this.saddle.land()
+      return
+    }
+    const distance = (moveSpeedOn(this.riding) * pace * deltaMs) / MS_PER_SECOND
     const startU = this.position.x
     const startV = this.position.y
     if (screenX !== 0 || screenY !== 0) {
@@ -185,13 +262,15 @@ export class Player implements NameNeighbour {
     const dv = this.position.y - startV
     const walking = du !== 0 || dv !== 0
     this.moving = walking
+    this.ridingMs = walking ? this.ridingMs + deltaMs : 0
     if (walking) {
       this.working = undefined
       this.theft = undefined
       this.facing = facingOfTileDelta(du, dv, this.facing)
     }
     this.syncSprites(walking)
-    this.landed = this.steps.update(walking ? this.doll.walkFrame() : undefined)
+    const { mount } = this.saddle
+    this.landed = mount ? walking && mount.hoofLanded : this.steps.update(walking ? this.doll.walkFrame() : undefined)
     if (this.landed) this.stepsTaken++
   }
 
@@ -374,17 +453,22 @@ export class Player implements NameNeighbour {
 
   private syncSprites(walking: boolean): void {
     tileToWorld(this.position.x, this.position.y, this.world)
-    if (this.theft) this.doll.pose(this.theft.cycle, this.facing, this.theft.frame)
+    if (this.saddle.mount) this.saddle.pose(this.facing, walking)
+    else if (this.theft) this.doll.pose(this.theft.cycle, this.facing, this.theft.frame)
     else if (!this.working) this.doll.play(walking ? CHARACTER_CYCLE.walk : CHARACTER_CYCLE.idle, this.facing)
     this.placeSprite()
   }
 
   private placeSprite(): void {
     const rise = Math.round(this.groundRise?.(this.position.x, this.position.y) ?? 0)
-    this.sprite.setPosition(this.world.x * this.areaScale, this.world.y * this.areaScale - rise - Math.round(this.lift))
-    const depth = this.raisedDepth ?? depthOfFoot(this.world.y)
+    const x = this.world.x * this.areaScale
+    const y = this.world.y * this.areaScale - rise
+    const lift = Math.round(this.lift)
+    this.sprite.setPosition(x, y - lift)
+    const depth = this.saddle.place({ x, y, depth: this.raisedDepth ?? depthOfFoot(this.world.y) }, lift)
     // Phaser queues a scene sort even when setDepth writes the same value.
     if (this.sprite.depth !== depth) this.sprite.setDepth(depth)
+    this.shadow.setTouchesGround(!this.saddle.isOverHorse)
     this.shadow.follow(this.world.y - rise)
   }
 }
