@@ -9,6 +9,7 @@ import {
 import type Phaser from 'phaser'
 import type { Room } from '@colyseus/sdk'
 import { ANA_SHOP } from '../constants/anaShop'
+import { CARPENTRY_FEEL } from '../constants/carpentry'
 import { DEPTH } from '../constants/depth'
 import { headAboveFootOf, NPC_TAG } from '../constants/village'
 import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
@@ -57,6 +58,8 @@ export class VillageNpcFigures implements NameNeighbour {
   private readonly bySprite = new Map<Phaser.GameObjects.GameObject, VillageNpcId>()
   /** NPCs this player sees leave now (Tio Cedinho off to their farm, #273): walked here, then drawn no more. */
   private readonly leaving = new Map<VillageNpcId, Leaving>()
+  /** NPCs who were elsewhere during this visit: coming back, they fade in instead of popping up before the player. */
+  private readonly missed = new Set<VillageNpcId>()
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -79,12 +82,16 @@ export class VillageNpcFigures implements NameNeighbour {
         this.walkAway(id, villager, leaving, deltaMs, now)
         return
       }
-      if (!view.outside || this.isElsewhere(id)) {
+      const elsewhere = this.isElsewhere(id)
+      if (elsewhere) this.missed.add(id)
+      if (!view.outside || elsewhere) {
         if (villager) this.remove(id, villager)
         return
       }
-      if (!villager) villager = this.add(id, view, now)
-      else villager.figure.take(view, now)
+      if (!villager) {
+        villager = this.add(id, view, now)
+        if (this.missed.delete(id)) this.fadeIn(villager.figure)
+      } else villager.figure.take(view, now)
       villager.figure.draw(
         now,
         view.moving,
@@ -215,6 +222,11 @@ export class VillageNpcFigures implements NameNeighbour {
     return !this.isAway(id) && (this.views().get(id)?.outside ?? false)
   }
 
+  /** Whether an NPC is up and about, in this player's village or not: their door's "Fechado" is only for the night. */
+  isUp(id: VillageNpcId): boolean {
+    return this.views().get(id)?.outside ?? false
+  }
+
   /** Where an NPC stands as the room has them (tiles), if out and in this player's village. */
   positionOf(id: VillageNpcId): { x: number; y: number } | undefined {
     const view = this.views().get(id)
@@ -281,6 +293,14 @@ export class VillageNpcFigures implements NameNeighbour {
     this.villagers.set(id, villager)
     this.bySprite.set(figure.sprite, id)
     return villager
+  }
+
+  private fadeIn(figure: RemoteFigure): void {
+    figure.sprite.setAlpha(0)
+    void figure.ready.then(() => {
+      if (figure.sprite.active)
+        this.scene.tweens.add({ targets: figure.sprite, alpha: 1, duration: CARPENTRY_FEEL.fadeMs })
+    })
   }
 
   private placeTag(id: VillageNpcId, villager: Villager, view: NpcView, deltaMs: number, context: NpcTagContext): void {

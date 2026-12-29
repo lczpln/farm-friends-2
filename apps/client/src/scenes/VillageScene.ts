@@ -222,7 +222,7 @@ export class VillageScene extends Phaser.Scene {
     bubblesOpen: false,
     hudBottomWorldY: 0,
   }
-  private readonly isOutside = (npc: VillageNpcId) => this.npcs.isOutside(npc)
+  private readonly isUp = (npc: VillageNpcId) => this.npcs.isUp(npc)
   private closedHomes!: ClosedHomes
   private talk!: NpcTalk
   private fair?: FairStall
@@ -768,7 +768,7 @@ export class VillageScene extends Phaser.Scene {
     this.tagContext.hudBottomWorldY = this.cameras.main.worldView.y + this.hud.bottom / this.cameras.main.zoom
     this.npcs.update(deltaMs, this.tagContext)
     this.remote.updateNames()
-    this.closedHomes.update(this.isOutside)
+    this.closedHomes.update(this.isUp)
     const open = this.clinicOpen()
     this.clinic.update(open)
     if (!open && !this.leaving && this.clinic.selected) this.bubbles.close()
