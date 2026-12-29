@@ -272,6 +272,30 @@
    },
    {
     "type": "aseprite",
+    "key": "efeito_pozinho-brilho",
+    "textureURL": "efeitos/pozinho-brilho.png",
+    "atlasURL": "efeitos/pozinho-brilho.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_pozinho-grao",
+    "textureURL": "efeitos/pozinho-grao.png",
+    "atlasURL": "efeitos/pozinho-grao.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_pozinho-mao",
+    "textureURL": "efeitos/pozinho-mao.png",
+    "atlasURL": "efeitos/pozinho-mao.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "efeito_pozinho",
+    "textureURL": "efeitos/pozinho.png",
+    "atlasURL": "efeitos/pozinho.json"
+   },
+   {
+    "type": "aseprite",
     "key": "efeito_respingo",
     "textureURL": "efeitos/respingo.png",
     "atlasURL": "efeitos/respingo.json"

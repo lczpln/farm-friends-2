@@ -745,6 +745,32 @@
     "up-left",
     "up-right"
    ]
+  },
+  {
+   "name": "jogar-pozinho",
+   "frames": 8,
+   "fps": 8,
+   "loop": false,
+   "durations": [
+    110,
+    330,
+    130,
+    90,
+    190,
+    200,
+    150,
+    100
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
   }
  ],
  "body": {
