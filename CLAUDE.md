@@ -298,7 +298,7 @@ it was drawn by the same artist as that house.
 - Wilso, the clinic's doctor (#880, Lucas 2026-12-28, shared `brejo/wilsoLines.ts`): Chinese medicine and acupuncture are what he loves
   and jokes about; he never promises a cure, and no anime references (Lucas). A `Storyteller` like the others; a line fits three rows of the
   speech box. His session (`brejo/acupuncture.ts`, balance in docs/design/acupuntura.md): once a Brasília day, at any hour, 20 energy for
-  60 % of what it earns with the newest seed, so it is worth the same at every Nível; never a fixed price nor a reputation discount. `BREJO_MSG.acupuncture`
+  25 % of what it earns with the newest seed (about a common dish's price for the same energy, Lucas 2026-12-29), so it is worth the same at every Nível; never a fixed price nor a reputation discount. `BREJO_MSG.acupuncture`
   beside the stretcher settles price, energy and the day at once (`PlayerDoc.acupunctureDay`), and the scene only shows it
   (client `world/brejo/AcupunctureShow`: the view comes to 2x by `WorldWalker.closeUp` and goes back in the dark, `stepBack`). The others in
   the room see the needles, never the dark (`WatchedSession`). Numbers and places in `constants/clinic.ts`.

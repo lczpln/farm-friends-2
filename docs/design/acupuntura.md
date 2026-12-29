@@ -1,6 +1,6 @@
 # Wilso's acupuncture (#880)
 
-Once a Brasília day, at any hour, Wilso sells a session at his clinic in Vila do Sino: **20 energy** for **60 % of
+Once a Brasília day, at any hour, Wilso sells a session at his clinic in Vila do Sino: **20 energy** for **25 % of
 what that energy earns in the field** with the newest seed of the player's Nível. Rules in
 `packages/shared/src/brejo/acupuncture.ts`.
 
@@ -24,32 +24,40 @@ day's income (`dayIncomeAt`).
 
 | Nível | Price | Earns | Left | Price, share of the day | Left, share of the day |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 15 | 27 | 12 | 7.5 % | 5.8 % |
-| 2 | 70 | 120 | 50 | 35 % | 25 % |
-| 4 | 120 | 200 | 80 | 17.1 % | 11.4 % |
-| 7 | 340 | 567 | 227 | 21.3 % | 14.2 % |
-| 10 | 640 | 1,067 | 427 | 14.2 % | 9.5 % |
-| 13 | 1,500 | 2,533 | 1,033 | 12.5 % | 8.6 % |
-| 16 | 2,200 | 3,667 | 1,467 | 11.0 % | 7.3 % |
-| 20 | 3,700 | 6,133 | 2,433 | 8.6 % | 5.7 % |
-| 25 | 6,600 | 10,933 | 4,333 | 6.6 % | 4.3 % |
-| 30 | 7,100 | 11,800 | 4,700 | 5.9 % | 3.9 % |
-| 36 and up | 7,600 | 12,733 | 5,133 | 3.8 % | 2.6 % |
+| 1 | 5 | 27 | 22 | 2.5 % | 10.8 % |
+| 2 | 30 | 120 | 90 | 15.0 % | 45.0 % |
+| 4 | 50 | 200 | 150 | 7.1 % | 21.4 % |
+| 7 | 140 | 567 | 427 | 8.8 % | 26.7 % |
+| 10 | 270 | 1,067 | 797 | 6.0 % | 17.7 % |
+| 13 | 630 | 2,533 | 1,903 | 5.3 % | 15.9 % |
+| 16 | 920 | 3,667 | 2,747 | 4.6 % | 13.7 % |
+| 20 | 1,500 | 6,133 | 4,633 | 3.5 % | 10.8 % |
+| 25 | 2,700 | 10,933 | 8,233 | 2.7 % | 8.2 % |
+| 30 | 3,000 | 11,800 | 8,800 | 2.5 % | 7.3 % |
+| 36 and up | 3,200 | 12,733 | 9,533 | 1.6 % | 4.8 % |
 
-So it helps most while a player has few plots and little energy, and is a small extra late (Lucas: never overpowered,
-least of all in the late game).
+"Earns" holds only while a plot waits for energy. The next section says when that is.
 
-Played by the economy simulation (`tools/crops/economy-sim.ts`, a casual player with two gardens, 14 days, 4 seeds), a
-session a day adds, before its price, 14.5 % to the day at Nível 16, 9.9 % at 20, 5.1 % at 25, 5.2 % at 30, 4.2 % at
-36 and 4.3 % at 50. Somebody who plays all day gains about nothing: their plots, not their energy, are the limit.
+## Why 25 % (Lucas 2026-12-29)
+
+The first price was 60 %, set before the kitchen's 72 dishes. Per energy it cost more than twice what a common dish sells
+for (185 réis against 80 at Nível 20, 380 against 119 at 36). At 25 % the two cost about the same, 75 and 160.
+
+A day was then simulated at fixed Níveis (two visits, four visits, two and a half hours, all day; three or four meals or
+none; the best crop for each plot, every upgrade the Nível allows bought, rain left out):
+
+- **With one garden, from about Nível 16 on, energy is left over** once everything is planted, with or without food. The 20
+  extra go to fishing or the mine and bring about 540 réis at Nível 20 and 2,360 at 36, so a session is no profit there.
+- **When energy runs short it earns more than the table says,** up to twice as much, as a second crop on wet soil costs no
+  watering: early on for who plays long, and late with the estufa and the second garden (about 27,000 at Nível 42).
+- **Food often covers the shortage at Nível 36 with the estufa,** and not with the second garden.
+- **It stays small:** the best gain found goes from about 6 % of a day at the old price to about 7 %.
 
 ## Trade-offs
 
-- **Fishing or mining with it loses réis.** Both earn about a third of the field per energy, or less. It is for who still has plots
-  to plant, and the wiki says so.
-- **Food is often the cheaper way late.** What goes in a dish would sell for 80 to 400 réis per energy it gives, and a
-  session costs 370 from Nível 30 on. Cooking gives XP too, but takes planning: the session is for who has nothing
-  cooked.
+- **Fishing or mining with it seldom pays.** It is for who still has plots to plant, and the wiki says so.
+- **Food and a session add up.** A meal has its wait of four hours, a session its day. Cooking gives XP too, but takes
+  planning: the session is for who has nothing cooked.
 - **Stars, better tools and crops with a role** raise what the energy really earns, so a careful late player keeps more
   than the table says. The daily limit holds it: at Nível 36, 20 energy is 15 % of the bar.
 - **No reputation discount.** Reputation changes the prices of shop goods; this is a service, as the forge is.
