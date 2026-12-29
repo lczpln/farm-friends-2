@@ -68,6 +68,8 @@ export interface FarmSession {
   setsAbout?(command: PlayerCommand): void
   /** Each frame: where the player's farmer is (sent to the room a few times a second). */
   reportPosition(position: Vec2, facing: Facing, moving: boolean): void
+  /** Where the farmer stands now, told at once: the room judges what is asked of it next from there. */
+  tellPosition(position: Vec2, facing: Facing): void
   on<K extends keyof FarmSessionEvents>(name: K, listener: FarmSessionEvents[K]): void
   close(): void
 }

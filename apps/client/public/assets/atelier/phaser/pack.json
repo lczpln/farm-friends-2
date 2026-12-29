@@ -56,6 +56,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_robson",
+    "textureURL": "personagens/robson.png",
+    "atlasURL": "personagens/robson.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_vaca",
     "textureURL": "personagens/vaca.png",
     "atlasURL": "personagens/vaca.json"

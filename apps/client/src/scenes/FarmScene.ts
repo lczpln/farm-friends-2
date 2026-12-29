@@ -1,6 +1,7 @@
 import { machineCountdown } from '../edit/machineActions'
 import { NOTHING_OVERHEAD } from '../chores/pinPose'
 import { SceneChores } from '../chores/SceneChores'
+import { SceneHorses } from '../horses/SceneHorses'
 import { mealBlock } from '@ff2/shared'
 import { GateInvitation } from '../farm/GateInvitation'
 import { Werewolf } from '../farm/Werewolf'
@@ -68,6 +69,7 @@ import {
   readGround,
   wildSpotsOf,
   gardenBica,
+  gardenFences,
   gardenOrigin,
   moveFieldZone,
   removeStarterSoil,
@@ -268,6 +270,7 @@ export class FarmScene extends Phaser.Scene {
   private work!: WorkQueue
   /** Everything the farmer was told to do, one thing after another, its numbers over the farm and its taps. */
   private queue: SceneChores | undefined
+  private horses!: SceneHorses
   private farmerPin!: FarmerPin
   private loading!: MapLoading
   /** New on every load: Phaser restarts a scene on the same object, and a bus kept from the load before would still
@@ -1055,6 +1058,7 @@ export class FarmScene extends Phaser.Scene {
       () => this.interior!.placedViews(),
     )
     this.interior.onPlaced = () => this.decorations?.refresh()
+    this.horses = this.makeHorses(session, this.room!)
     this.setUpActions(session)
     this.setUpEditing(session, pieceImages, shadows)
     if (session.canWork && this.room) {
@@ -1436,6 +1440,28 @@ export class FarmScene extends Phaser.Scene {
       others: this.remoteFarmers,
       getUp: () => this.decorations?.stand(),
       overhead: () => this.thefts?.overhead ?? NOTHING_OVERHEAD,
+      horses: this.horses,
+    })
+  }
+
+  /** The owner's horse in the yard (#888); a friend's waits outside the gate. */
+  private makeHorses(session: FarmSession, room: Room): SceneHorses {
+    return new SceneHorses(this, {
+      room,
+      store: this.store,
+      player: this.player,
+      others: this.remoteFarmers,
+      walker: this.walker,
+      interactions: this.interactions,
+      terrain: this.ground,
+      ground: () => ({
+        grid: this.map.collision,
+        gardens: gardenFences(this.store.doc, session.fieldOrigin),
+      }),
+      report: () => session.tellPosition(this.player.position, this.player.facing),
+      denied: () => this.ui.audio.play(SOUND.denied),
+      dropWork: () => this.queue?.chores.clear(),
+      isOutdoors: () => !this.interior?.inside,
     })
   }
 
@@ -1482,6 +1508,7 @@ export class FarmScene extends Phaser.Scene {
       chest: () => this.chest,
       chestGrowth: () => this.chestGrowth,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
+      onFoot: (place, run) => this.horses.onFoot(place, run),
     })
     this.workFlow = new FarmWorkFlow({
       scene: this,
@@ -1616,6 +1643,7 @@ export class FarmScene extends Phaser.Scene {
       playBlocked: () => this.playBlocked,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
       walkBeside: (place, use) => this.walkBeside(place, use),
+      horses: this.horses,
     })
   }
 
@@ -1994,9 +2022,15 @@ export class FarmScene extends Phaser.Scene {
       this.time.now,
       this.gardenGate?.guidesView || this.secondGate?.guidesView || this.tour?.guidesView || this.interior?.guidesView,
     )
-    if (!this.interior?.busy && !this.gardenGate?.movesFarmer && !this.secondGate?.movesFarmer)
+    if (
+      !this.interior?.busy &&
+      !this.gardenGate?.movesFarmer &&
+      !this.secondGate?.movesFarmer &&
+      !this.horses.movesFarmer
+    )
       this.session!.reportPosition(this.player.position, this.player.facing, this.player.isMoving)
     this.remoteFarmers?.update(performance.now(), this.mover?.building, this.interior?.visitorView)
+    this.horses.update(deltaMs)
     this.othersFishing?.update()
     this.voice?.update(performance.now(), deltaMs)
     this.decorations?.update(deltaMs, this.store.now(), this.currentArea !== MAP_ID.farm, !!this.mover?.active)

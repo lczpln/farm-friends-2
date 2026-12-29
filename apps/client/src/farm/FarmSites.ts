@@ -45,6 +45,8 @@ export interface FarmSiteParts {
   chestGrowth: () => ChestGrowth | undefined
   /** Walks the farmer to a ground point (tiles), then calls back. */
   walkTo: (u: number, v: number, onArrival?: () => void) => void
+  /** Runs what is done on foot at a place (tiles), off the horse first. */
+  onFoot: (place: Vec2, run: () => void) => void
 }
 
 /** The places of the farm the farmer goes to and uses: the pond (casting), the well (the can), the shipping box and the seed crate. */
@@ -53,11 +55,11 @@ export class FarmSites {
 
   /** Walks to the bank by the tapped water (tiles) and casts into it. */
   goFishing(tapped: Vec2): void {
-    const { map, player, chores, fishing, audio, walkTo } = this.parts
+    const { map, player, chores, fishing, audio, walkTo, onFoot } = this.parts
     if (!fishing) return
     // By the water already he casts where he stands, with no walk to call off what he was doing.
     chores.clear()
-    goFishing({ map, player, fishing, walkTo, denied: () => audio.play(SOUND.denied) }, tapped)
+    goFishing({ map, player, fishing, walkTo, onFoot, denied: () => audio.play(SOUND.denied) }, tapped)
   }
 
   /** "Tirar água": the farmer walks up to the well's nearest side and draws there, after what he was told before. */

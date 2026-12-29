@@ -30,6 +30,12 @@ export class PositionReporter {
     this.send(performance.now())
   }
 
+  /** Where the farmer stands now, sent at once: what is asked for next is judged from there. */
+  tell(position: Vec2, facing: Facing): void {
+    this.report(position, facing, false)
+    this.flush()
+  }
+
   private send(now: number): void {
     const c = this.current
     const same =

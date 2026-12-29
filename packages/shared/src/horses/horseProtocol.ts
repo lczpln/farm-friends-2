@@ -1,4 +1,5 @@
 import type { HorseId } from '../constants/horses'
+import type { Vec2 } from '../iso/vector'
 import type { HorsesState } from '../player/PlayerDoc'
 import type { HorseRefusal } from './horses'
 
@@ -6,11 +7,16 @@ import type { HorseRefusal } from './horses'
 export const HORSE_MSG = {
   /** client -> server: gets on the horse waiting beside them. */
   mount: 'horse-mount',
-  /** client -> server: gets off where they are. */
+  /** client -> server: gets off where they are; `HorseDismount`. */
   dismount: 'horse-dismount',
   /** server -> client: `HorseReply`, to either. */
   result: 'horse-result',
 } as const
+
+export interface HorseDismount {
+  /** What they get off for: they land on its side of the horse (looks only). */
+  towards?: Vec2
+}
 
 export type HorseAction = 'mount' | 'dismount'
 

@@ -12,8 +12,10 @@ import {
   type Vec2,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
-import Phaser from 'phaser'
+import type Phaser from 'phaser'
 import {
+  BUBBLES_OVER_HEAD_PX,
+  BUBBLES_OVER_NAME_PX,
   HORSE_LOOK,
   HORSE_NAME,
   HORSE_NAME_NEAR_TILES,
@@ -21,7 +23,7 @@ import {
   HORSE_TARGET,
   RIDDEN_TAP,
 } from '../constants/horses'
-import { ACTION, BUBBLE_ARC_RADIUS, KEYBOARD_REACH_TILES } from '../constants/interaction'
+import { ACTION, KEYBOARD_REACH_TILES } from '../constants/interaction'
 import { NAME_TIMES } from '../constants/nameTags'
 import type { ChoreRide } from '../chores/FarmerChores'
 import type { Player } from '../entities/Player'
@@ -29,16 +31,15 @@ import type { ChosenAction, Interactable } from '../interaction/Interactable'
 import type { Interactions, LooseThings } from '../interaction/Interactions'
 import type { NamedFigure } from '../names/PlayerNames'
 import type { RemoteFarmers } from '../net/RemoteFarmers'
+import type { PlayerStore } from '../state/PlayerStore'
 import type { WorldWalker } from '../world/WorldWalker'
 import { FarmerRide } from './FarmerRide'
-import type { HorseFigure } from './HorseFigure'
 import { WaitingHorses } from './WaitingHorses'
 import type { WaitingHorse } from './WaitingHorse'
 
 export interface SceneHorsesParts {
   room: Room
-  /** The player's id. */
-  rider: string
+  store: PlayerStore
   player: Player
   others: RemoteFarmers | undefined
   walker: WorldWalker
@@ -49,6 +50,8 @@ export interface SceneHorsesParts {
   ground: () => HorseGround
   report: () => void
   denied: () => void
+  /** Getting on or off calls off what the farmer was told before. */
+  dropWork?: () => void
   /** False while the player is in a building. */
   isOutdoors?: () => boolean
 }
@@ -77,8 +80,13 @@ export class SceneHorses implements LooseThings, ChoreRide {
       others.horses = this.waiting
       others.moreNames = (names) => this.appendNames(names)
     }
-    this.ride = new FarmerRide({ ...parts, horses: this.waiting })
+    this.ride = new FarmerRide({ ...parts, rider: this.rider, horses: this.waiting })
     interactions.loose = this
+  }
+
+  /** The player's id. */
+  private get rider(): string {
+    return this.parts.store.doc.id
   }
 
   /** Once a frame, after the farmer and the others moved. */
@@ -97,6 +105,7 @@ export class SceneHorses implements LooseThings, ChoreRide {
   choose({ target, action }: ChosenAction): boolean {
     this.ride.forgetNext()
     if (target !== HORSE_TARGET || action === ACTION.walk) return false
+    this.parts.dropWork?.()
     if (action === ACTION.mount) this.ride.goToMount()
     else this.ride.getOff()
     return true
@@ -142,7 +151,8 @@ export class SceneHorses implements LooseThings, ChoreRide {
   }
 
   nearest(position: Vec2): { target: Interactable; tiles: number } | undefined {
-    const { player, rider } = this.parts
+    const { rider } = this
+    const { player } = this.parts
     if (player.riding) return { target: this.riddenTarget(), tiles: KEYBOARD_REACH_TILES }
     const own = this.waiting.all.get(rider)
     if (!own) return undefined
@@ -154,7 +164,7 @@ export class SceneHorses implements LooseThings, ChoreRide {
     const { player } = this.parts
     return {
       target: HORSE_TARGET,
-      anchor: vec2(player.sprite.x, player.sprite.y - player.headAboveFoot + BUBBLE_ARC_RADIUS),
+      anchor: vec2(player.sprite.x, player.sprite.y - player.headAboveFoot + BUBBLES_OVER_HEAD_PX),
       tile: { ...player.position },
       actions: [ACTION.dismount],
       outline: { images: [player.horse!.body, player.sprite] },
@@ -162,10 +172,10 @@ export class SceneHorses implements LooseThings, ChoreRide {
   }
 
   private waitingTarget(owner: string, { figure }: WaitingHorse, tile: Vec2): Interactable {
-    const isOwn = owner === this.parts.rider
+    const isOwn = owner === this.rider
     return {
       target: HORSE_TARGET,
-      anchor: vec2(figure.body.x, figure.body.y - HORSE_LOOK[figure.horse].head + BUBBLE_ARC_RADIUS),
+      anchor: vec2(figure.body.x, figure.body.y - HORSE_LOOK[figure.horse].head + BUBBLES_OVER_NAME_PX),
       tile: vec2(tile.x, tile.y),
       actions: isOwn ? [ACTION.walk, ACTION.mount] : [ACTION.walk],
       outline: { images: [figure.body] },
@@ -176,7 +186,8 @@ export class SceneHorses implements LooseThings, ChoreRide {
 
   /** Everybody can tell whose horse it is (Lucas 2026-12-29): its name and its owner's, as one comes near or taps it. */
   private appendNames(names: NamedFigure[]): void {
-    const { player, rider } = this.parts
+    const { rider } = this
+    const { player } = this.parts
     if (this.parts.isOutdoors?.() === false) return
     const now = performance.now()
     for (const [owner, { figure, at, isWalking }] of this.waiting.all) {
@@ -195,10 +206,5 @@ export class SceneHorses implements LooseThings, ChoreRide {
         silent: !visible || !(isNear || isTapped),
       })
     }
-  }
-
-  /** The horse the player is on, for what shows them through a roof. */
-  get ridden(): HorseFigure | undefined {
-    return this.parts.player.horse
   }
 }

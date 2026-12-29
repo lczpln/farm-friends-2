@@ -165,7 +165,7 @@ export interface PlayerDoc {
   orders: OrderBoard
   /** The stall before the farm's gate on the trail, and what this player bought at others' (version 39, #756). */
   stall: StallState
-  /** The horses bought from Guilherme and where the one out of his stable is (version 43, #888). */
+  /** The horses bought from Guilherme and where the one out of his stable is (version 45, #888). */
   horses: HorsesState
 }
 

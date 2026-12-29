@@ -61,6 +61,7 @@ import { Player } from '../entities/Player'
 import { createBagView } from '../farm/bagViews'
 import { GearSwitch } from '../fishing/GearSwitch'
 import { WorkEffects } from '../farm/WorkEffects'
+import { SceneHorses } from '../horses/SceneHorses'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
@@ -160,6 +161,7 @@ export class ForestScene extends Phaser.Scene {
   private tapped: Interactable | undefined
   /** What the farmer was told to do on the hill, in order. */
   private queue: SceneChores | undefined
+  private horses: SceneHorses | undefined
   private sign!: ForestSign
   /** Set once the room let the player through a door: its closing is then expected. */
   private leaving = false
@@ -178,6 +180,7 @@ export class ForestScene extends Phaser.Scene {
     this.planting = undefined
     this.tapped = undefined
     this.queue = undefined
+    this.horses = undefined
     this.loading = new MapLoading(this, data?.splash)
     void this.connect()
   }
@@ -442,6 +445,19 @@ export class ForestScene extends Phaser.Scene {
       refused: (refusal) => this.work.refused(refusal),
     })
     this.planting = planting
+    this.horses = new SceneHorses(this, {
+      room,
+      store: this.store,
+      player: this.player,
+      others: this.remote,
+      walker,
+      interactions: this.interactions,
+      terrain: ground,
+      ground: () => ({ grid: this.map.collision }),
+      report: () => this.reporter.tell(this.player.position, this.player.facing),
+      denied: () => this.audio.play(SOUND.denied),
+      dropWork: () => this.queue?.chores.clear(),
+    })
     const queue: SceneChores = new SceneChores(this, {
       clearing: this.work,
       ground: planting,
@@ -453,6 +469,7 @@ export class ForestScene extends Phaser.Scene {
       audio: this.audio,
       feedback,
       others: this.remote,
+      horses: this.horses,
     })
     this.queue = queue
 
@@ -565,10 +582,11 @@ export class ForestScene extends Phaser.Scene {
     this.farmerPin.update(this.time.now)
     this.villagePin?.update(this.time.now)
     this.minePin?.update(this.time.now)
-    this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
+    if (!this.horses?.movesFarmer) this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.remote.update()
+    this.horses?.update(deltaMs)
     this.voice.update(performance.now(), deltaMs)
     this.queue?.pins.update()
     this.remote.updateNames()
@@ -669,6 +687,7 @@ export class ForestScene extends Phaser.Scene {
   private onAction(choice: ChosenAction) {
     const { action, target, tile, pieceId, choreId } = choice
     this.audio.play(SOUND.tap)
+    if (this.horses?.choose(choice)) return
     if (action === ACTION.plantTree) this.plantAt(choice)
     else if (action === ACTION.dropChore) this.queue?.taps.drop(choreId)
     else if (pieceId !== undefined && isWildAction(action)) this.goClear(pieceId, action)
@@ -732,7 +751,7 @@ export class ForestScene extends Phaser.Scene {
     const room = this.room
     if (!door || !room) return
     const centre = doorCentre(door)
-    this.walker?.walkTo(centre.x, centre.y, () => {
+    const goIn = () => {
       this.reporter.report(this.player.position, this.player.facing, false)
       void requestTravel(room, door.name).then((mapId) => {
         if (room !== this.room || !this.scene.isActive()) return
@@ -743,6 +762,7 @@ export class ForestScene extends Phaser.Scene {
         this.leaving = true
         fadeToMap(this, mapId)
       })
-    })
+    }
+    this.horses?.passDoor(door, () => this.walker?.walkTo(centre.x, centre.y, goIn))
   }
 }

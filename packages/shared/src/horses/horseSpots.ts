@@ -41,21 +41,25 @@ export function nearestHorseSpot(ground: HorseGround, from: Vec2): Vec2 {
 
 /**
  * Getting off at `at`: the horse stays there and the farmer lands beside it. Where it may not wait (in the garden) the
- * farmer stays and it walks off to the nearest place.
+ * farmer stays and it walks off to the nearest place. `towards`: what they get off for, on whose side they land.
  */
-export function getOff(ground: HorseGround, at: Vec2, facing: Facing): GotOff {
+export function getOff(ground: HorseGround, at: Vec2, facing: Facing, towards?: Vec2): GotOff {
   const horse = nearestHorseSpot(ground, at)
   const moved = horse.x !== at.x || horse.y !== at.y
-  return { horse, farmer: moved ? vec2(at.x, at.y) : stepDownSpot(ground.grid, horse, facing) }
+  return { horse, farmer: moved ? vec2(at.x, at.y) : stepDownSpot(ground.grid, horse, facing, towards) }
 }
 
-/** Beside the horse: the side nearer the viewer first, so the farmer is seen coming down, then the other, then behind. */
-function stepDownSpot(grid: CollisionGrid, horse: Vec2, facing: Facing): Vec2 {
+/**
+ * Beside the horse: the side of what they get off for or, for nothing in particular, the one nearer the viewer, so the
+ * farmer is seen coming down; then the other, then behind.
+ */
+function stepDownSpot(grid: CollisionGrid, horse: Vec2, facing: Facing, towards?: Vec2): Vec2 {
   const beside = (eighths: number): Vec2 => {
     const direction = tileDirectionOf(turnedFacing(facing, eighths), vec2())
     return vec2(horse.x + direction.x * STEP_DOWN_TILES, horse.y + direction.y * STEP_DOWN_TILES)
   }
-  const sides = [beside(QUARTER_TURN), beside(-QUARTER_TURN)].sort((a, b) => b.x + b.y - (a.x + a.y))
+  const farness = ({ x, y }: Vec2) => (towards ? Math.hypot(towards.x - x, towards.y - y) : -(x + y))
+  const sides = [beside(QUARTER_TURN), beside(-QUARTER_TURN)].sort((a, b) => farness(a) - farness(b))
   const free = [...sides, beside(HALF_TURN)].find((spot) => isLineClear(grid, horse, spot))
   return free ?? vec2(horse.x, horse.y)
 }

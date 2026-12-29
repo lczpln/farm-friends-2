@@ -4,6 +4,7 @@ import {
   HORSE_MSG,
   isHorseId,
   type FarmerView,
+  type HorseDismount,
   type HorseGround,
   type HorseReply,
   type UsePlace,
@@ -14,6 +15,7 @@ import { HORSE_SIDE, RIDE_ANSWER } from '../constants/horses'
 import type { Player } from '../entities/Player'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
+import type { PlayerStore } from '../state/PlayerStore'
 import type { WorldWalker } from '../world/WorldWalker'
 import type { HorseFigure } from './HorseFigure'
 import { stopOnTheWay } from './rideUp'
@@ -23,6 +25,7 @@ export interface FarmerRideParts {
   room: Room
   /** The player's id. */
   rider: string
+  store: PlayerStore
   player: Player
   walker: WorldWalker
   horses: WaitingHorses
@@ -80,18 +83,18 @@ export class FarmerRide {
     else player.rideIn(figure)
   }
 
-  /** Gets off where they are, then `then`. */
-  getOff(then?: () => void): void {
-    const { player, horses, rider, room, report } = this.parts
+  /** Gets off where they are, on the side of what they do it for, then `then`. */
+  getOff(then?: () => void, towards?: Vec2): void {
+    const { player, room, report } = this.parts
     if (!player.riding || player.isMounting) return
     player.stopPath()
     player.turnTo(player.facing)
     report()
-    if (!sendIfOpen(room, HORSE_MSG.dismount)) return
+    if (!sendIfOpen(room, HORSE_MSG.dismount, { towards } satisfies HorseDismount)) return
     this.trustsScreen()
     this.next = then
     const from = { ...player.position }
-    const { farmer } = getOff(this.ground, from, player.facing)
+    const { farmer } = getOff(this.ground, from, player.facing, towards)
     player.getOff(farmer, (figure) => this.leaveHorse(figure, from))
   }
 
@@ -121,7 +124,7 @@ export class FarmerRide {
     const { ground } = this
     const target = 'position' in place ? place.position : place
     const stop = stopOnTheWay(player.position, walker.wayTo(place), target, (at) => canHorseWait(ground, at))
-    const getOff = () => this.getOff(run)
+    const getOff = () => this.getOff(run, target)
     if (!stop || !walker.walkTo(stop.x, stop.y, getOff, viewFollows)) getOff()
   }
 
@@ -140,7 +143,10 @@ export class FarmerRide {
     this.agreeWithRoom()
   }
 
-  private answered({ refusal, x, y }: HorseReply): void {
+  private answered({ horses, refusal, x, y }: HorseReply): void {
+    const { store } = this.parts
+    store.doc.horses = horses
+    store.changed()
     this.settlesAt = refusal ? 0 : performance.now() + RIDE_ANSWER.settlesMs
     if (refusal) {
       this.next = undefined

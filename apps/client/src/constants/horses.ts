@@ -1,5 +1,6 @@
 import { atDensity, HORSE_ID, type HorseId } from '@ff2/shared'
 import { CHARACTER_CYCLE, type CharacterCycle } from './character'
+import { BUBBLE_ARC_RADIUS } from './interaction'
 
 /** The cycles of a horse's sheet (art/characters/<horse>.json, #888). */
 export const HORSE_CYCLE = { idle: 'idle', walk: 'walk', graze: 'pastar', neigh: 'relinchar' } as const
@@ -7,8 +8,6 @@ export type HorseCycle = (typeof HORSE_CYCLE)[keyof typeof HORSE_CYCLE]
 
 /** What of a cycle passes in front of the rider (the near ear, the mane) is a cycle of its own, `<cycle>-frente`. */
 export const HORSE_FRONT_SUFFIX = '-frente'
-/** The cycles that have one: those a horse is ridden in. */
-export const RIDDEN_CYCLES: ReadonlySet<HorseCycle> = new Set([HORSE_CYCLE.idle, HORSE_CYCLE.walk])
 
 /** The point of a horse's frames where who rides it sits, and the point of the rider that goes there. */
 export const SADDLE_POINT = 'sela'
@@ -85,6 +84,11 @@ export const HORSE_TAKEN_MS = 1000
 
 /** A horse this near its place just stands there: it does not take a step to it (tiles). */
 export const HORSE_SETTLES_TILES = 0.15
+
+/** Bubbles about a horse or its rider open from here over their head, so none covers a face (px). */
+export const BUBBLES_OVER_HEAD_PX = BUBBLE_ARC_RADIUS - atDensity(20)
+/** A waiting horse has its name over its head, and they open over that. */
+export const BUBBLES_OVER_NAME_PX = BUBBLES_OVER_HEAD_PX - atDensity(13)
 
 /** How the farmer goes up to their horse. */
 export const HORSE_SIDE = { gap: 0.8, reach: 1.25 } as const

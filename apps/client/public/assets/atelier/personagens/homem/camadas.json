@@ -622,6 +622,102 @@
     "up-left",
     "up-right"
    ]
+  },
+  {
+   "name": "montar",
+   "frames": 6,
+   "fps": 8,
+   "loop": false,
+   "durations": [
+    70,
+    90,
+    80,
+    110,
+    90,
+    80
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "montado",
+   "frames": 1,
+   "fps": 4,
+   "loop": true,
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "trotar",
+   "frames": 4,
+   "fps": 16,
+   "loop": true,
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "galopar",
+   "frames": 4,
+   "fps": 12,
+   "loop": true,
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
+  },
+  {
+   "name": "apitar",
+   "frames": 6,
+   "fps": 8,
+   "loop": false,
+   "durations": [
+    70,
+    130,
+    170,
+    110,
+    260,
+    90
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
   }
  ],
  "body": {

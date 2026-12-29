@@ -58,6 +58,7 @@ import { EFFECT } from '../constants/effects'
 import { createBagView } from '../farm/bagViews'
 import { GearSwitch } from '../fishing/GearSwitch'
 import { WorkEffects } from '../farm/WorkEffects'
+import { SceneHorses } from '../horses/SceneHorses'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
@@ -136,6 +137,7 @@ export class TrailScene extends Phaser.Scene {
   private player!: Player
   private walker: WorldWalker | undefined
   private reporter!: PositionReporter
+  private horses: SceneHorses | undefined
   private interactions!: Interactions
   private bubbles!: ActionBubbles
   private pan!: CameraPan
@@ -481,6 +483,18 @@ export class TrailScene extends Phaser.Scene {
     this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard, () => this.gateOpening.cancel())
     this.walker.snapCamera()
     const walker = this.walker
+    this.horses = new SceneHorses(this, {
+      room,
+      store: this.store,
+      player: this.player,
+      others: this.remote,
+      walker,
+      interactions: this.interactions,
+      terrain: ground,
+      ground: () => ({ grid: this.map.collision }),
+      report: () => this.reporter.tell(this.player.position, this.player.facing),
+      denied: () => this.audio.play(SOUND.denied),
+    })
     this.gateOpening = new GateOpening(
       this,
       walker,
@@ -579,11 +593,12 @@ export class TrailScene extends Phaser.Scene {
     this.gateOpening.update()
     this.culling.update()
     this.remote.update()
+    this.horses?.update(deltaMs)
     this.voice.update(performance.now(), deltaMs)
     this.farmerPin.update(this.time.now)
     this.homePin?.update(this.time.now)
     this.villagePin.update(this.time.now)
-    this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
+    if (!this.horses?.movesFarmer) this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     const keepClear = [this.homePin, this.villagePin].flatMap((pin) => pin?.centre() ?? [])
@@ -707,6 +722,7 @@ export class TrailScene extends Phaser.Scene {
 
   private onAction(choice: ChosenAction): void {
     this.audio.play(SOUND.tap)
+    if (this.horses?.choose(choice)) return
     const door = doorOfTarget(this.map, choice.target)
     if (choice.action === ACTION.walk) {
       const gate = door && this.gateOfDoor(door.name)
@@ -725,8 +741,8 @@ export class TrailScene extends Phaser.Scene {
   private goThrough(door: MapDoor): void {
     const room = this.room
     if (!room || !this.walker) return
-    this.walkToDoor(door, () => {
-      const gate = this.gateOfDoor(door.name)
+    const gate = this.gateOfDoor(door.name)
+    const goIn = () => {
       if (gate && this.gateWatch.isClosed(gate)) return this.closedGate(gate)
       void requestTravelReply(room, door.name).then((reply) => {
         if (this.room !== room || !this.scene.isActive()) return
@@ -743,7 +759,10 @@ export class TrailScene extends Phaser.Scene {
         if (reply.visit !== undefined) startFarmVisit(this, reply.visit)
         else fadeToMap(this, reply.mapId)
       })
-    })
+    }
+    // A closed gate is only looked at, from the saddle too; a friend's farm is entered on foot.
+    const isVisit = gate !== undefined && gate.kind !== TRAIL_GATE_KIND.own && !this.gateWatch.isClosed(gate)
+    this.horses?.passDoor(door, () => this.walkToDoor(door, goIn), isVisit)
   }
 
   /**

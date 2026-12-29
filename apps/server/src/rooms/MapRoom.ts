@@ -22,6 +22,7 @@ import {
   type FishingGearReply,
   type HorseAction,
   type HorseGround,
+  type HorseRefusal,
   type HorseReply,
   type Location,
   type MapId,
@@ -111,8 +112,12 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
       this.sendDoc(client, doc)
     })
     this.onMessage(FARM_MSG.equipFishingGear, (client, message) => this.onEquipGear(client, message))
-    this.onMessage(HORSE_MSG.mount, (client) => this.onHorse(client, 'mount'))
-    this.onMessage(HORSE_MSG.dismount, (client) => this.onHorse(client, 'dismount'))
+    this.onMessage(HORSE_MSG.mount, (client) =>
+      this.onHorse(client, 'mount', (horses, farmer, doc) => horses.mount(farmer, doc)),
+    )
+    this.onMessage(HORSE_MSG.dismount, (client, message) =>
+      this.onHorse(client, 'dismount', (horses, farmer, doc) => horses.dismount(farmer, doc, towardsOf(message))),
+    )
   }
 
   /** A timed event can lock the seat before a command. */
@@ -423,13 +428,17 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
     if (farmer && doc) this.horses?.leftBehind(farmer, doc)
   }
 
-  private onHorse(client: SeatClient, action: HorseAction): void {
+  private onHorse(
+    client: SeatClient,
+    action: HorseAction,
+    run: (horses: RoomHorses, farmer: FarmerState, doc: PlayerDoc) => HorseRefusal | null,
+  ): void {
     const seat = client.userData
     const farmer = this.state.farmers.get(client.sessionId)
     if (!seat || !farmer || seat.replaced || seat.traveled || !this.canAct(client)) return
     const doc = this.deps.store.getPlayer(seat.auth.playerId)
     if (!doc) return
-    const refusal = this.horses ? this.horses[action](farmer, doc) : HORSE_REFUSAL.noHorse
+    const refusal = this.horses ? run(this.horses, farmer, doc) : HORSE_REFUSAL.noHorse
     if (!refusal) {
       this.keepPlace(client)
       if (action === 'mount') this.mounted(client)
@@ -487,4 +496,11 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
       () => this.sendDoc(client, doc),
     )
   }
+}
+
+/** What a farmer gets off a horse for, if the client said. */
+function towardsOf(message: unknown): Vec2 | undefined {
+  const { towards } = isRecord(message) ? message : {}
+  if (!isRecord(towards) || typeof towards.x !== 'number' || typeof towards.y !== 'number') return undefined
+  return { x: towards.x, y: towards.y }
 }

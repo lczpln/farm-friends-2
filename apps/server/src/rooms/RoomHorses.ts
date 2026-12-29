@@ -81,10 +81,10 @@ export class RoomHorses {
   }
 
   /** Gets off where they are: beside the horse, or staying put while it walks off to where it can wait. */
-  dismount(farmer: FarmerState, doc: PlayerDoc): HorseRefusal | null {
+  dismount(farmer: FarmerState, doc: PlayerDoc, towards?: Vec2): HorseRefusal | null {
     if (!riddenHorse(doc)) return HORSE_REFUSAL.notRiding
     const facing = facingOf(farmer)
-    const { horse, farmer: feet } = getOff(this.groundFor(doc.id), farmer, facing)
+    const { horse, farmer: feet } = getOff(this.groundFor(doc.id), farmer, facing, towards)
     dismountHorse(doc, this.placeAt(horse, farmer))
     Object.assign(farmer, feet, { moving: false })
     this.parked.changed(doc.id)

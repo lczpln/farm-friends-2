@@ -82,6 +82,7 @@ import { heldToolsKey } from '../entities/heldTools'
 import { SHOP_TEXT } from '../constants/shop'
 import { createBagView } from '../farm/bagViews'
 import { GearSwitch } from '../fishing/GearSwitch'
+import { SceneHorses } from '../horses/SceneHorses'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
@@ -179,6 +180,7 @@ export class VillageScene extends Phaser.Scene {
   private player!: Player
   private walker: WorldWalker | undefined
   private reporter!: PositionReporter
+  private horses: SceneHorses | undefined
   private remote!: RemoteFarmers
   private voice!: SceneVoice
   private interactions!: Interactions
@@ -582,6 +584,18 @@ export class VillageScene extends Phaser.Scene {
     const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
     this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard)
     this.walker.snapCamera()
+    this.horses = new SceneHorses(this, {
+      room,
+      store: this.store,
+      player: this.player,
+      others: this.remote,
+      walker: this.walker,
+      interactions: this.interactions,
+      terrain: ground,
+      ground: () => ({ grid: this.map.collision }),
+      report: () => this.reporter.tell(this.player.position, this.player.facing),
+      denied: () => this.audio.play(SOUND.denied),
+    })
     const fountain = this.map.pieces.findIndex((piece) => piece.piece === VILLAGE_PIECE.fountain)
     this.fountainStory =
       fountain < 0
@@ -729,8 +743,9 @@ export class VillageScene extends Phaser.Scene {
     const hidesRoads = this.restoration.showing || this.talk.isOpen || this.fountainStory?.showing
     this.forestPin?.update(this.time.now, hidesRoads)
     this.trailPin?.update(this.time.now, hidesRoads)
-    this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
+    if (!this.horses?.movesFarmer) this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.remote.update()
+    this.horses?.update(deltaMs)
     this.voice.update(performance.now(), deltaMs)
     this.tagContext.player = this.player.position
     this.tagContext.talking = this.talk.speaking
@@ -938,6 +953,7 @@ export class VillageScene extends Phaser.Scene {
 
   private onAction(choice: ChosenAction): void {
     this.audio.play(SOUND.tap)
+    if (this.horses?.choose(choice)) return
     const npc = choice.target.startsWith(NPC_TARGET_PREFIX) ? choice.target.slice(NPC_TARGET_PREFIX.length) : ''
     if (npc in VILLAGE_NPCS) this.goToNpc(npc as VillageNpcId, choice.action)
     else if (choice.action === ACTION.enter) this.goThrough(this.clinic.door)
@@ -1071,7 +1087,7 @@ export class VillageScene extends Phaser.Scene {
     const room = this.room
     if (!door || !room || !this.walker) return
     const centre = doorCentre(door)
-    this.walker.walkTo(centre.x, centre.y, () => {
+    const goIn = () => {
       if (door === this.clinic.door && !this.clinicOpen()) return this.talk.asleep()
       // The room judges where the player stands: report the stop before asking.
       this.reporter.report(this.player.position, this.player.facing, false)
@@ -1086,7 +1102,8 @@ export class VillageScene extends Phaser.Scene {
           this.time.delayedCall(DOOR_OPEN_MS, () => fadeToMap(this, mapId))
         } else fadeToMap(this, mapId)
       })
-    })
+    }
+    this.horses?.passDoor(door, () => this.walker?.walkTo(centre.x, centre.y, goIn))
   }
 }
 

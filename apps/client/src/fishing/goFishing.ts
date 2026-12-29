@@ -12,10 +12,16 @@ export interface FishingTrip {
   denied: () => void
   /** Walks the farmer to a ground point (tiles), then calls back. */
   walkTo: (u: number, v: number, onArrival?: () => void) => void
+  /** Runs what is done on foot at a place (tiles), off the horse first (`horses/SceneHorses`). */
+  onFoot: (place: Vec2, run: () => void) => void
 }
 
 /** Walks to the bank by the tapped water (tiles), or casts at once when already standing within reach of it. */
-export function goFishing({ map, player, fishing, denied, walkTo }: FishingTrip, tapped: Vec2): void {
+export function goFishing(trip: FishingTrip, tapped: Vec2): void {
+  trip.onFoot(fishingStand(trip.map, tapped, trip.player.position) ?? tapped, () => fishFrom(trip, tapped))
+}
+
+function fishFrom({ map, player, fishing, denied, walkTo }: FishingTrip, tapped: Vec2): void {
   const cast = () => {
     if (!isNearWater(map, player.position)) return
     player.face(tapped.x, tapped.y)

@@ -35,6 +35,13 @@ describe('getting off a horse (#888)', () => {
     expect(farmer.x + farmer.y).toBeGreaterThan(at.x + at.y)
   })
 
+  it('lands on the side of what the farmer gets off for, never having to go round the horse', () => {
+    const at = { x: 12, y: 12 }
+    const tree = { x: 10, y: 10 }
+    const { farmer } = getOff({ grid: new CollisionGrid(24, 24) }, at, 'right', tree)
+    expect(apart(farmer, tree)).toBeLessThan(apart(at, tree))
+  })
+
   it('lands on the other side when something stands on the near one', () => {
     const at = { x: 12, y: 12 }
     const grid = new CollisionGrid(24, 24)
