@@ -1,0 +1,105 @@
+{
+ "id": "pozinho-mao",
+ "label": "Pozinho nas mãos",
+ "note": "The powder shining in the joined hands during the wish (#359), until it is thrown, once: small, so the face above stays clear, with grains slipping between the fingers. The origin is the middle of the hands.",
+ "frames": 11,
+ "fps": 16,
+ "burst": true,
+ "canvas": [
+  32,
+  32
+ ],
+ "origin": [
+  16,
+  18
+ ],
+ "colors": [
+  "@algodao+2",
+  "@milho+2",
+  "@milho+1"
+ ],
+ "layers": [
+  {
+   "count": 1,
+   "life": 11,
+   "velocity": [
+    0,
+    0
+   ],
+   "radius": [
+    1.6,
+    2.4,
+    2.8
+   ],
+   "shape": "blob",
+   "fade": false,
+   "lit": false,
+   "origin": [
+    16,
+    18
+   ],
+   "colors": [
+    "@milho+1"
+   ]
+  },
+  {
+   "count": 1,
+   "life": 11,
+   "velocity": [
+    0,
+    0
+   ],
+   "radius": [
+    1,
+    1,
+    1.5
+   ],
+   "shape": "dot",
+   "fade": false,
+   "lit": false,
+   "origin": [
+    16,
+    18
+   ],
+   "colors": [
+    "@algodao+2"
+   ]
+  },
+  {
+   "count": 9,
+   "life": 4,
+   "window": 9,
+   "speed": [
+    0.7,
+    1.3
+   ],
+   "angle": [
+    40,
+    140
+   ],
+   "radius": [
+    1,
+    1
+   ],
+   "shape": "dot",
+   "fade": 0.6,
+   "lit": false,
+   "colors": [
+    "@milho+1",
+    "@milho+2"
+   ],
+   "emit": {
+    "line": [
+     [
+      14,
+      20
+     ],
+     [
+      18,
+      20
+     ]
+    ]
+   }
+  }
+ ]
+}

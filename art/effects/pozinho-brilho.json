@@ -1,0 +1,63 @@
+{
+ "id": "pozinho-brilho",
+ "label": "Planta com sorte",
+ "note": "A plant with the powder on it, until it is picked (#359): a small gold glint on its leaves every 3.5 seconds, now on one side, now on the other, looped. The origin is the middle of the leaves.",
+ "frames": 48,
+ "fps": 7,
+ "burst": true,
+ "canvas": [
+  24,
+  24
+ ],
+ "origin": [
+  12,
+  12
+ ],
+ "colors": [
+  "@milho+1"
+ ],
+ "layers": [
+  {
+   "count": 1,
+   "life": 7,
+   "start": 2,
+   "velocity": [
+    0,
+    0
+   ],
+   "radius": [
+    0.6,
+    5,
+    0.6
+   ],
+   "shape": "star",
+   "fade": false,
+   "lit": false,
+   "origin": [
+    9.5,
+    10.5
+   ]
+  },
+  {
+   "count": 1,
+   "life": 7,
+   "start": 26,
+   "velocity": [
+    0,
+    0
+   ],
+   "radius": [
+    0.6,
+    5,
+    0.6
+   ],
+   "shape": "star",
+   "fade": false,
+   "lit": false,
+   "origin": [
+    15.5,
+    13.5
+   ]
+  }
+ ]
+}

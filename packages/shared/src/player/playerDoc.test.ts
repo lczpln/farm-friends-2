@@ -371,6 +371,13 @@ describe('upgradePlayerDoc', () => {
     expect(upgradePlayerDoc(v44)).toEqual({ ...doc, horses: { owned: [], out: null } })
   })
 
+  it('upgrades a version 46 doc: no good luck powder thrown nor received (#359)', () => {
+    const doc = playedDoc()
+    const v46: Record<string, unknown> = { ...doc, v: 46 }
+    delete v46.luck
+    expect(upgradePlayerDoc(v46)).toEqual({ ...doc, luck: { thrown: {}, received: { day: 0, count: 0 } } })
+  })
+
   it('starts v40 farms with no werewolf encounter', () => {
     const doc = playedDoc()
     const v40: Record<string, unknown> = { ...doc, v: 40 }

@@ -608,6 +608,101 @@ function star(r: number): Canvas {
   return c
 }
 
+/** How a lucky clover's heart leaf is made, in shares of its reach: two lobes and the blade down to the middle. */
+const CLOVER = { out: 0.66, apart: 0.24, lobe: 0.255, bladeOut: 0.5, bladeHalf: 0.32 } as const
+
+/** Four heart leaves on the diagonals round a middle, `r` art px to where they reach (#359). */
+function clover(c: Canvas, cx: number, cy: number, r: number, family: string, base = 0): void {
+  const diagonal = Math.SQRT1_2
+  for (const [sx, sy] of [
+    [-1, -1],
+    [1, -1],
+    [-1, 1],
+    [1, 1],
+  ] as const) {
+    const at = (out: number, across: number): Pt => [
+      cx + (sx * out + sy * across) * diagonal * r,
+      cy + (sy * out - sx * across) * diagonal * r,
+    ]
+    const { out, apart, lobe, bladeOut, bladeHalf } = CLOVER
+    const tone = base + (sx + sy < 0 ? 1 : sx + sy > 0 ? -1 : 0)
+    const blade = polygonRows([at(0.04, 0), at(bladeOut, bladeHalf), at(out, 0), at(bladeOut, -bladeHalf)])
+    blade.rows.forEach((row, y) =>
+      [...row].forEach((ch, x) => ch === '#' && put(c, blade.at[0] + x, blade.at[1] + y, family, tone)),
+    )
+    for (const side of [1, -1]) {
+      const [x, y] = at(out, apart * side)
+      ball(c, x, y, lobe * r, lobe * r, family, { base: tone, range: 1, dither: false })
+    }
+    line(at(0.1, 0), at(out - 0.05, 0), (x, y) => nudge(c, x, y, 1))
+  }
+}
+
+/** A speck of the powder: a dot, or a four-pointed glint. */
+function glint(c: Canvas, x: number, y: number, isBig = false): void {
+  put(c, x, y, 'milho', 3)
+  if (!isBig) return
+  for (const [dx, dy] of [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ] as const)
+    put(c, x + dx, y + dy, 'milho', 1)
+}
+
+/** The clover sewn on the pouch, too small for the leaves above. */
+const CLOVER_MARK = [
+  '..##...##..',
+  '.####.####.',
+  '#####.#####',
+  '#####.#####',
+  '.####.####.',
+  '.....#.....',
+  '.####.####.',
+  '#####.#####',
+  '#####.#####',
+  '.####.####.',
+  '..##...##..',
+]
+
+/** The good luck powder (#359): an open pouch with a gold clover, heaped with gold dust that glitters over it. */
+function pozinhoSorte(): Canvas {
+  const c = canvas()
+  const cloth = 'rabanete'
+  ball(c, 15.5, 21.5, 11.8, 8.8, cloth, { base: 0, range: 2 })
+  tube(c, [15.5, 17], [15.5, 11], 9, 8, cloth, { base: 0, range: 2 })
+  // the open mouth, its far lip, the heap and the dust running over the near one
+  ball(c, 15.5, 11, 9, 3, cloth, { base: -2, range: 1 })
+  ball(c, 15.5, 9.5, 7.5, 4.5, 'milho', { base: 1, range: 2 })
+  for (const [x, foot] of [
+    [9, 13],
+    [10, 15],
+    [11, 14],
+    [17, 13],
+    [18, 14],
+  ] as const)
+    line([x, 11], [x, foot], (px, py) => put(c, px, py, 'milho', py === foot ? 0 : 1))
+  c.stamp(CLOVER_MARK, 10, 17, 'milho', { base: 1, light: 1, dark: 2, shadow: 2 })
+  glint(c, 5, 6, true)
+  glint(c, 25, 4, true)
+  glint(c, 12, 2)
+  glint(c, 20, 2)
+  glint(c, 28, 10)
+  return c
+}
+
+/** The same luck in small, for the disc under the energy bar. */
+function trevoSorte(): Canvas {
+  const c = canvas()
+  line([16, 15], [20, 28], (x, y) => {
+    put(c, x, y, 'grama', -1)
+    put(c, x + 1, y, 'grama', -3)
+  })
+  clover(c, 16, 15, 12, 'grama', 0)
+  return c
+}
+
 export const ICONS: readonly Icon[] = [
   ['amigos', 'Amigos', amigos],
   ['andar', 'Andar', andar],
@@ -634,10 +729,12 @@ export const ICONS: readonly Icon[] = [
   ['machado', 'Cortar', machado],
   ['mapa', 'Mapa', mapa],
   ['moeda', 'Réis', moeda],
+  ['pozinho-sorte', 'Pozinho de boa sorte', pozinhoSorte],
   ['regador', 'Regar', regador],
   ['saco', 'Adubar', saco],
   ['semente', 'Sementes', semente],
   ['seta-direita', 'Próximo', () => arrow(false)],
   ['seta-esquerda', 'Anterior', () => arrow(true)],
   ['sol-nuvem', 'Tempo', solNuvem],
+  ['trevo-sorte', 'Trevo da sorte', trevoSorte],
 ]

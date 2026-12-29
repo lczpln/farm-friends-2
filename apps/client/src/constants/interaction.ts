@@ -109,6 +109,8 @@ export const ACTION = {
   fair: 'fair',
   /** A visiting friend takes a unit from a ripe plot (#191). */
   steal: 'steal',
+  /** A visiting friend throws good luck powder on a plant still growing (#359). */
+  wishLuck: 'wish-luck',
   /** Plant a tree seed from the Bolsa on free grass (#150): it paints like Plantar. */
   plantTree: 'plant-tree',
   /** Down the open stair of a mine floor to the next (#183). */
@@ -290,6 +292,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   orders: 'Encomendas',
   fair: 'Feira',
   steal: 'Pegar',
+  'wish-luck': 'Jogar pozinho',
   'plant-tree': 'Plantar',
   descend: 'Descer',
   cart: 'Caçamba',
@@ -381,6 +384,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   orders: 'carta',
   fair: 'barraquinha',
   steal: 'mao-pegar',
+  'wish-luck': 'pozinho-sorte',
   'plant-tree': TREE_SEED.id,
   // The way down shows the same map as every other way out.
   descend: 'mapa',

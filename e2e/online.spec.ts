@@ -156,7 +156,15 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
   await walkTo(visitor, 16.5, 25.5)
   await owner.waitForFunction(() => window.__ff2!.otherFarmers() === 1)
 
-  // The visitor cannot tend the owner's crops: the friend's own plot (the radish the owner planted, still dry) shows its
+  // The visitor wishes the owner's growing radish luck (#359): the powder lands and both see it on the plant.
+  await walkTo(visitor, 16.5, 19.5)
+  await readyAfterWalk(visitor)
+  await tapTile(visitor, 19.5, 18.5)
+  const wishLuck = await bubbleOf(visitor, 'wish-luck')
+  await visitor.mouse.click(wishLuck.x, wishLuck.y)
+  for (const page of [visitor, owner]) await page.waitForFunction(() => window.__ff2!.isLucky(19, 18))
+
+  // The visitor cannot tend the owner's crops: once it has its luck, the friend's own plot (the radish the owner planted, still dry) shows its
   // one bubble locked, from the room's view of it and not the visitor's own doc (#439); the same scene restarted from
   // the visitor's own farm, so nothing of that farm's plots may survive in it. The sky is real: when an hour of rain
   // wets the radish on the way here, its plot takes no water and offers the walk alone.

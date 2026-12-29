@@ -16,6 +16,7 @@ import { EFFECT, WORK_LOOK, WORK_SOUND, type EffectArt, type WorkArc } from './e
 import { OTHERS_FISHING } from './fishing'
 import { WHISTLE_BLOW } from './horses'
 import { ACTION, WORK_DURATION_MS, WORK_IMPACT_MS } from './interaction'
+import { LUCK_THROW } from './luck'
 import { MEAL_SHOW } from './meals'
 import { chopFeelOf, ROCK_HIT_FEEL, SLASH_FEEL, WILD_SWING, type WildAction } from './wilds'
 
@@ -25,8 +26,12 @@ export interface DeedLook {
   swing?: { cycle: CharacterCycle; durationMs: number; impactMs: number }
   /** The pause on the bite. */
   holdMs?: (isLast: boolean) => number
+  /** What is in their hands until then. */
+  inHands?: EffectArt
   /** What they throw from the hand or the can onto the cell. */
   arc?: WorkArc
+  /** They throw good luck powder on it, which flies in a way of its own. */
+  isPowder?: true
   /** What it is seen and heard doing on a map that shows nothing more of it. */
   effect?: EffectArt
   sound?: string
@@ -72,6 +77,13 @@ const CELL_LOOK: Readonly<Record<CellDeedAction, DeedLook>> = {
   [CELL_DEED.plant]: cellLook(ACTION.plant),
   [CELL_DEED.harvest]: cellLook(ACTION.harvest),
   [CELL_DEED.plantTree]: cellLook(ACTION.plantTree),
+  /** Told as the powder leaves the hands. */
+  [CELL_DEED.wishLuck]: {
+    swing: { cycle: LUCK_THROW.cycle, durationMs: LUCK_THROW.ms, impactMs: LUCK_THROW.impactMs },
+    inHands: LUCK_THROW.inHands,
+    isPowder: true,
+    sound: LUCK_THROW.sound,
+  },
 }
 
 /** Every action there is, so one added to the game cannot be left unseen. */

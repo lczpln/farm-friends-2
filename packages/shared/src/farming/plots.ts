@@ -11,6 +11,7 @@ import { addItem, countOf, removeItem } from '../inventory/inventory'
 import { fitsInBag, fitsInBagAtAnyQuality } from '../inventory/bag'
 import { cropById, cropOfSeed, isSellableItem, itemInfo } from '../items/catalogue'
 import type { CropSheet } from '../items/types'
+import { LUCK } from '../constants/luck'
 import { WATERING_CAN_CHARGES } from '../constants/tools'
 import { awardXp } from '../progress/awardXp'
 import { restedLeft } from '../progress/rested'
@@ -91,6 +92,12 @@ export const FARM_REFUSAL = {
   /** The thief, or someone else on that plot, is already taking (#191). */
   theftBusy: 'theft-busy',
   theftCaught: 'theft-caught',
+  /** The good luck powder (#359) is for a plant still growing, once each, within the day's limits. */
+  luckNothingGrows: 'luck-nothing-grows',
+  luckRipe: 'luck-ripe',
+  luckAlready: 'luck-already',
+  luckFriendLimit: 'luck-friend-limit',
+  luckFarmLimit: 'luck-farm-limit',
   notSellable: 'not-sellable',
   notEnoughItems: 'not-enough-items',
   notEnoughMoney: 'not-enough-money',
@@ -403,13 +410,13 @@ export function unitsLeft(crop: CropState, sheet: CropSheet): number {
 
 /**
  * The stars a ripe plot's crop gets if taken now, by its owner or a friend (#191: a stolen unit keeps the stars the
- * owner would get): care, the owner's Nível above the crop's unlock and the season cap, then the dice. Settles the
- * crop's growth first.
+ * owner would get): care, the owner's Nível above the crop's unlock and the season cap, then the dice, and never fewer
+ * than a friend's good luck powder promises (#359). Settles the crop's growth first.
  */
 export function rollRipeQuality(ctx: FarmContext, tile: FarmTile, sheet: CropSheet): number {
   settleGrowth(tile, sheet, ctx.now, ctx.growth)
   const crop = tile.crop!
-  return rollQuality(
+  const stars = rollQuality(
     {
       care: careOf(wetMsOf(crop), crop.dryMs ?? 0),
       levelsAbove: ctx.doc.progress.level - sheet.unlockLevel,
@@ -417,6 +424,7 @@ export function rollRipeQuality(ctx: FarmContext, tile: FarmTile, sheet: CropShe
     },
     ctx.random ?? Math.random,
   )
+  return crop.lucky ? Math.max(LUCK.minStars, stars) : stars
 }
 
 // --- Buy and sell -------------------------------------------------------------------------------------------------

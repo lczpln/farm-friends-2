@@ -370,6 +370,16 @@ export const FRIENDS = {
   help: (minutes: number): string =>
     `Durante o dia, toque em uma obra do Tio Cedinho para acelerar o trabalho em ${minutes} minutos (cada amigo pode ajudar uma vez por obra).`,
   theftLead: 'Se tiver coragem, dá até para roubar parte da colheita. Entenda as regras e como se proteger em ',
+  luckTitle: 'Pozinho de boa sorte',
+  luck: {
+    how: 'Na fazenda de um amigo, toque em uma planta que ainda está crescendo e jogue o pozinho. É de graça e não gasta energia.',
+    gives: (stars: number): string =>
+      `A planta que recebe sai com pelo menos ${stars} ${stars === 1 ? 'estrela' : 'estrelas'} na colheita. Ela brilha até lá.`,
+    limits: (friend: number, farm: number): string =>
+      `Cada amigo joga até ${friend} por dia em cada fazenda, e cada fazenda recebe até ${farm} por dia. O disco do trevo, abaixo da energia, mostra quantos você ainda pode jogar ali.`,
+    once: 'Cada planta recebe uma vez só. Depois da colheita, a próxima que nascer no canteiro pode receber de novo.',
+    name: (points: number): string => `O primeiro pozinho do seu dia vale +${points} de Gente Boa.`,
+  },
   voiceTitle: 'Conversar por voz',
   voice: {
     on: 'Você já escuta quem está por perto automaticamente. Para falar também, toque no botão de microfone acima da Bolsa — ele sempre começa desligado ao entrar no jogo, e quando você ativa, o som do jogo abaixa para facilitar a conversa.',
@@ -381,8 +391,8 @@ export const FRIENDS = {
   reputationTitle: 'Reputação',
   reputation: (max: number): string =>
     `Suas ações movem a barra de reputação no perfil, que vai de Malandro (-${max}) a Gente Boa (+${max}). Todo mundo começa no zero e só você vê a sua barra — toque nela para conferir os bônus ativos e como pontuar.`,
-  good: (gift: number, tree: number, help: number, order: number): string =>
-    `Para subir (Gente Boa): envie presente a um amigo (+${gift}, uma vez por dia por amigo), plante uma árvore no Morro (+${tree}), ajude em uma obra (+${help}) ou entregue uma encomenda do mural (+${order}).`,
+  good: (gift: number, luck: number, tree: number, help: number, order: number): string =>
+    `Para subir (Gente Boa): envie presente a um amigo (+${gift}, uma vez por dia por amigo), jogue pozinho de boa sorte na planta de um amigo (+${luck}, uma vez por dia), plante uma árvore no Morro (+${tree}), ajude em uma obra (+${help}) ou entregue uma encomenda do mural (+${order}).`,
   bad: (theft: number, tree: number, stump: number): string =>
     `Para descer (Malandro): roube de um amigo (-${theft}), corte uma árvore no Morro (-${tree}) ou arranque um toco de lá (-${stump}), mesmo que outra pessoa tenha cortado a árvore. Roubos recuperados pelo dono e o que você corta ou arranca na sua própria fazenda não tiram pontos.`,
   drift: (slow: number, fast: number): string =>

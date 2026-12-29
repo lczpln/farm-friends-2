@@ -1,0 +1,41 @@
+{
+ "id": "pozinho",
+ "label": "Pozinho de boa sorte",
+ "note": "The powder landing on a plant (#359): one pale gold twinkle, once. The game lights a few round the plant, one after another. The origin is its middle.",
+ "frames": 8,
+ "fps": 16,
+ "burst": true,
+ "canvas": [
+  16,
+  16
+ ],
+ "origin": [
+  8,
+  8
+ ],
+ "colors": [
+  "@milho+1"
+ ],
+ "layers": [
+  {
+   "count": 1,
+   "life": 7,
+   "velocity": [
+    0,
+    0
+   ],
+   "radius": [
+    1,
+    6,
+    1
+   ],
+   "shape": "star",
+   "fade": false,
+   "lit": false,
+   "origin": [
+    8.5,
+    8.5
+   ]
+  }
+ ]
+}

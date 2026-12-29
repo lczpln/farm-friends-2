@@ -1,3 +1,4 @@
+import { PADLOCK } from './countDisc'
 import { LEVEL_PIP } from './ui'
 import { atDensity, THEFT, THEFT_REFUSAL } from '@ff2/shared'
 import { BUBBLE_PAPER_COLOURS } from './interaction'
@@ -143,64 +144,10 @@ export const THEFT_REFUSAL_TEXT: Readonly<Record<string, string>> = {
 /** Any other refusal (out of reach). */
 export const THEFT_REFUSAL_FALLBACK = 'Chegue mais perto'
 
-/**
- * The thief disc (#651): a paper disc smaller than the clock's, under the energy bar beside the medal, in the clock's
- * tones. A finger gets more than the picture: `touch` px a side from the disc's upper left, down over its pip.
- */
-export const THEFT_DISC = {
-  key: 'disco-ladrao',
-  size: atDensity(16),
-  rimWidth: 1,
-  colours: { fill: 0xfdd6b0, light: 0xffe2c7, rim: 0x30140f },
-  bounce: { scale: 2, ms: 260 },
-  gapLeft: atDensity(2),
-  gapAbove: atDensity(1),
-  touch: atDensity(23),
-} as const
-
-/** The day's thefts on the thief disc (#651): the Nível pip's look, at the disc's lower right, clear of the eyes. */
-export const THEFT_PIP = {
-  ...LEVEL_PIP,
-  offsetX: atDensity(8),
-  offsetY: atDensity(6),
-  besideMeal: { offsetX: atDensity(5), offsetY: atDensity(8) },
-} as const
-
 /** The thief on a friend's line: the HUD's face with no disc, its pip close (the line has no room under it), and a finger's room around both. */
 export const THEFT_BADGE = {
   pip: { ...LEVEL_PIP, offsetX: atDensity(6), offsetY: atDensity(3) },
   touch: { width: atDensity(17), height: atDensity(20) },
-} as const
-
-/** A full count: the visitor may take nothing more here, or the player's own farm can lose nothing more today. */
-export const THEFT_LIMIT = { blocked: 'blocked', safe: 'safe' } as const
-export type TheftLimit = (typeof THEFT_LIMIT)[keyof typeof THEFT_LIMIT]
-
-/** A closed padlock, one char per screen px. */
-const PADLOCK = {
-  rows: ['..xxxx..', '.xx..xx.', '.xx..xx.', 'xxxxxxxx', 'xxx..xxx', 'xxx..xxx', 'xxxxxxxx', 'xxxxxxxx'],
-  colour: 0xfff4dc,
-} as const
-
-/**
- * The padlock that takes the count's place at a limit (Lucas 2026-12-23: "ja fique claro que chegou no limite"): red
- * where the player is stopped, green where it guards their own farm.
- */
-export const THEFT_LIMIT_PIP = {
-  blocked: {
-    ...LEVEL_PIP,
-    key: 'roubo-bloqueado',
-    colours: { fill: 0xd8453a, light: 0xff9a7c, rim: 0x5a1410 },
-    glyph: PADLOCK,
-    bounce: { scale: 3, ms: 320 },
-  },
-  safe: {
-    ...LEVEL_PIP,
-    key: 'roubo-protegido',
-    colours: { fill: 0x5c9a3a, light: 0xa9d873, rim: 0x234a18 },
-    glyph: PADLOCK,
-    bounce: { scale: 3, ms: 320 },
-  },
 } as const
 
 /**
@@ -212,21 +159,4 @@ export const THEFT_BADGE_LOCK = {
   key: 'roubo-sem-vaga',
   colours: { ...LEVEL_PIP.colours, rim: 0x30140f },
   glyph: PADLOCK,
-} as const
-
-/** At a limit the thief fades behind the padlock; a try past it jolts the disc. */
-export const THEFT_LIMIT_FEEL = {
-  iconAlpha: 0.45,
-  fadeMs: 250,
-  shake: { px: atDensity(2), swings: 3, ms: 300 },
-} as const
-
-/** The theft panel's lines (it hangs on the weather panel's frame). */
-export const THEFT_PANEL = {
-  maxRows: 3,
-  row: atDensity(18),
-  gap: atDensity(4),
-  quietAlpha: 0.6,
-  /** A full line's words and count, in its padlock's colour, dark enough to read on the paper. */
-  limitInk: { blocked: 0xb0301f, safe: 0x3f6f24 },
 } as const

@@ -1,9 +1,10 @@
 import { atDensity, type DishId } from '@ff2/shared'
+import { HAND_POINT } from './character'
 import { PAN_STEAM, type PuffLook } from './ambient'
 import { SOUND } from './audio'
 
 /** The point of the farmer's sheet the dish is held by (the hand that throws the seeds). */
-export const MEAL_HAND = 'semente-mao'
+export const MEAL_HAND = HAND_POINT
 
 /**
  * Eating a dish (Lucas 2026-12-29): the farmer tosses it up, catches it, takes one bite and it is gone. The times are

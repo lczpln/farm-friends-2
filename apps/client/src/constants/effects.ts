@@ -1,6 +1,6 @@
 import { atDensity } from '@ff2/shared'
 import { SOUND } from './audio'
-import { CHARACTER_CYCLE, type CharacterCycle } from './character'
+import { CHARACTER_CYCLE, HAND_POINT, type CharacterCycle } from './character'
 import { ACTION, type ActionId } from './interaction'
 
 /**
@@ -11,6 +11,8 @@ import { ACTION, type ActionId } from './interaction'
 export interface EffectArt {
   key: string
   origin: readonly [number, number]
+  /** Gives light of its own: drawn over the hour's light, so the night never dims it. */
+  glows?: true
 }
 const effect = (id: string, canvas: [number, number], ground: [number, number]): EffectArt => ({
   key: `efeito_${id}`,
@@ -60,6 +62,14 @@ export const EFFECT = {
   rime: effect('geada', [64, 32], [32, 16]),
   /** Dew glints twinkling over a plot at dawn, looped. */
   dew: effect('orvalho', [64, 32], [32, 16]),
+  /**
+   * Good luck powder (#359): shining in the joined hands, its grains in the air (one a frame), a twinkle as it lands, and
+   * the glint of a plant that has it, looped.
+   */
+  luckInHands: { ...effect('pozinho-mao', [32, 32], [16, 18]), glows: true },
+  luckDust: { ...effect('pozinho', [16, 16], [8, 8]), glows: true },
+  luckPinch: { ...effect('pozinho-grao', [8, 8], [4, 4]), glows: true },
+  luckGlint: effect('pozinho-brilho', [24, 24], [12, 12]),
   /** A band of fog lying low, looped. */
   fog: effect('neblina', [400, 64], [200, 40]),
 } as const satisfies Record<string, EffectArt>
@@ -90,7 +100,7 @@ const SOWING = {
   effect: EFFECT.seeds,
   arc: {
     art: EFFECT.grain,
-    from: 'semente-mao',
+    from: HAND_POINT,
     count: 1,
     everyMs: 0,
     flightMs: 140,

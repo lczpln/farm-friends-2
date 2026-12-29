@@ -17,7 +17,7 @@ import type { GameAudio } from '../audio/GameAudio'
 import { DEED_LOOK, OTHERS_AT_WORK } from '../constants/deeds'
 import { DEPTH } from '../constants/depth'
 import { ICONS_KEY } from '../constants/entry'
-import { CHARACTER_CYCLE } from '../constants/character'
+import { CHARACTER_CYCLE, HAND_POINT } from '../constants/character'
 import { OTHERS_LOOT_FEEL } from '../constants/wilds'
 import { AREA_FEEL } from '../constants/workArea'
 import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
@@ -26,6 +26,7 @@ import type { RemoteFigure } from '../net/RemoteFarmers'
 import { iconFrame } from '../ui/icons'
 import type { Blow } from './TreeChop'
 import { showOthersMeals } from './othersMeals'
+import { PowderThrow } from './PowderThrow'
 import { WorkEffects } from './WorkEffects'
 
 /** What a map shows of its own as somebody's tool bites. */
@@ -75,6 +76,7 @@ export class OthersDeeds implements NameNeighbour {
   /** When the last blows that were heard landed (scene ms). */
   private heardAt: number[] = []
   private readonly effects: WorkEffects
+  private readonly powder: PowderThrow
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -84,6 +86,7 @@ export class OthersDeeds implements NameNeighbour {
     private readonly parts: DeedsParts,
   ) {
     this.effects = new WorkEffects(scene)
+    this.powder = new PowderThrow(scene)
     showOthersMeals(scene, this, parts.audio)
     const stop = onRoomMessage<DeedNotice>(room, FARM_MSG.deed, (deed) => {
       if (parts.isWatching?.() ?? true) this.onceDrawn(deed, () => this.told(deed))
@@ -192,7 +195,7 @@ export class OthersDeeds implements NameNeighbour {
     begins: ((deed: Seen, loudness: number) => void) | undefined,
     isDone: boolean,
   ): number {
-    const { swing } = DEED_LOOK[deed.action]
+    const { swing, inHands } = DEED_LOOK[deed.action]
     const { nameLeadMs, restMs } = OTHERS_AT_WORK
     const figure = sessionId === undefined ? undefined : this.figureOf(sessionId)
     const leadMs = sessionId === undefined ? 0 : nameLeadMs
@@ -204,6 +207,10 @@ export class OthersDeeds implements NameNeighbour {
     }
     const start = () => {
       if (swing && !figure?.gone) figure?.swing(swing.cycle, deed.at, swing.durationMs)
+      if (swing && inHands && figure && !figure.gone) {
+        const hands = () => (figure.gone ? undefined : figure.pointOf(HAND_POINT))
+        this.effects.holdIn(inHands, hands, () => figure.sprite.depth, swing.impactMs)
+      }
       begins?.(deed, loudnessAt(deed.at, this.parts.ear()))
     }
     if (leadMs > 0) this.scene.time.delayedCall(leadMs, start)
@@ -294,10 +301,12 @@ export class OthersDeeds implements NameNeighbour {
 
   /** As the doer sees it: drops or a seed fly onto the middle cell, and an area bursts from there out. */
   private landsOnCells(action: DeedAction, cells: readonly AreaCell[], sessionId: string): void {
-    const { effect, arc } = DEED_LOOK[action]
+    const { effect, arc, isPowder } = DEED_LOOK[action]
     const [middle] = cells
-    if (!effect || !middle) return
+    if (!middle) return
     const figure = this.figureOf(sessionId)
+    if (isPowder && figure && !figure.gone) this.powder.throwOn(figure, middle.u, middle.v)
+    if (!effect) return
     const isThrown = arc && figure && !figure.gone
     if (isThrown) this.effects.throwOnto(arc, effect, figure.pointOf(arc.from), figure.sprite.depth, middle.u, middle.v)
     if (!isThrown || cells.length > 1) this.effects.playAcross(effect, cells, AREA_FEEL.staggerMs)

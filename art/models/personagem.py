@@ -749,7 +749,7 @@ def pose(arm, frame, v):
         key_world(arm, f"shin.{side}", (knee + v.get(f"shin.{side}", 0), 0, 0), frame)
         key_world(arm, f"upperarm.{side}", (v.get(f"arm.{side}", 0), v.get(f"army.{side}", 0), v.get(f"armz.{side}", 0)),
                   frame)
-        key_world(arm, f"forearm.{side}", (v.get(f"fore.{side}", -6), 0, 0), frame)
+        key_world(arm, f"forearm.{side}", (v.get(f"fore.{side}", -6), 0, v.get(f"forez.{side}", 0)), frame)
     key_lift(arm, v.get("lift", 0) - v.get("drop", 0), frame)
 
 
@@ -1234,6 +1234,24 @@ EAT = [both(-34, -66, side=12, head=14, spine=3),
        both(-24, -92, side=20, head=-6, spine=-3)]
 
 
+def cupped(arm_v, fore, side, **v):
+    """The two arms alike with the forearms turned in by `side`, so the hands meet in front of the body."""
+    return {**both(arm_v, fore, side=side), "forez.r": side, "forez.l": -side, **v}
+
+
+# Throwing the good luck powder on a friend's plant (#359): a wish over the hands joined under the chin, the head bowed and
+# the eyes shut, a dip, then both hands thrown out over the plant, watched as the powder falls. The hands never pass over
+# the face: from the side they read as a long nose.
+BLESS = [cupped(-26, -100, 24, head=6, spine=2),
+         cupped(-30, -114, 27, head=20, spine=6, drop=0.03),
+         cupped(-10, -84, 25, head=22, spine=16, drop=0.16),
+         cupped(-54, -62, 20, head=-4, spine=0, lift=0.03),
+         cupped(-64, -28, 18, head=-8, spine=-1, lift=0.05),
+         cupped(-60, -36, 8, head=-2, spine=6, drop=0.02),
+         cupped(-40, -30, 6, head=8, spine=5, drop=0.02),
+         both(-14, -16, out=8)]
+
+
 def leap(arm, frame):
     v, legs = LEAP[frame - 1]
     pose(arm, frame, {**v, "free": 1 if legs else 0})
@@ -1249,13 +1267,14 @@ def riding(arm):
     action(arm, "montar", len(LEAP) - 1, lambda t, frame: leap(arm, frame))
     action(arm, "apitar", len(WHISTLE) - 1, lambda t, frame: pose(arm, frame, WHISTLE[frame - 1]))
     action(arm, "comer", len(EAT) - 1, lambda t, frame: pose(arm, frame, EAT[frame - 1]))
+    action(arm, "jogar-pozinho", len(BLESS) - 1, lambda t, frame: pose(arm, frame, BLESS[frame - 1]))
     action(arm, "montado", 1, lambda t, frame: astride(arm, frame, {}))
     for name, beat in (("trotar", TROT), ("galopar", GALLOP)):
         def at(t, frame, keys=beat):
             rise, spine, head, arms = keys[(frame - 1) % len(keys)]
             astride(arm, frame, {"spine": spine, "head": head, "arm.r": REINS["arm.r"] + arms, "arm.l": REINS["arm.l"] + arms}, rise)
         action(arm, name, len(beat), at)
-    start_at_zero(arm, ("montar", "apitar", "comer", "montado", "trotar", "galopar"))
+    start_at_zero(arm, ("montar", "apitar", "comer", "jogar-pozinho", "montado", "trotar", "galopar"))
 
 
 def start_at_zero(arm, names):

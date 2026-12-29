@@ -114,6 +114,9 @@ import { FarmSites } from '../farm/FarmSites'
 import { SeedCrate } from '../farm/SeedCrate'
 import { GardenGate, type GardenSource } from '../farm/GardenGate'
 import { FarmThefts } from '../farm/FarmThefts'
+import { LuckErrands } from '../farm/LuckErrands'
+import { PowderThrow } from '../farm/PowderThrow'
+import { luckCounts } from '../ui/luck/luckCounts'
 import { TheftErrands } from '../farm/TheftErrands'
 import { theftCounts } from '../ui/theft/theftCounts'
 import { FarmFence } from '../farm/fence/FarmFence'
@@ -1521,6 +1524,26 @@ export class FarmScene extends Phaser.Scene {
     })
   }
 
+  /** The good luck powder a visitor throws on a friend's plants (#359). */
+  private makeLuckErrands(session: FarmSession, { chores, taps }: SceneChores): LuckErrands | undefined {
+    if (session.canWork || !this.room) return undefined
+    return new LuckErrands({
+      scene: this,
+      room: this.room,
+      chores,
+      taps,
+      store: this.store,
+      session,
+      player: this.player,
+      walker: this.walker,
+      effects: this.workEffects,
+      powder: new PowderThrow(this),
+      audio: this.ui.audio,
+      toast: this.ui.toast,
+      feedback: this.feedback,
+    })
+  }
+
   /** The farmer's work, places and touch handling, once everything they use is built. */
   private setUpActions(session: FarmSession): void {
     this.queue = this.makeQueue()
@@ -1638,6 +1661,7 @@ export class FarmScene extends Phaser.Scene {
       chestGrowth: () => this.chestGrowth,
       thefts: () => this.thefts,
       theftErrands,
+      luckErrands: this.makeLuckErrands(session, this.queue),
       chores,
       choreTaps: taps,
       fishing: this.fishing,
@@ -2002,6 +2026,14 @@ export class FarmScene extends Phaser.Scene {
     this.queue?.chores.clear()
   }
 
+  /** On a friend's farm, the good luck powder the player threw there today (#359). */
+  private showLuck(): void {
+    const { doc } = this.store
+    const ownerId = this.session && !this.session.canWork ? doc.steal.visit?.ownerId : undefined
+    const received = (this.room?.state as FarmRoomView | undefined)?.luckReceived ?? 0
+    this.ui.hud.setLuck(ownerId === undefined ? null : luckCounts(doc, ownerId, received, this.store.now()))
+  }
+
   /** The day's theft counts for this farm, on the HUD's tag (#651). */
   private showThefts(): void {
     const state = this.room?.state as FarmRoomView | undefined
@@ -2071,6 +2103,7 @@ export class FarmScene extends Phaser.Scene {
     this.decorations?.update(deltaMs, this.store.now(), this.currentArea !== MAP_ID.farm, !!this.mover?.active)
     this.thefts?.update()
     this.showThefts()
+    this.showLuck()
     this.danilo?.update()
     this.queue?.pins.update()
     this.remoteFarmers?.updateNames()

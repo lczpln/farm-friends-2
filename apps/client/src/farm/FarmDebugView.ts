@@ -241,6 +241,10 @@ export class FarmDebugView {
     return this.parts().crops.thirstyCells.includes(`${u},${v}`)
   }
 
+  isLucky(u: number, v: number): boolean {
+    return this.parts().touch.isLucky(u, v)
+  }
+
   isRipe(u: number, v: number): boolean {
     return this.parts().plots?.isRipe(u, v) ?? false
   }

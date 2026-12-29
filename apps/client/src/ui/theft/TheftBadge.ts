@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
-import { THEFT_BADGE, THEFT_BADGE_LOCK, THEFT_LIMIT_FEEL } from '../../constants/theft'
+import { COUNT_LIMIT_FEEL } from '../../constants/countDisc'
+import { THEFT_BADGE, THEFT_BADGE_LOCK } from '../../constants/theft'
 import { THIEF_FACE } from '../../constants/thiefFace'
 import { Pip } from '../kit/Pip'
 import { ensurePixelTexture } from '../kit/pixelTexture'
@@ -59,7 +60,7 @@ export class TheftBadge {
     this.face
       .setPosition(x, y)
       .setVisible(shown)
-      .setAlpha(this.left > 0 ? alpha : alpha * THEFT_LIMIT_FEEL.iconAlpha)
+      .setAlpha(this.left > 0 ? alpha : alpha * COUNT_LIMIT_FEEL.iconAlpha)
     for (const pip of [this.count, this.lock]) pip.setPosition(x + offsetX, y + offsetY, alpha, shown)
   }
 

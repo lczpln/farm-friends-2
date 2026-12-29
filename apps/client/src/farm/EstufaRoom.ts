@@ -1,3 +1,4 @@
+import { LuckGlints } from './LuckGlints'
 import { popCrop } from './CropLayer'
 import { EFFECT } from '../constants/effects'
 import { HeldViews } from './HeldViews'
@@ -42,6 +43,7 @@ export class EstufaRoom {
   private readonly layer: Phaser.Tilemaps.TilemapLayer
   private readonly glass: Phaser.GameObjects.Image
   private readonly mist?: Phaser.GameObjects.Sprite
+  private readonly luck: LuckGlints
   private readonly crops = new Map<string, Phaser.GameObjects.Image>()
   private readonly origin
   private readonly firstGid: number
@@ -52,7 +54,7 @@ export class EstufaRoom {
   private nextDrip = 0
   private rowTimers: Phaser.Time.TimerEvent[] = []
   private lastSync = -Infinity
-  private readonly held: HeldViews<string, Pick<PlotView, 'tilled' | 'water' | 'cropId' | 'stage'>>
+  private readonly held: HeldViews<string, Pick<PlotView, 'tilled' | 'water' | 'cropId' | 'stage' | 'lucky'>>
   constructor(
     private scene: Phaser.Scene,
     readonly side: EstufaSide,
@@ -92,6 +94,7 @@ export class EstufaRoom {
         .setAlpha(0.14)
         .play({ key: mist, repeat: -1 })
     }
+    this.luck = new LuckGlints(scene)
     this.nextDrip = scene.time.now + 2800
     active.set(scene, this)
     scene.events.once('shutdown', this.dispose, this)
@@ -183,6 +186,7 @@ export class EstufaRoom {
         if (!view?.cropId || !view.stage) {
           image?.destroy()
           this.crops.delete(key)
+          this.luck.hide(key)
           continue
         }
         const foot = tileToWorld(u + 0.5, v + 0.5, vec2())
@@ -196,6 +200,7 @@ export class EstufaRoom {
           .setPosition(foot.x * this.scale, foot.y * this.scale)
           .setScale(this.scale)
           .setDepth(this.depth + 10 + foot.y)
+        this.luck.set(key, image, view.lucky)
       }
     for (let u = 1; u <= this.side; u++)
       for (let v = 1; v <= this.side; v++) {
@@ -206,7 +211,7 @@ export class EstufaRoom {
   /** A copy: the room changes its own in place. */
   private visitorPlot(key: string) {
     const plot = this.visitor?.get(key)
-    return plot && { tilled: plot.tilled, water: plot.water, cropId: plot.cropId, stage: plot.stage }
+    return plot && { tilled: plot.tilled, water: plot.water, cropId: plot.cropId, stage: plot.stage, lucky: plot.lucky }
   }
   private dispose() {
     active.delete(this.scene)
@@ -222,5 +227,6 @@ export class EstufaRoom {
     this.glass.destroy()
     this.mist?.destroy()
     for (const plant of this.crops.values()) plant.destroy()
+    this.luck.destroy()
   }
 }

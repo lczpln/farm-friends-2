@@ -75,6 +75,7 @@ export class FarmFeel {
       this.parts.hud.refuseEnergy()
     })
     feedback.on('theftRefused', () => this.parts.hud.refuseTheft())
+    feedback.on('luckRefused', () => this.parts.hud.refuseLuck())
     feedback.on('paid', (event) => this.paid(event))
     feedback.on('bagFull', (event) => this.bagFull(event))
     feedback.on('toolMissing', (event) => this.toolMissing(event))

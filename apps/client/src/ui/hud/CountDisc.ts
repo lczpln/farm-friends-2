@@ -1,62 +1,58 @@
 import Phaser from 'phaser'
-import { HUD_LAYER, MEAL_RING, WEATHER_LAYER } from '../../constants/hud'
-import {
-  THEFT_DISC,
-  THEFT_LIMIT,
-  THEFT_LIMIT_FEEL,
-  THEFT_LIMIT_PIP,
-  THEFT_PIP,
-  type TheftLimit,
-} from '../../constants/theft'
-import { THIEF_FACE } from '../../constants/thiefFace'
+import { HUD_LAYER, WEATHER_LAYER } from '../../constants/hud'
+import { COUNT_LIMIT_PIP, COUNT_DISC, COUNT_LIMIT_FEEL, COUNT_PIP, type CountLimit } from '../../constants/countDisc'
 import { UI_DEPTH } from '../../constants/ui'
 import { pulseFeel, shakeFeel } from '../kit/feel'
 import { ensurePipTexture, Pip } from '../kit/Pip'
-import { ensurePixelTexture } from '../kit/pixelTexture'
-import { theftLimit, type TheftCounts } from '../theft/theftCounts'
 import { DropShadow } from './DropShadow'
 
+/** The picture on a disc. */
+export interface DiscFace {
+  key: string
+  frame?: string | number
+}
+
 /**
- * The thief on a small paper disc under the energy bar (#651, Lucas 2026-12-23), a pip at its lower right counting what
- * was taken today: from the player's farm (at home and away), or by the player on the friend's farm they visit; no pip
- * at none. At a limit a padlock takes the count's place and the thief fades: red when the visitor can take nothing more
- * here, green when the player's own farm can lose nothing more today. A tap opens the panel with the limits.
+ * A count of the day on a small paper disc under the energy bar, a pip at its lower right with the number; no pip at
+ * none. At a limit a mark takes the number's place and the picture fades. A tap opens the panel with the whole count.
+ * The thief (#651, Lucas 2026-12-23) and a friend's good luck powder (#359) stand there side by side.
  */
-export class TheftTag {
-  private readonly hit = new Phaser.Geom.Rectangle(0, 0, THEFT_DISC.touch, THEFT_DISC.touch)
-  private mealBeside = false
+export class CountDisc {
+  private readonly hit = new Phaser.Geom.Rectangle(0, 0, COUNT_DISC.touch, COUNT_DISC.touch)
+  private hasNeighbour = false
   private readonly disc: Phaser.GameObjects.Image
   private readonly shadow: DropShadow
   private readonly icon: Phaser.GameObjects.Image
   private readonly pip: Pip
-  private readonly locks: Readonly<Record<TheftLimit, Pip>>
+  private readonly marks: readonly (readonly [CountLimit, Pip])[]
   private shake: Phaser.Tweens.Tween | undefined
   /** What the disc says: a limit or a count. */
-  private said: TheftLimit | number | undefined
+  private said: CountLimit | number | undefined
   /** The first counts arrived. */
   private ready = false
 
   constructor(
     private readonly scene: Phaser.Scene,
+    face: DiscFace,
+    /** What may take the number's place. */
+    limits: readonly CountLimit[],
     onTap: () => void,
   ) {
-    ensurePipTexture(scene, THEFT_DISC)
-    ensurePixelTexture(scene, THIEF_FACE)
-    this.disc = scene.add.image(0, 0, THEFT_DISC.key).setScrollFactor(0)
+    ensurePipTexture(scene, COUNT_DISC)
+    this.disc = scene.add.image(0, 0, COUNT_DISC.key).setScrollFactor(0)
     this.disc
       .setInteractive({
         hitArea: this.hit,
-        // The top-left corner of the extra finger room belongs to the medal. The right edge belongs to the meal.
+        // The top-left corner of the extra finger room belongs to the medal. The right edge belongs to the next disc.
         hitAreaCallback: (area: Phaser.Geom.Rectangle, x: number, y: number) =>
           x + y >= 0 && x < area.right && area.contains(x, y),
         useHandCursor: true,
       })
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onTap)
     this.shadow = new DropShadow(scene, this.disc, HUD_LAYER.shadow)
-    this.icon = scene.add.image(0, 0, THIEF_FACE.key).setScrollFactor(0)
-    this.pip = new Pip(scene, THEFT_PIP, UI_DEPTH + HUD_LAYER.number, true)
-    const lock = (limit: TheftLimit) => new Pip(scene, THEFT_LIMIT_PIP[limit], UI_DEPTH + HUD_LAYER.number)
-    this.locks = { blocked: lock(THEFT_LIMIT.blocked), safe: lock(THEFT_LIMIT.safe) }
+    this.icon = scene.add.image(0, 0, face.key, face.frame).setScrollFactor(0)
+    this.pip = new Pip(scene, COUNT_PIP, UI_DEPTH + HUD_LAYER.number, true)
+    this.marks = limits.map((limit) => [limit, new Pip(scene, COUNT_LIMIT_PIP[limit], UI_DEPTH + HUD_LAYER.number)])
     this.setRaised(false)
     this.setVisible(false)
   }
@@ -87,30 +83,29 @@ export class TheftTag {
     this.placePip()
   }
 
-  /** The day's counts; null hides the disc. The first ones show at once, later ones move. */
-  set(counts: TheftCounts | null): void {
+  /** The day's count, or the limit it reached; null hides the disc. The first one shows at once, later ones move. */
+  set(says: CountLimit | number | null): void {
     const moving = this.ready
     this.ready = true
-    const appears = counts !== null && !this.disc.visible
-    if ((counts !== null) !== this.disc.visible) this.setVisible(counts !== null)
-    if (!counts) return
-    const says = theftLimit(counts) ?? (counts.visiting ? counts.here : counts.suffered)
+    const appears = says !== null && !this.disc.visible
+    if ((says !== null) !== this.disc.visible) this.setVisible(says !== null)
+    if (says === null) return
     if (says !== this.said) this.say(says, moving && !appears)
     this.said = says
     if (appears && moving) this.popIn()
   }
 
-  /** A try past the limit: the disc shakes with its padlock, so the eye finds why. */
+  /** A try past the limit: the disc shakes with its mark, so the eye finds why. */
   refuse(): void {
     if (!this.disc.visible) return
     this.shake?.complete()
     const parts = [this.disc, this.icon, ...this.pips().flatMap((pip) => pip.parts())]
-    this.shake = shakeFeel(this.scene, parts, THEFT_LIMIT_FEEL.shake, () => (this.shake = undefined))
+    this.shake = shakeFeel(this.scene, parts, COUNT_LIMIT_FEEL.shake, () => (this.shake = undefined))
   }
 
-  /** The disc springs in from nothing: somebody just took from the farm while the player was away. */
+  /** The disc springs in from nothing. */
   private popIn(): void {
-    const { scale, ms } = THEFT_DISC.bounce
+    const { scale, ms } = COUNT_DISC.bounce
     const targets = [this.disc, this.icon]
     this.scene.tweens.killTweensOf(this.disc)
     this.scene.tweens.add({
@@ -124,26 +119,26 @@ export class TheftTag {
     })
   }
 
-  private say(says: TheftLimit | number, moving: boolean): void {
+  private say(says: CountLimit | number, moving: boolean): void {
     const limit = typeof says === 'number' ? null : says
     for (const pip of this.pips()) pip.hide()
-    if (limit) this.locks[limit].show(1, moving)
-    else this.pip.show(says as number, moving)
+    if (typeof says === 'number') this.pip.show(says, moving)
+    else this.marks.find(([mark]) => mark === says)?.[1].show(1, moving)
     this.placePip()
     if (!moving) {
-      this.icon.setAlpha(limit ? THEFT_LIMIT_FEEL.iconAlpha : 1)
+      this.icon.setAlpha(limit ? COUNT_LIMIT_FEEL.iconAlpha : 1)
       return
     }
     pulseFeel(this.scene, [this.icon])
     this.scene.tweens.add({
       targets: this.icon,
-      alpha: limit ? THEFT_LIMIT_FEEL.iconAlpha : 1,
-      duration: THEFT_LIMIT_FEEL.fadeMs,
+      alpha: limit ? COUNT_LIMIT_FEEL.iconAlpha : 1,
+      duration: COUNT_LIMIT_FEEL.fadeMs,
     })
   }
 
   private pips(): readonly Pip[] {
-    return [this.pip, this.locks.blocked, this.locks.safe]
+    return [this.pip, ...this.marks.map(([, pip]) => pip)]
   }
 
   private setVisible(visible: boolean): void {
@@ -153,16 +148,16 @@ export class TheftTag {
     this.placePip()
   }
 
-  /** Give the next disc its entire face. The count and padlock stay inside the thief's tap target. */
-  setMealBeside(present: boolean): void {
-    if (this.mealBeside === present) return
-    this.mealBeside = present
-    this.hit.x = present ? THEFT_DISC.size + MEAL_RING.gapLeft - THEFT_DISC.touch : 0
+  /** Give the next disc its entire face. The count and the mark stay inside this one's tap target. */
+  setNeighbour(present: boolean): void {
+    if (this.hasNeighbour === present) return
+    this.hasNeighbour = present
+    this.hit.x = present ? COUNT_DISC.size + COUNT_DISC.gapBetween - COUNT_DISC.touch : 0
     this.placePip()
   }
 
   private placePip(): void {
-    const { offsetX, offsetY } = this.mealBeside ? THEFT_PIP.besideMeal : THEFT_PIP
+    const { offsetX, offsetY } = this.hasNeighbour ? COUNT_PIP.besideDisc : COUNT_PIP
     for (const pip of this.pips()) pip.setPosition(this.icon.x + offsetX, this.icon.y + offsetY, 1, this.disc.visible)
   }
 }

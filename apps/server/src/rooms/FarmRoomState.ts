@@ -33,6 +33,8 @@ export const PlotState = schema(
     stage: t.string(),
     /** A visiting friend can take this crop once ripe (#191). */
     spare: t.boolean(),
+    /** It has a friend's good luck powder on it (#359). */
+    lucky: t.boolean(),
   },
   'Plot',
 )
@@ -103,6 +105,8 @@ export const FarmRoomState = schema(
     theftsSuffered: t.number(),
     theftCeiling: t.number(),
     theftLimit: t.boolean(),
+    /** Plants that took good luck powder today (#359). */
+    luckReceived: t.uint8(),
     thieves: t.map('boolean'),
     /** By session id. */
     farmers: t.map(FarmerState),

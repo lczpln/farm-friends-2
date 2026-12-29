@@ -26,6 +26,7 @@ export interface FeedbackEvents {
   noEnergy: { cell?: { u: number; v: number } }
   /** The visitor tried to take past one of the day's theft limits (#651). */
   theftRefused: Record<string, never>
+  luckRefused: Record<string, never>
   /** An action did not fit in the Bolsa (#410). Theft alerts use the framed HUD toast. */
   bagFull: { screenX: number; screenY: number } | { toast: true }
   /** The tool in hand is too weak for what was touched at this screen point (#182): paper with the tool it asks for. */

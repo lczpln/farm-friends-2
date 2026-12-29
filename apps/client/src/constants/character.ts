@@ -73,6 +73,8 @@ export const CHARACTER_CYCLE = {
   whistle: 'apitar',
   /** A dish tossed up, caught, one bite and chewed (`constants/meals.ts`). */
   eat: 'comer',
+  /** Good luck powder thrown up over a friend's plant with both hands (`constants/luck.ts`). */
+  wishLuck: 'jogar-pozinho',
 } as const
 export type CharacterCycle = (typeof CHARACTER_CYCLE)[keyof typeof CHARACTER_CYCLE]
 
@@ -155,3 +157,6 @@ export const HELD_TOOL_TIER_VARIANT: readonly (string | undefined)[] = [
   'ouro',
   'diamante',
 ]
+
+/** The point of every drawing where the right hand holds what is small: seeds, a dish, good luck powder. */
+export const HAND_POINT = 'semente-mao'

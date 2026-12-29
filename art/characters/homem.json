@@ -2092,6 +2092,40 @@
      "palpebra-*"
     ]
    }
+  },
+  "jogar-pozinho": {
+   "clip": "jogar-pozinho",
+   "frames": 8,
+   "loop": false,
+   "durations": [
+    110,
+    330,
+    130,
+    90,
+    190,
+    200,
+    150,
+    100
+   ],
+   "events": [
+    {
+     "frame": 4,
+     "name": "solta"
+    }
+   ],
+   "swap": {
+    "frames": [
+     0,
+     1,
+     2
+    ],
+    "hide": [
+     "olho-*"
+    ],
+    "show": [
+     "palpebra-*"
+    ]
+   }
   }
  },
  "tools": {

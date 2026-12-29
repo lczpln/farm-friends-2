@@ -14,6 +14,8 @@ export const REPUTATION_POINTS = {
   forestStumpPulled: -1,
   /** Per plot, nest or animal, once the thief leaves with it. */
   theft: -3,
+  /** The day's first good luck powder on a friend's plant (#359); the others that day give nothing. */
+  luck: 3,
   buildHelp: 2,
   villageOrder: 2,
 } as const

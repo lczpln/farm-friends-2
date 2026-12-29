@@ -2,11 +2,15 @@ import { estufaOf } from './plotSpace'
 import { tileToWorld, vec2, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { EFFECT, EFFECT_POOL, type EffectArt, type WorkArc } from '../constants/effects'
+import { LIGHT_MAP_DEPTH, NIGHT_EFFECT_OVER_MAP } from '../constants/lighting'
 import { addStripAnimation } from '../entities/asepriteSheet'
 import type { DollPoint } from '../entities/Paperdoll'
 import { depthOfFoot } from '../world/depth'
 
 const CELL_CENTRE = 0.5
+/** Where an effect is drawn: over the hour's light when it gives light of its own. */
+export const glowingDepth = ({ glows }: EffectArt, depth: number): number =>
+  glows ? Math.max(depth, LIGHT_MAP_DEPTH + NIGHT_EFFECT_OVER_MAP) : depth
 /** Over the crop and the farmer standing on the same cell. */
 const ABOVE_FOOT = 1
 /** A thrown piece in front of the body is drawn just over the farmer, one behind it just under. */
@@ -49,7 +53,7 @@ export class WorkEffects {
     turn(sprite, effect, false)
       .setPosition(this.foot.x * factor, this.foot.y * factor)
       .setScale(scale * factor)
-      .setDepth(room ? room.depth + 11 + this.foot.y : depthOfFoot(this.foot.y) + ABOVE_FOOT)
+      .setDepth(glowingDepth(effect, room ? room.depth + 11 + this.foot.y : depthOfFoot(this.foot.y) + ABOVE_FOOT))
       .setVisible(true)
       .play({ key: effect.key, repeat: 0 })
   }
@@ -90,6 +94,26 @@ export class WorkEffects {
       }
       if (i === 0) land()
       else this.scene.time.delayedCall(i * stepMs, land)
+    })
+  }
+
+  /** Plays the effect in somebody's hands for `ms`: `hands` says where they are as they are drawn, none ends it. */
+  holdIn(effect: EffectArt, hands: () => DollPoint | undefined, bodyDepth: () => number, ms: number): void {
+    const sprite = this.take(effect)
+    if (!sprite) return
+    const follow = () => {
+      const at = hands()
+      if (at) sprite.setPosition(at.x, at.y).setDepth(glowingDepth(effect, bodyDepth() + FRONT_OF_BODY))
+      sprite.setVisible(at?.front === true)
+    }
+    turn(sprite, effect, false).setScale(1).play({ key: effect.key, repeat: 0 })
+    follow()
+    this.scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: ms,
+      onUpdate: follow,
+      onComplete: () => sprite.setVisible(false),
     })
   }
 
