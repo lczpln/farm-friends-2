@@ -111,7 +111,7 @@ export class OrderTicket {
   private writeName(name: string): Phaser.GameObjects.BitmapText {
     const { ask, ticket } = ORDERS_LOOK
     const text = addScreenText(this.scene, LABEL_FONT_KEY, name.toLowerCase()).setPosition(ask.x, ask.nameY)
-    if (ask.x + text.width <= ticket.bodyWidth) return text
+    if (ask.x + text.width + ask.nameGap <= ticket.bodyWidth) return text
     text.destroy()
     return addScreenText(this.scene, NAME_FONT_KEY, name.toLocaleUpperCase('pt-BR')).setPosition(ask.x, ask.longNameY)
   }
