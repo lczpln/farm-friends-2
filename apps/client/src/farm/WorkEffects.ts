@@ -53,9 +53,7 @@ export class WorkEffects {
     turn(sprite, effect, false)
       .setPosition(this.foot.x * factor, this.foot.y * factor)
       .setScale(scale * factor)
-      .setDepth(
-        glowingDepth(effect, room ? room.depth + 11 + this.foot.y : depthOfFoot(this.foot.y) + ABOVE_FOOT),
-      )
+      .setDepth(glowingDepth(effect, room ? room.depth + 11 + this.foot.y : depthOfFoot(this.foot.y) + ABOVE_FOOT))
       .setVisible(true)
       .play({ key: effect.key, repeat: 0 })
   }
