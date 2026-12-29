@@ -37,6 +37,7 @@ import type { EdgePin, FreeBand } from '../../ui/EdgePin'
 import { pieceCoversPoint } from '../pieceOpacity'
 import type { PaintedWater } from '../water/PaintedWater'
 import type { WorldWalker } from '../WorldWalker'
+import { BankLeap } from './BankLeap'
 import { bridgeIcon, CrossingPin, frogDoor, frogIcon, marshExit, riverTap } from './CrossingPin'
 import { Habitat } from './Habitat'
 import { centre, deckRise, edge, marshGate, pad, riverGate } from './land'
@@ -73,6 +74,7 @@ export class TidalPath {
   private entering = false
   private tideTime: number
   private sinking?: Submersion
+  private leap?: BankLeap
   constructor(private readonly parts: PathParts) {
     const { scene, store, map, marsh, room, water, walker, player, audio, pins, band } = parts
     this.bank = map.collision
@@ -82,6 +84,8 @@ export class TidalPath {
       if (!marsh) this.crossing = new RiverCrossing(scene, water)
       this.habitat = new Habitat(scene, marsh ? 'brejo' : 'rio', water)
     }
+    if (!marsh && !riverOpen(this.tide) && store.doc.brejoEnteredAt === undefined)
+      this.leap = BankLeap.of(scene, player, this.bank, audio)
     this.pin = new CrossingPin(scene, marsh, pins, band, (point) => {
       if (this.blocked || !this.gateOpen(this.tide)) return
       audio.play(SOUND.tap)
@@ -114,12 +118,17 @@ export class TidalPath {
   private frogsCalling = false
   private birdsCalling = false
   get blocked() {
-    return !!this.sinking || this.working || this.entering
+    return !!this.sinking || this.working || this.entering || this.leaping
+  }
+  /** The leap out of the water moves the farmer: nothing is told to the room until they stand on the bank. */
+  get leaping() {
+    return !!this.leap && !this.leap.done
   }
   get drowning() {
     return !!this.sinking
   }
   arrive() {
+    this.leap?.start()
     if (!this.entering || this.sinking) return
     const to = centre(15, 15)
     this.entering = false

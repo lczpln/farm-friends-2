@@ -5146,13 +5146,17 @@ describe('mine rooms', () => {
         }
       }
       expect(drownedOnLand).toEqual([])
-      // Grass on the old river map, water beside the first stone on the new one.
+      // Grass on the old river map, water beside the first stone on the new one: they leap out of it to the bank.
       delete doc.brejoEnteredAt
-      doc.location = { mapId: MAP_ID.river, x: 9.72, y: 9.18 }
+      const inTheWater = { x: 9.71875, y: 9.1875 }
+      doc.location = { mapId: MAP_ID.river, ...inTheWater }
       const river = await openGame(lu.cookie)
       const arrival = await inbox<DocMessage>(river, FARM_MSG.doc).next()
-      expect(arrival.doc.location.mapId).toBe(MAP_ID.river)
-      expect(isFreeSpot(maps.river.collision, arrival.doc.location)).toBe(true)
+      expect(arrival.doc.location).toEqual({ mapId: MAP_ID.river, ...inTheWater })
+      const onTheBank = { x: inTheWater.x, y: inTheWater.y + 1 }
+      river.send(FARM_MSG.move, { ...onTheBank, facing: 'down', moving: false })
+      await until(() => stateOf(river).farmers?.get(river.sessionId)?.y === onTheBank.y)
+      expect(isFreeSpot(maps.river.collision, onTheBank)).toBe(true)
       const byTheStones = { x: 10.234375, y: 9.234375 }
       river.send(FARM_MSG.move, { ...byTheStones, facing: 'up', moving: false })
       await until(() => stateOf(river).farmers?.get(river.sessionId)?.x === byTheStones.x)
