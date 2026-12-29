@@ -1,0 +1,59 @@
+{
+ "id": "taboa",
+ "label": "Tabôa",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@folha-fria-2",
+   "b": "@folha-fria-1",
+   "c": "@folha-clara",
+   "d": "@grama",
+   "e": "@grama+1",
+   "f": "@palha+1",
+   "g": "@palha",
+   "h": "@madeira+1",
+   "i": "@madeira",
+   "j": "@madeira-escura",
+   "k": "@madeira-escura-1",
+   "m": "@madeira-escura-2"
+  },
+  "rows": [
+   "................................",
+   "..............f.................",
+   "..............f.................",
+   ".............hhh................",
+   "............hhiij...............",
+   "............ihijj.......g.......",
+   ".....g......ihijj......f........",
+   ".....f......ijijk..d..hij.......",
+   ".....hi..e..iijjk.cd.ghijk......",
+   "....fhij.de.iiijk.cd.hijjk......",
+   "....ghijkde.iijjkcdb.giijk......",
+   "....ghijkcdeijjjkcdb.ijjjm......",
+   ".....iijkbdeijjkmdcbhijjk.......",
+   ".....iijkbde.jjk.dcbiijjk.......",
+   ".....ijjk.cde.ecdcb.ijjkm.......",
+   "......ijk.bde.ecdcb.ijjk........",
+   "...dc.ijmbbcd.ecdba.dkk...e.....",
+   "....edckkdbcd.eccba.db..cde.....",
+   "....eddc.dbbc.ecca.db..cde......",
+   ".....edcc.dab.ec...db.cdeb......",
+   "......eddcbb...ec..dbcdeb.......",
+   ".......edccbb..ec.dbcdecb.......",
+   ".......cedccb..ec.dcdecb........",
+   "........cddccb.ecdcdecb.........",
+   ".........cdecccdccdecba.........",
+   "..........bcdedcbdecb...........",
+   "...........bcdecbecba...........",
+   "............bdcdabc.............",
+   ".............edcab..............",
+   ".............ddca...............",
+   "..............cbc...............",
+   "................................"
+  ]
+ }
+}

@@ -216,7 +216,7 @@ describe('rhythm fight', () => {
 })
 
 it('adjusts the hit count by rank, with a floor of three and a winnable fight', () => {
-  for (const fish of FISH.filter((f) => f.spots.estrada))
+  for (const fish of FISH.filter((f) => f.spots.estrada || f.spots.brejo))
     for (const rod of RODS) {
       const gap = rodRank(fish.rod) - rodRank(rod.id)
       const fight = new RhythmFight(fish, 1, rod)

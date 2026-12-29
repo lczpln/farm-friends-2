@@ -1,3 +1,5 @@
+import { REPAIRS } from '../constants/repairs'
+
 /**
  * Fish of farm-friends-2: species, spots, rods, quality by care, baits and XP (docs/design/fishing-balance.md, decided
  * by Lucas 2026-12-06/07). The game's rules (`fishing.ts`, `rhythm.ts`) and the balance tool
@@ -24,7 +26,11 @@ export const RODS: readonly Rod[] = [
 export const rodOf = (id: RodId): Rod => RODS.find((r) => r.id === id)!
 export const rodRank = (id: RodId): number => RODS.findIndex((r) => r.id === id)
 
-export type SpotId = 'rio' | 'estrada' | 'barco'
+export type SpotId = 'rio' | 'estrada' | 'brejo' | 'barco'
+
+export const PUBLIC_SPOT: SpotId = 'estrada'
+export const BREJO_SPOT: SpotId = 'brejo'
+const BRIDGE_LEVEL = REPAIRS.ponte[0]!.nivel
 export interface Spot {
   id: SpotId
   name: string
@@ -37,11 +43,18 @@ export interface Spot {
 export const SPOTS: readonly Spot[] = [
   { id: 'rio', name: 'Rio do quintal', level: 1, where: 'rio farms only, from day 1' },
   {
-    id: 'estrada',
+    id: PUBLIC_SPOT,
     name: 'Rio da estrada',
     byLetter: true,
-    level: 18,
+    level: BRIDGE_LEVEL,
     where: 'public, on the map outside the farm; everyone after the bridge repair (Nível 18)',
+  },
+  {
+    id: BREJO_SPOT,
+    name: 'Brejo do Sapo',
+    byLetter: true,
+    level: BRIDGE_LEVEL,
+    where: 'public, through the Rio da Estrada passage at low water, after the bridge repair',
   },
   {
     id: 'barco',
@@ -53,8 +66,6 @@ export const SPOTS: readonly Spot[] = [
   },
 ]
 export const spotOf = (id: SpotId): Spot => SPOTS.find((s) => s.id === id)!
-/** The public river (Rio da estrada): opens every species, subject to weather and time. */
-export const PUBLIC_SPOT: SpotId = 'estrada'
 
 /** The fight kinds: each is a rhythm pattern (fishing-balance.md "Minigame"; nibble and strike decided 2026-12-09). */
 export const FIGHT_KIND = {
@@ -111,7 +122,7 @@ export const FISH: readonly Fish[] = [
     size: [8, 15],
     price: 6,
     rain: false,
-    spots: { rio: [15.8613, 0], estrada: [10.3696, 0] },
+    spots: { rio: [15.8613, 0], estrada: [4.2, 0], brejo: [17, 0] },
     rarity: 'comum',
   },
   {
@@ -126,7 +137,7 @@ export const FISH: readonly Fish[] = [
     size: [8, 16],
     price: 7,
     rain: true,
-    spots: { rio: [40, 0], estrada: [29.0823, 0] },
+    spots: { rio: [40, 0], estrada: [40, 0], brejo: [25, 0] },
     rarity: 'comum',
   },
   {
@@ -141,7 +152,7 @@ export const FISH: readonly Fish[] = [
     size: [20, 35],
     price: 11,
     rain: false,
-    spots: { rio: [29.6273, 0], estrada: [45.6018, 0] },
+    spots: { rio: [29.6273, 0], estrada: [46, 0], brejo: [34, 0] },
     rarity: 'comum',
   },
   {
@@ -156,7 +167,7 @@ export const FISH: readonly Fish[] = [
     size: [10, 20],
     price: 10,
     rain: false,
-    spots: { rio: [0, 10.921], estrada: [0, 15.1724] },
+    spots: { rio: [0, 10.921], estrada: [0, 28], brejo: [0, 28] },
     rarity: 'comum',
   },
   {
@@ -171,7 +182,7 @@ export const FISH: readonly Fish[] = [
     size: [20, 40],
     price: 14,
     rain: true,
-    spots: { rio: [0, 37.5923], estrada: [0, 34.6587], barco: [25, 15] },
+    spots: { rio: [0, 37.5923], estrada: [0, 17], barco: [25, 15], brejo: [0, 14] },
     rarity: 'comum',
   },
   {
@@ -186,7 +197,7 @@ export const FISH: readonly Fish[] = [
     size: [30, 60],
     price: 14,
     rain: true,
-    spots: { rio: [24.1246, 0], estrada: [35.3212, 0] },
+    spots: { rio: [24.1246, 0], estrada: [11.6, 0], brejo: [34, 0] },
     rarity: 'comum',
   },
   {
@@ -201,7 +212,7 @@ export const FISH: readonly Fish[] = [
     size: [15, 30],
     price: 16,
     rain: false,
-    spots: { estrada: [0, 13.4064] },
+    spots: { estrada: [0, 7] },
     rarity: 'comum',
   },
   {
@@ -216,7 +227,7 @@ export const FISH: readonly Fish[] = [
     size: [30, 60],
     price: 18,
     rain: true,
-    spots: { rio: [0, 31.8679], estrada: [0, 18.3862], barco: [0, 30] },
+    spots: { rio: [0, 31.8679], estrada: [0, 27.7], barco: [0, 30], brejo: [0, 18] },
     rarity: 'comum',
   },
   {
@@ -231,7 +242,7 @@ export const FISH: readonly Fish[] = [
     size: [15, 30],
     price: 17,
     rain: false,
-    spots: { rio: [0, 25], estrada: [0, 13.2153] },
+    spots: { rio: [0, 25], estrada: [0, 15] },
     rarity: 'comum',
   },
   {
@@ -246,7 +257,7 @@ export const FISH: readonly Fish[] = [
     size: [15, 30],
     price: 15,
     rain: true,
-    spots: { estrada: [0, 17.5] },
+    spots: { estrada: [0, 12.2], brejo: [0, 32] },
     rarity: 'comum',
   },
   {
@@ -261,7 +272,7 @@ export const FISH: readonly Fish[] = [
     size: [20, 45],
     price: 16,
     rain: false,
-    spots: { estrada: [0, 17.2826] },
+    spots: { estrada: [0, 8.7], brejo: [0, 32] },
     rarity: 'comum',
   },
   {
@@ -276,7 +287,7 @@ export const FISH: readonly Fish[] = [
     size: [30, 60],
     price: 65,
     rain: false,
-    spots: { rio: [30.0236, 18.769], estrada: [23.5432, 21.286] },
+    spots: { rio: [30.0236, 18.769], estrada: [14, 28.5], brejo: [18, 6] },
     rarity: 'incomum',
   },
   {
@@ -291,7 +302,7 @@ export const FISH: readonly Fish[] = [
     size: [50, 100],
     price: 175,
     rain: true,
-    spots: { rio: [10.3933, 7.6562], estrada: [4.6922, 3.5942], barco: [4, 2] },
+    spots: { rio: [10.3933, 7.6562], estrada: [4.71, 2.56], barco: [4, 2], brejo: [0, 5] },
     rarity: 'raro',
   },
   {
@@ -306,7 +317,7 @@ export const FISH: readonly Fish[] = [
     size: [30, 60],
     price: 90,
     rain: true,
-    spots: { estrada: [6.1801, 0] },
+    spots: { estrada: [9.55, 0], brejo: [6, 0] },
     rarity: 'incomum',
   },
   {
@@ -319,9 +330,9 @@ export const FISH: readonly Fish[] = [
     rod: 'bronze',
     refLevel: rodOf('bronze').nivel,
     size: [15, 35],
-    price: 70,
+    price: 145,
     rain: false,
-    spots: { estrada: [3.2056, 0] },
+    spots: { estrada: [15, 0] },
     rarity: 'incomum',
   },
   {
@@ -336,7 +347,7 @@ export const FISH: readonly Fish[] = [
     size: [30, 60],
     price: 1800,
     rain: false,
-    spots: { rio: [1.6302, 2.3712], estrada: [0.8246, 1.5218] },
+    spots: { rio: [1.6302, 2.3712], estrada: [0.7, 1.45] },
     rarity: 'raro',
   },
   {
@@ -351,7 +362,7 @@ export const FISH: readonly Fish[] = [
     size: [80, 150],
     price: 2000,
     rain: true,
-    spots: { rio: [4.032, 3.7163], estrada: [1.4307, 1.2388] },
+    spots: { rio: [4.032, 3.7163], estrada: [2.19, 1.7], brejo: [4, 3] },
     rarity: 'raro',
   },
   {
@@ -366,7 +377,7 @@ export const FISH: readonly Fish[] = [
     size: [30, 70],
     price: 4300,
     rain: false,
-    spots: { estrada: [0.8551, 0] },
+    spots: { estrada: [1.06, 0] },
     rarity: 'raro',
   },
   {
@@ -381,7 +392,7 @@ export const FISH: readonly Fish[] = [
     size: [25, 50],
     price: 500,
     rain: true,
-    spots: { estrada: [16.4101, 0] },
+    spots: { estrada: [13, 0], brejo: [13, 0] },
     rarity: 'raro',
   },
   {
@@ -396,7 +407,7 @@ export const FISH: readonly Fish[] = [
     size: [35, 65],
     price: 1900,
     rain: false,
-    spots: { rio: [5.5429, 2.4932], estrada: [2.95, 2.9694] },
+    spots: { rio: [5.5429, 2.4932], estrada: [4.8, 8.22], brejo: [8, 7] },
     rarity: 'raro',
   },
   {
@@ -411,7 +422,7 @@ export const FISH: readonly Fish[] = [
     size: [40, 70],
     price: 560,
     rain: true,
-    spots: { estrada: [0, 11] },
+    spots: { estrada: [0, 10.17], brejo: [0, 5] },
     rarity: 'raro',
   },
   {
@@ -426,7 +437,67 @@ export const FISH: readonly Fish[] = [
     size: [100, 190],
     price: 4600,
     rain: true,
-    spots: { rio: [1.1821, 1.3559], estrada: [0.5091, 0.2882] },
+    spots: { rio: [1.1821, 1.3559], estrada: [0.64, 0.62] },
+    rarity: 'muito raro',
+  },
+  {
+    id: 'tuvira',
+    name: 'Tuvira',
+    article: 'uma',
+    kind: 'nibble',
+    difficulty: 3,
+    fight: { beatS: 1.1, hits: 5 },
+    rod: 'bronze',
+    refLevel: rodOf('bronze').nivel,
+    size: [15, 40],
+    price: 150,
+    rain: false,
+    spots: { brejo: [8, 0] },
+    rarity: 'incomum',
+  },
+  {
+    id: 'mucum',
+    name: 'Muçum',
+    article: 'um',
+    kind: 'deep',
+    difficulty: 4,
+    fight: { beatS: 1.05, hits: 6 },
+    rod: 'bronze',
+    refLevel: rodOf('bronze').nivel,
+    size: [30, 90],
+    price: 600,
+    rain: false,
+    spots: { brejo: [0, 3] },
+    rarity: 'raro',
+  },
+  {
+    id: 'jacunda',
+    name: 'Jacundá',
+    article: 'um',
+    kind: 'strike',
+    difficulty: 4,
+    fight: { beatS: 1, hits: 6 },
+    rod: 'bronze',
+    refLevel: rodOf('bronze').nivel,
+    size: [15, 35],
+    price: 900,
+    rain: true,
+    spots: { brejo: [2, 0] },
+    rarity: 'raro',
+  },
+  {
+    id: 'piramboia',
+    name: 'Piramboia',
+    article: 'uma',
+    kind: 'heavy',
+    difficulty: 5,
+    fight: { beatS: 0.9, hits: 7 },
+    rod: 'prata',
+    refLevel: rodOf('prata').nivel,
+    size: [50, 120],
+    price: 4700,
+    rain: true,
+    spots: { brejo: [0, 1.5] },
     rarity: 'muito raro',
   },
   {
@@ -475,8 +546,10 @@ export interface Bait {
   name: string
   nivel?: number // Only baits with an opening level get a badge (#328).
   source: string
+  /** Collected on location, equipped directly by its resource id and never offered in Ana’s shop. */
+  gatheredAt?: SpotId
   attracts: Readonly<Record<string, number>> // {fish: weight factor}
-  price: number // réis per fish landed (bait is spent only on a landed fish); 0 = made on the farm
+  price: number // réis per fish landed (bait is spent only on a landed fish); 0 = gathered or made
 }
 export const NO_BAIT: Bait = { id: 'sem-isca', name: 'Sem isca', source: 'none', attracts: {}, price: 0 }
 export const BAITS: readonly Bait[] = [
@@ -500,6 +573,14 @@ export const BAITS: readonly Bait[] = [
   },
   { id: 'isca-tucunare', name: 'Isca de tucunaré', nivel: 18, source: 'Ana', attracts: { tucunare: 2.5 }, price: 40 },
   {
+    id: 'larvas',
+    name: 'Larvas',
+    source: spotOf(BREJO_SPOT).name,
+    gatheredAt: BREJO_SPOT,
+    attracts: { tuvira: 2, mucum: 2, jacunda: 2, piramboia: 2 },
+    price: 0,
+  },
+  {
     id: 'fruta',
     name: 'Isca de fruta',
     source: 'any fruit',
@@ -507,8 +588,9 @@ export const BAITS: readonly Bait[] = [
     price: 0,
   },
 ]
+export const AVAILABLE_BAITS = BAITS.filter((bait) => bait.nivel !== undefined || bait.gatheredAt)
 export const baitOf = (id: string): Bait => BAITS.find((b) => b.id === id)!
-export const baitItemId = (bait: Bait) => (bait.id.startsWith('isca-') ? bait.id : 'isca-' + bait.id)
+export const baitItemId = (bait: Bait) => (bait.gatheredAt || bait.id.startsWith('isca-') ? bait.id : 'isca-' + bait.id)
 export const rodItemId = (rod: Rod) => (rod.id === 'bambu' ? 'ferramenta-vara' : 'ferramenta-vara-' + rod.id)
 
 export interface FishingOffer {
@@ -520,7 +602,7 @@ export interface FishingOffer {
 }
 
 const ROD_PRICE = { bambu: 0, bronze: 4000, prata: 30000 } as const
-/** Bamboo appears as owned. Gold and fruit are not sold. */
+/** Bamboo appears as owned. Gold, fruit and gathered bait are not sold. */
 export const FISHING_SHOP: readonly FishingOffer[] = [
   ...RODS.flatMap((rod): FishingOffer[] =>
     rod.id === 'ouro'
@@ -534,7 +616,7 @@ export const FISHING_SHOP: readonly FishingOffer[] = [
   ),
 ]
 export const isRodItem = (id: string) => RODS.some((rod) => rodItemId(rod) === id)
-export const isBaitItem = (id: string) => FISHING_SHOP.some((offer) => offer.kind === 'bait' && offer.itemId === id)
+export const isBaitItem = (id: string) => AVAILABLE_BAITS.some((bait) => baitItemId(bait) === id)
 
 // --- Piracema (real closed season, 1 Nov - 28 Feb) ---
 // Native migratory fish still bite but go back to the water: a released fish gives XP, counts in the album and for

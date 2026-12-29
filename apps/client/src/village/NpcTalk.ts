@@ -18,6 +18,7 @@ import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import { SOUND, VILLAGE_NPC_VOICE } from '../constants/audio'
 import { WALL_ECHO } from '../constants/mine'
+import { DURATION_ICON } from '../ui/duration'
 import { addIcon } from '../ui/icons'
 import { NPC_CLOSED_NOTE, NPC_TOO_FAR_LINE } from '../constants/village'
 import { onRoomMessage } from '../net/onRoomMessage'
@@ -85,7 +86,7 @@ export class NpcTalk {
 
   /** A closed door or a sleeping NPC answers, never nothing (docs/design/village.md section 3): when they open. */
   asleep(): void {
-    this.toast.show(NPC_CLOSED_NOTE)
+    this.toast.show(NPC_CLOSED_NOTE, DURATION_ICON)
     this.play(SOUND.tap)
   }
 

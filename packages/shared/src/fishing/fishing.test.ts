@@ -4,13 +4,14 @@ import { GROUND_TERRAIN } from '../ground/constants'
 import { Ground } from '../ground/Ground'
 import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
-import { equipFishingGear } from './gear'
+import { buyFishingGear, equipFishingGear } from './gear'
 import { addItem, countOf } from '../inventory/inventory'
 import { fillBag } from '../inventory/testBag'
 import { itemInfo, isSellableItem } from '../items/catalogue'
 import { FARM_REFUSAL, type FarmContext } from '../farming/plots'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import {
+  BREJO_SPOT,
   CAST_ENERGY,
   CATCH_BONUS_BY_DIFFICULTY,
   FIRST_CATCH_ENERGY,
@@ -153,9 +154,9 @@ describe('casting', () => {
     expect(cast(angler).spot).toBe(PUBLIC_SPOT)
   })
 
-  it('opens every spot at its Nível: rio 1, estrada 18, barco 30', () => {
+  it('opens every spot at its Nível, with both public waters at the bridge', () => {
     const doc = farm().doc
-    for (const [spot, opens] of Object.entries({ rio: 1, estrada: 18, barco: 30 })) {
+    for (const [spot, opens] of Object.entries({ rio: 1, estrada: 18, brejo: 18, barco: 30 })) {
       expect(SPOTS.find((s) => s.id === spot)?.level).toBe(opens)
       doc.progress.level = Math.max(1, opens - 1)
       expect(spotLockedUntil(doc, spot as never)).toBe(opens > 1 ? opens : null)
@@ -201,6 +202,83 @@ describe('casting', () => {
     const night = { ...farm('rio', [0.5, 0.55, 0.1, 0.1]), now: Date.UTC(2026, 11, 7, 2) }
     expect(cast(night).fishId).toBe('mandi')
     expect(castLine({ ...farm(), now: night.now }, true)).toMatchObject({ fishId: 'piau' })
+  })
+})
+
+describe('Brejo do Sapo', () => {
+  function withLarvae(now = T0) {
+    // The last share in each of the four pools is the local species.
+    const rolls = [0, 0.99999, 0.5, 0.5, 0.5]
+    const ctx = { ...farm('mata', [...rolls, ...rolls]), spot: BREJO_SPOT, now }
+    ctx.doc.progress.level = 24
+    ctx.doc.tools.tiers.vara = 2
+    addItem(ctx.doc.inventory, 'larvas', 2)
+    expect(equipFishingGear(ctx.doc, 'larvas', now)).toBeNull()
+    return ctx
+  }
+
+  it.each([
+    [T0, false, 'tuvira'],
+    [T0, true, 'jacunda'],
+    [Date.UTC(2026, 11, 6, 22), false, 'mucum'],
+    [Date.UTC(2026, 11, 6, 22), true, 'piramboia'],
+  ] as const)('lands %s rain=%s as %s and awards the album bonus once', (now, rain, id) => {
+    const ctx = withLarvae(now)
+    const info = itemInfo('peixe-' + id)!
+    expect(info.sellPrice).toBe(fishOf(id)!.price)
+    expect(isSellableItem(info.id)).toBe(true)
+    for (const first of [true, false]) {
+      const line = castLine(ctx, rain)
+      if (typeof line === 'string') throw new Error(line)
+      expect(line).toMatchObject({ spot: BREJO_SPOT, fishId: id, bait: 'larvas' })
+      const result = reelPerfect(ctx, line)
+      expect(result).toMatchObject({ landed: true, itemId: info.id, firstCatch: first })
+      expect(result.xp).toBeCloseTo(catchXp(24, fishOf(id)!.difficulty, first))
+      expect(countOf(ctx.doc.inventory, 'larvas')).toBe(first ? 1 : 0)
+      ctx.now = line.biteAt + LINE_LASTS_MS
+    }
+    expect(ctx.doc.fishing.album[id]?.caught).toBe(2)
+    expect(ctx.doc.fishing.bait).toBeUndefined()
+    expect(countOf(ctx.doc.inventory, info.id)).toBe(2)
+  })
+
+  it('keeps the bait on escape, a full bag at either end of the cast and other waters', () => {
+    const ctx = withLarvae()
+    const { doc } = ctx
+    const first = cast(ctx)
+    expect(doc.energy.current).toBe(100 - CAST_ENERGY)
+    expect(reelIn(ctx, { hookMs: -1, taps: [] })).toMatchObject({ escape: ESCAPE.early })
+    const away = { ...ctx, spot: PUBLIC_SPOT }
+    const line = cast(away)
+    expect(line.bait).toBeUndefined()
+    expect(reelPerfect(away, line).landed).toBe(true)
+    ctx.now = first.biteAt + LINE_LASTS_MS
+    const next = cast(ctx)
+    fillBag(doc)
+    expect(reelPerfect(ctx, next)).toMatchObject({ escape: ESCAPE.bagFull })
+    const remaining = doc.energy.current
+    expect(castLine(ctx)).toBe(FARM_REFUSAL.bagFull)
+    expect(doc.energy.current).toBe(remaining)
+    expect(doc.fishing.album.tuvira).toBeUndefined()
+    expect(countOf(doc.inventory, 'larvas')).toBe(2)
+  })
+
+  it('uses the same clay and makes only the gathered bait equippable outside Ana’s shop', () => {
+    const { doc, now } = withLarvae()
+    expect(itemInfo('larvas')).toMatchObject({ name: 'Larvas', kind: 'bait' })
+    expect(buyFishingGear(doc, 'larvas', 1, true, now)).toBe('invalid')
+    expect(isSellableItem('larvas')).toBe(false)
+    expect(equipFishingGear(doc, 'larvas', now)).toBeNull()
+    expect(doc.fishing.bait).toBeUndefined()
+    expect(equipFishingGear(doc, 'isca-fruta', now)).toBe('invalid')
+    for (const [id, name] of [
+      ['argila', 'Argila'],
+      ['taboa', 'Tabôa'],
+      ['aguape', 'Flor de aguapé'],
+    ] as const) {
+      expect(itemInfo(id)).toMatchObject({ kind: 'material', name })
+      expect(isSellableItem(id)).toBe(true)
+    }
   })
 })
 

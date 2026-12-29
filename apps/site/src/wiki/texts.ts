@@ -422,6 +422,8 @@ export const FISHING = {
     cook: 'Peixe também vira prato no fogão e no forno. Veja as receitas em ',
   },
   period: { day: 'Dia', night: 'Noite', both: 'Dia e noite' },
+  localPeriod: (name: string, when: 'day' | 'night' | 'both') =>
+    when === 'both' ? name : `${name} (${when === 'day' ? 'só de dia' : 'só à noite'})`,
   rainLabel: 'com chuva',
   dryLabel: 'sem chuva',
   size: (min: number, max: number): string => `${min} a ${max} cm`,
@@ -433,13 +435,16 @@ export const FISHING = {
   shop: (count: number, open: string) =>
     `A Ana vende varas e iscas na vila. Na primeira conversa, ela dá uma lata com ${count} minhocas. À noite, peça no mural dela e a encomenda chega pelo correio às ${open}.`,
   bait: 'Escolha a vara ou a isca na Bolsa e toque em Usar, em qualquer lugar do jogo. Dá para pescar sem isca. A isca não muda o horário nem o clima de cada espécie. Se nenhum dos peixes que ela atrai puder morder, você guarda a isca. A minhoca reduz a espera em qualquer condição.',
+  larvae: (qty: number, energy: number) =>
+    `No Brejo do Sapo, procure os tocos com larvas. Catar rende ${qty} larvas por ${energy} de energia. Na hora da mordida, a espécie exclusiva daquele horário e clima conta em dobro com essa isca. Se o peixe escapar ou a Bolsa encher, você conserva a isca.`,
   spotsTitle: 'Onde pescar',
   spotsHead: ['Ponto', 'Nível', 'Onde fica'],
   baitsTitle: 'Iscas',
-  baitsHead: ['Isca', 'Nível', 'Efeito', 'Preço por unidade'],
+  baitsHead: ['Isca', 'Nível', 'Efeito', 'Preço ou local de coleta'],
   worm: (reduction: string) => 'Reduz a espera em ' + reduction,
   spotWhere: {
     rio: 'Na sua fazenda, se ela for de Beira do rio.',
+    brejo: 'Procure a passagem no Rio da Estrada quando a água baixar.',
     estrada:
       'Do outro lado da ponte da sua fazenda, depois de consertada. É um rio público, onde você pesca com outros jogadores.',
   } as Record<string, string>,

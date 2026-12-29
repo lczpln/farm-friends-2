@@ -112,7 +112,7 @@ it('includes all biomes, village, mine, trail and decorations and only asks for 
     readFileSync(new URL('../../public/assets/audio/manifest.json', import.meta.url), 'utf8'),
   ) as SoundManifest
   const ids = sceneSoundIds()
-  // The map asks for only its current tune. These must not add nine songs to installation.
+  // Each map requests its current theme on demand. Installation skips every area track.
   expect(ids.filter((id) => AREA_MUSIC.has(id))).toEqual([])
   expect(ids.filter((id) => !audio.sounds[id] && !audio.variants[id])).toEqual([])
   expect(soundsFor(audio, ids)).toEqual(

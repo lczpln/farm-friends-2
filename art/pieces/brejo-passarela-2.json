@@ -1,0 +1,304 @@
+{
+ "id": "brejo-passarela-2",
+ "label": "Passarela de madeira gasta",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "polish": {
+  "tones": 8,
+  "drawn": true
+ },
+ "parts": [
+  {
+   "id": "molhado",
+   "material": "plain",
+   "values": {
+    "color": "@agua-2"
+   },
+   "outline": false,
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       0,
+       0.6,
+       0
+      ],
+      "size": [
+       43,
+       1.3,
+       43
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "barrote",
+   "material": "@madeira-escura",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       0,
+       3,
+       0
+      ],
+      "size": [
+       44.7,
+       4.5,
+       44.7
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "prancha-1",
+   "material": "madeira-kit",
+   "values": {
+    "color": "@pele-morena",
+    "brightness": -0.20500000000000002,
+    "amplitude": 0.08
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       0,
+       6.8,
+       -16.97
+      ],
+      "size": [
+       45.25,
+       4.4,
+       11.27
+      ],
+      "round": 0.42
+     }
+    ]
+   }
+  },
+  {
+   "id": "prancha-2",
+   "material": "madeira-kit",
+   "values": {
+    "color": "@terra",
+    "brightness": -0.024999999999999994,
+    "amplitude": 0.08
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       0,
+       6.8,
+       -5.66
+      ],
+      "size": [
+       45.25,
+       4.4,
+       11.27
+      ],
+      "round": 0.42
+     }
+    ]
+   }
+  },
+  {
+   "id": "prancha-3",
+   "material": "madeira-kit",
+   "values": {
+    "color": "@terra",
+    "brightness": -0.13,
+    "amplitude": 0.08
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       0,
+       6.8,
+       5.66
+      ],
+      "size": [
+       45.25,
+       4.4,
+       11.27
+      ],
+      "round": 0.42
+     }
+    ]
+   }
+  },
+  {
+   "id": "prancha-4",
+   "material": "madeira-kit",
+   "values": {
+    "color": "@pele-morena",
+    "brightness": -0.13,
+    "amplitude": 0.08
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       0,
+       6.8,
+       16.97
+      ],
+      "size": [
+       45.25,
+       4.4,
+       11.27
+      ],
+      "round": 0.42
+     }
+    ]
+   }
+  },
+  {
+   "id": "pregos",
+   "material": "@rocha-funda",
+   "outline": false,
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "cylinder",
+      "at": [
+       -17.2,
+       9,
+       -16.97
+      ],
+      "r": 1.2,
+      "h": 1.25
+     },
+     {
+      "solid": "cylinder",
+      "at": [
+       17.2,
+       9,
+       -16.97
+      ],
+      "r": 1.2,
+      "h": 1.25
+     },
+     {
+      "solid": "cylinder",
+      "at": [
+       -17.2,
+       9,
+       -5.66
+      ],
+      "r": 1.2,
+      "h": 1.25
+     },
+     {
+      "solid": "cylinder",
+      "at": [
+       17.2,
+       9,
+       -5.66
+      ],
+      "r": 1.2,
+      "h": 1.25
+     },
+     {
+      "solid": "cylinder",
+      "at": [
+       -17.2,
+       9,
+       5.66
+      ],
+      "r": 1.2,
+      "h": 1.25
+     },
+     {
+      "solid": "cylinder",
+      "at": [
+       17.2,
+       9,
+       5.66
+      ],
+      "r": 1.2,
+      "h": 1.25
+     },
+     {
+      "solid": "cylinder",
+      "at": [
+       -17.2,
+       9,
+       16.97
+      ],
+      "r": 1.2,
+      "h": 1.25
+     },
+     {
+      "solid": "cylinder",
+      "at": [
+       17.2,
+       9,
+       16.97
+      ],
+      "r": 1.2,
+      "h": 1.25
+     }
+    ]
+   }
+  },
+  {
+   "id": "rachadura",
+   "material": "@terra-molhada",
+   "outline": false,
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [
+        22,
+        9,
+        -16
+       ],
+       [
+        18,
+        9,
+        -14
+       ],
+       [
+        14,
+        9,
+        -14
+       ],
+       [
+        7,
+        9,
+        -15
+       ]
+      ],
+      "r": [
+       0.95,
+       0.8,
+       0.73,
+       0.6
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

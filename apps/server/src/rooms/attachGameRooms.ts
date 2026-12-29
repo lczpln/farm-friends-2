@@ -2,6 +2,9 @@ import type { Server as HttpServer } from 'node:http'
 import { matchMaker } from '@colyseus/core'
 import { WebSocketTransport } from '@colyseus/ws-transport'
 import {
+  BREJO_ROOM_NAME,
+  CLINIC_ROOM_NAME,
+  MAP_ID,
   FARM_ROOM_NAME,
   FOREST_ROOM_NAME,
   MINE_ROOM_NAME,
@@ -38,7 +41,10 @@ export interface GameRooms {
   seatInForest: (auth: SeatAuth) => Promise<SeatReservation>
   seatInVillage: (auth: SeatAuth) => Promise<SeatReservation>
   /** Reserves a seat in a copy of the Rio da estrada with room (#275), opening a new copy when all are full. */
-  seatOnRiver: (auth: SeatAuth) => Promise<SeatReservation>
+  seatOnRiver: (
+    auth: SeatAuth,
+    roomName?: typeof BREJO_ROOM_NAME | typeof CLINIC_ROOM_NAME | typeof RIVER_ROOM_NAME,
+  ) => Promise<SeatReservation>
   /** Reserves a seat on a floor of the mine (a copy with room, a new one when all are full). */
   seatInMine: (auth: SeatAuth, floor: number) => Promise<SeatReservation>
   /**
@@ -68,6 +74,8 @@ export async function attachGameRooms(
   matchMaker.defineRoomType(FARM_ROOM_NAME, farmRoomWith(deps)).filterBy(['ownerId'])
   matchMaker.defineRoomType(FOREST_ROOM_NAME, forestRoomWith(deps))
   matchMaker.defineRoomType(VILLAGE_ROOM_NAME, villageRoomWith(deps))
+  matchMaker.defineRoomType(BREJO_ROOM_NAME, riverRoomWith(deps, MAP_ID.brejo))
+  matchMaker.defineRoomType(CLINIC_ROOM_NAME, riverRoomWith(deps, MAP_ID.clinic))
   matchMaker.defineRoomType(RIVER_ROOM_NAME, riverRoomWith(deps))
   matchMaker.defineRoomType(MINE_ROOM_NAME, mineRoomWith(deps)).filterBy(['floor'])
   matchMaker.defineRoomType(TRAIL_ROOM_NAME, trailRoomWith(deps))
@@ -111,8 +119,8 @@ export async function attachGameRooms(
       matchMaker.reserveSeatFor(await openOrCreate(FOREST_ROOM_NAME, FOREST_ROOM_NAME, {}), {}, auth),
     seatInVillage: async (auth) =>
       matchMaker.reserveSeatFor(await openOrCreate(VILLAGE_ROOM_NAME, VILLAGE_ROOM_NAME, {}), {}, auth),
-    seatOnRiver: async (auth) =>
-      matchMaker.reserveSeatFor(await openOrCreate(RIVER_ROOM_NAME, RIVER_ROOM_NAME, {}), {}, auth),
+    seatOnRiver: async (auth, roomName = RIVER_ROOM_NAME) =>
+      matchMaker.reserveSeatFor(await openOrCreate(roomName, roomName, {}), {}, auth),
     seatInMine: async (auth, floor) => {
       const options: MineRoomOptions = { floor }
       return matchMaker.reserveSeatFor(await openOrCreate(MINE_ROOM_NAME, `mine:${floor}`, options), {}, auth)

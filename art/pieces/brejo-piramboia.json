@@ -1,0 +1,63 @@
+{
+ "id": "brejo-piramboia",
+ "label": "Piramboia",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "pivot": "center",
+ "outline": {
+  "place": "outside"
+ },
+ "parts": [
+  {
+   "id": "escamas",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "k": "@couve",
+     "m": "@couve+2",
+     "d": "@folha",
+     "f": "@folha+2",
+     "c": "@folha-1",
+     "a": "@pinho-1",
+     "y": "@milho+1",
+     "w": "@algodao",
+     "x": "@contorno",
+     "z": "@palha",
+     "s": "@palha+1",
+     "t": "@capacho+1",
+     "h": "@capacho+2",
+     "r": "@palha-1",
+     "j": "@couve-1"
+    },
+    "rows": [
+     "............kkkkkk..........",
+     "..........kkkmmmkkkk........",
+     "........kkkkmkkkmkkkk.......",
+     ".......kkddddddddddkkk......",
+     "......kddddffdddddddkkk.....",
+     ".....kdddddcdddddccdddkk....",
+     "....kddddaccaddaccacdddkk...",
+     "..kkffddccadccccaaddaaddkk..",
+     ".kddyyycaccddaccddaadcadkk..",
+     "kddywxxzcdaccascccsacaaadkk.",
+     "kddyxxxzcacddaaaaaaaaccaadk.",
+     "ddddzzzcaaaaaaaaaaaaaaaaadkk",
+     ".aaaccccdkattttttttackaaaadk",
+     ".tttthhdkdttrr...rttmmkaaack",
+     "..rrtttmkkdt.......rttmkaajk",
+     "...rrrt..kkkt.........mkkaak",
+     "..........kkk.........kkkaj.",
+     "...........kkk..........kjjj",
+     "............k............jj.",
+     ".........................j.."
+    ]
+   }
+  }
+ ]
+}

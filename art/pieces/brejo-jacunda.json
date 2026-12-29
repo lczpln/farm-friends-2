@@ -1,0 +1,60 @@
+{
+ "id": "brejo-jacunda",
+ "label": "Jacundá",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "pivot": "center",
+ "outline": {
+  "place": "outside"
+ },
+ "parts": [
+  {
+   "id": "escamas",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "c": "@folha-1",
+     "d": "@folha",
+     "f": "@folha+2",
+     "a": "@pinho-1",
+     "b": "@folha-2",
+     "y": "@milho+1",
+     "w": "@algodao",
+     "x": "@contorno",
+     "z": "@palha",
+     "t": "@capacho+1",
+     "s": "@palha+1",
+     "p": "@madeira+1",
+     "o": "@laranja+1",
+     "r": "@palha-1"
+    },
+    "rows": [
+     ".............c..c..c.........",
+     "..........c.cdcddcddc........",
+     ".........cddccdcdccdcd.......",
+     ".........ccdddccddcddc.......",
+     ".......ddddccddddddcdc.......",
+     ".....dffddaccbdabddbccc......",
+     "...ddfddfbaccddabcdbbccc...dd",
+     "..dddyyyfdabcddabcdbbccd..dcd",
+     ".dddywxxzdaacddabcdbbcddccddd",
+     ".dddyxxxzcbaabbabccbbccyyzccc",
+     "ddcddzzzddcaaaabaaaabcyxxzddd",
+     ".aaaaccdcabccdbcbccddcyxxzccd",
+     ".ttttssdadddbddddddddddyyzddd",
+     "..zztttcbpoopddszzsszddcccppo",
+     "...rrrzzcppppzzzzzzzppp.ccopo",
+     "......ppppppopppppp.cppo..pop",
+     ".........pppopppp..cpppp...oo",
+     "...........pp.......pp......."
+    ]
+   }
+  }
+ ]
+}

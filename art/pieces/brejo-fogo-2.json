@@ -1,0 +1,42 @@
+{
+ "id": "brejo-fogo-2",
+ "label": "Escama de fogo menor",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "cor",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "o": "@madeira-1",
+     "y": "@palha",
+     "h": "@janela",
+     "g": "@milho+1",
+     "a": "@madeira+2",
+     "w": "@janela+1"
+    },
+    "rows": [
+     "...o.......",
+     "...ooo...o.",
+     "..oooooyyo.",
+     "..oyhhggya.",
+     ".ayghhhggyo",
+     "oyghhhwhgya",
+     "ayghhhhhgya",
+     "ayghhhhgggo",
+     ".aygggggyo.",
+     "..oyyyyyo..",
+     "....ooo...."
+    ]
+   }
+  }
+ ]
+}

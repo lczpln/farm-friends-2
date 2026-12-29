@@ -1,0 +1,52 @@
+{
+ "id": "brejo-sapo-pouso",
+ "label": "Sapo no mergulho",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "sapo",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "c": "@folha-clara",
+     "m": "@folha-fria-1",
+     "e": "@folha-clara+2",
+     "p": "@pinho-1",
+     "y": "@palha+1",
+     "x": "@contorno",
+     "w": "@algodao-1",
+     "h": "@capacho+2",
+     "t": "@capacho"
+    },
+    "rows": [
+     "cccmcccccc.............",
+     "ccccemmmmcccccc........",
+     ".mccccccccccccmccc.....",
+     "..pmmmmcceeeecccccc....",
+     ".....mcceeeeeeccceee...",
+     ".....mcceeeeececeyyec..",
+     ".....ccccccccccceyxxcc.",
+     "......cccmcmcccccyxcc..",
+     "......mcccmcecceccyccmc",
+     ".......mmcceyyecceecpcc",
+     ".......pmmcyxxweecccecc",
+     "........mmceyxxecccccpc",
+     ".........mccyyecccmpp..",
+     "..........mmccccpphhc..",
+     "...........ppmmmphhhm..",
+     "............mppphttm...",
+     ".............cccpmmp...",
+     ".............cccp......",
+     ".............ccp......."
+    ]
+   }
+  }
+ ]
+}

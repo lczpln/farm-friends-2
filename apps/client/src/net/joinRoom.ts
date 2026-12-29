@@ -13,6 +13,8 @@ import {
   MINE_ROOM_JOIN_PATH,
   FOREST_ROOM_JOIN_PATH,
   RIVER_ROOM_JOIN_PATH,
+  BREJO_ROOM_JOIN_PATH,
+  CLINIC_ROOM_JOIN_PATH,
   type FarmMapFile,
   type JoinFarmRequest,
   type JoinMineRequest,
@@ -86,6 +88,7 @@ export function joinForestRoom(): Promise<JoinedRoom> {
 }
 
 /** A seat in a copy of the Rio da estrada (#275). */
-export function joinRiverRoom(): Promise<JoinedRoom> {
-  return joinRoomAt(RIVER_ROOM_JOIN_PATH, {})
+export function joinRiverRoom(place: 'rio' | 'brejo' | 'clinica' = 'rio'): Promise<JoinedRoom> {
+  const paths = { rio: RIVER_ROOM_JOIN_PATH, brejo: BREJO_ROOM_JOIN_PATH, clinica: CLINIC_ROOM_JOIN_PATH }
+  return joinRoomAt(paths[place], {})
 }

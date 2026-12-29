@@ -19,7 +19,7 @@ import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { SMELT_FEEL, SMELT_ICON, SMELT_REFUSAL_TEXT, SMELT_TEXT, oreOrder } from '../constants/forge'
-import { COIN_ICON, MONEY_FLIGHT } from '../constants/ui'
+import { COIN_ICON } from '../constants/ui'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { PlayerStore } from '../state/PlayerStore'
@@ -28,6 +28,7 @@ import type { FarmHud } from '../ui/FarmHud'
 import type { Deal } from '../ui/bag/footerDeal'
 import { formatReis } from '../ui/formatReis'
 import type { FlyingIcons, ScreenPoint } from '../ui/kit/FlyingIcons'
+import { payFee } from '../ui/kit/payCoins'
 import type { Toast } from '../ui/kit/Toast'
 
 export interface CidaSmeltParts {
@@ -147,7 +148,7 @@ export class CidaSmelt {
   }
 
   private onResult(reply: SmeltResultReply): void {
-    const { store, hud, bag, toast, audio } = this.parts
+    const { store, bag, toast, audio } = this.parts
     this.busy = false
     Object.assign(store.doc, reply.doc)
     store.changed()
@@ -159,20 +160,14 @@ export class CidaSmelt {
       if (reply.refusal === FORGE_REFUSAL.closed) bag.close()
       return
     }
-    hud.showChange(-smeltPrice(reply.ore, reply.bars))
-    hud.pulseCoin()
     bag.tradeDone()
-    this.payFee(reply)
+    payFee(
+      this.parts,
+      smeltPrice(reply.ore, reply.bars),
+      () => this.parts.target(reply.at),
+      Math.min(SMELT_FEEL.maxCoinsFlying, reply.bars),
+    )
     this.flyIntoFire(reply)
-  }
-
-  /** Her fee leaves the balance for the fire, or for the board at night. */
-  private payFee(reply: SmeltResultReply): void {
-    const { flying, audio, hud } = this.parts
-    const from = hud.coinCentre()
-    const to = () => this.parts.target(reply.at) ?? from
-    const coins = Math.min(SMELT_FEEL.maxCoinsFlying, reply.bars)
-    flying.fly(COIN_ICON, from, to, coins, () => audio.playInRow(SOUND.coin), MONEY_FLIGHT)
   }
 
   /** The ore arcs from its slot into the fire; when the last lands the fire flares, the bellows, then the anvil. */

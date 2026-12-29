@@ -1,4 +1,5 @@
 import {
+  settleFlood,
   addItem,
   DECORATION,
   countOf,
@@ -93,6 +94,8 @@ export function registerFarmRoomRoute(app: FastifyInstance, deps: FarmRoomRouteD
     const doc = deps.store.getPlayer(playerId)
     if (!doc) return reply.status(HTTP_STATUS.conflict).send({ error: FARM_ROOM_ERROR.noFarm })
 
+    if (settleFlood(doc, deps.now())) deps.store.markPlayerDirty(playerId)
+    if (doc.rescue?.pending) return { onMap: MAP_ID.clinic } satisfies OnOtherMapReply
     const pending = doc.steal.visit
     // Closing the browser must not cash out a theft. Rejoin the same visit unless access was revoked.
     if (

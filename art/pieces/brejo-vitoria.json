@@ -1,0 +1,337 @@
+{
+ "id": "brejo-vitoria",
+ "label": "Vitória-régia",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "polish": {
+  "tones": 4,
+  "drawn": true,
+  "holes": true
+ },
+ "parts": [
+  {
+   "id": "sombra",
+   "material": "plain",
+   "values": {
+    "color": "@couve-2"
+   },
+   "outline": false,
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "cylinder",
+      "at": [
+       0,
+       0.05,
+       0
+      ],
+      "r": 21.1,
+      "h": 1.25
+     }
+    ]
+   }
+  },
+  {
+   "id": "folha",
+   "material": "@folha-clara",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "subtract": [
+       {
+        "solid": "cylinder",
+        "at": [
+         0,
+         1.5,
+         0
+        ],
+        "r": 20.5,
+        "h": 3,
+        "round": 0.65
+       },
+       {
+        "solid": "extrude",
+        "profile": [
+         [
+          1,
+          3
+         ],
+         [
+          9,
+          -1
+         ],
+         [
+          24.5,
+          -6
+         ],
+         [
+          24.5,
+          -18
+         ]
+        ],
+        "depth": 13,
+        "rot": [
+         -90,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "nervura",
+   "material": "@pinho",
+   "outline": false,
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [
+        1,
+        3.1,
+        0
+       ],
+       [
+        5.41,
+        3,
+        16.64
+       ]
+      ],
+      "r": [
+       0.66,
+       0.3
+      ]
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        1,
+        3.1,
+        0
+       ],
+       [
+        -6.56,
+        3,
+        16.23
+       ]
+      ],
+      "r": [
+       0.66,
+       0.3
+      ]
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        1,
+        3.1,
+        0
+       ],
+       [
+        -15.45,
+        3,
+        8.22
+       ]
+      ],
+      "r": [
+       0.66,
+       0.3
+      ]
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        1,
+        3.1,
+        0
+       ],
+       [
+        -17.12,
+        3,
+        -3.64
+       ]
+      ],
+      "r": [
+       0.66,
+       0.3
+      ]
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        1,
+        3.1,
+        0
+       ],
+       [
+        -10.77,
+        3,
+        -13.79
+       ]
+      ],
+      "r": [
+       0.66,
+       0.3
+      ]
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        1,
+        3.1,
+        0
+       ],
+       [
+        0.61,
+        3,
+        -17.49
+       ]
+      ],
+      "r": [
+       0.66,
+       0.3
+      ]
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        1,
+        3.1,
+        0
+       ],
+       [
+        11.71,
+        3,
+        -13.01
+       ]
+      ],
+      "r": [
+       0.66,
+       0.3
+      ]
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        1,
+        3.1,
+        0
+       ],
+       [
+        17.33,
+        3,
+        -2.44
+       ]
+      ],
+      "r": [
+       0.66,
+       0.3
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "borda",
+   "material": "@folha-clara",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "subtract": [
+       {
+        "solid": "torus",
+        "r": 19.25,
+        "tube": 1.18,
+        "at": [
+         0,
+         3.3,
+         0
+        ]
+       },
+       {
+        "solid": "extrude",
+        "profile": [
+         [
+          1,
+          3
+         ],
+         [
+          9,
+          -1
+         ],
+         [
+          24.5,
+          -6
+         ],
+         [
+          24.5,
+          -18
+         ]
+        ],
+        "depth": 13,
+        "rot": [
+         -90,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "orvalho",
+   "material": "@agua-brilho",
+   "outline": false,
+   "glint": 1,
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -9.43,
+       4,
+       2
+      ],
+      "size": [
+       3.5,
+       1.85,
+       3.5
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -10.25,
+       3.7,
+       -1
+      ],
+      "size": [
+       1.85,
+       1.6,
+       1.85
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -34,7 +34,7 @@ export function fishingSection(): HTMLElement {
     named(bait.icon, bait.name),
     number(bait.level ?? 1),
     bait.attracts.length === 0 ? FISHING.worm(percent(1 - facts.wormWaitShare)) : namedInline(bait.attracts),
-    bait.price ? reis(bait.price) : '—',
+    bait.gatheredAt ?? reis(bait.price),
   ])
   return wikiSection(
     SECTION.fishing,
@@ -72,6 +72,7 @@ export function fishingSection(): HTMLElement {
       table(FISHING.rodsHead, rods, { about: rodRows().map((rod) => rod.itemId) }),
       heading3(FISHING.baitsTitle, 'lata-minhoca'),
       note(FISHING.bait),
+      note(FISHING.larvae(facts.larvae, facts.gatherEnergy)),
       table(FISHING.baitsHead, baits, { stack: true, about: baitRows().map((bait) => bait.icon) }),
     ),
   )

@@ -1,0 +1,596 @@
+{
+ "id": "clinica-armario",
+ "label": "Armário de remédios do Wilso",
+ "footprint": false,
+ "density": 2,
+ "shadow": true,
+ "parts": [
+  {
+   "id": "base",
+   "material": "@ardosia",
+   "shape": {
+    "solid": "box",
+    "at": [
+     0,
+     5,
+     0
+    ],
+    "size": [
+     96,
+     10,
+     51
+    ]
+   },
+   "values": {
+    "brightness": -0.03
+   }
+  },
+  {
+   "id": "corpo",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "at": [
+     0,
+     69,
+     0
+    ],
+    "size": [
+     102,
+     122,
+     54
+    ]
+   },
+   "values": {
+    "brightness": 0.015
+   }
+  },
+  {
+   "id": "costas",
+   "material": "@agua",
+   "shape": {
+    "solid": "box",
+    "at": [
+     0,
+     89,
+     27
+    ],
+    "size": [
+     91,
+     70,
+     4
+    ]
+   },
+   "values": {
+    "brightness": -0.03
+   }
+  },
+  {
+   "id": "prateleiras",
+   "material": "@agua-brilho",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       0,
+       64,
+       30
+      ],
+      "size": [
+       90,
+       20,
+       2
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       0,
+       88,
+       30
+      ],
+      "size": [
+       90,
+       20,
+       2
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       0,
+       112,
+       30
+      ],
+      "size": [
+       90,
+       20,
+       2
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.01
+   },
+   "outline": false
+  },
+  {
+   "id": "fundo",
+   "material": "@agua",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       0,
+       64,
+       32
+      ],
+      "size": [
+       90,
+       19,
+       2
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       0,
+       88,
+       32
+      ],
+      "size": [
+       90,
+       19,
+       2
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       0,
+       112,
+       32
+      ],
+      "size": [
+       90,
+       19,
+       2
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.02
+   },
+   "outline": false
+  },
+  {
+   "id": "moldura",
+   "material": "@algodao",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -47,
+       89,
+       34
+      ],
+      "size": [
+       6,
+       72,
+       6
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       0,
+       89,
+       34
+      ],
+      "size": [
+       6,
+       72,
+       6
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       47,
+       89,
+       34
+      ],
+      "size": [
+       6,
+       72,
+       6
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       0,
+       126,
+       32
+      ],
+      "size": [
+       101,
+       6,
+       7
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.04
+   },
+   "outline": false
+  },
+  {
+   "id": "trilho",
+   "material": "@agua-brilho",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       0,
+       77,
+       33
+      ],
+      "size": [
+       91,
+       3,
+       3
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       0,
+       101,
+       33
+      ],
+      "size": [
+       91,
+       3,
+       3
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.04
+   },
+   "outline": false
+  },
+  {
+   "id": "bancada",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "at": [
+     0,
+     51,
+     2
+    ],
+    "size": [
+     106,
+     7,
+     65
+    ]
+   },
+   "values": {
+    "brightness": 0.08
+   }
+  },
+  {
+   "id": "portas",
+   "material": "plain",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -24,
+       27,
+       28
+      ],
+      "size": [
+       45,
+       31,
+       6
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       24,
+       27,
+       28
+      ],
+      "size": [
+       45,
+       31,
+       6
+      ]
+     }
+    ]
+   },
+   "values": {
+    "color": "@couve+1",
+    "brightness": 0.01
+   }
+  },
+  {
+   "id": "quadros",
+   "material": "plain",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -24,
+       26,
+       32
+      ],
+      "size": [
+       36,
+       23,
+       3
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       24,
+       26,
+       32
+      ],
+      "size": [
+       36,
+       23,
+       3
+      ]
+     }
+    ]
+   },
+   "values": {
+    "color": "@couve+1",
+    "brightness": 0.065
+   },
+   "outline": false
+  },
+  {
+   "id": "puxadores",
+   "material": "@ardosia",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -9,
+       34,
+       36
+      ],
+      "size": [
+       9,
+       4,
+       4
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       9,
+       34,
+       36
+      ],
+      "size": [
+       9,
+       4,
+       4
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cimalha",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "at": [
+     0,
+     132,
+     1
+    ],
+    "size": [
+     109,
+     7,
+     62
+    ]
+   },
+   "values": {
+    "brightness": -0.04
+   }
+  },
+  {
+   "id": "visor-0",
+   "material": "@agua",
+   "shape": {
+    "solid": "box",
+    "at": [
+     -24,
+     89,
+     38
+    ],
+    "size": [
+     41,
+     67,
+     3
+    ]
+   },
+   "values": {
+    "brightness": -0.03
+   },
+   "outline": false
+  },
+  {
+   "id": "frascos-0",
+   "outline": false,
+   "pixels": {
+    "at": [
+     -24,
+     57,
+     0
+    ],
+    "on": {
+     "part": "visor-0",
+     "face": "front",
+     "light": false
+    },
+    "legend": {
+     "a": "@agua-1",
+     "b": "@agua",
+     "c": "@agua-brilho-2",
+     "d": "@agua-brilho-1",
+     "e": "@agua-brilho",
+     "f": "@agua-brilho+1",
+     "g": "@algodao+1",
+     "l": "@algodao",
+     "m": "@algodao-1",
+     "k": "@ferro-1",
+     "t": "@tijolo",
+     "o": "@laranja",
+     "u": "@diamante",
+     "v": "@couve+1",
+     "s": "@couve",
+     "r": "@fruta",
+     "w": "@ardosia"
+    },
+    "rows": [
+     "bbbbbbbbbbbbdb",
+     "bbbbbbbcbbcecb",
+     "bbkkkbbcbbfkkb",
+     "bbtttbbcbdeecb",
+     "btoootbcdgleec",
+     "btlggtbeblfucc",
+     "btllmtbcbflmec",
+     "btooottcdllmec",
+     "baaaaaaaaaaaab",
+     "eeeeeeeeeeeeee",
+     "bbbbbbbbbbbbbb",
+     "bbccbbbbbcbbbb",
+     "bbwwbbbbkkkbbb",
+     "bbddbbbcssscbb",
+     "bleddbbsvvvscb",
+     "bluuubbsgllscb",
+     "bleedbbsgllscb",
+     "bleedbbsvvvscb",
+     "baaaaaaaaaaaab",
+     "eeeeefeeeeeeee",
+     "bbbbdbbbbbbbbb",
+     "bccecccccccccb",
+     "blfgggmcbkkkcb",
+     "bfvvvvmcbtttcb",
+     "blvvvvmcttottc",
+     "blggggmctglltc",
+     "blggggmctggltc",
+     "bllllmmcttootc"
+    ]
+   }
+  },
+  {
+   "id": "visor-1",
+   "material": "@agua",
+   "shape": {
+    "solid": "box",
+    "at": [
+     24,
+     89,
+     38
+    ],
+    "size": [
+     41,
+     67,
+     3
+    ]
+   },
+   "values": {
+    "brightness": -0.03
+   },
+   "outline": false
+  },
+  {
+   "id": "frascos-1",
+   "outline": false,
+   "pixels": {
+    "at": [
+     24,
+     57,
+     0
+    ],
+    "on": {
+     "part": "visor-1",
+     "face": "front",
+     "light": false
+    },
+    "legend": {
+     "a": "@agua-1",
+     "b": "@agua",
+     "c": "@agua-brilho-2",
+     "d": "@agua-brilho-1",
+     "e": "@agua-brilho",
+     "f": "@agua-brilho+1",
+     "g": "@algodao+1",
+     "l": "@algodao",
+     "m": "@algodao-1",
+     "k": "@ferro-1",
+     "t": "@tijolo",
+     "o": "@laranja",
+     "u": "@diamante",
+     "v": "@couve+1",
+     "s": "@couve",
+     "r": "@fruta",
+     "w": "@ardosia"
+    },
+    "rows": [
+     "bbbbbbbbbbbbdb",
+     "bccccccccccecb",
+     "blggggmcbkfkcb",
+     "blvvvvmcbfttcb",
+     "blvvvvmcftottc",
+     "blggggmetgfltc",
+     "blggggmctfgltc",
+     "bllllmmcftootc",
+     "baaaaaaaaaaaab",
+     "eeeeeeeeeeeeee",
+     "bbbbbbbbbbbbbb",
+     "bbbbbbbcbbcccb",
+     "bbkkkbbcbbkkkb",
+     "bbtttbbcbbeecb",
+     "btoootbcbgleec",
+     "btlggtbcbluucc",
+     "btllmtbcbllmec",
+     "btooottcbllmec",
+     "baaaaaaaaaaaab",
+     "eeeeefeeeeeeee",
+     "bbbbdbbbbbbbbb",
+     "bbcebbbbbcbbbb",
+     "bbfwbbbbkkkbbb",
+     "bdddbbbcssscbb",
+     "bleddbbsvvvscb",
+     "bluuubbsgllscb",
+     "bleedbbsgllscb",
+     "bleedbbsvvvscb"
+    ]
+   }
+  }
+ ]
+}

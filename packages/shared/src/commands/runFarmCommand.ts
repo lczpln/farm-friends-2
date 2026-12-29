@@ -113,7 +113,7 @@ export function runFarmCommand(ctx: FarmContext, command: FarmCommand): CommandO
 }
 
 /** The farm XP between two moments of a doc's progress, or null when none was gained. */
-function gainBetween(before: LevelProgress, after: LevelProgress): XpGain | null {
+export function gainBetween(before: LevelProgress, after: LevelProgress): XpGain | null {
   const xp = totalXpToReach(after.level) + after.xp - (totalXpToReach(before.level) + before.xp)
   if (xp <= 0) return null
   return { xp, levelsGained: after.level - before.level, level: after.level }

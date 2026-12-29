@@ -1,0 +1,57 @@
+{
+ "id": "brejo-sapo-mergulho-1",
+ "label": "Sapo • Mergulho 1",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "sapo",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "c": "@folha-clara",
+     "b": "@folha-fria",
+     "d": "@folha-clara+1",
+     "m": "@folha-fria-1",
+     "e": "@folha-clara+2",
+     "y": "@palha+1",
+     "u": "@algodao",
+     "x": "@contorno",
+     "p": "@pinho-1",
+     "h": "@capacho+2",
+     "t": "@capacho"
+    },
+    "rows": [
+     "cc.ccc.....................",
+     "cccccbcccc.................",
+     ".cdddcccbbccc..............",
+     "..mccddcccccbcccc..........",
+     "....mccdddeeedddddcc.......",
+     ".....mccdeeeddcccccdecc....",
+     "......cdeedddcbccccdeedc...",
+     "......cddcccddccdcdeyyyc...",
+     ".......cdccdccddcdeyuxxc...",
+     ".......ccbccccdccdeyxxxc...",
+     "........mccdeyyyeccyyyec...",
+     ".........mcdeyuuxyeddddcc..",
+     ".........mcdeyxxxyeddddec..",
+     "..........cddxxxxeddeeecd..",
+     "..........ccddyyyeccdeeepc.",
+     "...........mcddeeeccddeedmc",
+     "............mcccccmmcddcdmp",
+     ".............mmmccmppmmmm..",
+     "..............mccddcphht...",
+     "...............mccddcmt....",
+     "................mmcccc.....",
+     "..................cc.cc...."
+    ]
+   }
+  }
+ ]
+}

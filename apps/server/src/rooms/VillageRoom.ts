@@ -711,6 +711,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       client.userData,
       farmer,
       message,
+      { now: this.deps.now() },
     )
     if (reply) client.send(TRAVEL_MSG.traveled, reply)
   }

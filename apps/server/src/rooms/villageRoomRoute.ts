@@ -1,4 +1,9 @@
 import {
+  CLINIC_ROOM_JOIN_PATH,
+  BREJO_ROOM_JOIN_PATH,
+  CLINIC_ROOM_NAME,
+  BREJO_ROOM_NAME,
+  settleFlood,
   FOREST_ROOM_JOIN_PATH,
   MAP_ID,
   RIVER_ROOM_JOIN_PATH,
@@ -21,6 +26,7 @@ export interface VillageRoomRouteDeps {
   accounts: AccountService
   store: GameStore
   rooms: GameRooms
+  now: () => number
 }
 
 /**
@@ -32,6 +38,8 @@ export function registerVillageRoomRoute(app: FastifyInstance, deps: VillageRoom
     [VILLAGE_ROOM_JOIN_PATH, MAP_ID.village],
     [FOREST_ROOM_JOIN_PATH, MAP_ID.morro],
     [RIVER_ROOM_JOIN_PATH, MAP_ID.river],
+    [BREJO_ROOM_JOIN_PATH, MAP_ID.brejo],
+    [CLINIC_ROOM_JOIN_PATH, MAP_ID.clinic],
   ] as const)
     app.post(path, async (request, reply) => {
       if (refuseStaleClient(request, reply)) return reply
@@ -40,12 +48,15 @@ export function registerVillageRoomRoute(app: FastifyInstance, deps: VillageRoom
       const playerId = session.user.id
       const doc = deps.store.getPlayer(playerId)
       if (!doc) return reply.status(HTTP_STATUS.conflict).send({ error: FARM_ROOM_ERROR.noFarm })
+      if (settleFlood(doc, deps.now())) deps.store.markPlayerDirty(playerId)
       if (doc.location.mapId !== target) {
         const onMap = isMapId(doc.location.mapId) ? doc.location.mapId : MAP_ID.farm
         return { onMap } satisfies OnOtherMapReply
       }
       const profile = await deps.accounts.getProfile(playerId)
       const auth = { playerId, name: profile.characterName ?? '' }
+      if (target === MAP_ID.brejo) return deps.rooms.seatOnRiver(auth, BREJO_ROOM_NAME)
+      if (target === MAP_ID.clinic) return deps.rooms.seatOnRiver(auth, CLINIC_ROOM_NAME)
       if (target === MAP_ID.river) return deps.rooms.seatOnRiver(auth)
       return target === MAP_ID.village ? deps.rooms.seatInVillage(auth) : deps.rooms.seatInForest(auth)
     })

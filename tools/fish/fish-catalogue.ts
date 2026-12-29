@@ -2,6 +2,7 @@
  * Fish of farm-friends-2: species, spots, rods, quality, baits, prices and XP (docs/design/fishing-balance.md).
  *
  * pnpm tsx tools/fish/fish-catalogue.ts          prints the tables of the doc
+ * pnpm tsx tools/fish/replay-comparison.ts --brejo  replays the same comparison with seeded taps
  * pnpm tsx tools/fish/fish-catalogue.ts --check  asserts the balance rules below (also a Vitest test)
  *
  * Rules the numbers follow (decided by Lucas, 2026-12-06):
@@ -12,13 +13,17 @@
  * - Harder fish escape more often and pay more, so a rare catch feels like a prize.
  * - The harvest roll uses fight care and levels above the species. Quality determines the length band.
  * - One Nível (#404): fishing XP is side work, and the garden gives at least GARDEN_XP_LEAD times its XP per energy.
- * - The public river (Rio da estrada) mixes all 22 starting species, so a home spot's
- *   advantage is that it filters the pool: the public river pays less than the home spot of the same group.
+ * - At the same level and rod, mean unbaited income rises from home to Rio da Estrada to Brejo.
+ *   The home river still filters the pool in favor of its prize fish.
  * - Compare the net income from targeted baits against no bait, including the post-beta boat.
  * - Piracema: native migratory fish are released (no sale), yet fishing still pays the rule's floor.
  */
 import {
+  AVAILABLE_BAITS,
   BAITS,
+  BREJO_GATHER_ENERGY,
+  BREJO_LARVAE_QTY,
+  BREJO_SPOT,
   CAST_ENERGY,
   CATCH_BONUS_BY_DIFFICULTY,
   EXOTIC_FISH,
@@ -27,11 +32,16 @@ import {
   priceAtQuality,
   starChance,
   rollQuality,
-  SIDE_XP_SHARE,
+  catchXp,
+  newestSeedReisPerEnergy,
+  newestSeedXpPerEnergy,
+  sideWorkXp,
   PIRACEMA_FISH,
   PUBLIC_SPOT,
   RODS,
   SPOTS,
+  STAR_CHANCE_LEVEL_CAP,
+  STAR_CHANCE_PER_LEVEL,
   baitOf,
   bitePool,
   rodOf,
@@ -86,7 +96,7 @@ export const GARDEN_XP_LEAD = 2.35
 
 // --- Targets the check asserts ---
 export const FARM_SHARE = [0.15, 0.35] as const // best open spot vs farming, at the rod's Nível
-// Public river with the vara de prata, Nível 24; 14.04 % once the pesca size bonus went (#404)
+// Public river's best unbaited window with the vara de prata, Nível 24
 export const PUBLIC_SHARE = [0.14, 0.22] as const
 export const HOME_FILTER = 2 // a home spot's own prize fish bites at least 2x as often as at the public river
 export const FARM_BAIT_MAX_GAIN = 1.34 // a farm-made bait never adds more than a third at the best spot
@@ -136,7 +146,47 @@ export function pool(
   return bitePool(spot, rod, night, bait, ctx.rain, ctx.fish)
 }
 
-/** Average réis per energy: price x quality x landing, minus the bait spent on each landed fish. */
+/** Expected proceeds of one bite, counting zero on an escape. The replay supplies measured values. */
+export type BiteOutcome = (fish: Fish, rod: RodId, level: number) => { landed: number; sale: number }
+
+const referenceBite: BiteOutcome = (fish, rod, level) => {
+  const landed = landRate(fish, rod)
+  const sale = qualityOdds(level, fish).reduce((sum, p, tier) => sum + p * priceAtQuality(fish.price, tier), 0)
+  return { landed, sale: landed * sale }
+}
+
+/** Net rate in a repeatable session. One-time album XP is excluded. Only a landed catch spends an active bait. */
+export function castEstimate(
+  spot: SpotId,
+  rod: RodId,
+  night: boolean,
+  bait: Bait,
+  ctx: Ctx,
+  outcome: BiteOutcome = referenceBite,
+) {
+  const level = ctx.level ?? rodOf(rod).nivel
+  const bites = pool(spot, rod, night, bait, ctx)
+  let landed = 0
+  let gross = 0
+  let bonus = 0
+  for (const [fish, share] of bites) {
+    const bite = outcome(fish, rod, level)
+    landed += share * bite.landed
+    gross += share * bite.sale
+    bonus += share * bite.landed * catchXp(level, fish.difficulty, false)
+  }
+  const spent = usesBait(bait, bites) ? landed : 0
+  const gathering = bait.gatheredAt === BREJO_SPOT ? (spent * BREJO_GATHER_ENERGY) / BREJO_LARVAE_QTY : 0
+  const energy = CAST_ENERGY + gathering
+  const xp = (sideWorkXp(level, energy) + bonus) / energy
+  return {
+    reis: (gross - spent * bait.price) / energy,
+    xpShare: xp / newestSeedXpPerEnergy(level),
+    landed,
+    gathering,
+  }
+}
+
 export function reisPerEnergy(
   spot: SpotId,
   rod: RodId,
@@ -144,26 +194,11 @@ export function reisPerEnergy(
   bait: Bait = NO_BAIT,
   ctx: Ctx = CATALOGUE,
 ): number {
-  const level = ctx.level ?? rodOf(rod).nivel
-  const bites = pool(spot, rod, night, bait, ctx)
-  const spent = usesBait(bait, bites) ? bait.price : 0
-  const perCast = bites.reduce((s, [f, share]) => {
-    const sale = qualityOdds(level, f).reduce((sum, prob, tier) => sum + prob * priceAtQuality(f.price, tier), 0)
-    return s + share * landRate(f, rod) * (sale - spent)
-  }, 0)
-  return perCast / CAST_ENERGY
+  return castEstimate(spot, rod, night, bait, ctx).reis
 }
 
-/**
- * Fishing's Nível XP per energy as a share of the garden's (the newest seed's XP per energy): each cast's side share,
- * plus each landed fish's difficulty bonus on its cast (#404). First catches are left out: once per species.
- */
 export function xpShareOfGarden(spot: SpotId, rod: RodId, night = false, rain = false): number {
-  const bonus = pool(spot, rod, night, NO_BAIT, { fish: FISH, rain }).reduce(
-    (s, [f, share]) => s + share * CATCH_BONUS_BY_DIFFICULTY[f.difficulty]! * landRate(f, rod),
-    0,
-  )
-  return SIDE_XP_SHARE * (1 + bonus)
+  return castEstimate(spot, rod, night, NO_BAIT, { fish: FISH, rain }).xpShare
 }
 
 export function castsPerCatch(f: Fish, spot: SpotId, rod: RodId, night = false): number | undefined {
@@ -211,7 +246,7 @@ function speciesTable(): string[] {
       .map(([s, [d, n]]) => `${s} ${general(d)}/${general(n)}`)
       .join(', ')
     lines.push(
-      `| ${f.name} | ${f.rarity} | ${f.spots.estrada ? (f.rain ? 'chuva' : 'seco') : '—'} | ${where} | ${f.kind} | ${f.difficulty} | ${f.rod} | ${f.size[0]}–` +
+      `| ${f.name} | ${f.rarity} | ${f.spots.estrada || f.spots.brejo ? (f.rain ? 'chuva' : 'seco') : '—'} | ${where} | ${f.kind} | ${f.difficulty} | ${f.rod} | ${f.size[0]}–` +
         `${f.size[1]} cm | ${f.price} | +${general(CATCH_BONUS_BY_DIFFICULTY[f.difficulty]!)} |`,
     )
   }
@@ -302,7 +337,10 @@ function liveBaitTable(): string[] {
         Math.max(
           ...WINDOWS.map(({ night, rain }) => reisPerEnergy(spot.id, rod.id, night, bait, { fish: FISH, level, rain })),
         )
-      const active = [NO_BAIT, ...BAITS.filter((b) => b.nivel !== undefined && b.nivel <= level)]
+      const active = [
+        NO_BAIT,
+        ...AVAILABLE_BAITS.filter((b) => (b.gatheredAt ? b.gatheredAt === spot.id : (b.nivel ?? Infinity) <= level)),
+      ]
       const winner = active.map((b) => ({ name: b.name, rate: value(b) })).sort((a, b) => b.rate - a.rate)[0]!
       lines.push(
         '| ' +
@@ -339,6 +377,61 @@ function baitTable(): string[] {
   return lines
 }
 
+/** Compare at the same player level, with each weather/time window weighted equally (#877). */
+export function marshComparison(outcome: BiteOutcome = referenceBite): string[] {
+  const lines = [
+    '| Vara / nível | Lugar | Dia seco | Noite seca | Dia chuva | Noite chuva | Média | Sem exclusivos | Pico com larvas | Melhor opção e pico | Fugas | XP da horta | Lavoura |',
+    '|---|---|---|---|---|---|---|---|---|---|---|---|---|',
+  ]
+  const returning = FISH.filter((fish) => fish.spots[PUBLIC_SPOT])
+  const bridge = spotOf(BREJO_SPOT).level
+  const examples = [
+    ['bambu', bridge],
+    ['bronze', bridge],
+    ['bronze', 22],
+    ['prata', 24],
+    ['ouro', 30],
+  ] as const
+  const mean = (values: number[]) => values.reduce((sum, n) => sum + n, 0) / values.length
+  for (const [rod, level] of examples) {
+    for (const spot of ['rio', PUBLIC_SPOT, BREJO_SPOT] as const) {
+      const cases = [NO_BAIT, ...AVAILABLE_BAITS].flatMap((bait) =>
+        WINDOWS.map(({ night, rain }) => ({
+          bait,
+          ...castEstimate(spot, rod, night, bait, { fish: FISH, rain, level }, outcome),
+        })),
+      )
+      const bare = cases.filter((row) => row.bait === NO_BAIT)
+      const values = bare.map((row) => row.reis)
+      const winner = cases.reduce((a, b) => (a.reis >= b.reis ? a : b))
+      const control =
+        spot === BREJO_SPOT
+          ? mean(
+              WINDOWS.map(
+                ({ night, rain }) =>
+                  castEstimate(spot, rod, night, NO_BAIT, { fish: returning, rain, level }, outcome).reis,
+              ),
+            )
+          : undefined
+      const larvae = cases.filter((row) => row.bait.gatheredAt === spot)
+      const cells = [
+        rod + ' / ' + level,
+        spot,
+        ...values.map((n) => fixed(n, 2)),
+        fixed(mean(values), 2),
+        control === undefined ? '—' : fixed(control, 2),
+        larvae.length ? fixed(Math.max(...larvae.map((row) => row.reis)), 2) : '—',
+        winner.bait.name + ' ' + fixed(winner.reis, 2),
+        percent(1 - mean(bare.map((row) => row.landed)), 1),
+        percent(mean(bare.map((row) => row.xpShare)), 1),
+        fixed(newestSeedReisPerEnergy(level), 2),
+      ]
+      lines.push('| ' + cells.join(' | ') + ' |')
+    }
+  }
+  return lines
+}
+
 /** How rare each prize fish is, and what it is worth in energy of farming at its rod's level. */
 function prizes(): string[] {
   const lines = [
@@ -348,10 +441,8 @@ function prizes(): string[] {
   for (const f of FISH) {
     if (f.difficulty < 3) continue
     const nivel = rodOf(f.rod).nivel
-    const homes = (Object.entries(f.spots) as [SpotId, readonly [number, number]][]).filter(([s]) => s !== PUBLIC_SPOT)
-    const [spot] = homes.length
-      ? homes.reduce((a, b) => (b[1][0] + b[1][1] > a[1][0] + a[1][1] ? b : a))
-      : [PUBLIC_SPOT]
+    // Compare each prize in its original water. Raw weights are relative to each pool.
+    const spot = (['rio', PUBLIC_SPOT, BREJO_SPOT, 'barco'] as const).find((id) => f.spots[id])!
     const n = castsPerCatch(f, spot, f.rod) ?? castsPerCatch(f, spot, f.rod, true)!
     lines.push(
       `| ${f.name} | ${spot}, ${f.rod} | ${fixed(n, 0)} | ${f.price} | ${fixed(f.price / farmAt(nivel), 1)} | ` +
@@ -379,6 +470,7 @@ export function tables(): string[] {
     ruleTable,
     homeVsPublic,
     liveBaitTable,
+    marshComparison,
     baitTable,
     prizes,
     seasonsTable,
@@ -414,14 +506,27 @@ export function check(): string[] {
     }
   }
 
-  // Public river: worth going to, but a home spot of the same group pays more and filters the pool.
+  // Compare at each reachable level until quality stops changing in all three waters.
   const prata = rodOf('prata')
   const publicShare = best(PUBLIC_SPOT, prata.id) / farmAt(prata.nivel)
   if (!(PUBLIC_SHARE[0] <= publicShare && publicShare <= PUBLIC_SHARE[1]))
     errors.push(`public river with ${prata.name} pays ${percent(publicShare)} of farming (want 14-22 %)`)
-  for (const r of RODS.slice(rank('prata'))) {
-    if (best(PUBLIC_SPOT, r.id) >= best('rio', r.id))
-      errors.push(`public river pays as much as the home river with the ${r.name}`)
+  const bridge = spotOf(BREJO_SPOT).level
+  const highestRef = Math.max(
+    ...FISH.filter((f) => f.spots.rio || f.spots.estrada || f.spots.brejo).map((f) => f.refLevel),
+  )
+  const plateau = highestRef + Math.ceil(STAR_CHANCE_LEVEL_CAP / STAR_CHANCE_PER_LEVEL)
+  for (const r of RODS) {
+    for (let level = Math.max(bridge, r.nivel); level <= plateau; level++) {
+      const mean = (spot: SpotId) =>
+        WINDOWS.reduce(
+          (sum, { night, rain }) => sum + reisPerEnergy(spot, r.id, night, NO_BAIT, { fish: FISH, rain, level }),
+          0,
+        ) / WINDOWS.length
+      const road = mean(PUBLIC_SPOT)
+      if (!(mean('rio') < road && road < mean(BREJO_SPOT)))
+        errors.push(`${r.name}, level ${level}: expected mean income to rise from home to Estrada to Brejo`)
+    }
   }
   for (const f of FISH) {
     const home = groupHomeOf(f)

@@ -1,0 +1,485 @@
+{
+ "id": "brejo-aguape",
+ "label": "Flor de aguapé",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "polish": {
+  "tones": 4,
+  "drawn": true,
+  "holes": true
+ },
+ "parts": [
+  {
+   "id": "agua",
+   "material": "plain",
+   "values": {
+    "color": "@couve-2"
+   },
+   "outline": false,
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "cylinder",
+      "at": [
+       0,
+       0.2,
+       0
+      ],
+      "r": 16,
+      "h": 1.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "folhas",
+   "material": "@couve",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "at": [
+       10,
+       5,
+       0
+      ],
+      "size": [
+       14,
+       6,
+       12
+      ],
+      "rot": [
+       0,
+       0,
+       20
+      ],
+      "repeat": {
+       "ring": true,
+       "count": 7
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "talo",
+   "material": "@folha-clara",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        25,
+        0
+       ]
+      ],
+      "r": 1.6
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        0,
+        9,
+        0
+       ],
+       [
+        -3,
+        14,
+        4
+       ]
+      ],
+      "r": 1.02
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        0,
+        11,
+        0
+       ],
+       [
+        6,
+        16,
+        2
+       ]
+      ],
+      "r": 1.02
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        0,
+        15,
+        0
+       ],
+       [
+        -4,
+        20,
+        -2
+       ]
+      ],
+      "r": 1.02
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        0,
+        17,
+        0
+       ],
+       [
+        2,
+        22,
+        4
+       ]
+      ],
+      "r": 1.02
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        0,
+        21,
+        0
+       ],
+       [
+        1,
+        26,
+        1
+       ]
+      ],
+      "r": 1.02
+     }
+    ]
+   }
+  },
+  {
+   "id": "cacho",
+   "material": "@flor",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": [
+       -3,
+       14,
+       4
+      ],
+      "union": [
+       {
+        "solid": "leaf",
+        "at": [
+         0,
+         0,
+         0
+        ],
+        "length": 6,
+        "width": 4.8,
+        "thickness": 3.45,
+        "rot": [
+         40,
+         0,
+         0
+        ],
+        "curl": 0.1,
+        "repeat": {
+         "ring": true,
+         "count": 5
+        }
+       }
+      ]
+     },
+     {
+      "at": [
+       6,
+       16,
+       2
+      ],
+      "union": [
+       {
+        "solid": "leaf",
+        "at": [
+         0,
+         0,
+         0
+        ],
+        "length": 6,
+        "width": 4.8,
+        "thickness": 3.45,
+        "rot": [
+         40,
+         0,
+         0
+        ],
+        "curl": 0.1,
+        "repeat": {
+         "ring": true,
+         "count": 5
+        }
+       }
+      ]
+     },
+     {
+      "at": [
+       -4,
+       20,
+       -2
+      ],
+      "union": [
+       {
+        "solid": "leaf",
+        "at": [
+         0,
+         0,
+         0
+        ],
+        "length": 6,
+        "width": 4.8,
+        "thickness": 3.45,
+        "rot": [
+         40,
+         0,
+         0
+        ],
+        "curl": 0.1,
+        "repeat": {
+         "ring": true,
+         "count": 5
+        }
+       }
+      ]
+     },
+     {
+      "at": [
+       2,
+       22,
+       4
+      ],
+      "union": [
+       {
+        "solid": "leaf",
+        "at": [
+         0,
+         0,
+         0
+        ],
+        "length": 6,
+        "width": 4.8,
+        "thickness": 3.45,
+        "rot": [
+         40,
+         0,
+         0
+        ],
+        "curl": 0.1,
+        "repeat": {
+         "ring": true,
+         "count": 5
+        }
+       }
+      ]
+     },
+     {
+      "at": [
+       1,
+       26,
+       1
+      ],
+      "union": [
+       {
+        "solid": "leaf",
+        "at": [
+         0,
+         0,
+         0
+        ],
+        "length": 6,
+        "width": 4.8,
+        "thickness": 3.45,
+        "rot": [
+         40,
+         0,
+         0
+        ],
+        "curl": 0.1,
+        "repeat": {
+         "ring": true,
+         "count": 5
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "labio",
+   "material": "plain",
+   "values": {
+    "color": "@flor+2"
+   },
+   "outline": false,
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -1,
+       17,
+       6
+      ],
+      "size": [
+       6,
+       3.8,
+       5
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       8,
+       19,
+       4
+      ],
+      "size": [
+       6,
+       3.8,
+       5
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -2,
+       23,
+       0
+      ],
+      "size": [
+       6,
+       3.8,
+       5
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       4,
+       25,
+       6
+      ],
+      "size": [
+       6,
+       3.8,
+       5
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       3,
+       29,
+       3
+      ],
+      "size": [
+       6,
+       3.8,
+       5
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "miolo",
+   "material": "@milho",
+   "outline": false,
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -0.5,
+       18.2,
+       6.8
+      ],
+      "size": [
+       2.7,
+       2.8,
+       2.5
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       8.5,
+       20.2,
+       4.8
+      ],
+      "size": [
+       2.7,
+       2.8,
+       2.5
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -1.5,
+       24.2,
+       0.7999999999999998
+      ],
+      "size": [
+       2.7,
+       2.8,
+       2.5
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       4.5,
+       26.2,
+       6.8
+      ],
+      "size": [
+       2.7,
+       2.8,
+       2.5
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       3.5,
+       30.2,
+       3.8
+      ],
+      "size": [
+       2.7,
+       2.8,
+       2.5
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

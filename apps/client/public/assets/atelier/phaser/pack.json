@@ -1462,12 +1462,52 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__jaleco-wilso",
+    "textureURL": "personagens/homem/jaleco-wilso.png",
+    "atlasURL": "personagens/homem/jaleco-wilso.json",
+    "painted": {
+     "character": "homem",
+     "item": "jaleco-wilso",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__saco",
     "textureURL": "personagens/homem/saco.png",
     "atlasURL": "personagens/homem/saco.json",
     "painted": {
      "character": "homem",
      "item": "saco",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__cabelo-wilso",
+    "textureURL": "personagens/homem/cabelo-wilso.png",
+    "atlasURL": "personagens/homem/cabelo-wilso.json",
+    "painted": {
+     "character": "homem",
+     "item": "cabelo-wilso",
      "skins": [
       null,
       "morena",

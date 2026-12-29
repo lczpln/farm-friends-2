@@ -70,6 +70,21 @@ const cellCentreOf = (tile: Vec2): Vec2 =>
 /** The whole cell a ground point lies in, for its outline. */
 const cellOutline = (tile: Vec2) => ({ cell: vec2(Math.floor(tile.x), Math.floor(tile.y)) })
 
+/** The same centred walk option and cell rim on bare ground and raised crossings. */
+export function groundTarget(tile: Vec2, lift = 0): Interactable {
+  const cell = cellCentreOf(tile)
+  const anchor = tileToWorld(cell.x, cell.y, vec2())
+  anchor.y -= GROUND_BUBBLE_LIFT_PX + lift
+  const outline = cellOutline(cell)
+  return {
+    target: GROUND_TARGET,
+    anchor,
+    tile: cell,
+    actions: withWalk(),
+    outline: lift ? { ...outline, cellLift: lift } : outline,
+  }
+}
+
 /**
  * Turns a tap into what the player can do there: a piece with actions (hit pixel-perfect on its sprite), a zone
  * with actions (hit by the tapped tile), a door to another map (walk + go), or plain ground (walk only).
@@ -187,9 +202,7 @@ export class Interactions {
       this.map.collision.isSquareBlocked(cell.x, cell.y, FOOTPRINT_HALF_SIZE_TILES)
     )
       return undefined
-    const anchor = tileToWorld(cell.x, cell.y, vec2())
-    anchor.y -= GROUND_BUBBLE_LIFT_PX
-    return { target: GROUND_TARGET, anchor, tile: cell, actions: withWalk(), outline: cellOutline(cell) }
+    return groundTarget(cell)
   }
 
   /** Phaser already tried direct hits in draw order. Only expand a miss, before falling through to a plot or ground. */
@@ -341,7 +354,7 @@ export class Interactions {
 }
 
 /** Static world pieces are drawn at native scale. Reject distant frames before sampling the current atlas frame. */
-function nearbyPixel(image: Phaser.GameObjects.Image, x: number, y: number): number {
+export function nearbyPixel(image: Phaser.GameObjects.Image, x: number, y: number): number {
   const u = x - image.x + image.displayOriginX
   const v = y - image.y + image.displayOriginY
   if (u < -TAP_PADDING || v < -TAP_PADDING || u >= image.width + TAP_PADDING || v >= image.height + TAP_PADDING)
