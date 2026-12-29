@@ -229,6 +229,26 @@ sfx("oficina_pronta", { norm: -10, fx: [reverb({ size: 0.45, mix: 0.2 })] },
 // ---- food ------------------------------------------------------------------------------
 sfx("comer", { norm: -13 }, [0, 0.16, 0.3].map((t, i) => at(t, noise({ color: "pink", dur: 0.05, env: [0.005, 0.04, 0.2, 0.03], filter: { type: "bp", cutoff: 1400 + i * 300, q: 1.5 }, vol: 0.5, seed: 470 + i }))),
   at(0.45, tone({ wave: "sine", freq: "C5", to: "E5", slide: 0.15, dur: 0.15, env: [0.02, 0.1, 0.4, 0.1], vol: 0.2 })))
+// One bite of a dish (Lucas 2026-12-29): the teeth close at once, nothing sharp or wet. Low, round attacks and next to nothing
+// above 2 kHz, so it never crackles, and both stay under `colher`.
+const BOCADO = (cutoff) => [filter({ type: "hp", cutoff: 130, q: 0.6 }), filter({ type: "lp", cutoff, q: 0.6 })]
+/** A soft puff of crust or crumb: rounded on both sides, so it gives instead of clicking. */
+const miolo = (cutoff, dur, vol, seed) => noise({ color: "pink", dur: dur * 0.3, env: [dur * 0.3, dur * 0.7, 0, dur * 0.3], filter: { type: "bp", cutoff, q: 1.2 }, vol, seed })
+/** Seeds whose crust comes out even, with no grain sticking out as a click. */
+const CASCA = [23700, 20701, 21702]
+// Held in the hand ("nhac"): the teeth meet with a muted knock, the crust gives in three uneven puffs, the mouth closes.
+V3.forEach((i) => sfx("morder_" + (i + 1), { norm: -11, fx: BOCADO(1900 + i * 120) },
+  tone({ wave: "sine", freq: 285 + i * 22, to: 165 + i * 10, slide: 0.05, dur: 0.02, env: [0.005, 0.045, 0, 0.03], vol: 0.3 }),
+  miolo(1050 + i * 90, 0.05, 3.2, CASCA[i]),
+  at([0.046, 0.054, 0.042][i], miolo(820 + i * 70, 0.055, 2.8, CASCA[i] + 10)),
+  at([0.1, 0.096, 0.106][i], miolo(640 + i * 60, 0.075, 1.9, CASCA[i] + 20)),
+  at(0.03, tone({ wave: "triangle", freq: 250 + i * 18, to: 185 + i * 12, slide: 0.13, dur: 0.09, env: [0.02, 0.09, 0.3, 0.07], filter: { type: "lp", from: 1300, to: 420, q: 0.8 }, vol: 0.13 }))))
+// Out of a bowl, a plate or a jar ("nhom"): the lips close on it and a short warm hum falls; hardly any breath, no slurp.
+V3.forEach((i) => sfx("saborear_" + (i + 1), { norm: -14, fx: BOCADO(1500 + i * 80) },
+  tone({ wave: "sine", freq: 230 + i * 14, to: 175 + i * 10, slide: 0.05, dur: 0.02, env: [0.008, 0.05, 0, 0.03], vol: 0.35 }),
+  miolo(620 + i * 60, 0.05, 0.5, 730 + i),
+  tone({ wave: "triangle", freq: 255 + i * 20, to: [178, 200, 205][i], slide: 0.2, dur: 0.13, env: [0.022, 0.1, 0.45, 0.09], filter: { type: "lp", from: 1250, to: 380, q: 1.1 }, vol: 0.5 }),
+  tone({ wave: "sine", freq: 510 + i * 40, to: [356, 400, 410][i], slide: 0.2, dur: 0.1, env: [0.025, 0.11, 0.3, 0.08], vol: 0.36 })))
 sfx("cafe", { norm: -13, fx: [reverb({ size: 0.35, mix: 0.15 })] },
   noise({ color: "pink", dur: 0.5, env: [0.05, 0.2, 0.6, 0.1], filter: { type: "bp", from: 1200, to: 2200, q: 1 }, vol: 0.35 }),
   espalhar(6, 0.45, 480, (r) => bolha(400 + r() * 400, { vol: 0.15 })),
