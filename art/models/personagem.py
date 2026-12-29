@@ -1215,6 +1215,25 @@ WHISTLE = [{"arm.r": -40, "army.r": 10, "fore.r": -50}, {**AT_MOUTH, "spine": -9
            {**AT_MOUTH, "spine": -7, "head": -8}, {**AT_MOUTH, "spine": 8, "head": 3, "arm.l": 20, "drop": 0.05}, {"arm.r": -44, "army.r": 10, "fore.r": -54}]
 
 
+# Eating a dish (Lucas 2026-12-29): held at the chest, a dip, tossed up, watched as it turns in the air, caught, one bite with the
+# whole head, chewed with the eyes shut. Both hands do the same, so facing the viewer the game holds the dish between them.
+def both(arm_v, fore, out=0, side=0, **v):
+    """The two arms alike: `arm_v` and `fore` forward, `out` away from the body, `side` in toward the middle."""
+    hands = {"arm.r": arm_v, "arm.l": arm_v, "fore.r": fore, "fore.l": fore, "army.r": -out, "army.l": out, "armz.r": side, "armz.l": -side}
+    return {**hands, **v}
+
+
+EAT = [both(-34, -66, side=12, head=14, spine=3),
+       both(-14, -44, side=10, head=18, spine=12, drop=0.13),
+       both(-128, -22, side=6, head=-20, spine=-9, lift=0.04),
+       both(-72, -46, out=16, head=-24, spine=-6, drop=0.03),
+       both(-54, -72, side=12, head=-6, spine=4, drop=0.1),
+       both(-52, -74, side=13, head=17, spine=9, drop=0.05),
+       both(-24, -92, side=20, head=-6, spine=-3),
+       both(-22, -88, side=20, head=8, spine=2, drop=0.05),
+       both(-24, -92, side=20, head=-6, spine=-3)]
+
+
 def leap(arm, frame):
     v, legs = LEAP[frame - 1]
     pose(arm, frame, {**v, "free": 1 if legs else 0})
@@ -1224,17 +1243,19 @@ def leap(arm, frame):
 
 
 def riding(arm):
-    """`montar` onto it, `montado` still in the saddle, `trotar` up and down with each beat, `galopar` leaning over the neck."""
+    """`montar` onto it, `montado` still in the saddle, `trotar` up and down with each beat, `galopar` leaning over the neck.
+    And the other cycles played once from their first pose to their last."""
     # played once, first pose to last: one frame shorter than its poses
     action(arm, "montar", len(LEAP) - 1, lambda t, frame: leap(arm, frame))
     action(arm, "apitar", len(WHISTLE) - 1, lambda t, frame: pose(arm, frame, WHISTLE[frame - 1]))
+    action(arm, "comer", len(EAT) - 1, lambda t, frame: pose(arm, frame, EAT[frame - 1]))
     action(arm, "montado", 1, lambda t, frame: astride(arm, frame, {}))
     for name, beat in (("trotar", TROT), ("galopar", GALLOP)):
         def at(t, frame, keys=beat):
             rise, spine, head, arms = keys[(frame - 1) % len(keys)]
             astride(arm, frame, {"spine": spine, "head": head, "arm.r": REINS["arm.r"] + arms, "arm.l": REINS["arm.l"] + arms}, rise)
         action(arm, name, len(beat), at)
-    start_at_zero(arm, ("montar", "apitar", "montado", "trotar", "galopar"))
+    start_at_zero(arm, ("montar", "apitar", "comer", "montado", "trotar", "galopar"))
 
 
 def start_at_zero(arm, names):

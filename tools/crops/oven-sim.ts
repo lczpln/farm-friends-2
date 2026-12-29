@@ -17,24 +17,13 @@ import {
   priceAtQuality,
   STOVE,
   type Ingredient,
+  type Recipe,
 } from '@ff2/shared'
 import { percent } from '../lib/pyFormat'
 import { GAME_CROPS } from './game-crops'
 
-interface Dish {
-  product: string
-  level: number
-  minutes: number
-  price: number
-  work: number
-  ingredients: readonly Ingredient[]
-}
-
-const PLACES: Readonly<Record<string, { fuel: string; dishes: readonly Dish[] }>> = {
-  oven: {
-    fuel: OVEN.fuel,
-    dishes: OVEN.recipes.map(({ input, units, ...dish }) => ({ ...dish, ingredients: [{ itemId: input, units }] })),
-  },
+const PLACES: Readonly<Record<string, { fuel: string; dishes: readonly Recipe[] }>> = {
+  oven: { fuel: OVEN.fuel, dishes: OVEN.recipes },
   stove: { fuel: STOVE.fuel, dishes: STOVE.recipes },
 }
 

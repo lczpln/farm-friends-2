@@ -1,0 +1,63 @@
+{
+ "id": "maxixada",
+ "label": "Maxixada",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha-1",
+   "B": "@folha-clara+1",
+   "C": "@terra-4",
+   "D": "@ferro+2",
+   "E": "@grama+3",
+   "F": "@laranja-2",
+   "G": "@grama",
+   "H": "@laranja-1",
+   "I": "@algodao+2",
+   "J": "@algodao+1",
+   "K": "@algodao",
+   "L": "@ferro+1",
+   "M": "@ferro",
+   "N": "@ferro-1",
+   "O": "@contorno+1",
+   "P": "@ferro-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..................A..A..A.......",
+   ".....A..A..A.....ABBBBBBBBA.....",
+   "....ABBBBBBBBACDCBBEEEEEBB......",
+   "....BBEEEEEBBCFCABEGEGEGEBA.....",
+   "...ABEGEGEGEBACFCBEEEEEEEBCD....",
+   "...CBEEEEEEECCHCCBCEGEGEBBCDD...",
+   "..DCBBEGEGECACCACCACCBBBCCCCDD..",
+   "..CACBBBBBCABBBBBBBBACCCIIJKCD..",
+   ".DLCCCCCCACBBEEEEEBBCCICJJJKCMD.",
+   ".NLCIIJKCCABEGEGEGEBCIJCKKOKCMN.",
+   ".NLCJJJKCHCBEEEEEEEBCJJOCCCCMPN.",
+   "...CKKOKCHCBBEGEGEBBCCKKCMMMP...",
+   "...MCCCCLCACBBBBBBBCACCCMMPPP...",
+   "...MMMMMNLCLCACCACCLCLMPPPPPP...",
+   "....MMMNNNNNNCNPCPPPPPPPPPPP....",
+   ".....MNNNNNNNNPPPPPPPPPPPPP.....",
+   ".....NNNNNNPPPPPPPPPPPPPPPP.....",
+   "......NNNNPPPPPPPPPPPPPPPP......",
+   "........NPPPPPPPPPPPPPPP........",
+   ".........PPPPPPPPPPPPPP.........",
+   "............PPPPPPPP............",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

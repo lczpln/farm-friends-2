@@ -1,0 +1,56 @@
+{
+ "id": "biscoito-de-gengibre",
+ "label": "Biscoito de gengibre",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@madeira+2",
+   "B": "@madeira+1",
+   "C": "@madeira",
+   "D": "@madeira-1",
+   "E": "@algodao+3",
+   "F": "@madeira-2",
+   "G": "@fruta+3",
+   "H": "@fruta+1",
+   "I": "@fruta-2"
+  },
+  "rows": [
+   "................................",
+   "...............AA...............",
+   "............AAABBAAA............",
+   "...........ABBBBBBBBA...........",
+   "..........ABBBBBCBBBBA..........",
+   "..........ABBBBBBBBBBD..........",
+   ".........ABBBBBBBBBBBBA.........",
+   ".........ABBBEBBBBBEBBD.........",
+   ".........ABBBEBBBBBEBBD.........",
+   ".........ABBBBBBCBBBBBD.........",
+   "..........BBEBBBBBBEBD..........",
+   "...AAAAAA.ABBEBBBBEBCD.AAAABA...",
+   "..ABCEBBBACBBBEEEEBBBBABBCBEBA..",
+   "..ABBBEBBBCBBBBBCCBBBBCBBBEBBD..",
+   "..ABBEBBBBBBCBBBBBBBBBBBBBBEBD..",
+   "..ABBBEBBBBBBBBBBBBBBBBBBBEBBF..",
+   "...ADEBCBBBBBBBGHBBBBBCBBBCED...",
+   ".....ADDDBCBBBBHIBCBBBBDDDD.....",
+   ".........ABBCBBBCBBBBBD.........",
+   "..........ABBBBBBBBBBD..........",
+   "..........ABBBBGHBBBCD..........",
+   ".........ABBBBBHIBCBBBA.........",
+   ".........ABBBBBBBBBBBCD.........",
+   "........ABBBBBBBBBBBBBBA........",
+   ".......ACBBBBBBBBBBBBBBBA.......",
+   ".......EBEBBBBCFDBBBBBEBE.......",
+   "......ABEBEBBBD..ABBBEBEBA......",
+   "......ABBBBEED....AEEBBBBD......",
+   ".......ABBBBD......ABCBBD.......",
+   ".......BFBBDD......ADBBFD.......",
+   ".........AD..........AD.........",
+   "................................"
+  ]
+ }
+}

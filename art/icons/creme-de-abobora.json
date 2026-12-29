@@ -1,0 +1,63 @@
+{
+ "id": "creme-de-abobora",
+ "label": "Creme de abóbora",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha+2",
+   "B": "@folha+1",
+   "C": "@folha-1",
+   "D": "@folha",
+   "E": "@laranja+1",
+   "F": "@laranja+2",
+   "G": "@laranja",
+   "H": "@laranja-1",
+   "I": "@laranja-2",
+   "J": "@terra-4",
+   "K": "@milho+3",
+   "L": "@folha+3",
+   "M": "@grama+2",
+   "N": "@algodao+2",
+   "O": "@laranja-4",
+   "P": "@laranja-3"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "...........................A....",
+   "..........................ABC...",
+   ".........................AAD....",
+   "....................EFEEAABC....",
+   "...................EFEEEEBDC....",
+   "...................EEEEEEGCH....",
+   "...................GEEEEGGGHI...",
+   "....................JGGGGGHHI...",
+   "........KKKKKKKKKKKKKJJJGHHIII..",
+   ".....KKKKKKKEEEEEKKKJJKKJJIIII..",
+   "...KKKKEEEFFFFFFFFJJLMJKKKJIII..",
+   "..KKKEFFNNNNNFFFFJLLMMJEKKKJI...",
+   "..KKEEFNNFFFNNNFJLAMMCJEEKK.....",
+   "..KKEENNFFNNNFNNJLMMCJEEEKK.....",
+   "..KKEEENNEEENFFNJMMDCJEEEKK.....",
+   ".EEKKEEENNNNNENNJMCCJEEEKKII....",
+   ".EEEHKKEEEEENNNEEJJJEEKKOHII....",
+   ".EEEHFEEKKEEEEEEEEEKKGHIIOHI....",
+   ".GEGHEEGGIEGGGIEGHHHPGIIOHII....",
+   ".GGGIEGGGIEGGGIEHHHHPHIIOHII....",
+   "..GGIEGGGIEGGHPGHHHOHIIIOHI.....",
+   "..HGGIEGGIGHHHPGHHIOHIIIOHI.....",
+   "...HGPEHHPGHHHPGHIIOHIIOHI......",
+   "...HHHPGHHPGHHOHIIIOHIIOHI......",
+   "....IHHPGHPHIIOHIIOHIIOHI.......",
+   "......IIOHIOHIOHIIOHIOH.........",
+   "........IOHOHIOHIOHOH...........",
+   "..........IOPHOHOPH.............",
+   "................................",
+   "................................"
+  ]
+ }
+}

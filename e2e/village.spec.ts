@@ -41,6 +41,11 @@ const VILLAGE_TEST_TIMEOUT_MS = 300_000
 const VILLAGE_TRIP_PEAK_MB = 600
 /** What coming home may hold beyond leaving it: the village's NPC dolls are freed with the village. */
 const HOME_AGAIN_SLACK_MB = 10
+/** Measured once the farmer is dressed: until then the sheets of all they wear are held too, about 10 MB. */
+async function settledTextureMb(page: Page): Promise<number> {
+  await page.waitForFunction(() => window.__ff2world!.dollsDressing() === 0)
+  return page.evaluate(() => window.__ff2world!.textureMb())
+}
 
 test('online: the farm gate leads out to the trail, its road to one shared village, the game reopens there, and back home', async ({
   page,
@@ -57,7 +62,7 @@ test('online: the farm gate leads out to the trail, its road to one shared villa
   const luErrors = await openGame(lu, startingAt(FARM_GATE.near[0], FARM_GATE.near[1]))
 
   const hensBefore = await lu.evaluate(() => window.__ff2entry!.hensShown())
-  const farmTextures = await lu.evaluate(() => window.__ff2world!.textureMb())
+  const farmTextures = await settledTextureMb(lu)
   await lu.evaluate(() => window.__ff2world!.resetTexturePeak())
   await goThroughGate(lu, FARM_GATE.near, FARM_GATE.door)
   await sceneIs(lu, 'trail')
@@ -124,7 +129,7 @@ test('online: the farm gate leads out to the trail, its road to one shared villa
   await sceneIs(lu, 'farm')
   await expectArrival(lu, `Sitio Lu ${tag}`, villageStretchBiome())
   await lu.waitForFunction(() => window.__ff2?.ready === true)
-  expect(await lu.evaluate(() => window.__ff2world!.textureMb())).toBeLessThan(farmTextures + HOME_AGAIN_SLACK_MB)
+  expect(await settledTextureMb(lu)).toBeLessThan(farmTextures + HOME_AGAIN_SLACK_MB)
   const home = await lu.evaluate(() => window.__ff2world!.position())
   expect(Math.hypot(home.u - FARM_GATE.near[0], home.v - FARM_GATE.near[1])).toBeLessThan(1)
 

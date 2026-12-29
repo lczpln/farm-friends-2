@@ -62,14 +62,14 @@ describe('wood oven', () => {
       d.progress.level = level - 1
       addItem(d.inventory, input, units, q)
       addItem(d.inventory, 'lenha', 1)
-      expect(bake(d, product, q, now)).toBe(FARM_REFUSAL.locked)
+      expect(bake(d, product, now)).toBe(FARM_REFUSAL.locked)
       d.progress.level = level
-      expect(bake(d, product, q, now)).toBeNull()
+      expect(bake(d, product, now)).toBeNull()
       expect(d.inventory).toEqual([])
       expect(repairsView(d, now).oven).toEqual({ product, startedAt: now, readyAt: ready })
       expect(collectBatch(d, ready - 1)).toBe(FARM_REFUSAL.tooSoon)
       const loaded = cloneDoc(d)
-      expect(bake(loaded, product, q, ready)).toBe(FARM_REFUSAL.workBusy)
+      expect(bake(loaded, product, ready)).toBe(FARM_REFUSAL.workBusy)
       expect(loaded.progress).toMatchObject({ level, xp: 0 })
       expect(collectBatch(loaded, ready)).toBeNull()
       expect(collectBatch(loaded, ready)).toBe(FARM_REFUSAL.locked)
@@ -96,7 +96,7 @@ describe('wood oven', () => {
       doc.progress.level = 24
       addItem(doc.inventory, fish, units, quality)
       addItem(doc.inventory, 'lenha', 1)
-      expect(bake(doc, dish, quality, now)).toBeNull()
+      expect(bake(doc, dish, now)).toBeNull()
       const ready = doc.oven!.readyAt
       expect(collectBatch(doc, ready)).toBeNull()
       const sale = cloneDoc(doc)
@@ -115,19 +115,33 @@ describe('wood oven', () => {
     }
   })
 
-  it('uses a single tilapia of the chosen quality and leaves other catches untouched', () => {
+  it('uses a single tilapia, the plainest, and leaves other catches untouched', () => {
     const doc = farm()
-    addItem(doc.inventory, 'peixe-tilapia', 1)
     addItem(doc.inventory, 'peixe-dourado', 1, 2)
     addItem(doc.inventory, 'lenha', 1)
     const inventory = cloneDoc(doc).inventory
-    expect(bake(doc, 'tilapia-assada', 2, now)).toBe(FARM_REFUSAL.notEnoughItems)
+    expect(bake(doc, 'tilapia-assada', now)).toBe(FARM_REFUSAL.notEnoughItems)
     expect(doc.inventory).toEqual(inventory)
     addItem(doc.inventory, 'peixe-tilapia', 1, 2)
-    expect(bake(doc, 'tilapia-assada', 2, now)).toBeNull()
-    expect(countOf(doc.inventory, 'peixe-tilapia', 2)).toBe(0)
-    expect(countOf(doc.inventory, 'peixe-tilapia', 0)).toBe(1)
+    addItem(doc.inventory, 'peixe-tilapia', 1)
+    expect(bake(doc, 'tilapia-assada', now)).toBeNull()
+    expect(doc.oven).toMatchObject({ quality: 0 })
+    expect(countOf(doc.inventory, 'peixe-tilapia', 2)).toBe(1)
+    expect(countOf(doc.inventory, 'peixe-tilapia', 0)).toBe(0)
     expect(countOf(doc.inventory, 'peixe-dourado', 2)).toBe(1)
+  })
+
+  it('takes several ingredients at once, each of its own stars, and is as good as the worst (Lucas 2026-12-29)', () => {
+    const doc = farm()
+    doc.progress.level = 22
+    addItem(doc.inventory, 'lenha', 1)
+    addItem(doc.inventory, 'trigo', 1, 1)
+    addItem(doc.inventory, 'fruta-laranja', 1, 2)
+    expect(bake(doc, 'bolo-de-laranja', now)).toBe(FARM_REFUSAL.notEnoughItems)
+    addItem(doc.inventory, 'ovo', 1, 3)
+    expect(bake(doc, 'bolo-de-laranja', now)).toBeNull()
+    expect(doc.inventory).toEqual([])
+    expect(doc.oven).toMatchObject({ product: 'bolo-de-laranja', quality: 1 })
   })
 
   it('keeps the original four-hour deadline of a batch saved before individual cooking times', () => {
@@ -146,7 +160,7 @@ describe('wood oven', () => {
       const [corn, bread] = ['milho-assado', 'broa-de-milho'].map(
         (id) => priceAtQuality(recipeFor(id)!.price, q) - fuel,
       )
-      expect(MONJOLO.units).toBe(recipeFor('milho-assado')!.units)
+      expect(recipeFor('milho-assado')!.ingredients).toEqual([{ itemId: MONJOLO.input, units: MONJOLO.units }])
       expect(bread).toBeGreaterThan(corn!)
     }
   })
@@ -155,30 +169,29 @@ describe('wood oven', () => {
     const d = farm()
     addItem(d.inventory, 'milho-pipoca', 2)
     addItem(d.inventory, 'lenha', 1)
-    expect(bake(d, 'milho-assado', 0, now)).toBe(FARM_REFUSAL.notEnoughItems)
+    expect(bake(d, 'milho-assado', now)).toBe(FARM_REFUSAL.notEnoughItems)
     expect(countOf(d.inventory, 'lenha')).toBe(1)
     expect(countOf(d.inventory, 'milho-pipoca')).toBe(2)
   })
 
-  it('refuses an incomplete repair, mixed tiers or missing wood atomically, and keeps a ready batch for a full bag', () => {
+  it('refuses an incomplete repair, too few units or missing wood atomically, and keeps a ready batch for a full bag', () => {
     const d = farm()
     addItem(d.inventory, 'tomate', 1, 1)
-    addItem(d.inventory, 'tomate', 1, 2)
     addItem(d.inventory, 'lenha', 1)
-    expect(bake(d, 'tomate-seco', 2, now)).toBe(FARM_REFUSAL.notEnoughItems)
+    expect(bake(d, 'tomate-seco', now)).toBe(FARM_REFUSAL.notEnoughItems)
     addItem(d.inventory, 'tomate', 1, 2)
     delete d.repairs.forno
-    expect(bake(d, 'tomate-seco', 2, now)).toBe(FARM_REFUSAL.locked)
+    expect(bake(d, 'tomate-seco', now)).toBe(FARM_REFUSAL.locked)
     d.repairs.forno = 1
-    expect(bake(d, 'tomate-seco', 2, now)).toBeNull()
-    expect(countOf(d.inventory, 'tomate', 1)).toBe(1)
+    expect(bake(d, 'tomate-seco', now)).toBeNull()
+    expect(countOf(d.inventory, 'tomate')).toBe(0)
     const ready = d.oven!.readyAt
     while (d.inventory.length < INVENTORY.bagSlots) addItem(d.inventory, 'pedra', INVENTORY.stackMax)
     expect(collectBatch(d, ready)).toBe(FARM_REFUSAL.bagFull)
     d.inventory.pop()
     expect(collectBatch(d, ready)).toBeNull()
     addItem(d.inventory, 'abobora', 1)
-    expect(bake(d, 'doce-de-abobora', 0, ready)).toBe(FARM_REFUSAL.notEnoughItems)
+    expect(bake(d, 'doce-de-abobora', ready)).toBe(FARM_REFUSAL.notEnoughItems)
     expect(countOf(d.inventory, 'abobora')).toBe(1)
   })
   it('shares satiety across recipes and reconnects, caps recovery and never eats at full energy', () => {
@@ -205,13 +218,12 @@ describe('wood oven', () => {
   it('keeps all three commands owner-only and requires proximity for loading and pickup', () => {
     const map = { pieces: [{ piece: 'forno_quebrada', position: { x: 5, y: 5 } }] } as unknown as GameMap
     const product = 'broa-de-milho'
-    for (const type of ['assar', 'comerFornada']) {
-      for (const quality of [-1, 0.5, 4, undefined, '3'])
-        expect(parsePlayerCommand({ type, product, quality })).toBeNull()
+    for (const quality of [-1, 0.5, 4, undefined, '3'])
+      expect(parsePlayerCommand({ type: 'comerFornada', product, quality })).toBeNull()
+    for (const type of ['assar', 'comerFornada'])
       expect(parsePlayerCommand({ type, product: 'fuba', quality: 0 })).toBeNull()
-    }
     for (const command of [
-      { type: 'assar', product, quality: 1 },
+      { type: 'assar', product },
       { type: 'retirarFornada' },
       { type: 'comerFornada', product, quality: 0 },
     ] as const) {

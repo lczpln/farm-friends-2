@@ -81,10 +81,10 @@ interface Ingredient {
   need: number
 }
 
-/** The heading shares its row with the dish's stats, leaving space for up to three ingredients. */
+/** The heading shares its row with the dish's stats, leaving space for up to three ingredients (`RECIPE_KINDS_MAX`). */
 export interface BagRecipe {
   summary: BagLine
-  ingredients: readonly [Ingredient] | readonly [Ingredient, Ingredient] | readonly [Ingredient, Ingredient, Ingredient]
+  ingredients: readonly Ingredient[]
 }
 
 export type BagPoint = { x: number; y: number }
@@ -98,6 +98,8 @@ export interface BagAction {
   icon?: string
   /** A material spent by the action, shown after the label on the same plank. */
   cost?: { itemId: string; qty: number }
+  /** Small capitals under the label of an action with a cost: what it is about to use up ("com tomate perfeito"). */
+  note?: string
   /** Omit for single-step actions. A one-unit limit keeps both +/- buttons in place. */
   max?: number
   startMax?: boolean

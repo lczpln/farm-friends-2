@@ -60,6 +60,7 @@ const FARM_WORK_CYCLES: readonly CharacterCycle[] = [
   CHARACTER_CYCLE.gather,
   CHARACTER_CYCLE.chop,
   CHARACTER_CYCLE.mine,
+  CHARACTER_CYCLE.eat,
 ]
 export const farmCyclesOf =
   (hasWater: boolean) =>
@@ -344,6 +345,11 @@ export class RemoteFigure {
   /** Where a point of the frame on show is (world px), e.g. a carried lantern's flame; undefined without one. */
   pointOf(name: string): DollPoint | undefined {
     return this.doll.pointOf(name)
+  }
+
+  /** Where a point of a frame (from 0) of the cycle they swing is (world px), whatever frame is on show. */
+  pointOfCycle(cycle: CharacterCycle, index: number, name: string): DollPoint | undefined {
+    return this.doll.pointOfCycle(cycle, this.swingFacing, index, name)
   }
 
   /** Settles once the look is baked onto the sprite (its frame size is then real). */

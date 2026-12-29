@@ -1,0 +1,55 @@
+{
+ "id": "pao-caseiro",
+ "label": "Pão caseiro",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@laranja+2",
+   "B": "@palha+2",
+   "C": "@laranja+1",
+   "D": "@palha+3",
+   "E": "@laranja-1",
+   "F": "@terra-4",
+   "G": "@palha+1",
+   "H": "@laranja-2"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "............................AA..",
+   "..........................AAAA..",
+   ".......................BAAAACC..",
+   ".....................AAABACCCC..",
+   ".............C..C.BAAAACCBCCCC..",
+   "............CCCCDEFBACCCCBCCCC..",
+   ".......C..CFDDDDDDEFBCCCCCBCEE..",
+   "......CCCCDEFDDDDDEFBCCCCCEEEE..",
+   "....CCDDDDDGEFDDDDGEFBCEEEEEEE..",
+   "...CGDDGDDDDEFDDDDDEFEEEEEEEEE..",
+   "..CDDDDDGDDDDEFDDGEFEEEEEEEEEE..",
+   "..CDDDDDDDDGDEFDDDEFEEEEEEEEHH..",
+   "..DGGDDDDDDGEFDDDDEFEEEEEEHHHH..",
+   ".CDGDDDDDDDDEFDDDDEFEEEHHHHHHH..",
+   ".CCDDDDDDDDDEFDDDDEFEHHHHHHHHH..",
+   "..CDDDGDDDDDEFDDDDEFHHHHHHHH....",
+   "..CDDDDDDDDDEFDDDDEFHHHHHH......",
+   "..CGDDDDDDDDEFDDDDEFHHH.........",
+   "..CDDDDDDDDGEFDDDDEFH...........",
+   "..CDDDDDDDDDEFDDDDE.............",
+   "..CDDDDDDDDDEFGDEEE.............",
+   "..CDDDGDGDDDEFEE................",
+   "..CDDDDDDDEEE...................",
+   "..CDDDCEEE......................",
+   "..CCCC..........................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

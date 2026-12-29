@@ -718,6 +718,33 @@
     "up-left",
     "up-right"
    ]
+  },
+  {
+   "name": "comer",
+   "frames": 9,
+   "fps": 8,
+   "loop": false,
+   "durations": [
+    140,
+    130,
+    110,
+    310,
+    120,
+    200,
+    170,
+    170,
+    170
+   ],
+   "dirs": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down-left",
+    "down-right",
+    "up-left",
+    "up-right"
+   ]
   }
  ],
  "body": {
