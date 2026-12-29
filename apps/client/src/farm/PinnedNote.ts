@@ -28,6 +28,13 @@ interface Doing {
 /** A part of one of the note's rows: a word or an icon. */
 type RowPart = Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText
 
+interface Row {
+  parts: readonly RowPart[]
+  height: number
+}
+
+const heightOf = (rows: readonly Row[]): number => rows.reduce((sum, { height }) => sum + height, 0)
+
 /** A letter pinned on the screen: Danilo's lines, or a sale's slip (his midnight payment, the stall's sales #765). */
 export class PinnedNote {
   private readonly dim: Phaser.GameObjects.Rectangle
@@ -144,30 +151,34 @@ export class PinnedNote {
    * wrote.
    */
   private fillNews({ words, news }: NoteLines): void {
-    const { maxLines, maxFriends, titleHeight, scrawlHeight, letterGap, theftIcon, lineGap } = DANILO_NOTE_LOOK
+    const { maxLines, maxFriends, titleHeight, scrawlHeight, letterGap } = DANILO_NOTE_LOOK
     const thefts = news.losses.map(({ name, itemId, qty }) => ({ name, verb: THEFT_TEXT.noteVerb, icon: itemId, qty }))
     const help = news.luck.map(({ name, qty }) => ({ name, verb: LUCK_NOTE_VERB, icon: LUCK_ICON, qty }))
-    const rows = [...this.rowsOf(thefts, maxLines), ...this.rowsOf(help, maxFriends)]
+    const took = this.rowsOf(thefts, maxLines)
+    const helped = this.rowsOf(help, maxFriends)
+    const groupGap = took.length > 0 && helped.length > 0 ? DANILO_NOTE_LOOK.groupGap : 0
     const opening = this.paragraph(words.opening)
     const closing = this.paragraph(words.closing)
-    const list = rows.length * (theftIcon + lineGap)
+    const list = heightOf(took) + groupGap + heightOf(helped)
     const height = titleHeight + opening.height + list + closing.height + letterGap * 3 + scrawlHeight
     this.layPaper(height)
     this.lines.removeAll(true)
     let y = -Math.round(height / 2) + titleHeight + letterGap
     opening.setPosition(-Math.round(opening.width / 2), y)
     y += opening.height + letterGap
-    this.addRows(rows, y + Math.round(list / 2))
+    this.addRows(took, y)
+    this.addRows(helped, y + heightOf(took) + groupGap)
     closing.setPosition(-Math.round(closing.width / 2), y + list + letterGap)
     this.lines.add([opening, closing])
   }
 
   /** One row each; more than `most` of them end in "e mais N". */
-  private rowsOf(doings: readonly Doing[], most: number): RowPart[][] {
+  private rowsOf(doings: readonly Doing[], most: number): Row[] {
+    const { theftIcon, lineGap, moreHeight, ink } = DANILO_NOTE_LOOK
     const shown = doings.length > most ? doings.slice(0, most - 1) : doings
-    const rows = shown.map((doing) => this.doingRow(doing))
+    const rows: Row[] = shown.map((doing) => ({ parts: this.doingRow(doing), height: theftIcon + lineGap }))
     const more = doings.length - shown.length
-    if (more > 0) rows.push([this.inkText(THEFT_TEXT.noteMore(more), DANILO_NOTE_LOOK.ink)])
+    if (more > 0) rows.push({ parts: [this.inkText(THEFT_TEXT.noteMore(more), ink)], height: moreHeight })
     return rows
   }
 
@@ -177,21 +188,19 @@ export class PinnedNote {
     return words.setText(wrapEvenly(text, (line) => words.setText(line).width, DANILO_NOTE_LOOK.textWidth))
   }
 
-  /** Rows of parts centred one under another round `middle`. */
-  private addRows(rows: readonly (readonly RowPart[])[], middle: number): void {
-    const look = DANILO_NOTE_LOOK
-    const rowHeight = look.theftIcon + look.lineGap
-    let y = middle - Math.round(((rows.length - 1) * rowHeight) / 2)
-    for (const parts of rows) {
-      const gap = look.coinGap
+  /** Rows of parts centred one under another from `top` on. */
+  private addRows(rows: readonly Row[], top: number): void {
+    const gap = DANILO_NOTE_LOOK.coinGap
+    let y = top
+    for (const { parts, height } of rows) {
       const width = parts.reduce((sum, part) => sum + part.displayWidth, 0) + gap * (parts.length - 1)
       let x = -Math.round(width / 2)
       for (const part of parts) {
-        part.setOrigin(0, 0.5).setPosition(x, y)
+        part.setOrigin(0, 0.5).setPosition(x, y + Math.round(height / 2))
         x += Math.round(part.displayWidth) + gap
         this.lines.add(part)
       }
-      y += rowHeight
+      y += height
     }
   }
 
