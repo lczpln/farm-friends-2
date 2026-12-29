@@ -5,7 +5,8 @@ import { LAYOUT, TIMING } from '../constants/entry'
 import { addText } from './entryText'
 import { continueMarkLayout, splitIntoPages } from './dialogPages'
 import { addSpeechPortrait, speechHead, type SpeakerId } from './speechPortrait'
-import { DialogVoice } from '../audio/dialogVoice'
+import type { DialogVoice } from '../audio/dialogVoice'
+import { TypingPace } from '../audio/speechSounds'
 
 /** A fitted box keeps the sheet's corners whole and never gets shorter than this many lines of text. */
 const DIALOG_FIT_CORNER = LAYOUT.dialogPadding
@@ -19,7 +20,7 @@ export const visibleDialogBoxes = (): DialogBox[] =>
 /**
  * A paper speech box at the bottom of the screen: the speaker's name, then the line typed out letter by letter.
  * A tap finishes the line, the next tap moves on. Time comes from the scene clock, so a slow frame skips letters
- * instead of slowing the text down. With a `speak`, the speaker's voice babbles the line as it types (DialogVoice).
+ * instead of slowing the text down. With a `voice`, the speaker babbles the line as it types.
  */
 export class DialogBox {
   readonly container: Phaser.GameObjects.Container
@@ -34,11 +35,11 @@ export class DialogBox {
   private lines: readonly string[] = []
   private lineIndex = 0
   private lineStartedAt = 0
+  private pace = new TypingPace('', TIMING.typewriterCharMs)
   private onDone: () => void = () => {}
   /** Whether the line on show is still typing out, as last told to `onSpeaking`. */
   private speaking = false
   private onSpeaking: (speaking: boolean) => void = () => {}
-  private readonly voice: DialogVoice | undefined
   private portrait?: ReturnType<typeof addSpeechPortrait>
   private speakerId?: SpeakerId
   private head?: Promise<string | undefined>
@@ -48,12 +49,11 @@ export class DialogBox {
     centreX: number,
     bottom: number,
     speaker: string,
-    speak?: (semitones: number) => void,
+    private readonly voice?: DialogVoice,
     /** Fit the paper's height to the tallest page (at least DIALOG_FIT_MIN_LINES lines) instead of the full sheet. */
     private readonly fitsText = false,
     private readonly speechSpeed = 1,
   ) {
-    this.voice = speak && new DialogVoice(speak)
     this.bottom = bottom
     const sheet = scene.textures.getFrame(ENTRY_SCENE.dialogBox)
     const corner = DIALOG_FIT_CORNER
@@ -186,6 +186,7 @@ export class DialogBox {
   private startLine(index: number): void {
     this.lineIndex = index
     this.lineStartedAt = this.scene.time.now
+    this.pace = new TypingPace(this.currentLine(), TIMING.typewriterCharMs / this.speechSpeed)
     this.voice?.startLine(this.currentLine())
   }
 
@@ -194,7 +195,7 @@ export class DialogBox {
   }
 
   private shownCharacters(): number {
-    return Math.floor(((this.scene.time.now - this.lineStartedAt) * this.speechSpeed) / TIMING.typewriterCharMs)
+    return this.pace.shownAt(this.scene.time.now - this.lineStartedAt)
   }
 
   private lineFinished(): boolean {
@@ -203,7 +204,7 @@ export class DialogBox {
 
   private update(): void {
     const line = this.currentLine()
-    const shown = Math.min(line.length, this.shownCharacters())
+    const shown = this.shownCharacters()
     if (this.body.text.length !== shown) this.body.setText(line.slice(0, shown))
     this.voice?.reached(shown)
     const speaking = shown < line.length

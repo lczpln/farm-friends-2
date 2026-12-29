@@ -23,6 +23,7 @@ import { RemoteFigure } from '../net/RemoteFarmers'
 import type { DialogBox } from '../ui/DialogBox'
 import { formatReis } from '../ui/formatReis'
 import { PaperTag } from '../ui/PaperTag'
+import type { SpeechPlay } from '../audio/dialogVoice'
 import { openSpeechBox } from '../ui/speechBox'
 import { emptyBoxIntoSack } from './BoxToSack'
 import { DaniloLantern, type CarryLights } from './DaniloLantern'
@@ -36,7 +37,7 @@ type ScreenPoint = { x: number; y: number }
 interface DaniloParts {
   boxBottom: () => number
   /** Plays a sound by id, shifted by semitones. */
-  play: (id: string, semitones?: number) => void
+  play: SpeechPlay
   /** The player's coins arrive: they fly from `from` (the box when left out) into the réis pill, `afterMs` from now. */
   pay: (reis: number, from?: ScreenPoint, afterMs?: number) => void
   /** The owner's doc's last payout (null for a visitor, who gets no note). */

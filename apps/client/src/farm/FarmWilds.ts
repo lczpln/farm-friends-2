@@ -37,6 +37,7 @@ import type { GroundShadows } from '../world/GroundShadows'
 import { depthOfPiece } from '../world/depth'
 import { addPieceImage, shadowStampOf } from '../world/PieceLayer'
 import { treeLook } from '../world/pieceName'
+import { windOver } from '../world/SceneWind'
 import type { ShadowStamp } from '../world/pieceShadow'
 import type { FarmSession } from './FarmSession'
 import { isRockSpot, RockMarks, rubbleStrength } from './RockMarks'
@@ -444,7 +445,7 @@ export class FarmWilds {
     const look = treeLook(stage, spot.id)
     const loop = stage === spot.frame ? PIECE_LOOPS[look] : undefined
     if (image instanceof Phaser.GameObjects.Sprite) {
-      if (loop && image.scene.anims.exists(loop)) image.play({ key: loop, startFrame: 0 })
+      if (loop && image.scene.anims.exists(loop)) windOver(image.scene).sway(image, loop, { fromRest: true })
       else image.stop()
     }
     if (!loop) image.setFrame(look)

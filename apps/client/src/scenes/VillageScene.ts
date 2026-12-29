@@ -368,7 +368,6 @@ export class VillageScene extends Phaser.Scene {
       sky: this.sky!,
       pieces: pieceImages,
       lighting: this.lighting,
-      grass: this.grass,
       ambient: this.ambient,
       ground: groundLayer,
     })
@@ -492,7 +491,7 @@ export class VillageScene extends Phaser.Scene {
       this,
       room,
       this.toast,
-      (id, semitones) => this.audio.play(id, semitones),
+      (id, semitones, gain) => this.audio.play(id, semitones, gain),
       () => this.store.doc.look.body,
       () => this.voice.top - NPC_TALK_OVER_BAG,
       (doc) => this.fishingShop.firstCan(doc, this.npcHeadOnScreen('ana')),

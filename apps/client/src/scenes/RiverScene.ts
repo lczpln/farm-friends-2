@@ -348,7 +348,6 @@ export class RiverScene extends Phaser.Scene {
       sky: this.sky!,
       pieces: pieceImages,
       lighting: this.lighting,
-      grass: this.grass,
       ambient: this.ambient,
       ground: groundLayer,
     })
@@ -521,7 +520,7 @@ export class RiverScene extends Phaser.Scene {
             this,
             this.store.doc.look.body,
             () => this.voice.top,
-            (id, pitch) => this.audio.play(id, pitch),
+            (id, pitch, gain) => this.audio.play(id, pitch, gain),
           )
         : undefined
     this.fishing = new FishingSpot(this, this.session, this.toast, {

@@ -11,7 +11,8 @@ import { AccountError, type FarmSummary } from '../../account/AccountGateway'
 import { accountGateway } from '../../account/gateway'
 import { GameAudio } from '../../audio/GameAudio'
 import { playSetupMusic } from '../../audio/setupMusic'
-import { NPC_VOICE, SOUND } from '../../constants/audio'
+import { DialogVoice } from '../../audio/dialogVoice'
+import { NPC_VOICE, SOUND, VILLAGE_NPC_VOICE } from '../../constants/audio'
 import { playButtonSounds } from '../../ui/kit/buttonSounds'
 import { CHARACTER_CYCLE, DEFAULT_LOOK, TALK_DOLL_CYCLES } from '../../constants/character'
 import {
@@ -167,7 +168,7 @@ export class FarmCreationScene extends Phaser.Scene {
       this.scale.width / 2,
       this.scale.height - LAYOUT.dialogFromBottom,
       ENTRY_TEXT.uncleName,
-      (semitones) => this.audio.play(NPC_VOICE.uncle, semitones),
+      new DialogVoice(VILLAGE_NPC_VOICE.cedinho, (id, semitones, gain) => this.audio.play(id, semitones, gain)),
     )
     box.container.setDepth(ENTRY_DEPTH.overlay)
     box.showSpeaker('cedinho')

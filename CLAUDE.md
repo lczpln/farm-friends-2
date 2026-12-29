@@ -281,6 +281,10 @@ it was drawn by the same artist as that house.
   beside the stretcher settles price, energy and the day at once (`PlayerDoc.acupunctureDay`), and the scene only shows it
   (client `world/brejo/AcupunctureShow`: the view comes to 2x by `WorldWalker.closeUp` and goes back in the dark, `stepBack`). The others in
   the room see the needles, never the dark (`WatchedSession`). Numbers and places in `constants/clinic.ts`.
+- Words with a sound (Lucas 2026-12-29): a word in an NPC's line can be heard as a sound instead of the babble (Guilherme's "Iiirrrí!" is the
+  horses' neigh, "Atchim!" is Patricia's sneeze). A new one is a line in `SPEECH_SOUNDS` (client `constants/audio.ts`: the word, the sound, how long it is heard, a gain that keeps it
+  as loud as the babble, measured in LUFS); every speech box does the rest, and the word is typed for as long as it sounds. The village
+  loads these sounds: a map where somebody else says one must load it too.
 - Village order board (#194): the village's own `mural` (`orderBoardOf`: the `mural` that is not the forge's board, #171) in Vila do Sino, any hour, deliveries only standing by it. `PlayerDoc.orders` (v17: `day`, `list` of `{npc, itemId, qty, pay, done}`) is drawn with the server's dice on the first `VILLAGE_MSG.readOrders` of the board day (turns at 05:00 Brasília, `ORDERS.dayStartHour`, `settleOrders`): 2-3 of Tia Lurdinha (crops), Dona Cida (pedra, lenha, half the time an ore the player can dig, `oreWanted`, never bars; Lucas 2026-12-27), Tio Cedinho (lenha, fish of the farm's own spot), never one item twice, items the player can get now (unlocked seeds, fish their rod and spot reach), all orders together at most `ORDERS.dayIncomeShare` of the Nível's casual day income (`dayIncomeAt`, `CASUAL_INCOME_PER_DAY` in shared `constants/economy.ts`, also read by tools/crops), caps per kind (`maxHarvests` x a harvest, `maxFish`, `maxMaterials`), pay = `payFactor` x base price, fixed (shared `village/orders.ts`). Orders for wood, stone, ore or fish (`earnsExtra`) also give one rare seed (`VillageOrder.extra`, one of the ladder's seeds of the day, `rareSeedCrops`, never one with a role, none before Nível 7; #196, no extra réis), flown into the Bolsa after the coins. Every delivery gives `orderXp` (2 % of what the Nível asks, Lucas 2026-12-26), shown on the stub and flown to the medal; a new Nível plays its show over the board. `VILLAGE_MSG.deliverOrder {index}` takes the items fewest stars first and pays (`OrdersReply.delivered` with a line from `ORDER_LINES`, or `ORDER_NOTES` while the NPC sleeps).
   On screen (Lucas 2026-12-24: what is asked and what is paid never mix): `village/OrderPaper`, a wood board under the HUD with the world dimmed, one `village/OrderTicket` per order. Light paper = the ask (head and name, item, bar, held/asked, Entregar or "Faltam 2" with no plank), golden stub past a perforation (`village/OrderStub`) = the pay. `village/OrderBoard` is the flow and `village/deliveryBeats` the timing: items land, Feito stamp and the board's jolt, the stub tears off, coins -> réis, seed -> Bolsa, the stub falls, the NPC's thanks typed on the ticket itself (no speech box). So a new line in `ORDER_LINES`/`ORDER_NOTES` fits two rows and a new item's name the ticket (`ticketText.test.ts`). At rest nothing on it bounces or shines (Lucas). The foot (`village/OrderFoot`) counts down, "Reseta em", a clock, `waitWords`: any wait until something comes back is said this way, as in the theft notice (Lucas). At 05:00 an open board asks for the new day.
 - Dona Cida's forge (#170, `village/forge.ts`). Players read tool tier 1 as "cobre", like its ore and bar, Ana's rod too (Lucas
@@ -445,7 +449,7 @@ it was drawn by the same artist as that house.
 - Trees come in several drawings (Lucas 2026-12-25, `TREE_LOOKS` in client `constants/treeLooks.ts`): five shapes and three greens
   for the small tree a player plants, more shapes for `arvore`, `pinheiro`, the vine trees and the araucarias. Looks only: rules,
   docs and maps keep the piece's name, and `treeLook(frame, id)` (`world/pieceName`) picks the drawing by the tree's id, so every
-  image, shadow or falling copy of a tree asks it. A new drawing needs its wind stack (`art/anims/vento-*`, in `PIECE_LOOPS`) and its
+  image, shadow or falling copy of a tree asks it. A new drawing needs its wind (a stack `art/anims/vento-*` in `PIECE_LOOPS`, or `WIND_BENDS`) and its
   kind's `COVERING_BOXES` widened. Another green is another piece file (`arvore-clara`, `arvore-fria`): a preset can't recolour a `.glb`.
   A leaning or lopsided `.glb` needs `"center": false`, or it stands off its foot; nothing in it may hang below the ground (a vine), or the whole tree is lifted.
 - Fences: Tiled cannot turn iso pieces, so each direction is its own frame: `cerca-curta` runs down-right,
@@ -716,11 +720,18 @@ it was drawn by the same artist as that house.
   (Lucas), a storm wholly, never below `DIMMEST_MOONLIGHT`. It also sets the night's shadows (`MOON_SHADOW`) and glints on water; rooms and the mine keep one night
   (`ROOM_MOONLIGHT`). Looks only. The clock's clear and few-clouds icons show the phase (`ui/hud/skyIcon`), the other night icons draw no moon. Debug `?lua=<phase>`,
   with `?tempo=limpo|nublado` for a sky that does not depend on the server's.
-- Wind and life by day (Lucas, 2026-12-24): crops lean in waves that follow the wind (`farm/cropWind`, `CROP_SWAY`). Their
+- Wind and life by day (Lucas, 2026-12-24): crops lean in waves that follow the wind (`world/plantWind`, `PLANT_SWAY`). Their
   quad is sheared as it is drawn, by whole art px (`world/leaningImage`), so it costs no draw and no art; what lies over
   a crop (tap outline, ice) leans with it by `leanWith`. `world/ChimneySmoke` puts smoke on the pieces in `CHIMNEYS` (add
   a new house's chimney there; none in a storm), `world/Butterflies` at most three over the flowers in view.
   Fireflies (looks only, not the porch jar's) shelter from the rain: fewer in a drizzle, none from medium rain on (`firefliesOutIn`).
+- Every plant moves in the wind (Lucas 2026-12-29), on every map: a new plant or tree frame goes in `PIECE_LOOPS` (its sway drawn by atelier)
+  or in `WIND_BENDS` (no art: `stillTo` is the pot or trunk that stands still, `give` how far
+  and how fast the rest goes: the bigger the plant, the less and the slower, `GIVE`), and `plantsInWind.test.ts`
+  fails without it. Bent ones are drawn in bands of rows moved by whole art px (`world/windBend`), by the wind of the scene as they are
+  drawn (`windOver(scene)`, `world/SceneWind`), so what grows, is planted or moved registers nowhere. `PieceLayer` gives it to every
+  piece; an image made elsewhere calls `bendInWind`, what lies over one `bendWith`, and a room's pieces `shelterFromWind`. A
+  decoration's loop the wind drives goes in `WIND_DRIVEN`.
 - Pieces lit by normal maps (Lucas, 2026-12-10, "cor com normal map" all day): atelier `export.delit` exports the
   pieces atlas as de-lit colour + normal map (`pecas_luz`, loaded under `pecas` by `world/litPiecesPack`). Every
   pieces-atlas object is lit (`world/PieceLighting`, owned by WorldLighting): our own `applyLighting`

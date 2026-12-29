@@ -1,7 +1,12 @@
 import { FARM_REFUSAL, cropOfSeed, createPlayerDoc, defaultStarterLook, addItem } from '@ff2/shared'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('phaser', () => ({ default: { GameObjects: { Container: class {} } } }))
+vi.mock('phaser', () => ({
+  default: {
+    GameObjects: { Container: class {} },
+    Renderer: { WebGL: { RenderNodes: { SubmitterQuad: class {} } } },
+  },
+}))
 vi.mock('../world/travel', () => ({ doorOfTarget: () => undefined, fadeToMap: () => {} }))
 
 import { SOUND } from '../constants/audio'

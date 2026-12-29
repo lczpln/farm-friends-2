@@ -232,6 +232,25 @@ export const DIALOG_VOICE = {
   maxDuePerFrame: 2,
 } as const
 
+/** A word an NPC doesn't babble but makes the sound of. */
+export interface SpeechSound {
+  /** The word as it is written in a line, without its punctuation; `i` flag, as a line may start with it. */
+  readonly word: RegExp
+  readonly id: string
+  /** Set so it is no louder than the speaker's own babble, measured in LUFS: it must never startle (Lucas 2026-12-29). */
+  readonly gain: number
+  /** How long the sound is heard; the word takes this long to be typed, so nobody talks over it. */
+  readonly ms: number
+}
+
+/** The words of the lines that have a sound of their own, whoever says them: one more line here is all a new one needs. */
+export const SPEECH_SOUNDS: readonly SpeechSound[] = [
+  // Guilherme's "Iiirrrí!" (#888): the horses' own neigh.
+  { word: /^i{2,}r{2,}í$/iu, id: SOUND.neigh, gain: 0.4, ms: 1200 },
+  // Patricia's "Atchim!", also when her mother tells of it. The one the cat gives her sounds by itself (VillageCatFigure).
+  { word: /^atchim$/iu, id: SOUND.sneeze, gain: 0.8, ms: 800 },
+]
+
 /** Day ambience per biome (amb_<biome>). */
 export const AMBIENCE_PREFIX = 'amb_'
 
