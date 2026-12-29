@@ -11,7 +11,7 @@ import {
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
-import { CONFETTI, CONFETTI_PIECE } from '../constants/gateDecorations'
+import { CONFETTI_PIECE } from '../constants/gateDecorations'
 import { stand } from '../edit/MoveView'
 import { DecorationMotion } from '../farm/DecorationMotion'
 import { GateConfetti } from '../farm/GateConfetti'
@@ -54,7 +54,7 @@ export class GateDecorations {
   private readonly confetti: GateConfetti
 
   constructor(private readonly parts: GateDecorationsParts) {
-    this.confetti = new GateConfetti(parts.scene, CONFETTI.reach.trail)
+    this.confetti = new GateConfetti(parts.scene, 'trail')
     parts.scene.events.once('shutdown', () => {
       for (const { pieces } of this.dressed.values()) for (const piece of pieces) piece.dispose()
     })

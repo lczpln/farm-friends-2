@@ -50,6 +50,8 @@ export const CONFETTI = {
   reach: { farm: 60, trail: 150 },
   /** Where the bits leave from, along the gate's side from its foot, and how high. */
   from: { left: -24, width: 41, slope: 0.5, front: 4, height: 30, higher: 28 },
+  /** How far before (or behind, under 0) the gate they land: the farm's ground ends right before it. */
+  lands: { farm: { least: -6, most: 9 }, trail: { least: -20, most: 42 } },
   /** Thrown up, they slow down and drift to the ground, swinging. */
   up: { least: 60, more: 60 },
   across: 44,

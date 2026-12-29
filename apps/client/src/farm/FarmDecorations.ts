@@ -18,7 +18,7 @@ import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { CHARACTER_CYCLE } from '../constants/character'
 import { DECOR_TIMING as T, RIDE, lookoutZoom } from '../constants/decorationMotion'
-import { CONFETTI, CONFETTI_PIECE } from '../constants/gateDecorations'
+import { CONFETTI_PIECE } from '../constants/gateDecorations'
 import type { Player } from '../entities/Player'
 import { onRoomMessage } from '../net/onRoomMessage'
 import type { RemoteFarmers } from '../net/RemoteFarmers'
@@ -58,7 +58,7 @@ export class FarmDecorations {
     /** What stands in the room on screen; empty in the yard. */
     private readonly roomPieces: () => Iterable<{ piece: MapPiece; image: Phaser.GameObjects.Image }> = () => [],
   ) {
-    this.confetti = new GateConfetti(scene, CONFETTI.reach.farm)
+    this.confetti = new GateConfetti(scene, 'farm')
     this.refresh()
     const off = onRoomMessage<DecorationNotice>(room, USE_DECORATION, ({ pieceId, sessionId }) => {
       const motion = this.pieces.get(pieceId)

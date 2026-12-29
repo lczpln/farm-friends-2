@@ -13,6 +13,7 @@ interface Bit {
   /** Where it is over the ground, and how high above it. */
   y: number
   height: number
+  /** Along the gate's side, and away from it. */
   speedX: number
   speedY: number
   rising: number
@@ -28,6 +29,9 @@ interface Watch {
 
 const { from, up, swing } = CONFETTI
 
+/** Where the gate stands: seen from the farm or from the trail. */
+type GatePlace = keyof typeof CONFETTI.reach
+
 /** Confetti thrown over the farm's gate each time one more farmer comes by it, whoever they are. Looks only. */
 export class GateConfetti {
   private readonly bits: Bit[] = []
@@ -35,7 +39,7 @@ export class GateConfetti {
 
   constructor(
     private readonly scene: Phaser.Scene,
-    private readonly reach: number,
+    private readonly place: GatePlace,
   ) {}
 
   /** Bits in the air or on the ground (scripted checks). */
@@ -63,11 +67,12 @@ export class GateConfetti {
 
   /** The ground is seen from the side: what is up or down the screen is twice as far. */
   private isNear(thrower: Thrower, foot: Vec2): boolean {
-    return Math.hypot(foot.x - thrower.x, (foot.y - thrower.y) * 2) < this.reach
+    return Math.hypot(foot.x - thrower.x, (foot.y - thrower.y) * 2) < CONFETTI.reach[this.place]
   }
 
   private throwOver({ x, y }: Thrower): void {
     const depth = depthOfFoot(y + CONFETTI.inFront)
+    const { least, most } = CONFETTI.lands[this.place]
     for (let n = 0; n < CONFETTI.count; n++) {
       const bit = this.free(n)
       const along = from.left + Math.random() * from.width
@@ -76,7 +81,7 @@ export class GateConfetti {
       bit.height = from.height + Math.random() * from.higher
       bit.rising = up.least + Math.random() * up.more
       bit.speedX = (Math.random() - 0.5) * CONFETTI.across
-      bit.speedY = (Math.random() - 0.3) * CONFETTI.across * from.slope
+      bit.speedY = (least + Math.random() * (most - least)) / fallTime(bit)
       bit.life = CONFETTI.livesFor
       bit.phase = Math.random() * Math.PI * 2
       bit.image.setDepth(depth).setVisible(true)
@@ -95,13 +100,19 @@ export class GateConfetti {
   }
 }
 
+/** How long it stays in the air (s): up while its throw lasts, then down at its even pace. */
+function fallTime({ height, rising }: Bit): number {
+  const top = height + rising ** 2 / (2 * CONFETTI.gravity)
+  return rising / CONFETTI.gravity + top / CONFETTI.drift
+}
+
 function move(bit: Bit, seconds: number): void {
   bit.life -= seconds
   if (bit.height > 0) {
     bit.rising = Math.max(bit.rising - CONFETTI.gravity * seconds, -CONFETTI.drift)
     bit.height = Math.max(0, bit.height + bit.rising * seconds)
     bit.x += (bit.speedX + Math.sin(bit.life * swing.turn + bit.phase) * swing.px) * seconds
-    bit.y += bit.speedY * seconds
+    bit.y += (bit.speedY + bit.speedX * from.slope) * seconds
     bit.speedX *= Math.max(0, 1 - seconds)
   }
   const alpha = Math.min(1, Math.max(0, bit.life / CONFETTI.fadesFor))
