@@ -106,10 +106,10 @@ export const DEED_LOOK: Readonly<Record<DeedAction, DeedLook>> = {
     swing: { cycle: CHARACTER_CYCLE.whistle, durationMs: WHISTLE_BLOW.ms, impactMs: WHISTLE_BLOW.notesMs[0] },
     sound: SOUND.horseWhistle,
   },
+  /** The farm plays the bite, as its sound goes by the dish (`farm/OthersOnFarm`). */
   [BODY_DEED.eat]: {
     swing: { cycle: CHARACTER_CYCLE.eat, durationMs: MEAL_SHOW.ms + MEAL_SHOW.biteHoldMs, impactMs: MEAL_SHOW.biteMs },
     holdMs: () => MEAL_SHOW.biteHoldMs,
-    sound: SOUND.harvest,
   },
 }
 

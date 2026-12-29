@@ -61,12 +61,12 @@ export function panLoadOf(inventory: readonly ItemStack[], ingredients: readonly
 /** A dish that gets going: its lenha and ingredients leave the Bolsa. Null, with nothing taken, when something is missing. */
 export function putOnFire<Product extends DishId>(
   doc: PlayerDoc,
-  { product, ingredients, minutes }: Recipe<Product>,
+  { product, ingredients, minutes, lenha }: Recipe<Product>,
   now: EpochMs,
 ): CookingDish<Product> | null {
   const load = panLoadOf(doc.inventory, ingredients)
-  if (!load || !countOf(doc.inventory, OVEN.fuel)) return null
-  removeItem(doc.inventory, OVEN.fuel, 1)
+  if (!load || countOf(doc.inventory, OVEN.fuel) < lenha) return null
+  if (lenha > 0) removeItem(doc.inventory, OVEN.fuel, lenha)
   for (const { itemId, qty, quality } of load.taken) removeItem(doc.inventory, itemId, qty, quality)
   return { product, quality: load.quality, startedAt: now, readyAt: now + minutes * MINUTE_MS }
 }

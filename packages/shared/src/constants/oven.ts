@@ -6,7 +6,7 @@ import { recipe } from './recipe'
 
 /** The wood oven in the yard (#263). */
 export const OVEN = {
-  /** One a dish. Cooking takes none of the farmer's own energy (Lucas 2026-12-27). */
+  /** How many is each recipe's `lenha`. Cooking takes none of the farmer's own energy (Lucas 2026-12-27). */
   fuel: MATERIAL_ID.lenha,
   /** By Nível. Batches already in keep their stored deadline. Prices and work: Lucas 2026-12-27 and 29 (docs/design/cozinha.md). */
   recipes: [

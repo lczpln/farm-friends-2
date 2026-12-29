@@ -479,7 +479,7 @@ export const WILDS = {
   pricesHead: ['Material', 'De onde vem', 'Venda'],
   fromFarm: (farm: string): string => `Grama das fazendas do tipo ${farm}`,
   pricesNote:
-    'Vale mais a pena guardar a lenha e a pedra: as obras do Tio Cedinho pedem bastante das duas, e cada prato feito no fogão ou no forno gasta uma lenha.',
+    'Vale mais a pena guardar a lenha e a pedra: as obras do Tio Cedinho pedem bastante das duas, e quase todo prato do fogão e do forno gasta lenha.',
   factsTitle: 'Árvores, tocos e mato',
   axe: 'As batidas da tabela são com o machado mais simples que corta cada coisa. Cada metal melhor economiza uma batida, até sobrar uma só.',
   seedsTitle: 'Sementes de árvore',
