@@ -715,7 +715,10 @@ export class ForestScene extends Phaser.Scene {
 
   /** The Bolsa, where the tree seeds are the only ones that can be planted on the hill. */
   private bagView(): BagView {
-    const view = createBagView(this.store.doc, { equip: (id) => this.gear.equip(id), whistle: whistleOf(() => this.horses) })
+    const view = createBagView(this.store.doc, {
+      equip: (id) => this.gear.equip(id),
+      whistle: whistleOf(() => this.horses),
+    })
     return {
       ...view,
       actionOf: (entry) => {
