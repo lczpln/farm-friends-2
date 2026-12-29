@@ -61,7 +61,7 @@ import { Player } from '../entities/Player'
 import { createBagView } from '../farm/bagViews'
 import { GearSwitch } from '../fishing/GearSwitch'
 import { WorkEffects } from '../farm/WorkEffects'
-import { SceneHorses } from '../horses/SceneHorses'
+import { SceneHorses, whistleOf } from '../horses/SceneHorses'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
@@ -455,7 +455,10 @@ export class ForestScene extends Phaser.Scene {
       terrain: ground,
       ground: () => ({ grid: this.map.collision }),
       report: () => this.reporter.tell(this.player.position, this.player.facing),
-      denied: () => this.audio.play(SOUND.denied),
+      audio: this.audio,
+      bag: this.bag,
+      map: this.map,
+      area: MAP_ID.morro,
       dropWork: () => this.queue?.chores.clear(),
     })
     const queue: SceneChores = new SceneChores(this, {
@@ -712,7 +715,7 @@ export class ForestScene extends Phaser.Scene {
 
   /** The Bolsa, where the tree seeds are the only ones that can be planted on the hill. */
   private bagView(): BagView {
-    const view = createBagView(this.store.doc, undefined, (id) => this.gear.equip(id))
+    const view = createBagView(this.store.doc, { equip: (id) => this.gear.equip(id), whistle: whistleOf(() => this.horses) })
     return {
       ...view,
       actionOf: (entry) => {

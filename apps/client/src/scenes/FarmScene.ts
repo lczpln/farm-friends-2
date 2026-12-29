@@ -1,7 +1,7 @@
 import { machineCountdown } from '../edit/machineActions'
 import { NOTHING_OVERHEAD } from '../chores/pinPose'
 import { SceneChores } from '../chores/SceneChores'
-import { SceneHorses } from '../horses/SceneHorses'
+import { SceneHorses, whistleOf } from '../horses/SceneHorses'
 import { mealBlock } from '@ff2/shared'
 import { GateInvitation } from '../farm/GateInvitation'
 import { Werewolf } from '../farm/Werewolf'
@@ -618,6 +618,7 @@ export class FarmScene extends Phaser.Scene {
       bubbles: this.bubbles,
       targets: () => this.queue?.targets ?? [],
       putToolAway: () => this.touch.putToolAway(),
+      whistle: whistleOf(() => this.horses),
       areaTap: () => this.areaControl?.cycle(),
       areaHold: (x, top) => this.areaControl?.openFan(x, top),
       holdSeed: (id) => this.touch.holdSeed(id),
@@ -1459,7 +1460,11 @@ export class FarmScene extends Phaser.Scene {
         gardens: gardenFences(this.store.doc, session.fieldOrigin),
       }),
       report: () => session.tellPosition(this.player.position, this.player.facing),
-      denied: () => this.ui.audio.play(SOUND.denied),
+      audio: this.ui.audio,
+      bag: this.ui.bag,
+      map: this.map,
+      area: MAP_ID.farm,
+      isVisit: !session.canWork,
       dropWork: () => this.queue?.chores.clear(),
       isOutdoors: () => !this.interior?.inside,
     })
@@ -2045,7 +2050,7 @@ export class FarmScene extends Phaser.Scene {
     // Coming home, what the porch jar has to show comes first (#206).
     if (this.mapIn && !this.jar?.takesStage) this.tour?.start()
     this.tour?.update(deltaMs)
-    if (this.player.stepLanded) {
+    if (this.player.stepLanded && !this.player.riding) {
       const { x, y } = this.player.position
       this.soundscape.playStep(x, y)
       this.stepDust.puff(x, y)

@@ -30,6 +30,7 @@ const CHAT = [
   ['computador', 'Se ouvir um gemido, calma: é só o computador ligando.'],
   ['planta', 'Essa plantinha da janela eu só rego. Nunca precisei espetar.'],
   ['roca', 'Enxada também é terapia. A diferença é que a minha é deitada.'],
+  ['cavalo', 'Um paciente meu relincha dormindo. Não digo que é o Guilherme.'],
   ['brejo', 'Vai pro brejo? Olho na maré! Eu te busco, mas não sei nadar bonito.'],
 ] as const
 

@@ -30,8 +30,8 @@ export const HORSES: readonly HorseSheet[] = [
   { id: HORSE_ID.quarterHorse, kind: 'Quarto de Milha', name: 'Wanderlei', nivel: 32, reis: 320_000, speed: 2 },
 ]
 
-/** The whistle that brings the horse from wherever it is. */
-export const HORSE_WHISTLE = { nivel: 17, reis: 25_000 } as const
+/** The whistle that brings the horse from wherever it is; one is enough for all of them. */
+export const HORSE_WHISTLE = { itemId: 'apito', name: 'Apito', nivel: 17, reis: 25_000 } as const
 
 /** Half the side of the ground a waiting horse needs, in tiles. */
 export const HORSE_HALF_SIZE_TILES = 0.35
@@ -39,6 +39,8 @@ export const HORSE_HALF_SIZE_TILES = 0.35
 export const HORSES_APART_TILES = 1
 /** How far a horse goes by itself for a place where it can wait, in tiles. */
 export const HORSE_WALK_OFF_TILES = 8
+/** A horse comes this near whoever called it, in tiles. */
+export const CALLED_HORSE_TILES = 1.3
 /** Getting off, the farmer lands this far from the horse, in tiles. */
 export const STEP_DOWN_TILES = 0.9
 /** The most horses a map shows waiting at once: those of whoever is there, then of who played last. */

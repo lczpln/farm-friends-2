@@ -3,6 +3,7 @@ import { CAUSOS, advanceCauso } from '../causoMemories'
 import { meetsCausoRequirements } from '../player/causo'
 import { REPAIR_REFUSAL, type RepairRefusal } from '../repairs/repairs'
 import { CEDINHO } from './cedinhoLines'
+import { GUILHERME_LINES } from './guilhermeLines'
 import { LURDINHA } from './lurdinhaLines'
 import { nextInTurn } from './nextInTurn'
 import type { VillageNpcId } from './villageNpcs'
@@ -124,6 +125,7 @@ export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
   ],
   ana: ANA_LINES.map(([, text]) => text),
   cedinho: CEDINHO.lines,
+  guilherme: GUILHERME_LINES,
 }
 
 /**

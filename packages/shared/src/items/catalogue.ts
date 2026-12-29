@@ -1,3 +1,4 @@
+import { HORSE_WHISTLE } from '../constants/horses'
 import { OVEN } from '../constants/oven'
 import { STOVE } from '../constants/stove'
 import { MONJOLO } from '../constants/monjolo'
@@ -76,6 +77,13 @@ for (const { product, name, price } of [...OVEN.recipes, ...STOVE.recipes])
 items.set(MONJOLO.product, { id: MONJOLO.product, kind: ITEM_KIND.flour, name: 'Fubá', sellPrice: MONJOLO.price })
 items.set(COOP_ITEM_ID.racao, { id: COOP_ITEM_ID.racao, kind: ITEM_KIND.feed, name: 'Ração', sellPrice: 0 })
 items.set(COOP_ITEM_ID.ovo, { id: COOP_ITEM_ID.ovo, kind: ITEM_KIND.egg, name: 'Ovo', sellPrice: EGG_BASE_PRICE })
+
+items.set(HORSE_WHISTLE.itemId, {
+  id: HORSE_WHISTLE.itemId,
+  kind: ITEM_KIND.whistle,
+  name: HORSE_WHISTLE.name,
+  sellPrice: 0,
+})
 
 /** Shown names of each kind's milk and cheese (#241). */
 const BARN_ITEM_NAMES: Readonly<Record<BarnAnimalKind, { milk: string; cheese: string }>> = {

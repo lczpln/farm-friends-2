@@ -8,6 +8,8 @@ export const HorseState = schema(
     x: t.float32(),
     y: t.float32(),
     facing: t.string(),
+    cameAt: t.number(),
+    fromStable: t.boolean(),
   },
   'Horse',
 )

@@ -20,4 +20,5 @@ export const SALE_LOCK_USE: Partial<Record<ItemKind, ReceiptRows>> = {
   [ITEM_KIND.bait]: ['Use na pesca'],
   [ITEM_KIND.feed]: ['Comida', 'dos animais'],
   [ITEM_KIND.machine]: ['Coloque', 'na fazenda'],
+  [ITEM_KIND.whistle]: ['Chama', 'seu cavalo'],
 }

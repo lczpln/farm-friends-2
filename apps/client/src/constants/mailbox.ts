@@ -155,6 +155,11 @@ export const UNLOCK_ICON: Readonly<Record<BuildingUnlock, string>> = {
   [UNLOCK.celeiro12]: 'desbloqueio-celeiro',
   [UNLOCK.casinha]: 'casa',
   [UNLOCK.cozinha]: 'desbloqueio-cozinha',
+  [UNLOCK.ponei]: 'cavalo',
+  [UNLOCK.potro]: 'cavalo',
+  [UNLOCK.mangalarga]: 'cavalo',
+  [UNLOCK.quartoDeMilha]: 'cavalo',
+  [UNLOCK.apito]: 'apito',
 }
 
 export const LETTER_TEXT = {

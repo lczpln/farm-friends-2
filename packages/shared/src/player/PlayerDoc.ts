@@ -182,6 +182,8 @@ export interface HorsePlace extends Omit<Location, 'spawn'> {
   facing: Facing
   /** Its owner's name, which the doc has nowhere else: whoever walks by reads whose horse it is. */
   owner: string
+  /** It was called here and came by itself: when, and whether out of the stable. Who sees it then sees it running up. */
+  came?: { at: EpochMs; fromStable: boolean }
 }
 
 /** A dish on the fire, or done and waiting to be taken. */

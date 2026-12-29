@@ -2,6 +2,7 @@ import { MACHINES, WORKBENCH_BUILD } from '../constants/machines'
 import { BARN_BUILDS, COW_NIVEL, GOAT_NIVEL } from '../constants/barn'
 import { COOP_BUILDS } from '../constants/coop'
 import { BUILD_ID } from '../constants/builds'
+import { HORSE_ID, HORSE_WHISTLE, HORSES, type HorseId } from '../constants/horses'
 import { REPAIRS, REPAIRS_SOON, type RepairId } from '../constants/repairs'
 import { MINE_OPEN_LEVEL } from '../mine/constants'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
@@ -22,6 +23,13 @@ function repairs(id: RepairId, ...steps: UnlockId[]): UnlockLetter[] {
     if (!unlock) throw new Error(`Missing letter for ${id} step ${index + 1}`)
     return { level: nivel, from: VILLAGE_NPC.cedinho, unlock }
   })
+}
+
+const HORSE_LETTERS: Readonly<Record<HorseId, UnlockId>> = {
+  [HORSE_ID.pony]: UNLOCK.ponei,
+  [HORSE_ID.colt]: UNLOCK.potro,
+  [HORSE_ID.mangalarga]: UNLOCK.mangalarga,
+  [HORSE_ID.quarterHorse]: UNLOCK.quartoDeMilha,
 }
 
 /** Only orders actually available in the village. The workbench shares the coop’s first letter. */
@@ -49,6 +57,8 @@ export const UNLOCK_LETTERS: readonly UnlockLetter[] = [
   ...repairs('estufa', UNLOCK.estufa, UNLOCK.estufa4, UNLOCK.estufa5),
   ...repairs('bica', UNLOCK.bica, UNLOCK.bica4, UNLOCK.bicaAll),
   ...repairs('casa', UNLOCK.cozinha),
+  ...HORSES.map(({ id, nivel }) => ({ level: nivel, from: VILLAGE_NPC.guilherme, unlock: HORSE_LETTERS[id] })),
+  { level: HORSE_WHISTLE.nivel, from: VILLAGE_NPC.guilherme, unlock: UNLOCK.apito },
 ].sort((a, b) => a.level - b.level)
 
 /** Only newly crossed levels. The mine keeps its special retroactive farm tick in queueMineLetter (#184). */

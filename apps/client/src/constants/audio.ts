@@ -139,7 +139,14 @@ export const SOUND = {
   /** A step into a puddle after rain (#309). */
   stepPuddle: 'poca_pisar',
   stepEarth: 'passo_terra',
+  /** A horse's neigh (#888). */
+  neigh: 'cavalo',
+  /** Two notes of the horse's whistle. Stand-in: the bird the Saci whistles with, until `apito` is made on Lucas's Mac. */
+  horseWhistle: 'canto_passaro_6',
 } as const
+
+/** Hooves (#888). Stand-in: the farmer's own steps, lower, until `casco_terra` and `casco_grama` are made on Lucas's Mac. */
+export const HOOF_SOUND = { earth: SOUND.stepEarth, grass: SOUND.stepGrass, semitones: -7, gain: 0.8 } as const
 
 /** The mine cart (#184): rails clacking as it rolls out (speeding up) and in (slowing down), and its stop. */
 export const CART_SOUND = { leaves: 'carrinho_sai', arrives: 'carrinho_chega', stops: 'carrinho_baque' } as const
@@ -201,6 +208,8 @@ export const VILLAGE_NPC_VOICE: Readonly<Record<VillageNpcId, { id: string; semi
   cida: { id: 'fala_tia', semitones: -2 },
   ana: HIGH_VOICE,
   cedinho: { id: NPC_VOICE.uncle, semitones: 0 },
+  // His father's voice, younger and in more of a hurry.
+  guilherme: { id: NPC_VOICE.uncle, semitones: 4, speed: 2 ** (HIGH_VOICE_PITCH / SEMITONES_PER_OCTAVE) },
 }
 
 /**

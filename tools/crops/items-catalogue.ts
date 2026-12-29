@@ -364,7 +364,7 @@ export function goals(): Goal[] {
     })
   }
   // Guilherme's horses and whistle at the game's own prices (#888): nothing to feed or care for.
-  for (const { name, nivel, reis } of [...HORSES, { name: 'Apito', ...HORSE_WHISTLE }]) {
+  for (const { name, nivel, reis } of [...HORSES, HORSE_WHISTLE]) {
     out.push({ kind: 'cavalo', name, level: nivel, coins: reis, wood: 0, stone: 0, effect: { kind: 'none' } })
   }
   for (const [level, days] of DOG_TRAINING) {

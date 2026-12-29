@@ -932,7 +932,8 @@
       "verde-escuro",
       "caqui",
       "couro",
-      "marrom"
+      "marrom",
+      "flanela"
      ],
      "atlas": "personagens/homem/camisa-xadrez.png",
      "sheet": "personagens/homem/camisa-xadrez.json"
@@ -1642,6 +1643,20 @@
    ]
   },
   {
+   "item": "flanela",
+   "slot": "sleeves",
+   "layer": 4,
+   "sheets": [
+    {
+     "variants": [
+      null
+     ],
+     "atlas": "personagens/homem/flanela.png",
+     "sheet": "personagens/homem/flanela.json"
+    }
+   ]
+  },
+  {
    "item": "jaleco-wilso",
    "slot": "apron",
    "layer": 4,
@@ -1712,6 +1727,20 @@
    ]
   },
   {
+   "item": "sobrancelhas",
+   "slot": "brows",
+   "layer": 5,
+   "sheets": [
+    {
+     "variants": [
+      null
+     ],
+     "atlas": "personagens/homem/sobrancelhas.png",
+     "sheet": "personagens/homem/sobrancelhas.json"
+    }
+   ]
+  },
+  {
    "item": "barba",
    "slot": "beard",
    "layer": 6,
@@ -1750,6 +1779,20 @@
      ],
      "atlas": "personagens/homem/barba-longa.png",
      "sheet": "personagens/homem/barba-longa.json"
+    }
+   ]
+  },
+  {
+   "item": "barba-rala",
+   "slot": "beard",
+   "layer": 6,
+   "sheets": [
+    {
+     "variants": [
+      null
+     ],
+     "atlas": "personagens/homem/barba-rala.png",
+     "sheet": "personagens/homem/barba-rala.json"
     }
    ]
   },
@@ -1897,6 +1940,20 @@
      ],
      "atlas": "personagens/homem/chapeu_branca.png",
      "sheet": "personagens/homem/chapeu_branca.json"
+    }
+   ]
+  },
+  {
+   "item": "chapeu-desfiado",
+   "slot": "hat",
+   "layer": 6,
+   "sheets": [
+    {
+     "variants": [
+      null
+     ],
+     "atlas": "personagens/homem/chapeu-desfiado.png",
+     "sheet": "personagens/homem/chapeu-desfiado.json"
     }
    ]
   },

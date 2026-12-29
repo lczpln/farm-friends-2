@@ -11,6 +11,7 @@ import {
   isFacing,
   isVillageOpen,
   nextAnaLine,
+  nextGuilhermeLine,
   npcPlanAt,
   npcSpawn,
   strollSpawn,
@@ -156,6 +157,7 @@ class NpcActor {
     this.state.moving = false
     this.state.facing = this.facingTo(player)
     if (this.id === 'ana') return nextAnaLine(seen, tip)
+    if (this.id === 'guilherme') return nextGuilhermeLine(seen)
     const storyteller = STORYTELLERS[this.id]
     if (storyteller) return storyteller.next(seen, now, moments)
     return Math.floor(random() * NPC_LINES[this.id].length)

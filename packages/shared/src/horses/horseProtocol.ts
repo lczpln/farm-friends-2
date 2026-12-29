@@ -1,7 +1,8 @@
 import type { HorseId } from '../constants/horses'
 import type { Vec2 } from '../iso/vector'
-import type { HorsesState } from '../player/PlayerDoc'
+import type { EpochMs, HorsesState, PlayerDoc } from '../player/PlayerDoc'
 import type { HorseRefusal } from './horses'
+import type { StableRequest } from './stable'
 
 /** What a player asks about their horse, on every map a horse may come into. */
 export const HORSE_MSG = {
@@ -9,7 +10,9 @@ export const HORSE_MSG = {
   mount: 'horse-mount',
   /** client -> server: gets off where they are; `HorseDismount`. */
   dismount: 'horse-dismount',
-  /** server -> client: `HorseReply`, to either. */
+  /** client -> server: blows the whistle for the one that waits somewhere. */
+  whistle: 'horse-whistle',
+  /** server -> client: `HorseReply`, to each of these. */
   result: 'horse-result',
 } as const
 
@@ -18,7 +21,22 @@ export interface HorseDismount {
   towards?: Vec2
 }
 
-export type HorseAction = 'mount' | 'dismount'
+export type HorseAction = 'mount' | 'dismount' | 'whistle'
+
+/** At Guilherme's, in Vila do Sino. */
+export const STABLE_MSG = {
+  /** client -> server: `StableRequest`. */
+  ask: 'stable-ask',
+  /** server -> client: `StableReply`. */
+  result: 'stable-result',
+} as const
+
+export interface StableReply {
+  request: StableRequest
+  doc: PlayerDoc
+  serverTime: EpochMs
+  refusal?: HorseRefusal
+}
 
 /**
  * Only the horses, never the whole doc: on the farm the client may be ahead of the server with its commands, and nothing
@@ -41,4 +59,7 @@ export interface HorseView {
   x: number
   y: number
   facing: string
+  /** When it was called here (server time), 0 when it was left here; whether it came out of the stable. */
+  cameAt: number
+  fromStable: boolean
 }

@@ -152,6 +152,12 @@ const STREETS: readonly CellRect[] = [
     [25, 7],
     [25, 18],
   ]),
+  // Guilherme's stable, right of the road at the arrival: a yard of its own, where his horses come out (#888).
+  ...street([
+    [30, 27],
+    [33, 27],
+  ]),
+  { u0: 31, v0: 26, u1: 33, v1: 27 },
   // The forge's yard.
   ...street([
     [31, 18],
@@ -176,6 +182,8 @@ const BUILDINGS: readonly (readonly [piece: Placed, lot: CellRect])[] = [
   [['venda', 20.12, 13.07], { u0: 18, v0: 11, u1: 23, v1: 15 }],
   [['forja', 30, 12.4], { u0: 28, v0: 11, u1: 33, v1: 14 }],
   [['carpintaria', 17.5, 27.9], { u0: 16, v0: 26, u1: 20, v1: 30 }],
+  // The one stretch of the road with nothing on its right, a screen away from the stalls and the forge (#888).
+  [['estabulo', 31.9, 23.4], { u0: 29, v0: 22, u1: 34, v1: 25 }],
   [['casa-ana', 5.8, 23.2], { u0: 4, v0: 21, u1: 8, v1: 25 }],
   [['casa-cedinho', 2.6, 14.5], { u0: 0, v0: 13, u1: 4, v1: 17 }],
   // The chapel square: the chapel's facade (+v) opens on it, the bell tower beside.
@@ -197,7 +205,7 @@ const BUILDINGS: readonly (readonly [piece: Placed, lot: CellRect])[] = [
   [['chafariz', 19.6, 19.9], { u0: 19, v0: 19, u1: 20, v1: 20 }],
 ]
 
-/** Tio Cedinho, Tia Lurdinha and their daughter Patricia live in his house (Lucas 2026-12-24). */
+/** Tio Cedinho, Tia Lurdinha and their daughter Patricia live in his house (Lucas 2026-12-24); Guilherme sleeps by his horses. */
 const CEDINHO_DOOR = [3.1, 17.66] as const
 /** The venda's door: nobody sleeps there, it only closes for the night. */
 const SHOP_DOOR = [20.6, 16.7] as const
@@ -213,7 +221,10 @@ const NPC_SPOTS: Readonly<Record<VillageNpcId, { casa: readonly [number, number]
     cida: { casa: [31.25, 14.47], posto: [31, 15.7] },
     ana: { casa: [6.4, 26.33], posto: [6, 27.33] },
     cedinho: { casa: CEDINHO_DOOR, posto: [17.13, 31.2] },
+    guilherme: { casa: [31.8, 25.8], posto: [32.4, 26.6] },
   }
+/** Before the stable's door, beside Guilherme: his horses come out to here. */
+const STABLE_YARD = [31.2, 27.2] as const
 /** The NPCs' daily walk: a loop around the fountain, through the fair square (spawns passeio-1..). */
 const STROLL_LOOP: readonly (readonly [number, number])[] = [
   [17.6, 20.9],
@@ -285,6 +296,13 @@ const DRESSING: readonly Placed[] = [
   ['tora', 14.6, 29.6],
   ['pilha-de-lenha', 14.2, 28],
   ['fardo-de-feno', 30.4, 17.4],
+  // Around the stable's yard (#888).
+  ['fardo-de-feno', 29.5, 24.4],
+  ['balde', 30.3, 25.8],
+  ['cerca-curta', 31.5, 28.9],
+  ['cerca-curta', 32.65, 28.9],
+  ['florzinhas_g', 30.6, 28.9],
+  ['tufo_flor', 33.6, 28.6],
   ['canteiro-de-margaridas', 26.2, 4.4],
   ['canteiro-de-margaridas', 9.8, 23.4],
   ['banco', 10.9, 12.0],
@@ -309,7 +327,6 @@ const DRESSING: readonly Placed[] = [
   ['tufo_m', 15.6, 22.8],
   ['florzinhas_p', 22.8, 22.6],
   // Verges along the streets.
-  ['tufo_m', 30.3, 27.6],
   ['tufo_p', 26.6, 26.8],
   ['florzinhas_m', 24.2, 24.8],
   ['tufo_g', 15.5, 13.5],
@@ -320,7 +337,6 @@ const DRESSING: readonly Placed[] = [
   ['tufo_m', 28.8, 21.2],
   // More grass in clumps beside the verge tufts (Lucas 2026-12-10): tall grass, a flowering tuft, sparse blades.
   ['tufo_capim', 27.9, 30.5],
-  ['tufo_flor', 30.7, 27.2],
   ['tufo_ralo', 26.2, 27.2],
   ['tufo_capim', 15.1, 13.9],
   ['tufo_flor', 18.8, 16],
@@ -370,8 +386,6 @@ const TREES: readonly Placed[] = [
   ['arvore', 11.2, 18.6],
   ['arbusto', 7.6, 18.4],
   ['arbusto', 22, 26],
-  ['arbusto', 32, 24],
-  ['pinheiro', 31, 27.6],
   ['pinheiro', 17, 1.6],
   ['arvore', 19, 1.2],
   ['pinheiro', 16.6, 10],
@@ -540,6 +554,7 @@ function writeMap(): void {
     map.addSpawn(npcSpawn(npc, 'casa'), spots.casa[0] + BORDER_TILES, spots.casa[1] + BORDER_TILES)
     map.addSpawn(npcSpawn(npc, 'posto'), spots.posto[0] + BORDER_TILES, spots.posto[1] + BORDER_TILES)
   }
+  map.addSpawn(npcSpawn('guilherme', 'patio'), STABLE_YARD[0] + BORDER_TILES, STABLE_YARD[1] + BORDER_TILES)
   STROLL_LOOP.forEach(([u, v], index) => map.addSpawn(strollSpawn(index), u + BORDER_TILES, v + BORDER_TILES))
   for (const band of BORDER_BANDS) map.addCollision(band)
   map.addCollision(chapelLampFoot())

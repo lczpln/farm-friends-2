@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { CollisionGrid } from '../collision/CollisionGrid'
-import { HORSES_APART_TILES, STEP_DOWN_TILES } from '../constants/horses'
+import { CALLED_HORSE_TILES, HORSES_APART_TILES, STEP_DOWN_TILES } from '../constants/horses'
 import { fenceLines, gardenFencePieces } from '../farming/gardenFence'
 import type { Vec2 } from '../iso/vector'
-import { canHorseWait, getOff, type HorseGround } from './horseSpots'
+import { calledHorseSpot, canHorseWait, getOff, type HorseGround } from './horseSpots'
 
 const FIELD = { u: 6, v: 6 }
 const GARDEN = fenceLines(FIELD)
@@ -77,5 +77,26 @@ describe('getting off a horse (#888)', () => {
     const others = [11, 12, 13].flatMap((x) => [11, 12, 13].map((y) => ({ x, y })))
     const at = { x: 12.3, y: 12.3 }
     expect(getOff({ grid, others }, at, 'up').horse).toEqual(at)
+  })
+})
+
+describe('a called horse (#888)', () => {
+  const caller = { x: 12, y: 12 }
+
+  it('comes to a halt before whoever called it, or on another side where something stands', () => {
+    const open = calledHorseSpot({ grid: new CollisionGrid(24, 24) }, caller, 'right')
+    expect(apart(open, caller)).toBeCloseTo(CALLED_HORSE_TILES)
+    const grid = new CollisionGrid(24, 24)
+    block(grid, open.x - 0.5, open.y - 0.5, open.x + 0.5, open.y + 0.5)
+    const ground = { grid }
+    const beside = calledHorseSpot(ground, caller, 'right')
+    expect(canHorseWait(ground, beside)).toBe(true)
+    expect(apart(beside, caller)).toBeCloseTo(CALLED_HORSE_TILES)
+  })
+
+  it('waits outside the fence of the garden the farmer called it from', () => {
+    const ground = farmGround()
+    const spot = calledHorseSpot(ground, { x: GARDEN.u0 + 1.5, y: GARDEN.v0 + 1.5 }, 'down')
+    expect(canHorseWait(ground, spot)).toBe(true)
   })
 })

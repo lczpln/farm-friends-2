@@ -111,7 +111,7 @@ export function itemTables(): string[] {
       ['Horse', 'Kind', 'Level', 'Speed', 'Réis'],
       [
         ...HORSES.map(({ name, kind, nivel, speed, reis: cost }) => [name, kind, nivel, `${speed}×`, reis(cost)]),
-        ['Apito', 'brings the horse', HORSE_WHISTLE.nivel, '', reis(HORSE_WHISTLE.reis)],
+        [HORSE_WHISTLE.name, 'brings the horse', HORSE_WHISTLE.nivel, '', reis(HORSE_WHISTLE.reis)],
       ],
     ),
   )

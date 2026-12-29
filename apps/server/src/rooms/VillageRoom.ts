@@ -48,6 +48,10 @@ import {
   smeltOre,
   type SmeltPlace,
   type SmeltResultReply,
+  npcSpawn,
+  STABLE_MSG,
+  stableRequestOf,
+  type StableReply,
   isNearFishingBoard,
   isNearForgeBoard,
   orderTool,
@@ -167,6 +171,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     })
     this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.openHorses(MAP_ID.village, this.state.horses)
+    this.onMessage(STABLE_MSG.ask, (client, message) => this.onStable(client, message))
     this.setSimulationInterval(() => this.tickNpcs(), NPC_TICK_MS)
     const rehearsal = danceSpot(this.deps.maps.village)
     this.onMessage(VILLAGE_MSG.sawBow, (client) => {
@@ -453,6 +458,25 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       doc,
       refusal: refusal ?? undefined,
     } satisfies AnimalResultReply)
+  }
+
+  /** Guilherme's stable (#888): its horses come out to the yard before him, for everybody there to see. */
+  private onStable(client: SeatClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const doc = this.ownDoc(client)
+    const request = stableRequestOf(message)
+    if (!farmer || !doc || !request || !this.horses) return
+    const now = this.deps.now()
+    const atPost = this.npcs.isAtPost('guilherme', { x: farmer.x, y: farmer.y }, now)
+    const yard = this.deps.maps.village.spawns.get(npcSpawn('guilherme', 'patio'))!
+    const refusal = this.horses.askAtStable(farmer, doc, request, now, atPost, yard)
+    if (!refusal) this.deps.store.markPlayerDirty(doc.id)
+    client.send(STABLE_MSG.result, {
+      request,
+      doc,
+      serverTime: now,
+      ...(refusal && { refusal }),
+    } satisfies StableReply)
   }
 
   private onStallBuy(client: SeatClient, message: unknown, vendor: 'lurdinha' | 'patricia'): void {

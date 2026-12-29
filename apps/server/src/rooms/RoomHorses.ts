@@ -1,6 +1,10 @@
 import type { MapSchema } from '@colyseus/schema'
 import {
+  askAtStable,
+  blowWhistle,
+  calledHorseSpot,
   dismountHorse,
+  facingOfTileDelta,
   FACINGS,
   getOff,
   HORSE_REFUSAL,
@@ -11,6 +15,8 @@ import {
   PIECE_REACH_TILES,
   POSITION_SLACK_TILES,
   riddenHorse,
+  tileDirectionOf,
+  vec2,
   waitingPlace,
   type HorseGround,
   type HorsePlace,
@@ -18,7 +24,10 @@ import {
   type Location,
   type PlayerDoc,
   type PlayerId,
+  type StableRequest,
   type Vec2,
+  type EpochMs,
+  type Facing,
 } from '@ff2/shared'
 import type { GameStore } from '../store/GameStore'
 import type { FarmerState } from './FarmRoomState'
@@ -98,6 +107,30 @@ export class RoomHorses {
     this.parked.changed(doc.id)
   }
 
+  /** Whistles for the horse that waits somewhere: it comes running to beside them. */
+  whistle(farmer: FarmerState, doc: PlayerDoc, now: EpochMs): HorseRefusal | null {
+    const { map, ownerId } = this.deps
+    const isVisit = ownerId !== undefined && ownerId !== doc.id
+    const refusal = blowWhistle(doc, now, farmer.area, () => this.placeBeside(farmer, doc.id), isVisit)
+    if (!refusal) this.parked.changed(doc.id)
+    return refusal
+  }
+
+  /** Asks Guilherme for something; `yard` is the place before him, where a horse comes out to. */
+  askAtStable(
+    farmer: FarmerState,
+    doc: PlayerDoc,
+    request: StableRequest,
+    now: EpochMs,
+    atPost: boolean,
+    yard: Vec2,
+  ): HorseRefusal | null {
+    const spot = nearestHorseSpot(this.groundFor(doc.id), yard)
+    const refusal = askAtStable(doc, request, now, atPost, this.placeAt(spot, farmer, facingTo(farmer, spot)))
+    if (!refusal) this.parked.changed(doc.id)
+    return refusal
+  }
+
   /** The ground may have changed: a horse where something stands now steps off, as farmers do. */
   refresh(): void {
     const { shown, store, map } = this.deps
@@ -119,7 +152,16 @@ export class RoomHorses {
     const { shown, find, ground } = this.deps
     const place = waitingPlace(doc)!
     const { x, y } = nearestHorseSpot(ground(), find(place))
-    const view = { horse: doc.horses.out!.horse, owner: place.owner, x, y, facing: place.facing }
+    const { owner, facing, came } = place
+    const view = {
+      horse: doc.horses.out!.horse,
+      owner,
+      x,
+      y,
+      facing,
+      cameAt: came?.at ?? 0,
+      fromStable: came?.fromStable ?? false,
+    }
     const current = shown.get(doc.id)
     // Assigning equal values sends nothing.
     if (current) Object.assign(current, view)
@@ -145,11 +187,28 @@ export class RoomHorses {
     return { ...this.deps.ground(), others }
   }
 
-  private placeAt(at: Vec2, farmer: FarmerState): HorsePlace {
-    return { ...this.deps.keep(at), facing: facingOf(farmer), owner: farmer.name }
+  /** Beside whoever calls a horse, which looks at them. */
+  private placeBeside(farmer: FarmerState, ownerId: PlayerId): HorsePlace {
+    const spot = calledHorseSpot(this.groundFor(ownerId), farmer, facingOf(farmer))
+    return this.placeAt(spot, farmer, facingTo(farmer, spot))
+  }
+
+  private placeAt(at: Vec2, farmer: FarmerState, facing = facingOf(farmer)): HorsePlace {
+    return { ...this.deps.keep(at), facing, owner: farmer.name }
   }
 }
 
-function facingOf({ facing }: FarmerState) {
+function facingOf({ facing }: FarmerState): Facing {
   return isFacing(facing) ? facing : FACINGS[0]
+}
+
+/** A point before a farmer, for what they do turned that way. */
+export function aheadOf(farmer: FarmerState): Vec2 {
+  const { x, y } = tileDirectionOf(facingOf(farmer), vec2())
+  return vec2(farmer.x + x, farmer.y + y)
+}
+
+/** The way from `from` to a farmer. */
+function facingTo(farmer: FarmerState, from: Vec2): Facing {
+  return facingOfTileDelta(farmer.x - from.x, farmer.y - from.y, facingOf(farmer))
 }

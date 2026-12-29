@@ -152,6 +152,12 @@ export class HorseFigure {
     if (this.frames) this.listen(area)
   }
 
+  /** Nobody taps it any more. */
+  stopTaps(): void {
+    this.taps = undefined
+    this.body.disableInteractive()
+  }
+
   private listen({ halfWidth, height, below }: TapArea): void {
     const { displayOriginX: x, displayOriginY: y } = this.body
     const box = new Phaser.Geom.Rectangle(x - halfWidth, y - height, 2 * halfWidth, height + below)
@@ -164,6 +170,11 @@ export class HorseFigure {
     this.body.setScale(scale)
     this.front.setScale(scale)
     this.shadow.scaleFoot(scale * HORSE_SHADOW_SCALE)
+  }
+
+  /** Fades it, its shadow under it all the same: it is gone the next moment. */
+  setAlpha(alpha: number): void {
+    this.body.setAlpha(alpha)
   }
 
   /** Whether somebody sits on it: what passes in front of them is drawn. */

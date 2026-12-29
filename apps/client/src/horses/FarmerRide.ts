@@ -143,10 +143,14 @@ export class FarmerRide {
     this.agreeWithRoom()
   }
 
-  private answered({ horses, refusal, x, y }: HorseReply): void {
-    const { store } = this.parts
+  private answered({ action, horses, refusal, x, y }: HorseReply): void {
+    const { store, denied } = this.parts
     store.doc.horses = horses
     store.changed()
+    if (action === 'whistle') {
+      if (refusal) denied()
+      return
+    }
     this.settlesAt = refusal ? 0 : performance.now() + RIDE_ANSWER.settlesMs
     if (refusal) {
       this.next = undefined

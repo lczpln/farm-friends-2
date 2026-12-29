@@ -1,5 +1,7 @@
 export * from './horses'
 export * from './horsePlaces'
+export * from './stable'
+export * from './whistle'
 export * from './horseSpots'
 export * from './horseProtocol'
 export * from './onFoot'

@@ -6,6 +6,7 @@ import {
   farmOfGateDoor,
   GroundTileset,
   loadTiledMap,
+  MAP_ID,
   readGround,
   TRAIL_GATE_KIND,
   TRAIL_MAP,
@@ -58,7 +59,7 @@ import { EFFECT } from '../constants/effects'
 import { createBagView } from '../farm/bagViews'
 import { GearSwitch } from '../fishing/GearSwitch'
 import { WorkEffects } from '../farm/WorkEffects'
-import { SceneHorses } from '../horses/SceneHorses'
+import { SceneHorses, whistleOf } from '../horses/SceneHorses'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
@@ -419,13 +420,11 @@ export class TrailScene extends Phaser.Scene {
     this.bag = new BagPanel(
       this,
       [
-        createBagView(
-          this.store.doc,
-          undefined,
-          (id) => this.gear.equip(id),
-          undefined,
-          (level, seedId) => this.toast.show(SHOP_TEXT.plantLocked(level), seedId),
-        ),
+        createBagView(this.store.doc, {
+          equip: (id) => this.gear.equip(id),
+          onLockedSeed: (level, seedId) => this.toast.show(SHOP_TEXT.plantLocked(level), seedId),
+          whistle: whistleOf(() => this.horses),
+        }),
       ],
       (id) => this.audio.play(id),
       this.store,
@@ -493,7 +492,10 @@ export class TrailScene extends Phaser.Scene {
       terrain: ground,
       ground: () => ({ grid: this.map.collision }),
       report: () => this.reporter.tell(this.player.position, this.player.facing),
-      denied: () => this.audio.play(SOUND.denied),
+      audio: this.audio,
+      bag: this.bag,
+      map: this.map,
+      area: MAP_ID.trail,
     })
     this.gateOpening = new GateOpening(
       this,

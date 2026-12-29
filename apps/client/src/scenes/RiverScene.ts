@@ -59,7 +59,7 @@ import { heldToolsKey } from '../entities/heldTools'
 import { Player } from '../entities/Player'
 import { createBagView } from '../farm/bagViews'
 import { tellGear } from '../fishing/GearSwitch'
-import { SceneHorses } from '../horses/SceneHorses'
+import { SceneHorses, whistleOf } from '../horses/SceneHorses'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
@@ -437,7 +437,12 @@ export class RiverScene extends Phaser.Scene {
     this.hud.updateTheftNews(this.store.now())
     this.bag = new BagPanel(
       this,
-      [createBagView(this.store.doc, undefined, clinic ? undefined : (id) => this.equipGear(id))],
+      [
+        createBagView(this.store.doc, {
+          ...(!clinic && { equip: (id) => this.equipGear(id) }),
+          whistle: whistleOf(() => this.horses),
+        }),
+      ],
       (id) => this.audio.play(id),
       this.store,
       fishingBusy,
@@ -486,7 +491,10 @@ export class RiverScene extends Phaser.Scene {
             terrain: ground,
             ground: () => ({ grid: this.map.collision }),
             report: () => this.reportPosition(),
-            denied: () => this.audio.play(SOUND.denied),
+            audio: this.audio,
+            bag: this.bag,
+            map: this.map,
+            area: MAP_ID.river,
           })
         : undefined
     this.farmerPin = new FarmerPin(

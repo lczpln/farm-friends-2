@@ -1,5 +1,11 @@
 import type { CollisionGrid } from '../collision/CollisionGrid'
-import { HORSE_HALF_SIZE_TILES, HORSE_WALK_OFF_TILES, HORSES_APART_TILES, STEP_DOWN_TILES } from '../constants/horses'
+import {
+  CALLED_HORSE_TILES,
+  HORSE_HALF_SIZE_TILES,
+  HORSE_WALK_OFF_TILES,
+  HORSES_APART_TILES,
+  STEP_DOWN_TILES,
+} from '../constants/horses'
 import type { FenceLines } from '../farming/gardenFence'
 import { tileDirectionOf, turnedFacing, type Facing } from '../iso/facing'
 import { vec2, type Vec2 } from '../iso/vector'
@@ -23,6 +29,7 @@ export interface GotOff {
 
 const QUARTER_TURN = 2
 const HALF_TURN = 4
+const SIDES_FROM_THE_FRONT = [0, 1, -1, 2, -2, 3, -3, HALF_TURN] as const
 
 /** Whether a horse may be left at this point of the ground. */
 export function canHorseWait({ grid, gardens = [], others = [] }: HorseGround, { x, y }: Vec2): boolean {
@@ -37,6 +44,16 @@ export function nearestHorseSpot(ground: HorseGround, from: Vec2): Vec2 {
   if (canHorseWait(ground, from)) return vec2(from.x, from.y)
   const found = nearestWalkable(ground.grid, from, HORSE_WALK_OFF_TILES, (at) => canHorseWait(ground, at))
   return found ?? vec2(from.x, from.y)
+}
+
+/** Where a called horse comes to a halt: before whoever called it, else on another side of them, else the nearest place. */
+export function calledHorseSpot(ground: HorseGround, caller: Vec2, facing: Facing): Vec2 {
+  for (const eighths of SIDES_FROM_THE_FRONT) {
+    const direction = tileDirectionOf(turnedFacing(facing, eighths), vec2())
+    const at = vec2(caller.x + direction.x * CALLED_HORSE_TILES, caller.y + direction.y * CALLED_HORSE_TILES)
+    if (canHorseWait(ground, at) && isLineClear(ground.grid, caller, at)) return at
+  }
+  return nearestHorseSpot(ground, caller)
 }
 
 /**

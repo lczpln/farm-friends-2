@@ -82,7 +82,8 @@ import { heldToolsKey } from '../entities/heldTools'
 import { SHOP_TEXT } from '../constants/shop'
 import { createBagView } from '../farm/bagViews'
 import { GearSwitch } from '../fishing/GearSwitch'
-import { SceneHorses } from '../horses/SceneHorses'
+import { SceneHorses, whistleOf } from '../horses/SceneHorses'
+import { GuilhermeStable } from '../village/GuilhermeStable'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
@@ -181,6 +182,7 @@ export class VillageScene extends Phaser.Scene {
   private walker: WorldWalker | undefined
   private reporter!: PositionReporter
   private horses: SceneHorses | undefined
+  private guilherme!: GuilhermeStable
   private remote!: RemoteFarmers
   private voice!: SceneVoice
   private interactions!: Interactions
@@ -451,13 +453,11 @@ export class VillageScene extends Phaser.Scene {
     this.bag = new BagPanel(
       this,
       [
-        createBagView(
-          this.store.doc,
-          undefined,
-          (id) => this.gear.equip(id),
-          undefined,
-          (level, seedId) => this.toast.show(SHOP_TEXT.plantLocked(level), seedId),
-        ),
+        createBagView(this.store.doc, {
+          equip: (id) => this.gear.equip(id),
+          onLockedSeed: (level, seedId) => this.toast.show(SHOP_TEXT.plantLocked(level), seedId),
+          whistle: whistleOf(() => this.horses),
+        }),
       ],
       (id) => this.audio.play(id),
       this.store,
@@ -514,6 +514,11 @@ export class VillageScene extends Phaser.Scene {
     this.stall = new LurdinhaStall(trade)
     this.patricia = new PatriciaShop(trade, this.talk)
     void this.patricia.load()
+    this.guilherme = new GuilhermeStable({
+      shop,
+      talk: this.talk,
+      offSaddle: (run) => (this.horses ? this.horses.offSaddle(run) : run()),
+    })
     const fairIndex = this.map.pieces.findIndex((piece) => piece.piece === VILLAGE_PIECE.fair)
     const fairImage = pieceImages[fairIndex]
     this.fair = fairImage ? new FairStall(shop, fairImage, this.map.pieces[fairIndex]!) : undefined
@@ -594,7 +599,11 @@ export class VillageScene extends Phaser.Scene {
       terrain: ground,
       ground: () => ({ grid: this.map.collision }),
       report: () => this.reporter.tell(this.player.position, this.player.facing),
-      denied: () => this.audio.play(SOUND.denied),
+      audio: this.audio,
+      bag: this.bag,
+      map: this.map,
+      area: MAP_ID.village,
+      stable: this.map.spawns.get(npcSpawn('guilherme', 'casa')),
     })
     const fountain = this.map.pieces.findIndex((piece) => piece.piece === VILLAGE_PIECE.fountain)
     this.fountainStory =
@@ -984,7 +993,9 @@ export class VillageScene extends Phaser.Scene {
       else if (action === ACTION.stallSeeds) this.stall.openSeeds()
       else if (action === ACTION.forge) this.forge.open()
       else if (action === ACTION.repairs) this.carpentry.open()
+      else if (action === ACTION.stable) this.guilherme.open()
     }
+    if (action === ACTION.stable) void this.guilherme.load()
     const place = { position: at, reach: NPC_TALK_REACH_TILES, gap: NPC_TALK_STAND_TILES }
     if (!this.walker.walkBeside(place, arrive)) arrive()
   }

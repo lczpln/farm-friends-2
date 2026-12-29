@@ -1,4 +1,4 @@
-import { atDensity, HORSE_ID, type HorseId } from '@ff2/shared'
+import { atDensity, HORSE_ID, HORSE_REFUSAL, type HorseId, type HorseRefusal } from '@ff2/shared'
 import { CHARACTER_CYCLE, type CharacterCycle } from './character'
 import { BUBBLE_ARC_RADIUS } from './interaction'
 
@@ -26,9 +26,10 @@ export interface HorseLook {
 
 export const HORSE_LOOK: Readonly<Record<HorseId, HorseLook>> = {
   [HORSE_ID.pony]: { sheet: 'personagem_robson', gait: CHARACTER_CYCLE.trot, head: atDensity(24) },
-  [HORSE_ID.colt]: { sheet: 'personagem_robson', gait: CHARACTER_CYCLE.gallop, head: atDensity(24) },
-  [HORSE_ID.mangalarga]: { sheet: 'personagem_robson', gait: CHARACTER_CYCLE.trot, head: atDensity(24) },
-  [HORSE_ID.quarterHorse]: { sheet: 'personagem_robson', gait: CHARACTER_CYCLE.gallop, head: atDensity(24) },
+  [HORSE_ID.colt]: { sheet: 'personagem_cleiton', gait: CHARACTER_CYCLE.gallop, head: atDensity(27) },
+  // His gait is so smooth that whoever rides him sits still.
+  [HORSE_ID.mangalarga]: { sheet: 'personagem_jurandir', gait: CHARACTER_CYCLE.astride, head: atDensity(30) },
+  [HORSE_ID.quarterHorse]: { sheet: 'personagem_wanderlei', gait: CHARACTER_CYCLE.gallop, head: atDensity(30) },
 }
 
 /** What a figure that may ride plays, besides standing and walking. */
@@ -84,6 +85,77 @@ export const HORSE_TAKEN_MS = 1000
 
 /** A horse this near its place just stands there: it does not take a step to it (tiles). */
 export const HORSE_SETTLES_TILES = 0.15
+
+/** The farmer blows the whistle, the cycle `apitar`: how long it takes and when its two notes sound. */
+export const WHISTLE_BLOW = { ms: 830, notesMs: [200, 480] } as const
+
+/** The whistle in the Bolsa: what it does, or why it brings no horse now. */
+export const WHISTLE_TEXT = {
+  blow: 'Apitar',
+  use: ['Chama', 'seu cavalo'],
+  notAGift: 'O apito é só seu',
+  lock: {
+    [HORSE_REFUSAL.noHorsesHere]: ['Cavalo não', 'entra aqui'],
+    [HORSE_REFUSAL.noHorse]: ['Você não tem', 'cavalo ainda'],
+    [HORSE_REFUSAL.horseInStable]: ['Está com', 'o Guilherme'],
+    [HORSE_REFUSAL.alreadyRiding]: ['Ele já está', 'com você'],
+  } as Partial<Record<HorseRefusal, readonly string[]>>,
+} as const
+
+/** Guilherme's shop. */
+export const STABLE_TEXT = {
+  tab: 'Cavalos',
+  heading: 'Estábulo do Guilherme',
+  empty: 'Sem cavalos',
+  /** What is done with a horse of one's own: out of the stable, from another map, back into it. */
+  take: 'Pegar',
+  call: 'Chamar',
+  leave: 'Deixar',
+  owned: 'Já é seu',
+  whistle: 'CHAMA SEU CAVALO',
+  speed: (times: number) => `${String(times).replace('.', ',')}x mais rápido`,
+  /** Where one of their own is now. */
+  inStable: 'Está no estábulo',
+  withYou: 'Está com você',
+  waits: 'Está esperando',
+  hint: {
+    [HORSE_ID.pony]: 'Pequeno e veloz',
+    [HORSE_ID.colt]: 'Não para quieto',
+    [HORSE_ID.mangalarga]: 'Macio de montar',
+    [HORSE_ID.quarterHorse]: 'Corre feito vento',
+  } satisfies Record<HorseId, string>,
+  whistleHint: 'De longe se ouve',
+  refused: 'O Guilherme não ouviu direito',
+} as const
+
+/** The horses' pictures in his shop: this way round, this much of their size. */
+export const STABLE_PICTURE = {
+  frame: `${HORSE_CYCLE.idle}-down-right 0`,
+  scale: {
+    [HORSE_ID.pony]: 0.66,
+    [HORSE_ID.colt]: 0.6,
+    [HORSE_ID.mangalarga]: 0.56,
+    [HORSE_ID.quarterHorse]: 0.54,
+  } satisfies Record<HorseId, number>,
+  /** Until they are loaded. */
+  icon: 'cavalo',
+} as const
+
+/** A called horse comes running, for everybody there to see. */
+export const RUN_UP = {
+  /** It is seen for this much of its way at most (tiles), and gets there within this time however far that is. */
+  maxTiles: 24,
+  withinMs: 3400,
+  /** It starts this far out of the view (px): a whole horse. */
+  beyondView: atDensity(30),
+  /** How often its way is looked at for where it comes into view (tiles). */
+  lookEvery: 0.5,
+  /** Whoever comes to the map this long after the call finds it standing there. */
+  isNewsMs: 6000,
+} as const
+
+/** One that is called away or left with Guilherme runs off: this far (tiles), fading over the last of it. */
+export const RUN_OFF = { tiles: 7, fadesOver: 1.6 } as const
 
 /** Bubbles about a horse or its rider open from here over their head, so none covers a face (px). */
 export const BUBBLES_OVER_HEAD_PX = BUBBLE_ARC_RADIUS - atDensity(20)

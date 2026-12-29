@@ -13,6 +13,7 @@ export const NPC_HOME_PIECE: Readonly<Record<string, VillageNpcId>> = {
   carpintaria: 'cedinho',
   'casa-ana': 'ana',
   'casa-cedinho': 'cedinho',
+  estabulo: 'guilherme',
 }
 /** The speech box sits over the whole HUD and the Bolsa (whose layers reach UI_DEPTH + 31): a tap on it moves on. */
 export const NPC_TALK_DEPTH_OVER_UI = 40
@@ -45,6 +46,7 @@ export const NPC_HEAD_ABOVE_FOOT = { homem: 41, mulher: 39 } as const
 /** Worn items that raise the head's top, and by how much (art px, measured on the 2x sheets). */
 export const NPC_HAT_CROWN: Readonly<Record<string, number>> = {
   chapeu: 5,
+  'chapeu-desfiado': 8,
   'chapeu-pescador': 4,
   boina: 1,
   bone: 1,
@@ -89,6 +91,7 @@ export const CLOSED_PLAQUE_NAIL: Readonly<Partial<Record<VillageNpcId, { x: numb
   cida: { x: -3, y: -84 },
   cedinho: { x: 10, y: -110 }, // on the porch beam, between the two lights
   ana: { x: 11, y: -106 },
+  guilherme: { x: 38, y: -70 }, // under the horseshoe over the stable's door
 }
 export const CLOSED_PLAQUE_TEXT = 'Fechado'
 
@@ -121,6 +124,7 @@ export const NPC_ACTIONS: Partial<Record<VillageNpcId, readonly ActionId[]>> = {
   lurdinha: [ACTION.talk, ACTION.stallSell, ACTION.stallSeeds],
   cida: [ACTION.talk, ACTION.forge],
   cedinho: [ACTION.forecast, ACTION.talk, ACTION.repairs],
+  guilherme: [ACTION.talk, ACTION.stable],
 }
 
 /**

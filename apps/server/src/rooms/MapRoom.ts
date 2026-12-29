@@ -1,6 +1,7 @@
 import { CloseCode, Deferred, Room, type Client } from '@colyseus/core'
 import type { MapSchema } from '@colyseus/schema'
 import {
+  DEED,
   canHorseEnter,
   FACINGS,
   equipFishingGear,
@@ -41,7 +42,7 @@ import { FarmerState } from './FarmRoomState'
 import type { HorseState } from './HorseState'
 import { parkedHorsesOf } from './parkedHorses'
 import { seatClosed, seatOpened } from './presence'
-import { RoomHorses } from './RoomHorses'
+import { aheadOf, RoomHorses } from './RoomHorses'
 import { applyMove, isFreeSpot, isRecord, nearestFreeSpot, type StepResult } from './walking'
 
 /** Who holds a seat, decided by the HTTP route from the session (never by the client). */
@@ -117,6 +118,13 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
     )
     this.onMessage(HORSE_MSG.dismount, (client, message) =>
       this.onHorse(client, 'dismount', (horses, farmer, doc) => horses.dismount(farmer, doc, towardsOf(message))),
+    )
+    this.onMessage(HORSE_MSG.whistle, (client) =>
+      this.onHorse(client, 'whistle', (horses, farmer, doc) => {
+        const refusal = horses.whistle(farmer, doc, this.deps.now())
+        if (!refusal) this.showDeed(client, { action: DEED.whistle, at: aheadOf(farmer) })
+        return refusal
+      }),
     )
   }
 
@@ -438,7 +446,7 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
     if (!seat || !farmer || seat.replaced || seat.traveled || !this.canAct(client)) return
     const doc = this.deps.store.getPlayer(seat.auth.playerId)
     if (!doc) return
-    const refusal = this.horses ? run(this.horses, farmer, doc) : HORSE_REFUSAL.noHorse
+    const refusal = this.horses ? run(this.horses, farmer, doc) : HORSE_REFUSAL.noHorsesHere
     if (!refusal) {
       this.keepPlace(client)
       if (action === 'mount') this.mounted(client)

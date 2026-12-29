@@ -1048,7 +1048,8 @@
       "verde-escuro",
       "caqui",
       "couro",
-      "marrom"
+      "marrom",
+      "flanela"
      ],
      "atlas": "personagens/mulher/camisa-xadrez.png",
      "sheet": "personagens/mulher/camisa-xadrez.json"

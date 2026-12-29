@@ -1,4 +1,6 @@
+import { HORSE_ID, type HorseId } from '../constants/horses'
 import type { ForgeTool } from '../constants/tools'
+import { horseSheet } from '../horses/horses'
 import { itemInfo } from '../items'
 import type { Letter, Parcel } from '../player/PlayerDoc'
 import { forgedToolName } from '../village/toolNames'
@@ -18,9 +20,16 @@ export const LETTER_NEWS = {
   news: 'Tenho novidade: {lista}.',
   sneeze: 'Atchim!',
   animals: 'Desculpa. Tenho {lista} boas na banca, viu? Passa lá!',
+  horses: 'Iiirrrí! Tem {lista} te esperando no estábulo, bicho!',
   and: ' e ',
   plainLine: 'Uma carta pra você.',
 } as const
+
+/** "o pônei Robson". */
+function horseName(id: HorseId): string {
+  const { kind, name } = horseSheet(id)
+  return `o ${kind.toLowerCase()} ${name}`
+}
 
 const UNLOCK_NAMES: Readonly<Record<BuildingUnlock, string>> = {
   [UNLOCK.mina]: 'a entrada da mina',
@@ -52,6 +61,11 @@ const UNLOCK_NAMES: Readonly<Record<BuildingUnlock, string>> = {
   [UNLOCK.celeiro12]: 'a ampliação do celeiro para 12 baias',
   [UNLOCK.casinha]: 'a casinha do cachorro',
   [UNLOCK.cozinha]: 'a cozinha da casa',
+  [UNLOCK.ponei]: horseName(HORSE_ID.pony),
+  [UNLOCK.potro]: horseName(HORSE_ID.colt),
+  [UNLOCK.mangalarga]: horseName(HORSE_ID.mangalarga),
+  [UNLOCK.quartoDeMilha]: horseName(HORSE_ID.quarterHorse),
+  [UNLOCK.apito]: 'um apito que chama o cavalo',
 }
 
 /** What an unlock is called inside a sentence. */
@@ -94,6 +108,7 @@ export function letterNews(letter: LetterNews): string {
   if (letter.unlocks.length === 0) return LETTER_NEWS.plainLine
   const list = joinNews(letter.unlocks.map(unlockName))
   if (letter.from === VILLAGE_NPC.patricia) return LETTER_NEWS.animals.replace('{lista}', list)
+  if (letter.from === VILLAGE_NPC.guilherme) return LETTER_NEWS.horses.replace('{lista}', list)
   if (letter.from === VILLAGE_NPC.cida) {
     const tools: string[] = []
     const recipes: string[] = []

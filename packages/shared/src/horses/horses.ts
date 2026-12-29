@@ -2,8 +2,6 @@ import { HORSES, type HorseId, type HorseSheet } from '../constants/horses'
 import { WALK_SPEED_TILES_PER_SECOND } from '../constants/movement'
 import { FARM_REFUSAL } from '../farming/plots'
 import type { EpochMs, HorsePlace, PlayerDoc } from '../player/PlayerDoc'
-import { shopPriceFor } from '../social/reputation'
-import { isStallOpenAt } from '../village/stall'
 
 /**
  * A player's horses (#888). One is out of Guilherme's stable at a time: ridden, or waiting where the player got off.
@@ -20,6 +18,13 @@ export const HORSE_REFUSAL = {
   onHorse: 'on-horse',
   horseOwned: 'horse-owned',
   horseNotOwned: 'horse-not-owned',
+  /** Every horse of theirs is with Guilherme: he is who brings one. */
+  horseInStable: 'horse-in-stable',
+  /** No horse comes to where they are. */
+  noHorsesHere: 'no-horses-here',
+  noWhistle: 'no-whistle',
+  whistleOwned: 'whistle-owned',
+  bagFull: FARM_REFUSAL.bagFull,
   stallClosed: FARM_REFUSAL.stallClosed,
   locked: FARM_REFUSAL.locked,
   notEnoughMoney: FARM_REFUSAL.notEnoughMoney,
@@ -51,50 +56,10 @@ export function waitingPlace({ horses: { out } }: Pick<PlayerDoc, 'horses'>): Ho
   return out?.at ?? undefined
 }
 
-// --- Guilherme's shop -------------------------------------------------------------------------------------------------
-
-/** Why this horse can't be bought now, for the shop's plank and the server alike. */
-export function horseBuyBlock(doc: PlayerDoc, id: HorseId, now: EpochMs): HorseRefusal | null {
-  const { nivel, reis } = horseSheet(id)
-  if (doc.horses.owned.includes(id)) return HORSE_REFUSAL.horseOwned
-  if (doc.progress.level < nivel) return HORSE_REFUSAL.locked
-  if (doc.wallet.reis < shopPriceFor(doc, reis, now)) return HORSE_REFUSAL.notEnoughMoney
-  return null
-}
-
-/** Buys a horse, which comes out to `stable` (the place before Guilherme's) for its new owner to get on. */
-export function buyHorse(
-  doc: PlayerDoc,
-  id: HorseId,
-  now: EpochMs,
-  atPost: boolean,
-  stable: HorsePlace,
-): HorseRefusal | null {
-  if (!atPost || !isStallOpenAt(now)) return HORSE_REFUSAL.stallClosed
-  const block = horseBuyBlock(doc, id, now)
-  if (block) return block
-  doc.wallet.reis -= shopPriceFor(doc, horseSheet(id).reis, now)
-  doc.horses.owned.push(id)
-  doc.horses.out = { horse: id, at: { ...stable } }
-  return null
-}
-
-/**
- * Guilherme brings one of the player's horses to `stable`, from the stable or from wherever it waits. The one that was
- * out, near or far, goes back to the stable by itself.
- */
-export function takeHorse(
-  doc: PlayerDoc,
-  id: HorseId,
-  now: EpochMs,
-  atPost: boolean,
-  stable: HorsePlace,
-): HorseRefusal | null {
-  if (!atPost || !isStallOpenAt(now)) return HORSE_REFUSAL.stallClosed
-  if (!doc.horses.owned.includes(id)) return HORSE_REFUSAL.horseNotOwned
-  if (riddenHorse(doc) === id) return HORSE_REFUSAL.alreadyRiding
-  doc.horses.out = { horse: id, at: { ...stable } }
-  return null
+/** Where a horse that somebody called comes to wait. */
+export function callHorse(doc: PlayerDoc, horse: HorseId, to: HorsePlace, now: EpochMs): void {
+  const fromStable = doc.horses.out?.horse !== horse
+  doc.horses.out = { horse, at: { ...to, came: { at: now, fromStable } } }
 }
 
 /** The horse that is out goes back to Guilherme's stable. */

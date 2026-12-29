@@ -15,7 +15,7 @@ it('shows the grown tree on saplings and keeps the usual fruit price in the same
   addItem(doc.inventory, 'muda-parreira', 1)
   addItem(doc.inventory, 'fruta-uva', 2)
   const hold = vi.fn()
-  const view = createBagView(doc, hold)
+  const view = createBagView(doc, { holdSeed: hold })
   const sapling = view.entries().find((e) => e.itemId === 'muda-parreira')!
   const fruit = view.entries().find((e) => e.itemId === 'fruta-uva')!
   expect(sapling.previewFrame).toBe('parreira')

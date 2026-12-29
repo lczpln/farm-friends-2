@@ -32,6 +32,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_cleiton",
+    "textureURL": "personagens/cleiton.png",
+    "atlasURL": "personagens/cleiton.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_et-bilu",
     "textureURL": "personagens/et-bilu.png",
     "atlasURL": "personagens/et-bilu.json"
@@ -50,6 +56,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_jurandir",
+    "textureURL": "personagens/jurandir.png",
+    "atlasURL": "personagens/jurandir.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_lobisomem",
     "textureURL": "personagens/lobisomem.png",
     "atlasURL": "personagens/lobisomem.json"
@@ -65,6 +77,12 @@
     "key": "personagem_vaca",
     "textureURL": "personagens/vaca.png",
     "atlasURL": "personagens/vaca.json"
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_wanderlei",
+    "textureURL": "personagens/wanderlei.png",
+    "atlasURL": "personagens/wanderlei.json"
    },
    {
     "type": "aseprite",
@@ -550,7 +568,8 @@
       "verde-escuro",
       "caqui",
       "couro",
-      "marrom"
+      "marrom",
+      "flanela"
      ]
     }
    },
@@ -1468,6 +1487,26 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__flanela",
+    "textureURL": "personagens/homem/flanela.png",
+    "atlasURL": "personagens/homem/flanela.json",
+    "painted": {
+     "character": "homem",
+     "item": "flanela",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__jaleco-wilso",
     "textureURL": "personagens/homem/jaleco-wilso.png",
     "atlasURL": "personagens/homem/jaleco-wilso.json",
@@ -1568,6 +1607,26 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_homem__sobrancelhas",
+    "textureURL": "personagens/homem/sobrancelhas.png",
+    "atlasURL": "personagens/homem/sobrancelhas.json",
+    "painted": {
+     "character": "homem",
+     "item": "sobrancelhas",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_homem__barba",
     "textureURL": "personagens/homem/barba.png",
     "atlasURL": "personagens/homem/barba.json",
@@ -1617,6 +1676,26 @@
       "preto",
       "castanho-claro",
       "branco"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__barba-rala",
+    "textureURL": "personagens/homem/barba-rala.png",
+    "atlasURL": "personagens/homem/barba-rala.json",
+    "painted": {
+     "character": "homem",
+     "item": "barba-rala",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null
      ]
     }
    },
@@ -1833,6 +1912,26 @@
      "variants": [
       "branca",
       "rosa"
+     ]
+    }
+   },
+   {
+    "type": "aseprite",
+    "key": "personagem_homem__chapeu-desfiado",
+    "textureURL": "personagens/homem/chapeu-desfiado.png",
+    "atlasURL": "personagens/homem/chapeu-desfiado.json",
+    "painted": {
+     "character": "homem",
+     "item": "chapeu-desfiado",
+     "skins": [
+      null,
+      "morena",
+      "escura",
+      "clara",
+      "retinta"
+     ],
+     "variants": [
+      null
      ]
     }
    },
@@ -2569,7 +2668,8 @@
       "verde-escuro",
       "caqui",
       "couro",
-      "marrom"
+      "marrom",
+      "flanela"
      ]
     }
    },

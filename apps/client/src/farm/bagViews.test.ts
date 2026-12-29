@@ -67,7 +67,7 @@ describe('Decoração in the Bolsa (#280)', () => {
       addItem(doc.inventory, id, 1)
       const entry = stackEntries(doc.inventory).find((item) => item.itemId === id)!
       expect(isSellable(entry)).toBe(false)
-      const bag = createBagView(doc, undefined, undefined, () => ({ label: 'Colocar', run: () => {} }))
+      const bag = createBagView(doc, { place: () => ({ label: 'Colocar', run: () => {} }) })
       for (const area of ['trilha', 'vila'] as const) {
         doc.location.mapId = area
         expect(bag.actionOf?.(entry)).toMatchObject({ locked: true, disabled: true })
@@ -97,7 +97,7 @@ it('keeps planting one tap away while offering catalogue facts only for crop see
   })
   giveStarterKit(doc)
   const held: string[] = []
-  const bag = createBagView(doc, (id) => held.push(id))
+  const bag = createBagView(doc, { holdSeed: (id) => held.push(id) })
   expect(bag.cropOfSeed?.('semente-rabanete')).toMatchObject({
     growMs: 120000,
     climate: { minC: 12, maxC: 26 },
@@ -180,13 +180,10 @@ it('shows padlock and required level for gifted seeds above player level, then u
   addItem(doc.inventory, 'semente-cenoura', 1)
   const held: string[] = []
   const lockedTaps: Array<[number, string]> = []
-  const bag = createBagView(
-    doc,
-    (id) => held.push(id),
-    undefined,
-    undefined,
-    (level, seedId) => lockedTaps.push([level, seedId]),
-  )
+  const bag = createBagView(doc, {
+    holdSeed: (id) => held.push(id),
+    onLockedSeed: (level, seedId) => lockedTaps.push([level, seedId]),
+  })
 
   const melon = bag.entries().find((e) => e.itemId === 'semente-melancia')!
   const carrot = bag.entries().find((e) => e.itemId === 'semente-cenoura')!
