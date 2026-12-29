@@ -218,6 +218,8 @@ export const ENERGY = {
   sleep: (times: string): string =>
     `Para recuperar mais depressa, entre em casa, toque na esteira e escolha Dormir. A energia volta ${times} mais rápido — e continua recuperando mesmo com o jogo fechado.`,
   eat: 'Comer um prato também devolve energia, na hora. Veja como fazer e quanto cada um recupera em ',
+  acupuncture: (energy: number): string =>
+    `Se tiver pressa, a acupuntura do Wilso devolve ${energy} de energia por dia. Veja quanto custa em `,
   cast: (energy: number): string => `Cada lançamento da vara de pescar gasta ${energy} de energia.`,
   costs: (till: number, plant: number, water: number, harvest: number): string =>
     harvest === 0
@@ -564,6 +566,17 @@ export const VILLAGE = {
   goalName: { capela: 'Capela', torre: 'Torre do sino', coreto: 'Coreto' } as Record<string, string>,
   goldenBook: (first: string): string =>
     `Quem soma ${first} ou mais em doações entra no Livro de Ouro da capela. Continue doando para subir de faixa.`,
+  clinicTitle: 'Clínica do Wilso',
+  clinicSearch: 'acupuntura agulha médico doutor clínica hospital cansado cansaço recuperar energia',
+  clinic: {
+    how: 'Entre na clínica, toque no Wilso e escolha Acupuntura. Ele atende a qualquer hora.',
+    gives: (energy: number): string =>
+      `Uma sessão devolve ${energy} de energia na hora. É uma por dia, e a próxima libera à meia-noite.`,
+    fits: 'Ele só atende se a energia toda couber na sua barra, para você não pagar por ponto perdido.',
+    worth: (share: string): string =>
+      `O preço acompanha o seu nível: é cerca de ${share} do que essa energia rende plantando a semente mais nova que você já pode comprar. Compensa para quem vai plantar. Para pescar ou minerar, costuma sair mais caro do que rende.`,
+  },
+  clinicHead: ['A partir do nível', 'Sessão'],
   whoTitle: 'Quem é quem',
   whoHead: ['Quem', 'O que faz'],
   daniloName: 'Danilo',
@@ -576,6 +589,9 @@ export const VILLAGE = {
     cedinho:
       'Marido da Tia Lurdinha. Aposentou, mas não para quieto: vive de café e faz a própria cerveja. Na carpintaria, faz obras, reforma a sua casa, vende enfeites e prevê o tempo de amanhã na sua fazenda.',
   } satisfies Record<VillageNpcId, string>,
+  wilsoName: 'Wilso',
+  wilso:
+    'É o doutor da vila, apaixonado por medicina chinesa. Faz acupuntura na clínica e busca quem fica preso na maré do Brejo do Sapo.',
   danilo: 'É o entregador. À meia-noite, paga o que está no caixote e deixa as cartas no correio.',
 } as const
 

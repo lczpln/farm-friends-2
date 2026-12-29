@@ -2,7 +2,7 @@
 import { VILLAGE_OPEN_MINUTE } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { hourOf, listed, percent, reis, times } from '../format'
-import { chestRows, npcRows, rareSeedLevel, villageFacts } from '../model/village'
+import { acupunctureRows, chestRows, npcRows, rareSeedLevel, villageFacts } from '../model/village'
 import { BAG, SECTION_TEXT, VILLAGE } from '../texts'
 import { bullets, heading3, note, paper, table, wikiSection } from './section'
 
@@ -37,10 +37,24 @@ export function villageSection(): HTMLElement {
         VILLAGE.goldenBook(reis(facts.goldenBook.firstReis)),
       ]),
     ),
+    clinic(),
     paper(
       heading3(VILLAGE.whoTitle, 'presente'),
-      table(VILLAGE.whoHead, [...people, [VILLAGE.daniloName, VILLAGE.danilo]], { stack: false }),
+      table(VILLAGE.whoHead, [...people, [VILLAGE.wilsoName, VILLAGE.wilso], [VILLAGE.daniloName, VILLAGE.danilo]], {
+        stack: false,
+      }),
     ),
+  )
+}
+
+function clinic(): HTMLElement {
+  const { how, gives, fits, worth } = VILLAGE.clinic
+  const { energy, priceShare } = villageFacts.acupuncture
+  const prices = acupunctureRows().map((row) => [String(row.level), reis(row.price)])
+  return paper(
+    heading3(VILLAGE.clinicTitle, 'acupuntura'),
+    bullets([how, gives(energy), fits, worth(percent(priceShare))], VILLAGE.clinicSearch),
+    table(VILLAGE.clinicHead, prices, { stack: false }),
   )
 }
 
