@@ -1,0 +1,14 @@
+{
+ "id": "chapeu-desfiado",
+ "label": "Chapéu desfiado",
+ "slot": "hat",
+ "layer": 6,
+ "slots": [
+  "chapeu-desfiado",
+  "chapeu-desfiado-copa",
+  "chapeu-desfiado-tranca",
+  "chapeu-desfiado-fio",
+  "chapeu-desfiado-fio-b"
+ ],
+ "note": "A piece of Guilherme (Lucas 2026-12-29, drawn from the real Guilherme; art/models/guilherme.py), reusable by players once the wardrobe unlocks."
+}

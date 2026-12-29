@@ -1,0 +1,19 @@
+{
+ "id": "barba-rala",
+ "label": "Barba rala",
+ "slot": "beard",
+ "layer": 6,
+ "slots": [
+  "barba-rala",
+  "barba-rala-a-*",
+  "barba-rala-b-*",
+  "barba-rala-c-*"
+ ],
+ "colors": {
+  "barba-rala": "@cabelo",
+  "barba-rala-a-*": "@cabelo",
+  "barba-rala-b-*": "@cabelo",
+  "barba-rala-c-*": "@algodao"
+ },
+ "note": "A piece of Guilherme (Lucas 2026-12-29, drawn from the real Guilherme; art/models/guilherme.py), reusable by players once the wardrobe unlocks."
+}

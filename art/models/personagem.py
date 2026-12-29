@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import costura  # noqa: E402
 from cabeca import at, HEAD_R, HEAD_Z, head, on_head  # noqa: E402
 from cabelos import BUN_AT, BUN_R, head_wear, turned  # noqa: E402
+from guilherme import guilherme  # noqa: E402
 from rig import (LOFT_POWER, action, armature, bind, box, capsule, disc, ellipsoid, export_rigged, key_world, lerp_keys,  # noqa: E402
                  loft, marker, out_dir, point)
 
@@ -1248,9 +1249,13 @@ def build(name, b):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bones = bones_of(b)
     arm = armature(bones)
-    wardrobe(arm, b, bones, base_body(arm, b, bones))
+    places = base_body(arm, b, bones)
+    wardrobe(arm, b, bones, places)
     if name == "mulher":
         patricia(arm, bones)
+    else:
+        straw_hat = dict(brim_z=HAT_BRIM_Z, crown_r=HAT_CROWN_R, crown_h=HAT_CROWN_H, crown_top=HAT_CROWN_TOP, tip=tip_back, keep_above=keep_above, flat_top=flat_top)
+        guilherme(arm, b, bones, places, arm_top, CLOTH, straw_hat, BRIMMED)
     tools(arm, bones, b["height_art"] / BODY_TOP)
     point("assento", (0, 0, HIP_Z - 0.19), arm, "hips")
     sit(arm)

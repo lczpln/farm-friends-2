@@ -91,7 +91,47 @@
     }
    },
    "olho-brilho-e": "@algodao",
-   "olho-brilho-d": "@algodao"
+   "olho-brilho-d": "@algodao",
+   "chapeu-desfiado": {
+    "material": "plain",
+    "values": {
+     "color": "@palha",
+     "amplitude": 0.1,
+     "brightness": 0.02
+    }
+   },
+   "chapeu-desfiado-copa": {
+    "material": "plain",
+    "values": {
+     "color": "@palha",
+     "amplitude": 0.1,
+     "brightness": -0.12
+    }
+   },
+   "chapeu-desfiado-tranca": {
+    "material": "plain",
+    "values": {
+     "color": "@palha",
+     "amplitude": 0.1,
+     "brightness": -0.3
+    }
+   },
+   "chapeu-desfiado-fio": {
+    "material": "plain",
+    "values": {
+     "color": "@palha",
+     "amplitude": 0.1,
+     "brightness": 0.16
+    }
+   },
+   "chapeu-desfiado-fio-b": {
+    "material": "plain",
+    "values": {
+     "color": "@palha",
+     "amplitude": 0.1,
+     "brightness": -0.04
+    }
+   }
   },
   "bands": {
    "botas": 3,
@@ -747,6 +787,123 @@
     "outline": true,
     "of": "calca",
     "tone": 0.08
+   },
+   "flanela": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3
+   },
+   "flanela-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.35,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "flanela",
+    "tone": 0.04
+   },
+   "flanela-punho": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "flanela",
+    "tone": 0.1
+   },
+   "flanela-camiseta": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.2,
+     "brightness": -0.1
+    },
+    "light": {
+     "contrast": 0.4,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 2,
+    "outline": false
+   },
+   "barba-rala-*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0,
+     "brightness": -0.04
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
+    "outline": false
+   },
+   "barba-rala-b-*": {
+    "values": {
+     "brightness": -0.16
+    }
+   },
+   "sobrancelhas-*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0,
+     "brightness": -0.14
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
+    "outline": false
+   },
+   "chapeu-desfiado-fio*": {
+    "outline": false,
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "bands": 1
+   },
+   "barba-rala-c-*": {
+    "values": {
+     "brightness": 0.1
+    }
    }
   },
   "snap": [
@@ -818,7 +975,10 @@
        "bigode-a-e",
        "cavanhaque-a-e",
        "bigode-b-e",
-       "cavanhaque-b-e"
+       "cavanhaque-b-e",
+       "barba-rala-a-e",
+       "barba-rala-b-e",
+       "barba-rala-c-e"
       ],
       "size": [
        2,
@@ -922,7 +1082,10 @@
        "bigode-a-d",
        "cavanhaque-a-d",
        "bigode-b-d",
-       "cavanhaque-b-d"
+       "cavanhaque-b-d",
+       "barba-rala-a-d",
+       "barba-rala-b-d",
+       "barba-rala-c-d"
       ],
       "size": [
        2,
@@ -976,6 +1139,34 @@
      {
       "slots": [
        "lenco*bolinha"
+      ]
+     },
+     {
+      "at": "face.olho-e",
+      "cell": [
+       "face.olho-e-x",
+       "face.olho-e-y"
+      ],
+      "slots": [
+       "sobrancelhas-b-e"
+      ],
+      "size": [
+       2,
+       3
+      ]
+     },
+     {
+      "at": "face.olho-d",
+      "cell": [
+       "face.olho-d-x",
+       "face.olho-d-y"
+      ],
+      "slots": [
+       "sobrancelhas-b-d"
+      ],
+      "size": [
+       2,
+       3
       ]
      }
     ]
@@ -2016,7 +2207,11 @@
   "cabelo-topete-chapeu",
   "cabelo-trancas-chapeu",
   "cabelo-wilso",
-  "jaleco-wilso"
+  "jaleco-wilso",
+  "flanela",
+  "chapeu-desfiado",
+  "barba-rala",
+  "sobrancelhas"
  ],
  "variants": {
   "morena": {
