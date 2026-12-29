@@ -66,7 +66,7 @@ const LIMITS: ReadonlySet<string> = new Set([LUCK_REFUSAL.friendLimit, LUCK_REFU
  */
 export class LuckErrands {
   /** The throw he is at: the powder still in his hands, or on its way. */
-  private throwing: { leaves: Phaser.Time.TimerEvent; ends: Phaser.Time.TimerEvent } | undefined
+  private throwing: { leaves: Phaser.Time.TimerEvent; ends: Phaser.Time.TimerEvent; isThrown: boolean } | undefined
 
   constructor(private readonly parts: LuckErrandParts) {
     const { room, scene } = parts
@@ -80,7 +80,7 @@ export class LuckErrands {
     const { left, block } = this.outlook()
     if (block) return this.refused(block)
     const errand = this.errandFor(plant)
-    if (chores.errandsOf(ACTION.wishLuck) >= left) {
+    if (this.stillToThrow >= left) {
       chores.sayFull({ kind: 'errand', errand })
       return this.refused(LUCK_REFUSAL.friendLimit)
     }
@@ -94,6 +94,11 @@ export class LuckErrands {
     const tapped = plant.tapped()
     const choreId = chores.onErrand(plant.key)?.id
     return (choreId !== undefined && taps.offered({ ...tapped, choreId })) || tapped
+  }
+
+  /** Told and not thrown yet: what left his hands is in the day's count already. */
+  private get stillToThrow(): number {
+    return this.parts.chores.errandsOf(ACTION.wishLuck) - (this.throwing?.isThrown ? 1 : 0)
   }
 
   /** What this visitor may still throw here today. */
@@ -134,12 +139,14 @@ export class LuckErrands {
     this.throwing = {
       leaves: scene.time.delayedCall(LUCK_THROW.impactMs, () => this.leavesHands({ u, v })),
       ends: scene.time.delayedCall(LUCK_THROW.ms, () => this.stop()),
+      isThrown: false,
     }
   }
 
   private leavesHands({ u, v }: LuckRequest): void {
     const { room, player, effects, audio } = this.parts
     if (!this.isThrowing || !sendIfOpen(room, FARM_MSG.throwLuck, { u, v } satisfies LuckRequest)) return
+    this.throwing!.isThrown = true
     const { arc, effect, sound } = LUCK_THROW
     effects.throwOnto(arc, effect, player.pointOf(arc.from), player.sprite.depth, u, v)
     audio.play(sound)
