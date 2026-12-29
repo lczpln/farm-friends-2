@@ -1156,6 +1156,87 @@ def milking(arm):
     action(arm, "ordenhar", 6, at)
 
 
+# ---- on horseback (#888). The horse is a sheet of its own (cavalo.py): the game lays the rider's `assento` as they sit still
+# (`montado`) on the horse's `sela`, frame by frame, so the horse carries the bounce and these cycles only what the rider's body
+# does over it.
+
+# Where the thigh and the shin of who sits astride point: out from the body, ahead, up
+ASTRIDE_THIGH = (0.74, 0.42, -0.52)
+ASTRIDE_SHIN = (0.16, -0.14, -1.0)
+# The hands together over the withers, holding the reins
+REINS = {"arm.r": -30, "arm.l": -30, "army.r": -14, "army.l": 14, "fore.r": -36, "fore.l": -36}
+
+
+def leg_way(side, out, ahead, up):
+    return Vector(((1 if side == "l" else -1) * out, -ahead, up)).normalized()
+
+
+def key_leg(arm, side, frame, thigh, shin):
+    """Point a leg's two bones along `thigh` and `shin` (out, ahead, up), the foot still turned the way the body faces."""
+    down = Vector((0, 0, -1))
+    turn = down.rotation_difference(leg_way(side, *thigh))
+    knee = turn.inverted() @ down.rotation_difference(leg_way(side, *shin))
+    for bone, rot in ((f"thigh.{side}", turn), (f"shin.{side}", knee)):
+        rest = arm.data.bones[bone].matrix_local.to_quaternion()
+        pb = arm.pose.bones[bone]
+        pb.rotation_mode = "QUATERNION"
+        pb.rotation_quaternion = rest.inverted() @ rot @ rest
+        pb.keyframe_insert("rotation_quaternion", frame=frame)
+
+
+def astride(arm, frame, v, rise=0.0):
+    """Sitting astride, risen `rise` off the saddle: the knees and feet stay where they hold the horse."""
+    pose(arm, frame, {**REINS, "free": 1, **v, "lift": v.get("lift", 0) + rise})
+    out, ahead, up = ASTRIDE_THIGH
+    for side in ("l", "r"):
+        key_leg(arm, side, frame, (out, ahead, up - rise / (HIP_Z - KNEE_Z)), ASTRIDE_SHIN)
+
+
+# One beat of the horse in each frame's fall and rise: (off the saddle, spine, head, arms)
+TROT = [(0.0, 9, 2, 4), (0.05, 6, -2, 0), (0.09, 3, -3, -5), (0.04, 6, 1, 0)]
+GALLOP = [(0.05, 20, -8, -4), (0.1, 24, -12, -10), (0.09, 28, -14, -14), (0.04, 23, -9, -6)]
+
+
+# Getting on: hands to the saddle, down, a leap, the legs over it, sat down hard, settled. The poses only: the game
+# carries the farmer from the ground to the saddle, so the leap fits a pony and a tall horse alike. The legs open to both
+# sides, so it reads from whichever side one gets on; backwards it is getting off.
+LEAP = [({"arm.r": -72, "arm.l": -72, "fore.r": -24, "fore.l": -24, "drop": 0.05, "spine": 5}, None),
+        ({"arm.r": -58, "arm.l": -58, "fore.r": -40, "fore.l": -40, "drop": 0.24, "spine": 20, "head": -10}, None),
+        ({"arm.r": -104, "arm.l": -104, "fore.r": -8, "fore.l": -8, "spine": -6, "head": -12}, ((0.12, -0.3, -1.0), (0.05, -0.55, -1.0))),
+        ({"arm.r": -34, "arm.l": -34, "fore.r": -14, "fore.l": -14, "spine": 16, "head": 2}, ((1.0, 0.2, -0.18), (0.62, -0.1, -0.8))),
+        ({"arm.r": -14, "arm.l": -14, "fore.r": -46, "fore.l": -46, "spine": 17, "head": 9, "lift": -0.05}, (ASTRIDE_THIGH, ASTRIDE_SHIN)),
+        ({**REINS, "spine": -4, "head": -4}, (ASTRIDE_THIGH, ASTRIDE_SHIN))]
+
+
+def leap(arm, frame):
+    v, legs = LEAP[frame - 1]
+    pose(arm, frame, {**v, "free": 1 if legs else 0})
+    for side in ("l", "r"):
+        if legs:
+            key_leg(arm, side, frame, *legs)
+
+
+def riding(arm):
+    """`montar` onto it, `montado` still in the saddle, `trotar` up and down with each beat, `galopar` leaning over the neck."""
+    # played once, first pose to last: one frame shorter than its poses
+    action(arm, "montar", len(LEAP) - 1, lambda t, frame: leap(arm, frame))
+    action(arm, "montado", 1, lambda t, frame: astride(arm, frame, {}))
+    for name, beat in (("trotar", TROT), ("galopar", GALLOP)):
+        def at(t, frame, keys=beat):
+            rise, spine, head, arms = keys[(frame - 1) % len(keys)]
+            astride(arm, frame, {"spine": spine, "head": head, "arm.r": REINS["arm.r"] + arms, "arm.l": REINS["arm.l"] + arms}, rise)
+        action(arm, name, len(beat), at)
+    start_at_zero(arm, ("montar", "montado", "trotar", "galopar"))
+
+
+def start_at_zero(arm, names):
+    """rig.action keys from frame 1, which leaves one still frame before a clip: these start at 0, so frame n shows key n."""
+    for name in names:
+        for strip in arm.animation_data.nla_tracks[name].strips:
+            strip.frame_start -= 1
+            strip.frame_end -= 1
+
+
 def build(name, b):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bones = bones_of(b)
@@ -1175,6 +1256,7 @@ def build(name, b):
     walk(arm)
     breathe(arm)
     milking(arm)
+    riding(arm)
     export_rigged(os.path.join(out_dir(), f"{name}.glb"))
 
 
