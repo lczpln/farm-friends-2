@@ -1,5 +1,4 @@
 import type { WorldWalker } from '../world/WorldWalker'
-import { FAR_ZOOM } from '../view/worldZoom'
 import Phaser from 'phaser'
 import { TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
 
@@ -104,7 +103,7 @@ export class CameraPan {
   private onWheel(pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[], _dx: number, dy: number) {
     if (!dy || this.panning || !this.canZoom(over) || this.toolWheel?.(dy)) return
     const { zoom } = this.scene.cameras.main
-    if ((zoom >= 1 && dy < 0) || (zoom <= FAR_ZOOM && dy > 0)) return
+    if ((zoom >= 1 && dy < 0) || (zoom <= this.walker.farZoom && dy > 0)) return
     this.onPanStart()
     this.walker.frame(pointer.x, pointer.y, pointer.x, pointer.y, Math.exp(-dy * 0.0015))
   }

@@ -163,12 +163,19 @@ it was drawn by the same artist as that house.
   machines and the one-tile pieces of `INDOOR_DECORATIONS` (shared `decoration/catalogue.ts`; no tall trees or scarecrow).
   `roomPlaced` (`layout/interior.ts`) is what stands in a room; `FarmInterior` draws and lights it, and
   `FarmDecorations` animates and plays it (no wind indoors). A tap (`USE_DECORATION`) works on the farmer's own map.
-- Bonfim ribbons (Lucas 2026-12-28): they are tied to the farm's gate, one on each of its pieces, and go nowhere else (shared
+- Gate decorations (Bonfim ribbons, Lucas 2026-12-28; the seasonal ones, 2026-12-29): they are tied to the farm's gate, one on each of its pieces, and go nowhere else (shared
   `isTiedToGate`, refusal `onlyOnGate`), so the game says where: Colocar takes the view to a free gate piece (`freeGateSpot`), the
   item, the toast and the wiki name the gate, and the "Arrumando" board stays off the owner's gate while they are in hand. They draw
   just in front of it, and a tap on them still offers the way out.
   Everything tied to the gate shows on the farm's gate on the trail too, for everyone (Lucas 2026-12-29): shared `gateDecorationsOf`, the room
-  state's `gateDecorations` (by farm; `GateNews` keeps every open trail in step), client `trail/GateDecorations`. A new one only joins `isTiedToGate`.
+  state's `gateDecorations` (by farm; `GateNews` keeps every open trail in step), client `trail/GateDecorations`. A new one joins `GATE_DECORATIONS` (`decoration/catalogue.ts`)
+  and, if it moves or lights, gets a line in `GATE_LOOKS` (client `constants/gateDecorations.ts`): each step is a preset of its piece
+  (`vento-1`.., `noite-0`.. with the lamps lit), so it keeps its own light; `farm/DecorationMotion` plays it on the farm and the trail.
+  Each lit bulb needs its own pool in `PIECE_LIGHTS`, or the night darkens it. `farm/GateConfetti` greets who comes by the Carnaval mask.
+- Calendar (Lucas 2026-12-29: one central system for what is seasonal): every date of the year lives in shared `calendar/gameCalendar.ts`
+  (`SEASONS`, `IPE_BLOOM`, `FAIR_ROTATION`; Brasília days, a span may cross the new year). Shop, fair, wiki and what blooms ask it (`isSeasonOn`,
+  `isWithin`, `fairTurn`) and write no date or month of their own; the wiki says the dates by `calendarWords.ts`. A new season is one line there. (The
+  months each plant likes stay with its climate and fruit tables.)
 - Decoration fence (Lucas 2026-12-28, réis only: no wood): `FENCE_ITEM` (a run one tile long and its gate) is a decoration that is
   LAID, never placed (client `isLaid`): it stands on the edge between two cells (`FenceRun {u, v, dir}`, `PlayerDoc.layout.fence`,
   shared `layout/fences.ts`), so runs share posts and straight, corner, T and cross join by themselves. Read it only
@@ -385,7 +392,7 @@ it was drawn by the same artist as that house.
 - Guilherme's stable (`village/GuilhermeStable`, `STABLE_MSG`, lines in `village/guilhermeLines.ts`): Vila do Sino, the corner past the bandstand (keep it
   uncrowded, Lucas). The sheet closes on whatever moves a horse, so it is seen. The whistle `apito` is blown from the Bolsa (`BagWhistle`), which
   closes at once; where no horse comes its plank wears the padlock and says why; like the bamboo rod it is never sold nor given.
-- Visiting a friend's farm (#405): a visitor only fishes (and steals, #191). `FarmRoom` runs a visitor's `cast`/`reel`/`equipFishingGear`
+- Visiting a friend's farm (#405): a visitor only fishes (and steals, #191), and eats what they carry. `FarmRoom` runs a visitor's `cast`/`reel`/`equipFishingGear`/`comerFornada`
   (shared `isVisitorCommand`) on their own doc with the farm's water (`FarmState.waterBiome` -> `fishingSpotOf`; spots
   open by the visitor's Nível); every other command from a visitor is refused. Client: `VisitorFarmSession` plays its
   own doc through `net/PredictedPlay` (shared with the owner's session) on a ground of its own; clearing bubbles show
@@ -671,6 +678,9 @@ it was drawn by the same artist as that house.
   stands on the sheet's paper by `BagView.stage` (`village/HouseModel`). Each tier has a room map (`houseFileOf`, written by
   `tools/make-farm-map.ts --house-only`); a house only grows to +u, as any other way moves the door or shifts every place saved in
   it. A room bigger than the screen keeps the farm's scale and the view follows the farmer (`farm/roomView`, `farm/HouseRoom`).
+  Every room, the clinic too, is dragged and zoomed like any map (Lucas 2026-12-29), by the same `CameraPan`: `WorldWalker.frameRoom`
+  only says where the view rests while it follows the farmer. A room shrunk to fit a phone backs off less (`farZoomAt`): nobody in it
+  gets smaller than outdoors. Never lock the camera in a new room.
   The work site is worked out from where the house stands (`houseWorkSite`: a scaffold at its right wall, else Tio alone, else the
   gate). It is a picture: it blocks nothing and never refuses an order; what must not move meanwhile asks `isUnderWork`.
   Whatever Tio finishes (`farm/Builder`): the view leaves and the bubbles close, his last blow raises dust, the new thing shows
@@ -687,8 +697,10 @@ it was drawn by the same artist as that house.
   caption), `farm/CookingFire` and `ui/RecipeBook`; `Oven` and `Stove` say only what differs (`COOKING_PLACE`). A new place to cook is
   another entry there. Ingredients with stars are named under the plank's label (`BagAction.note`, two lines), never by squeezing letters.
 - Eating (Lucas 2026-12-29): "Comer" closes the Bolsa at once and the farmer tosses the dish up, catches it, takes one bite and it is gone
-  (`farm/MealTime` is the flow, `farm/EatenDish` the dish, cycle `comer`, numbers in `constants/meals.ts`); friends there see it too
-  (`BODY_DEED.eat`). The farm waits meanwhile and what they were at goes on. Out of a bowl, a plate or a jar only the food goes up into the
+  (`farm/MealTime` is the flow, `farm/EatenDish` the dish, cycle `comer`, numbers in `constants/meals.ts`); whoever is near sees it too
+  (`BODY_DEED.eat`, `farm/othersMeals`). It works on every map, friends' farms and the mine too (Lucas: no restriction of place): where a
+  `FarmSession` plays it is the command `comerFornada`, elsewhere `MapRoom` answers `FARM_MSG.eat`; a new map makes `farm/mapMeals` and
+  gives its Bolsa `eat`. The map waits meanwhile and what they were at goes on. Out of a bowl, a plate or a jar only the food goes up into the
   mouth and the dish stays whole, then goes at once in two small puffs: nobody bites the china, nor does it shrink (critic). The bite is heard
   by everyone near, `morder` from the hand and `saborear` out of dishware (`biteSoundOf`). A new dish is
   served unless it joins `EATEN_FROM_HAND` or `IN_JAR`. Its icon comes from `tools/item-art` (`pratos-*`, dishware in `louca.ts`). It is held at

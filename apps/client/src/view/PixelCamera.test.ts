@@ -66,17 +66,22 @@ describe('PixelCamera', () => {
     expect(camera.scrollX).toBeGreaterThan(Math.round(-181 / 2))
   })
 
-  it('keeps to a room, and a drag from its end moves the view at once', () => {
+  it('rests within a room while it follows, and a drag leaves that frame until it follows again', () => {
     const camera = fakeCamera()
     const view = new PixelCamera(camera as unknown as Phaser.Cameras.Scene2D.Camera)
     const room = { left: -20, right: 40, y: 92 }
+    view.frameRoom(room)
     view.follow({ x: 300, y: 0 })
-    view.keepWithin(room)
     expect(camera.scrollX).toBe(Math.round(40 - 181 / 2))
     expect(camera.scrollY).toBe(Math.round(92 - 321 / 2))
     view.stopFollow()
-    view.panBy(5, 0)
-    view.keepWithin(room)
-    expect(camera.scrollX).toBe(Math.round(35 - 181 / 2))
+    view.panBy(-30, 50)
+    view.update(16)
+    expect(camera.scrollX).toBe(Math.round(70 - 181 / 2))
+    expect(camera.scrollY).toBe(Math.round(42 - 321 / 2))
+    view.glideTo({ x: 300, y: 0 }, 400)
+    view.update(400)
+    expect(camera.scrollX).toBe(Math.round(40 - 181 / 2))
+    expect(camera.scrollY).toBe(Math.round(92 - 321 / 2))
   })
 })

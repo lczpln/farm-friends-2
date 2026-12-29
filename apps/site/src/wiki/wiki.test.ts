@@ -1,3 +1,4 @@
+import { spanWords } from './calendarWords'
 import { duration } from './format'
 import { orchardRows } from './model/orchard'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
@@ -21,6 +22,8 @@ import {
   CROPS,
   CHEST_STEPS,
   DECORATION,
+  IPE_BLOOM,
+  SEASONS,
   FORGE_UPGRADES,
   GOAT_NIVEL,
   GARDEN_STEPS,
@@ -212,6 +215,16 @@ describe('timeline', () => {
   })
   it('lists every carpenter decoration, including seasonal pieces, in catalogue order', () => {
     expect(carpentryPieces).toEqual(DECORATION.filter((piece) => !piece.fairOnly))
+  })
+  it('says each season in whole months, or by its days', () => {
+    expect(SEASONS.map((season) => spanWords(season))).toEqual([
+      'janeiro',
+      'fevereiro',
+      'junho e julho',
+      'setembro',
+      '1º de dezembro a 6 de janeiro',
+    ])
+    expect(spanWords(IPE_BLOOM)).toBe('junho a agosto')
   })
   it('has no empty row and keeps Níveis in order', () => {
     const rows = timeline()

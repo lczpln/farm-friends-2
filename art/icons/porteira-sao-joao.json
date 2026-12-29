@@ -1,0 +1,7 @@
+{
+ "id": "porteira-sao-joao",
+ "label": "Balão de São João",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "porteira-sao-joao", "fit": true}
+}

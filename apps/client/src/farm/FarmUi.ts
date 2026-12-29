@@ -59,7 +59,7 @@ export interface FarmUiParts {
   restart: () => void
   /** The horse's whistle (#888). */
   whistle: BagWhistle
-  /** "Comer" on a dish (`MealTime`). */
+  /** "Comer" on a dish (`MealTime`), a visitor's too. */
   eat: (dish: DishId, quality: number) => void
   /** The garden gate's sign, once made (the level-up's "Horta maior" flies to it, #140). */
   garden: () => LevelUpGarden | undefined

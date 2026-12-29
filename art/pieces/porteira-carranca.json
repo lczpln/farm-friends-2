@@ -1,0 +1,205 @@
+{
+ "id": "porteira-carranca",
+ "label": "Carranca de porteira",
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "footprint": false,
+ "groups": [
+  {
+   "id": "lugar",
+   "label": "Lugar",
+   "params": [
+    {
+     "id": "lado",
+     "label": "Mourão (0 esquerda, 1 direita)",
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 1,
+     "default": 0
+    },
+    {"id": "olho", "label": "Olhos acesos", "type": "range", "min": 0, "max": 1, "step": 1, "default": 0}
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "pescoco",
+   "material": "@telhado",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": ["-26 + 52 * $lado", 42, 0],
+      "union": [{"solid": "lathe", "profile": [[0, -2], [6.4, -2], [6, 5], [6.4, 12], [0, 12]]}]
+     }
+    ]
+   },
+   "values": {"brightness": 0.05}
+  },
+  {
+   "id": "colar",
+   "material": "@agua",
+   "shape": {
+    "scale": "$art",
+    "union": [{"at": ["-26 + 52 * $lado", 42, 0], "union": [{"solid": "cylinder", "r": 7.4, "h": 2.6, "at": [0, -1.4, 0]}]}]
+   }
+  },
+  {
+   "id": "colar-ouro",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "union": [{"at": ["-26 + 52 * $lado", 42, 0], "union": [{"solid": "cylinder", "r": 6.9, "h": 1.8, "at": [0, 1.6, 0]}]}]
+   }
+  },
+  {
+   "id": "juba",
+   "material": "@cabelo",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "at": ["-26 + 52 * $lado", 59, 0],
+      "rot": [0, 42, 0],
+      "union": [
+       {"solid": "ellipsoid", "size": [21, 21, 14], "at": [0, 2, -2]},
+       {
+        "solid": "tube",
+        "points": [[-8, 8, -2], [-11.6, 9.5, -3], [-14, 13, -3]],
+        "r": [2.8, 2.38, 0.8],
+        "curve": true
+       },
+       {
+        "solid": "tube",
+        "points": [[8, 8, -2], [11.6, 9.5, -3], [14, 13, -3]],
+        "r": [2.8, 2.38, 0.8],
+        "curve": true
+       },
+       {
+        "solid": "tube",
+        "points": [[-9, 2, -2], [-12.6, 2, -3], [-15, 2, -3]],
+        "r": [2.8, 2.38, 0.8],
+        "curve": true
+       },
+       {"solid": "tube", "points": [[9, 2, -2], [12.6, 2, -3], [15, 2, -3]], "r": [2.8, 2.38, 0.8], "curve": true},
+       {
+        "solid": "tube",
+        "points": [[-8, -4, -2], [-11.6, -5.2, -3], [-14, -8, -3]],
+        "r": [2.8, 2.38, 0.8],
+        "curve": true
+       },
+       {
+        "solid": "tube",
+        "points": [[8, -4, -2], [11.6, -5.2, -3], [14, -8, -3]],
+        "r": [2.8, 2.38, 0.8],
+        "curve": true
+       },
+       {"solid": "tube", "points": [[0, 10, 0], [0, 12.1, -1], [0, 17, -1]], "r": [3.2, 2.72, 0.8], "curve": true},
+       {
+        "solid": "tube",
+        "points": [[-5, 10, -1], [-6.8, 11.5, -2], [-8, 15, -2]],
+        "r": [2.8, 2.38, 0.8],
+        "curve": true
+       },
+       {
+        "solid": "tube",
+        "points": [[5, 10, -1], [6.8, 11.5, -2], [8, 15, -2]],
+        "r": [2.8, 2.38, 0.8],
+        "curve": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cara",
+   "outline": "over",
+   "pixels": {
+    "at": ["(-26 + 52 * $lado + 20) * $art", "(48 + 16.33) * $art", "20 * $art"],
+    "legend": {
+     "m": "@madeira+1",
+     "M": "@madeira+2",
+     "s": "@madeira",
+     "k": "@contorno",
+     "e": "@algodao+1",
+     "E": "@algodao",
+     "w": "@algodao+1",
+     "r": "@fruta",
+     "R": "@fruta-3",
+     "t": "@telhado",
+     "T": "@telhado+1"
+    },
+    "rows": [
+     ".....sMMMMMMMmss.....",
+     "...sMMMMMMMMMMmmss...",
+     "..kkkmMMMMMMMmmkkks..",
+     ".sMkkkkmMMMmmkkkkmss.",
+     ".meekkkkkMmkkkkkeems.",
+     ".meeeekkktTtkkeeeems.",
+     ".meeeekketTtekkeeeEs.",
+     ".meeeekketTtekkeeeEs.",
+     ".smeeeeestTtseeeeEms.",
+     "..smeeesTTTttseeEms..",
+     "..rrmssTTTTTttssmrr..",
+     "..rrrsstkTTTktsmrrr..",
+     "..srmmmmtttttmmmmrs..",
+     "..kkkkkkkkkkkkkkkkk..",
+     "..kwwwkwwwkwwwkwwwk..",
+     "..kwwwkwwwkwwwkwwwk..",
+     "..kkwkRRRRRRRRRkwkk..",
+     "...kwRRrrrrrrrRRwk...",
+     "...kkwwkwwwkwwkwkk...",
+     "....kwwkwwwkwwkwk....",
+     ".....kkkkkkkkkkk....."
+    ]
+   }
+  },
+  {
+   "id": "brasa",
+   "outline": false,
+   "if": "$olho == 1",
+   "glow": {"radius": 0, "strength": 1},
+   "pixels": {
+    "at": ["(-26 + 52 * $lado + 22) * $art", "(48 + 17.963) * $art", "22 * $art"],
+    "legend": {"e": "@milho+1", "E": "@milho"},
+    "rows": [
+     ".....................",
+     ".....................",
+     ".....................",
+     ".....................",
+     "..ee............ee...",
+     "..eeee........eeee...",
+     "..eeee..e...e..eeeE..",
+     "..eeee..e...e..eeeE..",
+     "...eeeee.....eeeeE...",
+     "....eee.......eeE....",
+     ".....................",
+     ".....................",
+     ".....................",
+     ".....................",
+     ".....................",
+     ".....................",
+     ".....................",
+     ".....................",
+     ".....................",
+     ".....................",
+     "....................."
+    ]
+   }
+  }
+ ],
+ "accept": [
+  {"axis": "tones", "why": "A cara é pintada em cores chapadas, como as carrancas dos barcos do São Francisco."},
+  {"axis": "chroma", "why": "Olhos, boca e colar pintados se leem de longe."},
+  {
+   "axis": "volume",
+   "why": "A cara é desenhada para se ler em 20 px, sobre cabeça, juba e pescoço em volume; aprovado pelo Lucas (29/12)."
+  },
+  {"axis": "steps", "why": "As mechas da juba são pontas curtas."},
+  {"axis": "spread", "why": "Dentes claros sobre a boca escura: o contraste é a cara da peça."},
+  {"axis": "colours", "why": "Cara, juba e colar têm cada um a sua tinta."}
+ ],
+ "presets": {"noite-0": {"olho": 1}, "direita": {"lado": 1}, "direita-noite-0": {"lado": 1, "olho": 1}}
+}

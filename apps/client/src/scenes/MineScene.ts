@@ -55,6 +55,9 @@ import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { Player } from '../entities/Player'
 import { SHOP_TEXT } from '../constants/shop'
 import { createBagView } from '../farm/bagViews'
+import { mapMeals } from '../farm/mapMeals'
+import type { MealTime } from '../farm/MealTime'
+import { swallowInRoom } from '../farm/swallow'
 import { GearSwitch } from '../fishing/GearSwitch'
 import { FarmFeel } from '../farm/FarmFeel'
 import { ScreenSpace } from '../farm/ScreenSpace'
@@ -180,6 +183,8 @@ export class MineScene extends Phaser.Scene {
   private wayBackPin: PlacePin | undefined
   private bag!: BagPanel
   private gear!: GearSwitch
+  private meals?: MealTime
+  private levelUp!: LevelUpCelebration
   private gifts!: GiftFlow
   private toast!: Toast
   private occlusion!: OcclusionFade
@@ -219,6 +224,7 @@ export class MineScene extends Phaser.Scene {
     this.byCart = data?.byCart === true
     this.arrived = data?.arrived === true
     this.walker = undefined
+    this.meals = undefined
     this.queue = undefined
     this.loading = new MapLoading(this, data?.splash)
     void this.connect()
@@ -409,6 +415,8 @@ export class MineScene extends Phaser.Scene {
       [
         createBagView(this.store.doc, {
           equip: (id) => this.gear.equip(id),
+          eat: (dish, quality) => this.meals?.eat(dish, quality),
+          now: () => this.store.now(),
           onLockedSeed: (level, seedId) => this.toast.show(SHOP_TEXT.plantLocked(level), seedId),
         }),
       ],
@@ -445,6 +453,7 @@ export class MineScene extends Phaser.Scene {
       callback: () => {
         this.hud.updateEnergy(this.store.now())
         this.hud.updateTheftNews(this.store.now())
+        this.meals?.refresh()
         // The 05:00 draw (and a reconnect) changes the room's rocks: the floor shows the new ones.
         this.rocks.set(rocksOfState(room.state as MineStateView))
         this.rocks.sync(this.store.doc, this.store.now())
@@ -468,6 +477,20 @@ export class MineScene extends Phaser.Scene {
       feedback,
       others: this.remote,
       flames: torchFlames(pieceImages),
+    })
+    this.meals = mapMeals({
+      scene: this,
+      map: this.map,
+      swallow: swallowInRoom(room, this.store),
+      store: this.store,
+      player: this.player,
+      walker,
+      audio: this.audio,
+      hud: this.hud,
+      bag: this.bag,
+      toast: this.toast,
+      isBusy: () => this.leaving || this.riding || this.levelUp.shownLevel !== null,
+      putWorkDown: () => this.mining.update(0, true),
     })
     this.farmerPin = new FarmerPin(this, this.player.sprite, this.pinBand, () => {
       this.audio.play(SOUND.tap)
@@ -525,20 +548,21 @@ export class MineScene extends Phaser.Scene {
     const space = new ScreenSpace(this, this.map, () => this.player.sprite)
     const targets = () => space.boxesToScreen(this.queue?.targets ?? [])
     const labels = new FloatingLabels(this)
+    this.levelUp = new LevelUpCelebration(this, {
+      now: () => this.store.now(),
+      hud: this.hud,
+      bag: this.bag,
+      audio: this.audio,
+      farmerFeet: () => space.toScreen(this.player.sprite),
+      hopFarmer: (look) => this.player.hop(look),
+      raiseFarmer: (depth) => this.player.setRaised(depth),
+      garden: () => undefined,
+    })
     new FarmFeel(feedback, {
       flying: new FlyingIcons(this),
       labels,
       stars: new StarReveal(this),
-      levelUp: new LevelUpCelebration(this, {
-        now: () => this.store.now(),
-        hud: this.hud,
-        bag: this.bag,
-        audio: this.audio,
-        farmerFeet: () => space.toScreen(this.player.sprite),
-        hopFarmer: (look) => this.player.hop(look),
-        raiseFarmer: (depth) => this.player.setRaised(depth),
-        garden: () => undefined,
-      }),
+      levelUp: this.levelUp,
       toast: this.toast,
       hud: this.hud,
       bag: this.bag,
@@ -637,12 +661,13 @@ export class MineScene extends Phaser.Scene {
 
   private step(deltaMs: number): void {
     // The bag blocks new world taps, but previously ordered work continues.
-    const paused = this.hud.isMenuOpen
+    const isEating = this.meals?.isEating ?? false
+    const paused = this.hud.isMenuOpen || isEating
     this.mining.update(deltaMs, paused)
     this.passage.update((this.room!.state as MineStateView).passage, this.remote.deeds.holds(PASSAGE_ROCK.deedId))
     this.queue?.update(paused)
     if (!this.riding) {
-      this.walker!.update(deltaMs)
+      this.walker!.update(deltaMs, isEating)
       this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     }
     this.bats.update(deltaMs, this.player.position)
@@ -673,7 +698,7 @@ export class MineScene extends Phaser.Scene {
 
   /** A tap opens bubbles where it landed, "walk" first, or rings a crystal; a drag that panned is not a tap. */
   private onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
-    if (this.pan.consumedGesture || this.startsOnUi(over)) return
+    if (this.meals?.isEating || this.pan.consumedGesture || this.startsOnUi(over)) return
     if (this.bag.isOpen) {
       this.bag.close()
       return
@@ -745,6 +770,7 @@ export class MineScene extends Phaser.Scene {
   }
 
   private openNearest(): void {
+    if (this.meals?.isEating) return
     const target = this.interactions.nearest(this.player.position)
     if (target) this.showBubbles(target)
   }

@@ -60,6 +60,7 @@ import {
 } from '@ff2/shared'
 import { CastLines } from './castLines'
 import type { FarmRoomDeps } from './FarmRoom'
+import { mealDeed } from './farmDeeds'
 import { FarmerState } from './FarmRoomState'
 import { HorseState } from './HorseState'
 import { MapRoom, type Place, type SeatClient } from './MapRoom'
@@ -340,20 +341,11 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     this.lines.moved(client)
   }
 
-  /** Commands come in order like on a farm (seq); only fishing and changing rod or bait is done here, on the player's own doc. */
+  /** Commands come in order like on a farm (seq): only what a visitor may do, on the player's own doc. The clinic has no water. */
   private onCommand(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const seat = client.userData
-    if (
-      this.area === MAP_ID.clinic ||
-      !this.canAct(client) ||
-      !farmer ||
-      !seat ||
-      seat.traveled ||
-      !isRecord(message) ||
-      !isSeq(message.seq)
-    )
-      return
+    if (!this.canAct(client) || !farmer || !seat || seat.traveled || !isRecord(message) || !isSeq(message.seq)) return
     if (message.seq <= seat.lastSeq) return
     const doc = this.deps.store.getPlayer(seat.auth.playerId)
     if (!doc || doc.location.mapId !== this.area) return
@@ -382,6 +374,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     client.send(FARM_MSG.applied, applied satisfies AppliedCommand)
     if (command.type === FARM_COMMAND.cast) this.lines.cast(client, outcome.cast!, command, doc.tools)
     else if (command.type === FARM_COMMAND.reel) this.lines.ended(client, outcome.catch!)
+    else if (command.type === FARM_COMMAND.comerFornada) this.showDeed(client, mealDeed(farmer, command.product))
   }
 
   /** A refusal carries the player's whole doc, to start again from. */

@@ -71,6 +71,23 @@ it('holds the frame while out of view and resumes on the same beat', () => {
   tick(100)
   expect(image.frame.name).not.toBe(first)
 })
+it('plays the drawings of a gate decoration, and its lit ones once the lamps are on', () => {
+  const { image, tick, hour } = fixture('porteira-sao-joao')
+  const drawingsSeen = () => {
+    const seen = new Set<string>()
+    for (let n = 0; n < 60; n++) {
+      tick(100)
+      seen.add(image.frame.name)
+    }
+    return seen
+  }
+  const byDay = drawingsSeen()
+  hour.lamps = 1
+  const byNight = drawingsSeen()
+  expect(byDay.size).toBeGreaterThan(1)
+  expect(byNight.size).toBe(byDay.size)
+  expect([...byNight].filter((frame) => byDay.has(frame))).toEqual([])
+})
 it('blinks the light with the lit frame at night and releases it on removal', () => {
   const { image, item, tick, hour, lighting, dark } = fixture('arvore-de-natal')
   tick(100)

@@ -1,0 +1,227 @@
+{
+ "id": "porteira-folia",
+ "label": "Estandarte de Reis",
+ "density": 2,
+ "polish": {"tones": 3, "drawn": true},
+ "footprint": false,
+ "groups": [
+  {
+   "id": "gesto",
+   "label": "Movimento",
+   "params": [{"id": "fase", "label": "Balanço (graus)", "type": "range", "min": 0, "max": 360, "step": 1, "default": 0}]
+  }
+ ],
+ "parts": [
+  {
+   "id": "mastro",
+   "material": "@madeira",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "tube", "points": [[0, 4, 4], [0, 69, 4]], "r": 2},
+     {"solid": "tube", "points": [[-20, 61.5, 6], [20, 61.5, 6]], "r": 1.9}
+    ]
+   }
+  },
+  {
+   "id": "ponteira",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [5.4, 5.4, 5.4], "at": [0, 71, 4]},
+     {"solid": "ellipsoid", "size": [4.4, 4.4, 4.4], "at": [-20.5, 61.5, 6]},
+     {"solid": "ellipsoid", "size": [4.4, 4.4, 4.4], "at": [20.5, 61.5, 6]}
+    ]
+   }
+  },
+  {
+   "id": "franja",
+   "material": "@milho",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "extrude",
+      "profile": [[-15, 60], [15, 60], [15, 28], [0, 20], [-15, 28]],
+      "depth": 1.6,
+      "at": [0, 0, 7]
+     }
+    ]
+   }
+  },
+  {
+   "id": "pano",
+   "material": "@agua",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "extrude",
+      "profile": [[-12.4, 57.4], [12.4, 57.4], [12.4, 30], [0, 23.4], [-12.4, 30]],
+      "depth": 1.6,
+      "at": [0, 0, 7.9]
+     }
+    ]
+   }
+  },
+  {
+   "id": "joias",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [2.8, 2.8, 2], "at": [-4.2, 28.4, 10.4]},
+     {"solid": "ellipsoid", "size": [2.8, 2.8, 2], "at": [0, 28.4, 10.4]},
+     {"solid": "ellipsoid", "size": [2.8, 2.8, 2], "at": [4.2, 28.4, 10.4]}
+    ]
+   },
+   "keep": true
+  },
+  {
+   "id": "fita-vermelha",
+   "material": "@fruta",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [-18, 61, 9],
+       [-18.8, 48, 10],
+       ["-20 + 1.5 * sin($fase + -162)", 34, 10],
+       ["-19.2 + 3 * sin($fase + -112)", 9, 10]
+      ],
+      "r": 1.7,
+      "curve": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "fita-verde",
+   "material": "@couve",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [-14.4, 61, 9],
+       [-15.2, 48, 10],
+       ["-16.4 + 1.5 * sin($fase + -129.6)", 34, 10],
+       ["-15.6 + 3 * sin($fase + -79.6)", 14, 10]
+      ],
+      "r": 1.7,
+      "curve": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "fita-laranja",
+   "material": "@laranja",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [14.4, 61, 9],
+       [15.2, 48, 10],
+       ["16.4 + 1.5 * sin($fase + 129.6)", 34, 10],
+       ["15.6 + 3 * sin($fase + 179.6)", 14, 10]
+      ],
+      "r": 1.7,
+      "curve": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "fita-rosa",
+   "material": "@rabanete",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [[18, 61, 9], [18.8, 48, 10], ["20 + 1.5 * sin($fase + 162)", 34, 10], ["19.2 + 3 * sin($fase + 212)", 9, 10]],
+      "r": 1.7,
+      "curve": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "flor-rosa",
+   "material": "@rabanete",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [6, 6, 4], "at": [-16, 61.5, 10.4]},
+     {"solid": "ellipsoid", "size": [6, 6, 4], "at": [16, 61.5, 10.4]}
+    ]
+   }
+  },
+  {
+   "id": "miolo",
+   "material": "@janela",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {"solid": "ellipsoid", "size": [2.6, 2.6, 2], "at": [-16, 61.5, 12.4]},
+     {"solid": "ellipsoid", "size": [2.6, 2.6, 2], "at": [16, 61.5, 12.4]}
+    ]
+   }
+  },
+  {
+   "id": "estrela",
+   "material": "@palha",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "extrude",
+      "profile": [
+       [0, 56.5],
+       [-2.17, 50.49],
+       [-8.56, 50.28],
+       [-3.52, 46.36],
+       [-5.29, 40.22],
+       [0, 43.8],
+       [5.29, 40.22],
+       [3.52, 46.36],
+       [8.56, 50.28],
+       [2.17, 50.49]
+      ],
+      "depth": 1.4,
+      "at": [0, 0, 9.2]
+     },
+     {
+      "solid": "extrude",
+      "profile": [[-7, 0], [7, 0], [8.6, 10], [4, 5.4], [0, 11.4], [-4, 5.4], [-8.6, 10]],
+      "depth": 1.4,
+      "at": [0, 26, 9.2]
+     }
+    ]
+   },
+   "keep": true
+  }
+ ],
+ "accept": [
+  {"axis": "tones", "why": "O estandarte é um pano de cor chapada com a estrela bordada."},
+  {"axis": "chroma", "why": "O pano e as fitas da Folia se destacam da madeira da porteira; só aparece na época."},
+  {"axis": "steps", "why": "O pano e as fitas ondulam a cada quadro."},
+  {"axis": "spread", "why": "Pano liso: o contraste vem do contorno e do bordado."}
+ ],
+ "presets": {
+  "vento-1": {"fase": 45},
+  "vento-2": {"fase": 90},
+  "vento-3": {"fase": 135},
+  "vento-4": {"fase": 180},
+  "vento-5": {"fase": 225},
+  "vento-6": {"fase": 270},
+  "vento-7": {"fase": 315}
+ }
+}

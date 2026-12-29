@@ -1,12 +1,9 @@
 import {
-  BODY_DEED,
   CELL_DEED,
   THING_DEED,
   tileToWorld,
   vec2,
-  isDish,
   type AreaCell,
-  type BodyDeed,
   type CellDeed,
   type DoneBy,
   type ThingDeed,
@@ -20,10 +17,8 @@ import { FEED_THROW } from '../constants/coop'
 import { OTHERS_AT_WORK } from '../constants/deeds'
 import { WORK_LOOK } from '../constants/effects'
 import { ACTION } from '../constants/interaction'
-import { biteSoundOf, MEAL_SHOW } from '../constants/meals'
 import { BarnRoom } from './BarnRoom'
 import type { CoopRoom } from './CoopRoom'
-import { EatenDish } from './EatenDish'
 import { popCheese, splashWell, turnMill } from './machineFeel'
 import type { OthersDeeds } from './OthersDeeds'
 import type { Blow } from './TreeChop'
@@ -53,7 +48,7 @@ export class OthersOnFarm {
   private readonly lids = new Map<number, Phaser.Time.TimerEvent>()
 
   constructor(private readonly parts: OthersOnFarmParts) {
-    const { deeds, refreshPlots, popCrop, scene, audio } = parts
+    const { deeds, refreshPlots, popCrop, scene } = parts
     const changesPlots = ({ action, cells, itemId, at, sessionId }: CellDeed & DoneBy) => {
       if (action === CELL_DEED.harvest) cells.forEach(popCrop)
       if (itemId) deeds.picksUp(sessionId, itemId, tileToWorld(at.x, at.y, vec2()), OTHERS_AT_WORK.smallItemScale)
@@ -84,28 +79,7 @@ export class OthersOnFarm {
       const press = parts.imageOf(deed.pieceId)
       if (press) popCheese(scene, press, () => this.taken(deed))
     })
-    deeds.begins(BODY_DEED.eat, (deed, loudness) => this.eats(deed, loudness))
-    deeds.changes(BODY_DEED.eat, ({ itemId }, { loudness }) => {
-      if (loudness > 0 && isDish(itemId)) audio.play(biteSoundOf(itemId), undefined, loudness)
-    })
     deeds.shows(THING_DEED.useChest, (deed, blow) => this.chestUsed(deed, blow))
-  }
-
-  private eats({ sessionId, itemId }: BodyDeed & DoneBy, loudness: number): void {
-    const { scene, deeds, audio } = this.parts
-    const figure = deeds.figureOf(sessionId)
-    if (!figure || figure.gone || !isDish(itemId)) return
-    new EatenDish(
-      scene,
-      {
-        sprite: figure.sprite,
-        pointOf: (name) => figure.pointOf(name),
-        pointOfCycle: (cycle, index, name) => figure.pointOfCycle(cycle, index, name),
-        isEating: () => !figure.gone && figure.isSwinging,
-      },
-      itemId,
-    )
-    if (loudness > 0) scene.time.delayedCall(MEAL_SHOW.tossMs, () => audio.play(SOUND.toolTaken, undefined, loudness))
   }
 
   private canFilled({ pieceId, at }: ThingDeed, { foot, loudness }: Blow): void {
