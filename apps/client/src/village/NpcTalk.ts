@@ -16,6 +16,7 @@ import {
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
+import type { SpeechPlay } from '../audio/dialogVoice'
 import { SOUND, VILLAGE_NPC_VOICE } from '../constants/audio'
 import { WALL_ECHO } from '../constants/mine'
 import { DURATION_ICON } from '../ui/duration'
@@ -28,8 +29,6 @@ import { openSpeechBox } from '../ui/speechBox'
 import type { Toast } from '../ui/kit/Toast'
 import { ANA_SHOP } from '../constants/anaShop'
 import { npcLine } from './npcLine'
-
-type Play = (id: string, semitones?: number) => void
 
 /**
  * Talking to the village's people: the room picks what they say (or that they sleep), the speech box at the bottom
@@ -47,7 +46,7 @@ export class NpcTalk {
     private readonly scene: Phaser.Scene,
     private readonly room: Room,
     private readonly toast: Toast,
-    private readonly play: Play,
+    private readonly play: SpeechPlay,
     /** The player's body determines how their uncle and cousin address them. */
     private readonly body: () => CharacterBody,
     /** The box's bottom edge on the screen: over the Bolsa's button, so the box never hides it (critic, #194). */
