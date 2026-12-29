@@ -25,6 +25,8 @@ The sketches show positions only, not art. The real map is a Tiled `.tmj` with a
   Cedinho's house and comes out at the chapel square.
 - **East side:** along the road to the forest, Patricia's stall and Dona Cida's forge with its yard. Above them the
   bandstand (coreto, ruin) has a square of its own, joined to the chapel square and to the forest road.
+- **Guilherme's stable** (#888, 2026-12-29; Lucas left the place to us, "para não ficar tudo muito junto"): the empty corner
+  past the bandstand, with a yard before its door where horses wait. Clear of the clinic, the forge and the road.
 - **The werewolf's dance** is drawn left of the bandstand's steps (`danceSpot`): keep that ground free of props
   (`BandstandDance.test.ts` checks it).
 - **Exits:** farms (bottom), forest/mata (right, from the fair square). The lane at the top right ends in a rest corner (bench, lamp, flowers); the mine it led to moved to the Morro (Lucas 2026-12-26).
@@ -73,6 +75,7 @@ Layout rules (critic, apply to every village map and building):
 |---|---|---|
 | Tia Lurdinha | Venda + fair stall at its door; Tio Cedinho's house at night | Tio Cedinho's wife and Patricia's mother. Sells fixed basics and the daily fair; "Procura-se" requests. Good food, vitamins and herbs are her answer to everything, never spells |
 | Patricia | The animals' stall; her parents' house at night | Their daughter. Sells hens, cows and goats |
+| Guilherme | His stable past the bandstand, day and night: he sleeps by his horses | Their son, Patricia's brother (#888). Sells the horses and the whistle, swaps horses and calls one that is far away. Mad about horses, comic and exaggerated: he neighs, and calls everybody "bicho" |
 | Dona Cida | Forge (east side) | The blacksmith: daughter who took over her father's forge; crafts tools to order |
 | Ana | Her house (west side) | Tio Cedinho’s niece and the player’s cousin. She talks about fishing and her cats Pancho, Pantufa and Pandora. Her prize fish grows with each retelling. |
 | Tio Cedinho | Carpentry (left of the arrival) by day; his house (west side) at night | Tia Lurdinha's husband. Story, daily coffee, orders, and big repairs with a real-time timer. Chucro and hardworking, retired but never still; coffee by day, his own craft beer once the work is done |

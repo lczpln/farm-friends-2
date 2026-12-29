@@ -6,10 +6,13 @@ import {
   DECORATION,
   defaultStarterLook,
   giveStarterKit,
+  HORSE_REFUSAL,
+  HORSE_WHISTLE,
 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { SALE_LOCK } from '../constants/saleLock'
 import { decorationName, decorationWords, DECORATION_TEXT } from '../constants/decoration'
+import { WHISTLE_TEXT } from '../constants/horses'
 import {
   createBagView,
   giftEntries,
@@ -164,6 +167,35 @@ it('fades every decoration on the gift tab, after what can be given, and says wh
     expect(entry.dimmed).toBe(true)
     expect(giftLock(doc, entry.itemId)).toBe('Enfeite não pode ser dado de presente')
   }
+})
+
+it('blows the whistle only where its horse may come, and says why not anywhere else (#888)', () => {
+  const doc = createPlayerDoc({
+    id: 'owner',
+    look: defaultStarterLook('mulher'),
+    farm: { name: 'Sítio', biome: 'campo', world: { x: 0, y: 0 } },
+    spawn: { mapId: 'farm', x: 1, y: 1 },
+    now: 0,
+  })
+  doc.inventory = []
+  addItem(doc.inventory, HORSE_WHISTLE.itemId, 1)
+  const [whistle] = createBagView(doc).entries()
+  const lockedPlank = { label: WHISTLE_TEXT.blow, locked: true, disabled: true }
+
+  let blown = 0
+  const outside = createBagView(doc, { whistle: { block: () => null, blow: () => blown++ } })
+  const plank = outside.actionOf?.(whistle!)
+  expect(plank).not.toHaveProperty('locked')
+  plank!.run!()
+  expect(blown).toBe(1)
+
+  // The mine gives its Bolsa no whistle at all.
+  const underground = createBagView(doc)
+  expect(underground.actionOf?.(whistle!)).toEqual(lockedPlank)
+  const inStable = createBagView(doc, { whistle: { block: () => HORSE_REFUSAL.horseInStable, blow: () => blown++ } })
+  expect(inStable.actionOf?.(whistle!)).toEqual(lockedPlank)
+  expect(inStable.detailsOf?.(whistle!)).not.toEqual(underground.detailsOf?.(whistle!))
+  expect(giftLock(doc, HORSE_WHISTLE.itemId)).toBe(WHISTLE_TEXT.notAGift)
 })
 
 it('shows padlock and required level for gifted seeds above player level, then unlocks on level-up (#636)', () => {
