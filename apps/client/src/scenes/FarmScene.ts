@@ -1001,7 +1001,6 @@ export class FarmScene extends Phaser.Scene {
       viewFree: () => this.gardenBusy,
       canZoom: () =>
         (!this.playBlocked || !!this.mover?.active) &&
-        !this.interior?.inside &&
         !this.decorations?.watching &&
         !this.fishing?.ownsTap &&
         !this.ui.bag.isOpen &&
