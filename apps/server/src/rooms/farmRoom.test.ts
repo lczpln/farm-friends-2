@@ -4313,7 +4313,9 @@ describe('village rooms', () => {
       const fromHour = epochHourOf(Date.now() + clockShiftMs)
       doc.soilHour = fromHour
       const weather = vi.spyOn(SoilFeed.prototype, 'weather')
-      weather.mockReturnValueOnce({ fromHour, hours: Array(5).fill({ rain: false, dew: false, stretch: 0 }) })
+      // Only for this farm: another test's room still open may ask at any moment.
+      const felt = { fromHour, hours: Array(5).fill({ rain: false, dew: false, stretch: 0 }) }
+      weather.mockImplementation((asking) => (asking === doc && doc.soilHour === fromHour ? felt : undefined))
       clockShiftMs += 5 * HOUR_MS
       const third = await joinRoom(lu.cookie)
       weather.mockRestore()

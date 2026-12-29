@@ -84,7 +84,7 @@ export const DECORATION = [
 
   // Tied to the gate too, and never for sale: each has its own way to come (`rares.ts`), approved by Lucas 2026-12-29.
   rare('porteira-sino', 'sino de bambu', ['mexe']),
-  rare('porteira-carranca', 'carranca de porteira', ['luz']),
+  rare('porteira-carranca', 'carranca do rio', ['luz']),
   rare('porteira-lampiao', 'lampião de cristal', ['luz']),
   rare('porteira-ferradura', 'ferradura da sorte', ['mexe']),
   rare('porteira-ninho', 'ninho de joão-de-barro', ['mexe']),

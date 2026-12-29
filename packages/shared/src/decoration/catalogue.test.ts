@@ -66,7 +66,7 @@ describe('the decoration catalogue (#205)', () => {
       ['estandarte de Reis', 9, 1500],
       ['coroa de ipê', 10, 2500],
       ['sino de bambu', 1, 0],
-      ['carranca de porteira', 1, 0],
+      ['carranca do rio', 1, 0],
       ['lampião de cristal', 1, 0],
       ['ferradura da sorte', 1, 0],
       ['ninho de joão-de-barro', 1, 0],
