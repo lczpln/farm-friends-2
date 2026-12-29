@@ -48,7 +48,7 @@ const GIVE = {
   flower: { supple: 1.2, pace: 1 },
   sapling: { supple: 1, pace: 0.85 },
   smallTree: { supple: 0.55, pace: 0.75 },
-  bigTree: { supple: 0.15, pace: 0.5 },
+  bigTree: { supple: 0.2, pace: 0.5 },
 } as const satisfies Record<string, WindGive>
 
 /**
