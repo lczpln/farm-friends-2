@@ -1,0 +1,100 @@
+{
+ "id": "pozinho",
+ "label": "Pozinho de boa sorte",
+ "note": "The good luck powder settling on a friend's plant (#359): gold dust sifts down over the leaves and glints spring up as it lands, once. The origin is the middle of the cell.",
+ "frames": 20,
+ "fps": 16,
+ "burst": true,
+ "canvas": [
+  84,
+  92
+ ],
+ "origin": [
+  42,
+  72
+ ],
+ "colors": [
+  "@milho+1",
+  "@milho"
+ ],
+ "layers": [
+  {
+   "count": 110,
+   "life": 12,
+   "lifeVary": 0.4,
+   "window": 7,
+   "speed": [
+    2.2,
+    4.6
+   ],
+   "angle": [
+    72,
+    108
+   ],
+   "gravity": 0.1,
+   "radius": [
+    1.6,
+    0.9
+   ],
+   "sizeVary": 0.5,
+   "shape": "dot",
+   "fade": 0.8,
+   "lit": false,
+   "colors": [
+    "@milho+1",
+    "@milho+1",
+    "@milho"
+   ],
+   "emit": {
+    "line": [
+     [
+      22,
+      24
+     ],
+     [
+      62,
+      24
+     ]
+    ]
+   }
+  },
+  {
+   "count": 12,
+   "life": 8,
+   "window": 10,
+   "start": 6,
+   "speed": [
+    0.6,
+    1.6
+   ],
+   "angle": [
+    -115,
+    -65
+   ],
+   "radius": [
+    1.5,
+    5,
+    1
+   ],
+   "shape": "star",
+   "fade": 0.6,
+   "colors": [
+    "@algodao+2",
+    "@milho+2",
+    "@milho+1"
+   ],
+   "emit": {
+    "line": [
+     [
+      18,
+      66
+     ],
+     [
+      66,
+      66
+     ]
+    ]
+   }
+  }
+ ]
+}

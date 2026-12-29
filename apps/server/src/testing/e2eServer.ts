@@ -111,16 +111,17 @@ async function main(): Promise<void> {
             return reply.status(HTTP_STATUS.noContent).send()
           },
         )
-        // Set the theft unlock and two ripe plots before the first join. The two accounts still use
-        // the real farm room, its server clock, bag reservation and command replay.
-        scope.post('/api/e2e/ripe-plots', async (request, reply) => {
+        // Set the theft unlock and two ripe plots before the first join, or half grown ones. The two accounts still
+        // use the real farm room, its server clock, bag reservation and command replay.
+        scope.post<{ Body: { growing?: boolean } | null }>('/api/e2e/ripe-plots', async (request, reply) => {
           const doc = store.getPlayer(request.userId)
           if (!doc || doc.progress.seenAt !== undefined) return reply.status(HTTP_STATUS.conflict).send()
           skipTour(doc)
           doc.progress.level = THEFT.minLevel
           doc.garden = { cols: 5, rows: 4 }
           doc.location = { mapId: MAP_ID.farm, x: 19.5, y: 19.5 }
-          const { id, growMs } = cropById('rabanete')!
+          const { id, growMs: ripeMs } = cropById('rabanete')!
+          const growMs = request.body?.growing ? ripeMs / 2 : ripeMs
           const now = Date.now()
           for (const u of [21, 22])
             doc.tiles[tileKey(u, 18)] = {

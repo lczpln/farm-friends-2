@@ -1234,6 +1234,19 @@ EAT = [both(-34, -66, side=12, head=14, spine=3),
        both(-24, -92, side=20, head=-6, spine=-3)]
 
 
+# Throwing the good luck powder on a friend's plant (#359): a wish over the hands cupped at the chest, the head bowed and the
+# eyes shut, a dip, then both arms flung up and out so it rains down in front, watched as it falls.
+WISH = both(-46, -88, side=20, head=20, spine=6)
+BLESS = [both(-36, -76, side=16, head=8, spine=2),
+         {**WISH, "drop": 0.03},
+         both(-16, -60, side=12, head=22, spine=16, drop=0.16),
+         both(-118, -34, side=-14, head=-10, spine=-4, lift=0.03),
+         both(-140, -6, side=-38, head=-18, spine=-10, lift=0.05),
+         both(-92, -8, side=-46, head=-2, spine=6, drop=0.03),
+         both(-52, -16, side=-34, head=8, spine=5, drop=0.02),
+         both(-14, -16, out=8)]
+
+
 def leap(arm, frame):
     v, legs = LEAP[frame - 1]
     pose(arm, frame, {**v, "free": 1 if legs else 0})
@@ -1249,13 +1262,14 @@ def riding(arm):
     action(arm, "montar", len(LEAP) - 1, lambda t, frame: leap(arm, frame))
     action(arm, "apitar", len(WHISTLE) - 1, lambda t, frame: pose(arm, frame, WHISTLE[frame - 1]))
     action(arm, "comer", len(EAT) - 1, lambda t, frame: pose(arm, frame, EAT[frame - 1]))
+    action(arm, "jogar-pozinho", len(BLESS) - 1, lambda t, frame: pose(arm, frame, BLESS[frame - 1]))
     action(arm, "montado", 1, lambda t, frame: astride(arm, frame, {}))
     for name, beat in (("trotar", TROT), ("galopar", GALLOP)):
         def at(t, frame, keys=beat):
             rise, spine, head, arms = keys[(frame - 1) % len(keys)]
             astride(arm, frame, {"spine": spine, "head": head, "arm.r": REINS["arm.r"] + arms, "arm.l": REINS["arm.l"] + arms}, rise)
         action(arm, name, len(beat), at)
-    start_at_zero(arm, ("montar", "apitar", "comer", "montado", "trotar", "galopar"))
+    start_at_zero(arm, ("montar", "apitar", "comer", "jogar-pozinho", "montado", "trotar", "galopar"))
 
 
 def start_at_zero(arm, names):

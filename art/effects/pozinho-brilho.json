@@ -1,0 +1,74 @@
+{
+ "id": "pozinho-brilho",
+ "label": "Planta com sorte",
+ "note": "A plant with the powder on it, until it is picked (#359): a gold glint now and then over its leaves, looped. The origin is the middle of the cell.",
+ "frames": 32,
+ "fps": 8,
+ "canvas": [
+  64,
+  64
+ ],
+ "origin": [
+  32,
+  48
+ ],
+ "seed": 3,
+ "colors": [
+  "@algodao+2",
+  "@milho+2"
+ ],
+ "layers": [
+  {
+   "count": 5,
+   "life": 7,
+   "emit": {
+    "path": [
+     [
+      18,
+      40
+     ],
+     [
+      34,
+      24
+     ],
+     [
+      46,
+      38
+     ],
+     [
+      26,
+      30
+     ],
+     [
+      38,
+      44
+     ],
+     [
+      30,
+      18
+     ],
+     [
+      46,
+      28
+     ],
+     [
+      20,
+      28
+     ]
+    ]
+   },
+   "speed": [
+    0,
+    0
+   ],
+   "radius": [
+    0.5,
+    3.6,
+    0.5
+   ],
+   "shape": "star",
+   "fade": false,
+   "lit": false
+  }
+ ]
+}

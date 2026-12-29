@@ -1,0 +1,59 @@
+{
+ "id": "pozinho-sorte",
+ "label": "Pozinho de boa sorte",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@milho+3",
+   "B": "@milho+1",
+   "C": "@milho+2",
+   "D": "@milho",
+   "E": "@milho-1",
+   "F": "@rabanete-1",
+   "G": "@rabanete-3",
+   "H": "@rabanete-2",
+   "I": "@rabanete+1",
+   "J": "@rabanete",
+   "K": "@rabanete+2",
+   "L": "@rabanete-4"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "...........A.......A............",
+   "........................B.......",
+   ".......................BAB......",
+   "....B......CCCCCBB......B.......",
+   "...BAB...CACCCCCBBBD............",
+   "....B...CACCCCCCBBDDE...........",
+   ".......CCCCCCCBBBBDDEE..........",
+   ".......CCCCCBBBBDDDEEE..........",
+   "......FBBBBBBBBDDDEEEEG....A....",
+   "......HHBBBBDDDDBBEEEGG.........",
+   "......IHBBBDDEEEBBEEGGH.........",
+   "......JIDBBEEEEEDBGFHHH.........",
+   "......IIIBDJJJJJJDFFHHH.........",
+   "......IIIDIIJJJJFFFFHHH.........",
+   ".....IIIIIIJJJJJJFFFHHHF........",
+   "....IIIKIIICBFIICBHJJFFFH.......",
+   "...IIIIIIICBBBFCBBBHJFFFHH......",
+   "...IIIIIICBBBELCBBBBGFFFHH......",
+   "...IIIIIIBBBBELCBBBELFFHHH......",
+   "...IIIIIIFBEEELBEEELGFHHHH......",
+   "...JIJIJJJHLLLBLLLLGFHHHHH......",
+   "...JJJJJJJCCCBLCCCBGHHHHHH......",
+   "...FJJJJJCBBBELCBBBBLHHHHH......",
+   "....FJFJFBBBBELCBBBELHHHH.......",
+   ".....FFFFGBBBELBBBELLHHH........",
+   "......HFFFGBELLLBELLHHH.........",
+   ".......HHHHLLLHHLLLHHH..........",
+   "..........HHHHHHHHH.............",
+   "................................",
+   "................................"
+  ]
+ }
+}
