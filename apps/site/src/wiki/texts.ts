@@ -123,7 +123,7 @@ export const DECORATION_TEXT = {
   group: 'Filtrar enfeites por família',
   all: 'Todos',
   /** One piece's family; the filter buttons keep the shop's plural. */
-  family: { Pequenos: 'Pequeno', Médios: 'Médio', Grandes: 'Grande', Sazonais: 'De festa', Feira: 'Da feira' },
+  family: { Pequenos: 'Pequeno', Médios: 'Médio', Grandes: 'Grande', Sazonais: 'Sazonal', Feira: 'Feira' },
   seasons: { natal: 'Natal', 'festa-junina': 'Festa junina', carnaval: 'Carnaval' },
 } as const
 
@@ -334,7 +334,7 @@ export const MINE = {
   open: (level: number): string =>
     `Ao chegar ao nível ${level}, a Dona Cida envia uma carta. Leia a carta no correio para liberar a mina — a entrada fica no Morro de todos, numa clareira depois da ponte.`,
   floors: (floors: number, stops: string): string =>
-    `A mina tem ${floors} andares. A caçamba leva direto aos andares ${stops}, desde que você já tenha chegado lá a pé.`,
+    `A mina se chama A Lavra e tem ${floors} andares. A caçamba leva direto aos andares ${stops}, desde que você já tenha chegado lá a pé.`,
   wayOut: (floor: number): string =>
     `A saída para o Morro fica só no andar ${floor}. Para voltar de um andar mais fundo, pegue a caçamba, que está em todos os andares.`,
   rocks: (rocks: number, bigShare: string): string =>
@@ -538,7 +538,7 @@ export const VILLAGE = {
   sellTitle: 'Vender',
   sellSearch: 'vender peixe ovo leite queijo prato lenha pedra minério barra',
   sell: (ratio: string): string =>
-    `Coloque sua colheita no caixote da fazenda: o Danilo passa à meia-noite, leva tudo e paga o valor cheio (se mudar de ideia antes disso, retire pela aba “Na caixa”). Precisa do dinheiro na hora? Venda na barraca da Tia Lurdinha, que paga imediatamente, mas ${ratio} do valor. Ela só compra o que se planta e se colhe: lavoura, frutas, sementes de árvore, fubá, capim, pequi, pinhão e cogumelo. O resto, como peixe, lenha, minério, ovo e queijo, você vende para o Danilo ou na sua barraquinha.`,
+    `Coloque sua colheita no caixote da fazenda: o Danilo passa à meia-noite, leva tudo e paga o valor cheio (se mudar de ideia antes disso, retire pela aba “No caixote”). Precisa do dinheiro na hora? Venda na banca da Tia Lurdinha, que paga imediatamente, mas ${ratio} do valor. Ela só compra o que se planta e se colhe: lavoura, frutas, sementes de árvore, fubá, capim, pequi, pinhão e cogumelo. O resto, como peixe, lenha, minério, ovo e queijo, você vende para o Danilo ou na sua banca.`,
   hours: (open: number, close: number): string =>
     `As lojas da vila abrem às ${open}h e fecham às ${close}h. Os murais e a caixa de doações funcionam a qualquer hora.`,
   ordersTitle: 'Mural de encomendas',

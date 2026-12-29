@@ -579,7 +579,7 @@ it was drawn by the same artist as that house.
   the growing time, tracked as `dryMs` in `settleGrowth`; Nível above the crop's unlock; a roll with a `luckBonus`
   hook). The shipping box (`caixote`, `farming/shipping.ts`) is paid at every Brasília midnight by Danilo
   (`collectShipping` in the `tick` command, run by the room); `farm/bagViews.ts` keeps all item kinds together in the Bolsa.
-  In the shipping box choose a quantity on Vender or Na caixa, then Enviar or Retirar. No dev cheats (Lucas, 2026-12-07): nothing moves the server's clock or gives
+  In the shipping box choose a quantity on Vender or No caixote, then Enviar or Retirar. No dev cheats (Lucas, 2026-12-07): nothing moves the server's clock or gives
   items from a client; checks that need time to pass run on the server (`apps/server` farmRoom.test.ts fakes its clock).
   One exception (Lucas 2026-12-15), dev-login servers only (`FF2_DEV_LOGIN=1`, which production refuses to start with):
   `POST /api/dev/clock {offsetMs}` shifts the server's game clock (`DEV_CLOCK_PATH`, `ServerClock`; 404 elsewhere) and the

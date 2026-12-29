@@ -282,7 +282,7 @@ export const COOKING = {
     'No forno, todos os ingredientes do prato precisam ter a mesma qualidade.',
   ],
   eatTitle: 'Como comer',
-  eat: `Na sua fazenda, abra a Bolsa e toque em Comer. Se a energia estiver cheia, o prato fica na Bolsa. Depois de comer, espere ${MEAL_WAIT_HOURS} horas para comer de novo, mesmo que escolha outro prato. Toque no ícone do prato abaixo da barra de energia para ver quanto tempo falta.`,
+  eat: `Na sua fazenda, abra a Bolsa e toque em Comer. Se a energia estiver cheia, o prato fica na Bolsa. Depois de comer, espere ${MEAL_WAIT_HOURS} horas para comer de novo, mesmo que escolha outro prato. Toque no ícone do prato abaixo da barra de energia para ver a Saciedade, o tempo que falta.`,
   stoveRecipes: 'Receitas do fogão',
   ovenRecipes: 'Receitas do forno',
   head: ['Receita', 'Nível', 'Ingredientes', 'Preparo', 'Energia', 'XP', 'Venda sem estrelas'],
@@ -363,7 +363,7 @@ export const FRIENDS = {
   goodPerks: (discount: string, bonus: string): string =>
     `Bônus de Gente Boa: desconto em sementes, ração, bichos, varas, iscas e enfeites, além de pagamento maior nas encomendas. Com a barra cheia, são ${discount} de desconto e ${bonus} a mais.`,
   badPerks: (from: number, to: number, ratio: string): string =>
-    `Bônus de Malandro: roubos mais rápidos e pagamento melhor na barraca da Tia Lurdinha. Com a barra cheia, o roubo cai de ${from} para ${to} ${to === 1 ? 'segundo' : 'segundos'}, e a barraca paga ${ratio} do valor.`,
+    `Bônus de Malandro: roubos mais rápidos e pagamento melhor na banca da Tia Lurdinha. Com a barra cheia, o roubo cai de ${from} para ${to} ${to === 1 ? 'segundo' : 'segundos'}, e a banca paga ${ratio} do valor.`,
   titles: (side: number, top: number): string =>
     `Entre -${side} e +${side} pontos, seu título é Neutro. A partir de ${top} pontos, você se torna Coração de Ouro (no lado positivo) ou Rei dos Ladrões (no negativo).`,
 } as const

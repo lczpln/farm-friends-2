@@ -54,7 +54,7 @@ export const FORGE_REFUSAL_TEXT: Readonly<Record<ForgeRefusal, string>> = {
   'faltam-reis': 'Faltam réis',
   'falta-material': 'Falta material',
   encomendada: 'Já encomendada',
-  'longe-do-quadro': 'Chegue mais perto do quadro',
+  'longe-do-quadro': 'Chegue mais perto do mural',
 }
 
 /** The upgrade's feel: coins and bars fly to Dona Cida, her hammer beats, then the new tool flies into the Bolsa. */

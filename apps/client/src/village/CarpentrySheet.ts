@@ -165,7 +165,7 @@ export function repairView(
     ],
     nameOf: (entry) => {
       const what = jobs.get(entry.itemId)
-      if (what === BUILD_ID.secondGarden) return 'Horta 2 · ' + GARDEN_START.cols + 'x' + GARDEN_START.rows
+      if (what === BUILD_ID.secondGarden) return 'Segunda horta · ' + GARDEN_START.cols + 'x' + GARDEN_START.rows
       if (what === BUILD_ID.workbench) return 'Bancada'
       if (isBarnBuildId(what)) return 'Celeiro · ' + what.split('-')[1] + ' baias'
       if (what) return what === BUILD_ID.silo ? 'Silo' : 'Galinheiro · ' + what.split('-')[1] + ' galinhas'
