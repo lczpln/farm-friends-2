@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { WIND_BENDS } from '../constants/motion'
+import { WIND_BENDS, type WindBend } from '../constants/motion'
 import { prefersReducedMotion } from '../ui/kit/feel'
 import { bendRows, type BentBand } from './bendRows'
 import { windOver } from './SceneWind'
@@ -40,8 +40,7 @@ class BentPlant extends Phaser.Renderer.WebGL.RenderNodes.SubmitterQuad {
     const plant = bendsWith.get(image) ?? image
     const bend = WIND_BENDS[plant.frame.name]
     const top = plant.displayOriginY - plant.frame.y
-    const lean = bend ? windOver(plant.scene).leanAt(plant.x, plant.y) : 0
-    const count = bend && lean ? bendRows(lean * bend.supple * (top - bend.stillTo), bend.stillTo, top, this.bands) : 1
+    const count = bend ? this.bend(bend, plant, top) : 1
     if (count === 1) {
       super.run(drawingContext, image, parentMatrix, element, texturer, transformer)
       return
@@ -53,6 +52,12 @@ class BentPlant extends Phaser.Renderer.WebGL.RenderNodes.SubmitterQuad {
       if (!this.cut(this.bands[i]!, image, texturer, transformer.quad)) continue
       super.run(drawingContext, image, parentMatrix, element, this.texture as unknown as RenderNode, this.place)
     }
+  }
+
+  /** The bands of a plant now, from its foot up to its `top` (px): how many of them. */
+  private bend({ stillTo, give }: WindBend, plant: Image, top: number): number {
+    const lean = windOver(plant.scene).leanAt(plant.x, plant.y, give.pace)
+    return bendRows(lean * give.supple * (top - stillTo), stillTo, top, this.bands)
   }
 
   /** Sets the part of the picture a band shows and where; false when the picture has none of its rows. */

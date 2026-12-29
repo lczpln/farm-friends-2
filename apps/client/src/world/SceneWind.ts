@@ -47,9 +47,9 @@ export class SceneWind {
     }
   }
 
-  /** How far the top of the plant at (x, y) (world px) leans to the right now, as a share of its height. */
-  leanAt(x: number, y: number): number {
-    return this.blowing ? plantLean(this.waves, x, y) : 0
+  /** How far the top of the plant at (x, y) (world px) leans to the right now, as a share of its height (plantLean). */
+  leanAt(x: number, y: number, pace?: number): number {
+    return this.blowing ? plantLean(this.waves, x, y, pace) : 0
   }
 
   /**

@@ -718,7 +718,8 @@ it was drawn by the same artist as that house.
   a new house's chimney there; none in a storm), `world/Butterflies` at most three over the flowers in view.
   Fireflies (looks only, not the porch jar's) shelter from the rain: fewer in a drizzle, none from medium rain on (`firefliesOutIn`).
 - Every plant moves in the wind (Lucas 2026-12-29), on every map: a new plant or tree frame goes in `PIECE_LOOPS` (its sway drawn by atelier)
-  or in `WIND_BENDS` (no art: `stillTo` is the pot or trunk that stands still, `supple` how much the rest gives), and `plantsInWind.test.ts`
+  or in `WIND_BENDS` (no art: `stillTo` is the pot or trunk that stands still, `give` how far
+  and how fast the rest goes: the bigger the plant, the less and the slower, `GIVE`), and `plantsInWind.test.ts`
   fails without it. Bent ones are drawn in bands of rows moved by whole art px (`world/windBend`), by the wind of the scene as they are
   drawn (`windOver(scene)`, `world/SceneWind`), so what grows, is planted or moved registers nowhere. `PieceLayer` gives it to every
   piece; an image made elsewhere calls `bendInWind`, what lies over one `bendWith`, and a room's pieces `shelterFromWind`. A

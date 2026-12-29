@@ -8,13 +8,15 @@ const settled = (kmh: number): PlantWind => {
   return wind
 }
 /** Every lean of one plant over a minute of this wind. */
-const minuteOf = (kmh: number): number[] => {
+const minuteOf = (kmh: number, pace?: number): number[] => {
   const wind = settled(kmh)
   return Array.from({ length: 600 }, () => {
     blowOnPlants(wind, 100, kmh)
-    return plantLean(wind, 300, 200)
+    return plantLean(wind, 300, 200, pace)
   })
 }
+/** Times it goes through upright. */
+const swings = (leans: number[]): number => leans.filter((lean, i) => i > 0 && lean > 0 !== leans[i - 1]! > 0).length
 const mean = (values: number[]): number => values.reduce((sum, value) => sum + value, 0) / values.length
 
 describe('plants in the wind', () => {
@@ -22,6 +24,12 @@ describe('plants in the wind', () => {
     expect(mean(minuteOf(0))).toBeCloseTo(0, 2)
     expect(mean(minuteOf(PLANT_SWAY.fullKmh))).toBeGreaterThan(PLANT_SWAY.windPush / 2)
     expect(mean(minuteOf(-PLANT_SWAY.fullKmh))).toBeLessThan(-PLANT_SWAY.windPush / 2)
+  })
+
+  it('go to and fro more slowly the heavier they are, and just as far', () => {
+    const [light, heavy] = [minuteOf(0), minuteOf(0, 0.5)]
+    expect(swings(heavy)).toBeLessThan(swings(light) * 0.7)
+    expect(Math.max(...heavy)).toBeCloseTo(Math.max(...light), 2)
   })
 
   it('never jump when the wind changes at once', () => {
