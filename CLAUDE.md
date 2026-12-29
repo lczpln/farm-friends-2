@@ -725,7 +725,10 @@ it was drawn by the same artist as that house.
   fails without it. Bent ones are drawn in bands of rows moved by whole art px (`world/windBend`), by the wind of the scene as they are
   drawn (`windOver(scene)`, `world/SceneWind`), so what grows, is planted or moved registers nowhere. `PieceLayer` gives it to every
   piece; an image made elsewhere calls `bendInWind`, what lies over one `bendWith`, and a room's pieces `shelterFromWind`. A
-  decoration's loop the wind drives goes in `WIND_DRIVEN`.
+  decoration's loop the wind drives goes in `WIND_DRIVEN`. What only partly sways (a flag, flowers in a planter, streamers) has a stack
+  `art/anims/vento-*`: `move` or `shear` the drawn part where that leaves no hole, which never changes a colour; else draw it again
+  (`set` of its `brisa`), with a `move` "parado" for the pivot and the retouches `art/anims/retoques/vento-*` that hold every hard
+  pixel at one colour (critic: no grain on what stands still). Redo those retouches when the piece changes.
 - Pieces lit by normal maps (Lucas, 2026-12-10, "cor com normal map" all day): atelier `export.delit` exports the
   pieces atlas as de-lit colour + normal map (`pecas_luz`, loaded under `pecas` by `world/litPiecesPack`). Every
   pieces-atlas object is lit (`world/PieceLighting`, owned by WorldLighting): our own `applyLighting`
