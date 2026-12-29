@@ -17,7 +17,7 @@ export const LUCK_THROW = {
   impactMs: 660,
   /** Shines in the joined hands during the wish, until it is thrown. */
   inHands: EFFECT.luckInHands,
-  sound: SOUND.windChime,
+  sound: SOUND.luckPowder,
 } as const
 
 /** The powder in the air (world px and ms): the first grains rest on the leaves before the last leave the hands. */

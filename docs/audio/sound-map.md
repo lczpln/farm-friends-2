@@ -160,6 +160,7 @@ The landing stays below harvest (`colher`, -10 dBFS). Reuse `ui_negado` for a re
 | `roubo_ok` | Item stolen | v1 |
 | `roubo_pego` | Caught red-handed: thief drops loot | v1 |
 | `visita_chega` | A friend enters your farm (the owner's notice, #169; leaving is silent) | v1 |
+| `pozinho_sorte_1..3` | Good luck powder leaves the hands over a friend's plant (#359): a breath, then dry gold grains pattering up a pentatonic for half a second, never ringing like the wind chime, −11 dBFS | v1 |
 | `emote` | Emote/sticker pop | v1 |
 | `espirro` | Patricia sneezes at the village cat (#204), −11 dBFS | v1 |
 | `mutirao` | A hand given on a mutirão | v1 |

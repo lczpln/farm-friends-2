@@ -45,6 +45,8 @@ export const SOUND = {
   cloth: 'ui_tecido',
   /** The wind chime (variants sino_vento_1..3): fireflies and the glass of the porch jar (#206), until it has its own. */
   windChime: 'sino_vento',
+  /** Good luck powder leaving the hands over a friend's plant (#359): a breath and dry gold grains (variants _1.._3). */
+  luckPowder: 'pozinho_sorte',
   /** The character screen's dice: a wooden die rolling on the paper. */
   dice: 'ui_dado',
   /** The biome draw at farm creation (#710): a knock per picture that goes by, and the viola as the drawn one lands. */

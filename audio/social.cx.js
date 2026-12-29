@@ -34,6 +34,30 @@ sfx("emote", { norm: -12 }, bolha(700, { up: 1.8, dur: 0.05, vol: 0.6 }), at(0.0
 sfx("mutirao", { norm: -9, fx: [QUINTAL()] }, play("martelo_1"), at(0.15, play("martelo_2", { pitch: 2 })),
   at(0.35, [["C5", 0], ["E5", 0.08], ["G5", 0.16], ["C6", 0.24]].map(([n, t]) => at(t, corda(n, 0.15, { ring: 0.8, vol: 0.4 })))))
 
+// ---- good luck powder (#359) ----------------------------------------------------------------
+// A handful of fine gold thrown on a friend's plant: a light breath off the palms, then dry grains pattering on the
+// leaves, climbing a pentatonic. Dry and short on purpose, so it is never heard as the wind chime, whose bells ring on.
+{
+  const NOTES = ["G6", "A6", "B6", "D7", "E7", "G7"]
+  const grain = (freq, vol, pan, seed) => [
+    tone({ wave: "triangle", freq, dur: 0.004, env: [0.001, 0.028, 0, 0.018], vol, pan }),
+    noise({ dur: 0.003, env: [0.0005, 0.01, 0, 0.006], filter: { type: "bp", cutoff: 5200, q: 1.2 }, vol: vol * 1.5, pan, seed }),
+  ]
+  const GRAINS = 26
+  const FALLS_OVER = 0.42
+  for (const n of [1, 2, 3]) {
+    const r = rng(590 + n)
+    sfx("pozinho_sorte_" + n, { norm: -11, fx: [reverb({ size: 0.25, damp: 0.6, mix: 0.08 })] },
+      noise({ color: "pink", dur: 0.05, env: [0.012, 0.09, 0.2, 0.09], filter: { type: "bp", from: 1500, to: 3600, q: 0.8 }, vol: 1.8, seed: 590 + n }),
+      Array.from({ length: GRAINS }, (_, i) => {
+        const way = i / (GRAINS - 1)
+        const note = NOTES[Math.min(NOTES.length - 1, Math.floor(way * 4.5 + r() * 2))]
+        const loud = (0.3 + 0.35 * r()) * (1 - 0.45 * way)
+        return at(0.03 + way * FALLS_OVER + r() * 0.035, grain(note, loud, r() * 0.6 - 0.3, 600 + n * 20 + i))
+      }))
+  }
+}
+
 // ---- animals -------------------------------------------------------------------------------
 sfx("galinha_1", { norm: -11, fx: [QUINTAL()] },
   [0, 0.12, 0.22].map((t, i) => at(t, voz(560 + i * 20, 520, 0.06, { formant: 1500, env: [0.005, 0.03, 0.6, 0.02], vol: 0.6, seed: 520 + i }))),
