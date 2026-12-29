@@ -20,6 +20,8 @@ import type { PlannedBuildId } from '../constants/construction'
 import type { BuildId } from '../constants/builds'
 import type { RepairId } from '../constants/repairs'
 import type { ForgeTool } from '../constants/tools'
+import type { HorseId } from '../constants/horses'
+import type { Facing } from '../iso/facing'
 import type { Vec2 } from '../iso/vector'
 import type { GrowthHour } from '../seasons/weatherGrowth'
 import type { InteriorId, MapId } from '../maps/mapIds'
@@ -28,7 +30,7 @@ import type { LetterKind, UnlockId } from '../mail/letters'
 import type { TheftScene } from '../village/theftLetters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 42
+export const PLAYER_DOC_VERSION = 43
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -155,6 +157,23 @@ export interface PlayerDoc {
   orders: OrderBoard
   /** The stall before the farm's gate on the trail, and what this player bought at others' (version 39, #756). */
   stall: StallState
+  /** The horses bought from Guilherme and where the one out of his stable is (version 43, #888). */
+  horses: HorsesState
+}
+
+/** Read and change it through `horses/horses.ts`. */
+export interface HorsesState {
+  /** In the order they were bought. */
+  owned: HorseId[]
+  /** The one horse out of the stable: `at` is where it waits, null while the player rides it. */
+  out: { horse: HorseId; at: HorsePlace | null } | null
+}
+
+/** Where a horse waits, kept as a farmer's own place is. */
+export interface HorsePlace extends Omit<Location, 'spawn'> {
+  facing: Facing
+  /** Its owner's name, which the doc has nowhere else: whoever walks by reads whose horse it is. */
+  owner: string
 }
 
 /** A dish on the fire, or done and waiting to be taken. */

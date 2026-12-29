@@ -14,6 +14,7 @@ import {
   FORGE_UPGRADES,
   ROD_TOOL,
   RODS,
+  isHorseId,
   isUnlockId,
   JAR_MAX_HOURS,
   queueLetter,
@@ -196,12 +197,12 @@ function placeAt(doc: PlayerDoc, at: { x: number; y: number }, worlds: FarmWorld
 
 /**
  * Sets the dev player's Nível (no XP into it), réis, Bolsa items (#273), repairs done (#275), tool tiers (the forge's
- * tools and the rod: #401, #420) and hours in the porch jar (#206), and queues a letter about an unlock (#289); false
- * when a number is not a whole, non-negative one, a tier the forge does not have, more hours than the jar holds or the
- * unlock is unknown.
+ * tools and the rod: #401, #420) and hours in the porch jar (#206), queues a letter about an unlock (#289) and gets them
+ * on a horse of their own (#888); false when a number is not a whole, non-negative one, a tier the forge does not have,
+ * more hours than the jar holds, or the unlock or the horse is unknown.
  */
 function startAsPlayer(doc: PlayerDoc, as: NonNullable<JoinFarmRequest['startAs']>): boolean {
-  const { level, reis, letter, tiers, items, repairs, jarHours } = as
+  const { level, reis, letter, tiers, items, repairs, jarHours, horse } = as
   const isRepairLevel = (id: string, at: unknown) =>
     id in REPAIRS && Number.isInteger(at) && (at as number) >= 0 && (at as number) <= REPAIRS[id as RepairId].length
   if (!Object.entries(repairs ?? {}).every(([id, at]) => isRepairLevel(id, at))) return false
@@ -210,6 +211,7 @@ function startAsPlayer(doc: PlayerDoc, as: NonNullable<JoinFarmRequest['startAs'
   if (jarHours !== undefined && !(Number.isInteger(jarHours) && jarHours >= 0 && jarHours <= JAR_MAX_HOURS))
     return false
   if (letter !== undefined && !isUnlockId(letter)) return false
+  if (horse !== undefined && !isHorseId(horse)) return false
   const asked = Object.entries(tiers ?? {})
   const isTier = (tool: string, tier: unknown) => {
     const top = topTierOf(tool)
@@ -248,6 +250,10 @@ function startAsPlayer(doc: PlayerDoc, as: NonNullable<JoinFarmRequest['startAs'
   }
   if (reis !== undefined) doc.wallet.reis = reis
   Object.assign(doc.repairs, repairs)
+  if (horse !== undefined) {
+    if (!doc.horses.owned.includes(horse)) doc.horses.owned.push(horse)
+    doc.horses.out = { horse, at: null }
+  }
   return true
 }
 

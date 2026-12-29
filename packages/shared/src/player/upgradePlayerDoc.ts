@@ -159,6 +159,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
     const { orders, smelts } = doc.forge as Record<string, unknown>
     return { ...doc, forge: { orders, smelts } }
   },
+  /** 42 -> 43: the horses of #888, none bought yet. */
+  42: (doc) => ({ ...doc, horses: { owned: [], out: null } }),
 }
 
 /**

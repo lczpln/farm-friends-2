@@ -85,7 +85,14 @@ A specialized lure can now be consumed even with bamboo or bronze if the target 
 |---|---|---|---|---|---|
 | Cachorro | 4 | Casinha (conserto do Tio) | 0 | 7 | filhote do cachorro do Tio Cedinho; guarda contra ladrão |
 | Gato | 8 | Celeiro | 450 | 11 | afasta ratos do celeiro |
-| Cavalo | 15 | Estábulo | 33.500 | 337 | anda 1,6× mais rápido; viagens a amigos longe |
+
+| Horse | Kind | Level | Speed | Réis |
+|---|---|---|---|---|
+| Robson | Pônei | 15 | 1.3× | 33.500 |
+| Cleiton | Potro | 21 | 1.5× | 100.000 |
+| Jurandir | Mangalarga | 27 | 1.7× | 220.000 |
+| Wanderlei | Quarto de Milha | 32 | 2× | 320.000 |
+| Apito | brings the horse | 17 |  | 25.000 |
 
 | Dog training | Level | Réis |
 |---|---|---|
@@ -334,7 +341,12 @@ With good care one young per species per week fills the shelter for free, so buy
 treadmill. Bought feed takes 30 % of the produce; pasture and home-made hay cost only work (design 6h). Bees need no
 feed and boost nearby fruit trees and sunflowers. Neglect only stops production (decided). Payback 6–17 days.
 The dog is a free pup from Tio Cedinho (doghouse repair; Lucas 2026-12-18: the first repair is the doghouse itself, no fence); its training (alert 1–5, petiscos) is a sink that also protects
-against theft. The horse is the dearest utility (2 DAY with stable), worth it for players with far friends.
+against theft.
+
+**Horses (#888, approved by Lucas 2026-12-29).** Guilherme sells four, each faster than the one before, at about 2 DAY
+each, and the whistle at 1 DAY. They come ready to ride and ask for no feed. In `spending-sim.ts` nobody levels slower for
+buying them, and they take money that had nowhere to go: the non-stop player's pocket on day 30 falls from 4.0 to 1.4 days
+of income. The longest wait of the casual player for something new stays at 4 days.
 
 **Fruit trees.** The first fruit is guaranteed. After each harvest, the next interval triples outside the season.
 Fair purchases pay back in 30–34 days on average. A repaired nursery converts a single fruit into one sapling in

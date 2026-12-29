@@ -7,6 +7,7 @@ import {
   type CollisionGrid,
   type CorrectMessage,
   type GameMap,
+  type Location,
   type PlayerDoc,
   type TimeReply,
   type TrailGateMessage,
@@ -31,7 +32,7 @@ import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoo
 import { TrailSkyFeed, type SkySource } from './skyFeed'
 import { answerTravel } from './travel'
 import type { TrailMapBuilder } from './trailMaps'
-import { applyMove, isRecord, nearestFreeSpot } from './walking'
+import { isRecord, nearestFreeSpot } from './walking'
 import type { WorldMaps } from './worldMaps'
 import { TrailGateAccess } from './TrailGateAccess'
 import { StallNews, TrailStalls } from './TrailStalls'
@@ -80,6 +81,7 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
     this.map = this.deps.buildTrailMap(this.farms)
     this.access = new TrailGateAccess(this.deps.store, this.deps.friends, this.farms)
     this.voice = openRoomVoice(this, this.state.farmers, this.deps)
+    this.openHorses(MAP_ID.trail, this.state.horses)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
@@ -98,6 +100,7 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
   }
 
   override onDispose(): void {
+    super.onDispose()
     this.stalls.close()
   }
 
@@ -142,28 +145,26 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
       location.mapId !== MAP_ID.trail
         ? undefined
         : location.spawn === undefined
-          ? this.standingPlace(location)
+          ? this.foundPlace(location)
           : this.map.spawns.get(location.spawn)
     return { area: MAP_ID.trail, ...(at ?? this.map.spawns.get(gateSpawnOf(farm.name)) ?? this.entranceOf()) }
   }
 
   /** The kept place on this trail, whose gates may stand farther along by now; none when it is nowhere near a path. */
-  private standingPlace({ x, y, byGate }: PlayerDoc['location']): Vec2 | undefined {
+  protected override foundPlace({ x, y, byGate }: Location): Vec2 | undefined {
     const gate = byGate && this.map.spawns.get(gateSpawnOf(byGate.farm))
     const at = { x: gate ? gate.x + byGate.du : x, y }
     return nearestFreeSpot(this.map.collision, at, STEP_OFF_REACH_TILES) && at
   }
 
-  protected override savePlace(doc: PlayerDoc, place: Place): boolean {
-    if (!super.savePlace(doc, place)) return false
-    let nearest = Infinity
+  /** Kept by the gate nearest it. */
+  protected override keptPlace(place: Place): Location {
+    const kept = super.keptPlace(place)
     for (const { farm } of this.farms) {
       const du = place.x - this.map.spawns.get(gateSpawnOf(farm))!.x
-      if (Math.abs(du) >= Math.abs(nearest)) continue
-      nearest = du
-      doc.location.byGate = { farm, du }
+      if (!kept.byGate || Math.abs(du) < Math.abs(kept.byGate.du)) kept.byGate = { farm, du }
     }
-    return true
+    return kept
   }
 
   protected override collisionOf(): CollisionGrid {
@@ -192,9 +193,7 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
 
   private onMove(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    if (!farmer) return
-    const result = applyMove(farmer, message, this.collisionOf(), client.userData!.steps, this.deps.now())
-    if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
+    if (farmer) this.takeStep(client, farmer, message)
   }
 
   private async onTravel(client: SeatClient, message: unknown): Promise<void> {
@@ -221,7 +220,7 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
     const reply = answerTravel(this.deps.store, this.deps.maps, this.map, session, farmer, message, {
       isFriendFarm: (name) => name === farm && allowed,
     })
-    if (reply) client.send(TRAVEL_MSG.traveled, reply)
+    this.answerDoor(client, reply)
   }
 
   private onStall(client: SeatClient, action: StallAction, message: unknown): void {

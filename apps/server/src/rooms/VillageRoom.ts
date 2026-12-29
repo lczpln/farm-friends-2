@@ -83,7 +83,6 @@ import {
   type AnimalResultReply,
   type StallResultReply,
   type CollisionGrid,
-  type CorrectMessage,
   type DonatedReply,
   type GoldenBookReply,
   type OrdersReply,
@@ -107,7 +106,7 @@ import { VillageCat } from './villageCat'
 import { NpcState, VillageRoomState } from './VillageRoomState'
 import { VillageNpcs } from './villageNpcs'
 import { villageDocOf } from './villageDoc'
-import { applyMove, isRecord } from './walking'
+import { isRecord } from './walking'
 import type { FarmWorlds } from './farmWorld'
 import type { WorldMaps } from './worldMaps'
 import { openRoomVoice } from '../voice/roomVoice'
@@ -167,6 +166,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       this.sendRestorations(client)
     })
     this.voice = openRoomVoice(this, this.state.farmers, this.deps)
+    this.openHorses(MAP_ID.village, this.state.horses)
     this.setSimulationInterval(() => this.tickNpcs(), NPC_TICK_MS)
     const rehearsal = danceSpot(this.deps.maps.village)
     this.onMessage(VILLAGE_MSG.sawBow, (client) => {
@@ -326,9 +326,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
 
   private onMove(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    if (!farmer) return
-    const result = applyMove(farmer, message, this.collisionOf(), client.userData!.steps, this.deps.now())
-    if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
+    if (farmer) this.takeStep(client, farmer, message)
   }
 
   /**
@@ -712,7 +710,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       farmer,
       message,
     )
-    if (reply) client.send(TRAVEL_MSG.traveled, reply)
+    this.answerDoor(client, reply)
   }
 
   private onTime(client: SeatClient, message: unknown): void {

@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest'
+import { CollisionGrid } from '../collision/CollisionGrid'
+import { HORSES_APART_TILES, STEP_DOWN_TILES } from '../constants/horses'
+import { fenceLines, gardenFencePieces } from '../farming/gardenFence'
+import type { Vec2 } from '../iso/vector'
+import { canHorseWait, getOff, type HorseGround } from './horseSpots'
+
+const FIELD = { u: 6, v: 6 }
+const GARDEN = fenceLines(FIELD)
+const apart = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y)
+
+function block(grid: CollisionGrid, u0: number, v0: number, u1: number, v1: number): void {
+  grid.blockPolygon([
+    { x: u0, y: v0 },
+    { x: u1, y: v0 },
+    { x: u1, y: v1 },
+    { x: u0, y: v1 },
+  ])
+}
+
+/** Open ground with the fenced garden on it. */
+function farmGround(): HorseGround {
+  const grid = new CollisionGrid(24, 24)
+  for (const { footprint } of gardenFencePieces(FIELD)) grid.blockPolygon(footprint)
+  return { grid, gardens: [GARDEN] }
+}
+
+describe('getting off a horse (#888)', () => {
+  it('leaves the horse where it is and lands the farmer beside it, on the side the player sees', () => {
+    const at = { x: 3, y: 18 }
+    const { horse, farmer } = getOff(farmGround(), at, 'right')
+    expect(horse).toEqual(at)
+    expect(apart(horse, farmer)).toBeCloseTo(STEP_DOWN_TILES)
+    // Down on the screen: nearer the viewer than the horse.
+    expect(farmer.x + farmer.y).toBeGreaterThan(at.x + at.y)
+  })
+
+  it('lands on the other side when something stands on the near one', () => {
+    const at = { x: 12, y: 12 }
+    const grid = new CollisionGrid(24, 24)
+    block(grid, 12.5, 12.5, 14, 14)
+    const { farmer } = getOff({ grid }, at, 'right')
+    expect(farmer.x + farmer.y).toBeLessThan(at.x + at.y)
+  })
+
+  it('never leaves the horse in the garden: it walks out of the gate and the farmer stays', () => {
+    const ground = farmGround()
+    const at = { x: GARDEN.u0 + 1.5, y: GARDEN.v1 - 0.5 }
+    const { horse, farmer } = getOff(ground, at, 'up')
+    expect(farmer).toEqual(at)
+    expect(canHorseWait(ground, horse)).toBe(true)
+    expect(horse.y).toBeGreaterThan(GARDEN.v1)
+  })
+
+  it('keeps two horses apart at the same door', () => {
+    const grid = new CollisionGrid(24, 24)
+    const door = { x: 12, y: 12 }
+    const first = getOff({ grid }, door, 'up').horse
+    const second = getOff({ grid, others: [first] }, door, 'up').horse
+    expect(apart(first, second)).toBeGreaterThanOrEqual(HORSES_APART_TILES)
+  })
+
+  it('never sends the horse across a wall with no way round', () => {
+    const grid = new CollisionGrid(24, 24)
+    // A closed yard with room for nobody else's horse.
+    block(grid, 9, 9, 15, 10)
+    block(grid, 9, 14, 15, 15)
+    block(grid, 9, 9, 10, 15)
+    block(grid, 14, 9, 15, 15)
+    const others = [11, 12, 13].flatMap((x) => [11, 12, 13].map((y) => ({ x, y })))
+    const at = { x: 12.3, y: 12.3 }
+    expect(getOff({ grid, others }, at, 'up').horse).toEqual(at)
+  })
+})

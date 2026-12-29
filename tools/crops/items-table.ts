@@ -1,4 +1,5 @@
 /** Prints the price tables of docs/design/economy-balance.md from items-catalogue.ts. Usage: pnpm tsx tools/crops/items-table.ts */
+import { HORSE_WHISTLE, HORSES } from '@ff2/shared'
 import { isMain } from '../lib/cli'
 import { fixed, floatText, general, grouped, percent } from '../lib/pyFormat'
 import { REPAIR_STEPS } from './economy-rules'
@@ -103,6 +104,15 @@ export function itemTables(): string[] {
         reis(cat.day(lv) * u),
         what,
       ]),
+    ),
+  )
+  out.push(
+    ...table(
+      ['Horse', 'Kind', 'Level', 'Speed', 'Réis'],
+      [
+        ...HORSES.map(({ name, kind, nivel, speed, reis: cost }) => [name, kind, nivel, `${speed}×`, reis(cost)]),
+        ['Apito', 'brings the horse', HORSE_WHISTLE.nivel, '', reis(HORSE_WHISTLE.reis)],
+      ],
     ),
   )
   out.push(

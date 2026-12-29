@@ -346,6 +346,14 @@ it was drawn by the same artist as that house.
 - Rod and bait (Lucas 2026-12-27): changed from the Bolsa on every map, one's own or not; never lock them to a place. Where a
   `FarmSession` plays (any farm, the river) it is the command `equipFishingGear`; elsewhere `MapRoom` answers
   `FARM_MSG.equipFishingGear` and the scene gives its Bolsa `fishing/GearSwitch`.
+- Horses (#888, Lucas 2026-12-29, PlayerDoc v43 `horses`; shared `horses/`, numbers in `constants/horses.ts`): bought once from Guilherme, already
+  named, one out at a time: ridden (`out.at` null) or waiting where the player got off. `canHorseEnter` is the ONE rule of where a horse goes
+  (never the mine, a building, a friend's farm), read by riding and by the whistle: a new `MapId` must say so in `HORSE_ENTERS`. Every
+  room gets it all from `MapRoom` (`HORSE_MSG`, `openHorses`, `rooms/RoomHorses`; `ParkedHorses` keeps every copy of a map in step): getting off
+  finds the horse a place off gardens and other horses (`horseSpots.ts`), and a door it may not pass leaves it outside by itself. What is
+  done on foot (`isDoneOnFoot`: field, tools, fishing) is refused with `on-horse`; the client gets off before it asks. Speed is always
+  `moveSpeedOn(riding)`, on the client and in the server's `StepBudget`. Everybody sees a waiting horse, its owner playing or not, and
+  whose it is (`HorseView.owner`). Dev: `?cavalo=ponei`.
 - Visiting a friend's farm (#405): a visitor only fishes (and steals, #191). `FarmRoom` runs a visitor's `cast`/`reel`/`equipFishingGear`
   (shared `isVisitorCommand`) on their own doc with the farm's water (`FarmState.waterBiome` -> `fishingSpotOf`; spots
   open by the visitor's Nível); every other command from a visitor is refused. Client: `VisitorFarmSession` plays its

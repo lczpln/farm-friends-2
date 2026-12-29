@@ -95,6 +95,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     gifts: { waiting: [], sentToday: { day: 0, count: 0 }, creditedToday: { day: 0, ids: [] } },
     forge: { orders: [], smelts: [] },
     stall: emptyStall(),
+    horses: { owned: [], out: null },
   }
 }
 

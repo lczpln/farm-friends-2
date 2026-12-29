@@ -1,4 +1,5 @@
 import { schema, t, type SchemaType } from '@colyseus/schema'
+import { HorseState } from './HorseState'
 import { NpcState } from './npcState'
 
 /**
@@ -18,6 +19,7 @@ export const FarmerState = schema(
     y: t.float32(),
     facing: t.string(),
     moving: t.boolean(),
+    riding: t.string(),
   },
   'Farmer',
 )
@@ -104,6 +106,8 @@ export const FarmRoomState = schema(
     thieves: t.map('boolean'),
     /** By session id. */
     farmers: t.map(FarmerState),
+    /** The owner's horse while it waits in the yard, by their player id (#888). */
+    horses: t.map(HorseState),
     /** The coop's hens in order (empty until the coop is built, #228). */
     hens: t.array(HenViewState),
     /** The barn's cows and goats in order (empty until the barn is built, #241). */
