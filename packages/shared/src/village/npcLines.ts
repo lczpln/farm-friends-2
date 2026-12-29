@@ -137,7 +137,7 @@ export const ORDER_NOTES: Readonly<Record<OrderNpc, readonly string[]>> = {
   lurdinha: ['Passo cedinho. Já jantou?'],
   cida: ['Passo cedo pra buscar.'],
   cedinho: ['Passo cedo. Tem café?'],
-  ana: ['Passo cedo, antes dos gatos!'],
+  ana: ['Passo cedinho pra buscar!'],
   guilherme: ['Passo trotando cedinho!'],
   wilso: ['Passo cedo. Dorme bem, viu?'],
 }
@@ -150,7 +150,7 @@ export const ORDER_LINES: Readonly<Record<OrderNpc, readonly string[]>> = {
   lurdinha: ['Que capricho, meu bem!', 'Coisa boa da terra!', 'Fresquinho, de primeira!'],
   cida: ['Isso mesmo!', 'Trabalho bem feito.', 'Valeu! Tá aqui o combinado.'],
   cedinho: ['Trabalha que nem o tio, sô!', 'Que capricho, uai!', 'Ô, chegou na hora!'],
-  ana: ['Mão boa, hein?', 'Eita, que beleza!', 'Os gatos vão querer!'],
+  ana: ['Mão boa, hein?', 'Eita, que beleza!', 'Chegou na hora certa!'],
   guilherme: ['Iiirrrí! Valeu, bicho!', 'A tropa agradece, bicho!', 'O Robson sentiu o cheiro!'],
   wilso: ['Equilíbrio perfeito!', 'Que cheirinho bom, hein?', 'A natureza caprichou!'],
 }
