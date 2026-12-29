@@ -302,6 +302,10 @@ it was drawn by the same artist as that house.
   beside the stretcher settles price, energy and the day at once (`PlayerDoc.acupunctureDay`), and the scene only shows it
   (client `world/brejo/AcupunctureShow`: the view comes to 2x by `WorldWalker.closeUp` and goes back in the dark, `stepBack`). The others in
   the room see the needles, never the dark (`WatchedSession`). Numbers and places in `constants/clinic.ts`.
+- NPCs look at people (Lucas 2026-12-29), one rule for every NPC on every map: `NpcAttention` (shared `village/npcAttention.ts`): at whoever
+  talks to or trades with them for as long as the talk holds, else at the nearest player within `NPC_NOTICE_TILES`, else their own way. The
+  village's run it on the server (`NpcActor`), Wilso on each client (`ClinicVisit.lookAtPeople`), as he is drawn there. A new NPC uses
+  it and never a fixed facing; only who is at work (Tio hammering, Danilo at a box, Wilso with a patient) looks at the work.
 - Words with a sound (Lucas 2026-12-29): a word in an NPC's line can be heard as a sound instead of the babble (Guilherme's "Iiirrrí!" is the
   horses' neigh, "Atchim!" is Patricia's sneeze). A new one is a line in `SPEECH_SOUNDS` (client `constants/audio.ts`: the word, the sound, how long it is heard, a gain that keeps it
   as loud as the babble, measured in LUFS); every speech box does the rest, and the word is typed for as long as it sounds. The village
