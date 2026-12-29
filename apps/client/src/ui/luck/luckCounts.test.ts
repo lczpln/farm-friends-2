@@ -15,20 +15,20 @@ const friend = () =>
   })
 
 describe('the clover disc on a friend’s farm (#359)', () => {
-  it('counts down what the friend may still throw, then checks it off and says why', () => {
+  it('counts what the friend threw, then checks it off and says why', () => {
     const doc = friend()
     expect(luckCounts(doc, 'bia', 0, NOW)).toMatchObject({
-      says: LUCK.perFriendFarmDay,
+      says: 0,
       sheet: { footer: LUCK_TEXT.footer.rule },
     })
     creditLuck(doc, 'bia', NOW)
-    expect(luckCounts(doc, 'bia', 1, NOW).says).toBe(LUCK.perFriendFarmDay - 1)
+    expect(luckCounts(doc, 'bia', 1, NOW).says).toBe(1)
     for (let i = 1; i < LUCK.perFriendFarmDay; i++) creditLuck(doc, 'bia', NOW)
     const done = luckCounts(doc, 'bia', LUCK.perFriendFarmDay, NOW)
     expect(done).toMatchObject({ says: COUNT_LIMIT.done, sheet: { footer: LUCK_TEXT.footer.hereFull } })
     expect(done.sheet.rows.map((row) => row.limit)).toEqual([COUNT_LIMIT.done, null])
     // Another farm still takes three.
-    expect(luckCounts(doc, 'ana', 0, NOW).says).toBe(LUCK.perFriendFarmDay)
+    expect(luckCounts(doc, 'ana', 0, NOW).says).toBe(0)
   })
 
   it('says a farm that had all its luck today takes no more', () => {

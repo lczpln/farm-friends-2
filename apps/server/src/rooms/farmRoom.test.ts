@@ -119,6 +119,9 @@ import {
   WORKBENCH_FRAME,
   type RecipeResultReply,
   type ForgeResultReply,
+  type CraftResultReply,
+  forgeCraftOf,
+  RARE_ID,
   smeltPrice,
   type SmeltResultReply,
   type EatReply,
@@ -2179,6 +2182,34 @@ describe('farm room', () => {
   )
 
   it(
+    'shows the ovenbird nest on the gate to everyone there as soon as the bird builds it',
+    async () => {
+      const owner = await newFarmer('Barreiro', 'Sítio do Barro')
+      const doc = store.getPlayer(owner.id)!
+      const room = await joinRoom(owner.cookie)
+      room.onMessage(FARM_MSG.applied, () => {})
+      await inbox<DocMessage>(room, FARM_MSG.doc).next()
+      const hour = epochHourOf(Date.now() + clockShiftMs)
+      doc.soilHour = hour
+      // So many wet dawns that no dice can miss them all.
+      const hours = Array(1000).fill({ rain: false, dew: false, stretch: 0, wetDawn: true })
+      const weather = vi.spyOn(SoilFeed.prototype, 'weather')
+      weather.mockImplementation((asked) =>
+        asked === doc && doc.soilHour === hour ? { fromHour: hour, hours } : undefined,
+      )
+      try {
+        room.send(FARM_MSG.command, { seq: 1, command: { type: 'readNote' } })
+        await until(() => parseFarmLayout(stateOf(room).layout).placed.some(({ frame }) => frame === RARE_ID.nest))
+        expect(doc.layout.placed).toMatchObject([{ frame: RARE_ID.nest, map: MAP_ID.farm }])
+      } finally {
+        weather.mockRestore()
+        await room.leave()
+      }
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'keeps the midnight pickup for Danilo when the hourly soil tick runs first (#539)',
     async () => {
       const owner = await newFarmer('Garoa', 'Sítio do Orvalho')
@@ -2436,7 +2467,7 @@ describe('farm room', () => {
         room.send(FARM_MSG.command, { seq: 1, command: { type: 'cast', rain: true } })
         const cast = await applied.next()
         expect(cast.command).toEqual({ type: 'cast', rain: false })
-        expect(cast.rolls).toHaveLength(5)
+        expect(cast.rolls).toHaveLength(6)
         expect(doc.fishing.cast?.qualityRoll).toBe(cast.rolls[4])
         const line = doc.fishing.cast!
         const fish = fishOf(line.fishId)!
@@ -3726,6 +3757,19 @@ describe('village rooms', () => {
       expect((await smelts.next()).refusal).toBeUndefined()
       expect(countOf(doc.inventory, 'minerio-prata')).toBe(1)
       expect(doc.wallet.reis).toBe(0)
+      // What she makes besides tools goes the same way: only from where the player stands, and what is no craft of hers is
+      // not even answered.
+      const crafts = inbox<CraftResultReply>(room, VILLAGE_MSG.craftResult)
+      const { itemId, level, reis, materials } = forgeCraftOf(RARE_ID.lantern)!
+      doc.progress.level = level
+      doc.wallet.reis = reis
+      for (const material of materials) addItem(doc.inventory, material.itemId, material.qty)
+      room.send(VILLAGE_MSG.forgeCraft, { itemId: RARE_ID.nest, at: 'board' })
+      room.send(VILLAGE_MSG.forgeCraft, { itemId, at: 'anvil' })
+      expect((await crafts.next()).refusal).toBe('forja-fechada')
+      room.send(VILLAGE_MSG.forgeCraft, { itemId, at: 'board' })
+      expect(await crafts.next()).toMatchObject({ itemId, at: 'board', doc: { wallet: { reis: 0 } } })
+      expect(doc.forge.crafts).toHaveLength(1)
       await room.leave()
 
       // After 05:00, home on the farm: the joining tick puts the hoe and the bars in the mailbox.
@@ -3734,7 +3778,7 @@ describe('village rooms', () => {
       const farm = await joinRoom(smith.cookie)
       const applied = inbox<AppliedCommand>(farm, FARM_MSG.applied)
       await applied.next() // the joining tick
-      expect(doc.forge).toEqual({ orders: [], smelts: [] })
+      expect(doc.forge).toEqual({ orders: [], smelts: [], crafts: [] })
       expect(doc.tools.tiers.enxada).toBe(0)
       expect(countOf(doc.inventory, 'barra-prata')).toBe(0)
       expect(doc.mailbox).toContainEqual(
@@ -3744,6 +3788,7 @@ describe('village rooms', () => {
           attachments: [
             expect.objectContaining({ itemId: 'enxada', tier: 1 }),
             expect.objectContaining({ itemId: 'barra-prata', qty: 2 }),
+            expect.objectContaining({ itemId: RARE_ID.lantern, qty: 1 }),
           ],
         }),
       )
@@ -4324,7 +4369,9 @@ describe('village rooms', () => {
       const fromHour = epochHourOf(Date.now() + clockShiftMs)
       doc.soilHour = fromHour
       const weather = vi.spyOn(SoilFeed.prototype, 'weather')
-      weather.mockReturnValueOnce({ fromHour, hours: Array(5).fill({ rain: false, dew: false, stretch: 0 }) })
+      // Only for this farm: another test's room still open may ask at any moment.
+      const felt = { fromHour, hours: Array(5).fill({ rain: false, dew: false, stretch: 0 }) }
+      weather.mockImplementation((asking) => (asking === doc && doc.soilHour === fromHour ? felt : undefined))
       clockShiftMs += 5 * HOUR_MS
       const third = await joinRoom(lu.cookie)
       weather.mockRestore()

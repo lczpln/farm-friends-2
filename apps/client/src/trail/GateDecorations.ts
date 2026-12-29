@@ -93,7 +93,8 @@ export class GateDecorations {
     const leaves = worn.length > 0 ? this.leavesOf(farm) : []
     const pieces = leaves.flatMap(({ position }, leaf) => {
       const piece = worn[leaf]
-      return piece ? [this.hang({ id: --this.lastId, piece, position, footprint: [] })] : []
+      const onRight = leaf > 0
+      return piece ? [this.hang({ id: --this.lastId, piece, position, footprint: [], onRight })] : []
     })
     this.dressed.set(farm, { told, pieces })
   }

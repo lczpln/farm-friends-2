@@ -8,7 +8,7 @@ import { brazilMinuteOfDay, isVillageOpen } from './npcRoutine'
 export const FORGE_REFUSAL = {
   /** Night, or she is away from her anvil (the board at her door takes night orders, #171). */
   closed: 'forja-fechada',
-  /** The tool is already diamond. */
+  /** The tool is already diamond, or they have as many of a craft as anybody may. */
   maxed: 'no-maximo',
   /** The tier's Nível is not reached yet. */
   level: 'nivel',

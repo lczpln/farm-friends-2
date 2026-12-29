@@ -10,6 +10,10 @@ export interface Beat {
 export interface GateLook {
   readonly day: readonly Beat[]
   readonly night?: readonly Beat[]
+  /** The night's drawings, and its lights with them, come only with the rain. */
+  readonly nightNeedsRain?: true
+  /** It stands on the gate's outer post, so the right side has drawings of its own (`direita...`). */
+  readonly onPost?: true
 }
 
 /** One whole swing: `drawings` steps, named `<name>-0`, `<name>-1`... The first one by day is the piece as it is. */
@@ -18,6 +22,10 @@ const swing = (name: string, drawings: number, ms: number): readonly Beat[] =>
     drawing: name === BY_DAY && step === 0 ? '' : `${name}-${step}`,
     ms,
   }))
+const beats = (list: readonly (readonly [drawing: string, ms: number])[]): readonly Beat[] =>
+  list.map(([drawing, ms]) => ({ drawing, ms }))
+const birdAt = (...steps: readonly (readonly [step: number, ms: number])[]) =>
+  steps.map(([step, ms]) => [`passaro-${step}`, ms] as const)
 const BY_DAY = 'vento'
 const BY_NIGHT = 'noite'
 
@@ -32,10 +40,56 @@ export const GATE_LOOKS: Readonly<Partial<Record<DecorationId, GateLook>>> = {
   'porteira-natal': { day: [{ drawing: '', ms: 1000 }], night: swing(BY_NIGHT, 2, 600) },
   'porteira-folia': { day: swing(BY_DAY, 8, 180) },
   'porteira-ipe': { day: swing(BY_DAY, 14, 190) },
+  'porteira-sino': { day: swing(BY_DAY, 8, 140) },
+  // Its eyes light up on a rainy night, and blink.
+  'porteira-carranca': {
+    day: [{ drawing: '', ms: 1000 }],
+    night: beats([
+      ['noite-0', 2600],
+      ['', 140],
+      ['noite-0', 900],
+      ['', 140],
+    ]),
+    nightNeedsRain: true,
+    onPost: true,
+  },
+  'porteira-lampiao': {
+    day: [{ drawing: '', ms: 1000 }],
+    night: [{ drawing: 'noite-0', ms: 1000 }],
+    onPost: true,
+  },
+  // Two swings and a glint.
+  'porteira-ferradura': {
+    day: [
+      ...swing(BY_DAY, 8, 170),
+      ...swing(BY_DAY, 8, 170),
+      ...beats([
+        ['brilho-1', 90],
+        ['brilho-2', 130],
+        ['brilho-3', 90],
+      ]),
+    ],
+  },
+  // The bird comes with a bit of mud, looks round, works at the nest and flies off; at night nobody is seen.
+  'porteira-ninho': {
+    day: beats([
+      ['', 900],
+      ...birdAt([1, 900], [2, 110], [3, 110], [4, 110], [5, 110], [6, 110], [7, 700], [8, 260], [7, 160], [8, 260]),
+      ...birdAt([7, 160], [8, 420], [7, 800], [9, 110], [10, 110], [11, 110], [12, 110], [13, 110], [14, 500]),
+    ]),
+    night: [{ drawing: '', ms: 1000 }],
+  },
 }
 
-/** The atlas frame of a piece's drawing. */
-export const drawingFrame = (id: string, drawing: string): string => (drawing ? `${id}_${drawing}` : id)
+/** The atlas frame of a gate decoration's drawing, on the side of the gate it is tied to. */
+export function gateFrame(id: string, drawing: string, onRight = false): string {
+  const isMirrored = onRight && GATE_LOOKS[id as DecorationId]?.onPost
+  const name = [isMirrored && RIGHT_SIDE, drawing].filter(Boolean).join('-')
+  return name ? `${id}_${name}` : id
+}
+const RIGHT_SIDE = 'direita'
+/** From the left outer post to the right one: the farm's gate is this wide (art px). */
+export const GATE_POSTS_APART = { x: 36.8, y: 18.4 }
 
 /** The decoration that throws confetti as somebody comes by. */
 export const CONFETTI_PIECE: DecorationId = 'porteira-carnaval'

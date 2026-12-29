@@ -26,6 +26,8 @@ export interface DeedLook {
   swing?: { cycle: CharacterCycle; durationMs: number; impactMs: number }
   /** The pause on the bite. */
   holdMs?: (isLast: boolean) => number
+  /** What is in their hands until then. */
+  inHands?: EffectArt
   /** What they throw from the hand or the can onto the cell. */
   arc?: WorkArc
   /** What it is seen and heard doing on a map that shows nothing more of it. */
@@ -76,6 +78,7 @@ const CELL_LOOK: Readonly<Record<CellDeedAction, DeedLook>> = {
   /** Told as the powder leaves the hands. */
   [CELL_DEED.wishLuck]: {
     swing: { cycle: LUCK_THROW.cycle, durationMs: LUCK_THROW.ms, impactMs: LUCK_THROW.impactMs },
+    inHands: LUCK_THROW.inHands,
     effect: LUCK_THROW.effect,
     arc: LUCK_THROW.arc,
     sound: LUCK_THROW.sound,

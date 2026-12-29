@@ -165,8 +165,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   43: (doc) => doc,
   /** 44 -> 45: the horses of #888, none bought yet. */
   44: (doc) => ({ ...doc, horses: { owned: [], out: null } }),
-  /** 45 -> 46: taken by another change on its way. */
-  45: (doc) => doc,
+  /** 45 -> 46: nothing was ordered yet from what Dona Cida makes besides tools. */
+  45: (doc) => ({ ...doc, forge: { ...(doc.forge as object), crafts: [] } }),
   /** 46 -> 47: the good luck powder (#359): none thrown, none received. */
   46: (doc) => ({ ...doc, luck: { thrown: {}, received: { day: 0, count: 0 } } }),
 }

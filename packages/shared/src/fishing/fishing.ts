@@ -23,6 +23,7 @@ import {
   type Rod,
   type SpotId,
 } from './catalogue'
+import { drawCatchPrize, takesPrize } from './catchPrizes'
 import { MAX_FIGHT_MS, replayFight } from './rhythm'
 
 /**
@@ -80,6 +81,8 @@ export interface CatchResult {
   firstCatch?: boolean
   /** A new biggest of its species. */
   record?: boolean
+  /** What came with it (`CATCH_PRIZES`), already in the Bolsa. */
+  prize?: string
   /** Farm XP the landed fish gave on top of its cast (difficulty bonus and first catch). */
   xp?: number
   levelsGained?: number
@@ -165,6 +168,8 @@ export function castLine(ctx: FarmContext, rain = false): CastLine | FarmRefusal
     sizeRoll: random(),
     qualityRoll: random(),
   }
+  const prize = drawCatchPrize(spot, random())
+  if (prize) line.prize = prize
   // Record the accepted cast on the angler's own doc, even when fishing on a friend's farm.
   if (!doc.story.seen.includes(FIRST_CAST)) doc.story.seen.push(FIRST_CAST)
   doc.fishing.cast = line
@@ -225,6 +230,9 @@ export function reelIn(ctx: FarmContext, play: ReelPlay): CatchResult | FarmRefu
     if (!countOf(doc.inventory, line.bait)) delete doc.fishing.bait
   }
   addItem(doc.inventory, itemId, 1, quality)
+  // Never lost: with the last slot just taken by the fish, it goes over the Bolsa's limit.
+  const prize = line.prize !== undefined && takesPrize(doc, line.prize) ? line.prize : undefined
+  if (prize) addItem(doc.inventory, prize, 1)
 
   const known = doc.fishing.album[fish.id]
   const firstCatch = !known?.caught
@@ -246,6 +254,7 @@ export function reelIn(ctx: FarmContext, play: ReelPlay): CatchResult | FarmRefu
     record,
     xp,
     levelsGained,
+    ...(prize && { prize }),
   }
 }
 

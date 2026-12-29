@@ -113,7 +113,7 @@ export class FarmHud {
   private coinTiming: CountTiming | undefined
   private readonly clock: DayClock
   private readonly theftTag: CountTag
-  /** The good luck powder a visitor may still throw here (#359). */
+  /** The good luck powder a visitor threw here today (#359). */
   private readonly luckTag: CountTag
   private readonly mealTag: MealTag
   private readonly weather: WeatherPanel

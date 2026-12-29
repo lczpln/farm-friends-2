@@ -1,6 +1,6 @@
 import { atDensity, LUCK, LUCK_REFUSAL } from '@ff2/shared'
 import { SOUND } from './audio'
-import { CHARACTER_CYCLE } from './character'
+import { CHARACTER_CYCLE, HAND_POINT } from './character'
 import { EFFECT, type WorkArc } from './effects'
 import { ACTION_ICONS, ACTION } from './interaction'
 
@@ -15,9 +15,11 @@ export const LUCK_THROW = {
   cycle: CHARACTER_CYCLE.wishLuck,
   ms: 1_300,
   impactMs: 660,
+  /** Shines in the joined hands during the wish, until it is thrown. */
+  inHands: EFFECT.luckInHands,
   arc: {
     art: EFFECT.luckPinch,
-    from: 'semente-mao',
+    from: HAND_POINT,
     count: 16,
     everyMs: 10,
     flightMs: 200,
@@ -35,7 +37,7 @@ export const LUCK_TEXT = {
   everyoneHere: 'Plantas com sorte',
   footer: {
     /** What it is for, and when the counts start over. */
-    rule: 'A planta sai com 1 estrela\nou mais.\nRecomeça à meia-noite',
+    rule: 'Saem com 1 estrela ou mais\nRecomeça à meia-noite',
     hereFull: 'Você já deu sorte aqui hoje.\nVolte amanhã!',
     farmFull: 'Esta fazenda já ganhou\ntoda a sorte de hoje',
   },

@@ -1,5 +1,5 @@
 import { THEFT } from '../constants/theft'
-import { DECORATION, isDecorationAtCarpentry, type DecorationId } from '../decoration'
+import { DECORATION, isDecorationAtCarpentry, isMadeByCedinho, type DecorationId } from '../decoration'
 import type { EpochMs } from '../player/PlayerDoc'
 import { maxEnergyForLevel } from '../energy/energy'
 import { GARDEN_STEPS } from '../farming/garden'
@@ -44,7 +44,7 @@ export function levelUnlocks(from: number, to: number, now?: EpochMs | ((level: 
     (piece) =>
       opens(piece.nivel) &&
       (now === undefined
-        ? !piece.fairOnly && !piece.season
+        ? isMadeByCedinho(piece) && !piece.season
         : isDecorationAtCarpentry(piece, typeof now === 'function' ? now(piece.nivel) : now)),
   )
     .sort((a, b) => a.nivel - b.nivel)

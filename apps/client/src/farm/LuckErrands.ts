@@ -16,6 +16,7 @@ import type { ChoreTaps } from '../chores/ChoreTaps'
 import type { Errand } from '../chores/Errand'
 import type { FarmerChores } from '../chores/FarmerChores'
 import { SOUND } from '../constants/audio'
+import { HAND_POINT } from '../constants/character'
 import { ACTION } from '../constants/interaction'
 import { LUCK_ICON, LUCK_REFUSAL_FALLBACK, LUCK_REFUSAL_TEXT, LUCK_THROW } from '../constants/luck'
 import type { Player } from '../entities/Player'
@@ -130,12 +131,18 @@ export class LuckErrands {
   }
 
   private throwOn({ u, v }: LuckRequest): void {
-    const { scene, player, session } = this.parts
+    const { scene, player, session, effects } = this.parts
     const at = vec2(u + CELL_CENTRE, v + CELL_CENTRE)
     player.face(at.x, at.y)
     // The room judges his reach by where he stands.
     session.reportPosition(player.position, player.facing, false)
     player.startWork(LUCK_THROW.cycle)
+    effects.holdIn(
+      LUCK_THROW.inHands,
+      () => (player.isDoing(LUCK_THROW.cycle) ? player.pointOf(HAND_POINT) : undefined),
+      () => player.sprite.depth,
+      LUCK_THROW.impactMs,
+    )
     this.throwing = {
       leaves: scene.time.delayedCall(LUCK_THROW.impactMs, () => this.leavesHands({ u, v })),
       ends: scene.time.delayedCall(LUCK_THROW.ms, () => this.stop()),

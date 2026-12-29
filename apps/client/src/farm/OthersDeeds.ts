@@ -17,7 +17,7 @@ import type { GameAudio } from '../audio/GameAudio'
 import { DEED_LOOK, OTHERS_AT_WORK } from '../constants/deeds'
 import { DEPTH } from '../constants/depth'
 import { ICONS_KEY } from '../constants/entry'
-import { CHARACTER_CYCLE } from '../constants/character'
+import { CHARACTER_CYCLE, HAND_POINT } from '../constants/character'
 import { OTHERS_LOOT_FEEL } from '../constants/wilds'
 import { AREA_FEEL } from '../constants/workArea'
 import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
@@ -192,7 +192,7 @@ export class OthersDeeds implements NameNeighbour {
     begins: ((deed: Seen, loudness: number) => void) | undefined,
     isDone: boolean,
   ): number {
-    const { swing } = DEED_LOOK[deed.action]
+    const { swing, inHands } = DEED_LOOK[deed.action]
     const { nameLeadMs, restMs } = OTHERS_AT_WORK
     const figure = sessionId === undefined ? undefined : this.figureOf(sessionId)
     const leadMs = sessionId === undefined ? 0 : nameLeadMs
@@ -204,6 +204,10 @@ export class OthersDeeds implements NameNeighbour {
     }
     const start = () => {
       if (swing && !figure?.gone) figure?.swing(swing.cycle, deed.at, swing.durationMs)
+      if (swing && inHands && figure && !figure.gone) {
+        const hands = () => (figure.gone ? undefined : figure.pointOf(HAND_POINT))
+        this.effects.holdIn(inHands, hands, () => figure.sprite.depth, swing.impactMs)
+      }
       begins?.(deed, loudnessAt(deed.at, this.parts.ear()))
     }
     if (leadMs > 0) this.scene.time.delayedCall(leadMs, start)

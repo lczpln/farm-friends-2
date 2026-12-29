@@ -6,7 +6,7 @@ export const DECORATION_TEXT = {
   fair: 'Só na feira',
   plain: 'ENFEITE',
   /** What goes nowhere but on the farm's gate says so. */
-  gate: 'AMARRE NA PORTEIRA',
+  gate: 'COLOQUE NA PORTEIRA',
 } as const
 
 /** Brief descriptions for the receipt font (capitals only), also used in the Bolsa. */

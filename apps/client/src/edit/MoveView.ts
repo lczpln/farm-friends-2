@@ -1,7 +1,7 @@
 import { tileToWorld, vec2, TILE_HEIGHT, TILE_WIDTH, type MapPiece, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { moveCells } from './moveCells'
-import { PIECES_ATLAS_KEY } from '../constants/assets'
+import { PIECES_ATLAS_KEY, SHADOW_FRAME_SUFFIX } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
 import { MOVE, MOVE_MARK } from '../constants/edit'
 import { ICONS_KEY } from '../constants/entry'
@@ -15,6 +15,7 @@ import { paintDiamondTexture } from '../work/workMarkTextures'
 import { depthOfPiece } from '../world/depth'
 import type { GroundShadows } from '../world/GroundShadows'
 import { shadowStampOf } from '../world/PieceLayer'
+import { pieceArtFrame } from '../world/pieceName'
 
 function makeMarks(scene: Phaser.Scene) {
   const shape = { width: TILE_WIDTH, height: TILE_HEIGHT, ...WORK_MARK_SHAPE }
@@ -45,6 +46,7 @@ function button(scene: Phaser.Scene, texture: string, icon: string) {
 
 export function stand(image: Phaser.GameObjects.Image, piece: MapPiece, shadows: GroundShadows) {
   const foot = tileToWorld(piece.position.x, piece.position.y, vec2())
+  if (piece.onRight !== undefined) image.setFrame(pieceArtFrame(piece))
   image.setPosition(foot.x, foot.y).setDepth(depthOfPiece(piece)).setScale(1)
   shadows.replace(piece.id, shadowStampOf(image.texture, image.frame.name, piece, foot.x, foot.y))
 }
@@ -185,6 +187,14 @@ export class MoveView {
     )
     this.ok.setPosition(Math.round(mid + r + gap / 2), row)
     this.cancel.setPosition(Math.round(mid - r - gap / 2), row)
+  }
+
+  /** Over the other side of the gate the piece is another drawing. */
+  redraw() {
+    if (!('texture' in this.image)) return
+    const frame = pieceArtFrame(this.piece)
+    this.image.setFrame(frame)
+    this.shadow?.setFrame(`${frame}${SHADOW_FRAME_SUFFIX}`)
   }
 
   preview(position: Vec2, valid: boolean, ms: number) {

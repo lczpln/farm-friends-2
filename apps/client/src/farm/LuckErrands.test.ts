@@ -97,7 +97,7 @@ class FakeVisit {
       pointOf: () => undefined,
     },
     walker: { stopFollowing: () => {} },
-    effects: { throwOnto: () => {} },
+    effects: { throwOnto: () => {}, holdIn: () => {} },
     audio: { play: () => {} },
     toast: { show: (text: string) => this.told.push(text) },
     feedback: { emit: () => {} },

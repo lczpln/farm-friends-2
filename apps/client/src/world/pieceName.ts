@@ -1,5 +1,6 @@
 import type { MapPiece } from '@ff2/shared'
 import type Phaser from 'phaser'
+import { gateFrame } from '../constants/gateDecorations'
 import { TREE_LOOKS, type VariedTree } from '../constants/treeLooks'
 
 /**
@@ -22,7 +23,8 @@ function isVariedTree(frame: string): frame is VariedTree {
 }
 
 /** Fixed broadleaf scenery wears vines. The original map frame still governs saves and collisions. */
-export function pieceArtFrame({ scenery, piece, id }: MapPiece): string {
+export function pieceArtFrame({ scenery, piece, id, onRight }: MapPiece): string {
+  if (onRight !== undefined) return gateFrame(piece, '', onRight)
   const hasVines = scenery && (piece === 'arvore' || piece === 'arvore_larga')
   return treeLook(hasVines ? 'arvore_cipos' : piece, id)
 }

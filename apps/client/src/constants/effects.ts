@@ -1,6 +1,6 @@
 import { atDensity } from '@ff2/shared'
 import { SOUND } from './audio'
-import { CHARACTER_CYCLE, type CharacterCycle } from './character'
+import { CHARACTER_CYCLE, HAND_POINT, type CharacterCycle } from './character'
 import { ACTION, type ActionId } from './interaction'
 
 /**
@@ -62,7 +62,11 @@ export const EFFECT = {
   rime: effect('geada', [64, 32], [32, 16]),
   /** Dew glints twinkling over a plot at dawn, looped. */
   dew: effect('orvalho', [64, 32], [32, 16]),
-  /** Good luck powder raining down on a plant (#359), one pinch of it in the air, and the glint of a plant that has it, looped. */
+  /**
+   * Good luck powder (#359): shining in the joined hands, one pinch of it in the air, raining down on the plant, and the
+   * glint of a plant that has it, looped.
+   */
+  luckInHands: { ...effect('pozinho-mao', [32, 32], [16, 18]), glows: true },
   luckDust: { ...effect('pozinho', [84, 92], [42, 72]), glows: true },
   luckPinch: { ...effect('pozinho-grao', [10, 10], [5, 5]), glows: true },
   luckGlint: { ...effect('pozinho-brilho', [64, 64], [32, 48]), glows: true },
@@ -98,7 +102,7 @@ const SOWING = {
   effect: EFFECT.seeds,
   arc: {
     art: EFFECT.grain,
-    from: 'semente-mao',
+    from: HAND_POINT,
     count: 1,
     everyMs: 0,
     flightMs: 140,

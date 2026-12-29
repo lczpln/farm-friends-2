@@ -77,6 +77,7 @@ import {
   removeStarterSoil,
   withLayout,
   isMovablePiece,
+  RARE_ID,
   REPAIR_ID,
   isHouseRenovation,
   parseFarmLayout,
@@ -141,6 +142,7 @@ import { MapLoading } from '../ui/MapLoading'
 import { playButtonSounds } from '../ui/kit/buttonSounds'
 import { ENTRY_MUSIC, FARM_MUSIC, SOUND } from '../constants/audio'
 import { farmMapKey, GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
+import { NEST_NOTICE } from '../constants/edit'
 import { FARM_REFRESH_MS } from '../constants/farm'
 import { WET_SWEEP_MS } from '../constants/weather'
 import {} from '../constants/input'
@@ -559,6 +561,7 @@ export class FarmScene extends Phaser.Scene {
       this.clearing?.sync()
     })
     session.on('paid', (reis) => this.danilo?.paid(reis))
+    session.on('nested', () => this.ui.toast.show(NEST_NOTICE, RARE_ID.nest))
     session.on('answered', (command, outcome) => this.workFlow.answered(command, outcome))
     session.on('corrected', (position) => {
       // The garden's fence is about to carry the farmer there: the hop shows it.
@@ -948,8 +951,8 @@ export class FarmScene extends Phaser.Scene {
       spent: (energy, at) => this.feedback.emit('worked', { energy, screenX: at.x, screenY: at.y }),
       hooked: () => this.room && sendIfOpen(this.room, FARM_MSG.hooked),
       rodReady: () => this.touch.holdRod(),
-      landed: (result, from) => {
-        this.feedback.emit('harvested', { itemId: result.itemId!, qty: 1, screenX: from.x, screenY: from.y })
+      landed: (itemId, from) => {
+        this.feedback.emit('harvested', { itemId, qty: 1, screenX: from.x, screenY: from.y })
       },
       play: (id, pitch) => this.ui.audio.play(id, pitch),
       toScreen: (world) => this.space.toScreen(world),
@@ -2021,7 +2024,7 @@ export class FarmScene extends Phaser.Scene {
     this.queue?.chores.clear()
   }
 
-  /** On a friend's farm, the good luck powder the player may still throw there today (#359). */
+  /** On a friend's farm, the good luck powder the player threw there today (#359). */
   private showLuck(): void {
     const { doc } = this.store
     const ownerId = this.session && !this.session.canWork ? doc.steal.visit?.ownerId : undefined

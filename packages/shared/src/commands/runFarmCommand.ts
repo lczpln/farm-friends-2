@@ -44,6 +44,7 @@ import { placeDecoration, storeDecoration } from '../layout/decoration'
 import { layFence, storeFence } from '../layout/fenceRules'
 import { movePiece } from '../layout/moveRules'
 import { grindFeed, storeInSilo, takeEgg } from '../coop/coop'
+import { buildNest, wetDawns } from '../decoration/nest'
 import { castLine, reelIn, type CatchResult } from '../fishing/fishing'
 import type { BuildWhat, CastLine, LevelProgress } from '../player/PlayerDoc'
 import { totalXpToReach } from '../progress/level'
@@ -84,6 +85,8 @@ export interface CommandOutcome {
   grown?: number[]
   /** The map trees a storm blew down on the tick (#305). */
   fell?: number[]
+  /** The placed id of the nest an ovenbird built on the gate at dawn, on the tick. */
+  nest?: number
   /** What a friend took from the plot (#191). */
   stolen?: StolenUnit
   /** The plots a till or water with an area worked (#401), centre first. */
@@ -330,6 +333,7 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(movePiece(ctx, command.piece, command.position))
     case FARM_COMMAND.tick: {
       const storms = command.soil ? stormsPassed(ctx, command.soil) : []
+      const dawns = wetDawns(ctx, command.soil)
       const bica = settleField(ctx, ctx.now, command.soil)
       if (command.soil || bica) applyTilesToGround(ctx.ground, ctx.doc, ctx.now)
       const storm = settleStorms(ctx, storms, command.farmers ?? [])
@@ -348,9 +352,8 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       queueBrejoLetter(ctx.doc, ctx.now)
       settleSeedCrate(ctx.doc, ctx.now, ctx.random ?? Math.random)
       const grown = [...storm.grown, ...growWilds(ctx, command.farmers ?? [])]
+      const nest = buildNest(ctx, dawns)
       const { fell } = storm
-      if (!bica && paid === 0 && grown.length === 0 && letters === 0 && built.length === 0 && fell.length === 0)
-        return ALLOWED
       return {
         refusal: null,
         ...(bica && { bica }),
@@ -359,6 +362,7 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
         ...(fell.length > 0 && { fell }),
         ...(letters > 0 && { letters }),
         ...(built.length > 0 && { built }),
+        ...(nest !== undefined && { nest }),
       }
     }
   }

@@ -3,6 +3,7 @@ import {
   MAP_ID,
   isMachineId,
   freeGateSpot,
+  isRightOfGate,
   isTiedToGate,
   placementStart,
   machineJob,
@@ -457,7 +458,15 @@ export class MovePiece {
     if (m.site && (m.site([this.p.walker.position]) || m.site(this.p.occupants())))
       m.refusal = PLACEMENT_REFUSAL.occupied
     if (old !== m.refusal) this.clearNotice(old)
+    this.turn(m, m.position)
     m.view.preview(m.position, !m.refusal, MOVE.snapMs)
+  }
+
+  /** What is tied to the gate is drawn for the side it is over. */
+  private turn({ piece, view }: Move, at: Vec2) {
+    if (piece.onRight === undefined) return
+    piece.onRight = isRightOfGate(this.p.map, at)
+    view.redraw()
   }
 
   private checkBuild(farm: PlacementFarm, what: PlannedBuildId, at: Vec2): PlacementRefusal | null {
@@ -610,6 +619,7 @@ export class MovePiece {
 
   private finish(m: Move, resolved?: MapPiece) {
     const returning = !resolved
+    if (returning) this.turn(m, m.piece.position)
     if (returning && m.build === REPAIR_ID.estacao) {
       const kept = this.resolved(m)
       if (kept) this.seatStation(kept.position)

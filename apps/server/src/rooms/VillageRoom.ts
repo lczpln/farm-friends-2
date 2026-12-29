@@ -48,6 +48,9 @@ import {
   smeltOre,
   type SmeltPlace,
   type SmeltResultReply,
+  type CraftResultReply,
+  forgeCraftOf,
+  orderCraft,
   npcSpawn,
   STABLE_MSG,
   stableRequestOf,
@@ -271,6 +274,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     this.onMessage(VILLAGE_MSG.forgeUpgrade, (client, message) => this.onForge(client, message, 'upgrade'))
     this.onMessage(VILLAGE_MSG.forgeOrder, (client, message) => this.onForge(client, message, 'order'))
     this.onMessage(VILLAGE_MSG.forgeSmelt, (client, message) => this.onSmelt(client, message))
+    this.onMessage(VILLAGE_MSG.forgeCraft, (client, message) => this.onCraft(client, message))
     this.onMessage(VILLAGE_MSG.buyDecoration, (client, message) => this.onBuyDecoration(client, message, false))
     this.onMessage(VILLAGE_MSG.buySapling, (client, message) => {
       const farmer = this.state.farmers.get(client.sessionId)
@@ -667,12 +671,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     const { ore, bars } = message
     const kind = message.at
     const now = this.deps.now()
-    const at = { x: farmer.x, y: farmer.y }
-    const place: SmeltPlace =
-      kind === 'anvil'
-        ? { kind, atPost: this.npcs.isAtPost('cida', at, now) }
-        : { kind, atBoard: isNearForgeBoard(this.deps.maps.village, at, POSITION_SLACK_TILES) }
-    const refusal = smeltOre(doc, ore, bars, now, place)
+    const refusal = smeltOre(doc, ore, bars, now, this.forgePlaceOf(kind, farmer, now))
     if (!refusal) this.deps.store.markPlayerDirty(session.auth.playerId)
     client.send(VILLAGE_MSG.smeltResult, {
       ore,
@@ -682,6 +681,32 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       serverTime: now,
       refusal: refusal ?? undefined,
     } satisfies SmeltResultReply)
+  }
+
+  /** Something Dona Cida makes besides tools: paid now, in the mailbox at the next 05:00 (the farm's tick). */
+  private onCraft(client: SeatClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const doc = this.ownDoc(client)
+    if (!farmer || !doc || !isRecord(message) || !isSmeltPlaceKind(message.at)) return
+    const craft = forgeCraftOf(message.itemId)
+    if (!craft) return
+    const now = this.deps.now()
+    const refusal = orderCraft(doc, craft, now, this.forgePlaceOf(message.at, farmer, now))
+    if (!refusal) this.deps.store.markPlayerDirty(doc.id)
+    client.send(VILLAGE_MSG.craftResult, {
+      itemId: craft.itemId,
+      at: message.at,
+      doc,
+      serverTime: now,
+      ...(refusal && { refusal }),
+    } satisfies CraftResultReply)
+  }
+
+  /** Where at the forge the farmer stands, by what they ask from: her anvil or the board at her door. */
+  private forgePlaceOf(kind: SmeltPlace['kind'], { x, y }: Vec2, now: number): SmeltPlace {
+    return kind === 'anvil'
+      ? { kind, atPost: this.npcs.isAtPost('cida', { x, y }, now) }
+      : { kind, atBoard: isNearForgeBoard(this.deps.maps.village, { x, y }, POSITION_SLACK_TILES) }
   }
 
   private onBuyDecoration(client: SeatClient, message: unknown, fair: boolean): void {

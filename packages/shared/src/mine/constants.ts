@@ -140,7 +140,7 @@ interface DeepShare {
 }
 
 /**
- * Percent of rocks by ore on the deep floors. Gold thins out as the gems come in: the gems are only for selling, and
+ * Percent of rocks by ore on the deep floors. Gold thins out as the gems come in: the gems are mostly for selling, and
  * clearing the last five floors must stay well under a day's income from the garden (orePrice.test.ts).
  */
 const DEEP_ODDS: Readonly<Record<Exclude<MineOre, 'stone'>, DeepShare>> = {

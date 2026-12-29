@@ -220,12 +220,21 @@ export interface StallSlot {
   sold: number
 }
 
-/** Orders at the forge, waiting for the mail of the next 05:00: tools from the board (#171) and smelting (#173). */
+/** Orders at the forge, waiting for the mail of the next 05:00: tools from the board (#171), smelting (#173) and crafts. */
 export interface ForgeOrders {
   /** One open order per tool, paid when placed. */
   orders: ForgeOrder[]
   /** Ore left with Dona Cida to smelt (version 18, #173): bars waiting for the next 05:00 Brasília. */
   smelts: SmeltOrder[]
+  /** What Dona Cida makes besides tools (`FORGE_CRAFTS`), paid when ordered. */
+  crafts: CraftOrder[]
+}
+
+export interface CraftOrder {
+  itemId: string
+  qty: number
+  /** The `parcelDay` it was ordered. */
+  day: number
 }
 
 /** Bars of one kind smelting at the forge (#173). */
@@ -755,6 +764,8 @@ export interface CastLine {
   sizeRoll: number
   /** Independent quality roll. Casts saved before #399 have only a size roll. */
   qualityRoll?: number
+  /** What comes with the fish if it lands (`CATCH_PRIZES`). */
+  prize?: string
 }
 
 export interface AlbumEntry {

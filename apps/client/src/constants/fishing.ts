@@ -138,6 +138,9 @@ export const FISHING_TEXT = {
   perfectCatch: 'Captura perfeita!',
   caught: (name: string, cm: number) => `${name}, ${cm} cm`,
   firstCatch: 'Primeiro do álbum!',
+  /** What came with the fish. */
+  prize: (name: string) => `${name}!`,
+  gatePrize: 'Coloque na porteira',
   escaped: {
     [ESCAPE.early]: 'Puxou cedo! O peixe se assustou.',
     [ESCAPE.late]: 'Demorou! O peixe soltou a isca.',

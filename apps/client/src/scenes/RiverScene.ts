@@ -553,8 +553,8 @@ export class RiverScene extends Phaser.Scene {
       spent: (energy, at) => feedback.emit('worked', { energy, screenX: at.x, screenY: at.y }),
       hooked: () => sendIfOpen(room, FARM_MSG.hooked),
       rodReady: () => undefined,
-      landed: (result, from) => {
-        feedback.emit('harvested', { itemId: result.itemId!, qty: 1, screenX: from.x, screenY: from.y })
+      landed: (itemId, from) => {
+        feedback.emit('harvested', { itemId, qty: 1, screenX: from.x, screenY: from.y })
       },
       play: (id, pitch) => this.audio.play(id, pitch),
       toScreen: (world) => space.toScreen(world),

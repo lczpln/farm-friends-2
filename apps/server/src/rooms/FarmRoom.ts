@@ -1367,7 +1367,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     if (outcome.grown) this.grew(outcome.grown)
     if (outcome.fell) this.grew(outcome.fell)
     if (outcome.planted !== undefined) this.grew([outcome.planted])
-    if (isLayoutCommand(command)) this.relayout()
+    if (isLayoutCommand(command) || outcome.nest !== undefined) this.relayout()
     if (command.type === FARM_COMMAND.mover && 'garden' in command.piece) {
       for (const key of this.state.plots.keys()) if (!this.farm.doc.tiles[key]) this.state.plots.delete(key)
       for (const key of Object.keys(this.farm.doc.tiles)) this.setPlot(key, now)

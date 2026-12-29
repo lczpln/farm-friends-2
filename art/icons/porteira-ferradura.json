@@ -1,7 +1,53 @@
 {
  "id": "porteira-ferradura",
  "label": "Ferradura da sorte",
+ "outline": "none",
+ "note": "The horseshoe and its bow from the front: the piece leans along the gate.",
  "size": 32,
- "outline": {"place": "outside"},
- "from": {"piece": "porteira-ferradura", "fit": true}
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "O": "@contorno",
+   "l": "@ferro+3",
+   "i": "@ferro+1",
+   "d": "@ferro-1",
+   "r": "@fruta+1",
+   "R": "@fruta+3",
+   "q": "@fruta-2"
+  },
+  "rows": [
+   ".....OOOOO............OOOOO.....",
+   "....OlllllO..........OlllllO....",
+   "....OllliidO........OlllliiO....",
+   ".....OliiidO........OliiddO.....",
+   ".....OliidO..........OliidO.....",
+   "....OlliidO..........OliiddO....",
+   "....OldiidO..........OliiddO....",
+   "....OlOiidO..........OliiOdO....",
+   "....OliiidiO........OiliiidO....",
+   "...OlliidiO..........OiliiddO...",
+   "...OliiidiO..........OiliiddO...",
+   "...OldiidO............OliiddO...",
+   "...OlOiidO............OliiOdO...",
+   "...OliiidO............OliiidO...",
+   "...OliiiiO............OlliddO...",
+   "...OliiiiO............OlidddO...",
+   "...OliidiiO..........OllddddO...",
+   "...OlliOiOOO........OOOlOdddO...",
+   "....OliiOrrrO......OrrrOdddO....",
+   "....OllOrrrrrOOOOOOrrrrqOddO....",
+   ".....OOrrrrrrrOrrOrrrrrrqOO.....",
+   "......OrrqqrrrrRrqrrqqrrqO......",
+   "......OrrrqqrrrrrqrqqrrrqO......",
+   ".......OrrrrrqrrqqrrrrqqO.......",
+   "........OrrqqOrrqqOqqqqO........",
+   ".........OOOrrrqqrqOOOO.........",
+   "..........OrrrqOqrrqO...........",
+   ".........OrrrqO.OqrrqO..........",
+   ".........OrrqO...OqrqO..........",
+   "..........OqO.....OqO...........",
+   "...........O.......O............",
+   "................................"
+  ]
+ }
 }

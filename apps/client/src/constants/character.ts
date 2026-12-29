@@ -157,3 +157,6 @@ export const HELD_TOOL_TIER_VARIANT: readonly (string | undefined)[] = [
   'ouro',
   'diamante',
 ]
+
+/** The point of every drawing where the right hand holds what is small: seeds, a dish, good luck powder. */
+export const HAND_POINT = 'semente-mao'

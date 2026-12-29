@@ -97,6 +97,26 @@ export class WorkEffects {
     })
   }
 
+  /** Plays the effect in somebody's hands for `ms`: `hands` says where they are as they are drawn, none ends it. */
+  holdIn(effect: EffectArt, hands: () => DollPoint | undefined, bodyDepth: () => number, ms: number): void {
+    const sprite = this.take(effect)
+    if (!sprite) return
+    const follow = () => {
+      const at = hands()
+      if (at) sprite.setPosition(at.x, at.y).setDepth(glowingDepth(effect, bodyDepth() + FRONT_OF_BODY))
+      sprite.setVisible(at?.front === true)
+    }
+    turn(sprite, effect, false).setScale(1).play({ key: effect.key, repeat: 0 })
+    follow()
+    this.scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: ms,
+      onUpdate: follow,
+      onComplete: () => sprite.setVisible(false),
+    })
+  }
+
   /** Shakes the view by about `px` screen art px (a big swing landing, #401). */
   shake(px: number, ms: number): void {
     const camera = this.scene.cameras.main

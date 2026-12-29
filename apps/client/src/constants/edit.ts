@@ -39,3 +39,5 @@ export const MOVE_REASON: Record<PlacementRefusal, string> = {
 }
 /** What is tied to the gate finds every piece of it taken. */
 export const GATE_FULL_NOTICE = 'A porteira já está enfeitada'
+/** The nest nobody buys: the bird chose this gate. */
+export const NEST_NOTICE = 'Um joão-de-barro fez ninho na porteira!'

@@ -1,6 +1,8 @@
 import { HORSE_WHISTLE, type HorseId } from '../constants/horses'
+import { HORSESHOE_SWAP, RARE_ID } from '../constants/rares'
+import { mayHaveAnother } from '../decoration/rares'
 import { fitsInBag } from '../inventory/bag'
-import { addItem, countOf } from '../inventory/inventory'
+import { addItem, countOf, removeItem } from '../inventory/inventory'
 import type { EpochMs, HorsePlace, PlayerDoc } from '../player/PlayerDoc'
 import { shopPriceFor } from '../social/reputation'
 import { isStallOpenAt } from '../village/stall'
@@ -15,13 +17,15 @@ export type StableRequest =
   /** Leaves the one that is out with him. */
   | { action: 'leave' }
   | { action: 'buyWhistle' }
+  /** Gives him `HORSESHOE_SWAP` for one. */
+  | { action: 'swapHorseshoe' }
 export type StableAction = StableRequest['action']
 
 /** What a client sent, when it is something he can be asked. */
 export function stableRequestOf(message: unknown): StableRequest | undefined {
   if (typeof message !== 'object' || message === null || !('action' in message)) return undefined
   const { action } = message
-  if (action === 'leave' || action === 'buyWhistle') return { action }
+  if (action === 'leave' || action === 'buyWhistle' || action === 'swapHorseshoe') return { action }
   if (action !== 'buy' && action !== 'take') return undefined
   return 'horse' in message && isHorseId(message.horse) ? { action, horse: message.horse } : undefined
 }
@@ -43,6 +47,15 @@ export function whistleBuyBlock(doc: PlayerDoc, now: EpochMs): HorseRefusal | nu
   const block = priceBlock(doc, HORSE_WHISTLE, now)
   if (block) return block
   return fitsInBag(doc, [{ itemId: HORSE_WHISTLE.itemId, qty: 1 }]) ? null : HORSE_REFUSAL.bagFull
+}
+
+export function horseshoeBlock(doc: PlayerDoc): HorseRefusal | null {
+  const { itemId, quality, qty } = HORSESHOE_SWAP
+  if (doc.horses.owned.length === 0) return HORSE_REFUSAL.needsHorse
+  if (!mayHaveAnother(doc, RARE_ID.horseshoe)) return HORSE_REFUSAL.horseshoeMost
+  if (countOf(doc.inventory, itemId, quality) < qty) return HORSE_REFUSAL.notEnoughCarrots
+  const fits = fitsInBag(doc, [{ itemId: RARE_ID.horseshoe, qty: 1 }], [HORSESHOE_SWAP])
+  return fits ? null : HORSE_REFUSAL.bagFull
 }
 
 function priceBlock(doc: PlayerDoc, { nivel, reis }: { nivel: number; reis: number }, now: EpochMs) {
@@ -85,6 +98,14 @@ export function askAtStable(
       if (block) return block
       doc.wallet.reis -= shopPriceFor(doc, HORSE_WHISTLE.reis, now)
       addItem(doc.inventory, HORSE_WHISTLE.itemId, 1)
+      return null
+    }
+    case 'swapHorseshoe': {
+      const block = horseshoeBlock(doc)
+      if (block) return block
+      const { itemId, quality, qty } = HORSESHOE_SWAP
+      removeItem(doc.inventory, itemId, qty, quality)
+      addItem(doc.inventory, RARE_ID.horseshoe, 1)
       return null
     }
   }

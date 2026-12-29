@@ -529,6 +529,8 @@ export class VillageScene extends Phaser.Scene {
     this.guilherme = new GuilhermeStable({
       shop,
       talk: this.talk,
+      flying: new FlyingIcons(this),
+      head: () => this.npcHeadOnScreen('guilherme'),
       offSaddle: (run) => (this.horses ? this.horses.offSaddle(run) : run()),
     })
     const fairIndex = this.map.pieces.findIndex((piece) => piece.piece === VILLAGE_PIECE.fair)
