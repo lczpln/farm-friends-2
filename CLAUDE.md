@@ -339,7 +339,8 @@ it was drawn by the same artist as that house.
   each farm, 15 a day on a farm, only on a plant still GROWING and once until it is harvested (`CropState.lucky`), which then gives `minStars` at
   least, to its owner or a thief (`rollRipeQuality`). The friend gets +3 of good name for the day's first one and nothing else, no XP (Lucas).
   `FARM_MSG.throwLuck` -> the owner's doc takes the server command `blessed`; the others see the deed `wishLuck`. Client `farm/LuckErrands`
-  (a chore of the queue, asked as the powder leaves the hands), `farm/LuckGlints` on lucky plants. The counts under the energy bar are one component, `ui/hud/CountTag` (disc +
+  (a chore of the queue, asked as the powder leaves the hands), `farm/LuckGlints` on lucky plants, `farm/PowderThrow`
+  (everybody's powder in the air: a low fan of fine grains, `powderFlight` has the pure paths; it shines over the night, so what passes behind the thrower is hidden, never sorted). The counts under the energy bar are one component, `ui/hud/CountTag` (disc +
   panel, `constants/countDisc.ts`), side by side in `FarmHud.placeDiscs`: thief, clover (visits only), last meal. A new count is one more of them.
 - Friends limit (Lucas 2026-12-23): `PLAYER_GROUP_MAX` (30, shared `constants/social.ts`) is both the most players in one copy of a
   shared map and the most friends; check with `friendsAreFull`. `FriendService` refuses a request or an accept while either list is
