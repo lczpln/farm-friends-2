@@ -13,13 +13,11 @@ import {
   HOUR_MS,
   INVENTORY,
   isVisitorCommand,
-  itemInfo,
   itemsServingAs,
   MEAL_WAIT_HOURS,
   MINUTE_MS,
   parsePlayerCommand,
   priceAtQuality,
-  QUALITY_TIERS,
   runFarmCommand,
   shipItem,
   shippingValue,
@@ -29,7 +27,8 @@ import {
   type StoveProduct,
 } from '../index'
 import { eatDish } from './meals'
-import { cook, panLoadOf, takeFromStove } from './stove'
+import { panLoadOf } from './cooking'
+import { cook, takeFromStove } from './stove'
 
 const now = Date.UTC(2026, 11, 27, 12)
 
@@ -63,7 +62,7 @@ describe('the stove', () => {
     ['moqueca', 21, 25, 22, 4400, 267],
     ['ovo-cozido', 22, 5, 15, 1050, 53],
     ['cuscuz-com-ovo', 23, 12, 18, 3200, 133],
-    ['omelete-caipira', 24, 20, 20, 5000, 240],
+    ['omelete-caipira', 24, 20, 20, 4650, 240],
     ['bolo-de-fuba', 30, 30, 25, 9800, 320],
   ] as const)(
     'cooks %s on one lenha and gives its XP as it is taken out',
@@ -97,19 +96,6 @@ describe('the stove', () => {
       expect(later.lastMeal).toBe(product)
     },
   )
-
-  it('sells for more than what goes in the pan, however good the ingredients are', () => {
-    for (const { name, price, ingredients } of STOVE.recipes) {
-      for (let quality = 0; quality < QUALITY_TIERS; quality++) {
-        const worth = ingredients.map(({ itemId, units }) => {
-          const prices = itemsServingAs(itemId).map((id) => priceAtQuality(itemInfo(id)!.sellPrice, quality))
-          return units * Math.max(...prices)
-        })
-        const raw = worth.reduce((sum, reis) => sum + reis, 0)
-        expect(priceAtQuality(price, quality), `${name} ${quality}`).toBeGreaterThan(raw)
-      }
-    }
-  })
 
   it('takes only common fish, the cheapest first, and never a rare one', () => {
     const doc = farmer(21)

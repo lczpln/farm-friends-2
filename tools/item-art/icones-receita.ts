@@ -3,54 +3,13 @@
  * as one set, and the food in each drawn on top.
  */
 import type { Icon } from './icons-build'
-import { type Pt, ball, box, canvas, leaf, line, nudge, polygonRows, put, tiltedBall, toneOf, speck } from './icon-kit'
+import { ball, box, canvas, leaf, line, nudge, polygonRows, put, tiltedBall, toneOf, speck } from './icon-kit'
+import { stamp } from './fases-kit'
+import { pan, plate, vessel } from './louca'
 import type { Canvas } from './painter'
-
-/** Paints the food inside a vessel's rim: (x, y) the px, (u, v) its place in the opening (-1..1). */
-type Fill = (x: number, y: number, u: number, v: number) => void
-
-interface Vessel {
-  /** middle of the rim and its half width, the rim's half height (the opening seen from above) and the depth */
-  at: Pt
-  rx: number
-  ry: number
-  depth: number
-  family: string
-  base?: number
-  fill: Fill
-}
-
-/** A bowl or a pot seen from a little above: a rounded body, a lit rim and the food inside. */
-function vessel(c: Canvas, v: Vessel): void {
-  const {
-    at: [cx, cy],
-    rx,
-    ry,
-    depth,
-    family,
-    base = 0,
-  } = v
-  for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + depth); y++) {
-    for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
-      const u = (x + 0.5 - cx) / rx
-      const below = (y + 0.5 - cy) / depth
-      const across = (y + 0.5 - cy) / ry
-      const inRim = u * u + across * across <= 1
-      const inBody = y + 0.5 >= cy && u * u + below * below <= 1
-      if (!inRim && !inBody) continue
-      const inner = (u * rx) ** 2 / (rx - 1.8) ** 2 + (across * ry) ** 2 / Math.max(0.5, ry - 1.2) ** 2 <= 1
-      if (inRim && inner) v.fill(x, y, u, across)
-      else if (inRim) put(c, x, y, family, base + (across < 0 ? 2 : u > 0.4 ? 0 : 1))
-      else put(c, x, y, family, toneOf([u, Math.min(1, below), 0.6], x, y, { base, range: 2 }))
-    }
-  }
-}
-
-/** A flat plate under a dish. */
-function plate(c: Canvas, cx: number, cy: number, rx: number, ry: number): void {
-  ball(c, cx, cy, rx, ry, 'algodao', { base: 0, range: 1, dome: 0.25 })
-  ball(c, cx, cy - 0.5, rx * 0.72, ry * 0.62, 'algodao', { base: -1, range: 1, dome: 0.1 })
-}
+import { ICONS as BAKED } from './pratos-forno'
+import { ICONS as PLATES } from './pratos-mesa'
+import { ICONS as BOWLS } from './pratos-tigelas'
 
 /** Two wisps of steam rising from (x, y). */
 function steam(c: Canvas, x: number, y: number): void {
@@ -126,25 +85,6 @@ function cafeRapadura(): Canvas {
   return c
 }
 
-function caldoMandioca(): Canvas {
-  const c = canvas()
-  vessel(c, {
-    at: [16, 15],
-    rx: 14,
-    ry: 5,
-    depth: 12,
-    family: 'terra',
-    base: 0,
-    fill: (x, y, u, v) => {
-      put(c, x, y, 'milho', -1 + (v < -0.3 ? 1 : 0) + (u > 0.5 ? -1 : 0))
-      if (speck(x, y, 0, 11)) put(c, x, y, 'grama', 0)
-      if (speck(x, y, 4, 17)) put(c, x, y, 'fruta', 0)
-    },
-  })
-  steam(c, 13, 9)
-  return c
-}
-
 function canjica(): Canvas {
   const c = canvas()
   vessel(c, {
@@ -205,26 +145,19 @@ const FISH_SLICE = [
   'loooowos.',
   '.ssssss..',
 ] as const
-const FISH_TONES: Readonly<Record<string, readonly [family: string, tone: number]>> = {
+const FISH_TONES = {
   o: ['laranja', 1],
   l: ['laranja', 3],
   w: ['algodao', 1],
   s: ['laranja', -2],
-}
+} as const
 
 /** Slices of raw fish leaning on each other on a leaf, a little dish of sauce beside them. */
 function sashimi(): Canvas {
   const c = canvas()
   plate(c, 16, 22, 15, 6.5)
   leaf(c, [1, 23], [25, 7], 11, 'grama', { base: 0, veins: 4 })
-  for (const x of [14, 9, 4]) {
-    FISH_SLICE.forEach((row, i) =>
-      [...row].forEach((ch, j) => {
-        const tone = FISH_TONES[ch]
-        if (tone) put(c, x + j, 11 + i, tone[0], tone[1])
-      }),
-    )
-  }
+  for (const x of [14, 9, 4]) stamp(c, { rows: FISH_SLICE, legend: FISH_TONES }, x, 11)
   ball(c, 25.5, 22, 5, 3.4, 'agua', { base: 0, range: 2, shadow: 1 })
   ball(c, 25.5, 21.4, 3.6, 2, 'madeira-escura', { base: -2, range: 1 })
   put(c, 24, 21, 'algodao', 0)
@@ -277,15 +210,6 @@ function omeleteCaipira(): Canvas {
     put(c, x + 1, y, 'grama', 1)
   }
   return c
-}
-
-/** A cast-iron pan seen from above a little, with a handle to the right. */
-function pan(c: Canvas, fill: Fill): void {
-  line([27, 16], [31, 14], (x, y) => {
-    put(c, x, y, 'ferro', 0)
-    put(c, x, y + 1, 'ferro', -2)
-  })
-  vessel(c, { at: [15, 16], rx: 13, ry: 6, depth: 9, family: 'ferro', base: 0, fill })
 }
 
 function feijaoTropeiro(): Canvas {
@@ -508,8 +432,10 @@ export const ICONS: readonly Icon[] = [
   ['cuscuz-com-ovo', 'Cuscuz com ovo', cuscuzComOvo],
   ['omelete-caipira', 'Omelete caipira', omeleteCaipira],
   ['bolo-de-fuba', 'Bolo de fubá', boloFuba],
+  ...BOWLS,
+  ...PLATES,
+  ...BAKED,
   // dishes no recipe uses yet
-  ['prato-caldo-de-mandioca', 'Caldo de mandioca', caldoMandioca],
   ['prato-tutu-de-feijao', 'Tutu de feijão', tutu],
   ['prato-canjica', 'Canjica', canjica],
   ['prato-pao-de-queijo', 'Pão de queijo', paoDeQueijo],

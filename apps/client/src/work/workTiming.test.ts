@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { WORK_DURATION_MS, WORK_IMPACT_MS, type ActionId } from '../constants/interaction'
 import { MILK_JETS_MS, MILK_MS } from '../constants/barn'
 import { WORK_LOOK } from '../constants/effects'
+import { MEAL_SHOW } from '../constants/meals'
 
 /** A work cycle as art/characters/<body>.json writes it: frame durations and the frame its blow lands on. */
 interface CycleArt {
@@ -22,6 +23,13 @@ describe('work timing', () => {
       const elapsed = (index: number) => cycle.durations.slice(0, index).reduce((sum, ms) => sum + ms, 0)
       expect(elapsed(cycle.durations.length)).toBe(MILK_MS)
       expect(cycle.events?.filter((e) => e.name === 'jato').map((e) => elapsed(e.frame))).toEqual(MILK_JETS_MS)
+    })
+    it(body + ': the dish leaves the hands, comes back and is bitten with the cycle', () => {
+      const { durations, events } = cycles.comer!
+      const startOf = (index: number) => durations.slice(0, index).reduce((sum, ms) => sum + ms, 0)
+      const { tossFrame, tossMs, catchFrame, catchMs, biteFrame, biteMs, ms } = MEAL_SHOW
+      expect(events?.map(({ frame }) => frame)).toEqual([tossFrame, catchFrame, biteFrame])
+      expect([tossFrame, catchFrame, biteFrame, durations.length].map(startOf)).toEqual([tossMs, catchMs, biteMs, ms])
     })
     for (const [action, look] of Object.entries(WORK_LOOK)) {
       it(`${body}: ${action} lands on the frame of the cycle's event and lasts one work`, () => {

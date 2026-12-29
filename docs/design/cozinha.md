@@ -1,6 +1,6 @@
 # The farmhouse's kitchen (#201, #803, #804)
 
-The first renovation of the farmhouse: Tio Cedinho adds a kitchen beside the bedroom, with a wood stove that cooks eight dishes. Decided by Lucas on 2026-12-26 and 27. The second renovation (bedroom, wooden bed, wardrobe) is #806; the third is open and nothing in the game mentions it.
+The first renovation of the farmhouse: Tio Cedinho adds a kitchen beside the bedroom, with a wood stove that cooks 39 dishes: eight of the first day and 31 of 2026-12-29. Decided by Lucas on 2026-12-26, 27 and 29. The second renovation (bedroom, wooden bed, wardrobe) is #806; the third is open and nothing in the game mentions it.
 
 ## The renovation
 
@@ -26,32 +26,65 @@ While the job runs the house cannot be moved (`isUnderWork`); things round it ca
 - One dish at a time. It cooks by the server's clock (`doc.stove`: product, stars, start and end) and waits for ever once done. Only the owner cooks and takes.
 - Every dish burns one lenha, as the oven, and costs none of the farmer's energy.
 - “Peixe” in a recipe is any **common** fish. A rarer one never goes in the pan.
-- The cheapest units go in first, so good fish and stars are kept for last. A dish has the stars of its worst ingredient.
+- The cheapest units go in first, so good fish and stars are kept for last. A dish has the stars of its worst ingredient. Units of different stars may go in together.
+- A recipe has at most three ingredients, what the receipt of the book fits. It opens no sooner than its newest ingredient and gives back at most a fifth of the energy bar.
 - A full Bolsa leaves the dish in the pan.
 - Dishes of the stove and the oven share one wait of four hours between meals.
 - No dish gives a buff. The first plan of 2026-12-06 had one each ([what is left of it](economy-balance.md#food)); the table Lucas approved has energy, price and XP.
 
-| Nível | Dish | Ingredients | Minutes | Base réis | Net réis | XP at its Nível | Energy |
-| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 15 | Sashimi | 1 peixe | 2 | 180 | 170 | 31 | +10 |
-| 15 | Pamonha | 2 milhos | 10 | 1,200 | 596 | 61 | +15 |
-| 19 | Peixe frito | 2 peixes, 1 fubá | 8 | 2,100 | 1,304 | 127 | +18 |
-| 21 | Moqueca | 3 peixes, 1 tomate, 1 abóbora | 25 | 4,400 | 3,058 | 267 | +22 |
-| 22 | Ovo cozido | 1 ovo | 5 | 1,050 | 446 | 53 | +15 |
-| 23 | Cuscuz com ovo | 1 fubá, 1 ovo | 12 | 3,200 | 1,816 | 133 | +18 |
-| 24 | Omelete caipira | 1 milho, 2 ovos, 1 cenoura | 20 | 5,000 | 3,461 | 240 | +20 |
-| 30 | Bolo de fubá | 2 fubás, 2 ovos, 1 leite | 30 | 9,800 | 6,036 | 320 | +25 |
+| Nível | Dish | Ingredients | Minutes | Base réis | Net réis | Work | XP at its Nível | Energy |
+| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 15 | Sashimi | 1 × peixe comum | 2 | 180 | 170 | 1 | 31 | +10 |
+| 15 | Pamonha | 2 × milho | 10 | 1,200 | 596 | 2 | 61 | +15 |
+| 15 | Refogado da horta | 1 × taioba, 1 × almeirão, 1 × mostarda | 5 | 600 | 463 | 1 | 31 | +10 |
+| 15 | Mingau de painço | 2 × painço, 2 × milheto | 8 | 450 | 392 | 1.5 | 46 | +11 |
+| 15 | Doce de melancia | 1 × melancia | 30 | 600 | 516 | 2 | 61 | +12 |
+| 16 | Arroz, feijão e couve | 1 × arroz, 1 × feijão, 1 × couve | 15 | 750 | 519 | 2.5 | 77 | +15 |
+| 16 | Caruru | 2 × quiabo, 2 × amendoim, 1 × pimenta | 18 | 1,200 | 816 | 2.5 | 77 | +14 |
+| 17 | Maxixada | 2 × maxixe, 1 × feijão-de-corda, 1 × coentro | 15 | 650 | 571 | 2.2 | 67 | +14 |
+| 17 | Jiló frito | 2 × jiló, 1 × fubá | 6 | 1,550 | 506 | 1.2 | 37 | +13 |
+| 18 | Caldo verde | 2 × batata, 1 × couve | 20 | 1,700 | 941 | 3 | 127 | +16 |
+| 18 | Peixe com salada | 1 × peixe comum, 1 × alface, 1 × rabanete | 7 | 500 | 473 | 1.4 | 59 | +13 |
+| 19 | Peixe frito | 2 × peixe comum, 1 × fubá | 8 | 2,100 | 1,304 | 3 | 127 | +18 |
+| 19 | Geleia de jabuticaba | 3 × jabuticaba | 40 | 1,400 | 916 | 3 | 127 | +13 |
+| 20 | Angu com ora-pro-nóbis | 1 × fubá, 2 × ora-pro-nóbis | 15 | 3,100 | 1,636 | 3 | 127 | +17 |
+| 20 | Yakisoba | 1 × trigo, 1 × brócolis, 1 × ervilha-torta | 12 | 1,650 | 1,236 | 2.4 | 102 | +17 |
+| 21 | Moqueca | 3 × peixe comum, 1 × tomate, 1 × abóbora | 25 | 4,400 | 3,058 | 5 | 267 | +22 |
+| 21 | Macarronada | 2 × trigo, 1 × tomate, 1 × manjericão | 20 | 2,800 | 2,062 | 3.6 | 192 | +19 |
+| 22 | Ovo cozido | 1 × ovo | 5 | 1,050 | 446 | 1 | 53 | +15 |
+| 22 | Sopa de ervilha | 2 × ervilha seca, 1 × batata, 1 × salsa | 35 | 3,400 | 2,231 | 4.2 | 224 | +19 |
+| 23 | Cuscuz com ovo | 1 × fubá, 1 × ovo | 12 | 3,200 | 1,816 | 2.5 | 133 | +18 |
+| 23 | Panqueca de espinafre | 1 × trigo, 1 × ovo, 1 × espinafre | 10 | 2,100 | 1,271 | 2 | 107 | +17 |
+| 24 | Omelete caipira | 1 × milho, 2 × ovo, 1 × cenoura | 20 | 4,650 | 3,111 | 4.5 | 240 | +20 |
+| 25 | Sopa de inhame | 2 × inhame, 1 × agrião | 40 | 4,200 | 2,716 | 4.8 | 256 | +20 |
+| 29 | Peixe com manga | 2 × peixe comum, 1 × manga, 1 × coentro | 15 | 2,100 | 1,740 | 3 | 160 | +21 |
+| 30 | Bolo de fubá | 2 × fubá, 2 × ovo, 1 × leite de vaca | 30 | 9,800 | 6,036 | 6 | 320 | +25 |
+| 30 | Pipoca | 1 × milho-pipoca | 3 | 950 | 376 | 0.6 | 32 | +12 |
+| 30 | Arroz-doce | 1 × arroz, 1 × leite de vaca | 40 | 4,400 | 3,191 | 5 | 267 | +21 |
+| 31 | Baião de dois | 1 × arroz, 1 × feijão-de-corda, 1 × queijo | 30 | 5,100 | 3,263 | 5 | 267 | +25 |
+| 32 | Missoshiru | 1 × soja, 1 × nabo, 1 × cebolinha | 8 | 1,850 | 1,242 | 1.6 | 85 | +17 |
+| 33 | Acarajé | 2 × feijão-de-corda, 1 × cebola, 1 × pimenta | 15 | 2,950 | 2,250 | 3 | 160 | +21 |
+| 38 | Tabule de sorgo | 2 × sorgo, 1 × pepino, 1 × hortelã | 20 | 3,800 | 2,976 | 4 | 213 | +21 |
+| 40 | Caldo de mandioca | 2 × mandioca, 1 × cebola, 1 × coentro | 45 | 5,900 | 3,607 | 5.6 | 299 | +26 |
+| 43 | Mojica de peixe | 3 × peixe comum, 1 × mandioca, 1 × tomate | 35 | 5,000 | 3,648 | 5.5 | 293 | +28 |
+| 44 | Grão-de-bico refogado | 2 × grão-de-bico, 1 × espinafre, 1 × tomate | 30 | 5,100 | 3,771 | 5 | 267 | +25 |
+| 47 | Creme de abóbora | 1 × abóbora, 1 × gengibre, 1 × leite de vaca | 25 | 7,400 | 4,531 | 5 | 267 | +24 |
+| 53 | Arroz com lentilha | 1 × arroz, 2 × lentilha, 1 × cebola | 30 | 5,400 | 3,841 | 5.2 | 277 | +26 |
+| 56 | Quinoa com legumes | 2 × quinoa, 1 × cenoura, 1 × vagem | 20 | 3,900 | 2,764 | 4 | 213 | +24 |
+| 62 | Sopa de cevadinha | 2 × cevada, 1 × cenoura, 1 × repolho | 60 | 6,700 | 5,101 | 6 | 320 | +28 |
+| 66 | Cozido da fazenda | 1 × cará, 1 × milho, 1 × abóbora | 45 | 7,700 | 5,806 | 6 | 320 | +30 |
 
 Net values subtract the ingredients as they would sell, with the cheapest common fish, and one lenha (4 réis). `pnpm exec tsx tools/crops/oven-sim.ts` prints them for the stove and the oven at every quality.
 
 ## Prices
 
-Lucas: being a cook should be worth it. A dish sells for what its ingredients are worth to whoever plants at that Nível, plus the work of making it.
+Lucas: being a cook should be worth it (2026-12-27), and a dish must make sense beside its ingredients sold one by one (2026-12-29). One rule prices all 72 dishes, the stove's and the oven's ([its table](forno-a-lenha.md)):
 
-- The two ears of a pamonha sell for 600 réis, but at Nível 15 the plots that grew them could have held a newer seed. The price pays for that seed, or nobody would grow corn for the pan.
-- The work of a dish is counted in energy spent planting the newest seed of its Nível: 1 for a sashimi, 6 for a bolo de fubá, 0.2 to 3 for the oven's (`work` in `STOVE.recipes` and `OVEN.recipes`).
+- **What the ingredients are worth, plus the work.** An ingredient counts for what its plot could have earned with the newest seed of that Nível, or nobody would grow corn for the pan. The work is counted in energy spent planting that seed (`work` in `STOVE.recipes` and `OVEN.recipes`: 0.2 for a tray of peanuts, 1 for a sashimi, 6 for a bolo de fubá), a third of a harvest's profit each, plus 4 réis for the lenha.
+- **An old, cheap crop counts for at most three times its own price.** Without that cap a dish of only old crops came out at 10 to 70 times what they sell for.
+- **At least 20 % over the ingredients sold apart,** with eggs, milk and cheese at three stars, as well-fed animals always give them, and the crops at none, as a dish has the stars of its worst ingredient. Without that floor cheese beside a plain tomato was worth more sold by itself.
 
-The oven's prices were raised by the same rule ([its table](forno-a-lenha.md)).
+Prices are rounded to 50 réis, to 100 from 5,000 up. The omelete caipira was the only dish of before that broke the rule and went from 5,000 to 4,650 (Lucas: “Vamos igualar pra não dar pra explorar isso”). `packages/shared/src/constants/recipe.test.ts` holds the floor for every dish: a new one that breaks it fails.
 
 ## XP
 
@@ -59,13 +92,16 @@ Taking a dish off the fire gives `work` times the XP the newest seed of the play
 
 ## A day with both
 
-What the best plan of a day earns with the stove and the oven, against the same day without cooking: garden, eggs, milk, monjolo, fishing for the pan, and the lenha of the farm's own trees (2.6 fall a day), one a dish. The casual player comes four times a day, the other plays all day.
+What the best plan of a day earns with the stove and the oven, against the same day without cooking: garden, eggs, milk, monjolo, fishing for the pan, and the lenha of the farm's own trees (2.6 fall a day), one a dish. The casual player comes four times a day, the other plays all day. The 54 dishes of 2026-12-29 were simulated against the 18 of before:
 
-| Nível | 15 | 16 | 18 | 19 | 21 | 22 | 23 | 24 | 27 | 30 | 33 | 36 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Casual, réis % | +5 | +8 | +3 | +6 | +14 | +12 | +12 | +6 | +9 | +10 | +10 | +8 |
-| Casual, XP % | +4 | +4 | +4 | +4 | +9 | +8 | +8 | +6 | +7 | +7 | +8 | +6 |
-| All day, réis % | +11 | +11 | +9 | +11 | +43 | +36 | +36 | +15 | +17 | +19 | +19 | +17 |
-| All day, XP % | +7 | +7 | +8 | +9 | +26 | +24 | +24 | +24 | +18 | +18 | +18 | +16 |
+| | Before | With all 72 |
+| --- | ---: | ---: |
+| Casual, up to Nível 20, réis | +3 to 9 % | +3 to 12 % |
+| Casual, Níveis 21 to 23, réis | +16 to 19 % | the same |
+| Casual, from Nível 24, réis | +7 to 11 % | +8 to 16 % |
+| Two visits a day, réis | | +3 to 18 % |
+| All day, from Nível 40, réis | +11 % | +18 to 21 % |
+| Casual, from Nível 40, XP | +14 to 17 % | +18 to 24 % |
+| All day, from Nível 40, XP | +21 % | +27 to 30 % |
 
-The peak at Níveis 21 to 23 is the moqueca, the first dish well above what the garden gives then. Whoever also cuts six trees a day on the Morro reaches +66 % réis and +42 % XP at Nível 21, the most cooking can give. Lenha is what holds it back: without it the stove would run all day.
+The peak at Níveis 21 to 23 is still the moqueca, the first dish well above what the garden gives then. What the new dishes change most is the way from Nível 31 on, where nothing new opened. Lenha is what holds cooking back: without it the fires would run all day.

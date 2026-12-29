@@ -323,7 +323,7 @@ export type PlayerCommand =
   | MoveCommand
   | { type: typeof FARM_COMMAND.readBuild; startedAt: number }
   | { type: typeof FARM_COMMAND.comerFornada; product: DishId; quality: number }
-  | { type: typeof FARM_COMMAND.assar; product: OvenProduct; quality: number }
+  | { type: typeof FARM_COMMAND.assar; product: OvenProduct }
   | { type: typeof FARM_COMMAND.retirarFornada }
   | { type: typeof FARM_COMMAND.cozinhar; product: StoveProduct }
   | { type: typeof FARM_COMMAND.tirarDoFogao }
@@ -439,9 +439,7 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
         ? { type: raw.type, product: raw.product, quality: raw.quality }
         : null
     case FARM_COMMAND.assar:
-      return isQuality(raw.quality) && isOvenProduct(raw.product)
-        ? { type: raw.type, product: raw.product, quality: raw.quality }
-        : null
+      return isOvenProduct(raw.product) ? { type: raw.type, product: raw.product } : null
     case FARM_COMMAND.cozinhar:
       return isStoveProduct(raw.product) ? { type: raw.type, product: raw.product } : null
     case FARM_COMMAND.nameDog: {
