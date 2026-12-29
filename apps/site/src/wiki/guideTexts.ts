@@ -316,6 +316,7 @@ export const DECORATE = {
   gate: (pieces: string): string =>
     `${pieces} vão só na porteira da sua fazenda, um enfeite de cada lado. Selecione na Bolsa, toque em Colocar e confirme.`,
   gateChange: 'Para trocar, toque no enfeite e escolha Guardar.',
+  gateTrail: 'Quem passa pela Trilha também vê os enfeites da sua porteira.',
   gateConfetti: (piece: string): string => `A ${piece} solta confete quando alguém passa.`,
   catalogue: 'Enfeites da carpintaria',
 } as const

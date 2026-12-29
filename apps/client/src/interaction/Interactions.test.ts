@@ -126,6 +126,22 @@ describe('Ribbons tied to the gate', () => {
       pieceId: PLACED_PIECE_FIRST_ID,
     })
   })
+
+  it('are outlined with the whole gate in one rim under them all, for who may not touch them too', () => {
+    const area = [vec2(4, 5), vec2(6, 5), vec2(6, 6), vec2(4, 6)]
+    const door = { name: 'porteira', targetMap: 'trilha', targetSpawn: 'casa', area }
+    const [gate, ribbons] = [stubImage(), stubImage()]
+    Object.assign(gate, { depth: 10 })
+    Object.assign(ribbons, { depth: 11 })
+    const position = vec2(4.5, 5.5)
+    const pieces = [{ piece: 'porteira', id: 1, position, footprint: [] }]
+    const interactions = new Interactions({ ...plainGround, doors: [door], pieces }, [gate])
+    interactions.addPiece({ piece: 'fitas-do-bonfim', id: -1, position, footprint: [] }, ribbons)
+    const outline = () => interactions.at(position, [gate])?.outline
+    expect(outline()).toEqual({ images: [gate, ribbons], baseDepth: 10 })
+    interactions.removePiece(-1)
+    expect(outline()).toEqual({ images: [gate], baseDepth: 10 })
+  })
 })
 
 describe('Scenery copies of functional props (#650, #640)', () => {

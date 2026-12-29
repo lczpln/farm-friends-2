@@ -87,6 +87,7 @@ export function decorationsSection(): HTMLElement {
       bullets([
         DECORATE.gate(capitalized(listed(gatePieces.map((piece) => piece.name)))),
         DECORATE.gateChange,
+        DECORATE.gateTrail,
         DECORATE.gateConfetti(decorationById('porteira-carnaval').name),
       ]),
     ),

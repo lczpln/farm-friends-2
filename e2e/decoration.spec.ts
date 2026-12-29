@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test'
-import { openGame, startingAt, cameraSettled, stillOnPage, tileOnPage, bubbleOf, PHONE_TAG } from './game'
+import { openGame, startingAt, cameraSettled, sceneIs, stillOnPage, tileOnPage, bubbleOf, PHONE_TAG } from './game'
 
 test(
-  'Bolsa places one flower bed, Guardar returns it to the same stack, a line of fence is drawn and stored, and the ribbons go straight to the gate',
+  'Bolsa places one flower bed, Guardar returns it to the same stack, a line of fence is drawn and stored, and the ribbons go straight to the gate, which wears them on the trail too',
   { tag: PHONE_TAG },
   async ({ page, isMobile }) => {
     const id = 'canteiro-de-margaridas'
@@ -77,6 +77,16 @@ test(
     await tap(await stillOnPage(page, async () => (await preview())!.ok))
     await page.waitForFunction((id) => !window.__ff2!.player().inventory.some((s) => s.itemId === id), ribbons)
     await expect.poll(preview).toBeNull()
+    await openGame(page, startingAt(12, 33.5))
+    // The ribbons take the tap in front of the gate, and still offer the way out.
+    await cameraSettled(page)
+    await tap(await tileOnPage(page, 12, 35.5))
+    await tap(await stillOnPage(page, () => bubbleOf(page, 'travel')))
+    await sceneIs(page, 'trail')
+    await page.waitForFunction(
+      (id) => Object.values(window.__ff2world!.gateDecorations()).some((worn) => worn.includes(id)),
+      ribbons,
+    )
     expect(errors).toEqual([])
   },
 )

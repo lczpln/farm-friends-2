@@ -32,7 +32,8 @@ export interface TrailWeatherParts {
 export class TrailWeather {
   /** The sky over the farmer: the clock's icon, and what is heard. */
   readonly sky: TrailSky
-  private readonly seen: TrailSky
+  /** The sky over what the screen looks at. */
+  readonly seen: TrailSky
   private readonly weather: Weather
   private readonly sounds: WeatherSounds
   private readonly middle = vec2()

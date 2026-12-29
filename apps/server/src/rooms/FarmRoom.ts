@@ -161,6 +161,7 @@ import {
 import type { FarmerState } from './FarmRoomState'
 import { BarnAnimalViewState, FarmRoomState, HenViewState, PlotState, WildViewState } from './FarmRoomState'
 import type { FarmWorld, FarmWorlds } from './farmWorld'
+import type { GateNews } from './GateNews'
 import { SkyFeed, type SkySource } from './skyFeed'
 import { SoilFeed, type SoilSource } from './soilFeed'
 import { FarmThefts } from './farmThefts'
@@ -191,6 +192,8 @@ export interface FarmRoomDeps extends MapRoomDeps {
   weather?: SkySource & SoilSource
   /** Notifications for players who are away; none on a server without the VAPID keys. */
   push?: PlayerPush
+  /** Tells the open trails what the farm's gate wears now. */
+  gateNews: GateNews
 }
 
 /** What the room is created for: one farm, by its owner's id. */
@@ -1627,6 +1630,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.map = withLayout(this.world.map, this.farm.doc.layout, this.collision)
     this.refreshCollision()
     this.state.layout = JSON.stringify(this.farm.doc.layout)
+    this.deps.gateNews.changed(this.farm.doc.id)
     this.stepOff()
     if (!this.danilo?.active) this.danilo = this.makeDanilo()
   }
