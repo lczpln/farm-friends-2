@@ -6,7 +6,7 @@ import { FARM_REFUSAL } from '../farming/plots'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { BRAZIL_UTC_OFFSET_MS } from '../time/brazilTime'
 import { addWorkingTime, isWorkTime, workingTimeBetween } from './workClock'
-import { helpBuild, settleBuilds, startBuild } from './builds'
+import { helpBuild, isTioOnJob, settleBuilds, startBuild } from './builds'
 
 /** A Brasília wall-clock instant on 2026-12-10 (UTC-3). */
 const at = (hour: number, minute = 0, day = 10) => Date.UTC(2026, 11, day, hour, minute) - BRAZIL_UTC_OFFSET_MS
@@ -86,6 +86,16 @@ describe('Tio Cedinho`s jobs', () => {
     startBuild(doc, BUILD_ID.barn4, null, at(5, 0, 11))
     settleBuilds(doc, at(5, 0, 12))
     expect(doc.barn.size).toBe(4)
+  })
+
+  it('keeps Tio from the village until the job is done, nights too, even before the farm settles it', () => {
+    const doc = farm(at(15))
+    expect(isTioOnJob(doc, at(15))).toBe(false)
+    startBuild(doc, BUILD_ID.coop4, null, at(15))
+    expect(isTioOnJob(doc, at(15))).toBe(true)
+    expect(isTioOnJob(doc, at(22))).toBe(true)
+    expect(isTioOnJob(doc, at(7, 0, 11))).toBe(false)
+    expect(doc.builds).toHaveLength(1)
   })
 
   it('refuses a second job while one runs', () => {

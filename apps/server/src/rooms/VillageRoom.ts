@@ -75,6 +75,8 @@ import {
   orderDay,
   ORDER_LINES,
   ORDER_NOTES,
+  isTioOnJob,
+  VILLAGE_NPC,
   type OrderNpc,
   isDonationAmount,
   isNearPiece,
@@ -292,9 +294,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       const farmer = this.state.farmers.get(client.sessionId)
       const doc = this.ownDoc(client)
       if (!farmer || !doc || !isRecord(message) || !isPlannedBuildId(message.what)) return
-      const accepted =
-        this.npcs.isAtPost('cedinho', { x: farmer.x, y: farmer.y }, this.deps.now()) &&
-        !checkPlannedBuild(doc, message.what)
+      const accepted = this.isTioAtPost(doc, farmer, this.deps.now()) && !checkPlannedBuild(doc, message.what)
       if (accepted) {
         doc.buildPlan = message.what
         this.deps.store.markPlayerDirty(doc.id)
@@ -361,6 +361,8 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     const seen = [...doc.story.seen]
     const now = this.deps.now()
     const at = { x: farmer.x, y: farmer.y }
+    // He is not here for this player, so nobody answers.
+    if (message.npc === VILLAGE_NPC.cedinho && isTioOnJob(doc, now)) return
     const line = this.npcs.talk(message.npc, at, now, seen, tip, Math.random, this.momentsOf(doc, now))
     const heard = typeof line === 'number'
     const primeiraLata = heard && message.npc === 'ana' && !tip && giveFirstCan(doc)
@@ -601,8 +603,8 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     }
     this.deps.store.markPlayerDirty(doc.id)
     const npc = doc.orders.list[index]!.npc as OrderNpc
-    // While the village sleeps the NPC is in bed: they leave a note on the mural instead of a word.
-    const note = !isVillageOpen(brazilMinuteOfDay(now))
+    // An NPC in bed, or Tio Cedinho at work on this player's farm, leaves a note on the mural instead of a word.
+    const note = !isVillageOpen(brazilMinuteOfDay(now)) || (npc === VILLAGE_NPC.cedinho && isTioOnJob(doc, now))
     const lines = note ? ORDER_NOTES[npc] : ORDER_LINES[npc]
     const line = Math.floor(this.deps.random() * lines.length)
     client.send(VILLAGE_MSG.orders, {
@@ -610,6 +612,11 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       serverTime: now,
       delivered: { index, ...result, line, note },
     } satisfies OrdersReply)
+  }
+
+  /** Whether Tio Cedinho serves this player: at his post beside them, and not at work on their farm. */
+  private isTioAtPost(doc: PlayerDoc, { x, y }: Vec2, now: number): boolean {
+    return !isTioOnJob(doc, now) && this.npcs.isAtPost(VILLAGE_NPC.cedinho, { x, y }, now)
   }
 
   /** The seat's own doc from the store. */
@@ -693,7 +700,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
           isNearPiece(this.deps.maps.village, at, VILLAGE_PIECE.fair, POSITION_SLACK_TILES),
           qty,
         )
-      : buyDecoration(doc, id, now, this.npcs.isAtPost('cedinho', at, now), qty)
+      : buyDecoration(doc, id, now, this.isTioAtPost(doc, at, now), qty)
     if (!refusal) this.deps.store.markPlayerDirty(doc.id)
     client.send(fair ? VILLAGE_MSG.fairResult : VILLAGE_MSG.decorationResult, {
       id,
@@ -714,7 +721,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     if (!farmer || !doc || !isRecord(message) || !isRepairId(message.repair)) return
     const { repair } = message
     const now = this.deps.now()
-    const atCarpentry = this.npcs.isAtPost('cedinho', { x: farmer.x, y: farmer.y }, now)
+    const atCarpentry = this.isTioAtPost(doc, farmer, now)
     // Both bicas are ordered at their own fence, and the first station once its place is shown (`planBuild`).
     const isOrderedOnFarm = repair === 'bica' || isFirstStation(doc, repair)
     const refusal = orderRepair(doc, repair, now, atCarpentry && !isOrderedOnFarm)
