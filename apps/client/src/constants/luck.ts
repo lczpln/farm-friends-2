@@ -35,7 +35,7 @@ export const LUCK_TEXT = {
   everyoneHere: 'Plantas com sorte',
   footer: {
     /** What it is for, and when the counts start over. */
-    rule: 'A planta sai com 1 estrela\nou mais. Os pozinhos voltam\nà meia-noite',
+    rule: 'A planta sai com 1 estrela\nou mais.\nRecomeça à meia-noite',
     hereFull: 'Você já deu sorte aqui hoje.\nVolte amanhã!',
     farmFull: 'Esta fazenda já ganhou\ntoda a sorte de hoje',
   },
