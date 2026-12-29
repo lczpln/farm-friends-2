@@ -14,6 +14,16 @@ import {
   settleFlood,
   payRescue,
   type PaidRescue,
+  bedside,
+  CLINIC_BED,
+  DEED,
+  doctorAt,
+  NPC_TALK_REACH_TILES,
+  takeAcupuncture,
+  villagerMoments,
+  WILSO,
+  type Treated,
+  type WilsoSaid,
   gatherBrejo,
   gainBetween,
   marshDepth,
@@ -109,6 +119,8 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
         answeredSeq: client.userData!.lastSeq,
       } satisfies PaidRescue)
     })
+    this.onMessage(BREJO_MSG.talk, (client) => this.onTalk(client))
+    this.onMessage(BREJO_MSG.acupuncture, (client) => this.onAcupuncture(client))
     this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))
@@ -118,6 +130,44 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     this.onMessage(RIVER_WITNESS, (client) => this.onWitness(client))
     this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
+  }
+
+  /** The doc of someone in the clinic within reach of a spot, once their rescue is settled. */
+  private patientNear(client: SeatClient, spot: Readonly<Vec2>): PlayerDoc | undefined {
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (this.area !== MAP_ID.clinic || !farmer || !this.canAct(client)) return undefined
+    if (Math.hypot(farmer.x - spot.x, farmer.y - spot.y) > NPC_TALK_REACH_TILES) return undefined
+    const doc = this.deps.store.getPlayer(farmer.playerId)
+    return doc?.rescue ? undefined : doc
+  }
+
+  private onTalk(client: SeatClient): void {
+    const doc = this.patientNear(client, doctorAt)
+    if (!doc) return
+    const now = this.deps.now()
+    const moments = villagerMoments(doc, now, { raining: false, frost: false })
+    const line = WILSO.next(doc.story.seen, now, moments)
+    this.deps.store.markPlayerDirty(doc.id)
+    client.send(BREJO_MSG.said, { line } satisfies WilsoSaid)
+  }
+
+  private onAcupuncture(client: SeatClient): void {
+    const doc = this.patientNear(client, bedside)
+    if (!doc) return
+    const now = this.deps.now()
+    const session = takeAcupuncture(doc, now)
+    if ('charge' in session) {
+      this.deps.store.markPlayerDirty(doc.id)
+      const bed = this.map.pieces.find(({ piece }) => piece === CLINIC_BED)!
+      this.showDeed(client, { action: DEED.acupuncture, at: bed.position, pieceId: bed.id })
+    }
+    client.send(BREJO_MSG.treated, {
+      charge: 0,
+      ...session,
+      doc,
+      serverTime: now,
+      answeredSeq: client.userData!.lastSeq,
+    } satisfies Treated)
   }
 
   private advanceWater() {
