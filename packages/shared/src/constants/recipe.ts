@@ -25,6 +25,8 @@ interface RecipeSheet {
   price: number
   /** What making it is worth as XP (`cookingXp`). */
   work: number
+  /** Served raw: no lenha and no fire (Lucas 2026-12-29). */
+  isRaw?: boolean
 }
 
 /** A dish of the oven or of the stove. */
@@ -34,6 +36,9 @@ export interface Recipe<Product extends string = string> extends RecipeSheet {
   name: string
   ingredients: readonly Ingredient[]
 }
+
+/** The lenha a dish burns: one, or none when nothing in it meets the fire. */
+export const fuelUnitsOf = ({ isRaw }: Pick<Recipe, 'isRaw'>): number => (isRaw ? 0 : 1)
 
 /** A line of a recipe table: the dish, its numbers and the units of each ingredient. */
 export function recipe<const Product extends string>(

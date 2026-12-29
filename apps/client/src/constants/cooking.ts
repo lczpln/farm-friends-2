@@ -106,12 +106,18 @@ export const COOKING_PLACE = {
 export type CookingPlaceId = keyof typeof COOKING_PLACE
 export type RecipeOf<Place extends CookingPlaceId> = (typeof COOKING_PLACE)[Place]['recipes'][number]
 
-/** Getting a dish going on the stove (2 to 3 s, #803): he bends to feed the fire, puts things in the pan, then stirs. */
-export const COOKING_GESTURE = [
-  { cycle: CHARACTER_CYCLE.gather, ms: 650 },
+interface Gesture {
+  cycle: CharacterCycle
+  ms: number
+}
+const AT_THE_PAN: readonly Gesture[] = [
   { cycle: CHARACTER_CYCLE.plant, ms: 800 },
   { cycle: CHARACTER_CYCLE.knock, ms: 1200 },
-] as const satisfies readonly { cycle: CharacterCycle; ms: number }[]
+]
+/** Getting a dish going on the stove (2 to 3 s, #803): he bends to feed the fire, puts things in the pan, then stirs. */
+export const COOKING_GESTURES: readonly Gesture[] = [{ cycle: CHARACTER_CYCLE.gather, ms: 650 }, ...AT_THE_PAN]
+/** With no fire to feed he starts at the pan. */
+export const RAW_GESTURES = AT_THE_PAN
 
 /** The fire waits for the lenha to land, at most this long (ms). */
 export const FIRE_WAIT_MS = 1200
@@ -122,6 +128,8 @@ export const COOKING_TEXT = {
   take: 'Retirar',
   changed: 'Confira os ingredientes',
   noFuel: 'Falta lenha',
+  /** What one does to a dish that never meets the fire. */
+  serveRaw: 'Preparar',
   missing: (ingredient: string) => `Falta ${ingredient.toLowerCase()}`,
   commonFish: 'Peixe comum',
 } as const

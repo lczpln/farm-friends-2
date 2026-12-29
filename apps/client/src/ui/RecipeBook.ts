@@ -62,16 +62,16 @@ export function recipeBook<Place extends CookingPlaceId>(
       }
     },
     actionOf: (entry) => {
-      const { recipe, locked, available, label, note, missing } = rowOf.get(entry)!
+      const { recipe, locked, available, label, note, cost, missing } = rowOf.get(entry)!
       const refused = (label: string, words: string, icon: string) => ({
         label,
         locked: true,
         disabled: true,
         onDisabled: () => notify(words, icon),
       })
-      if (locked) return refused(verb, SHOP_TEXT.level(recipe.level), 'cadeado')
+      if (locked) return refused(recipe.isRaw ? COOKING_TEXT.serveRaw : verb, SHOP_TEXT.level(recipe.level), 'cadeado')
       if (!available) return refused(label, label, missing?.icon ?? fuel)
-      return { label, note, cost: { itemId: fuel, qty: 1 }, run: () => cook(recipe) }
+      return { label, note, cost, run: () => cook(recipe) }
     },
   }
 }

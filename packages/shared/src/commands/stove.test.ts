@@ -49,14 +49,14 @@ function farmer(level: number) {
 function stocked(product: StoveProduct, quality = 0) {
   const recipe = stoveRecipeFor(product)!
   const doc = farmer(recipe.level)
-  addItem(doc.inventory, STOVE.fuel, 1)
+  if (!recipe.isRaw) addItem(doc.inventory, STOVE.fuel, 1)
   for (const { itemId, units } of recipe.ingredients) addItem(doc.inventory, itemsServingAs(itemId)[0]!, units, quality)
   return doc
 }
 
 describe('the stove', () => {
   it.each([
-    ['sashimi', 15, 2, 10, 180, 31],
+    ['sashimi', 15, 2, 10, 60, 9],
     ['pamonha', 15, 10, 15, 1200, 61],
     ['peixe-frito', 19, 8, 18, 2100, 127],
     ['moqueca', 21, 25, 22, 4400, 267],
@@ -65,7 +65,7 @@ describe('the stove', () => {
     ['omelete-caipira', 24, 20, 20, 4650, 240],
     ['bolo-de-fuba', 30, 30, 25, 9800, 320],
   ] as const)(
-    'cooks %s on one lenha and gives its XP as it is taken out',
+    'cooks %s on one lenha, a raw dish on none, and gives its XP as it is taken out',
     (product, level, minutes, energy, price, xp) => {
       const doc = stocked(product, 1)
       const before = energyAt(doc.energy, now)
@@ -96,6 +96,13 @@ describe('the stove', () => {
       expect(later.lastMeal).toBe(product)
     },
   )
+
+  it('leaves the lenha in the Bolsa for a dish served raw', () => {
+    const doc = stocked('sashimi')
+    addItem(doc.inventory, STOVE.fuel, 1)
+    expect(cook(doc, 'sashimi', now)).toBeNull()
+    expect(countOf(doc.inventory, STOVE.fuel)).toBe(1)
+  })
 
   it('takes only common fish, the cheapest first, and never a rare one', () => {
     const doc = farmer(21)
@@ -187,7 +194,7 @@ describe('the stove', () => {
     const ctx = { doc, now } as Parameters<typeof runFarmCommand>[0]
     expect(runFarmCommand(ctx, { type: 'cozinhar', product: 'sashimi' })).toEqual({ refusal: null })
     const later = { ...ctx, now: doc.stove!.readyAt }
-    expect(runFarmCommand(later, { type: 'tirarDoFogao' }).xpGain).toEqual({ xp: 31, levelsGained: 0, level: 15 })
+    expect(runFarmCommand(later, { type: 'tirarDoFogao' }).xpGain).toEqual({ xp: 9, levelsGained: 0, level: 15 })
   })
 
   it('takes a dish by name from its owner, who must stand by the stove', () => {

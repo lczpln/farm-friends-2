@@ -6,6 +6,7 @@
 import {
   cookingXp,
   DAY_MS,
+  fuelUnitsOf,
   HOUR_MS,
   itemInfo,
   itemsServingAs,
@@ -49,12 +50,13 @@ for (let stars = 0; stars <= MAX_QUALITY; stars++) {
   const mill = priceAtQuality(MONJOLO.price, stars) - priceAtQuality(corn, stars) * MONJOLO.units
   console.log({ stars, mill, dailyMill: mill * Math.floor(day / grinding) })
   for (const [place, { fuel, dishes }] of Object.entries(PLACES)) {
-    for (const { product, level, minutes, price, work, ingredients } of dishes) {
+    for (const dish of dishes) {
+      const { product, level, minutes, price, work, ingredients } = dish
       const food = ingredients.reduce(
         (sum, { itemId, units }) => sum + priceAtQuality(rawPrice(itemId), stars) * units,
         0,
       )
-      const raw = food + itemInfo(fuel)!.sellPrice
+      const raw = food + itemInfo(fuel)!.sellPrice * fuelUnitsOf(dish)
       const sale = priceAtQuality(price, stars)
       const gain = sale - raw
       const hourlyBatches = Math.floor(hour / minutes)

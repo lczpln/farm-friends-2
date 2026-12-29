@@ -24,7 +24,7 @@ While the job runs the house cannot be moved (`isUnderWork`); things round it ca
 ## The stove
 
 - One dish at a time. It cooks by the server's clock (`doc.stove`: product, stars, start and end) and waits for ever once done. Only the owner cooks and takes.
-- Every dish burns one lenha, as the oven, and costs none of the farmer's energy.
+- A dish burns one lenha, as in the oven, and costs none of the farmer's energy. The sashimi is raw fish: no lenha, and the stove stays unlit while it is made (`isRaw`; Lucas 2026-12-29). It is the only raw dish of the 72. Lenha was all that held it back: at its first 180 réis (work 1), whoever fished and cut sashimi all day with the energy the garden leaves over would earn up to 78 % more at Nível 15. At 60 réis and work 0.3 that is at most 24 % there, 14 % at 20 and 8 % at 40.
 - “Peixe” in a recipe is any **common** fish. A rarer one never goes in the pan.
 - The cheapest units go in first, so good fish and stars are kept for last. A dish has the stars of its worst ingredient. Units of different stars may go in together.
 - A recipe has at most three ingredients, what the receipt of the book fits. It opens no sooner than its newest ingredient and gives back at most a fifth of the energy bar.
@@ -34,7 +34,7 @@ While the job runs the house cannot be moved (`isUnderWork`); things round it ca
 
 | Nível | Dish | Ingredients | Minutes | Base réis | Net réis | Work | XP at its Nível | Energy |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 15 | Sashimi | 1 × peixe comum | 2 | 180 | 170 | 1 | 31 | +10 |
+| 15 | Sashimi | 1 × peixe comum | 2 | 60 | 54 | 0.3 | 9 | +10 |
 | 15 | Pamonha | 2 × milho | 10 | 1,200 | 596 | 2 | 61 | +15 |
 | 15 | Refogado da horta | 1 × taioba, 1 × almeirão, 1 × mostarda | 5 | 600 | 463 | 1 | 31 | +10 |
 | 15 | Mingau de painço | 2 × painço, 2 × milheto | 8 | 450 | 392 | 1.5 | 46 | +11 |
@@ -74,13 +74,13 @@ While the job runs the house cannot be moved (`isUnderWork`); things round it ca
 | 62 | Sopa de cevadinha | 2 × cevada, 1 × cenoura, 1 × repolho | 60 | 6,700 | 5,101 | 6 | 320 | +28 |
 | 66 | Cozido da fazenda | 1 × cará, 1 × milho, 1 × abóbora | 45 | 7,700 | 5,806 | 6 | 320 | +30 |
 
-Net values subtract the ingredients as they would sell, with the cheapest common fish, and one lenha (4 réis). `pnpm exec tsx tools/crops/oven-sim.ts` prints them for the stove and the oven at every quality.
+Net values subtract the ingredients as they would sell, with the cheapest common fish, and one lenha (4 réis; none for the sashimi). `pnpm exec tsx tools/crops/oven-sim.ts` prints them for the stove and the oven at every quality.
 
 ## Prices
 
 Lucas: being a cook should be worth it (2026-12-27), and a dish must make sense beside its ingredients sold one by one (2026-12-29). One rule prices all 72 dishes, the stove's and the oven's ([its table](forno-a-lenha.md)):
 
-- **What the ingredients are worth, plus the work.** An ingredient counts for what its plot could have earned with the newest seed of that Nível, or nobody would grow corn for the pan. The work is counted in energy spent planting that seed (`work` in `STOVE.recipes` and `OVEN.recipes`: 0.2 for a tray of peanuts, 1 for a sashimi, 6 for a bolo de fubá), a third of a harvest's profit each, plus 4 réis for the lenha.
+- **What the ingredients are worth, plus the work.** An ingredient counts for what its plot could have earned with the newest seed of that Nível, or nobody would grow corn for the pan. The work is counted in energy spent planting that seed (`work` in `STOVE.recipes` and `OVEN.recipes`: 0.2 for a tray of peanuts, 1 for a refogado da horta, 6 for a bolo de fubá), a third of a harvest's profit each, plus 4 réis for the lenha.
 - **An old, cheap crop counts for at most three times its own price.** Without that cap a dish of only old crops came out at 10 to 70 times what they sell for.
 - **At least 20 % over the ingredients sold apart,** with eggs, milk and cheese at three stars, as well-fed animals always give them, and the crops at none, as a dish has the stars of its worst ingredient. Without that floor cheese beside a plain tomato was worth more sold by itself.
 
@@ -88,7 +88,7 @@ Prices are rounded to 50 réis, to 100 from 5,000 up. The omelete caipira was th
 
 ## XP
 
-Taking a dish off the fire gives `work` times the XP the newest seed of the player's Nível gives per energy (`cookingXp`). It follows the player's Nível, so a sashimi is still worth making at Nível 30. It comes with the dish, not at the start, and is never doubled: rested XP is for harvests.
+Taking a dish off the fire gives `work` times the XP the newest seed of the player's Nível gives per energy (`cookingXp`). It follows the player's Nível, so an early dish is still worth making at Nível 30. It comes with the dish, not at the start, and is never doubled: rested XP is for harvests.
 
 ## A day with both
 

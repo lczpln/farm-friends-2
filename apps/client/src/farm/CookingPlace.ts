@@ -38,7 +38,7 @@ const LANDING_SCALE = 0.5
 
 /**
  * A place with a fire where a dish cooks by itself: the yard's oven (#263) and the kitchen's stove (#803). The farmer
- * picks it in the recipe book, the lenha and the ingredients fly in, the server's clock does the rest, and a balloon with
+ * picks it in the recipe book, the lenha (none for what is served raw) and the ingredients fly in, the server's clock does the rest, and a balloon with
  * the dish calls him to take it out.
  */
 export abstract class CookingPlace {
@@ -130,7 +130,7 @@ export abstract class CookingPlace {
     const { bag, flying, audio } = this.parts.ui
     const { fuel, loading } = COOKING_PLACE[this.id]
     const load = this.goingIn
-    const { fire } = this
+    const { fire, dish } = this
     this.goingIn = []
     const light = () => {
       this.litFrom = Math.min(this.litFrom, scene.time.now)
@@ -141,8 +141,10 @@ export abstract class CookingPlace {
       return
     }
     const look = { ...DEFAULT_FLIGHT, endScale: LANDING_SCALE }
-    flying.fly(fuel, bag.buttonCentre(), () => space.toScreen(fire.place('mouth')), 1, light, look)
-    let { afterMs } = loading
+    const isRaw = !!dish && !!dishOf(dish.product)!.isRaw
+    if (isRaw) light()
+    else flying.fly(fuel, bag.buttonCentre(), () => space.toScreen(fire.place('mouth')), 1, light, look)
+    let afterMs = isRaw ? 0 : loading.afterMs
     const { everyMs } = loading
     for (const { itemId, qty, quality } of load) {
       const food = () => space.toScreen(fire.place('food'))
