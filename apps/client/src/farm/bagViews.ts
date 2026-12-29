@@ -221,7 +221,7 @@ export function createBagView(
         return [
           [{ icon: t.fruit }, 'Produz ' + t.name.toLowerCase()],
           ['Plante na grama'],
-          [FRUIT_TREE_SPACING + ' casas entre pés'],
+          [FRUIT_TREE_SPACING + ' espaços entre pés'],
         ]
       return undefined
     },

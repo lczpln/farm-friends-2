@@ -5,6 +5,7 @@
  */
 import {
   AREA_TOOLS,
+  BUILD_NAME,
   CHEST_STEPS,
   CROPS,
   FORGE_TOOLS,
@@ -21,7 +22,6 @@ import {
   type AreaTool,
 } from '@ff2/shared'
 import { FIRST_LEVEL, LAST_LEVEL } from '../constants'
-import { BUILDINGS } from '../guideTexts'
 import { jobKey } from '../itemLinks'
 import { buildRows, machineRows } from './buildings'
 import { carpentryPieces, decorationIcon } from './decorations'
@@ -84,7 +84,7 @@ function worldUnlocks(level: number): Unlock[] {
   for (const spot of OPEN_SPOTS) if (spot.level === level) out.push({ icon: 'mapa', label: UNLOCK.spot(spot.name) })
   for (const build of buildRows())
     if (build.nivel === level)
-      out.push({ icon: build.icon, key: jobKey(build.id), label: UNLOCK.build(BUILDINGS.name[build.id]) })
+      out.push({ icon: build.icon, key: jobKey(build.id), label: UNLOCK.build(BUILD_NAME[build.id]) })
   for (const machine of machineRows())
     if (machine.nivel === level) out.push({ icon: machine.icon, label: UNLOCK.recipe(machine.name) })
   for (const dish of [...stoveDishes, ...ovenDishes])
@@ -101,7 +101,7 @@ function worldUnlocks(level: number): Unlock[] {
 export function unlocksAt(level: number): Unlock[] {
   const jobs = repairRows()
     .filter((job) => job.nivel === level)
-    .map((job) => ({ icon: job.icon, key: job.key, label: CARPENTRY.chip(job.name) }))
+    .map((job) => ({ icon: job.icon, key: job.key, label: UNLOCK.build(job.name) }))
   const decorations = carpentryPieces
     .filter((piece) => piece.nivel === level)
     .map((piece) => ({

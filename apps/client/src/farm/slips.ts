@@ -79,7 +79,7 @@ export function payoutNote({ day, items, reis }: Payout): SlipNote {
     slip: {
       heading: 'CUPOM DE VENDA',
       stamp: { date: dateOf(day), hour: '00:00' },
-      place: 'CAIXA DA FAZENDA',
+      place: 'CAIXOTE DA FAZENDA',
       columns: SOLD_COLUMNS,
       rows: items.map(({ itemId, quality, qty }) =>
         soldRow(itemId, quality, qty, priceAtQuality(itemInfo(itemId)?.sellPrice ?? 0, quality)),

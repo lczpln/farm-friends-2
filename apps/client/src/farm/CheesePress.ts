@@ -155,7 +155,7 @@ export class CheesePress {
         }
       }
       if (options.length) this.bubbles.showArc(this.selected, options)
-      else this.ui.toast.show('Falta leite na bolsa', BARN_ITEM_ID.leiteVaca)
+      else this.ui.toast.show('Falta leite na Bolsa', BARN_ITEM_ID.leiteVaca)
     }
     return true
   }

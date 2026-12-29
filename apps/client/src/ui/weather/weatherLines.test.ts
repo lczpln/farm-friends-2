@@ -63,7 +63,7 @@ describe('weatherLines', () => {
     })
     expect(lines).toEqual([
       { instrument: 'termometro', locked: false, texts: [{ label: 'Poucas nuvens', value: '24°C' }] },
-      { instrument: 'galo', locked: true, texts: [{ label: 'Cata-vento', value: 'Nível 7' }] },
+      { instrument: 'galo', locked: true, texts: [{ label: 'Galo cata-vento', value: 'Nível 7' }] },
       { instrument: 'barometro', locked: true, texts: [{ label: 'Barômetro', value: 'Nível 7' }] },
       { instrument: 'pluviometro', locked: true, texts: [{ label: 'Pluviômetro', value: 'Nível 15' }] },
       { instrument: 'higrometro', locked: true, texts: [{ label: 'Higrômetro', value: 'Nível 29' }] },

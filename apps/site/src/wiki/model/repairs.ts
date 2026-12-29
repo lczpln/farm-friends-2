@@ -1,6 +1,15 @@
-import { BAR_ITEM_ID, MATERIAL_ID, REPAIRS, REPAIRS_SOON, REPAIR_IDS, type RepairId } from '@ff2/shared'
+import {
+  BAR_ITEM_ID,
+  HOUSE_ROOM_NAMES,
+  MATERIAL_ID,
+  REPAIRS,
+  REPAIRS_SOON,
+  REPAIR_IDS,
+  REPAIR_NAME,
+  repairStepName,
+  type RepairId,
+} from '@ff2/shared'
 import { jobKey } from '../itemLinks'
-import { CARPENTRY } from '../texts'
 import { materialsOf } from './materials'
 
 const icons: Partial<Record<RepairId, string>> = {
@@ -14,6 +23,9 @@ const icons: Partial<Record<RepairId, string>> = {
   estacao: 'barometro',
   casa: 'desbloqueio-cozinha',
 }
+
+/** A repair with all its levels together. The farmhouse's renovation is known by the room it brings. */
+export const repairName = (id: RepairId): string => (id === 'casa' ? HOUSE_ROOM_NAMES[0] : REPAIR_NAME[id])
 
 /** The carpentry only accepts released jobs. The timeline and price table share this list. */
 export function repairRows() {
@@ -29,7 +41,7 @@ export function repairRows() {
           [MATERIAL_ID.pedra]: step.stone,
           [BAR_ITEM_ID.copper]: step.copperBars ?? 0,
         }),
-        name: CARPENTRY.order(CARPENTRY.names[id], index + 1),
+        name: repairStepName(id, index + 1),
       })),
     )
     .sort((a, b) => a.nivel - b.nivel)

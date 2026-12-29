@@ -422,7 +422,7 @@ export const WEATHER_TEXT = {
   /** A locked line names its instrument. */
   instrument: {
     termometro: 'Termômetro',
-    galo: 'Cata-vento',
+    galo: 'Galo cata-vento',
     barometro: 'Barômetro',
     pluviometro: 'Pluviômetro',
     higrometro: 'Higrômetro',

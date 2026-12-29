@@ -5,7 +5,7 @@ import { spoutHour } from '../model/routine'
 import { GUIDE_SECTION, MONTHS, REPAIR_USE, REPAIR_USE_TEXT } from '../guideTexts'
 import { el, durationLabel } from '../dom'
 import { duration, hours, listed, number, reis } from '../format'
-import { repairRows } from '../model/repairs'
+import { repairName, repairRows } from '../model/repairs'
 import { villageFacts } from '../model/village'
 import { CARPENTRY, SECTION_TEXT } from '../texts'
 import { materialList, named } from './materials'
@@ -28,14 +28,15 @@ export function repairsSection(): HTMLElement {
     materialList(row.materials),
     durationLabel(hours(row.hours * HOUR_MS)),
   ])
+  const greenhouse = ESTUFA_SIDES.map((side) => side * side)
   const extra: Partial<Record<RepairId, string>> = {
-    estufa: REPAIR_USE_TEXT.greenhouse(listed(ESTUFA_SIDES.map(REPAIR_USE_TEXT.size))),
+    estufa: REPAIR_USE_TEXT.greenhouse(greenhouse[0]!, listed(greenhouse.slice(1).map(String))),
     bica: REPAIR_USE_TEXT.spout(spoutHour),
   }
   const uses = [...new Set(repairRows().map((row) => row.id))].flatMap((id) => {
     const use = [REPAIR_USE[id], extra[id]].filter(Boolean).join(' ')
     const recipes = COOKS.has(id) && seeAlso(REPAIR_USE_TEXT.recipes, SECTION.cooking, GUIDE_SECTION.cozinha.title)
-    return use ? [el('span', {}, el('b', {}, `${CARPENTRY.names[id]}. `), use, recipes || null)] : []
+    return use ? [el('span', {}, el('b', {}, `${repairName(id)}. `), use, recipes || null)] : []
   })
   return wikiSection(
     SECTION.repairs,

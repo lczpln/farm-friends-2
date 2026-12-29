@@ -4,16 +4,7 @@
  * it from @ff2/shared. Update these in the same PR that changes the game system they describe.
  */
 import { workArea } from '@ff2/shared'
-import type {
-  AreaTool,
-  CropRole,
-  ForgeTool,
-  MineOre,
-  RepairId,
-  VillageNpcId,
-  WaterNeed,
-  WorkAreaShape,
-} from '@ff2/shared'
+import type { AreaTool, CropRole, ForgeTool, MineOre, VillageNpcId, WaterNeed, WorkAreaShape } from '@ff2/shared'
 
 export const PAGE = {
   title: 'Wiki do sítio',
@@ -35,6 +26,9 @@ export const PAGE = {
   backToSearch: 'Voltar para a busca',
   home: 'Página inicial',
 } as const
+
+/** Where the game's notifications are turned on, after any alert the wiki tells about. */
+export const TURN_ON_ALERTS = 'Para ligar, toque na medalha do seu nível, abra Configurações e ative as Notificações.'
 
 export const SECTION_TEXT = {
   niveis: {
@@ -67,7 +61,7 @@ export const SECTION_TEXT = {
     title: 'Carpintaria',
     icon: 'tora',
     intro: (open: number, close: number) =>
-      `Converse com o Tio Cedinho na vila e abra a aba Obras. A reforma da casa fica na aba Casa. Ele faz uma obra por vez e trabalha das ${open}h às ${close}h — o que faltar continua no dia seguinte.`,
+      `Toque no Tio Cedinho, na vila, para abrir a carpintaria. Consertos e construções ficam na aba Obras, e a reforma da casa, na aba Casa. Ele faz uma obra por vez e trabalha das ${open}h às ${close}h — o que faltar continua no dia seguinte.`,
   },
   decoracao: {
     title: 'Decoração',
@@ -91,7 +85,7 @@ export const SECTION_TEXT = {
   bichos: {
     title: 'Galinheiro e celeiro',
     icon: 'ovo',
-    intro: 'Os bichos comem à meia-noite. Quem comeu dá ovo ou leite no dia seguinte.',
+    intro: 'Os animais comem à meia-noite. Quem comeu dá ovo ou leite no dia seguinte.',
   },
   vila: {
     title: 'Vila e comércio',
@@ -183,7 +177,7 @@ export const SEEDS = {
   title: 'Sementes',
   start: (reis: string, seeds: string): string => `Você começa com ${reis}, além de ${seeds}.`,
   crate: (basic: number, kinds: number, stock: number): string =>
-    `Compre sementes no caixote da Tia Lurdinha, ao lado da porteira da fazenda, a qualquer hora. As sementes até o nível ${basic} têm estoque infinito. Das demais, chegam até ${kinds} por dia, sorteadas entre as que você já liberou, com ${stock} unidades de cada.`,
+    `Compre sementes no caixote da Tia Lurdinha, ao lado da porteira da fazenda, a qualquer hora. As sementes até o nível ${basic} nunca acabam: ficam na aba Sempre tem. Das demais, chegam até ${kinds} por dia na aba Hoje, sorteadas entre as que você já liberou, com ${stock} unidades de cada.`,
   climate: 'Cada cultura tem uma temperatura ideal; fora dela, cresce mais devagar. Veja como funciona em ',
 } as const
 
@@ -299,7 +293,7 @@ export const CAN = {
 export const FORGE = {
   title: 'Forja da Dona Cida',
   intro: (open: string, close: string): string =>
-    `Converse com a Dona Cida das ${open} às ${close} e a ferramenta fica pronta na hora. Com a forja fechada, faça o pedido no mural da porta: a ferramenta chega pelo correio às ${open}. Até você retirar a nova, a antiga continua funcionando.`,
+    `Toque na Dona Cida das ${open} às ${close} e a ferramenta fica pronta na hora. Com a forja fechada, faça o pedido no mural da porta: a ferramenta chega pelo correio às ${open}. Até você retirar a nova, a antiga continua funcionando.`,
   head: ['Ferramenta', 'Cobre', 'Prata', 'Ouro', 'Diamante'],
   barsTitle: 'Barras',
   smeltHead: ['Barra', 'Minério', 'Preço da Dona Cida', 'Vende por'],
@@ -310,22 +304,8 @@ export const FORGE = {
 export const CARPENTRY = {
   title: 'Consertos e melhorias',
   head: ['Obra', 'Nível', 'Preço', 'Materiais', 'Trabalho'],
-  names: {
-    casinha: 'Casinha do cachorro',
-    ponte: 'Ponte',
-    monjolo: 'Monjolo',
-    forno: 'Forno',
-    estufa: 'Estufa',
-    engenho: 'Engenho',
-    viveiro: 'Viveiro',
-    bica: 'Bica',
-    estacao: 'Estação do tempo',
-    casa: 'Cozinha',
-  } satisfies Record<RepairId, string>,
-  order: (name: string, stage: number) => (stage === 1 ? name : `${name} · etapa ${stage}`),
   pricesTitle: 'Preços e materiais',
   decoration: (name: string, seasonal: boolean) => `Decoração · ${name}${seasonal ? ' (só na época da festa)' : ''}`,
-  chip: (name: string) => `Carpintaria · ${name}`,
 } as const
 
 export const MINE = {
@@ -516,16 +496,16 @@ export const ANIMALS = {
       : `Cada ovo sem estrelas vale ${price}. Só cabem ${eggs} ovos por ninho, então recolha antes da noite seguinte.`,
   meal: (portions: number): string =>
     portions === 1
-      ? 'Cada bicho come uma porção por noite. Lembre de tocar no cocho para encher antes da meia-noite.'
-      : `Cada bicho come ${portions} porções por noite. Lembre de tocar no cocho para encher antes da meia-noite.`,
+      ? 'Cada animal come uma porção por noite. Lembre de tocar no cocho para encher antes da meia-noite.'
+      : `Cada animal come ${portions} porções por noite. Lembre de tocar no cocho para encher antes da meia-noite.`,
   streak: (steps: string): string =>
-    `Bicho alimentado toda noite produz com mais qualidade: as estrelas sobem após ${steps} noites seguidas. Se passar uma noite sem comer, a contagem recomeça.`,
+    `Animal alimentado toda noite produz com mais qualidade: as estrelas sobem após ${steps} noites seguidas. Se passar uma noite sem comer, a contagem recomeça.`,
   cook: 'Ovo e leite de vaca também são ingredientes do fogão da cozinha. Veja as receitas em ',
   buildLink: 'Preços e materiais das obras estão em ',
   barnTitle: 'Celeiro',
   barnSizes: (sizes: string): string =>
     `O celeiro também é obra do Tio Cedinho e pode ser ampliado para caber ${sizes} animais, entre vacas e cabras.`,
-  barnHead: ['Bicho', 'Nível', 'Preço', 'Leite', 'Queijo'],
+  barnHead: ['Animal', 'Nível', 'Preço', 'Leite', 'Queijo'],
   name: { vaca: 'Vaca', cabra: 'Cabra' } as Record<string, string>,
   milkIcon: { vaca: 'leite', cabra: 'leite-de-cabra' } as Record<string, string>,
   milking: (buckets: number): string =>
@@ -554,15 +534,13 @@ export const VILLAGE = {
     `A partir do nível ${level}, encomendas de pedra, lenha, minério e peixe também dão uma semente rara como recompensa.`,
   lettersTitle: 'Correio',
   letters: {
-    round:
-      'O Danilo passa à meia-noite e deixa as cartas na caixa de correio da fazenda. Bandeirinha levantada significa correspondência nova.',
+    round: 'O Danilo passa à meia-noite e deixa as cartas no correio da fazenda. Bandeirinha levantada é carta nova.',
     news: 'Sempre que você sobe de nível, os moradores escrevem avisando o que foi liberado.',
     gifts: 'Presentes de amigos também chegam pelo correio.',
   },
   parcels: (open: string): string =>
     `Tudo o que você encomenda da Ana e da Dona Cida chega às ${open}, em uma carta de cada uma: varas, iscas, ferramentas e barras. Abra a carta e toque em Retirar. Se a Bolsa estiver cheia, a encomenda fica guardada na carta.`,
-  alerts:
-    'Fora do jogo, o correio avisa no seu aparelho assim que chega uma carta ou um presente. Ligue em Menu > Configurações > Notificações.',
+  alerts: `Fora do jogo, o correio avisa no seu aparelho assim que chega uma carta ou um presente. ${TURN_ON_ALERTS}`,
   donateTitle: 'Doações e Livro de Ouro',
   donate: (amounts: string): string =>
     `Você pode doar na caixa em frente à capela (${amounts}). As doações de todos os jogadores se somam para restaurar a vila, uma construção de cada vez.`,
@@ -587,7 +565,7 @@ export const VILLAGE = {
   who: {
     patricia: 'Filha da Tia Lurdinha. Na banca dela você compra galinhas, vacas, cabras e ração.',
     lurdinha:
-      'Esposa do Tio Cedinho e mãe da Patricia. Cura quase tudo com verdura, chá e vitamina. Vende sementes, compra sua colheita na hora e cuida da peça da semana na feira.',
+      'Esposa do Tio Cedinho e mãe da Patricia. Cura quase tudo com verdura, chá e vitamina. Vende sementes, compra sua colheita na hora e cuida da feira, com a decoração da semana.',
     cida: 'É a ferreira da vila. Melhora suas ferramentas, funde minérios em barras e vende as receitas das máquinas.',
     ana: 'Sua prima, dona do Pancho, da Pantufa e da Pandora. Vende varas e iscas e adora contar como ganhou seus prêmios de pesca — a cada história, o peixe cresce.',
     cedinho:
@@ -643,13 +621,12 @@ export const THEFT_GUIDE = {
     name: (letters: number): string =>
       `Para dar um nome a ele, toque na casinha e escolha Dar nome. Cabem até ${letters} letras, contando os espaços. O nome fica escrito na casinha, quem visita sua fazenda também vê, e você pode trocar quando quiser, sem pagar nada.`,
     pet: 'Para fazer carinho, toque na casinha e escolha Fazer carinho. Ele abana o rabo e late feliz. Não gasta energia, e só o dono da fazenda pode.',
-    bark: 'Ele late na hora em que alguém começa a roubar. Se você estiver na fazenda (mesmo dentro de casa), o retrato dele aparece com “Au! Au! Au!”. Se estiver fora do jogo, o aviso chega como notificação no seu aparelho: ligue em Menu > Configurações > Notificações. No iPhone, adicione antes o jogo à Tela de Início.',
+    bark: `Ele late na hora em que alguém começa a roubar. Se você estiver na fazenda (mesmo dentro de casa), o retrato dele aparece com “Au! Au! Au!”. Se estiver fora do jogo, o aviso chega como notificação no seu aparelho. ${TURN_ON_ALERTS} No iPhone, adicione antes o jogo à Tela de Início.`,
     only: 'O cachorro só avisa: quem corre atrás do ladrão é você. Sem ele, os roubos funcionam do mesmo jeito, só não há alerta.',
   },
   alert: {
     title: 'Aviso de colheita',
-    ready:
-      'Fora do jogo, seu aparelho avisa na hora em que uma colheita, um ovo ou o leite fica pronto, de dia ou de noite, para você chegar antes do ladrão. Ligue em Menu > Configurações > Notificações.',
+    ready: `Fora do jogo, seu aparelho avisa na hora em que uma colheita, um ovo ou o leite fica pronto, de dia ou de noite, para você chegar antes do ladrão. ${TURN_ON_ALERTS}`,
     pace: (first: string, between: string, unanswered: number): string =>
       `Nada chega nos primeiros ${first} depois que você sai, e entre dois avisos passam pelo menos ${between}. Depois de ${unanswered} avisos sem você abrir o jogo, eles param até você voltar.`,
   },

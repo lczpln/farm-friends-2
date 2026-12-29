@@ -116,7 +116,7 @@ export class Nursery {
       shop: true,
       title: () => 'Viveiro',
       tabIcon: 'viveiro',
-      heading: 'Frutas na bolsa',
+      heading: 'Frutas na Bolsa',
       emptyTitle: 'Compre mudas na feira',
       entries: () =>
         store.doc.inventory
@@ -148,7 +148,7 @@ export class Nursery {
             const result = this.session.run({ type: 'fazerMuda', fruit: itemId, quality })
             if (!result.refusal) bag.close()
             else {
-              toast.show('Confira a fruta na bolsa', itemId)
+              toast.show('Confira a fruta na Bolsa', itemId)
               bag.refresh()
             }
           },

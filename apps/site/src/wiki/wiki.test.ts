@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import {
   BUILD_HOURS,
   BUILD_ID,
+  BUILD_NAME,
   PLACED_BUILDS,
   REPAIRS,
   REPAIRS_SOON,
@@ -45,7 +46,7 @@ import { versionedArt } from '../versionedArt'
 import { askedWords, buildIndex, searchIndex } from './searchIndex'
 import { SYNONYMS } from './searchWords'
 import { buildRows, machineRows } from './model/buildings'
-import { BUILDINGS, MONTHS } from './guideTexts'
+import { MONTHS } from './guideTexts'
 
 const WIKI_DIR = import.meta.dirname
 
@@ -172,7 +173,7 @@ describe('timeline', () => {
       )
     }
     for (const offer of FISHING_SHOP) add(offer.nivel, offer.name)
-    for (const build of buildRows()) add(build.nivel, UNLOCK.build(BUILDINGS.name[build.id]))
+    for (const build of buildRows()) add(build.nivel, UNLOCK.build(BUILD_NAME[build.id]))
     for (const machine of machineRows()) add(machine.nivel, UNLOCK.recipe(machine.name))
     for (const dish of [...STOVE.recipes, ...OVEN.recipes]) add(dish.level, UNLOCK.dish(dish.name))
     for (const spot of OPEN_SPOTS) add(spot.level, UNLOCK.spot(spot.name))
@@ -184,7 +185,7 @@ describe('timeline', () => {
     add(GOAT_NIVEL, UNLOCK.goat)
     for (const piece of DECORATION)
       if (!piece.fairOnly) add(piece.nivel, CARPENTRY.decoration(piece.name, !!piece.season))
-    for (const row of repairRows()) add(row.nivel, CARPENTRY.chip(row.name))
+    for (const row of repairRows()) add(row.nivel, UNLOCK.build(row.name))
     for (let level = FIRST_LEVEL; level <= LAST_LEVEL; level++) {
       const max = maxEnergyForLevel(level)
       const extra = max - maxEnergyForLevel(level - 1)

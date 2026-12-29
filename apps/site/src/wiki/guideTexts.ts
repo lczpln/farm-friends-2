@@ -4,7 +4,6 @@ import { villageFacts } from './model/village'
  * the places of the world. Like texts.ts, no game number is ever typed here: a sentence that needs one takes the value.
  */
 import {
-  BUILD_ID,
   MONJOLO,
   MEAL_WAIT_HOURS,
   HOUR_MS,
@@ -13,8 +12,9 @@ import {
   FRUIT_OFF_MULTIPLIER,
   SEASON_STAR_CAP,
 } from '@ff2/shared'
-import type { Biome, BuildId, MachineId, RepairId, WeatherInstrument } from '@ff2/shared'
+import type { Biome, MachineId, RepairId, WeatherInstrument } from '@ff2/shared'
 import type { RoutineTime } from './model/routine'
+import { TURN_ON_ALERTS } from './texts'
 
 export const GUIDE_SECTION = {
   comeco: { title: 'Como começar', icon: 'broto' },
@@ -68,7 +68,7 @@ export const START = {
   routineNote: 'O jogo segue o horário de Brasília.',
   routine: {
     midnight:
-      'O Danilo paga o que está no caixote e entrega as cartas dos moradores. Os bichos comem, o estoque diário de sementes chega e os limites de presentes e roubos zeram.',
+      'O Danilo paga o que está no caixote e entrega as cartas dos moradores. Os animais comem, chegam as sementes do dia no caixote da Tia Lurdinha e os limites de presentes e roubos zeram.',
     morning:
       'As lojas da vila abrem, o mural traz pedidos novos, as pedras da mina reaparecem, as encomendas da Ana e da Dona Cida chegam pelo correio e a bica rega a horta.',
     evening:
@@ -171,27 +171,15 @@ export const BUILDINGS = {
     const lower = name.toLowerCase()
     return `${formatted} ${qty === 1 ? lower : lower.replace(/^(barra|minério) /, '$1s ').replace(/^diamante$/, 'diamantes')}`
   },
-  name: {
-    [BUILD_ID.coop4]: 'Galinheiro',
-    [BUILD_ID.coop8]: 'Galinheiro médio',
-    [BUILD_ID.coop12]: 'Galinheiro grande',
-    silo: 'Silo',
-    bancada: 'Bancada',
-    [BUILD_ID.secondGarden]: 'Segunda horta',
-    [BUILD_ID.barn4]: 'Celeiro',
-    [BUILD_ID.barn8]: 'Celeiro médio',
-    [BUILD_ID.barn12]: 'Celeiro grande',
-  } satisfies Record<BuildId, string>,
   title: 'Construções',
   garden: (cols: number, rows: number): string =>
     `A segunda horta começa com ${cols} × ${rows} canteiros e uma bica quebrada. Toque na placa ao lado de cada horta para ampliá-la.`,
-  how: 'Fale com o Tio Cedinho na vila, abra a aba Obras e escolha onde construir na fazenda. O pagamento e os materiais são entregues na hora do pedido.',
+  how: 'Na carpintaria do Tio Cedinho, abra a aba Obras, escolha a construção e mostre o lugar dela na fazenda. O pagamento e os materiais são entregues na hora do pedido.',
   wait: (open: number, close: number): string =>
     `O tempo de obra só corre das ${open}h às ${close}h, e o Tio Cedinho executa uma obra por vez (incluindo consertos e a reforma da casa).`,
   help: (minutes: number): string =>
     `Amigos que visitarem sua fazenda podem ajudar: ao tocar na obra, o tempo cai ${minutes} minutos. Cada amigo pode ajudar uma vez por obra.`,
-  alerts:
-    'Fora do jogo, seu aparelho avisa na hora quando um amigo ajuda e quando a obra fica pronta. Ligue em Menu > Configurações > Notificações.',
+  alerts: `Fora do jogo, seu aparelho avisa na hora quando um amigo ajuda e quando a obra fica pronta. ${TURN_ON_ALERTS}`,
   head: ['Obra', 'Nível', 'Preço', 'Materiais', 'Trabalho'],
   free: 'Só os materiais',
   machinesTitle: 'Máquinas',
@@ -222,7 +210,7 @@ export const REPAIR_USE: Partial<Record<RepairId, string>> = {
     'Mostra a chance de chuva. Com as melhorias, passa a informar também quanto choveu e quanto tempo uma rega vai durar. Peça ao Tio Cedinho e escolha o lugar na sua fazenda. Depois de pronta, pode mudar de lugar pelo botão Mover, menos durante uma melhoria.',
   ponte: 'Libera o acesso ao Rio da estrada, onde todos os jogadores podem pescar juntos.',
   estufa: 'Cria canteiros protegidos do frio, do calor e da chuva. Cada melhoria amplia a área interna.',
-  bica: 'Rega automaticamente a própria horta. Toque na bica da horta desejada para pedir o conserto ou uma melhoria — cada etapa alcança mais fileiras.',
+  bica: 'Rega automaticamente a própria horta. Toque na bica da horta desejada para pedir o conserto ou uma melhoria — cada uma alcança mais fileiras.',
 }
 /** January first. */
 export const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'] as const
@@ -252,15 +240,15 @@ export const REPAIR_USE_TEXT = {
   ],
   months: (from: string, to: string): string => `${from}\u00a0a\u00a0${to}`,
   orchardSearch: 'viveiro muda fruta frutífera pomar safra',
-  greenhouse: (sizes: string): string => `Tamanho por etapa: ${sizes} canteiros.`,
-  size: (side: number): string => `${side}\u00a0×\u00a0${side}`,
+  greenhouse: (first: number, later: string): string =>
+    `Começa com ${first} canteiros e, com as melhorias, passa a ${later}.`,
   spout: (hour: number): string => `Liga todo dia às ${hour}h.`,
 } as const
 
 /** Cooking, on the kitchen's stove and in the yard's oven. */
 export const COOKING = {
   intro:
-    'Cozinhe o que você colhe, pesca e recolhe dos bichos. O prato vende por mais que os ingredientes, dá XP e devolve energia.',
+    'Cozinhe o que você colhe, o que pesca e o que os animais dão. O prato vende por mais que os ingredientes, dá XP e devolve energia.',
   placesTitle: 'Onde cozinhar',
   stove: (level: number): string =>
     `O fogão a lenha fica na cozinha, a reforma que aumenta a casa. Ela abre no nível ${level}.`,
@@ -294,7 +282,7 @@ export const DECORATE = {
   title: 'Como enfeitar a fazenda',
   place: 'Abra a Bolsa, selecione o enfeite e toque em Colocar. Arraste até o local desejado e confirme.',
   move: 'Para reorganizar depois, toque na peça e escolha Mover — isso também funciona para a horta, o caixote, a casinha do cachorro consertada (ele vai junto), a estação do tempo pronta e outras estruturas. Enfeites podem voltar para a Bolsa usando Guardar.',
-  path: 'O jogo não permite bloquear caminhos nem ocupar a frente da porteira ou da caixa de correio.',
+  path: 'O jogo não permite bloquear caminhos nem ocupar a frente da porteira ou do correio.',
   indoors:
     'Dentro de casa, do galinheiro e do celeiro você pode colocar máquinas e enfeites marcados como “dentro de casa”.',
   indoorsTag: 'dentro de casa',
@@ -315,10 +303,10 @@ export const DECORATE = {
     carnaval: 'Carnaval: fevereiro.',
   },
   seasonKeep: 'Esses enfeites só ficam à venda nessas épocas, mas depois de comprados ficam com você o ano inteiro.',
-  fairTitle: 'Peças da feira',
+  fairTitle: 'Decoração da semana',
   fair: (count: number): string =>
-    `Toda semana a Tia Lurdinha vende na feira uma peça exclusiva que não existe na carpintaria. São ${count} peças no total, em rodízio semanal.`,
-  fairHead: ['Peça', 'Nível', 'Preço'],
+    `Toda semana a Tia Lurdinha vende na feira um enfeite que não existe na carpintaria. São ${count} no total, um por semana.`,
+  fairHead: ['Enfeite', 'Nível', 'Preço'],
   gate: (pieces: string): string => `${pieces}: amarre na porteira da sua fazenda, uma de cada lado.`,
   catalogue: 'Enfeites da carpintaria',
 } as const
@@ -337,8 +325,7 @@ export const FRIENDS = {
   visitTitle: 'Visitar um amigo',
   visit:
     'Siga a Trilha até a porteira dele, toque nela ou na placa com o nome e escolha Visitar. A viagem é de graça, e ele não precisa estar jogando.',
-  knock:
-    'Na casa dele só dá para bater na porta. Se ele estiver jogando em outro lugar, vê um aviso na tela dizendo quem bateu. Se estiver fora do jogo, o aviso chega no aparelho dele. Para receber os seus, ligue em Menu > Configurações > Notificações.',
+  knock: `Na casa dele só dá para bater na porta. Se ele estiver jogando em outro lugar, vê um aviso na tela dizendo quem bateu. Se estiver fora do jogo, o aviso chega no aparelho dele. Quer receber os seus? ${TURN_ON_ALERTS}`,
   fish: 'Se a fazenda for de Beira do rio, você pode pescar lá. O peixe é seu.',
   help: (minutes: number): string =>
     `Durante o dia, toque em uma obra do Tio Cedinho para acelerar o trabalho em ${minutes} minutos (cada amigo pode ajudar uma vez por obra).`,
@@ -361,7 +348,7 @@ export const FRIENDS = {
   drift: (slow: number, fast: number): string =>
     `Toda noite a reputação recua um pouco em direção ao zero: ${slow} pontos quando está perto do neutro e até ${fast} pontos perto dos extremos.`,
   goodPerks: (discount: string, bonus: string): string =>
-    `Bônus de Gente Boa: desconto em sementes, ração, bichos, varas, iscas e enfeites, além de pagamento maior nas encomendas. Com a barra cheia, são ${discount} de desconto e ${bonus} a mais.`,
+    `Bônus de Gente Boa: desconto em sementes, ração, animais, varas, iscas e enfeites, além de pagamento maior nas encomendas. Com a barra cheia, são ${discount} de desconto e ${bonus} a mais.`,
   badPerks: (from: number, to: number, ratio: string): string =>
     `Bônus de Malandro: roubos mais rápidos e pagamento melhor na banca da Tia Lurdinha. Com a barra cheia, o roubo cai de ${from} para ${to} ${to === 1 ? 'segundo' : 'segundos'}, e a banca paga ${ratio} do valor.`,
   titles: (side: number, top: number): string =>
@@ -389,7 +376,7 @@ export const PLACES = {
     price: (min: number, max: number): string =>
       `Você define o preço, entre ${min} e ${max} vezes o que o Danilo paga (as estrelas do item contam na base).`,
     away: 'A banca continua vendendo mesmo com você offline. À noite, um lampião aceso indica que há mercadoria disponível.',
-    collect: 'Quando houver dinheiro para recolher, uma moeda aparece sobre a banca. Toque nela para receber.',
+    collect: 'Quando alguém compra, uma moeda aparece sobre a banca. Toque nela para coletar os réis.',
     back: 'Mudou de ideia? Toque na banca, selecione o item e escolha Retirar para devolvê-lo à Bolsa.',
     buy: (day: number, stall: number): string =>
       `Para comprar, basta tocar na banca de qualquer vizinho — não precisa ser amigo. O limite é de ${day} itens por dia, sendo no máximo ${stall} da mesma banca.`,

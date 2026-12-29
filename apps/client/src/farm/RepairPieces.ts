@@ -9,6 +9,7 @@ import {
   ESTUFA_SIDES,
   hasWeatherStationSite,
   REPAIR_FRAMES,
+  REPAIR_NAME,
   repairFrame,
   repairOfFrame,
   type GameMap,
@@ -19,7 +20,7 @@ import {
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { REPAIR_TARGET_PREFIX } from '../constants/interaction'
-import { REPAIR_ICON, REPAIR_NAME } from '../constants/carpentry'
+import { REPAIR_ICON } from '../constants/carpentry'
 import type { BubbleCaption } from '../interaction/Interactable'
 import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { TagNote } from '../ui/kit/TagNote'

@@ -279,7 +279,7 @@ describe('the shared shop receipt', () => {
       doc.progress.level = level
       doc.wallet.reis = price
       const entry = barn()!
-      expect(view.nameOf?.(entry)).toBe('Celeiro · ' + next + ' baias')
+      expect(view.nameOf?.(entry)).toBe('Celeiro · ' + next + ' animais')
       expect(view.dealOf?.(entry)).toMatchObject({ unit: price })
       view.actionOf?.(entry)?.run?.(1, cell)
       expect(plan).toHaveBeenLastCalledWith('barn-' + next)

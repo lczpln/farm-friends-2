@@ -1,5 +1,4 @@
-import { REPAIRS, REPAIRS_SOON, type RepairId, type RepairsView } from '@ff2/shared'
-import { REPAIR_NAME } from '../constants/carpentry'
+import { REPAIR_NAME, REPAIRS, REPAIRS_SOON, type RepairId, type RepairsView } from '@ff2/shared'
 import { REPAIR_TEXT } from '../constants/repairs'
 
 /**

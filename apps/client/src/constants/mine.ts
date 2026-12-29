@@ -135,7 +135,7 @@ export const MINE_TEXT = {
   /** A step at the boarded mouth before Dona Cida's letter came (#184; Lucas 2026-12-26). */
   boarded: 'A mina está tapada',
   /** A step at the boarded mouth while her letter waits unread in the mailbox: it points there. */
-  boardedLetterWaiting: 'Tá tapada. Será que chegou carta na caixa?',
+  boardedLetterWaiting: 'Tá tapada. Será que chegou carta no correio?',
 } as const
 
 /**
