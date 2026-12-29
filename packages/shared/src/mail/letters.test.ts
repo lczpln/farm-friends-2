@@ -13,6 +13,7 @@ import { GROUND_TERRAIN } from '../ground/constants'
 import { Ground } from '../ground/Ground'
 import { GroundTileset } from '../ground/GroundTileset'
 import { makeTestTilesetData } from '../ground/testTileset'
+import { brazilDay } from '../time/brazilTime'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import type { PlayerDoc } from '../player/PlayerDoc'
 import {
@@ -68,6 +69,32 @@ describe('the midnight round', () => {
     expect(d.coop.size).toBe(8)
     expect(d.mailbox).toHaveLength(1)
     expect(d.pendingLetters).toEqual([])
+  })
+
+  it('brings Ana’s hint of the Brejo at the first midnight after the bridge is mended, only once', () => {
+    const d = doc()
+    expect(startBuild(d, { repair: 'ponte', level: 1 }, null, EVENING - 12 * HOUR)).toBeNull()
+    const { readyAt } = d.builds[0]!
+    runFarmCommand(farm(d, readyAt - 1), { type: FARM_COMMAND.tick })
+    expect(d.pendingLetters).toEqual([])
+    runFarmCommand(farm(d, readyAt), { type: FARM_COMMAND.tick })
+    expect(d.pendingLetters).toEqual([{ from: 'ana', unlock: 'brejo', queuedAt: readyAt }])
+    expect(d.mailbox).toEqual([])
+    const midnight = (brazilDay(readyAt) + 1) * DAY + 3 * HOUR
+    runFarmCommand(farm(d, midnight), { type: FARM_COMMAND.tick })
+    expect(d.mailbox).toEqual([expect.objectContaining({ from: 'ana', unlocks: ['brejo'] })])
+    readLetter(d, d.mailbox[0]!.id, midnight)
+    runFarmCommand(farm(d, midnight + 2 * DAY), { type: FARM_COMMAND.tick })
+    expect([...d.mailbox, ...d.pendingLetters]).toEqual([])
+  })
+
+  it('tells of the Brejo too when the bridge was mended before Ana had this to tell', () => {
+    const d = doc()
+    d.repairs.ponte = 1
+    runFarmCommand(farm(d, EVENING), { type: FARM_COMMAND.tick })
+    expect(d.mailbox).toEqual([])
+    runFarmCommand(farm(d, AFTER_MIDNIGHT), { type: FARM_COMMAND.tick })
+    expect(d.mailbox).toEqual([expect.objectContaining({ from: 'ana', unlocks: ['brejo'] })])
   })
 
   it('puts two unlocks from the same NPC on one letter', () => {

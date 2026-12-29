@@ -18,6 +18,8 @@ export const LETTER_NEWS = {
   news: 'Tenho novidade: {lista}.',
   sneeze: 'Atchim!',
   animals: 'Desculpa. Tenho {lista} boas na banca, viu? Passa lá!',
+  /** Only a clue: neither the place nor its hours (Lucas 2026-12-29). */
+  brejo: 'A água do rio baixou e apareceram umas pedras. Os sapos foram todos pra lá. Onde será que vai dar?',
   and: ' e ',
   plainLine: 'Uma carta pra você.',
 } as const
@@ -52,6 +54,7 @@ const UNLOCK_NAMES: Readonly<Record<BuildingUnlock, string>> = {
   [UNLOCK.celeiro12]: 'a ampliação do celeiro para 12 baias',
   [UNLOCK.casinha]: 'a casinha do cachorro',
   [UNLOCK.cozinha]: 'a cozinha da casa',
+  [UNLOCK.brejo]: 'o Brejo do Sapo',
 }
 
 /** What an unlock is called inside a sentence. */
@@ -92,6 +95,7 @@ export function letterNews(letter: LetterNews): string {
       : LETTER_NEWS.orders(letter.attachments.length)
   }
   if (letter.unlocks.length === 0) return LETTER_NEWS.plainLine
+  if (letter.unlocks.includes(UNLOCK.brejo)) return LETTER_NEWS.brejo
   const list = joinNews(letter.unlocks.map(unlockName))
   if (letter.from === VILLAGE_NPC.patricia) return LETTER_NEWS.animals.replace('{lista}', list)
   if (letter.from === VILLAGE_NPC.cida) {
