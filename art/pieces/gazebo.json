@@ -11,6 +11,23 @@
  ],
  "density": 2,
  "polish": {"tones": 3, "drawn": true},
+ "groups": [
+  {
+   "id": "gesto",
+   "label": "Movimento",
+   "params": [
+    {
+     "id": "brisa",
+     "label": "Brisa nas flores",
+     "type": "range",
+     "min": 0,
+     "max": 4,
+     "step": 1,
+     "default": 0
+    }
+   ]
+  }
+ ],
  "parts": [
   {
    "id": "base",
@@ -30,6 +47,7 @@
    "shape": {
     "scale": "$art",
     "union": [
+     {"if": "$brisa > 0", "solid": "box", "size": [2, 2, 2], "at": [20, 14, 0], "repeat": {"count": 2, "ring": true, "snap": true}},
      {"solid": "cylinder", "r": 72, "h": 6, "at": [0, 14, 0]},
      {"solid": "box", "size": [44, 7, 16], "at": [0, 10, 74]}
     ],
@@ -331,17 +349,17 @@
      {
       "rot": [0, -45, 0],
       "union": [
-       {"solid": "ellipsoid", "size": [12, 12, 12], "at": [-15, 59, 69]},
-       {"solid": "ellipsoid", "size": [12, 12, 12], "at": [-3, 59, 69]},
-       {"solid": "ellipsoid", "size": [12, 12, 12], "at": [10, 59, 69]}
+       {"solid": "ellipsoid", "size": [12, 12, 12], "at": ["-15 + 0.292 * max(0, 1.5 - abs($brisa - 2.5))", 59, "69 - 0.956 * max(0, 1.5 - abs($brisa - 2.5))"]},
+       {"solid": "ellipsoid", "size": [12, 12, 12], "at": ["-3 + 0.292 * max(0, 2 - abs($brisa - 3))", 59, "69 - 0.956 * max(0, 2 - abs($brisa - 3))"]},
+       {"solid": "ellipsoid", "size": [12, 12, 12], "at": ["10 + 0.292 * max(0, 1 - abs($brisa - 3))", 59, "69 - 0.956 * max(0, 1 - abs($brisa - 3))"]}
       ]
      },
      {
       "rot": [0, 45, 0],
       "union": [
-       {"solid": "ellipsoid", "size": [12, 12, 12], "at": [-15, 59, 69]},
-       {"solid": "ellipsoid", "size": [12, 12, 12], "at": [-3, 59, 69]},
-       {"solid": "ellipsoid", "size": [12, 12, 12], "at": [10, 59, 69]}
+       {"solid": "ellipsoid", "size": [12, 12, 12], "at": ["-15 + 0.956 * max(0, 2 - abs($brisa - 3))", 59, "69 - -0.292 * max(0, 2 - abs($brisa - 3))"]},
+       {"solid": "ellipsoid", "size": [12, 12, 12], "at": ["-3 + 0.956 * max(0, 1.5 - abs($brisa - 2.5))", 59, "69 - -0.292 * max(0, 1.5 - abs($brisa - 2.5))"]},
+       {"solid": "ellipsoid", "size": [12, 12, 12], "at": ["10 + 0.956 * max(0, 1 - abs($brisa - 3))", 59, "69 - -0.292 * max(0, 1 - abs($brisa - 3))"]}
       ]
      }
     ],
@@ -357,17 +375,17 @@
      {
       "rot": [0, -45, 0],
       "union": [
-       {"solid": "ellipsoid", "size": [9, 9, 9], "at": [-9, 56, 71]},
-       {"solid": "ellipsoid", "size": [9, 9, 9], "at": [4, 56, 71]},
-       {"solid": "ellipsoid", "size": [9, 9, 9], "at": [16, 56, 71]}
+       {"solid": "ellipsoid", "size": [9, 9, 9], "at": ["-9 + 0.292 * max(0, 2 - abs($brisa - 3))", 56, "71 - 0.956 * max(0, 2 - abs($brisa - 3))"]},
+       {"solid": "ellipsoid", "size": [9, 9, 9], "at": ["4 + 0.292 * max(0, 1 - abs($brisa - 3))", 56, "71 - 0.956 * max(0, 1 - abs($brisa - 3))"]},
+       {"solid": "ellipsoid", "size": [9, 9, 9], "at": ["16 + 0.292 * max(0, 1.5 - abs($brisa - 2.5))", 56, "71 - 0.956 * max(0, 1.5 - abs($brisa - 2.5))"]}
       ]
      },
      {
       "rot": [0, 45, 0],
       "union": [
-       {"solid": "ellipsoid", "size": [9, 9, 9], "at": [-9, 56, 71]},
-       {"solid": "ellipsoid", "size": [9, 9, 9], "at": [4, 56, 71]},
-       {"solid": "ellipsoid", "size": [9, 9, 9], "at": [16, 56, 71]}
+       {"solid": "ellipsoid", "size": [9, 9, 9], "at": ["-9 + 0.956 * max(0, 1 - abs($brisa - 3))", 56, "71 - -0.292 * max(0, 1 - abs($brisa - 3))"]},
+       {"solid": "ellipsoid", "size": [9, 9, 9], "at": ["4 + 0.956 * max(0, 2 - abs($brisa - 3))", 56, "71 - -0.292 * max(0, 2 - abs($brisa - 3))"]},
+       {"solid": "ellipsoid", "size": [9, 9, 9], "at": ["16 + 0.956 * max(0, 1.5 - abs($brisa - 2.5))", 56, "71 - -0.292 * max(0, 1.5 - abs($brisa - 2.5))"]}
       ]
      }
     ],

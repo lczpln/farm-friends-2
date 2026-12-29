@@ -67,7 +67,7 @@ export const SECTION_TEXT = {
     title: 'Carpintaria',
     icon: 'tora',
     intro: (open: number, close: number) =>
-      `Toque no Tio Cedinho, na vila, para abrir a carpintaria. Consertos e construções ficam na aba Obras, e a reforma da casa, na aba Casa. Ele faz uma obra por vez e trabalha das ${open}h às ${close}h — o que faltar continua no dia seguinte.`,
+      `Toque no Tio Cedinho, na vila, para abrir a carpintaria. Consertos e construções ficam na aba Obras, e a reforma da casa, na aba Casa. Ele faz uma obra por vez e trabalha das ${open}h às ${close}h — o que faltar continua no dia seguinte. Enquanto ele trabalha na sua fazenda, você não o encontra na vila: enfeites, conversa e previsão do tempo voltam quando a obra acaba.`,
   },
   decoracao: {
     title: 'Decoração',
