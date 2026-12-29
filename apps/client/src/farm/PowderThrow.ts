@@ -35,7 +35,8 @@ export class PowderThrow {
     const plant = vec2(foot.x * scale, (foot.y - LUCK_POWDER.plantHeight) * scale)
     const hands = thrower.pointOf(HAND_POINT)
     const covers = coverOf(thrower, depthOfFoot(foot.y * scale))
-    if (hands) this.fly(hands, plant, scale, (at, share) => covers(at) && !(hands.front && share < LUCK_POWDER.inFrontShare))
+    if (hands)
+      this.fly(hands, plant, scale, (at, share) => covers(at) && !(hands.front && share < LUCK_POWDER.inFrontShare))
     LUCK_POWDER.twinkles.places.forEach(([x, y], i) => {
       const at = vec2(plant.x + x * scale, plant.y + y * scale)
       if (covers(at)) return
