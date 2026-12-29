@@ -876,6 +876,11 @@
     "values": {
      "brightness": -0.07
     }
+   },
+   "cabelo-ondulado-mecha": {
+    "values": {
+     "brightness": 0.03
+    }
    }
   },
   "snap": [
@@ -963,30 +968,14 @@
       ],
       "slots": [
        "barbicha-a-e",
-       "barbicha-b-e"
-      ],
-      "size": [
-       2,
-       3
-      ],
-      "from": "face.bigode",
-      "aside": 0.75
-     },
-     {
-      "at": "face.bigode-e",
-      "cell": [
-       "face.bigode-e-x",
-       "face.bigode-e-y"
-      ],
-      "slots": [
+       "barbicha-b-e",
        "barbicha-m-e"
       ],
       "size": [
        2,
        3
       ],
-      "from": "face.bigode",
-      "aside": 0.62
+      "from": "face.bigode"
      },
      {
       "at": "face.bigode-e",
@@ -1100,30 +1089,14 @@
       ],
       "slots": [
        "barbicha-a-d",
-       "barbicha-b-d"
-      ],
-      "size": [
-       2,
-       3
-      ],
-      "from": "face.bigode",
-      "aside": 0.75
-     },
-     {
-      "at": "face.bigode-d",
-      "cell": [
-       "face.bigode-d-x",
-       "face.bigode-d-y"
-      ],
-      "slots": [
+       "barbicha-b-d",
        "barbicha-m-d"
       ],
       "size": [
        2,
        3
       ],
-      "from": "face.bigode",
-      "aside": 0.62
+      "from": "face.bigode"
      },
      {
       "at": "face.bigode-d",
@@ -2358,6 +2331,7 @@
     "bochecha-*",
     "cabelo-*",
     "barba*",
+    "barbicha*",
     "bigode*",
     "cavanhaque*",
     "oculos*",

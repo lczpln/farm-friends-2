@@ -69,10 +69,8 @@ def flannel(arm, b, bones, arm_top, cloth):
 def goatee(arm, places):
     """A thin moustache and a goatee, the cheeks and the jaw clean; and the brows."""
     cut = Cut(arm, "barbicha")
-    # seen from the side: its marks lie on the face's front, so there it is these
-    for sx in (1, -1):
-        cut.strand([on_jaw(0, -0.36, 0.06), on_jaw(sx * 0.22, -0.37, 0.07), on_jaw(sx * 0.34, -0.42, 0.06)], 0.09, 0.09, tip=0.9, root=0.85, n=10)
-    cut.strand([on_jaw(0, -0.60, 0.05), on_jaw(0, -0.78, 0.10), hang(0, -0.74, -0.92)], 0.36, 0.11, tip=0.7, root=0.6, n=8)
+    # the tuft on the chin has a body, so it shows from the side too
+    cut.strand([on_jaw(0, -0.58, 0.02), on_jaw(0, -0.78, 0.05), hang(0, -0.66, -0.92)], 0.3, 0.14, tip=0.8, root=0.8, n=8)
     for side, _ in SIDES:
         for name, place, rows, first in (("barbicha", "bigode", GOATEE, (1, 0)), ("sobrancelhas", "olho", BROW, (1, 2))):
             for mesh in cell_marks(places[f"{place}-{side}"], side, name, rows, first):
@@ -95,10 +93,13 @@ def wavy_hair(arm):
                 path[1] = (x * 1.08, y * 1.08, z)
                 c.strand(path, 0.24, 0.2, part, tip=0.55, root=0.6)
     # the top: locks from the hairline (x, z) up by rise, turning over to his left and back
-    for i, (x, z, rise) in enumerate(((-0.62, 0.50, 0.10), (-0.38, 0.62, 0.20), (-0.12, 0.66, 0.23), (0.14, 0.64, 0.20), (0.40, 0.54, 0.10))):
+    for i, (x, z, rise) in enumerate(((-0.62, 0.50, 0.08), (-0.38, 0.62, 0.17), (-0.12, 0.66, 0.19), (0.14, 0.64, 0.16), (0.40, 0.54, 0.06))):
         brow = face_y(x, z)
-        c.strand([(x, brow - 0.02, z), (x - 0.04, brow - 0.16, z + 0.26), (x + 0.20, brow * 0.70 - 0.05, 1.04 + rise), (x + 0.46, 0.05, 1.02 + rise * 0.7), (min(0.80, x + 0.62), 0.55, 0.72)],
-                 0.21, 0.19, "b" if i % 2 else "", tip=0.4, root=0.75, n=16)
+        c.strand([(x, brow - 0.02, z), (x - 0.04, brow - 0.18, z + 0.24), (x + 0.12, brow * 0.72, 1.06 + rise), (x + 0.24, -0.20, 1.00 + rise), (x + 0.38, 0.14, 1.18 + rise * 0.4),
+                  (min(0.85, x + 0.48), 0.46, 0.98), (min(0.80, x + 0.55), 0.78, 0.86), (min(0.80, x + 0.60), 0.92, 0.50)], 0.22, 0.17, "mecha" if i % 2 else "", tip=0.5, root=0.75, n=28)
+    # the crown: locks combed back
+    for i, x in enumerate((-0.60, -0.22, 0.16, 0.54)):
+        c.strand([(x * 0.8, -0.05, 1.1), (x, 0.42, 1.1 - 0.12 * abs(x)), (x * 1.1, 0.84, 0.84), (x * 1.1, 1.03, 0.36)], 0.25, 0.17, "" if i % 2 else "mecha", tip=0.5, root=0.6, n=16)
     # the front lock falls over to his left temple
     c.strand([(-0.30, face_y(-0.30, 0.66) - 0.06, 0.70), (0.10, face_y(0.1, 0.72) - 0.18, 0.92), (0.52, face_y(0.52, 0.6) - 0.16, 0.82), (0.86, -0.42, 0.42), (0.98, -0.18, 0.10)],
              0.19, 0.17, "", tip=0.3, root=0.5, n=16)
