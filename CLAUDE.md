@@ -167,6 +167,8 @@ it was drawn by the same artist as that house.
   `isTiedToGate`, refusal `onlyOnGate`), so the game says where: Colocar takes the view to a free gate piece (`freeGateSpot`), the
   item, the toast and the wiki name the gate, and the "Arrumando" board stays off the owner's gate while they are in hand. They draw
   just in front of it, and a tap on them still offers the way out.
+  Everything tied to the gate shows on the farm's gate on the trail too, for everyone (Lucas 2026-12-29): shared `gateDecorationsOf`, the room
+  state's `gateDecorations` (by farm; `GateNews` keeps every open trail in step), client `trail/GateDecorations`. A new one only joins `isTiedToGate`.
 - Decoration fence (Lucas 2026-12-28, réis only: no wood): `FENCE_ITEM` (a run one tile long and its gate) is a decoration that is
   LAID, never placed (client `isLaid`): it stands on the edge between two cells (`FenceRun {u, v, dir}`, `PlayerDoc.layout.fence`,
   shared `layout/fences.ts`), so runs share posts and straight, corner, T and cross join by themselves. Read it only

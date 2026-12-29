@@ -35,12 +35,19 @@ import type { TrailMapBuilder } from './trailMaps'
 import { isRecord, nearestFreeSpot } from './walking'
 import type { WorldMaps } from './worldMaps'
 import { TrailGateAccess } from './TrailGateAccess'
-import { StallNews, TrailStalls } from './TrailStalls'
+import type { FarmWorlds } from './farmWorld'
+import type { GateNews } from './GateNews'
+import { TrailGateDecorations } from './TrailGateDecorations'
+import { TrailStalls } from './TrailStalls'
 import { TrailRoomState } from './TrailRoomState'
 
 export interface TrailRoomDeps extends MapRoomDeps {
   friends: { areFriends(one: string, other: string): Promise<boolean> }
   maps: WorldMaps
+  /** The farm maps: what is tied to a gate is kept by its place on its farm. */
+  worlds: FarmWorlds
+  /** Shared by every room of the server. */
+  gateNews: GateNews
   buildTrailMap: TrailMapBuilder
   /** The world sky (#300): each biome stretch has its own. */
   weather?: SkySource
@@ -59,8 +66,6 @@ export interface TrailRoomOptions {
  */
 export abstract class TrailRoom extends MapRoom<TrailRoomState> {
   protected abstract override readonly deps: TrailRoomDeps
-  /** Shared by every trail of the server. */
-  protected abstract readonly stallNews: StallNews
   override maxClients = PLAYER_GROUP_MAX
   override state = new TrailRoomState()
   farms: readonly OwnedTrailFarm[] = []
@@ -70,6 +75,7 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
   private map!: GameMap
   private access!: TrailGateAccess
   private stalls!: TrailStalls
+  private decorations!: TrailGateDecorations
   /** Seats whose friendship is being looked up at a gate: a second tap waits for it. */
   private readonly checkingGate = new Set<string>()
   /** The sky over every biome stretch (the trail always has one per biome). */
@@ -87,10 +93,16 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
     this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
     this.stalls = new TrailStalls({
       ...this.deps,
-      news: this.stallNews,
+      news: this.deps.gateNews,
       farms: () => this.farms,
       spotOf: (farm) => stallSpotOf(this.map, farm),
       shown: this.state.stalls,
+    })
+    this.decorations = new TrailGateDecorations({
+      ...this.deps,
+      news: this.deps.gateNews,
+      farms: () => this.farms,
+      shown: this.state.gateDecorations,
     })
     for (const action of ['put', 'withdraw', 'collect', 'buy'] as const) {
       this.onMessage(STALL_MSG[action], (client, message) => this.onStall(client, action, message))
@@ -102,6 +114,7 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
   override onDispose(): void {
     super.onDispose()
     this.stalls.close()
+    this.decorations.close()
   }
 
   /** Raises a new farm's gate before everyone here; nothing when its biome has no lot left (the next trail has it). */
@@ -241,9 +254,7 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
 
 /** Binds the room to the server's store, maps and clock (Colyseus builds rooms with no arguments). */
 export function trailRoomWith(deps: TrailRoomDeps): new () => TrailRoom {
-  const stallNews = new StallNews()
   return class BoundTrailRoom extends TrailRoom {
     protected readonly deps = deps
-    protected readonly stallNews = stallNews
   }
 }

@@ -31,7 +31,7 @@ import {
   type ActionId,
 } from '../constants/interaction'
 import { pieceCoversPoint } from '../world/pieceOpacity'
-import type { Interactable } from './Interactable'
+import type { Interactable, OutlineTarget } from './Interactable'
 
 const ZONE_PREFIX = 'zone:'
 const PIECE_PREFIX = 'piece:'
@@ -105,6 +105,8 @@ export class Interactions {
   /** Gate pieces, by the door they stand in: tapping one opens the door's bubbles. */
   private readonly doorByImage = new Map<Phaser.GameObjects.GameObject, MapDoor>()
   private readonly gatesByDoor = new Map<string, Phaser.GameObjects.Image[]>()
+  /** What is tied to a gate, by piece id: it is outlined with its gate. */
+  private readonly tied = new Map<number, { door: string; image: Phaser.GameObjects.Image }>()
   /** The map's horses, once it has them. */
   loose: LooseThings | undefined
   /** Where a door's bubbles open: over its gate piece when it has one. */
@@ -145,6 +147,8 @@ export class Interactions {
     movable = false,
   ): void {
     if (piece.scenery) return // Decorative scenery (biome trees or reused functional props) never takes actions (#650).
+    const gate = isTiedToGate(piece.piece) ? doorAt(this.map, piece.position) : undefined
+    if (gate) this.tied.set(piece.id, { door: gate.name, image })
     const own = ACTIONS_BY_TARGET[target] ?? (isBuildingFrame(piece.piece) ? [] : undefined)
     const store = piece.id >= PLACED_PIECE_FIRST_ID && isPlaceableId(piece.piece)
     const actions = movable ? [...(own ?? []), ACTION.move, ...(store ? [ACTION.storeDecoration] : [])] : own
@@ -152,7 +156,7 @@ export class Interactions {
     // Small flat pieces (twigs) take a tap anywhere on their frame: pixel-perfect, a finger misses the thin sticks.
     image.setInteractive(FLAT_PIECES.has(piece.piece) ? undefined : { pixelPerfect: true })
     // A repair piece joins again under its own target: one entry a piece, so its foot follows a move.
-    this.removePiece(piece.id)
+    this.dropTarget(piece.id)
     const pieceTarget = {
       piece,
       target,
@@ -187,6 +191,11 @@ export class Interactions {
 
   /** A piece that is gone (a grown rock broken) takes no more taps. */
   removePiece(pieceId: number): void {
+    this.tied.delete(pieceId)
+    this.dropTarget(pieceId)
+  }
+
+  private dropTarget(pieceId: number): void {
     const index = this.pieces.findIndex((candidate) => candidate.piece.id === pieceId)
     if (index < 0) return
     this.byImage.delete(this.pieces[index]!.image)
@@ -308,10 +317,10 @@ export class Interactions {
   }
 
   /** What hangs over the gate still leads out through it, and offers its own actions after that. */
-  private tiedTarget({ piece, actions, image }: PieceTarget, gate: Interactable): Interactable {
+  private tiedTarget({ piece, actions }: PieceTarget, gate: Interactable): Interactable {
     const own = actions.filter((action) => action !== ACTION.walk)
     const anchor = vec2(gate.anchor.x, gate.anchor.y - TIED_BUBBLE_LIFT_PX)
-    return { ...gate, anchor, actions: [...gate.actions, ...own], outline: { images: [image] }, pieceId: piece.id }
+    return { ...gate, anchor, actions: [...gate.actions, ...own], pieceId: piece.id }
   }
 
   /** A piece standing in a door (the gate): tappable, and the door's bubbles open over its middle top. */
@@ -355,8 +364,15 @@ export class Interactions {
       anchor,
       tile,
       actions: withWalk([typeof this.doorAction === 'function' ? this.doorAction(door) : this.doorAction]),
-      outline: gates ? { images: gates } : cellOutline(tile),
+      outline: gates ? this.gateOutline(door.name, gates) : cellOutline(tile),
     }
+  }
+
+  /** One rim around the whole gate and what is tied to it: it lies under them all, so none of it shows between them. */
+  private gateOutline(door: string, gates: readonly Phaser.GameObjects.Image[]): OutlineTarget {
+    const tied = [...this.tied.values()].filter((each) => each.door === door).map(({ image }) => image)
+    const images = [...gates, ...tied]
+    return { images, baseDepth: Math.min(...images.map(({ depth }) => depth)) }
   }
 
   /** The zone with actions at a ground point; bubbles open over the centre of that tile. */
