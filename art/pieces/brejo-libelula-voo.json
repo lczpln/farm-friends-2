@@ -1,0 +1,44 @@
+{
+ "id": "brejo-libelula-voo",
+ "label": "Libélula em voo",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "cor",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "v": "@agua-brilho-2",
+     "w": "@agua-brilho+1",
+     "b": "@agua-2",
+     "a": "@diamante-1",
+     "x": "@ardosia-3",
+     "z": "@agua-3",
+     "h": "@couve+3",
+     "e": "@couve+1",
+     "c": "@agua"
+    },
+    "rows": [
+     "...vvvvv.....vvvvv.",
+     "..vvwwwwvv.vvwwwwvv",
+     "....vvwwwwvwwwvvv..",
+     ".........babbbbx...",
+     "bbbbbbbbzbwwhbwab..",
+     "baaeehahcaabbawwx..",
+     ".ccbbbbbzbbbbbbb...",
+     "....vvvvwwbbwvvvv..",
+     "..vvwwvvvvvvvvvwwvv",
+     "...vvvv.......vvvv."
+    ]
+   }
+  }
+ ]
+}

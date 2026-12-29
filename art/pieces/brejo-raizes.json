@@ -1,0 +1,553 @@
+{
+ "id": "brejo-raizes",
+ "label": "Raízes à mostra",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "polish": {
+  "tones": 4,
+  "drawn": true,
+  "holes": true
+ },
+ "parts": [
+  {
+   "id": "imersa",
+   "material": "plain",
+   "values": {
+    "color": "@couve-2"
+   },
+   "outline": false,
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "cylinder",
+      "at": [
+       0,
+       0.5,
+       0
+      ],
+      "r": 15,
+      "h": 1.2
+     }
+    ]
+   }
+  },
+  {
+   "id": "toco",
+   "material": "casca",
+   "values": {
+    "amplitude": 0.03,
+    "brightness": 0.025
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "lathe",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        13,
+        0
+       ],
+       [
+        12,
+        5
+       ],
+       [
+        10,
+        12
+       ],
+       [
+        10,
+        19
+       ],
+       [
+        9,
+        20
+       ],
+       [
+        0,
+        20
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "raizes",
+   "material": "casca",
+   "values": {
+    "amplitude": 0.03,
+    "brightness": 0.025
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "tube",
+      "points": [
+       [
+        0,
+        16,
+        0
+       ],
+       [
+        7,
+        8,
+        5
+       ],
+       [
+        16,
+        4,
+        7
+       ],
+       [
+        19,
+        1,
+        11
+       ]
+      ],
+      "r": [
+       6,
+       5.5,
+       3.4,
+       1.7
+      ]
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        -2,
+        12,
+        4
+       ],
+       [
+        -6,
+        6,
+        10
+       ],
+       [
+        -5,
+        4,
+        17
+       ],
+       [
+        -7,
+        1,
+        23
+       ]
+      ],
+      "r": [
+       5,
+       4.5,
+       3,
+       1.3
+      ]
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        -3,
+        10,
+        -3
+       ],
+       [
+        -11,
+        5,
+        -8
+       ],
+       [
+        -17,
+        3,
+        -8
+       ],
+       [
+        -22,
+        1,
+        -6
+       ]
+      ],
+      "r": [
+       6,
+       4.5,
+       3.6,
+       1.5
+      ]
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        1,
+        15,
+        -1
+       ],
+       [
+        7,
+        8,
+        -7
+       ],
+       [
+        9,
+        7,
+        -14
+       ],
+       [
+        15,
+        1,
+        -21
+       ]
+      ],
+      "r": [
+       6,
+       5,
+       4.4,
+       1.6
+      ]
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        -2,
+        16,
+        3
+       ],
+       [
+        -11,
+        9,
+        7
+       ],
+       [
+        -16,
+        7,
+        15
+       ],
+       [
+        -22,
+        2,
+        19
+       ]
+      ],
+      "r": [
+       6,
+       4.8,
+       3.7,
+       2.2
+      ]
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        8,
+        6,
+        7
+       ],
+       [
+        10,
+        5,
+        11
+       ],
+       [
+        10,
+        2,
+        16
+       ]
+      ],
+      "r": [
+       4,
+       3,
+       1.7
+      ]
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        12,
+        4,
+        -17
+       ],
+       [
+        16,
+        2,
+        -14
+       ],
+       [
+        21,
+        1,
+        -14
+       ]
+      ],
+      "r": [
+       3,
+       1.9,
+       1
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cerne",
+   "material": "@palha",
+   "outline": false,
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "cylinder",
+      "at": [
+       0,
+       20,
+       0
+      ],
+      "r": 8.6,
+      "h": 0.82
+     }
+    ]
+   }
+  },
+  {
+   "id": "veios",
+   "material": "@terra-arada",
+   "outline": false,
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "torus",
+      "at": [
+       0,
+       20.45,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "r": 5.5,
+      "tube": 0.66
+     },
+     {
+      "solid": "torus",
+      "at": [
+       0,
+       20.45,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "r": 2.8,
+      "tube": 0.66
+     },
+     {
+      "solid": "tube",
+      "points": [
+       [
+        -7,
+        20.5,
+        1
+       ],
+       [
+        -3,
+        20.5,
+        0
+       ]
+      ],
+      "r": 0.7
+     }
+    ]
+   }
+  },
+  {
+   "id": "musgo",
+   "material": "@folha",
+   "outline": false,
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -6,
+       19,
+       7
+      ],
+      "size": [
+       9,
+       4,
+       8
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -10,
+       19.3,
+       8
+      ],
+      "size": [
+       6,
+       4,
+       5
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -1,
+       18,
+       8
+      ],
+      "size": [
+       5,
+       3,
+       5
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       3,
+       18,
+       9
+      ],
+      "size": [
+       6.75,
+       3,
+       6
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -1,
+       18.3,
+       10
+      ],
+      "size": [
+       4.5,
+       3,
+       3.75
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       8,
+       17,
+       10
+      ],
+      "size": [
+       3.75,
+       2.25,
+       3.75
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -12,
+       11,
+       8
+      ],
+      "size": [
+       6.3,
+       2.8,
+       5.6
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -16,
+       11.3,
+       9
+      ],
+      "size": [
+       4.199999999999999,
+       2.8,
+       3.5
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -7,
+       10,
+       9
+      ],
+      "size": [
+       3.5,
+       2.0999999999999996,
+       3.5
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "broto",
+   "material": "@grama",
+   "outline": false,
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -7,
+       22,
+       8
+      ],
+      "size": [
+       3.4,
+       2.8,
+       4
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -10,
+       21,
+       7
+      ],
+      "size": [
+       6,
+       2,
+       3
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -4,
+       21,
+       9
+      ],
+      "size": [
+       4,
+       2.4,
+       3.7
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

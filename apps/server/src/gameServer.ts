@@ -175,7 +175,7 @@ export async function startGameServer(
     registerDevClockRoute(http, clock)
     registerFixtures?.(http, auth, store, maps)
   }
-  registerVillageRoomRoute(http, { auth, accounts, store, rooms })
+  registerVillageRoomRoute(http, { auth, accounts, store, rooms, now: clock.now })
   registerMineRoomRoute(http, { auth, accounts, store, rooms, allowDevFloor: config.devLogin })
   registerTrailRoomRoute(http, { auth, accounts, store, rooms, trails, onError })
   // Test servers log the errors players' devices hit (a phone's console is out of reach).

@@ -1,0 +1,41 @@
+{
+ "id": "brejo-corredeira-2",
+ "label": "Espuma da corrente 2",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "pivot": "center",
+ "parts": [
+  {
+   "id": "espuma",
+   "outline": false,
+   "relief": false,
+   "finish": {
+    "opacity": 0.84
+   },
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "g": "@agua-brilho+1",
+     "e": "@agua-brilho-1",
+     "d": "@agua+1",
+     "u": "@agua-brilho+3",
+     "m": "@agua-brilho+2",
+     "a": "@agua"
+    },
+    "rows": [
+     "..............gg..",
+     ".......e....dgug.d",
+     ".....gg..ggmgddd..",
+     "..e.guuuggedda....",
+     ".ggggdda..aa...ee.",
+     "ddaaa...d.....d..."
+    ]
+   }
+  }
+ ]
+}

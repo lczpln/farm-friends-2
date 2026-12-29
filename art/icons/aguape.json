@@ -1,0 +1,61 @@
+{
+ "id": "aguape",
+ "label": "Flor de aguapé",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "a": "@couve-2",
+   "b": "@couve-1",
+   "c": "@couve",
+   "d": "@couve+1",
+   "e": "@couve+2",
+   "f": "@folha-clara",
+   "h": "@flor-3",
+   "i": "@flor-2",
+   "j": "@flor-1",
+   "k": "@flor",
+   "l": "@flor+1",
+   "m": "@flor+2",
+   "o": "@milho",
+   "p": "@milho+1"
+  },
+  "rows": [
+   "................................",
+   "..............kllk..............",
+   ".............klkjjk.............",
+   "............kkkjkkjj............",
+   "...........lllkkjkklk...........",
+   "...........llklmlklkj...........",
+   "............llmppmkji...........",
+   "............jkloplkih...........",
+   "........kllk.jmmlkji............",
+   ".......klkjjkilljiii............",
+   "......kkkjkkjjikiih.kllk........",
+   ".....lllkkjkklkfba.klkjjk.......",
+   ".....llklmlklkjfbakkkjkkjj......",
+   "......llmppmkjifblllkkjkklk.....",
+   "......jkloplkihfbllklmlklkj.....",
+   ".......jmmlkjkllkallmppmkji.....",
+   ".......illjiklkjjkjkloplkih.....",
+   "........ikikkkjkkjjjmmlkji......",
+   "..........lllkkjkklklljiii......",
+   "....cddd..llklmlklkjikiihe......",
+   "..cdedddcc.llmppmkjicdecdcc.....",
+   ".deeedddcccjkloplkihddeedccc....",
+   ".cddeddccccbjmmlkjiddeeddccb....",
+   ".cddceddcccbilljiiidedccccc.....",
+   ".bccceddccbbccddccceddcccbb.....",
+   "..bcccddcbbcddeedcccdcccbb......",
+   "...bbccdcbccddeedcccbcbbb.......",
+   ".....abccbbcddeddcccbbaa........",
+   ".......abbbbcddccbbbba..........",
+   "............bbccbbaa............",
+   "..............aaa...............",
+   "................................"
+  ]
+ }
+}

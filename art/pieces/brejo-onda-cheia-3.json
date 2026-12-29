@@ -1,0 +1,286 @@
+{
+ "id": "brejo-onda-cheia-3",
+ "label": "Onda da cheia 3",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "rastro",
+   "outline": false,
+   "relief": false,
+   "finish": {
+    "opacity": 0.16
+   },
+   "pixels": {
+    "at": [
+     0,
+     182.44,
+     0
+    ],
+    "legend": {
+     "a": "@couve-1",
+     "b": "@couve",
+     "c": "@couve+1"
+    },
+    "rows": [
+     "bbbbbbbbbbabbbbbbbbbbbbcbbbccccccccbbbbbbbbbbbcbbbbbbbbbbaaaaabbbbbbbbbbbaaaaaaaaaabbbb..bb......ccb.bbbbbbbbbbccccccbbbbbaaaabb",
+     "bbbbbbba....aaabaaabbbbbbbbccccbbbbbbbbbbbbbbcccccbbbbbbbbaaaaaabbbbbbbbbaaaaaaaaaaaabb....bbcccc......bbbbbbbbbccccbbbbbbbaaaab",
+     "abbbbb.......a.....abbbbbbccccbbbbbbbbbbbbbbb...cccbbbb....aaa...abbbbbbaaaabbbbaaaa...bbbbbc..........bbbbbbbbbbcbbbbbaabbbaaaa",
+     "aabbb.........aaaaa..bbbbbccbbbbbbbbbbbbbbbb......cbbb............abbbbbaabbbbbbb...bbbbbbcc............bbbbbbbbbbbbbbaaaaabbaaa",
+     "aaa..................bbbbccbbbbbbbbbbbbbbbb.......................aabbbaabbbbbbabb..bbbbbc...............bbbbbbbbbbbbbbbaaaabbba",
+     "a.......................b....bbbcbbbbbbbbb.........................bbbbbbbbbbbaaa.....bbb................bbbbbbbbbbbbbbbbaaaabbb",
+     "..............................ccbbbbbbbccc..........................bbbbbbbbaaaa..............................bccbbbb....baaaaa.",
+     "...............................bbbbbbbbcc............................bbbbbbbaaa.................................ccbb......baaa..",
+     "................................bbbb......................................aaaaa.................................................",
+     "............................................................................a..................................................."
+    ]
+   }
+  },
+  {
+   "id": "fundo",
+   "outline": false,
+   "relief": false,
+   "finish": {
+    "opacity": 0.35
+   },
+   "pixels": {
+    "at": [
+     0,
+     161.66,
+     0
+    ],
+    "legend": {
+     "a": "@couve-1",
+     "b": "@couve",
+     "c": "@couve+1",
+     "d": "@couve+2",
+     "g": "@agua-brilho"
+    },
+    "rows": [
+     ".......................................................................................gg..dddddd...b...........................",
+     "........aaaa...........................................................................dddd......dddbbb.........................",
+     "......aaaaaaa.ggggg..........................bbc.......bbba...aaa...................ddd......ccccbbbddb.........................",
+     ".....aabbbbagg.....gg.......................bbbbcc....bbbbbbaaaaaa...............ddd........cccbbbbbbbbb........................",
+     "...aaabbbbggaaddddddb......................bbbbbbbbbbbbabbbbaaaaaa................bb......cccccbbbbbbbbbb.......................",
+     ".aaaabbb.g.dddaabbbbdddd.bbbb.............cccbbbbbbbbbbaaabaaaaaabb..............aabbb...bbbbbbbbbb...bbb.......................",
+     "bbaabbbdddd.bbbbbbbbbbbbdbbbbc............cccc.bbbbbbbbbaaaaaaaabbbb............aaabbbbbbbbbbbbbbb.....bbbbbbb.......bbbb......b",
+     "abbdddd......bbbbaabbbbbbbbcccb..........cccc...bbbbbbbbaaaaaa...bbbb..........aaaaabbbbbbbbbcbbb.......bbbbbccc....bbbbbb....aa",
+     "abbbbb............aaabbbbbccbbbb....bbbbcccc......bb......aa......bbbbbbbb.....aaaaaabbbbbbbcccb........ccccccccccbbbaaaabbbaaaa",
+     "aabbb...............aabbb...bbbbbbbbbbbbcbbb.......................ababbbbba.aabbbbabbbbbb................cccccbbbbaaaaaaabbbaaa",
+     "aaabb.................b.......bbbbbbcbbbbbb.........................aaaabbbbaabbb....bbbc.....................bbbbaaaa.aaaabbbaa",
+     "aaaa..........................bbbbccccccbbb............ggggggggg......bbbbbbaabbb..............................bbaaab....aaabbba",
+     "..a.............................bbbccccccc.....d.....gg......dddddd......baaaaaa................................bab.......baab..",
+     ".....................................ccccc......ddddddddddddd.............aaaaa.................................................",
+     "......................................ccc..................................aaa..................................................",
+     "................................................................................................................................",
+     ".........................gggggggggg.............................................................................................",
+     "......................dddd...........dddd.......................................................................................",
+     "..........................ddddddddddd..........................................................................................."
+    ]
+   }
+  },
+  {
+   "id": "corrente",
+   "outline": false,
+   "relief": false,
+   "finish": {
+    "opacity": 0.57
+   },
+   "pixels": {
+    "at": [
+     0,
+     152.42,
+     0
+    ],
+    "legend": {
+     "a": "@couve-1",
+     "b": "@couve",
+     "c": "@couve+1",
+     "g": "@agua-brilho",
+     "m": "@agua+1"
+    },
+    "rows": [
+     "........b.b........................................................................................bbb..........................",
+     "...........b..................................c...................................................bbbbc.........................",
+     ".......bbbabb................................ccc..............aaa................................bbbbbbc........................",
+     "......bbaaaaaaaaaa..........................cccccb..bbbbba..aaaaaa..............................bbbbbbbb........................",
+     ".....bba...aaaaaaaaa.....ccb................bbbcccbbbbaabaaaaaaaaaa.......................cccccbbbb...bbbc......................",
+     ".....bbb....aaaaaaaaab.bccbbbb.............bbbbbbbbbaaaaabaaab...aaa.............bbbb....ccccbbbbb.....bbbbccb........a.........",
+     "....abb...........bbbbbbcbbbbb.............bbbbbbbbaaaa...........baab...........bbbbbbbcccccbbbb.......bbbbbbb......bbbb.......",
+     "ba.aabb............bbbcccb.bbbbb..........cbb...bbb......abb.......bbbbbb.......bbbbbbbccbbbbbbbb..........bbbbb...bbbbbbb....bb",
+     "bbabbb..............bcccb....bbbbbbbc.....ccc.......................bbbbba.....abbbbbbbbbbbbbbbb..............bbbbbbbbbbbbbbaabb",
+     "bbbbbb...............bc.......bbbbbbbc...ccc...........................baaa...abbbbbbbbb......................bbbbbbggabbbbbbbbb",
+     "bbbbb..........................bmmmcbbbbccb..............................aaaaabbb..............................bbggga.ggabbbbbbb",
+     ".bbb................................cbbbbb...............................aaabbbb................................gbba............",
+     ".........................................b................................aabbbggggg...........................g................",
+     ".......................................c.....................................bg.....g...........................................",
+     "................................................................................................................................",
+     "........................................................................................................................gggggggg",
+     "ggg......................................................ggggg..................................................................",
+     "...g...................................................gg......................................................................."
+    ]
+   }
+  },
+  {
+   "id": "onda",
+   "outline": false,
+   "relief": false,
+   "finish": {
+    "opacity": 0.81
+   },
+   "pixels": {
+    "at": [
+     0,
+     145.49,
+     0
+    ],
+    "legend": {
+     "a": "@couve-1",
+     "b": "@couve",
+     "c": "@couve+1",
+     "d": "@couve+2",
+     "m": "@agua+1"
+    },
+    "rows": [
+     "........aaa........................................................................................bbb..........................",
+     "........bbaa..................................................aaa.................................bcccb.........................",
+     ".......bbbbbbbaabb..............................................bb...............................bbccccc........................",
+     ".......bbbbbbbbbbbb.......b..................bb....aa..aa...b....................................bc...cccbb.....................",
+     "......bb....bbbbabbb.....bbbb................bbb.............b...bbb............................bc.....ccccccb..................",
+     "......ba..........bbb..bbbbbbb..............ccbbbbbb...bbaabb.....bbbbb.................bbbbbbbbbb.......ccccb..................",
+     ".....ba............bbbbbbbbbbbb............bccbbbb......bbbb.......bbaaaa........bbbbbbbbbbbbbbbb............bb......a..........",
+     "b...bb..............bbbbb..........c......bbb.............b.........aaaaa.......bbbbbbbb....bbbb..............bb....aaaaabbbbbbb",
+     "bbbba.............cccc.......bmcccccc.....cb...........................aaa..........bb........................b.ddddddddddabbbbb",
+     ".bba............cc....ccc............cc.cdd............................ccdddd..bb...........................ddddbbmmbbbbbbbb....",
+     ".........................cc.........mccddd...........................cc..ccbaddddd....................cccccccccccmcmm...........",
+     "......................................ccd.................................acaaa...dd............................cccc............",
+     "...........................................................................aab.........................................dddddd...",
+     "...................................................................................................................dccccc....ddd",
+     "dddd..........................................cccccddddddd........................................................cc.....cc.....",
+     "....ddd............................................cc.....dd....................................................cc..............",
+     "...............................................................................................................c................"
+    ]
+   }
+  },
+  {
+   "id": "crista",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     -34.64,
+     0
+    ],
+    "legend": {
+     "a": "@couve-1",
+     "b": "@couve",
+     "c": "@couve+1",
+     "d": "@couve+2",
+     "e": "@couve+3",
+     "g": "@agua-brilho",
+     "h": "@agua-brilho+1",
+     "i": "@agua-brilho+2",
+     "k": "@agua-1",
+     "l": "@agua",
+     "m": "@agua+1"
+    },
+    "rows": [
+     "...................................................................................................bbc..........................",
+     "........aaaa..................................................bbb.................................cbbbc.........................",
+     "........aaaaaaaaab..................................bbb......bbbbb................................bbbbccc.......................",
+     ".......aaaaaaaaabbb...............................bbbbbb....bbbaaaa..............................bbbbbbcccccc...................",
+     "......aaaaaaaaaabbbb.........................bbbbbbaaaabbb.bbbbaaaaa....................bbbb....bbbmccbbcccbbb..................",
+     ".....aaaaaaaaabbbb........bbb...............bbbbbbaaaaaabbbbbbbbbaaaaaa...............bbbbbbbbbbbbmcccccbbbbbb..................",
+     "b...aaaaabbbbbbb..cbbb...b.................dcbbbbaabmbbaabbbbbbbbbbaaaa..........bbb.ccbbbbbbbbbbmcccdddcccb................bbbb",
+     "bbaaaabbaaabbbbbbbbcbbbbb..bmccdccmm......dddccbbbbccmmbabbbbbbbbbbbb..aa.........bbbcbbbbbbbbbmmccccc...............mmmmmmmbbbb",
+     "bbaaaaaaaaaaaabbbbbbbbbbbbbmccdccmmmmc...ddddddcccccccmmbabbbbbbbbbbbaaaaa.....aab..bbbbbmmbbmmcccccccccdddddddd....mmmh........",
+     "...bbbaaaaaaaaabbbbbbbbbbbcccdccdddddmmcccccdddccccccmmmb.....bbbbbbbaaaaaa...bbbbbbbbbbcccccccccccmmmccdddddddddcccmmm......mba",
+     "abb.aaaaaaaaaaaammbbbbbbbccdddcddddddmmmcmmccdddddccmmb..bbbaabbbbbaaaaaaabbbbbmmmmbbcccddddddccccmddmmmccccddddddc......bbbm...",
+     "....aaaabbbbbbbmmmmmbbbbcdddcccdeeedddddmddmmc............bbbmbbbbaaabbabbbbbbbmmmcccccdddddddccccddddmbmmmcccdccc..mmmbb..bbbmm",
+     "maaa...bbbbbbbmmmmmcccccdddcccdeeeeeeddddddddcccccc..ddcbb..mmmmbbaaabbbbmmbbbbbmccccccdccdddccccdddddddbddmcdcc..ddddddcbcbbbmm",
+     "mmaaabmmbbbbmmbbbbmcccddddcccdeedddddddddddddmdccdddddddbbbbmmmmmmmbbmmmmmbbbbbbbmcccccccccccccddeeeddddddddddd.dddddddddccccbbm",
+     "cmmmmmmmmmmmmbbbbbbmcddddcccdeeiiiiiihddddddddddddddddddcbbbmmccccmmmccmmmbbbbbbbmmcccmmdddccddeeeedddddddddddddddeeeddddcccccbb",
+     "mccccmmmmmmbbbbbbbbbmccccmddeiiihhiihhhddddddddddeeddddddcbbbbmmmmmmmmmmbbbbihccbbbmmmmmdddddddeeedddddddddddddeeeeeeddddddccccb",
+     "bccccmmbbbbbbbcccccbbmmmmddihhgiiiihhhhhhdddddeeeeedddddddccbbbbmmmmmbbbbcccdgdccbbbbbdddddddeeeeddcccddddddddddggddhhgdcdcddccb",
+     "bmccmmbbhbbbccccddccccddiiihhhhiiihhhgggggeddeeeeedddcccdddcccbbbbbbbddccdddddddcccbbcdddeeeeeegdddcccdddddddddddddhhiihcccccdcc",
+     "cbmmbbccccccccddddddddddiihhhhhhhhhhhhgggggedggegddddccccdddccccbbbccddddddddddddccccddddddeeiiiiiceeeddddddddddddgedgghgcccccdc",
+     "ccbbbcddddddddddcdddddddihhhhhhhheeehhhddhggedghhddeeeedcccccccccccdddddddddccccdcccddddddddiiiiiihgggeeeeeeeeiigghdhhddhggccccd",
+     "dcccccdddddddddccccdddddhhggggghhhgghhgddceddhhigdeeeeeedcccccccccddddddddcccceecddddddddddiiiiihiigheeeeeeeeiiiiiiieeiihhhhhccc",
+     "cdcdddddddddccccciccccddegggggggggdddgecccedcedddeegggggddcccccccddddcddccccggggeccdddddddghiihhhhhhhhhheeeeiiiiiiihhhhhhhiiiiic",
+     "ccddddddiddcciiiiiiicccdeeeeeeeeedddddccmmdccihgggghiihhgdddccccdddddcccccggiiiigeeccdddeghhihhhhhhhhhhihddiiiihhhhggggghgiiiihc",
+     "dchicdiiiiiiiiiihiiihcddeeeeeeeeddddddcmmmcccihhhhhhiihhhgdddcccccccccccciiiiiiiiiiiiidehhghgeghgehhgghhheeiiihhhhggggghgiiiihhg",
+     "hhhhhiiiiiiiiiihhhhhhheegeheeeeddccccddmmmccliiiiiihiiiihhggddcccciiiiiiiiiihhiiiiiiiihhedgedgggeehhhedcgeeiihhhhhhhhheegiiiihgg",
+     "hgiihhhgiiiiiihhgiiiihgghddeeeddccbbcccdcccliiiiiiiiiihhgghhgiiiciiiiiiiiiihhgihiiiiihghhheeeeeegehhgddceddihhhhhheeeeecciiihhge",
+     "ggihhhiihhhhhhhgiiiiiiihedbbddlllbbbbllhclliihhhiiihiiiheehhihhheiiiiiiiiihhgghiiiihhggghheeeeeeeeegedcmcddehhggggeeeeccdihhhgge",
+     "eehgedighihhhggiiiiiiiiiecbblllllllllllllliihhhhiiiiihhhgggihhhhdiiiiiiiihhgeehiiiihhggihhhdddeeeedddcmmccleeeggggeeeccddhhhggee",
+     "cegedhiddhhhggihhhhhhhiiiidblllllccclllllliihhhghhgghhggeeehhgggdiiiiihhhggeehhhiihhgeghhgggmmmbddddccmmclleeeegggeeccdddeeeddcc",
+     "deeedghhhhhhgihhghihhhiiihhdeecmmcccmmdlllihhggghhggeeeeeeeeggggdiiiihhghhdeehhhghhheeeeegggmmbbbldcchccllldeeeeeegccdddddddddcc",
+     "eeeddgghhhhgghhghhihhhhhhhheecmmcccbmmcdeehhgggghhgeeeecccccgeeccgiihhhddeeeehhheehgccccceedchbblllllllllldddeeeeeeddcccdddghgll",
+     "dhddcggehhggehhhgggeeghhhhgeccmcbbbbbmmcddhggeeeeggeedddddddecccbgghhhhgeeeeehheeeegeddddedcceecbllllllllddddmmeeeddcccccdghihgl",
+     "dddllleeehggeeedggdeeddhggedcmcbbbbbbmmmddeeeeeeeedgmdddddddccbbbgeehhggcccccgddeeeeeeeeedcccedbbbllllllddddcbbbbdddcccccghigggl",
+     "cllllleeddgeeeeeeeeedddcgeedccbbbbbbbmmmcceeeeeeeddcmmccdddcllllldeeeggeccccegdccddddeedddcclddlllbbblllllllbbbblldcccccledllgdc",
+     "lllllheedddddeeeeeeeddcccccccbbbbbbbbmmmmmdddeeeddccmmbbblllllllddeeddgeeeeeddccccdddddddccllcccllllbbllllllbbbllllllllllldlbdbb",
+     "lllhhhdbdddddddeeebbbcccccccbbbbbbbbblmmmmmddddddllllbggllllllcccccdddddeeedddccccmddddddccllllllllllbllllllbbllllllllllllbbbbbl",
+     "lhhhhedmbcccdddmbbllllbbblllbbbbbbbbblmmmmmmbbbllllllghgellllbmmccmbdddddddddccccccbcdddccllmmmmllllllllllllbllllllllllllbbbllll",
+     "dehhhecbbbcccddbblllllllllllbbllkbbbllmmmmmmbbllllllllllllllbbmmmmmmbcdddddddclllllbblllllllclllmmllllkkllllkklklllllllllcbbbbmc",
+     "deeeedbbbbbbblllllllllllllllllllkkklllmmmmmmmmllllllllmmlllllbllcmmmbbccddddlllhggilbllllllmlllmmmmlllkkkkkkkkkkkllllmmmmlcbbbmm",
+     "cdeeedmbbbbbghglllblllllllbkllllkkkllllllllmmlmlllllllllmllllbbllllmmbbbllllllghheglblllllmmlllllllmllkkkkkkkkkkkkllmllllmllbbmm",
+     "mddddcmllllghihglbblllllkkkklllkkkkklllllllllmmmlllllllllmmlllblllllllbblllllldddcgbmllllmmlllllllllmllkkkkkkkkkkklmllllllmmlbmm",
+     "mcdddmmmmlghigggllllllllkkkllllkkkkkllklllllmlllmllllllllllmmmblllllllblllllllmmmmlllllllmmlllllllllkmkkkkkkkkkkkkmlllllllllmbbm",
+     "mmcccmmmmmedlkgdllcccclllkkllllkkkkkllklllmmlllllllklllkkkllllmllllllllblbklllmmmmllllllllmllllllllllkkkkkkkkkkkkklllllllllllmbm",
+     "mmmmmmmmmmldlldlkcllllcllkkllllkkkkkllkllllllllllllkklkkkklllllklllllllllkklllmmmmlllllllllllllllllllkkkkkkkkkkkkmklllllllllllmm",
+     "mmmmmmmllllkllkkllmmmmlclkkllllkkkkkkkkllllllllllllkkkkkkklllllkkklllllllkkllllmmmlllllllllllllllllllkkkkkkkkkkkmkkkkllllllllllm",
+     "mmmmmmllllllklkkmmllllmllkkkkkkkkkkkkkkklllllllllllkkkkkkkllkllkkkkkkkllkkklllllmmllllllllllllllllllllkkkkkkkkkkkkkkkkkkklllllll",
+     "mlmlllllllllkkklkkllkkkmmlkkkkkkkkkkkkkllllclllllllkkkkkkklllkllkkkkkkkkkkkklkkllllkkkkklllllllllllllllkkkkkkkkkkkkkkkkkkkklllll",
+     "llllllllllllkklmkklkkkkkkmkkkkkkkkkkkkkldddlllllllllkkkkkklllkllkkkkkkkgdkkkkkklllkkkkkklllllllllllllllakkkkkkkkkkkkkkkkkkklllll",
+     "llllllllllllkkmkkkkkkkkkkkmmkkkkkkkkkkkccccdclllllllkkkkkklllkkkkkkkkkdckkdkkkklllkkkkkkllllllllllllllllakkkkkkkkkkkkkkkkkkklllk",
+     "llllllllllllkmkkkkkkkkkkkkkkmkkkkkkkkklbbbbclclllllllkkklllllkkkkkkkkkdkkkkkkkklllkkkkkkklllllllllllllllaakkkkkkegkkkkkkkkkkkllk",
+     "lllllllcllllmkkkkkkkkkkkkkkkkmkkkkkkkkcllllbllllllllllllllllllkkkkkkkkkkkkkkkkklllkkkkkkkllllllllllmmbllaaaaaaaaddkkdkkkkkkkkkkk",
+     "llllllllllldlkkkkkkkkkkkkkkkkkkkkkkkkcblllllclclllllllllllllllkkkkkkkkkkkkkkkkkklllkkkkkklllllllllmmmbblaaaaaaaaakkkkkllakkkkkkk",
+     "llllllllllllllkkkkkllllllaaaaaaakkkkablllbbbbclcllllllllllllllllkkkkkkkkkkkkkkkkllllllkklllllllllmmmmbbbaadddaccaaaaaaaaaakkkkkk",
+     "lllllllllllllllaaalllllllaaaaaaaaaaaaallbbbbbbbbllllllllllllllllaakkkkkkkkkkkkklllllllcllllllgdlmmmmmbbbaccccdllccaaaaaaaaakkkkk",
+     "lllllllllcmlllllallllllllaaaaaaaaaaabalbbbbbbbbbbblllllbgdllllllaakkkkkkkkkkkkllcllllalllllldclmdmmmmbbbcbbbbcdblaacaaaaaaakkkkk",
+     "lllllllllmmmlllllllllllllaaaaaaaaaaaaalbbbbbbbbbbbbbbbbdcbmdlllllaakkkkkkkkkaalllccllaallllldmmmmmmmmbbcbaaaabccllaaaaadaaaakkkk",
+     "llllllllmmmmbllllllllllllaaaaaaaaaabaalbbbbbbbbbbbbbbbbdbbmmmmlllaakkkkkkaaddddddllcaaalllbmmmmmmmmmmbbbbaaabbbbblaaaaaaaaaaaaal",
+     "lllllllmmmbbbbbllbbbbblllbaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbmmmmbblaaaaaaaaaccccccclllcaallbbmmmmmmmmbbbbbbaaabbbbbbaaaaaaaaaaaaal",
+     "llllllmbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbmgdmmbbbaaaaaaaacbbbbbbbccbaaabbbbmmmmmmmbbbbbbbaaabbbbbbbaaaaaaaaaaaal",
+     "llllllmbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaabbbbbbbbbbbbbbbmmmmdcmmhbbbaaaaaaacbaaaaallbbbaaaabbbmmmmmmbbbbbbbbblbbbbbbbaaaaaaaaaaaaal",
+     "bbmmmmbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbdmmmmbbbaaaaaaabaaaaaalbbbbaaaabbbmmbmbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaab",
+     "bbmmmmbbbbbcbbbbbbbbbbbbbaaaaaaaaaaaaabbbbbbbbbbbbbbcbbbbbmmmmbbbaaaaaabaaaaaaaabbbabaaabbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaab",
+     "bbmmmmbbbdbbcccbbbbbbbbbbaaaaaaaaaaaaabbbbbbccccbbcccccbbbbmmbbbbaaaaababbbaaaaabbbaabaabbbbbdbbbbbcccccccbbcbbbbbaaaaaaaaaaaaab",
+     "bbmmmmccccddbbbbbbbbbbbbbaaaaaaaaalllabbbbbcccccccccccccbbbbbbbbbaaaaaaabbbaaaaaabaaaaabbbccddcbbbcccccccccccbbbbbaaaaaaaaaaaaab",
+     "bbmmmbbbbbccbbcbbbbbbbbbbllaaaallllllbbbbbcccccccccccccccbbbbbbbbaaaaaaabbbaaaaaaaaaallbbcccddcccccccccccccccccbbbaaaaaaaaaaaaab",
+     "bbmmbbbbccbbccccbbbbbbbbblllallllllbbbbbbcccccccccccccccccbbbbbbbaaaaaabbbbaaaaaaalllllbccccddccccccccccccccccccbblalaallllaaaab",
+     "bbbbbbbcccccbbbciihhbbbbblllllllllbbbbbceeececcccccccddccccbbbbbblaaallbbbblaaaaallllllbccccddcccccccccceeeeccccbbllllllllllllbb",
+     "bbbbbccccccccciiihhhhcbbblllllllllbcbbbegggageiiiccccddccccccbbbbllalllbbbblaaaaallllllcccccddcccccccceeggggaaaaccllllllllllllbb",
+     "bbbbccccccciiiiihhgggeccbllllllllbccccegiiigihhhacccccccccccccbbbllllllccbblllllllllllbcccccddccccccceggiiiigcccacbllllllllllbbb",
+     "bbcccccccciiiihhhggggdgccbbbblllbbccccgiiiiiggeeeggcccccaaaccccbbliiiibechhhhhhlllliihccccccccccccceegiiiiiiidddcaabllllaaabbcbb",
+     "bcccccceeehhhhhhggddddgacbbbbbbeiiiiiiiiiiiiieggdccaaccacccaacccbliiiiihhhhhhhhgllleggddccccccciiiiggiiiiiiiigeedcgaallacccaaccc",
+     "ceeeeecggghhhhggdddddddcaaaaaaiiihhhhhihiiiigdiihddccaacddgghcccbbiiihhhggggggggdaaeggddddaaaaaiihhhhiiiiiiiiiiiigigcaacdddccccc",
+     "cgggggaiiieggggdddddddddccccciihhgghhhhhhgiiiiiihgeddhhhehhiggecbbeihhhggggghhggdccggdcccccccccihhhhhgghhggieeehhhghgcchgeeddacc",
+     "eiiiiigiiiggggddcihhggiedddddhhhhhiggegggddddiiihhgeeeddgiighhdcbbeehhgdddhhihhgdddedccccdggggdeegggdhhihhgdeeeeedddddddgddeecac",
+     "hhhgggiiiiiggddchhhihgeggggggeggiighhdggddcccdddhhhgggggeghddddgbaegggdddegegddcdeegghhggghhhhgggggdegegddcccggggggggggddccggdch",
+     "gggggdiiiiiiddccgghdgheghhhhhggeghdggdddcccc.cccdddhhgdggghghhiiaggggddddeddggdhgggghhhhhhhhhhhhggggegdggd...ccdddgggddcchhhhggg",
+     "ggddddiiiidddddieddhdhddchhhhgdgghghhddccccc....cccddhddddcchiiighhhddcccddddddhhghhhhhhhhhhhhhhhddddddcc.......ccdddcccdddhheee",
+     "gdcciiidddcccccdgigihhdddddddddddddddc.cccc........ccdddcccddiiihhhhiccccccccccdhhhhhdddddddddddddddddcc...........ccdddcccddggg",
+     "diiidddccc.....cdddddcccccccccccccccc................ccc...ccdiihhhhddgccc.....cdddddccccccccccccccccd...ih..........ccc...ccggd",
+     "idggccc.........ccccc...........d............................cddhdddcccdd.......cccchi.............dd....dg..................cdd",
+     "dccc...............................hi.........................ccdccc.dd............hhg.......................h................cc",
+     "cddd..............................hhg...........................c..................dc...........................................",
+     "..................................dc..h....................................................................................h....",
+     "................................................................................................................................",
+     ".................................................h..............................................................................",
+     "...................ih...........................................................................................................",
+     "...................dg...........................................................................................................",
+     ".......................ih.......................................................................................................",
+     ".......................dg.......................................................................................................",
+     "......................ih........................................................................................................",
+     "......................dg.g................................................................................ih....................",
+     "........................g.................................................................................dg.g.................."
+    ]
+   }
+  }
+ ]
+}

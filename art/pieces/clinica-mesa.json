@@ -1,0 +1,711 @@
+{
+ "id": "clinica-mesa",
+ "label": "Mesa de atendimento do Wilso",
+ "footprint": false,
+ "density": 2,
+ "shadow": true,
+ "polish": {
+  "tones": 4,
+  "drawn": true
+ },
+ "parts": [
+  {
+   "id": "pes",
+   "material": "tabuas",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -30,
+       27,
+       73
+      ],
+      "size": [
+       10,
+       54,
+       10
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       30,
+       27,
+       73
+      ],
+      "size": [
+       10,
+       54,
+       10
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       -30,
+       27,
+       -73
+      ],
+      "size": [
+       10,
+       54,
+       10
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       30,
+       27,
+       -73
+      ],
+      "size": [
+       10,
+       54,
+       10
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": -0.015
+   }
+  },
+  {
+   "id": "gaveteiro",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "at": [
+     0,
+     34,
+     -60
+    ],
+    "size": [
+     56,
+     43,
+     38
+    ]
+   },
+   "values": {
+    "brightness": 0.02
+   }
+  },
+  {
+   "id": "gavetas",
+   "material": "tabuas",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       29,
+       25,
+       -59
+      ],
+      "size": [
+       6,
+       16,
+       34
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       29,
+       43,
+       -59
+      ],
+      "size": [
+       6,
+       16,
+       34
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.025
+   }
+  },
+  {
+   "id": "puxadores",
+   "material": "@ferro",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       34,
+       25,
+       -59
+      ],
+      "size": [
+       4,
+       5,
+       12
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       34,
+       43,
+       -59
+      ],
+      "size": [
+       4,
+       5,
+       12
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.03
+   }
+  },
+  {
+   "id": "saia",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "at": [
+     0,
+     52,
+     0
+    ],
+    "size": [
+     68,
+     12,
+     160
+    ]
+   },
+   "values": {
+    "brightness": 0.02
+   }
+  },
+  {
+   "id": "fita",
+   "material": "@madeira",
+   "shape": {
+    "solid": "box",
+    "at": [
+     0,
+     56,
+     0
+    ],
+    "size": [
+     73,
+     4,
+     165
+    ]
+   },
+   "values": {
+    "brightness": -0.01
+   },
+   "outline": false
+  },
+  {
+   "id": "tampo",
+   "material": "assoalho",
+   "shape": {
+    "solid": "box",
+    "at": [
+     0,
+     61,
+     0
+    ],
+    "size": [
+     78,
+     8,
+     170
+    ]
+   },
+   "values": {
+    "brightness": -0.035
+   }
+  },
+  {
+   "id": "base",
+   "material": "@ardosia",
+   "shape": {
+    "solid": "box",
+    "at": [
+     -13,
+     67,
+     -42
+    ],
+    "size": [
+     26,
+     5,
+     46
+    ]
+   },
+   "values": {
+    "brightness": -0.055
+   }
+  },
+  {
+   "id": "apoio",
+   "material": "@ferro",
+   "shape": {
+    "solid": "box",
+    "at": [
+     -18,
+     73,
+     -42
+    ],
+    "size": [
+     10,
+     17,
+     12
+    ]
+   },
+   "values": {
+    "brightness": 0.04
+   }
+  },
+  {
+   "id": "monitor",
+   "material": "@ardosia",
+   "shape": {
+    "solid": "box",
+    "at": [
+     -20,
+     100,
+     -42
+    ],
+    "size": [
+     12,
+     54,
+     82
+    ]
+   },
+   "values": {
+    "brightness": -0.125
+   }
+  },
+  {
+   "id": "corpo",
+   "material": "@rocha-funda",
+   "shape": {
+    "solid": "box",
+    "at": [
+     -14,
+     100,
+     -42
+    ],
+    "size": [
+     5,
+     52,
+     80
+    ]
+   },
+   "values": {
+    "brightness": 0.02
+   }
+  },
+  {
+   "id": "vidro",
+   "material": "@agua",
+   "shape": {
+    "solid": "box",
+    "at": [
+     -10,
+     101,
+     -42
+    ],
+    "size": [
+     4,
+     41,
+     70
+    ]
+   },
+   "values": {
+    "brightness": -0.23
+   },
+   "outline": false
+  },
+  {
+   "id": "led",
+   "material": "plain",
+   "shape": {
+    "solid": "box",
+    "at": [
+     -10,
+     78,
+     -70
+    ],
+    "size": [
+     4,
+     3,
+     5
+    ]
+   },
+   "values": {
+    "color": "@couve+3",
+    "brightness": 0.08
+   },
+   "outline": false
+  },
+  {
+   "id": "teclado",
+   "material": "@rocha-funda",
+   "shape": {
+    "solid": "box",
+    "at": [
+     20,
+     67,
+     -41
+    ],
+    "size": [
+     23,
+     6,
+     65
+    ]
+   },
+   "values": {
+    "brightness": 0.12
+   }
+  },
+  {
+   "id": "teclas",
+   "material": "@agua-brilho",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       13,
+       71,
+       -17
+      ],
+      "size": [
+       5,
+       2,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       20,
+       71,
+       -17
+      ],
+      "size": [
+       5,
+       2,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       13,
+       71,
+       -24
+      ],
+      "size": [
+       5,
+       2,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       20,
+       71,
+       -24
+      ],
+      "size": [
+       5,
+       2,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       13,
+       71,
+       -31
+      ],
+      "size": [
+       5,
+       2,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       20,
+       71,
+       -31
+      ],
+      "size": [
+       5,
+       2,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       13,
+       71,
+       -38
+      ],
+      "size": [
+       5,
+       2,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       20,
+       71,
+       -38
+      ],
+      "size": [
+       5,
+       2,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       13,
+       71,
+       -45
+      ],
+      "size": [
+       5,
+       2,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       20,
+       71,
+       -45
+      ],
+      "size": [
+       5,
+       2,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       13,
+       71,
+       -52
+      ],
+      "size": [
+       5,
+       2,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       20,
+       71,
+       -52
+      ],
+      "size": [
+       5,
+       2,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       13,
+       71,
+       -59
+      ],
+      "size": [
+       5,
+       2,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       20,
+       71,
+       -59
+      ],
+      "size": [
+       5,
+       2,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       13,
+       71,
+       -66
+      ],
+      "size": [
+       5,
+       2,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       20,
+       71,
+       -66
+      ],
+      "size": [
+       5,
+       2,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       27,
+       71,
+       -37
+      ],
+      "size": [
+       5,
+       2,
+       25
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       27,
+       71,
+       -59
+      ],
+      "size": [
+       5,
+       2,
+       12
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": -0.02
+   },
+   "outline": false
+  },
+  {
+   "id": "mouse",
+   "material": "@algodao",
+   "shape": {
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "at": [
+       18,
+       69,
+       -4
+      ],
+      "size": [
+       21,
+       10,
+       14
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": -0.065
+   }
+  },
+  {
+   "id": "roldana",
+   "material": "@ardosia",
+   "shape": {
+    "solid": "box",
+    "at": [
+     16,
+     74,
+     -4
+    ],
+    "size": [
+     5,
+     2,
+     3
+    ]
+   },
+   "values": {
+    "brightness": 0.05
+   },
+   "outline": false
+  },
+  {
+   "id": "pulso",
+   "outline": false,
+   "pixels": {
+    "at": [
+     0,
+     84,
+     -42
+    ],
+    "on": {
+     "part": "vidro",
+     "face": "right",
+     "light": false
+    },
+    "legend": {
+     "a": "@agua-2",
+     "b": "@agua-1",
+     "c": "@agua-brilho",
+     "d": "@agua",
+     "v": "@couve+3"
+    },
+    "rows": [
+     "bbbbbbbbbbbbbbbbbbbbbbbb",
+     "dcccdddddddddddddddddddd",
+     "aaaaaaaaaaaaaaaaaaaaaaaa",
+     "aaaaaaaaaaaaaaaaaaaaaaaa",
+     "aaaaaaaaaaaaaaavaaaaaaaa",
+     "aaaaaaaaaaaaaaavaaaaaaaa",
+     "aaaaaaaaaaaaaavvaaaaaaaa",
+     "aaaaaavaaaaaaavavaaaaaaa",
+     "aaaaavvaaaaaaavavvavaaaa",
+     "avvvvaavvaaavvaaaavavvva",
+     "aaaaaaaaavavaaaaaaaaaaaa",
+     "aaaaaaaaaavaaaaaaaaaaaaa",
+     "aaaaaaaaaaaaaaaaaaaaaaaa",
+     "aaaaaaaaaaaaaaaaaaaaaaaa",
+     "accaaaaccccaaaaaacccccaa",
+     "aaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+   }
+  }
+ ]
+}

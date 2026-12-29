@@ -62,6 +62,7 @@ interface FishSpec {
   /** the anal fin along the belly (t) and its height */
   anal?: readonly [from: number, to: number, height: number]
   adipose?: boolean
+  pectoral?: boolean
   visibleGlint?: boolean
   lowBarbels?: boolean
   barbels?: number
@@ -261,14 +262,15 @@ function fish(s: FishSpec): Canvas {
   }
   // the pectoral fin: a small fan just behind the gill, low on the flank
   const pecBase: Pt = [gx + 1, cy + height * 0.25]
-  finFan(
-    c,
-    [0, 1, 2, 3].map((k): [Pt, Pt] => [
-      [pecBase[0], pecBase[1] + k * 0.5],
-      [pecBase[0] + 4.5 - k * 0.4, pecBase[1] + 1.5 + k * 0.9],
-    ]),
-    [fin[0], fin[1] + 1],
-  )
+  if (s.pectoral !== false)
+    finFan(
+      c,
+      [0, 1, 2, 3].map((k): [Pt, Pt] => [
+        [pecBase[0], pecBase[1] + k * 0.5],
+        [pecBase[0] + 4.5 - k * 0.4, pecBase[1] + 1.5 + k * 0.9],
+      ]),
+      [fin[0], fin[1] + 1],
+    )
   // the eye: a dark pupil with a glint, its iris showing as a thin ring above and in front
   const ex = xAt(0.13)
   const ey = Math.round(topAt(ex) + (botAt(ex) - topAt(ex)) * 0.32)
@@ -384,6 +386,113 @@ const sarapo = (): Canvas =>
     mouth: 2,
     marks: spots('palha', 1, (x, y, p) => p.t > 0.2 && (x + Math.floor(y / 2)) % 5 === 0),
   })
+
+// Tuvira's narrow, banded flank above a long ribbon fin.
+const tuvira = (): Canvas =>
+  fish({
+    from: 2,
+    to: 30,
+    cy: 14,
+    height: 4.1,
+    up: [0.35, 0.76, 1, 0.88, 0.62, 0.27, 0.15],
+    down: [0.28, 0.78, 0.86, 0.92, 0.6, 0.32, 0.15],
+    back: ['pinho', -1],
+    belly: ['palha', 1],
+    bellyFrom: 0.78,
+    tail: 'none',
+    tailTone: ['pinho', -1],
+    anal: [0.19, 0.9, 4.3],
+    finTone: ['capacho', 0],
+    iris: ['milho', 2],
+    mouth: 3,
+    marks: spots('palha', 1, (x, y, p) => p.t > 0.24 && (x + Math.floor(y * 0.7)) % 5 < 2),
+  })
+
+// The muçum has no paired fins. Its narrowing tail curls up behind the head.
+function mucum(): Canvas {
+  const eel = fish({
+    from: 2,
+    to: 30,
+    cy: 16,
+    height: 3.6,
+    up: [0.58, 0.96, 1, 0.9, 0.75, 0.46, 0.15],
+    down: [0.44, 0.91, 1, 0.84, 0.7, 0.4, 0.15],
+    back: ['madeira-escura', -1],
+    belly: ['capacho', 0],
+    bellyFrom: 0.72,
+    tail: 'none',
+    tailTone: ['madeira-escura', -2],
+    iris: ['palha', 1],
+    pectoral: false,
+    lateral: true,
+    mouth: 4,
+  })
+  const c = canvas()
+  const bend = [0, 1, 1, 2, 3, 3, 4, 4, 4, 3, 3, 2, 1, 0, -1, -2, -3, -4, -5, -5, -5, -4, -3]
+  eel.px.forEach((row, y) =>
+    row.forEach((p, x) => {
+      if (p) put(c, x, y + (bend[x - 8] ?? 0), p[0], p[1])
+    }),
+  )
+  return c
+}
+
+// Jacundá's broken dark line, red belly and the eye spot on the tail.
+const jacunda = (): Canvas =>
+  fish({
+    from: 3,
+    to: 24,
+    cy: 16,
+    height: 5,
+    up: FLAT_HEAD_UP,
+    back: ['folha', 0],
+    belly: ['laranja', 0],
+    bellyFrom: 0.58,
+    tail: 'round',
+    tailLength: 6,
+    tailTone: ['pinho', -1],
+    tailEdge: ['milho', 1],
+    dorsal: [0.23, 0.85, 3.5],
+    dorsalShape: 'spiny',
+    finTone: ['folha', -1],
+    anal: [0.63, 0.86, 2],
+    iris: ['fruta', 2],
+    mouth: 5,
+    marks: (c, at) => {
+      spots('pinho', -3, (x, y, p) => p.t > 0.21 && Math.abs(y - 15) <= (x % 5 < 3 ? 1 : 0))(c, at)
+      spots('fruta', 0, (x, _y, p) => p.t > 0.3 && p.t < 0.68 && p.v > 0.77 && x % 4 !== 0)(c, at)
+      ball(c, 24, 15, 2.3, 2.3, 'milho', { base: 1, range: 1 })
+      ball(c, 24, 15, 1.4, 1.4, 'contorno', { range: 0 })
+    },
+  })
+
+// The lungfish has a broad snout, a single tapering fin and long, slender paired fins.
+function piramboia(): Canvas {
+  const c = fish({
+    from: 2,
+    to: 30,
+    cy: 15,
+    height: 5,
+    up: [0.44, 0.87, 1, 0.97, 0.79, 0.54, 0.2],
+    down: [0.38, 0.88, 1, 0.88, 0.66, 0.42, 0.2],
+    back: ['rocha-funda', 0],
+    belly: ['couve', -1],
+    bellyFrom: 0.72,
+    tail: 'none',
+    tailTone: ['rocha-funda', -1],
+    dorsal: [0.55, 0.92, 2.4],
+    dorsalShape: 'round',
+    anal: [0.64, 0.9, 2],
+    finTone: ['couve', -2],
+    pectoral: false,
+    iris: ['milho', 1],
+    mouth: 4,
+    marks: spots('milho', 1, (x, y, p) => p.t > 0.22 && p.v < 0.69 && speck(x, y, 2, 5)),
+  })
+  tube(c, [9, 18], [17, 24], 1.3, 0.55, 'pinho', { base: 1, range: 2 })
+  tube(c, [19, 18], [24, 22], 1, 0.55, 'pinho', { base: 0, range: 2 })
+  return c
+}
 
 const matrinxa = (): Canvas =>
   fish({
@@ -1072,6 +1181,10 @@ export const ICONS: readonly Icon[] = [
   ['peixe-canivete', 'Canivete', canivete],
   ['peixe-curimba', 'Curimba', curimba],
   ['peixe-sarapo', 'Sarapó', sarapo],
+  ['peixe-tuvira', 'Tuvira', tuvira],
+  ['peixe-mucum', 'Muçum', mucum],
+  ['peixe-jacunda', 'Jacundá', jacunda],
+  ['peixe-piramboia', 'Piramboia', piramboia],
   ['peixe-matrinxa', 'Matrinxã', matrinxa],
   ['peixe-jau', 'Jaú', jau],
   ['peixe-lambari', 'Lambari', lambari],

@@ -87,13 +87,18 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
     super()
     this.onMessage(FARM_MSG.readCauso, (client, id: unknown) => {
       const seat = client.userData
-      if (!seat || seat.replaced || seat.traveled) return
+      if (!seat || seat.replaced || seat.traveled || !this.canAct(client)) return
       const doc = this.deps.store.getPlayer(seat.auth.playerId)
       if (!doc || !readCauso(doc, id)) return
       this.deps.store.markPlayerDirty(doc.id)
       this.sendDoc(client, doc)
     })
     this.onMessage(FARM_MSG.equipFishingGear, (client, message) => this.onEquipGear(client, message))
+  }
+
+  /** A timed event can lock the seat before a command. */
+  protected canAct(_client: SeatClient): boolean {
+    return true
   }
 
   /** Only outdoor rooms have a sky feed. Joining or requesting a new doc never triggers a roll. */
@@ -119,7 +124,15 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
   /** The rod and the bait are the player's own, so they change them wherever they are (Lucas 2026-12-27). */
   private onEquipGear(client: SeatClient, message: unknown): void {
     const seat = client.userData
-    if (!seat || seat.replaced || seat.traveled || !isRecord(message) || typeof message.itemId !== 'string') return
+    if (
+      !seat ||
+      seat.replaced ||
+      seat.traveled ||
+      !this.canAct(client) ||
+      !isRecord(message) ||
+      typeof message.itemId !== 'string'
+    )
+      return
     const doc = this.deps.store.getPlayer(seat.auth.playerId)
     if (!doc) return
     const { itemId } = message

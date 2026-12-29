@@ -154,6 +154,8 @@ export const ENTRY_MUSIC = 'tema'
 export const FARM_MUSIC = { day: 'fazenda_dia', night: 'fazenda_noite' } as const
 export const FOREST_MUSIC = { day: 'morro_dia', night: 'morro_noite' } as const
 export const TRAIL_MUSIC = { day: 'trilha_dia', night: 'trilha_noite' } as const
+export const RIVER_MUSIC = { day: 'rio_dia', night: 'rio_noite' } as const
+export const BREJO_MUSIC = { day: 'brejo_dia', night: 'brejo_noite' } as const
 const VILLAGE_MUSIC = { day: 'vila_dia', night: 'vila_noite' } as const
 const MINE_MUSIC = { entrance: 'mina_entrada', crystals: 'mina_cristais', depths: 'mina_profundezas' } as const
 
@@ -167,6 +169,8 @@ export function mineMusicAt(floor: number): string {
 export const AREA_MUSIC: ReadonlySet<string> = new Set([
   ...Object.values(FOREST_MUSIC),
   ...Object.values(TRAIL_MUSIC),
+  ...Object.values(RIVER_MUSIC),
+  ...Object.values(BREJO_MUSIC),
   ...Object.values(VILLAGE_MUSIC),
   ...Object.values(MINE_MUSIC),
 ])

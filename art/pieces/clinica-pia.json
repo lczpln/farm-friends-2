@@ -1,0 +1,594 @@
+{
+ "id": "clinica-pia",
+ "label": "Bancada com pia da clínica",
+ "footprint": false,
+ "density": 2,
+ "shadow": true,
+ "parts": [
+  {
+   "id": "base",
+   "material": "@ardosia",
+   "shape": {
+    "solid": "box",
+    "at": [
+     0,
+     5,
+     0
+    ],
+    "size": [
+     149,
+     10,
+     60
+    ]
+   },
+   "values": {
+    "brightness": -0.08
+   }
+  },
+  {
+   "id": "corpo",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "at": [
+     0,
+     30,
+     0
+    ],
+    "size": [
+     154,
+     46,
+     63
+    ]
+   },
+   "values": {
+    "brightness": 0.01
+   }
+  },
+  {
+   "id": "portas",
+   "material": "plain",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -51,
+       29,
+       32
+      ],
+      "size": [
+       46,
+       38,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       0,
+       29,
+       32
+      ],
+      "size": [
+       46,
+       38,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       51,
+       29,
+       32
+      ],
+      "size": [
+       46,
+       38,
+       5
+      ]
+     }
+    ]
+   },
+   "values": {
+    "color": "@couve+1",
+    "brightness": 0.015
+   }
+  },
+  {
+   "id": "quadros",
+   "material": "plain",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -51,
+       29,
+       35
+      ],
+      "size": [
+       38,
+       30,
+       3
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       0,
+       29,
+       35
+      ],
+      "size": [
+       38,
+       30,
+       3
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       51,
+       29,
+       35
+      ],
+      "size": [
+       38,
+       30,
+       3
+      ]
+     }
+    ]
+   },
+   "values": {
+    "color": "@couve+1",
+    "brightness": 0.06
+   },
+   "outline": false
+  },
+  {
+   "id": "puxadores",
+   "material": "@ardosia",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -51,
+       39,
+       38
+      ],
+      "size": [
+       14,
+       4,
+       4
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       0,
+       39,
+       38
+      ],
+      "size": [
+       14,
+       4,
+       4
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       51,
+       39,
+       38
+      ],
+      "size": [
+       14,
+       4,
+       4
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.05
+   }
+  },
+  {
+   "id": "testa",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "at": [
+     0,
+     52,
+     1
+    ],
+    "size": [
+     162,
+     7,
+     70
+    ]
+   },
+   "values": {
+    "brightness": 0.035
+   }
+  },
+  {
+   "id": "pedra",
+   "material": "@algodao",
+   "shape": {
+    "subtract": [
+     {
+      "solid": "box",
+      "at": [
+       0,
+       60,
+       1
+      ],
+      "size": [
+       164,
+       10,
+       72
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       -18,
+       62,
+       5
+      ],
+      "size": [
+       72,
+       18,
+       43
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.07
+   }
+  },
+  {
+   "id": "tampo",
+   "material": "@agua-brilho",
+   "shape": {
+    "solid": "box",
+    "at": [
+     -18,
+     58,
+     5
+    ],
+    "size": [
+     71,
+     4,
+     42
+    ]
+   },
+   "values": {
+    "brightness": -0.08
+   },
+   "outline": false
+  },
+  {
+   "id": "cuba",
+   "material": "@agua-brilho",
+   "shape": {
+    "solid": "box",
+    "at": [
+     -18,
+     60,
+     5
+    ],
+    "size": [
+     61,
+     3,
+     33
+    ]
+   },
+   "values": {
+    "brightness": -0.025
+   },
+   "outline": false
+  },
+  {
+   "id": "ralo",
+   "material": "@ardosia",
+   "shape": {
+    "solid": "cylinder",
+    "at": [
+     -18,
+     62,
+     4
+    ],
+    "r": 5,
+    "h": 3
+   },
+   "values": {
+    "brightness": -0.07
+   },
+   "outline": false
+  },
+  {
+   "id": "espelho",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "at": [
+     0,
+     69,
+     -32
+    ],
+    "size": [
+     163,
+     13,
+     7
+    ]
+   },
+   "values": {
+    "brightness": 0.02
+   }
+  },
+  {
+   "id": "torneira",
+   "material": "@ardosia",
+   "shape": {
+    "union": [
+     {
+      "solid": "tube",
+      "r": 3.4,
+      "points": [
+       [
+        -17,
+        65,
+        -24
+       ],
+       [
+        -17,
+        89,
+        -24
+       ],
+       [
+        -17,
+        96,
+        -18
+       ],
+       [
+        -17,
+        96,
+        -6
+       ],
+       [
+        -17,
+        90,
+        0
+       ],
+       [
+        -17,
+        86,
+        0
+       ]
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       -17,
+       75,
+       -24
+      ],
+      "size": [
+       29,
+       5,
+       6
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.14
+   }
+  },
+  {
+   "id": "registro",
+   "material": "@agua-brilho",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -30,
+       76,
+       -24
+      ],
+      "size": [
+       5,
+       10,
+       7
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       -4,
+       76,
+       -24
+      ],
+      "size": [
+       5,
+       10,
+       7
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.13
+   },
+   "outline": false
+  },
+  {
+   "id": "sabao",
+   "material": "@diamante",
+   "shape": {
+    "solid": "box",
+    "at": [
+     61,
+     80,
+     -18
+    ],
+    "size": [
+     16,
+     30,
+     13
+    ]
+   },
+   "values": {
+    "brightness": -0.065
+   }
+  },
+  {
+   "id": "dosador",
+   "material": "@algodao",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       61,
+       96,
+       -18
+      ],
+      "size": [
+       5,
+       7,
+       6
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       58,
+       100,
+       -18
+      ],
+      "size": [
+       14,
+       4,
+       4
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.055
+   }
+  },
+  {
+   "id": "etiqueta",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "at": [
+     61,
+     83,
+     -11
+    ],
+    "size": [
+     11,
+     10,
+     2
+    ]
+   },
+   "values": {
+    "brightness": 0.025
+   },
+   "outline": false
+  },
+  {
+   "id": "panos",
+   "material": "@algodao",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       47,
+       69,
+       13
+      ],
+      "size": [
+       42,
+       9,
+       28
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       47,
+       78,
+       13
+      ],
+      "size": [
+       38,
+       8,
+       26
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.04
+   }
+  },
+  {
+   "id": "lista",
+   "material": "@couve",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       58,
+       81,
+       13
+      ],
+      "size": [
+       4,
+       3,
+       27
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       58,
+       78,
+       26
+      ],
+      "size": [
+       4,
+       6,
+       2
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.185
+   },
+   "outline": false
+  }
+ ],
+ "polish": {
+  "tones": 3,
+  "drawn": true
+ }
+}

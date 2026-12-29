@@ -1,0 +1,57 @@
+{
+ "id": "brejo-sapo",
+ "label": "Sapo do brejo",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "sapo",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "c": "@folha-clara",
+     "e": "@folha-clara+2",
+     "d": "@folha-clara+1",
+     "y": "@palha+1",
+     "x": "@contorno",
+     "u": "@algodao",
+     "p": "@pinho-1",
+     "m": "@folha-fria-1",
+     "h": "@capacho+2",
+     "w": "@algodao-1",
+     "t": "@capacho"
+    },
+    "rows": [
+     "..........ccc......ccc...",
+     ".........ceeecc..cdeeec..",
+     "........ceyyyyeccdeyyyc..",
+     "........ceyxxxecdeyxxxc..",
+     ".......cceuuxxeddeyuxxc..",
+     ".......ccdxxxxyecdyxxxc..",
+     ".....cccceyyyeddeddyycdc.",
+     "...ccddcccdddeeeeeedcdeec",
+     "..ceeedddddddeeeeeeepccpc",
+     ".cdddcccccccccccdddddedmc",
+     ".cdcccdccdccppmmmmmmmmmp.",
+     "ddeeccddccccccmmppppppy..",
+     "ceeeddmcceeddccmheeeey...",
+     "cddmcmmmcddedcmmehwwhy...",
+     "ccccmmdmcccddcmmhhhhy....",
+     "mmmmpccmmmcccmmmtttt.....",
+     ".mmmppmmmccccmmpmdec.....",
+     "..ccecpmmmccmcppmmccp....",
+     ".ccdcccccmmmmmppppeccp...",
+     "cccccmmpccddccp..cccc....",
+     ".......ccccppcc..........",
+     "........cc...cc.........."
+    ]
+   }
+  }
+ ]
+}

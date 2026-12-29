@@ -1,0 +1,41 @@
+{
+ "id": "brejo-marca",
+ "label": "Rastro queimado",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "cor",
+   "outline": false,
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "t": "@madeira-escura",
+     "r": "@madeira-escura-1",
+     "c": "@terra-molhada",
+     "s": "@terra-molhada-1",
+     "k": "@terra-molhada-2"
+    },
+    "rows": [
+     "...........tt...t.......",
+     ".......trrrrrtrrtt......",
+     "......rrcccccccttrtt..t.",
+     "....ttrsskksscccrtrtt...",
+     ".......tccsskssccctt..rt",
+     "..rrrtttttccksktrrtrr...",
+     "..trcccrrrrrssscccttt...",
+     "trrttcccssskscsctrrt....",
+     "...ttrrrccccccrrrt..t...",
+     ".....ttrrrrrrrrt........",
+     ".........t..t..........."
+    ]
+   }
+  }
+ ]
+}

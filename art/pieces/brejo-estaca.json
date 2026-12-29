@@ -1,0 +1,149 @@
+{
+ "id": "brejo-estaca",
+ "label": "Mourão com amarra de sisal",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "polish": {
+  "tones": 4,
+  "drawn": true
+ },
+ "parts": [
+  {
+   "id": "madeira",
+   "material": "madeira-kit",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": 0.06
+   },
+   "uvTurn": true,
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "cylinder",
+      "at": [
+       0,
+       15,
+       0
+      ],
+      "r": 5.9,
+      "h": 30,
+      "round": 0.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "topo",
+   "material": "@terra",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "cylinder",
+      "at": [
+       0,
+       30.5,
+       0
+      ],
+      "r": 5.7,
+      "h": 1.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "anel",
+   "material": "@terra-molhada",
+   "outline": false,
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "torus",
+      "r": 3,
+      "tube": 0.68,
+      "at": [
+       0,
+       31.4,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sisal",
+   "material": "@capacho",
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "torus",
+      "r": 6,
+      "tube": 1.55,
+      "at": [
+       0,
+       22,
+       0
+      ]
+     },
+     {
+      "solid": "torus",
+      "r": 6,
+      "tube": 1.55,
+      "at": [
+       0,
+       24.4,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "limo",
+   "material": "@folha-fria",
+   "outline": false,
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "cylinder",
+      "at": [
+       0,
+       4,
+       0
+      ],
+      "r": 6,
+      "h": 1.6
+     }
+    ]
+   }
+  },
+  {
+   "id": "molhado",
+   "material": "plain",
+   "values": {
+    "color": "@couve-2"
+   },
+   "outline": false,
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "cylinder",
+      "at": [
+       0,
+       0.9,
+       0
+      ],
+      "r": 6.25,
+      "h": 1.8
+     }
+    ]
+   }
+  }
+ ]
+}

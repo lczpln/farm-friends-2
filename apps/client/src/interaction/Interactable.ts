@@ -8,6 +8,8 @@ export interface OutlineTarget {
   baseDepth?: number
   images?: readonly (Phaser.GameObjects.Image | Phaser.GameObjects.Sprite)[]
   cell?: Vec2
+  /** Raised walking surfaces, in world pixels above their ground cell. */
+  cellLift?: number
 }
 
 /** Something on the map the player tapped and can act on (at least: walk there). */

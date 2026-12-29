@@ -28,6 +28,15 @@ export class CollisionGrid {
     this.cells.fill(0)
   }
 
+  /** A temporary passage through a strip of blocked terrain, in whole map cells. */
+  openColumn(x: number, top: number, bottom: number): void {
+    const scale = COLLISION_CELLS_PER_TILE
+    for (let y = top * scale; y < bottom * scale; y++) {
+      const start = y * this.columns + x * scale
+      this.cells.fill(0, start, start + scale)
+    }
+  }
+
   /** Takes the blocked cells of a grid of the same size. */
   copyFrom(other: CollisionGrid): void {
     if (other.columns !== this.columns || other.rows !== this.rows) throw new Error('collision grids differ in size')

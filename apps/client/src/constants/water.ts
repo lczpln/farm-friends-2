@@ -143,7 +143,12 @@ export const WATER_KINDS = {
     lowSunBlueShare: 0,
   },
 } as const
-export type WaterKind = (typeof WATER_KINDS)[keyof typeof WATER_KINDS]
+type CustomDaylight = Omit<typeof WATER_TONES, 'day'> & {
+  readonly day: readonly [number, number, number, number, number, number, number, number]
+}
+export type WaterKind =
+  | (typeof WATER_KINDS)[keyof typeof WATER_KINDS]
+  | (Omit<typeof WATER_KINDS.bowl, 'tones'> & { readonly tones: CustomDaylight })
 export const LOW_SUN_BLUE = 0x1f62d8
 
 /** The dashes of light on the ripples: the high sun's, the low sun's and the moon's. */

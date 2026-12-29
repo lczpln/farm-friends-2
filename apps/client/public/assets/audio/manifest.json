@@ -270,6 +270,22 @@
         "audio/sfx/borrifar.m4a"
       ]
     },
+    "brejo_dia": {
+      "kind": "music",
+      "loop": true,
+      "bus": "music",
+      "urls": [
+        "audio/music/brejo_dia.m4a"
+      ]
+    },
+    "brejo_noite": {
+      "kind": "music",
+      "loop": true,
+      "bus": "music",
+      "urls": [
+        "audio/music/brejo_noite.m4a"
+      ]
+    },
     "cabra": {
       "kind": "sfx",
       "loop": false,
@@ -2023,6 +2039,22 @@
       "urls": [
         "audio/sfx/revoada.ogg",
         "audio/sfx/revoada.m4a"
+      ]
+    },
+    "rio_dia": {
+      "kind": "music",
+      "loop": true,
+      "bus": "music",
+      "urls": [
+        "audio/music/rio_dia.m4a"
+      ]
+    },
+    "rio_noite": {
+      "kind": "music",
+      "loop": true,
+      "bus": "music",
+      "urls": [
+        "audio/music/rio_noite.m4a"
       ]
     },
     "roubo_loop": {

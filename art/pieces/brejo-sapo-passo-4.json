@@ -1,0 +1,59 @@
+{
+ "id": "brejo-sapo-passo-4",
+ "label": "Sapo • Passo 4",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "sapo",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "c": "@folha-clara",
+     "d": "@folha-clara+1",
+     "e": "@folha-clara+2",
+     "y": "@palha+1",
+     "u": "@algodao",
+     "x": "@contorno",
+     "p": "@pinho-1",
+     "m": "@folha-fria-1",
+     "h": "@capacho+2",
+     "w": "@algodao-1",
+     "t": "@capacho",
+     "b": "@folha-fria"
+    },
+    "rows": [
+     "..........ccc......ccc...",
+     ".........cdeeec..cdeeec..",
+     "........ceyyyyecceyyyec..",
+     "........ceyuuxyecyuxxyc..",
+     ".......cdeyxxxyedyxxxyc..",
+     ".......cddxxxxdecdxxxdc..",
+     ".......cceyyyyedddyycdcc.",
+     ".......ccdddeeeeeedcdeec.",
+     ".......dddddeeeeeeepccpc.",
+     "......ccccccccccdddddedmc",
+     "....ccdccdccppmmmmmmmmmp.",
+     "...cdeecddccmmppppppy....",
+     "..cccccdccddccmeeheehy...",
+     ".cdeeedcdcccccccwwhhhy...",
+     "cdeeddcccccdeedchhhhy....",
+     "cddcdccccccdeddchhhtm....",
+     "cddcccbmcmpccddctttp.....",
+     "cccbbcbbbpmbccbmppcccc...",
+     "bmmmpmmmp.mbccb..cdbcbb..",
+     ".mpmmccccmmbccb...bb.bbb.",
+     "...cddcccbmmcccm.........",
+     "...cc.ccccccddccc........",
+     "..........ccc.cccc......."
+    ]
+   }
+  }
+ ]
+}

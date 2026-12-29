@@ -9,7 +9,7 @@ import type { CastLine, EpochMs, PlayerDoc } from '../player/PlayerDoc'
 import { isBrazilNight } from '../time/brazilTime'
 import { usesBait, bitePool, HOME_SPOT_BY_BIOME, pickFish, sizeCm, sizeShare } from './bitePool'
 import {
-  BAITS,
+  AVAILABLE_BAITS,
   baitItemId,
   NO_BAIT,
   CAST_ENERGY,
@@ -146,7 +146,8 @@ export function castLine(ctx: FarmContext, rain = false): CastLine | FarmRefusal
   awardXp(doc, sideWorkXp(doc.progress.level, CAST_ENERGY), now)
 
   const bait =
-    BAITS.find((b) => baitItemId(b) === doc.fishing.bait && countOf(doc.inventory, baitItemId(b)) > 0) ?? NO_BAIT
+    AVAILABLE_BAITS.find((b) => baitItemId(b) === doc.fishing.bait && countOf(doc.inventory, baitItemId(b)) > 0) ??
+    NO_BAIT
   const wait =
     (BITE_WAIT_MS[0] + random() * (BITE_WAIT_MS[1] - BITE_WAIT_MS[0])) *
     (rain ? RAIN_BITE_WAIT_SHARE : 1) *

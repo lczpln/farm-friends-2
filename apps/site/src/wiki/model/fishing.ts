@@ -2,7 +2,9 @@
 import {
   DAY_START_HOUR,
   NIGHT_START_HOUR,
-  BAITS,
+  AVAILABLE_BAITS,
+  BREJO_GATHER_ENERGY,
+  BREJO_LARVAE_QTY,
   FISHING_SHOP,
   MAX_BAIT_QTY,
   WORM_WAIT_SHARE,
@@ -18,9 +20,11 @@ import {
   SPOTS,
   fishItemId,
   rodOf,
+  spotOf,
   type Fish,
   type SpotId,
 } from '@ff2/shared'
+import { FISHING } from '../texts'
 
 export interface FishRow {
   id: string
@@ -44,38 +48,47 @@ const isOpen = (id: string): boolean => OPEN_SPOTS.some((spot) => spot.id === id
 const openSpotsOf = (fish: Fish): SpotId[] => (Object.keys(fish.spots) as SpotId[]).filter(isOpen)
 export const OPEN_FISH = FISH.filter((fish) => openSpotsOf(fish).length > 0)
 
-function periodOf(fish: Fish): FishRow['period'] {
-  const [day, night] = fish.spots.estrada!
+function periodOf(fish: Fish, spots: SpotId[]): FishRow['period'] {
+  const day = spots.some((spot) => fish.spots[spot]![0] > 0)
+  const night = spots.some((spot) => fish.spots[spot]![1] > 0)
   return day && night ? 'both' : day ? 'day' : 'night'
 }
 
 const spotName = (id: SpotId): string => SPOTS.find((spot) => spot.id === id)?.name ?? id
 
 export function fishRows(): FishRow[] {
-  return OPEN_FISH.map((fish) => ({
-    id: fish.id,
-    icon: fishItemId(fish),
-    name: fish.name,
-    rod: rodOf(fish.rod).name,
-    sizeMin: fish.size[0],
-    sizeMax: fish.size[1],
-    price: fish.price,
-    spots: openSpotsOf(fish).map(spotName),
-    rarity: fish.rarity,
-    piracema: PIRACEMA_FISH.has(fish.id),
-    exotic: EXOTIC_FISH.has(fish.id),
-    period: periodOf(fish),
-    rain: fish.rain,
-  }))
+  return OPEN_FISH.map((fish) => {
+    const spots = openSpotsOf(fish)
+    const period = periodOf(fish, spots)
+    return {
+      id: fish.id,
+      icon: fishItemId(fish),
+      name: fish.name,
+      rod: rodOf(fish.rod).name,
+      sizeMin: fish.size[0],
+      sizeMax: fish.size[1],
+      price: fish.price,
+      spots: spots.map((id) => {
+        const local = periodOf(fish, [id])
+        return local === period ? spotName(id) : FISHING.localPeriod(spotName(id), local)
+      }),
+      rarity: fish.rarity,
+      piracema: PIRACEMA_FISH.has(fish.id),
+      exotic: EXOTIC_FISH.has(fish.id),
+      period,
+      rain: fish.rain,
+    }
+  })
 }
 
 export const rodRows = () => FISHING_SHOP.filter((offer) => offer.kind === 'rod')
 
 export function baitRows() {
-  return BAITS.filter((bait) => FISHING_SHOP.some((offer) => offer.itemId === baitItemId(bait))).map((bait) => ({
+  return AVAILABLE_BAITS.map((bait) => ({
     icon: baitItemId(bait),
     name: bait.name,
-    level: bait.nivel,
+    level: bait.gatheredAt ? spotOf(bait.gatheredAt).level : bait.nivel,
+    gatheredAt: bait.gatheredAt && spotName(bait.gatheredAt),
     price: bait.price,
     attracts: Object.keys(bait.attracts).map((id) => {
       const fish = OPEN_FISH.find((candidate) => candidate.id === id)
@@ -93,6 +106,8 @@ export const fishingFacts = {
   castEnergy: CAST_ENERGY,
   wormWaitShare: WORM_WAIT_SHARE,
   can: MAX_BAIT_QTY,
+  larvae: BREJO_LARVAE_QTY,
+  gatherEnergy: BREJO_GATHER_ENERGY,
   firstCatchEnergy: FIRST_CATCH_ENERGY,
   piracemaStart: PIRACEMA_START,
   piracemaEnd: PIRACEMA_END,

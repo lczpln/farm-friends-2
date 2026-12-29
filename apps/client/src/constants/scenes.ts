@@ -9,5 +9,7 @@ export const SCENE_KEY = {
   mine: 'mine',
   morro: 'morro',
   river: 'rio-estrada',
+  brejo: 'brejo',
+  clinic: 'clinica-wilso',
   trail: 'trail',
 } as const

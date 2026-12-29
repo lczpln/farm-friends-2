@@ -1,0 +1,40 @@
+{
+ "id": "brejo-halo",
+ "label": "Luz do fogo sobre a água",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "pivot": "center",
+ "parts": [
+  {
+   "id": "reflexo",
+   "material": "@laranja",
+   "outline": false,
+   "finish": {
+    "soft": 32,
+    "opacity": 0.7
+   },
+   "light": {
+    "self": 1
+   },
+   "shape": {
+    "scale": "$art",
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "size": [
+       64,
+       64,
+       64
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

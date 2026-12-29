@@ -10,6 +10,15 @@ import { keepScreensFixed } from '../view/keepScreensFixed'
 import { clampZoom, pivotShift } from '../view/worldZoom'
 import { PixelCamera, type ViewStretch } from '../view/PixelCamera'
 
+export function createWalkTarget(scene: Phaser.Scene, depth: number = DEPTH.groundMarkers) {
+  return scene.add.image(0, 0, WALK_TARGET_KEY).setDepth(depth).setVisible(false)
+}
+
+export function showWalkTarget(image: Phaser.GameObjects.Image, destination: Vec2, scale = 1, lift = 0) {
+  const at = tileToWorld(destination.x, destination.y, vec2())
+  image.setPosition(at.x * scale, (at.y - lift) * scale).setVisible(true)
+}
+
 const preferences = new WeakMap<Phaser.Game, number>()
 
 /**
@@ -22,7 +31,6 @@ export class WorldWalker {
   private readonly view: PixelCamera
   private onArrival: (() => void) | undefined
   private readonly keyDirection = vec2()
-  private readonly scratch = vec2()
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -36,7 +44,7 @@ export class WorldWalker {
     tapsOnly(scene)
     scene.cameras.main.setZoom(preferences.get(scene.game) ?? 1)
     this.view = new PixelCamera(scene.cameras.main)
-    this.walkTarget = scene.add.image(0, 0, WALK_TARGET_KEY).setDepth(DEPTH.groundMarkers).setVisible(false)
+    this.walkTarget = createWalkTarget(scene)
   }
 
   private indoors = false
@@ -50,6 +58,10 @@ export class WorldWalker {
   changeArea(grid: CollisionGrid, depth: number) {
     this.cancelArrival()
     this.walkTarget.setVisible(false).setDepth(depth)
+    this.setCollision(grid)
+  }
+  /** An evolving walkable area (a rising tide) preserves any path still on dry ground. */
+  setCollision(grid: CollisionGrid) {
     this.collision = grid
     this.player.setCollision(grid)
   }
@@ -85,10 +97,12 @@ export class WorldWalker {
     this.player.walkPath(path)
     if (viewFollows) this.follow()
     const destination = path[path.length - 1]!
-    tileToWorld(destination.x, destination.y, this.scratch)
-    this.walkTarget
-      .setPosition(this.scratch.x * this.player.areaScale, this.scratch.y * this.player.areaScale)
-      .setVisible(true)
+    showWalkTarget(
+      this.walkTarget,
+      destination,
+      this.player.areaScale,
+      this.player.groundRise?.(destination.x, destination.y),
+    )
     return true
   }
 

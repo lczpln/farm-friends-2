@@ -306,6 +306,8 @@ export class RemoteFigure {
 export interface RemoteFarmersParts extends DeedsParts {
   /** How players come and go while the map is on screen; without it they appear and vanish at once. */
   comings?: FigureComings
+  /** A local transition can leave the room connected after this player has left the map. */
+  hideOthers?: () => boolean
   /**
    * What a player on this map is mostly seen doing besides standing and walking: its drawings load as they arrive. Any
    * other thing they do loads the first time.
@@ -347,9 +349,10 @@ export class RemoteFarmers {
     const farmers = (this.room.state as { farmers?: Map<string, FarmerView> }).farmers
     if (!farmers) return
     const localArea = farmers.get(this.room.sessionId)?.area
+    const hidden = this.parts.hideOthers?.()
     this.present.clear()
     farmers.forEach((view, sessionId) => {
-      if (sessionId === this.room.sessionId || view.area !== localArea) return
+      if (hidden || sessionId === this.room.sessionId || view.area !== localArea) return
       this.present.add(sessionId)
       let farmer = this.farmers.get(sessionId) ?? this.cameBack(sessionId, view.playerId, farmers)
       if (!farmer) {

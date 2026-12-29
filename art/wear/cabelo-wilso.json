@@ -1,0 +1,237 @@
+{
+ "id": "cabelo-wilso",
+ "label": "Cabelo do Wilso",
+ "slot": "hair",
+ "layer": 5,
+ "drawn": [
+  {
+   "height": 48,
+   "legend": {
+    "x": "@ferro-4",
+    "a": "@ferro-3",
+    "b": "@ferro-2",
+    "c": "@ferro-1",
+    "d": "@ferro"
+   },
+   "views": {
+    "down": {
+     "anchor": [
+      11,
+      11
+     ],
+     "rows": [
+      "........xxxx.xx........",
+      "......xxccbbxbbxxx.....",
+      "....xxccdccbaccbbbx....",
+      "...xccddccbaabcbbaax...",
+      "..xcddccbbcabbbbaaax...",
+      "..xcbccbbbbaxaabbbaax..",
+      ".xbbbbaabbax..xaabaabx.",
+      ".xcbabbax.ax...xbababx.",
+      ".xbaabax...x....xababx.",
+      ".xbbax..........xabbax.",
+      ".xabax...........xabax.",
+      ".xbax............xabax.",
+      ".xax..............xaax.",
+      "xxax..............xax..",
+      "xax................xax.",
+      "..xax............xxax..",
+      ".xxabx..........xabxx..",
+      "...xax..........xax....",
+      "....xx..........xx....."
+     ]
+    },
+    "down-left": {
+     "anchor": [
+      11,
+      11
+     ],
+     "rows": [
+      ".......xxxx.xx.........",
+      ".....xxccbaxbbxxx......",
+      "....xcdccbabccbbbx.....",
+      "...xcddcbbacccbbabx....",
+      "..xcdccbbcabbaaabbax...",
+      "..xbbbababxbaabbaabx...",
+      "..xcbabax.axxaababbax..",
+      "..xbax..x..x.xaaababx..",
+      "..xax........xbabbabx..",
+      "..xax.........xabbabx..",
+      "..xx..........xabbabx..",
+      "..x...........xabaaax..",
+      "...............xabbax..",
+      "...............xax.axx.",
+      "................x..xax.",
+      "................xabbax.",
+      "...............xxabbx..",
+      "................xaabxx.",
+      ".................xx...."
+     ]
+    },
+    "left": {
+     "anchor": [
+      11,
+      11
+     ],
+     "rows": [
+      "........xxxxx..........",
+      "......xxcccbbxx........",
+      "....xxcdcccbbcbxx......",
+      "...xcdddccbabbccax.....",
+      "..xccdcbbcbbaabbcbx....",
+      "..xcbbbbabcbcaabcbx....",
+      "..xbbbbaaxbbcbabbbax...",
+      "..xbabax..xabbaabbbx...",
+      "..xaax....xaabbbabaax..",
+      "..xax.....xaabbbbbabx..",
+      "..xx......xbbaabbabbx..",
+      "..x.......xaabbaababx..",
+      "..........xabbabaabbx..",
+      "..........xaaxabbabax..",
+      "..............xababbax.",
+      "..............xabbaaaxx",
+      ".............xxabaaaxx.",
+      ".............xxaabaxx..",
+      "...............xxaxx..."
+     ]
+    },
+    "up-left": {
+     "anchor": [
+      11,
+      11
+     ],
+     "rows": [
+      "........xxxxx.........",
+      "......xxcccbbxxx......",
+      ".....xccdccbcbcbxx....",
+      "....xcdcccbabbcbbbx...",
+      "...xccdcbbcbbaabbabx..",
+      "...xcbabbcabbbabbabx..",
+      "..xcbbababababbbaaax..",
+      "..xbabbabbabaabababbx.",
+      "..xabbbabbabbabbbbaax.",
+      "..xabbbabbabbabbbbaax.",
+      "..xaabbabaabbabbabaax.",
+      "..xaabbabaabbabbabaax.",
+      "..xbbbbaabbbababbabax.",
+      "..xabbbaabbbababbabax.",
+      ".xabbbbaabaababaaabax.",
+      "..xaababbababababaaxx.",
+      "..xxaaabbabaaabaxaxx..",
+      "....xxaxaaaxabaxx.x...",
+      ".......xxxx.xx........"
+     ]
+    },
+    "up": {
+     "anchor": [
+      11,
+      11
+     ],
+     "rows": [
+      "........xxxx.xx.......",
+      "......xxccbbxbbxxx....",
+      "....xxccdccbaccbbbx...",
+      "...xccddccbaabcbbaax..",
+      "..xcddccbbcabbbbaaax..",
+      "..xcbccbbbbaxaabbbabx.",
+      ".xcbcbbbcbbaababbbabx.",
+      ".xcbbbcbbbabababbbabx.",
+      ".xbbbcbbbbabaabbbaabx.",
+      ".xabbbbbbbabaabbbabax.",
+      ".xabbbbabbaababbbbaax.",
+      ".xabbbbabbaababbabaax.",
+      ".xabbababbababbbabaax.",
+      ".xabbababbababbabbbax.",
+      "xabaaabbaaabbaabbabaax",
+      ".xxaaabbaabababaabaax.",
+      "..xxabbaabaababaabbax.",
+      ".xxaaxxaaaaaaaaxaaxxx.",
+      "...xx..xxx.xx..xx....."
+     ]
+    },
+    "up-right": {
+     "anchor": [
+      11,
+      11
+     ],
+     "rows": [
+      ".........xxxxx........",
+      "......xxxbbcccxx......",
+      "....xxbcbcbccdccx.....",
+      "...xbbbcbbabcccdcx....",
+      "..xbabbaabbcbbcdccx...",
+      "..xbabbabbbacbbabcx...",
+      "..xaaabbbababababbcx..",
+      ".xbbababaababbabbabx..",
+      ".xaabbbbabbabbabbbax..",
+      ".xaabbbbabbabbabbbax..",
+      ".xaababbabbaababbaax..",
+      ".xaababbabbaababbaax..",
+      ".xababbababbbaabbbbx..",
+      ".xababbababbbaabbbax..",
+      ".xabaaababaabaabbbbax.",
+      ".xxaabababababbabaax..",
+      "..xxaxabaaababbaaaxx..",
+      "...x.xxabaxaaaxaxx....",
+      "........xx.xxxx......."
+     ]
+    },
+    "right": {
+     "anchor": [
+      12,
+      11
+     ],
+     "rows": [
+      "..........xxxxx........",
+      "........xxbbcccxx......",
+      "......xxbcbbcccdcxx....",
+      ".....xaccbbabccdddcx...",
+      "....xbcbbaabbcbbcdccx..",
+      "....xbcbaacbcbabbbbcx..",
+      "...xabbbabcbbxaabbbbx..",
+      "...xbbbaabbax..xababx..",
+      "..xaababbbaax....xaax..",
+      "..xbabbbbbaax.....xax..",
+      "..xbbabbaabbx......xx..",
+      "..xbabaabbaax.......x..",
+      "..xbbaababbax..........",
+      "..xababbaxaax..........",
+      ".xabbabax..............",
+      "xxaaabbax..............",
+      ".xxaaabaxx.............",
+      "..xxabaaxx.............",
+      "...xxaxx..............."
+     ]
+    },
+    "down-right": {
+     "anchor": [
+      12,
+      11
+     ],
+     "rows": [
+      ".........xx.xxxx.......",
+      "......xxxbbxabccxx.....",
+      ".....xbbbccbabccdcx....",
+      "....xbabbcccabbcddcx...",
+      "...xabbaaabbacbbccdcx..",
+      "...xbaabbaabxbababbbx..",
+      "..xabbabaaxxa.xababcx..",
+      "..xbabaaax.x..x..xabx..",
+      "..xbabbabx........xax..",
+      "..xbabbax.........xax..",
+      "..xbabbax..........xx..",
+      "..xaaabax...........x..",
+      "..xabbax...............",
+      ".xxa.xax...............",
+      ".xax..x................",
+      ".xabbax................",
+      "..xbbaxx...............",
+      ".xxbaax................",
+      "....xx................."
+     ]
+    }
+   }
+  }
+ ],
+ "note": "Curtain fringe and turned ends at the nape. The eight views are attached to face.mid on the male villager at world scale."
+}

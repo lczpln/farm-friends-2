@@ -1,0 +1,1032 @@
+{
+ "id": "clinica-parede",
+ "label": "Paredes da clínica do Wilso",
+ "footprint": false,
+ "density": 2,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "parede-esquerda",
+   "material": "@algodao",
+   "shape": {
+    "subtract": [
+     {
+      "solid": "box",
+      "at": [
+       -278,
+       83,
+       0
+      ],
+      "size": [
+       12,
+       166,
+       544
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       -278,
+       101,
+       73
+      ],
+      "size": [
+       36,
+       86,
+       148
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.08
+   }
+  },
+  {
+   "id": "parede-direita",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "at": [
+     0,
+     83,
+     -278
+    ],
+    "size": [
+     544,
+     166,
+     12
+    ]
+   },
+   "values": {
+    "brightness": 0.025
+   }
+  },
+  {
+   "id": "barra",
+   "material": "plain",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -272,
+       19,
+       0
+      ],
+      "size": [
+       7,
+       38,
+       544
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       0,
+       19,
+       -272
+      ],
+      "size": [
+       544,
+       38,
+       7
+      ]
+     }
+    ]
+   },
+   "values": {
+    "color": "@couve+2",
+    "brightness": -0.04
+   },
+   "outline": false
+  },
+  {
+   "id": "rodape",
+   "material": "@couve",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -269,
+       7,
+       0
+      ],
+      "size": [
+       13,
+       14,
+       544
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       0,
+       7,
+       -269
+      ],
+      "size": [
+       544,
+       14,
+       13
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": -0.08
+   }
+  },
+  {
+   "id": "faixa",
+   "material": "@couve",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -269,
+       39,
+       0
+      ],
+      "size": [
+       9,
+       5,
+       544
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       0,
+       39,
+       -269
+      ],
+      "size": [
+       544,
+       5,
+       9
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": -0.03
+   },
+   "outline": false
+  },
+  {
+   "id": "filete",
+   "material": "@algodao",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -268,
+       44,
+       0
+      ],
+      "size": [
+       10,
+       4,
+       544
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       0,
+       44,
+       -268
+      ],
+      "size": [
+       544,
+       4,
+       10
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.01
+   },
+   "outline": false
+  },
+  {
+   "id": "remate",
+   "material": "@couve",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -276,
+       156,
+       0
+      ],
+      "size": [
+       18,
+       8,
+       552
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       0,
+       156,
+       -276
+      ],
+      "size": [
+       552,
+       8,
+       18
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": -0.04
+   }
+  },
+  {
+   "id": "viga",
+   "material": "tabuas",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -276,
+       166,
+       0
+      ],
+      "size": [
+       20,
+       12,
+       552
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       0,
+       166,
+       -276
+      ],
+      "size": [
+       552,
+       12,
+       20
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": -0.07
+   }
+  },
+  {
+   "id": "cantos",
+   "material": "@madeira-escura",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -276,
+       83,
+       267
+      ],
+      "size": [
+       20,
+       168,
+       14
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       267,
+       83,
+       -276
+      ],
+      "size": [
+       14,
+       168,
+       20
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       -272,
+       85,
+       -272
+      ],
+      "size": [
+       23,
+       172,
+       23
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": -0.02
+   }
+  },
+  {
+   "id": "verniz",
+   "material": "@madeira",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -265,
+       86,
+       268
+      ],
+      "size": [
+       4,
+       164,
+       10
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       268,
+       86,
+       -265
+      ],
+      "size": [
+       10,
+       164,
+       4
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       -260,
+       85,
+       -269
+      ],
+      "size": [
+       5,
+       162,
+       12
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.145
+   },
+   "outline": false
+  },
+  {
+   "id": "vidro",
+   "material": "@agua-brilho",
+   "shape": {
+    "solid": "box",
+    "at": [
+     -279,
+     101,
+     73
+    ],
+    "size": [
+     5,
+     86,
+     148
+    ]
+   },
+   "values": {
+    "brightness": 0.12
+   }
+  },
+  {
+   "id": "caixilho",
+   "material": "@madeira-escura",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -270,
+       58,
+       73
+      ],
+      "size": [
+       12,
+       9,
+       162
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       -270,
+       144,
+       73
+      ],
+      "size": [
+       12,
+       9,
+       162
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       -270,
+       101,
+       -1
+      ],
+      "size": [
+       12,
+       84,
+       9
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       -270,
+       101,
+       147
+      ],
+      "size": [
+       12,
+       84,
+       9
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "janela",
+   "material": "@algodao",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       -273,
+       101,
+       73
+      ],
+      "size": [
+       8,
+       78,
+       5
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       -273,
+       92,
+       73
+      ],
+      "size": [
+       8,
+       6,
+       144
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       -272,
+       101,
+       5
+      ],
+      "size": [
+       9,
+       81,
+       4
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       -272,
+       101,
+       141
+      ],
+      "size": [
+       9,
+       81,
+       4
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       -271,
+       138,
+       73
+      ],
+      "size": [
+       9,
+       4,
+       141
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.04
+   },
+   "outline": false
+  },
+  {
+   "id": "peitoril",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "at": [
+     -262,
+     56,
+     73
+    ],
+    "size": [
+     34,
+     10,
+     172
+    ]
+   },
+   "values": {
+    "brightness": 0.08
+   }
+  },
+  {
+   "id": "beiral",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "at": [
+     -253,
+     49,
+     73
+    ],
+    "size": [
+     12,
+     4,
+     169
+    ]
+   },
+   "values": {
+    "brightness": -0.04
+   },
+   "outline": false
+  },
+  {
+   "id": "brilho-0",
+   "outline": false,
+   "pixels": {
+    "on": {
+     "part": "vidro",
+     "face": "right",
+     "light": false
+    },
+    "at": [
+     0,
+     99,
+     24
+    ],
+    "legend": {
+     "a": "@algodao+1",
+     "b": "@agua-brilho+1"
+    },
+    "rows": [
+     ".......abb",
+     "......abb.",
+     ".....abb..",
+     "....abb..b",
+     "...abb..b.",
+     "..abb..b..",
+     ".abb..b...",
+     "abb..b....",
+     "bb..b....."
+    ]
+   }
+  },
+  {
+   "id": "brilho-1",
+   "outline": false,
+   "pixels": {
+    "on": {
+     "part": "vidro",
+     "face": "right",
+     "light": false
+    },
+    "at": [
+     0,
+     99,
+     92
+    ],
+    "legend": {
+     "a": "@algodao+1",
+     "b": "@agua-brilho+1"
+    },
+    "rows": [
+     ".......abb",
+     "......abb.",
+     ".....abb..",
+     "....abb..b",
+     "...abb..b.",
+     "..abb..b..",
+     ".abb..b...",
+     "abb..b....",
+     "bb..b....."
+    ]
+   }
+  },
+  {
+   "id": "vaso",
+   "material": "@tijolo",
+   "shape": {
+    "solid": "lathe",
+    "at": [
+     -251,
+     61,
+     120
+    ],
+    "profile": [
+     [
+      0,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      13,
+      16
+     ],
+     [
+      14,
+      16
+     ],
+     [
+      14,
+      21
+     ],
+     [
+      0,
+      21
+     ]
+    ]
+   },
+   "values": {
+    "brightness": 0.14
+   }
+  },
+  {
+   "id": "terra",
+   "material": "@terra-molhada",
+   "shape": {
+    "solid": "cylinder",
+    "at": [
+     -251,
+     82,
+     120
+    ],
+    "r": 11,
+    "h": 2
+   },
+   "values": {
+    "brightness": -0.06
+   },
+   "outline": false
+  },
+  {
+   "id": "folhas",
+   "material": "@couve",
+   "shape": {
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -251,
+       95,
+       120
+      ],
+      "size": [
+       13,
+       35,
+       14
+      ],
+      "rot": [
+       14,
+       0,
+       8
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -251,
+       91,
+       107
+      ],
+      "size": [
+       10,
+       33,
+       14
+      ],
+      "rot": [
+       -53,
+       0,
+       0
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -251,
+       91,
+       134
+      ],
+      "size": [
+       11,
+       32,
+       13
+      ],
+      "rot": [
+       48,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.03
+   }
+  },
+  {
+   "id": "brotos",
+   "material": "@folha-clara",
+   "shape": {
+    "union": [
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -241,
+       90,
+       121
+      ],
+      "size": [
+       12,
+       31,
+       12
+      ],
+      "rot": [
+       0,
+       0,
+       -52
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -247,
+       98,
+       126
+      ],
+      "size": [
+       11,
+       26,
+       14
+      ],
+      "rot": [
+       34,
+       0,
+       0
+      ]
+     },
+     {
+      "solid": "ellipsoid",
+      "at": [
+       -247,
+       96,
+       115
+      ],
+      "size": [
+       14,
+       24,
+       14
+      ],
+      "rot": [
+       -23,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  {
+   "id": "moldura",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "at": [
+     -271,
+     99,
+     -111
+    ],
+    "size": [
+     8,
+     88,
+     78
+    ]
+   },
+   "values": {
+    "brightness": 0.05
+   }
+  },
+  {
+   "id": "papel",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "at": [
+     -266,
+     99,
+     -111
+    ],
+    "size": [
+     4,
+     80,
+     70
+    ]
+   },
+   "values": {
+    "brightness": 0.13
+   },
+   "outline": false
+  },
+  {
+   "id": "meridianos",
+   "outline": false,
+   "pixels": {
+    "on": {
+     "part": "papel",
+     "face": "right"
+    },
+    "at": [
+     0,
+     67,
+     -111
+    ],
+    "legend": {
+     "a": "@couve-1",
+     "b": "@couve+1",
+     "t": "@terra+1",
+     "p": "@palha+1",
+     "r": "@fruta",
+     "d": "@terra",
+     "l": "@sombra"
+    },
+    "rows": [
+     "aaaaaaaaaaaaaaaaa",
+     "bbbbbbbbbbbbbbbbb",
+     ".................",
+     "......dttd.......",
+     ".....dtpptd......",
+     ".....dtpprd..lll.",
+     "......tppd.......",
+     ".......rt........",
+     "....dtpppttd.....",
+     "...dttrppptrd....",
+     "...tdtptrptdt....",
+     "..rt.tppppt.tr...",
+     "..td.dtpptd.dt...",
+     ".td..dtprtd..dt..",
+     ".r...dtpptd...r..",
+     "....dtpprptd.....",
+     "....dtpttptd.....",
+     "....trtd.trt.....",
+     "....tptd.tpt.....",
+     "....dpt..tpt.....",
+     "....drt..trd.....",
+     "....dpt..tpt.....",
+     "....dt...ttd.....",
+     "....tr...rd......",
+     "...dtd...dtd.....",
+     ".................",
+     "..bbbb..bbbbbbb.."
+    ]
+   }
+  },
+  {
+   "id": "placa",
+   "material": "@algodao",
+   "shape": {
+    "solid": "box",
+    "at": [
+     61,
+     117,
+     -269
+    ],
+    "size": [
+     67,
+     63,
+     8
+    ]
+   },
+   "values": {
+    "brightness": 0.13
+   }
+  },
+  {
+   "id": "cruz-verde",
+   "material": "@couve",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       61,
+       117,
+       -261
+      ],
+      "size": [
+       16,
+       45,
+       7
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       61,
+       117,
+       -261
+      ],
+      "size": [
+       45,
+       16,
+       7
+      ]
+     }
+    ]
+   },
+   "values": {
+    "brightness": 0.09
+   }
+  },
+  {
+   "id": "reflexo-cruz",
+   "material": "plain",
+   "shape": {
+    "union": [
+     {
+      "solid": "box",
+      "at": [
+       61,
+       137,
+       -257
+      ],
+      "size": [
+       13,
+       3,
+       2
+      ]
+     },
+     {
+      "solid": "box",
+      "at": [
+       46,
+       123,
+       -257
+      ],
+      "size": [
+       13,
+       3,
+       2
+      ]
+     }
+    ]
+   },
+   "values": {
+    "color": "@couve+1",
+    "brightness": 0.11
+   },
+   "outline": false
+  }
+ ]
+}

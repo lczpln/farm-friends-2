@@ -1,0 +1,58 @@
+{
+ "id": "brejo-sapo-volta-4",
+ "label": "Sapo • Retorno 4",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "sapo",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "c": "@folha-clara",
+     "d": "@folha-clara+1",
+     "e": "@folha-clara+2",
+     "y": "@palha+1",
+     "u": "@algodao",
+     "x": "@contorno",
+     "p": "@pinho-1",
+     "m": "@folha-fria-1",
+     "w": "@algodao-1",
+     "h": "@capacho+2",
+     "b": "@folha-fria",
+     "t": "@capacho"
+    },
+    "rows": [
+     "..........ccc......ccc...",
+     ".........cdeeec..cdeeec..",
+     "........ceyyyyecceyyyec..",
+     "........ceyuuxyecyuxxyc..",
+     ".......cdeyxxxyedyxxxyc..",
+     ".......cddxxxxdecdxxxdc..",
+     ".......cceyyyyedddyycdcc.",
+     ".......ccdddeeeeeedcdeec.",
+     "......cdddddeeeeeeepccpc.",
+     "....ccdcccccccccdddddedmc",
+     "...cdeeccdccppmmmmmmmmmp.",
+     "..ccccccddccmmppppppy....",
+     ".cdeeedcdccccccceeeey....",
+     "cdeeddcccccdeedcwwhhy....",
+     "cddcdccccccdeddchhhym....",
+     "cddcccbmcmpccddctttp.....",
+     "cccbbcbbbpmbccbmppcc.....",
+     "bmpmmmpcm.mbccbcdbcbb....",
+     ".mmccccmm..mbccbbb.bbb...",
+     ".cddcccbp...mmcccm.......",
+     ".cc.cccc....ccddccc......",
+     "............ccc.cccc....."
+    ]
+   }
+  }
+ ]
+}

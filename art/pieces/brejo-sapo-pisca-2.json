@@ -1,0 +1,57 @@
+{
+ "id": "brejo-sapo-pisca-2",
+ "label": "Sapo • Piscada 2",
+ "density": 2,
+ "footprint": false,
+ "shadow": false,
+ "parts": [
+  {
+   "id": "sapo",
+   "relief": false,
+   "pixels": {
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "legend": {
+     "c": "@folha-clara",
+     "d": "@folha-clara+1",
+     "e": "@folha-clara+2",
+     "x": "@contorno",
+     "p": "@pinho-1",
+     "m": "@folha-fria-1",
+     "y": "@palha+1",
+     "w": "@algodao-1",
+     "h": "@capacho+2",
+     "b": "@folha-fria",
+     "t": "@capacho"
+    },
+    "rows": [
+     "..........ccc......ccc...",
+     ".........cdeeec..cdeeec..",
+     "........ceddddeccedddec..",
+     "........cddddddccdccccc..",
+     ".......ccexxxxeedxxxccc..",
+     ".......cddddddeecddcccc..",
+     ".......cceceeeddcdcccdcc.",
+     ".......ccdddeeeeeedcdeec.",
+     "......cdddddeeeeeeepccpc.",
+     "....ccdcccccccccdddddedmc",
+     "...cdeeccdccppmmmmmmmmmp.",
+     "..ccccccddccmmppppppy....",
+     ".cdeeedcdccccccceeeey....",
+     "cdeeddcccccdeedcwwhhy....",
+     "cddcdccccccdeddchhhym....",
+     "cddcccbmcmpccddctttp.....",
+     "cccbbcbbbpmbccbmppm......",
+     "bmmmcbccm.mbccb.mcccc....",
+     ".mppmmmpm.mbccb.cdbcbb...",
+     "..mmccccm..mmcccmbb.bbb..",
+     "..cddcccb..ccddccc.......",
+     "..cc.cccc..ccc.cccc......"
+    ]
+   }
+  }
+ ]
+}
