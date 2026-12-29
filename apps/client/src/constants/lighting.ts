@@ -127,6 +127,10 @@ export const FLICKER_HZ = [1.7, 4.3] as const
 /** Fireflies' cold lime light: the porch jar's (#206), a slow breath rather than a flame. */
 const FIREFLY_POOL = { colour: 0xc6e858, flicker: 0.05, flickerSpeed: 0.3 }
 
+/** Electric bulbs: they never flicker. */
+const STEADY = { flicker: 0, flickerSpeed: 1 }
+const GARLAND_BULB = { ...STEADY, radiusX: atDensity(8.5), radiusY: atDensity(7.5), strength: 0.95 }
+
 const CHAPEL_CANDLES = { colour: 0xffb000, strength: 0.66, flicker: 0, flickerSpeed: 1 }
 
 const LAMP_POOL = {
@@ -335,6 +339,13 @@ export const LIGHT_LOOK = {
   amethystGround: { ...GEM_GROUND_GLOW, colour: 0xa060ff },
   topazGround: { ...GEM_GROUND_GLOW, colour: 0xff8058, strength: 1 },
   diamondGround: { ...GEM_GROUND_GLOW, colour: 0x58b8ff },
+  /** The gate's Christmas garland: each bulb in its own colour, for the night takes the light of a lit pixel too... */
+  bulbAmber: { ...GARLAND_BULB, colour: 0xffc850 },
+  bulbRed: { ...GARLAND_BULB, colour: 0xff5a40 },
+  bulbBlue: { ...GARLAND_BULB, colour: 0x58b0ff },
+  /** ...the wreath's ring of golden ones, and what they all throw on the leaf and the ground. */
+  wreathRing: { ...STEADY, radiusX: atDensity(12), radiusY: atDensity(11), colour: 0xffc868, strength: 0.7 },
+  wreathGround: { ...STEADY, radiusX: atDensity(20), radiusY: atDensity(14), colour: 0xffb45c, strength: 0.6 },
   /** The porch jar's fireflies on the boards and the wall, by how many wait in it (#206)... */
   jarFew: { ...FIREFLY_POOL, radiusX: atDensity(21), radiusY: atDensity(12), strength: 0.5 },
   jarSome: { ...FIREFLY_POOL, radiusX: atDensity(31), radiusY: atDensity(18), strength: 0.7 },
@@ -439,6 +450,19 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
   'arvore-de-natal': [
     { kind: 'window', x: 0, y: -54 },
     { kind: 'windowGround', x: 0, y: 3 },
+  ],
+  // On the farm's gate, from the foot of the side it is tied to. The São João balloon hangs from its hoop...
+  'porteira-sao-joao': [
+    { kind: 'lantern', x: -5, y: -47 },
+    { kind: 'lanternGround', x: -6, y: 12 },
+  ],
+  // ...and the garland has three bulbs, with the wreath under them.
+  'porteira-natal': [
+    { kind: 'bulbAmber', x: -22, y: -36 },
+    { kind: 'bulbRed', x: -15, y: -33 },
+    { kind: 'bulbBlue', x: 2, y: -27 },
+    { kind: 'wreathRing', x: -6, y: -6 },
+    { kind: 'wreathGround', x: -6, y: -8 },
   ],
   // In the farmhouse: the bedroom's window, and the kitchen's over the sink with its light on the boards before it.
   janela: [

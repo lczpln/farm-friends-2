@@ -42,6 +42,8 @@ export const PERCENT = 100
 export const MULTIPLIER_DECIMALS = 2
 /** From here on Portuguese says "vezes"; under it, "vez" (1,5 vez). */
 export const PLURAL_FROM = 2
+/** The year the calendar's days are read in: a leap one, so February has all of its days. */
+export const LEAP_YEAR = 2028
 
 /** The search box: results are counted once the person has typed at least this much. */
 export const SEARCH_MIN_CHARS = 1

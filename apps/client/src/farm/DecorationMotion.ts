@@ -1,9 +1,10 @@
 import { SOUND } from '../constants/audio'
 import { VaneTurn, WHISTLE } from './Saci'
 import { swaySpeedOf, vaneFrame, weatherKindOf } from '../world/weatherLook'
-import { type PlayerDoc, type SkyReading, brazilMonth, type DecorationId, type MapPiece, type Vec2 } from '@ff2/shared'
+import { type PlayerDoc, type SkyReading, type DecorationId, type MapPiece, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { DECOR_TIMING as T, DECOR_AUDIO, WIND_DRIVEN, audibleShare, seasonFrame } from '../constants/decorationMotion'
+import { DECOR_TIMING as T, DECOR_AUDIO, WIND_DRIVEN, audibleShare, ipeFrame } from '../constants/decorationMotion'
+import { drawingFrame, GATE_LOOKS, type Beat } from '../constants/gateDecorations'
 import { LAMPS_LIT_FROM, PIECE_LIGHTS } from '../constants/lighting'
 import { PIECE_LOOPS } from '../constants/motion'
 import type { GameAudio, LevelLoop } from '../audio/GameAudio'
@@ -13,8 +14,12 @@ interface Frame {
   name: string
   until: number
 }
+interface Strip {
+  frames: Frame[]
+  duration: number
+}
 /** Read the atelier strip once, retaining the pauses before a bird lands or an ox flicks its tail. */
-function strip(texture: Phaser.Textures.Texture, id: string) {
+function strip(texture: Phaser.Textures.Texture, id: string): Strip {
   const frames: Frame[] = []
   let duration = 0
   for (let n = 0; ; n++) {
@@ -25,9 +30,17 @@ function strip(texture: Phaser.Textures.Texture, id: string) {
   }
   return { frames, duration }
 }
+/** What the gate wears is drawn whole at each step, so its frames are those of its piece (GATE_LOOKS). */
+function drawnStrip(id: string, beats: readonly Beat[]): Strip {
+  let duration = 0
+  const frames = beats.map(({ drawing, ms }) => ({ name: drawingFrame(id, drawing), until: (duration += ms) }))
+  return { frames, duration }
+}
 export class DecorationMotion {
   readonly id: DecorationId
-  private readonly strip
+  private readonly strip: Strip
+  /** What plays while the lamps are lit, where that is another drawing. */
+  private readonly litStrip: Strip | undefined
   private elapsed: number
   /** Rider and seat follow the same exported frame, even after a pause off screen. */
   sway = 0
@@ -46,7 +59,9 @@ export class DecorationMotion {
     readonly indoors = false,
   ) {
     this.id = piece.piece as DecorationId
-    this.strip = strip(image.texture, this.id)
+    const look = GATE_LOOKS[this.id]
+    this.strip = look ? drawnStrip(this.id, look.day) : strip(image.texture, this.id)
+    this.litStrip = look?.night && drawnStrip(this.id, look.night)
     this.elapsed = Math.random() * this.strip.duration
     if (this.id === 'galo-cata-vento' && !indoors) audio.load([WHISTLE, SOUND.windChime, SOUND.stepEarth])
     const sound = DECOR_AUDIO[this.id]
@@ -118,7 +133,7 @@ export class DecorationMotion {
     let frame: string = id
     // A piece with a wind sway of its own (PIECE_LOOPS) plays it by itself.
     if (visible && !PIECE_LOOPS[id]) {
-      if (id === 'ipe-amarelo') frame = seasonFrame(brazilMonth(now))
+      if (id === 'ipe-amarelo') frame = ipeFrame(now)
       const animate =
         ((id !== 'arvore-de-natal' && id !== 'lanterna-de-papel') || lit) &&
         (id !== 'mobile-de-garrafas' || !lit) &&
@@ -130,11 +145,12 @@ export class DecorationMotion {
           frame = this.strip.frames[index]?.name ?? id
         }
       } else if (animate && this.strip.duration) {
+        const { frames, duration } = (lit && this.litStrip) || this.strip
         const pace = WIND_DRIVEN.has(id) ? swaySpeedOf(wind, !!sky && weatherKindOf(sky) === 'tempestade') : 1
-        this.elapsed = (this.elapsed + delta * pace) % this.strip.duration
-        const index = this.strip.frames.findIndex((f) => f.until > this.elapsed)
-        frame = this.strip.frames[index]?.name ?? id
-        if (riding) this.sway = Math.sin((Math.PI * 2 * index) / this.strip.frames.length)
+        this.elapsed = (this.elapsed + delta * pace) % duration
+        const index = frames.findIndex((f) => f.until > this.elapsed)
+        frame = frames[index]?.name ?? id
+        if (riding) this.sway = Math.sin((Math.PI * 2 * index) / frames.length)
       }
       if (image.frame.name !== frame) image.setFrame(frame)
     }

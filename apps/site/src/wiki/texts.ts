@@ -129,7 +129,6 @@ export const DECORATION_TEXT = {
   all: 'Todos',
   /** One piece's family; the filter buttons keep the shop's plural. */
   family: { Pequenos: 'Pequeno', Médios: 'Médio', Grandes: 'Grande', Sazonais: 'Sazonal', Feira: 'Feira' },
-  seasons: { natal: 'Natal', 'festa-junina': 'Festa junina', carnaval: 'Carnaval' },
 } as const
 
 export const levelLabel = (level: number) => `Nível ${level}`
@@ -324,7 +323,7 @@ export const CARPENTRY = {
   title: 'Consertos e melhorias',
   head: ['Obra', 'Nível', 'Preço', 'Materiais', 'Trabalho'],
   pricesTitle: 'Preços e materiais',
-  decoration: (name: string, seasonal: boolean) => `Decoração · ${name}${seasonal ? ' (só na época da festa)' : ''}`,
+  decoration: (name: string, seasonal: boolean) => `Decoração · ${name}${seasonal ? ' (só na época)' : ''}`,
 } as const
 
 export const MINE = {

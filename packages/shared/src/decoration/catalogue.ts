@@ -1,7 +1,7 @@
+import type { SeasonId } from '../calendar/gameCalendar'
 import { FENCE_ITEM, type FenceItemId } from '../constants/fence'
 
 export type DecorationFamily = 'Pequenos' | 'Médios' | 'Grandes' | 'Sazonais' | 'Feira'
-export type DecorationSeason = 'natal' | 'festa-junina' | 'carnaval'
 export type DecorationEffect = 'mexe' | 'som' | 'toque' | 'luz'
 
 function piece<Id extends string>(
@@ -11,7 +11,7 @@ function piece<Id extends string>(
   nivel: number,
   reis: number,
   effects: readonly DecorationEffect[] = [],
-  season?: DecorationSeason,
+  season?: SeasonId,
 ) {
   return { id, name, family, nivel, reis, effects, season, fairOnly: family === 'Feira' } as const
 }
@@ -68,6 +68,12 @@ export const DECORATION = [
   piece('arco-de-serpentina', 'arco de serpentina', 'Sazonais', 6, 600, [], 'carnaval'),
   piece('balao-de-enfeite', 'balão de enfeite', 'Sazonais', 7, 800, [], 'festa-junina'),
   piece('arvore-de-natal', 'árvore de Natal', 'Sazonais', 8, 1_200, ['mexe', 'luz'], 'natal'),
+  // Tied to the farm's gate, one on each side (GATE_DECORATIONS); prices approved by Lucas 2026-12-29.
+  piece('porteira-carnaval', 'máscara de Carnaval', 'Sazonais', 6, 700, ['mexe'], 'carnaval'),
+  piece('porteira-sao-joao', 'balão de São João', 'Sazonais', 7, 900, ['mexe', 'luz'], 'festa-junina'),
+  piece('porteira-natal', 'guirlanda de porteira', 'Sazonais', 8, 1_200, ['mexe', 'luz'], 'natal'),
+  piece('porteira-folia', 'estandarte de Reis', 'Sazonais', 9, 1_500, ['mexe'], 'folia-de-reis'),
+  piece('porteira-ipe', 'coroa de ipê', 'Sazonais', 10, 2_500, ['mexe'], 'primavera'),
 
   // The order of the fair's eight-week rotation (#281).
   piece('galo-de-barro', 'galo de barro', 'Feira', 4, 350, ['som']),
@@ -104,6 +110,16 @@ export const INDOOR_DECORATIONS: ReadonlySet<Exclude<DecorationId, FenceItemId>>
   'mobile-de-garrafas',
   'lanterna-de-papel',
   'viola-caipira',
+])
+
+/** What is tied to the farm's gate, one on each of its pieces, and stands nowhere else. */
+export const GATE_DECORATIONS: ReadonlySet<DecorationId> = new Set([
+  'fitas-do-bonfim',
+  'porteira-carnaval',
+  'porteira-sao-joao',
+  'porteira-natal',
+  'porteira-folia',
+  'porteira-ipe',
 ])
 
 const byId = new Map<string, Decoration>(DECORATION.map((piece) => [piece.id, piece]))

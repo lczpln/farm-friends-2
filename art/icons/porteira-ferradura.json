@@ -1,0 +1,7 @@
+{
+ "id": "porteira-ferradura",
+ "label": "Ferradura da sorte",
+ "size": 32,
+ "outline": {"place": "outside"},
+ "from": {"piece": "porteira-ferradura", "fit": true}
+}

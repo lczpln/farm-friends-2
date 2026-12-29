@@ -5,7 +5,7 @@
  "name": "pecas",
  "tilewidth": 690,
  "tileheight": 732,
- "tilecount": 1007,
+ "tilecount": 1098,
  "columns": 0,
  "margin": 0,
  "spacing": 0,
@@ -28913,6 +28913,2049 @@
   },
   {
    "id": 850,
+   "image": "pecas/porteira-carnaval.png",
+   "imagewidth": 68,
+   "imageheight": 118,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-carnaval"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-carnaval"
+    }
+   ]
+  },
+  {
+   "id": 851,
+   "image": "pecas/porteira-carnaval_vento-1.png",
+   "imagewidth": 68,
+   "imageheight": 118,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-carnaval"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-1"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-carnaval_vento-1"
+    }
+   ]
+  },
+  {
+   "id": 852,
+   "image": "pecas/porteira-carnaval_vento-2.png",
+   "imagewidth": 66,
+   "imageheight": 118,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-carnaval"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-2"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-carnaval_vento-2"
+    }
+   ]
+  },
+  {
+   "id": 853,
+   "image": "pecas/porteira-carnaval_vento-3.png",
+   "imagewidth": 66,
+   "imageheight": 118,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-carnaval"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-3"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-carnaval_vento-3"
+    }
+   ]
+  },
+  {
+   "id": 854,
+   "image": "pecas/porteira-carnaval_vento-4.png",
+   "imagewidth": 64,
+   "imageheight": 118,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-carnaval"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-4"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-carnaval_vento-4"
+    }
+   ]
+  },
+  {
+   "id": 855,
+   "image": "pecas/porteira-carnaval_vento-5.png",
+   "imagewidth": 64,
+   "imageheight": 118,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-carnaval"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-5"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-carnaval_vento-5"
+    }
+   ]
+  },
+  {
+   "id": 856,
+   "image": "pecas/porteira-carnaval_vento-6.png",
+   "imagewidth": 66,
+   "imageheight": 118,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-carnaval"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-6"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-carnaval_vento-6"
+    }
+   ]
+  },
+  {
+   "id": 857,
+   "image": "pecas/porteira-carnaval_vento-7.png",
+   "imagewidth": 66,
+   "imageheight": 118,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-carnaval"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-7"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-carnaval_vento-7"
+    }
+   ]
+  },
+  {
+   "id": 858,
+   "image": "pecas/porteira-carranca.png",
+   "imagewidth": 70,
+   "imageheight": 154,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-carranca"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-carranca"
+    }
+   ]
+  },
+  {
+   "id": 859,
+   "image": "pecas/porteira-carranca_noite-0.png",
+   "imagewidth": 70,
+   "imageheight": 154,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-carranca"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "noite-0"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-carranca_noite-0"
+    }
+   ]
+  },
+  {
+   "id": 860,
+   "image": "pecas/porteira-carranca_direita.png",
+   "imagewidth": 102,
+   "imageheight": 118,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-carranca"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "direita"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-carranca_direita"
+    }
+   ]
+  },
+  {
+   "id": 861,
+   "image": "pecas/porteira-carranca_direita-noite-0.png",
+   "imagewidth": 102,
+   "imageheight": 118,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-carranca"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "direita-noite-0"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-carranca_direita-noite-0"
+    }
+   ]
+  },
+  {
+   "id": 862,
+   "image": "pecas/porteira-ferradura.png",
+   "imagewidth": 46,
+   "imageheight": 74,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ferradura"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ferradura"
+    }
+   ]
+  },
+  {
+   "id": 863,
+   "image": "pecas/porteira-ferradura_vento-1.png",
+   "imagewidth": 46,
+   "imageheight": 74,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ferradura"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-1"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ferradura_vento-1"
+    }
+   ]
+  },
+  {
+   "id": 864,
+   "image": "pecas/porteira-ferradura_vento-2.png",
+   "imagewidth": 46,
+   "imageheight": 74,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ferradura"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-2"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ferradura_vento-2"
+    }
+   ]
+  },
+  {
+   "id": 865,
+   "image": "pecas/porteira-ferradura_vento-3.png",
+   "imagewidth": 46,
+   "imageheight": 74,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ferradura"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-3"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ferradura_vento-3"
+    }
+   ]
+  },
+  {
+   "id": 866,
+   "image": "pecas/porteira-ferradura_vento-4.png",
+   "imagewidth": 46,
+   "imageheight": 74,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ferradura"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-4"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ferradura_vento-4"
+    }
+   ]
+  },
+  {
+   "id": 867,
+   "image": "pecas/porteira-ferradura_vento-5.png",
+   "imagewidth": 46,
+   "imageheight": 74,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ferradura"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-5"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ferradura_vento-5"
+    }
+   ]
+  },
+  {
+   "id": 868,
+   "image": "pecas/porteira-ferradura_vento-6.png",
+   "imagewidth": 46,
+   "imageheight": 74,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ferradura"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-6"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ferradura_vento-6"
+    }
+   ]
+  },
+  {
+   "id": 869,
+   "image": "pecas/porteira-ferradura_vento-7.png",
+   "imagewidth": 46,
+   "imageheight": 74,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ferradura"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-7"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ferradura_vento-7"
+    }
+   ]
+  },
+  {
+   "id": 870,
+   "image": "pecas/porteira-ferradura_brilho-1.png",
+   "imagewidth": 54,
+   "imageheight": 74,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ferradura"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "brilho-1"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ferradura_brilho-1"
+    }
+   ]
+  },
+  {
+   "id": 871,
+   "image": "pecas/porteira-ferradura_brilho-2.png",
+   "imagewidth": 56,
+   "imageheight": 74,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ferradura"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "brilho-2"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ferradura_brilho-2"
+    }
+   ]
+  },
+  {
+   "id": 872,
+   "image": "pecas/porteira-ferradura_brilho-3.png",
+   "imagewidth": 54,
+   "imageheight": 74,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ferradura"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "brilho-3"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ferradura_brilho-3"
+    }
+   ]
+  },
+  {
+   "id": 873,
+   "image": "pecas/porteira-folia.png",
+   "imagewidth": 58,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-folia"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-folia"
+    }
+   ]
+  },
+  {
+   "id": 874,
+   "image": "pecas/porteira-folia_vento-1.png",
+   "imagewidth": 58,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-folia"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-1"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-folia_vento-1"
+    }
+   ]
+  },
+  {
+   "id": 875,
+   "image": "pecas/porteira-folia_vento-2.png",
+   "imagewidth": 58,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-folia"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-2"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-folia_vento-2"
+    }
+   ]
+  },
+  {
+   "id": 876,
+   "image": "pecas/porteira-folia_vento-3.png",
+   "imagewidth": 58,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-folia"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-3"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-folia_vento-3"
+    }
+   ]
+  },
+  {
+   "id": 877,
+   "image": "pecas/porteira-folia_vento-4.png",
+   "imagewidth": 58,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-folia"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-4"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-folia_vento-4"
+    }
+   ]
+  },
+  {
+   "id": 878,
+   "image": "pecas/porteira-folia_vento-5.png",
+   "imagewidth": 58,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-folia"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-5"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-folia_vento-5"
+    }
+   ]
+  },
+  {
+   "id": 879,
+   "image": "pecas/porteira-folia_vento-6.png",
+   "imagewidth": 58,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-folia"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-6"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-folia_vento-6"
+    }
+   ]
+  },
+  {
+   "id": 880,
+   "image": "pecas/porteira-folia_vento-7.png",
+   "imagewidth": 58,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-folia"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-7"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-folia_vento-7"
+    }
+   ]
+  },
+  {
+   "id": 881,
+   "image": "pecas/porteira-ipe.png",
+   "imagewidth": 70,
+   "imageheight": 100,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ipe"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ipe"
+    }
+   ]
+  },
+  {
+   "id": 882,
+   "image": "pecas/porteira-ipe_vento-1.png",
+   "imagewidth": 70,
+   "imageheight": 100,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ipe"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-1"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ipe_vento-1"
+    }
+   ]
+  },
+  {
+   "id": 883,
+   "image": "pecas/porteira-ipe_vento-2.png",
+   "imagewidth": 70,
+   "imageheight": 100,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ipe"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-2"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ipe_vento-2"
+    }
+   ]
+  },
+  {
+   "id": 884,
+   "image": "pecas/porteira-ipe_vento-3.png",
+   "imagewidth": 70,
+   "imageheight": 100,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ipe"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-3"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ipe_vento-3"
+    }
+   ]
+  },
+  {
+   "id": 885,
+   "image": "pecas/porteira-ipe_vento-4.png",
+   "imagewidth": 70,
+   "imageheight": 100,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ipe"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-4"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ipe_vento-4"
+    }
+   ]
+  },
+  {
+   "id": 886,
+   "image": "pecas/porteira-ipe_vento-5.png",
+   "imagewidth": 70,
+   "imageheight": 100,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ipe"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-5"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ipe_vento-5"
+    }
+   ]
+  },
+  {
+   "id": 887,
+   "image": "pecas/porteira-ipe_vento-6.png",
+   "imagewidth": 70,
+   "imageheight": 100,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ipe"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-6"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ipe_vento-6"
+    }
+   ]
+  },
+  {
+   "id": 888,
+   "image": "pecas/porteira-ipe_vento-7.png",
+   "imagewidth": 70,
+   "imageheight": 100,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ipe"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-7"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ipe_vento-7"
+    }
+   ]
+  },
+  {
+   "id": 889,
+   "image": "pecas/porteira-ipe_vento-8.png",
+   "imagewidth": 70,
+   "imageheight": 100,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ipe"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-8"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ipe_vento-8"
+    }
+   ]
+  },
+  {
+   "id": 890,
+   "image": "pecas/porteira-ipe_vento-9.png",
+   "imagewidth": 70,
+   "imageheight": 100,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ipe"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-9"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ipe_vento-9"
+    }
+   ]
+  },
+  {
+   "id": 891,
+   "image": "pecas/porteira-ipe_vento-10.png",
+   "imagewidth": 70,
+   "imageheight": 100,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ipe"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-10"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ipe_vento-10"
+    }
+   ]
+  },
+  {
+   "id": 892,
+   "image": "pecas/porteira-ipe_vento-11.png",
+   "imagewidth": 70,
+   "imageheight": 100,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ipe"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-11"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ipe_vento-11"
+    }
+   ]
+  },
+  {
+   "id": 893,
+   "image": "pecas/porteira-ipe_vento-12.png",
+   "imagewidth": 70,
+   "imageheight": 100,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ipe"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-12"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ipe_vento-12"
+    }
+   ]
+  },
+  {
+   "id": 894,
+   "image": "pecas/porteira-ipe_vento-13.png",
+   "imagewidth": 70,
+   "imageheight": 100,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ipe"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-13"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ipe_vento-13"
+    }
+   ]
+  },
+  {
+   "id": 895,
+   "image": "pecas/porteira-lampiao.png",
+   "imagewidth": 60,
+   "imageheight": 162,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-lampiao"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-lampiao"
+    }
+   ]
+  },
+  {
+   "id": 896,
+   "image": "pecas/porteira-lampiao_noite-0.png",
+   "imagewidth": 60,
+   "imageheight": 162,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-lampiao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "noite-0"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-lampiao_noite-0"
+    }
+   ]
+  },
+  {
+   "id": 897,
+   "image": "pecas/porteira-lampiao_direita.png",
+   "imagewidth": 92,
+   "imageheight": 126,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-lampiao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "direita"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-lampiao_direita"
+    }
+   ]
+  },
+  {
+   "id": 898,
+   "image": "pecas/porteira-lampiao_direita-noite-0.png",
+   "imagewidth": 92,
+   "imageheight": 126,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-lampiao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "direita-noite-0"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-lampiao_direita-noite-0"
+    }
+   ]
+  },
+  {
+   "id": 899,
+   "image": "pecas/porteira-natal.png",
+   "imagewidth": 60,
+   "imageheight": 102,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-natal"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-natal"
+    }
+   ]
+  },
+  {
+   "id": 900,
+   "image": "pecas/porteira-natal_noite-0.png",
+   "imagewidth": 60,
+   "imageheight": 102,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-natal"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "noite-0"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-natal_noite-0"
+    }
+   ]
+  },
+  {
+   "id": 901,
+   "image": "pecas/porteira-natal_noite-1.png",
+   "imagewidth": 60,
+   "imageheight": 102,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-natal"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "noite-1"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-natal_noite-1"
+    }
+   ]
+  },
+  {
+   "id": 902,
+   "image": "pecas/porteira-ninho.png",
+   "imagewidth": 68,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ninho"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ninho"
+    }
+   ]
+  },
+  {
+   "id": 903,
+   "image": "pecas/porteira-ninho_passaro-1.png",
+   "imagewidth": 68,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ninho"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "passaro-1"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ninho_passaro-1"
+    }
+   ]
+  },
+  {
+   "id": 904,
+   "image": "pecas/porteira-ninho_passaro-2.png",
+   "imagewidth": 68,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ninho"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "passaro-2"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ninho_passaro-2"
+    }
+   ]
+  },
+  {
+   "id": 905,
+   "image": "pecas/porteira-ninho_passaro-3.png",
+   "imagewidth": 68,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ninho"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "passaro-3"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ninho_passaro-3"
+    }
+   ]
+  },
+  {
+   "id": 906,
+   "image": "pecas/porteira-ninho_passaro-4.png",
+   "imagewidth": 68,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ninho"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "passaro-4"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ninho_passaro-4"
+    }
+   ]
+  },
+  {
+   "id": 907,
+   "image": "pecas/porteira-ninho_passaro-5.png",
+   "imagewidth": 68,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ninho"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "passaro-5"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ninho_passaro-5"
+    }
+   ]
+  },
+  {
+   "id": 908,
+   "image": "pecas/porteira-ninho_passaro-6.png",
+   "imagewidth": 88,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ninho"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "passaro-6"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ninho_passaro-6"
+    }
+   ]
+  },
+  {
+   "id": 909,
+   "image": "pecas/porteira-ninho_passaro-7.png",
+   "imagewidth": 68,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ninho"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "passaro-7"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ninho_passaro-7"
+    }
+   ]
+  },
+  {
+   "id": 910,
+   "image": "pecas/porteira-ninho_passaro-8.png",
+   "imagewidth": 68,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ninho"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "passaro-8"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ninho_passaro-8"
+    }
+   ]
+  },
+  {
+   "id": 911,
+   "image": "pecas/porteira-ninho_passaro-9.png",
+   "imagewidth": 88,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ninho"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "passaro-9"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ninho_passaro-9"
+    }
+   ]
+  },
+  {
+   "id": 912,
+   "image": "pecas/porteira-ninho_passaro-10.png",
+   "imagewidth": 80,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ninho"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "passaro-10"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ninho_passaro-10"
+    }
+   ]
+  },
+  {
+   "id": 913,
+   "image": "pecas/porteira-ninho_passaro-11.png",
+   "imagewidth": 68,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ninho"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "passaro-11"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ninho_passaro-11"
+    }
+   ]
+  },
+  {
+   "id": 914,
+   "image": "pecas/porteira-ninho_passaro-12.png",
+   "imagewidth": 68,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ninho"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "passaro-12"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ninho_passaro-12"
+    }
+   ]
+  },
+  {
+   "id": 915,
+   "image": "pecas/porteira-ninho_passaro-13.png",
+   "imagewidth": 68,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ninho"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "passaro-13"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ninho_passaro-13"
+    }
+   ]
+  },
+  {
+   "id": 916,
+   "image": "pecas/porteira-ninho_passaro-14.png",
+   "imagewidth": 68,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-ninho"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "passaro-14"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-ninho_passaro-14"
+    }
+   ]
+  },
+  {
+   "id": 917,
+   "image": "pecas/porteira-sao-joao.png",
+   "imagewidth": 70,
+   "imageheight": 124,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sao-joao"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sao-joao"
+    }
+   ]
+  },
+  {
+   "id": 918,
+   "image": "pecas/porteira-sao-joao_vento-1.png",
+   "imagewidth": 70,
+   "imageheight": 124,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sao-joao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-1"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sao-joao_vento-1"
+    }
+   ]
+  },
+  {
+   "id": 919,
+   "image": "pecas/porteira-sao-joao_vento-2.png",
+   "imagewidth": 70,
+   "imageheight": 124,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sao-joao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-2"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sao-joao_vento-2"
+    }
+   ]
+  },
+  {
+   "id": 920,
+   "image": "pecas/porteira-sao-joao_vento-3.png",
+   "imagewidth": 70,
+   "imageheight": 124,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sao-joao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-3"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sao-joao_vento-3"
+    }
+   ]
+  },
+  {
+   "id": 921,
+   "image": "pecas/porteira-sao-joao_vento-4.png",
+   "imagewidth": 70,
+   "imageheight": 124,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sao-joao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-4"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sao-joao_vento-4"
+    }
+   ]
+  },
+  {
+   "id": 922,
+   "image": "pecas/porteira-sao-joao_vento-5.png",
+   "imagewidth": 70,
+   "imageheight": 124,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sao-joao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-5"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sao-joao_vento-5"
+    }
+   ]
+  },
+  {
+   "id": 923,
+   "image": "pecas/porteira-sao-joao_vento-6.png",
+   "imagewidth": 70,
+   "imageheight": 124,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sao-joao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-6"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sao-joao_vento-6"
+    }
+   ]
+  },
+  {
+   "id": 924,
+   "image": "pecas/porteira-sao-joao_vento-7.png",
+   "imagewidth": 70,
+   "imageheight": 124,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sao-joao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-7"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sao-joao_vento-7"
+    }
+   ]
+  },
+  {
+   "id": 925,
+   "image": "pecas/porteira-sao-joao.png",
+   "imagewidth": 70,
+   "imageheight": 124,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sao-joao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "noite-0"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sao-joao_noite-0"
+    }
+   ]
+  },
+  {
+   "id": 926,
+   "image": "pecas/porteira-sao-joao_vento-1.png",
+   "imagewidth": 70,
+   "imageheight": 124,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sao-joao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "noite-1"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sao-joao_noite-1"
+    }
+   ]
+  },
+  {
+   "id": 927,
+   "image": "pecas/porteira-sao-joao_vento-2.png",
+   "imagewidth": 70,
+   "imageheight": 124,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sao-joao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "noite-2"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sao-joao_noite-2"
+    }
+   ]
+  },
+  {
+   "id": 928,
+   "image": "pecas/porteira-sao-joao_vento-3.png",
+   "imagewidth": 70,
+   "imageheight": 124,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sao-joao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "noite-3"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sao-joao_noite-3"
+    }
+   ]
+  },
+  {
+   "id": 929,
+   "image": "pecas/porteira-sao-joao_vento-4.png",
+   "imagewidth": 70,
+   "imageheight": 124,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sao-joao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "noite-4"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sao-joao_noite-4"
+    }
+   ]
+  },
+  {
+   "id": 930,
+   "image": "pecas/porteira-sao-joao_vento-5.png",
+   "imagewidth": 70,
+   "imageheight": 124,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sao-joao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "noite-5"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sao-joao_noite-5"
+    }
+   ]
+  },
+  {
+   "id": 931,
+   "image": "pecas/porteira-sao-joao_vento-6.png",
+   "imagewidth": 70,
+   "imageheight": 124,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sao-joao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "noite-6"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sao-joao_noite-6"
+    }
+   ]
+  },
+  {
+   "id": 932,
+   "image": "pecas/porteira-sao-joao_vento-7.png",
+   "imagewidth": 70,
+   "imageheight": 124,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sao-joao"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "noite-7"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sao-joao_noite-7"
+    }
+   ]
+  },
+  {
+   "id": 933,
+   "image": "pecas/porteira-sino.png",
+   "imagewidth": 64,
+   "imageheight": 158,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sino"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sino"
+    }
+   ]
+  },
+  {
+   "id": 934,
+   "image": "pecas/porteira-sino_vento-1.png",
+   "imagewidth": 64,
+   "imageheight": 158,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sino"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-1"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sino_vento-1"
+    }
+   ]
+  },
+  {
+   "id": 935,
+   "image": "pecas/porteira-sino_vento-2.png",
+   "imagewidth": 64,
+   "imageheight": 158,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sino"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-2"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sino_vento-2"
+    }
+   ]
+  },
+  {
+   "id": 936,
+   "image": "pecas/porteira-sino_vento-3.png",
+   "imagewidth": 64,
+   "imageheight": 158,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sino"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-3"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sino_vento-3"
+    }
+   ]
+  },
+  {
+   "id": 937,
+   "image": "pecas/porteira-sino_vento-4.png",
+   "imagewidth": 64,
+   "imageheight": 158,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sino"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-4"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sino_vento-4"
+    }
+   ]
+  },
+  {
+   "id": 938,
+   "image": "pecas/porteira-sino_vento-5.png",
+   "imagewidth": 64,
+   "imageheight": 158,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sino"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-5"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sino_vento-5"
+    }
+   ]
+  },
+  {
+   "id": 939,
+   "image": "pecas/porteira-sino_vento-6.png",
+   "imagewidth": 64,
+   "imageheight": 158,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sino"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-6"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sino_vento-6"
+    }
+   ]
+  },
+  {
+   "id": 940,
+   "image": "pecas/porteira-sino_vento-7.png",
+   "imagewidth": 64,
+   "imageheight": 158,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "porteira-sino"
+    },
+    {
+     "name": "variant",
+     "type": "string",
+     "value": "vento-7"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "porteira-sino_vento-7"
+    }
+   ]
+  },
+  {
+   "id": 941,
    "image": "pecas/porteira.png",
    "imagewidth": 70,
    "imageheight": 96,
@@ -28970,7 +31013,7 @@
    }
   },
   {
-   "id": 851,
+   "id": 942,
    "image": "pecas/poste.png",
    "imagewidth": 62,
    "imageheight": 120,
@@ -29028,7 +31071,7 @@
    }
   },
   {
-   "id": 852,
+   "id": 943,
    "image": "pecas/pote.png",
    "imagewidth": 36,
    "imageheight": 94,
@@ -29046,7 +31089,7 @@
    ]
   },
   {
-   "id": 853,
+   "id": 944,
    "image": "pecas/pote_noite.png",
    "imagewidth": 36,
    "imageheight": 94,
@@ -29069,7 +31112,7 @@
    ]
   },
   {
-   "id": 854,
+   "id": 945,
    "image": "pecas/prensa.png",
    "imagewidth": 76,
    "imageheight": 158,
@@ -29127,7 +31170,7 @@
    }
   },
   {
-   "id": 855,
+   "id": 946,
    "image": "pecas/prensa.png",
    "imagewidth": 76,
    "imageheight": 158,
@@ -29190,7 +31233,7 @@
    }
   },
   {
-   "id": 856,
+   "id": 947,
    "image": "pecas/prensa_pressing.png",
    "imagewidth": 74,
    "imageheight": 140,
@@ -29253,7 +31296,7 @@
    }
   },
   {
-   "id": 857,
+   "id": 948,
    "image": "pecas/prensa_ready.png",
    "imagewidth": 76,
    "imageheight": 158,
@@ -29316,7 +31359,7 @@
    }
   },
   {
-   "id": 858,
+   "id": 949,
    "image": "pecas/presepio.png",
    "imagewidth": 110,
    "imageheight": 138,
@@ -29374,7 +31417,7 @@
    }
   },
   {
-   "id": 859,
+   "id": 950,
    "image": "pecas/quarto-assoalho.png",
    "imagewidth": 388,
    "imageheight": 210,
@@ -29392,7 +31435,7 @@
    ]
   },
   {
-   "id": 860,
+   "id": 951,
    "image": "pecas/quarto-parede.png",
    "imagewidth": 440,
    "imageheight": 352,
@@ -29410,7 +31453,7 @@
    ]
   },
   {
-   "id": 861,
+   "id": 952,
    "image": "pecas/quarto-soleira.png",
    "imagewidth": 66,
    "imageheight": 50,
@@ -29428,7 +31471,7 @@
    ]
   },
   {
-   "id": 862,
+   "id": 953,
    "image": "pecas/quiabo.png",
    "imagewidth": 52,
    "imageheight": 120,
@@ -29446,7 +31489,7 @@
    ]
   },
   {
-   "id": 863,
+   "id": 954,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -29469,7 +31512,7 @@
    ]
   },
   {
-   "id": 864,
+   "id": 955,
    "image": "pecas/abobrinha_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -29492,7 +31535,7 @@
    ]
   },
   {
-   "id": 865,
+   "id": 956,
    "image": "pecas/quiabo_jovem.png",
    "imagewidth": 36,
    "imageheight": 70,
@@ -29515,7 +31558,7 @@
    ]
   },
   {
-   "id": 866,
+   "id": 957,
    "image": "pecas/quiabo_flor.png",
    "imagewidth": 52,
    "imageheight": 104,
@@ -29538,7 +31581,7 @@
    ]
   },
   {
-   "id": 867,
+   "id": 958,
    "image": "pecas/quiabo.png",
    "imagewidth": 52,
    "imageheight": 120,
@@ -29561,7 +31604,7 @@
    ]
   },
   {
-   "id": 868,
+   "id": 959,
    "image": "pecas/quinoa.png",
    "imagewidth": 42,
    "imageheight": 120,
@@ -29579,7 +31622,7 @@
    ]
   },
   {
-   "id": 869,
+   "id": 960,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -29602,7 +31645,7 @@
    ]
   },
   {
-   "id": 870,
+   "id": 961,
    "image": "pecas/abobrinha_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -29625,7 +31668,7 @@
    ]
   },
   {
-   "id": 871,
+   "id": 962,
    "image": "pecas/quinoa_jovem.png",
    "imagewidth": 22,
    "imageheight": 52,
@@ -29648,7 +31691,7 @@
    ]
   },
   {
-   "id": 872,
+   "id": 963,
    "image": "pecas/quinoa_pendao.png",
    "imagewidth": 30,
    "imageheight": 88,
@@ -29671,7 +31714,7 @@
    ]
   },
   {
-   "id": 873,
+   "id": 964,
    "image": "pecas/quinoa.png",
    "imagewidth": 42,
    "imageheight": 120,
@@ -29694,7 +31737,7 @@
    ]
   },
   {
-   "id": 874,
+   "id": 965,
    "image": "pecas/rabanete.png",
    "imagewidth": 28,
    "imageheight": 54,
@@ -29712,7 +31755,7 @@
    ]
   },
   {
-   "id": 875,
+   "id": 966,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -29735,7 +31778,7 @@
    ]
   },
   {
-   "id": 876,
+   "id": 967,
    "image": "pecas/abobora_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -29758,7 +31801,7 @@
    ]
   },
   {
-   "id": 877,
+   "id": 968,
    "image": "pecas/rabanete_jovem.png",
    "imagewidth": 22,
    "imageheight": 30,
@@ -29781,7 +31824,7 @@
    ]
   },
   {
-   "id": 878,
+   "id": 969,
    "image": "pecas/rabanete.png",
    "imagewidth": 28,
    "imageheight": 54,
@@ -29804,7 +31847,7 @@
    ]
   },
   {
-   "id": 879,
+   "id": 970,
    "image": "pecas/radio-de-pilha.png",
    "imagewidth": 72,
    "imageheight": 76,
@@ -29862,7 +31905,7 @@
    }
   },
   {
-   "id": 880,
+   "id": 971,
    "image": "pecas/rasgo-dobra-0.png",
    "imagewidth": 12,
    "imageheight": 174,
@@ -29920,7 +31963,7 @@
    }
   },
   {
-   "id": 881,
+   "id": 972,
    "image": "pecas/rasgo-dobra-1.png",
    "imagewidth": 20,
    "imageheight": 174,
@@ -29978,7 +32021,7 @@
    }
   },
   {
-   "id": 882,
+   "id": 973,
    "image": "pecas/rasgo-dobra-2.png",
    "imagewidth": 28,
    "imageheight": 172,
@@ -30036,7 +32079,7 @@
    }
   },
   {
-   "id": 883,
+   "id": 974,
    "image": "pecas/rasgo-dobra-3.png",
    "imagewidth": 34,
    "imageheight": 174,
@@ -30094,7 +32137,7 @@
    }
   },
   {
-   "id": 884,
+   "id": 975,
    "image": "pecas/rasgo-dobra-4.png",
    "imagewidth": 40,
    "imageheight": 172,
@@ -30152,7 +32195,7 @@
    }
   },
   {
-   "id": 885,
+   "id": 976,
    "image": "pecas/rasgo-dobra-5.png",
    "imagewidth": 46,
    "imageheight": 172,
@@ -30210,7 +32253,7 @@
    }
   },
   {
-   "id": 886,
+   "id": 977,
    "image": "pecas/rasgo-fundo.png",
    "imagewidth": 292,
    "imageheight": 186,
@@ -30268,7 +32311,7 @@
    }
   },
   {
-   "id": 887,
+   "id": 978,
    "image": "pecas/rasgo-relogio.png",
    "imagewidth": 22,
    "imageheight": 40,
@@ -30286,7 +32329,7 @@
    ]
   },
   {
-   "id": 888,
+   "id": 979,
    "image": "pecas/rasgo-termometro.png",
    "imagewidth": 12,
    "imageheight": 40,
@@ -30304,7 +32347,7 @@
    ]
   },
   {
-   "id": 889,
+   "id": 980,
    "image": "pecas/rede.png",
    "imagewidth": 178,
    "imageheight": 178,
@@ -30362,7 +32405,7 @@
    }
   },
   {
-   "id": 890,
+   "id": 981,
    "image": "pecas/regador.png",
    "imagewidth": 30,
    "imageheight": 38,
@@ -30420,7 +32463,7 @@
    }
   },
   {
-   "id": 891,
+   "id": 982,
    "image": "pecas/repolho.png",
    "imagewidth": 58,
    "imageheight": 78,
@@ -30438,7 +32481,7 @@
    ]
   },
   {
-   "id": 892,
+   "id": 983,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -30461,7 +32504,7 @@
    ]
   },
   {
-   "id": 893,
+   "id": 984,
    "image": "pecas/brocolis_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -30484,7 +32527,7 @@
    ]
   },
   {
-   "id": 894,
+   "id": 985,
    "image": "pecas/repolho_jovem.png",
    "imagewidth": 36,
    "imageheight": 50,
@@ -30507,7 +32550,7 @@
    ]
   },
   {
-   "id": 895,
+   "id": 986,
    "image": "pecas/repolho_cabeca.png",
    "imagewidth": 46,
    "imageheight": 64,
@@ -30530,7 +32573,7 @@
    ]
   },
   {
-   "id": 896,
+   "id": 987,
    "image": "pecas/repolho.png",
    "imagewidth": 58,
    "imageheight": 78,
@@ -30553,7 +32596,7 @@
    ]
   },
   {
-   "id": 897,
+   "id": 988,
    "image": "pecas/rocha.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -30611,7 +32654,7 @@
    }
   },
   {
-   "id": 898,
+   "id": 989,
    "image": "pecas/rocha.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -30674,7 +32717,7 @@
    }
   },
   {
-   "id": 899,
+   "id": 990,
    "image": "pecas/rocha_grande.png",
    "imagewidth": 68,
    "imageheight": 88,
@@ -30737,7 +32780,7 @@
    }
   },
   {
-   "id": 900,
+   "id": 991,
    "image": "pecas/rocha_pequena-cobre.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -30800,7 +32843,7 @@
    }
   },
   {
-   "id": 901,
+   "id": 992,
    "image": "pecas/rocha_pequena-prata.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -30863,7 +32906,7 @@
    }
   },
   {
-   "id": 902,
+   "id": 993,
    "image": "pecas/rocha_pequena-ouro.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -30926,7 +32969,7 @@
    }
   },
   {
-   "id": 903,
+   "id": 994,
    "image": "pecas/rocha_grande-cobre.png",
    "imagewidth": 68,
    "imageheight": 88,
@@ -30989,7 +33032,7 @@
    }
   },
   {
-   "id": 904,
+   "id": 995,
    "image": "pecas/rocha_grande-prata.png",
    "imagewidth": 68,
    "imageheight": 88,
@@ -31052,7 +33095,7 @@
    }
   },
   {
-   "id": 905,
+   "id": 996,
    "image": "pecas/rocha_grande-ouro.png",
    "imagewidth": 68,
    "imageheight": 88,
@@ -31115,7 +33158,7 @@
    }
   },
   {
-   "id": 906,
+   "id": 997,
    "image": "pecas/rocha_pequena-ametista.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -31178,7 +33221,7 @@
    }
   },
   {
-   "id": 907,
+   "id": 998,
    "image": "pecas/rocha_pequena-topazio.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -31241,7 +33284,7 @@
    }
   },
   {
-   "id": 908,
+   "id": 999,
    "image": "pecas/rocha_pequena-diamante.png",
    "imagewidth": 32,
    "imageheight": 30,
@@ -31304,7 +33347,7 @@
    }
   },
   {
-   "id": 909,
+   "id": 1000,
    "image": "pecas/rocha_grande-ametista.png",
    "imagewidth": 68,
    "imageheight": 88,
@@ -31367,7 +33410,7 @@
    }
   },
   {
-   "id": 910,
+   "id": 1001,
    "image": "pecas/rocha_grande-topazio.png",
    "imagewidth": 68,
    "imageheight": 88,
@@ -31430,7 +33473,7 @@
    }
   },
   {
-   "id": 911,
+   "id": 1002,
    "image": "pecas/rocha_grande-diamante.png",
    "imagewidth": 68,
    "imageheight": 88,
@@ -31493,7 +33536,7 @@
    }
   },
   {
-   "id": 912,
+   "id": 1003,
    "image": "pecas/rochedo.png",
    "imagewidth": 76,
    "imageheight": 110,
@@ -31551,7 +33594,7 @@
    }
   },
   {
-   "id": 913,
+   "id": 1004,
    "image": "pecas/roda-d-agua.png",
    "imagewidth": 224,
    "imageheight": 242,
@@ -31609,7 +33652,7 @@
    }
   },
   {
-   "id": 914,
+   "id": 1005,
    "image": "pecas/rucula.png",
    "imagewidth": 60,
    "imageheight": 102,
@@ -31627,7 +33670,7 @@
    ]
   },
   {
-   "id": 915,
+   "id": 1006,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -31650,7 +33693,7 @@
    ]
   },
   {
-   "id": 916,
+   "id": 1007,
    "image": "pecas/abobrinha_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -31673,7 +33716,7 @@
    ]
   },
   {
-   "id": 917,
+   "id": 1008,
    "image": "pecas/rucula_jovem.png",
    "imagewidth": 38,
    "imageheight": 32,
@@ -31696,7 +33739,7 @@
    ]
   },
   {
-   "id": 918,
+   "id": 1009,
    "image": "pecas/rucula.png",
    "imagewidth": 60,
    "imageheight": 102,
@@ -31719,7 +33762,7 @@
    ]
   },
   {
-   "id": 919,
+   "id": 1010,
    "image": "pecas/salsa.png",
    "imagewidth": 54,
    "imageheight": 88,
@@ -31737,7 +33780,7 @@
    ]
   },
   {
-   "id": 920,
+   "id": 1011,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -31760,7 +33803,7 @@
    ]
   },
   {
-   "id": 921,
+   "id": 1012,
    "image": "pecas/abobrinha_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -31783,7 +33826,7 @@
    ]
   },
   {
-   "id": 922,
+   "id": 1013,
    "image": "pecas/salsa_jovem.png",
    "imagewidth": 34,
    "imageheight": 38,
@@ -31806,7 +33849,7 @@
    ]
   },
   {
-   "id": 923,
+   "id": 1014,
    "image": "pecas/salsa.png",
    "imagewidth": 54,
    "imageheight": 88,
@@ -31829,7 +33872,7 @@
    ]
   },
   {
-   "id": 924,
+   "id": 1015,
    "image": "pecas/semente-mao.png",
    "imagewidth": 6,
    "imageheight": 8,
@@ -31887,7 +33930,7 @@
    }
   },
   {
-   "id": 925,
+   "id": 1016,
    "image": "pecas/silo.png",
    "imagewidth": 160,
    "imageheight": 314,
@@ -31945,7 +33988,7 @@
    }
   },
   {
-   "id": 926,
+   "id": 1017,
    "image": "pecas/sino-de-vento.png",
    "imagewidth": 60,
    "imageheight": 122,
@@ -32003,7 +34046,7 @@
    }
   },
   {
-   "id": 927,
+   "id": 1018,
    "image": "pecas/soja.png",
    "imagewidth": 48,
    "imageheight": 80,
@@ -32021,7 +34064,7 @@
    ]
   },
   {
-   "id": 928,
+   "id": 1019,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -32044,7 +34087,7 @@
    ]
   },
   {
-   "id": 929,
+   "id": 1020,
    "image": "pecas/jilo_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -32067,7 +34110,7 @@
    ]
   },
   {
-   "id": 930,
+   "id": 1021,
    "image": "pecas/soja_jovem.png",
    "imagewidth": 32,
    "imageheight": 54,
@@ -32090,7 +34133,7 @@
    ]
   },
   {
-   "id": 931,
+   "id": 1022,
    "image": "pecas/soja_flor.png",
    "imagewidth": 44,
    "imageheight": 80,
@@ -32113,7 +34156,7 @@
    ]
   },
   {
-   "id": 932,
+   "id": 1023,
    "image": "pecas/soja.png",
    "imagewidth": 48,
    "imageheight": 80,
@@ -32136,7 +34179,7 @@
    ]
   },
   {
-   "id": 933,
+   "id": 1024,
    "image": "pecas/sorgo.png",
    "imagewidth": 54,
    "imageheight": 120,
@@ -32154,7 +34197,7 @@
    ]
   },
   {
-   "id": 934,
+   "id": 1025,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -32177,7 +34220,7 @@
    ]
   },
   {
-   "id": 935,
+   "id": 1026,
    "image": "pecas/arroz_broto.png",
    "imagewidth": 16,
    "imageheight": 28,
@@ -32200,7 +34243,7 @@
    ]
   },
   {
-   "id": 936,
+   "id": 1027,
    "image": "pecas/sorgo_jovem.png",
    "imagewidth": 36,
    "imageheight": 48,
@@ -32223,7 +34266,7 @@
    ]
   },
   {
-   "id": 937,
+   "id": 1028,
    "image": "pecas/sorgo_espiga.png",
    "imagewidth": 54,
    "imageheight": 96,
@@ -32246,7 +34289,7 @@
    ]
   },
   {
-   "id": 938,
+   "id": 1029,
    "image": "pecas/sorgo.png",
    "imagewidth": 54,
    "imageheight": 120,
@@ -32269,7 +34312,7 @@
    ]
   },
   {
-   "id": 939,
+   "id": 1030,
    "image": "pecas/taioba.png",
    "imagewidth": 70,
    "imageheight": 120,
@@ -32287,7 +34330,7 @@
    ]
   },
   {
-   "id": 940,
+   "id": 1031,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -32310,7 +34353,7 @@
    ]
   },
   {
-   "id": 941,
+   "id": 1032,
    "image": "pecas/taioba_broto.png",
    "imagewidth": 14,
    "imageheight": 36,
@@ -32333,7 +34376,7 @@
    ]
   },
   {
-   "id": 942,
+   "id": 1033,
    "image": "pecas/taioba_jovem.png",
    "imagewidth": 48,
    "imageheight": 60,
@@ -32356,7 +34399,7 @@
    ]
   },
   {
-   "id": 943,
+   "id": 1034,
    "image": "pecas/taioba_crescida.png",
    "imagewidth": 58,
    "imageheight": 92,
@@ -32379,7 +34422,7 @@
    ]
   },
   {
-   "id": 944,
+   "id": 1035,
    "image": "pecas/taioba.png",
    "imagewidth": 70,
    "imageheight": 120,
@@ -32402,7 +34445,7 @@
    ]
   },
   {
-   "id": 945,
+   "id": 1036,
    "image": "pecas/tapete-de-fuxico.png",
    "imagewidth": 88,
    "imageheight": 48,
@@ -32460,7 +34503,7 @@
    }
   },
   {
-   "id": 946,
+   "id": 1037,
    "image": "pecas/termometro.png",
    "imagewidth": 30,
    "imageheight": 72,
@@ -32518,7 +34561,7 @@
    }
   },
   {
-   "id": 947,
+   "id": 1038,
    "image": "pecas/tocha.png",
    "imagewidth": 34,
    "imageheight": 118,
@@ -32576,7 +34619,7 @@
    }
   },
   {
-   "id": 948,
+   "id": 1039,
    "image": "pecas/toco.png",
    "imagewidth": 42,
    "imageheight": 42,
@@ -32634,7 +34677,7 @@
    }
   },
   {
-   "id": 949,
+   "id": 1040,
    "image": "pecas/toco_muda.png",
    "imagewidth": 44,
    "imageheight": 132,
@@ -32697,7 +34740,7 @@
    }
   },
   {
-   "id": 950,
+   "id": 1041,
    "image": "pecas/toco_muda-pinheiro.png",
    "imagewidth": 44,
    "imageheight": 136,
@@ -32760,7 +34803,7 @@
    }
   },
   {
-   "id": 951,
+   "id": 1042,
    "image": "pecas/tomate.png",
    "imagewidth": 36,
    "imageheight": 96,
@@ -32778,7 +34821,7 @@
    ]
   },
   {
-   "id": 952,
+   "id": 1043,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -32801,7 +34844,7 @@
    ]
   },
   {
-   "id": 953,
+   "id": 1044,
    "image": "pecas/abobrinha_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -32824,7 +34867,7 @@
    ]
   },
   {
-   "id": 954,
+   "id": 1045,
    "image": "pecas/tomate_jovem.png",
    "imagewidth": 18,
    "imageheight": 28,
@@ -32847,7 +34890,7 @@
    ]
   },
   {
-   "id": 955,
+   "id": 1046,
    "image": "pecas/tomate_flor.png",
    "imagewidth": 34,
    "imageheight": 92,
@@ -32870,7 +34913,7 @@
    ]
   },
   {
-   "id": 956,
+   "id": 1047,
    "image": "pecas/tomate_verde.png",
    "imagewidth": 36,
    "imageheight": 96,
@@ -32893,7 +34936,7 @@
    ]
   },
   {
-   "id": 957,
+   "id": 1048,
    "image": "pecas/tomate.png",
    "imagewidth": 36,
    "imageheight": 96,
@@ -32916,7 +34959,7 @@
    ]
   },
   {
-   "id": 958,
+   "id": 1049,
    "image": "pecas/tora.png",
    "imagewidth": 26,
    "imageheight": 38,
@@ -32974,7 +35017,7 @@
    }
   },
   {
-   "id": 959,
+   "id": 1050,
    "image": "pecas/torre.png",
    "imagewidth": 304,
    "imageheight": 732,
@@ -33032,7 +35075,7 @@
    }
   },
   {
-   "id": 960,
+   "id": 1051,
    "image": "pecas/torre.png",
    "imagewidth": 304,
    "imageheight": 732,
@@ -33095,7 +35138,7 @@
    }
   },
   {
-   "id": 961,
+   "id": 1052,
    "image": "pecas/torre_ruina.png",
    "imagewidth": 264,
    "imageheight": 608,
@@ -33158,7 +35201,7 @@
    }
   },
   {
-   "id": 962,
+   "id": 1053,
    "image": "pecas/trigo.png",
    "imagewidth": 56,
    "imageheight": 104,
@@ -33176,7 +35219,7 @@
    ]
   },
   {
-   "id": 963,
+   "id": 1054,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -33199,7 +35242,7 @@
    ]
   },
   {
-   "id": 964,
+   "id": 1055,
    "image": "pecas/arroz_broto.png",
    "imagewidth": 16,
    "imageheight": 28,
@@ -33222,7 +35265,7 @@
    ]
   },
   {
-   "id": 965,
+   "id": 1056,
    "image": "pecas/trigo_jovem.png",
    "imagewidth": 36,
    "imageheight": 46,
@@ -33245,7 +35288,7 @@
    ]
   },
   {
-   "id": 966,
+   "id": 1057,
    "image": "pecas/trigo_espiga.png",
    "imagewidth": 56,
    "imageheight": 92,
@@ -33268,7 +35311,7 @@
    ]
   },
   {
-   "id": 967,
+   "id": 1058,
    "image": "pecas/trigo.png",
    "imagewidth": 56,
    "imageheight": 104,
@@ -33291,7 +35334,7 @@
    ]
   },
   {
-   "id": 968,
+   "id": 1059,
    "image": "pecas/tufo.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -33309,7 +35352,7 @@
    ]
   },
   {
-   "id": 969,
+   "id": 1060,
    "image": "pecas/tufo_p.png",
    "imagewidth": 10,
    "imageheight": 18,
@@ -33332,7 +35375,7 @@
    ]
   },
   {
-   "id": 970,
+   "id": 1061,
    "image": "pecas/tufo.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -33355,7 +35398,7 @@
    ]
   },
   {
-   "id": 971,
+   "id": 1062,
    "image": "pecas/tufo_g.png",
    "imagewidth": 24,
    "imageheight": 34,
@@ -33378,7 +35421,7 @@
    ]
   },
   {
-   "id": 972,
+   "id": 1063,
    "image": "pecas/tufo_capim.png",
    "imagewidth": 14,
    "imageheight": 28,
@@ -33401,7 +35444,7 @@
    ]
   },
   {
-   "id": 973,
+   "id": 1064,
    "image": "pecas/tufo_flor.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -33424,7 +35467,7 @@
    ]
   },
   {
-   "id": 974,
+   "id": 1065,
    "image": "pecas/tufo_ralo.png",
    "imagewidth": 14,
    "imageheight": 18,
@@ -33447,7 +35490,7 @@
    ]
   },
   {
-   "id": 975,
+   "id": 1066,
    "image": "pecas/vagem.png",
    "imagewidth": 46,
    "imageheight": 110,
@@ -33465,7 +35508,7 @@
    ]
   },
   {
-   "id": 976,
+   "id": 1067,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -33488,7 +35531,7 @@
    ]
   },
   {
-   "id": 977,
+   "id": 1068,
    "image": "pecas/abobrinha_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -33511,7 +35554,7 @@
    ]
   },
   {
-   "id": 978,
+   "id": 1069,
    "image": "pecas/vagem_jovem.png",
    "imagewidth": 42,
    "imageheight": 68,
@@ -33534,7 +35577,7 @@
    ]
   },
   {
-   "id": 979,
+   "id": 1070,
    "image": "pecas/vagem_flor.png",
    "imagewidth": 44,
    "imageheight": 110,
@@ -33557,7 +35600,7 @@
    ]
   },
   {
-   "id": 980,
+   "id": 1071,
    "image": "pecas/vagem.png",
    "imagewidth": 46,
    "imageheight": 110,
@@ -33580,7 +35623,7 @@
    ]
   },
   {
-   "id": 981,
+   "id": 1072,
    "image": "pecas/varal-de-roupas.png",
    "imagewidth": 102,
    "imageheight": 140,
@@ -33638,7 +35681,7 @@
    }
   },
   {
-   "id": 982,
+   "id": 1073,
    "image": "pecas/vaso-de-flor.png",
    "imagewidth": 48,
    "imageheight": 100,
@@ -33696,7 +35739,7 @@
    }
   },
   {
-   "id": 983,
+   "id": 1074,
    "image": "pecas/venda.png",
    "imagewidth": 352,
    "imageheight": 388,
@@ -33754,7 +35797,7 @@
    }
   },
   {
-   "id": 984,
+   "id": 1075,
    "image": "pecas/viola-caipira.png",
    "imagewidth": 54,
    "imageheight": 144,
@@ -33812,7 +35855,7 @@
    }
   },
   {
-   "id": 985,
+   "id": 1076,
    "image": "pecas/viveiro-passaro-bicando.png",
    "imagewidth": 20,
    "imageheight": 24,
@@ -33830,7 +35873,7 @@
    ]
   },
   {
-   "id": 986,
+   "id": 1077,
    "image": "pecas/viveiro-passaro-pousado.png",
    "imagewidth": 20,
    "imageheight": 24,
@@ -33848,7 +35891,7 @@
    ]
   },
   {
-   "id": 987,
+   "id": 1078,
    "image": "pecas/viveiro-passaro-saltando.png",
    "imagewidth": 20,
    "imageheight": 28,
@@ -33866,7 +35909,7 @@
    ]
   },
   {
-   "id": 988,
+   "id": 1079,
    "image": "pecas/viveiro.png",
    "imagewidth": 142,
    "imageheight": 152,
@@ -33924,7 +35967,7 @@
    }
   },
   {
-   "id": 989,
+   "id": 1080,
    "image": "pecas/viveiro.png",
    "imagewidth": 142,
    "imageheight": 152,
@@ -33987,7 +36030,7 @@
    }
   },
   {
-   "id": 990,
+   "id": 1081,
    "image": "pecas/viveiro_consertado.png",
    "imagewidth": 140,
    "imageheight": 146,
@@ -34050,7 +36093,7 @@
    }
   },
   {
-   "id": 991,
+   "id": 1082,
    "image": "pecas/zona-mina-agulhas-baixas.png",
    "imagewidth": 30,
    "imageheight": 50,
@@ -34068,7 +36111,7 @@
    ]
   },
   {
-   "id": 992,
+   "id": 1083,
    "image": "pecas/zona-mina-agulhas.png",
    "imagewidth": 48,
    "imageheight": 78,
@@ -34086,7 +36129,7 @@
    ]
   },
   {
-   "id": 993,
+   "id": 1084,
    "image": "pecas/zona-mina-ametista-baixo.png",
    "imagewidth": 32,
    "imageheight": 46,
@@ -34104,7 +36147,7 @@
    ]
   },
   {
-   "id": 994,
+   "id": 1085,
    "image": "pecas/zona-mina-ametista.png",
    "imagewidth": 50,
    "imageheight": 88,
@@ -34122,7 +36165,7 @@
    ]
   },
   {
-   "id": 995,
+   "id": 1086,
    "image": "pecas/zona-mina-cacamba-frente.png",
    "imagewidth": 78,
    "imageheight": 82,
@@ -34140,7 +36183,7 @@
    ]
   },
   {
-   "id": 996,
+   "id": 1087,
    "image": "pecas/zona-mina-crista.png",
    "imagewidth": 118,
    "imageheight": 250,
@@ -34158,7 +36201,7 @@
    ]
   },
   {
-   "id": 997,
+   "id": 1088,
    "image": "pecas/zona-mina-diamante-baixo.png",
    "imagewidth": 32,
    "imageheight": 46,
@@ -34176,7 +36219,7 @@
    ]
   },
   {
-   "id": 998,
+   "id": 1089,
    "image": "pecas/zona-mina-diamante.png",
    "imagewidth": 50,
    "imageheight": 88,
@@ -34194,7 +36237,7 @@
    ]
   },
   {
-   "id": 999,
+   "id": 1090,
    "image": "pecas/zona-mina-lajes.png",
    "imagewidth": 108,
    "imageheight": 206,
@@ -34212,7 +36255,7 @@
    ]
   },
   {
-   "id": 1000,
+   "id": 1091,
    "image": "pecas/zona-mina-topazio-baixo.png",
    "imagewidth": 32,
    "imageheight": 46,
@@ -34230,7 +36273,7 @@
    ]
   },
   {
-   "id": 1001,
+   "id": 1092,
    "image": "pecas/zona-mina-topazio.png",
    "imagewidth": 50,
    "imageheight": 88,
@@ -34248,7 +36291,7 @@
    ]
   },
   {
-   "id": 1002,
+   "id": 1093,
    "image": "pecas/zona-mina-trilhos.png",
    "imagewidth": 90,
    "imageheight": 54,
@@ -34266,7 +36309,7 @@
    ]
   },
   {
-   "id": 1003,
+   "id": 1094,
    "image": "pecas/zona-sitio-argila.png",
    "imagewidth": 28,
    "imageheight": 42,
@@ -34284,7 +36327,7 @@
    ]
   },
   {
-   "id": 1004,
+   "id": 1095,
    "image": "pecas/zona-sitio-cogumelo.png",
    "imagewidth": 28,
    "imageheight": 40,
@@ -34302,7 +36345,7 @@
    ]
   },
   {
-   "id": 1005,
+   "id": 1096,
    "image": "pecas/zona-sitio-pequi.png",
    "imagewidth": 24,
    "imageheight": 40,
@@ -34320,7 +36363,7 @@
    ]
   },
   {
-   "id": 1006,
+   "id": 1097,
    "image": "pecas/zona-sitio-pinhao.png",
    "imagewidth": 22,
    "imageheight": 40,
