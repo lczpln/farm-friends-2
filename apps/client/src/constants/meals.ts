@@ -37,6 +37,16 @@ export const MEAL_SHOW = {
   emptyMs: 250,
 } as const
 
+/** What a meal is heard by, one's own and others': every map loads them. */
+export const MEAL_SOUNDS = [
+  SOUND.toolTaken,
+  SOUND.bite,
+  SOUND.mouthful,
+  SOUND.xpIn,
+  SOUND.itemIn,
+  SOUND.denied,
+] as const
+
 /** Small puffs of the pan's steam a bowl, a plate or a jar goes in, each once. */
 export const MEAL_PUFF = {
   ...PAN_STEAM,

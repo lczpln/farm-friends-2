@@ -57,6 +57,9 @@ import { Player } from '../entities/Player'
 import { SHOP_TEXT } from '../constants/shop'
 import { EFFECT } from '../constants/effects'
 import { createBagView } from '../farm/bagViews'
+import { mapMeals } from '../farm/mapMeals'
+import type { MealTime } from '../farm/MealTime'
+import { swallowInRoom } from '../farm/swallow'
 import { GearSwitch } from '../fishing/GearSwitch'
 import { WorkEffects } from '../farm/WorkEffects'
 import { SceneHorses, whistleOf } from '../horses/SceneHorses'
@@ -149,6 +152,7 @@ export class TrailScene extends Phaser.Scene {
   private villagePin!: VillagePin
   private bag!: BagPanel
   private gear!: GearSwitch
+  private meals?: MealTime
   private gifts!: GiftFlow
   private toast!: Toast
   private occlusion!: OcclusionFade
@@ -191,6 +195,7 @@ export class TrailScene extends Phaser.Scene {
     this.leaving = false
     this.asking = false
     this.walker = undefined
+    this.meals = undefined
     this.loading = new MapLoading(this, data?.splash)
     void this.connect()
   }
@@ -424,6 +429,8 @@ export class TrailScene extends Phaser.Scene {
       [
         createBagView(this.store.doc, {
           equip: (id) => this.gear.equip(id),
+          eat: (dish, quality) => this.meals?.eat(dish, quality),
+          now: () => this.store.now(),
           onLockedSeed: (level, seedId) => this.toast.show(SHOP_TEXT.plantLocked(level), seedId),
           whistle: whistleOf(() => this.horses),
         }),
@@ -497,6 +504,7 @@ export class TrailScene extends Phaser.Scene {
       callback: () => {
         this.hud.updateEnergy(this.store.now())
         this.hud.updateTheftNews(this.store.now())
+        this.meals?.refresh()
       },
     })
 
@@ -518,6 +526,20 @@ export class TrailScene extends Phaser.Scene {
       bag: this.bag,
       map: this.map,
       area: MAP_ID.trail,
+    })
+    this.meals = mapMeals({
+      scene: this,
+      map: this.map,
+      swallow: swallowInRoom(room, this.store),
+      store: this.store,
+      player: this.player,
+      walker,
+      audio: this.audio,
+      hud: this.hud,
+      bag: this.bag,
+      toast: this.toast,
+      horses: this.horses,
+      isBusy: () => this.leaving,
     })
     this.gateOpening = new GateOpening(
       this,
@@ -614,7 +636,7 @@ export class TrailScene extends Phaser.Scene {
   }
 
   private step(deltaMs: number): void {
-    this.walker!.update(deltaMs)
+    this.walker!.update(deltaMs, this.meals?.isEating)
     this.gateOpening.update()
     this.culling.update()
     this.remote.update()
@@ -667,7 +689,7 @@ export class TrailScene extends Phaser.Scene {
 
   /** A tap opens bubbles where it landed, "walk" first; a drag that panned is not a tap. */
   private onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
-    if (this.pan.consumedGesture || this.startsOnUi(over)) return
+    if (this.meals?.isEating || this.pan.consumedGesture || this.startsOnUi(over)) return
     this.gateOpening.cancel()
     if (this.bag.isOpen) {
       this.bag.close()
@@ -695,6 +717,7 @@ export class TrailScene extends Phaser.Scene {
   }
 
   private openNearest(): void {
+    if (this.meals?.isEating) return
     this.gateOpening.cancel()
     const target = this.interactions.nearest(this.player.position)
     if (target) this.openBubbles(target)

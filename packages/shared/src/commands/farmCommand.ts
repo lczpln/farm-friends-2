@@ -322,7 +322,7 @@ export type PlayerCommand =
   | MilkCommand
   | MoveCommand
   | { type: typeof FARM_COMMAND.readBuild; startedAt: number }
-  | { type: typeof FARM_COMMAND.comerFornada; product: DishId; quality: number }
+  | EatCommand
   | { type: typeof FARM_COMMAND.assar; product: OvenProduct }
   | { type: typeof FARM_COMMAND.retirarFornada }
   | { type: typeof FARM_COMMAND.cozinhar; product: StoveProduct }
@@ -361,15 +361,26 @@ export function isCellCommand(command: FarmCommand): command is CellTargetComman
   )
 }
 
-/** What a visiting friend may do on someone's farm (#405), on their own doc: fish its water and change rod or bait. */
-export type VisitorCommand = CastCommand | ReelCommand | EquipGearCommand
+/** Eating a dish from the Bolsa. It is done anywhere (Lucas 2026-12-29). */
+export interface EatCommand {
+  type: typeof FARM_COMMAND.comerFornada
+  product: DishId
+  quality: number
+}
+
+/**
+ * What a player may do on their own doc off their farm (#405), a friend's farm included: fish its water, change rod or
+ * bait and eat.
+ */
+export type VisitorCommand = CastCommand | ReelCommand | EquipGearCommand | EatCommand
+
+/** What only touches what the player carries: no map, and nothing going on there, has a say in it. */
+export function isOwnThingsCommand(command: FarmCommand): command is EquipGearCommand | EatCommand {
+  return command.type === FARM_COMMAND.equipFishingGear || command.type === FARM_COMMAND.comerFornada
+}
 
 export function isVisitorCommand(command: FarmCommand): command is VisitorCommand {
-  return (
-    command.type === FARM_COMMAND.cast ||
-    command.type === FARM_COMMAND.reel ||
-    command.type === FARM_COMMAND.equipFishingGear
-  )
+  return command.type === FARM_COMMAND.cast || command.type === FARM_COMMAND.reel || isOwnThingsCommand(command)
 }
 
 /** The longest item id a message may carry (ids are short slugs). */

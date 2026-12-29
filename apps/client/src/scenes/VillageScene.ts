@@ -83,6 +83,9 @@ import { Player } from '../entities/Player'
 import { heldToolsKey } from '../entities/heldTools'
 import { SHOP_TEXT } from '../constants/shop'
 import { createBagView } from '../farm/bagViews'
+import { mapMeals } from '../farm/mapMeals'
+import type { MealTime } from '../farm/MealTime'
+import { swallowInRoom } from '../farm/swallow'
 import { GearSwitch } from '../fishing/GearSwitch'
 import { SceneHorses, whistleOf } from '../horses/SceneHorses'
 import { GuilhermeStable } from '../village/GuilhermeStable'
@@ -196,6 +199,7 @@ export class VillageScene extends Phaser.Scene {
   private trailPin: TrailPin | undefined
   private bag!: BagPanel
   private gear!: GearSwitch
+  private meals?: MealTime
   private gifts!: GiftFlow
   private occlusion!: OcclusionFade
   private grass!: GrassBends
@@ -261,6 +265,7 @@ export class VillageScene extends Phaser.Scene {
     // Phaser restarts a scene on the same object: the last visit's buildings are gone.
     this.homes.clear()
     this.walker = undefined
+    this.meals = undefined
     const tiled = this.cache.tilemap.get(VILLAGE_MAP_KEY).data as TiledMap
     this.map = loadTiledMap(tiled)
     const tileset = new GroundTileset(this.cache.json.get(GROUND_TILESET_INFO_KEY) as GroundTilesetData)
@@ -460,6 +465,8 @@ export class VillageScene extends Phaser.Scene {
       [
         createBagView(this.store.doc, {
           equip: (id) => this.gear.equip(id),
+          eat: (dish, quality) => this.meals?.eat(dish, quality),
+          now: () => this.store.now(),
           onLockedSeed: (level, seedId) => this.toast.show(SHOP_TEXT.plantLocked(level), seedId),
           whistle: whistleOf(() => this.horses),
         }),
@@ -590,6 +597,7 @@ export class VillageScene extends Phaser.Scene {
         this.hud.updateEnergy(now)
         this.hud.updateTheftNews(now)
         this.carpentry.refresh(now)
+        this.meals?.refresh()
       },
     })
 
@@ -643,6 +651,25 @@ export class VillageScene extends Phaser.Scene {
             },
           })
     const walker = this.walker
+    this.meals = mapMeals({
+      scene: this,
+      map: this.map,
+      swallow: swallowInRoom(room, this.store),
+      store: this.store,
+      player: this.player,
+      walker,
+      audio: this.audio,
+      hud: this.hud,
+      bag: this.bag,
+      toast: this.toast,
+      horses: this.horses,
+      isBusy: () =>
+        this.leaving ||
+        this.talk.isOpen ||
+        this.restoration.showing ||
+        !!this.fountainStory?.showing ||
+        this.levelUp.shownLevel !== null,
+    })
     this.dance = undefined
     this.showDance()
     this.restoration = new VillageRestoration({
@@ -755,7 +782,7 @@ export class VillageScene extends Phaser.Scene {
   }
 
   private step(deltaMs: number): void {
-    this.walker!.update(deltaMs, this.restoration.showing || this.fountainStory?.showing)
+    this.walker!.update(deltaMs, this.restoration.showing || this.fountainStory?.showing || this.meals?.isEating)
     this.farmerPin.update(this.time.now)
     const hidesRoads = this.restoration.showing || this.talk.isOpen || this.fountainStory?.showing
     this.forestPin?.update(this.time.now, hidesRoads)
@@ -779,6 +806,7 @@ export class VillageScene extends Phaser.Scene {
     this.dance?.update(
       this.player.position,
       !hidesRoads &&
+        !this.meals?.isEating &&
         !this.player.isMoving &&
         !this.bag.isOpen &&
         !this.donation.isOpen &&
@@ -828,6 +856,7 @@ export class VillageScene extends Phaser.Scene {
     if (
       this.restoration.showing ||
       this.fountainStory?.showing ||
+      this.meals?.isEating ||
       this.pan.consumedGesture ||
       this.startsOnUi(over) ||
       this.talk.isOpen
@@ -961,7 +990,7 @@ export class VillageScene extends Phaser.Scene {
   }
 
   private openNearest(): void {
-    if (this.restoration.showing) return
+    if (this.restoration.showing || this.meals?.isEating) return
     const target = this.interactions.nearest(this.player.position)
     if (!target || this.answerIfClinicClosed(target)) return
     this.bubbles.show(this.clinic.present(target))

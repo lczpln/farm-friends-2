@@ -124,6 +124,7 @@ import {
   RARE_ID,
   smeltPrice,
   type SmeltResultReply,
+  type EatReply,
   type FishingGearReply,
   type NpcSaidReply,
   type DecorationResultReply,
@@ -218,6 +219,7 @@ import {
   FRIEND_ROUTES,
   startBuild,
   JOB_HELP_MINUTES,
+  BODY_DEED,
   FARM_REFUSAL,
   PLACE_REFUSAL,
   REPUTATION_POINTS,
@@ -6128,6 +6130,66 @@ describe('changing the rod and the bait (Lucas 2026-12-27)', () => {
       await onBank.next()
       expect(doc.fishing.bait).toBeUndefined()
       await river.leave()
+    },
+    TIMEOUT_MS,
+  )
+})
+
+describe('eating anywhere (Lucas 2026-12-29)', () => {
+  const DISH = 'pamonha'
+  const tire = (doc: PlayerDoc) => Object.assign(doc.energy, { current: 5, updatedAt: Date.now() + clockShiftMs })
+  const hungry = async (name: string) => {
+    const player = await newFarmer(`Fome ${name}`, `Roça ${name}`)
+    const doc = store.getPlayer(player.id)!
+    doc.progress.level = 30
+    addItem(doc.inventory, DISH, 2)
+    tire(doc)
+    return { player, doc }
+  }
+  const dishesOf = (doc: PlayerDoc) =>
+    doc.inventory.reduce((sum, { itemId, qty }) => sum + (itemId === DISH ? qty : 0), 0)
+
+  it.each(PLACES)(
+    'feeds the player wherever they are: %s',
+    async (area) => {
+      const { player, doc } = await hungry(area.slice(0, 6).replace('-', ' '))
+      buildEverything(doc)
+      if (SEAT_PATH[area] !== FARM_ROOM_JOIN_PATH) doc.location = { ...doc.location, mapId: area }
+      if (area === MAP_ID.brejo) atLowTide(doc)
+      // The tide may have moved the clock on, and rested them.
+      tire(doc)
+      const game = await openGame(player.cookie)
+      const answers = inbox<EatReply>(game, FARM_MSG.eaten)
+      game.send(FARM_MSG.eat, { product: DISH, quality: 0 })
+      const fed = await answers.next()
+      expect(fed.refusal).toBeUndefined()
+      expect(fed.doc.energy.current).toBeGreaterThan(5)
+      expect(dishesOf(doc)).toBe(1)
+      // The wait between meals is the player's, wherever they go.
+      game.send(FARM_MSG.eat, { product: DISH, quality: 0 })
+      expect((await answers.next()).refusal).toBe(FARM_REFUSAL.satisfied)
+      expect(dishesOf(doc)).toBe(1)
+      await game.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    "feeds a visitor from their own Bolsa on a friend's farm, and the owner sees it",
+    async () => {
+      const { player, doc } = await hungry('visita')
+      const { player: owner, doc: ownerDoc } = await hungry('da casa')
+      const home = await openGame(owner.cookie)
+      const seen = inbox<DeedNotice>(home, FARM_MSG.deed)
+      const visit = await openGame(player.cookie, ownerDoc.farm.name)
+      const applied = inbox<AppliedCommand>(visit, FARM_MSG.applied)
+      visit.send(FARM_MSG.command, { seq: 1, command: { type: 'comerFornada', product: DISH, quality: 0 } })
+      await applied.next()
+      expect(await seen.next()).toMatchObject({ action: BODY_DEED.eat, itemId: DISH, sessionId: visit.sessionId })
+      expect(dishesOf(doc)).toBe(1)
+      expect(dishesOf(ownerDoc)).toBe(2)
+      await visit.leave()
+      await home.leave()
     },
     TIMEOUT_MS,
   )

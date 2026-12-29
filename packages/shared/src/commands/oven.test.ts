@@ -215,7 +215,7 @@ describe('wood oven', () => {
     expect(eatDish(loaded, 'tomate-seco', 3, ready)).toBeNull()
     expect(loaded.lastMeal).toBe('tomate-seco')
   })
-  it('keeps all three commands owner-only and requires proximity for loading and pickup', () => {
+  it('lets a visitor only eat, and requires proximity for loading and pickup', () => {
     const map = { pieces: [{ piece: 'forno_quebrada', position: { x: 5, y: 5 } }] } as unknown as GameMap
     const product = 'broa-de-milho'
     for (const quality of [-1, 0.5, 4, undefined, '3'])
@@ -228,7 +228,7 @@ describe('wood oven', () => {
       { type: 'comerFornada', product, quality: 0 },
     ] as const) {
       expect(parsePlayerCommand(command)).toEqual(command)
-      expect(isVisitorCommand(command)).toBe(false)
+      expect(isVisitorCommand(command)).toBe(command.type === 'comerFornada')
       expect(checkPlace(map, { x: 5, y: 7 }, command)).toBeNull()
       expect(checkPlace(map, { x: 6, y: 15 }, command)).toBe(command.type === 'comerFornada' ? null : 'too-far')
     }
