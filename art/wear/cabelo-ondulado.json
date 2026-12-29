@@ -1,0 +1,17 @@
+{
+ "id": "cabelo-ondulado",
+ "label": "Cabelo ondulado",
+ "slot": "hair",
+ "layer": 4,
+ "slots": [
+  "cabelo-ondulado-lados",
+  "cabelo-ondulado-b",
+  "cabelo-ondulado"
+ ],
+ "colors": {
+  "cabelo-ondulado-lados": "@cabelo",
+  "cabelo-ondulado-b": "@cabelo",
+  "cabelo-ondulado": "@cabelo"
+ },
+ "note": "A piece of Guilherme (Lucas 2026-12-29, drawn from the real Guilherme; art/models/guilherme.py), reusable by players once the wardrobe unlocks (it then needs its `-chapeu` item, as it stands over a hat). Full and wavy, swept up and to his left."
+}

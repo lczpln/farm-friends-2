@@ -815,7 +815,7 @@
     "bands": 2,
     "outline": false
    },
-   "barba-rala-*": {
+   "barbicha-*": {
     "material": "plain",
     "values": {
      "amplitude": 0,
@@ -847,9 +847,34 @@
     "bands": 1,
     "outline": false
    },
-   "barba-rala-a-*": {
+   "barbicha-b-*": {
+    "values": {
+     "brightness": -0.12
+    }
+   },
+   "barbicha-m-*": {
     "values": {
      "brightness": 0.02
+    }
+   },
+   "barbicha": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0.1,
+     "brightness": -0.1
+    },
+    "light": {
+     "contrast": 0.95,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 4
+   },
+   "cabelo-ondulado*": {
+    "values": {
+     "brightness": -0.07
     }
    }
   },
@@ -922,14 +947,46 @@
        "bigode-a-e",
        "cavanhaque-a-e",
        "bigode-b-e",
-       "cavanhaque-b-e",
-       "barba-rala-a-e"
+       "cavanhaque-b-e"
       ],
       "size": [
        2,
        3
       ],
       "from": "face.bigode"
+     },
+     {
+      "at": "face.bigode-e",
+      "cell": [
+       "face.bigode-e-x",
+       "face.bigode-e-y"
+      ],
+      "slots": [
+       "barbicha-a-e",
+       "barbicha-b-e"
+      ],
+      "size": [
+       2,
+       3
+      ],
+      "from": "face.bigode",
+      "aside": 0.75
+     },
+     {
+      "at": "face.bigode-e",
+      "cell": [
+       "face.bigode-e-x",
+       "face.bigode-e-y"
+      ],
+      "slots": [
+       "barbicha-m-e"
+      ],
+      "size": [
+       2,
+       3
+      ],
+      "from": "face.bigode",
+      "aside": 0.62
      },
      {
       "at": "face.bigode-e",
@@ -1027,14 +1084,46 @@
        "bigode-a-d",
        "cavanhaque-a-d",
        "bigode-b-d",
-       "cavanhaque-b-d",
-       "barba-rala-a-d"
+       "cavanhaque-b-d"
       ],
       "size": [
        2,
        3
       ],
       "from": "face.bigode"
+     },
+     {
+      "at": "face.bigode-d",
+      "cell": [
+       "face.bigode-d-x",
+       "face.bigode-d-y"
+      ],
+      "slots": [
+       "barbicha-a-d",
+       "barbicha-b-d"
+      ],
+      "size": [
+       2,
+       3
+      ],
+      "from": "face.bigode",
+      "aside": 0.75
+     },
+     {
+      "at": "face.bigode-d",
+      "cell": [
+       "face.bigode-d-x",
+       "face.bigode-d-y"
+      ],
+      "slots": [
+       "barbicha-m-d"
+      ],
+      "size": [
+       2,
+       3
+      ],
+      "from": "face.bigode",
+      "aside": 0.62
      },
      {
       "at": "face.bigode-d",
@@ -1072,7 +1161,8 @@
      {
       "at": "face.bigode",
       "slots": [
-       "cavanhaque"
+       "cavanhaque",
+       "barbicha"
       ],
       "aside": [
        0.65,
@@ -2152,7 +2242,8 @@
   "cabelo-wilso",
   "jaleco-wilso",
   "flanela",
-  "barba-rala",
+  "cabelo-ondulado",
+  "barbicha",
   "sobrancelhas"
  ],
  "variants": {

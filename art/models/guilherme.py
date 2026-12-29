@@ -1,6 +1,7 @@
 """Guilherme's own pieces (Lucas 2026-12-29: drawn from the real Guilherme), on the man's body: a flannel worn open at the
-neck over a black T-shirt with its sleeves down to the wrists, a thin beard along the jaw and a soft smile. He thinks he
-is a horse, but looks like anybody (Lucas): nothing of him is a joke. Like the other villagers' wear, reusable by players later. personagem.py builds them with the body.
+neck over a black T-shirt with its sleeves down to the wrists, full wavy hair swept to the side, a thin moustache and a
+goatee. He thinks he is a horse, but looks like anybody (Lucas): nothing of him is a joke. Like the other villagers' wear,
+reusable by players later. personagem.py builds them with the body.
 """
 import math
 
@@ -9,8 +10,8 @@ import bpy
 from mathutils import Vector
 
 import costura
-from cabeca import HEAD_R, HEAD_Z, SIDES, cell_marks, on_head
-from cabelos import BEARD_BACK_Y, Cut, cut_where, skull
+from cabeca import SIDES, cell_marks, face_y, on_head
+from cabelos import Cut, combed, hairline, hang, level, on_jaw
 from rig import bind, capsule, ellipsoid, link
 
 # the plaid of a sleeve: how far apart its bands go round the arm (units), and how high a band and its white thread are
@@ -20,8 +21,9 @@ SLEEVE_RUNG = (0.0, 0.062, 0.12)
 OPEN_LOW_Z = 1.5
 OPEN_HALF_WIDTH = 0.125
 
-# half a closed mouth, from the middle outwards: its corner is its highest part, a soft smile
-SMILE = ("....", "..a.", "aa..")
+# half a goatee, from the nose outwards: a thin moustache (a) a little wider than the mouth (m), the tuft under the lip and
+# the chin (b)
+GOATEE = ("aaa.", "mm..", "b...", "bbb.", "bb..")
 # a brow low over the eye: its inner end never the higher, which would read as fear
 BROW = (".bbb",)
 
@@ -64,26 +66,45 @@ def flannel(arm, b, bones, arm_top, cloth):
     bind(link("flanela.camiseta", opening, "flanela-camiseta"), arm, "spine")
 
 
-def jaw_line(x):
-    """The height the short beard starts at: only the edge of the jaw, thinner up to the sideburns."""
-    if abs(x) < 0.5:
-        return -0.7
-    return -0.7 + 0.79 * min(1, (abs(x) - 0.5) / 0.46)
-
-
-def short_beard(arm, places):
-    cut = Cut(arm, "barba-rala")
-    shell = skull(cut.id(), cut.slot(), 48, 40)
-    middle = Vector((0, 0, HEAD_Z))
-    for v in shell.data.vertices:
-        v.co = middle + (v.co - middle) * 1.035
-    cut.add(cut_where(shell, lambda x, y, z: y < BEARD_BACK_Y - 0.2 and z < jaw_line(x)))
+def goatee(arm, places):
+    """A thin moustache and a goatee, the cheeks and the jaw clean; and the brows."""
+    cut = Cut(arm, "barbicha")
+    # seen from the side: its marks lie on the face's front, so there it is these
+    for sx in (1, -1):
+        cut.strand([on_jaw(0, -0.36, 0.06), on_jaw(sx * 0.22, -0.37, 0.07), on_jaw(sx * 0.34, -0.42, 0.06)], 0.09, 0.09, tip=0.9, root=0.85, n=10)
+    cut.strand([on_jaw(0, -0.60, 0.05), on_jaw(0, -0.78, 0.10), hang(0, -0.74, -0.92)], 0.36, 0.11, tip=0.7, root=0.6, n=8)
     for side, _ in SIDES:
-        for name, place, rows, first in (("barba-rala", "bigode", SMILE, (1, 0)), ("sobrancelhas", "olho", BROW, (1, 2))):
+        for name, place, rows, first in (("barbicha", "bigode", GOATEE, (1, 0)), ("sobrancelhas", "olho", BROW, (1, 2))):
             for mesh in cell_marks(places[f"{place}-{side}"], side, name, rows, first):
                 on_head(mesh, arm)
 
 
+def wavy_hair(arm):
+    """Full and wavy, over the ears: swept up off the forehead and over to his left, highest where it turns."""
+    c = Cut(arm, "cabelo-ondulado")
+    c.cap(1.05, line=hairline(0.62, 0.16, -0.14, -0.46))
+    # the sides and the nape: short waves lying over the ears, in two rows. Each: its part, how far down the skull it starts,
+    # and its ends (degrees from the face, height)
+    rows = (("b", 0.45, ((78, -0.12), (104, -0.26), (130, -0.40), (156, -0.48), (180, -0.50))),
+            ("", 0.2, ((66, 0.22), (90, 0.10), (118, 0.0), (148, -0.06), (180, -0.08))))
+    for part, start, ends in rows:
+        for around, low in ends:
+            for side in (1, -1) if around < 180 else (1,):
+                path = combed((0, 0.05, 1), level(side * around, low), (start, (start + 1) / 2, 1.0), (1.10, 1.07, 1.04))
+                x, y, z = path[1]
+                path[1] = (x * 1.08, y * 1.08, z)
+                c.strand(path, 0.24, 0.2, part, tip=0.55, root=0.6)
+    # the top: locks from the hairline (x, z) up by rise, turning over to his left and back
+    for i, (x, z, rise) in enumerate(((-0.62, 0.50, 0.10), (-0.38, 0.62, 0.20), (-0.12, 0.66, 0.23), (0.14, 0.64, 0.20), (0.40, 0.54, 0.10))):
+        brow = face_y(x, z)
+        c.strand([(x, brow - 0.02, z), (x - 0.04, brow - 0.16, z + 0.26), (x + 0.20, brow * 0.70 - 0.05, 1.04 + rise), (x + 0.46, 0.05, 1.02 + rise * 0.7), (min(0.80, x + 0.62), 0.55, 0.72)],
+                 0.21, 0.19, "b" if i % 2 else "", tip=0.4, root=0.75, n=16)
+    # the front lock falls over to his left temple
+    c.strand([(-0.30, face_y(-0.30, 0.66) - 0.06, 0.70), (0.10, face_y(0.1, 0.72) - 0.18, 0.92), (0.52, face_y(0.52, 0.6) - 0.16, 0.82), (0.86, -0.42, 0.42), (0.98, -0.18, 0.10)],
+             0.19, 0.17, "", tip=0.3, root=0.5, n=16)
+
+
 def guilherme(arm, b, bones, places, arm_top, cloth):
     flannel(arm, b, bones, arm_top, cloth)
-    short_beard(arm, places)
+    goatee(arm, places)
+    wavy_hair(arm)

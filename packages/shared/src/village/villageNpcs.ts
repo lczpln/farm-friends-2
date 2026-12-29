@@ -51,7 +51,7 @@ export const UNCLE_LOOK: CharacterLook = {
   ],
 }
 
-/** Guilherme, drawn from the pictures Lucas sent: a thin beard, and a plaid flannel over black. He looks like anybody. */
+/** Guilherme, drawn from the pictures Lucas sent: wavy hair, a goatee and a plaid flannel over black. He looks like anybody. */
 const GUILHERME_LOOK: CharacterLook = {
   body: 'homem',
   wearing: [
@@ -59,9 +59,9 @@ const GUILHERME_LOOK: CharacterLook = {
     { item: 'calca' },
     { item: 'camisa-xadrez', variant: 'flanela' },
     { item: 'flanela' },
-    { item: 'cabelo-repartido' },
+    { item: 'cabelo-ondulado' },
     { item: 'sobrancelhas' },
-    { item: 'barba-rala' },
+    { item: 'barbicha' },
   ],
 }
 
