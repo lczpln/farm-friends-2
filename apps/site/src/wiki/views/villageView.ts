@@ -20,7 +20,7 @@ export function villageSection(): HTMLElement {
       bullets([VILLAGE.hours(facts.openHour, facts.closeHour)]),
       heading3(VILLAGE.ordersTitle, 'cesta'),
       bullets([
-        VILLAGE.orders(facts.ordersPerDay, facts.orders.dayStartHour),
+        VILLAGE.orders(facts.orders.perDay, facts.orders.dayStartHour),
         VILLAGE.ordersPay(times(facts.orders.payFactor)),
         VILLAGE.ordersXp(percent(facts.orders.xpLevelShare)),
         VILLAGE.ordersWho,

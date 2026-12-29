@@ -7,7 +7,6 @@ import {
   GIFT,
   GOLDEN_BOOK,
   INVENTORY,
-  ORDER_NPCS,
   ORDERS,
   REPUTATION_DRIFT,
   REPUTATION_MAX,
@@ -35,7 +34,6 @@ export const villageFacts = {
   closeHour: VILLAGE_CLOSE_MINUTE / MINUTES_PER_HOUR,
   stallRatio: STALL_PRICE_RATIO,
   orders: ORDERS,
-  ordersPerDay: ORDER_NPCS.length,
   reputation: {
     max: REPUTATION_MAX,
     points: REPUTATION_POINTS,

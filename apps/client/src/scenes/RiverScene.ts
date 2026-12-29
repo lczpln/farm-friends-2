@@ -2,7 +2,6 @@ import { TidalPath } from '../world/brejo/TidalPath'
 import { fireflyBank, landscape, cutThreshold, marshWater, deckRise, type Place } from '../world/brejo/land'
 import { ClinicVisit } from '../world/brejo/ClinicVisit'
 import { indoors } from '../world/brejo/Clinic'
-import { wilsoVoice } from '../world/brejo/Wilso'
 import { weatherKindOf } from '../world/weatherLook'
 import { ROOM_LAYER } from '../constants/interiors'
 import {
@@ -39,7 +38,7 @@ import { isNightMinute, musicAt } from '../audio/PlaceSoundscape'
 import { GameAudio } from '../audio/GameAudio'
 import { WeatherSounds } from '../audio/WeatherSounds'
 import { GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
-import { BREJO_MUSIC, RIVER_MUSIC, SOUND } from '../constants/audio'
+import { BREJO_MUSIC, ORDER_VOICE, RIVER_MUSIC, SOUND } from '../constants/audio'
 import { BRIDGE_PIECES } from '../constants/depth'
 import { FARM_REFRESH_MS } from '../constants/farm'
 
@@ -406,7 +405,7 @@ export class RiverScene extends Phaser.Scene {
     this.weather.onLightning((distance) => this.weatherSounds.thunder(distance))
     this.audio.load([
       ...TRAIL_UI_SOUNDS,
-      ...(clinic ? [wilsoVoice.id, SOUND.doorClose, SOUND.coin, ...ACUPUNCTURE_SOUNDS] : []),
+      ...(clinic ? [ORDER_VOICE.wilso.id, SOUND.doorClose, SOUND.coin, ...ACUPUNCTURE_SOUNDS] : []),
       ...(marsh ? [SOUND.harvest, 'canto_sapo'] : []),
       SOUND.bobberSplash,
       ...WeatherSounds.soundIds(),

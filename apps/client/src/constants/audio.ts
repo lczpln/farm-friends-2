@@ -1,4 +1,4 @@
-import type { VillageNpcId } from '@ff2/shared'
+import type { OrderNpc, VillageNpcId } from '@ff2/shared'
 
 /** Sounds from audio/ (chirp), exported by `pnpm audio:export` with a manifest (docs/audio/sound-map.md). */
 export const AUDIO_PATH = 'assets/'
@@ -213,6 +213,12 @@ export const VILLAGE_NPC_VOICE: Readonly<Record<VillageNpcId, { id: string; semi
   cedinho: { id: NPC_VOICE.uncle, semitones: 0 },
   // His father's voice, younger and in more of a hurry.
   guilherme: { id: NPC_VOICE.uncle, semitones: 4, speed: 2 ** (HIGH_VOICE_PITCH / SEMITONES_PER_OCTAVE) },
+}
+
+/** Who thanks for an order: the village's people and Wilso, who sounds a little higher than Tio Cedinho. */
+export const ORDER_VOICE: Readonly<Record<OrderNpc, { id: string; semitones: number; speed?: number }>> = {
+  ...VILLAGE_NPC_VOICE,
+  wilso: { ...VILLAGE_NPC_VOICE.cedinho, semitones: 2 },
 }
 
 /**

@@ -109,6 +109,7 @@ import {
   VILLAGE_DOC_KEY,
   goldenTierOf,
   ORDER_REFUSAL,
+  ORDERS,
   orderXp,
   type OrdersReply,
   VILLAGE_MSG,
@@ -3497,8 +3498,7 @@ describe('village rooms', () => {
       const replies = inbox<OrdersReply>(atGate, VILLAGE_MSG.orders)
       atGate.send(VILLAGE_MSG.readOrders)
       const { list } = (await replies.next()).doc.orders
-      expect(list.length).toBeGreaterThanOrEqual(2)
-      expect(list.length).toBeLessThanOrEqual(3)
+      expect(list).toHaveLength(ORDERS.perDay)
       // Read again: the same orders until 05:00.
       atGate.send(VILLAGE_MSG.readOrders)
       expect((await replies.next()).doc.orders.list).toEqual(list)

@@ -553,9 +553,9 @@ export const VILLAGE = {
   ordersXp: (share: string): string =>
     `Entregar encomendas também rende XP: ${share} do total do seu nível. Quem entrega todo dia sobe de nível mais rápido.`,
   ordersWho:
-    'A Tia Lurdinha pede colheitas; a Dona Cida pede pedra, lenha e, para quem já explora a mina, minério; o Tio Cedinho pede lenha e peixes da sua fazenda.',
+    'A Tia Lurdinha pede colheitas. A Dona Cida pede pedra, lenha e, para quem já explora a mina, minério. O Tio Cedinho pede lenha, feijão e milho. A Ana pede peixes da sua fazenda e milho para isca. O Guilherme pede capim, cenoura e grãos para os cavalos. O Wilso pede ervas e raízes, e cogumelo se a sua fazenda for da Mata.',
   ordersSeed: (level: number): string =>
-    `A partir do nível ${level}, encomendas de pedra, lenha, minério e peixe também dão uma semente rara como recompensa.`,
+    `A partir do nível ${level}, encomendas de pedra, lenha, capim, cogumelo, minério e peixe também dão uma semente rara como recompensa.`,
   lettersTitle: 'Correio',
   letters: {
     round: 'O Danilo passa à meia-noite e deixa as cartas no correio da fazenda. Bandeirinha levantada é carta nova.',
