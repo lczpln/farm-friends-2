@@ -546,8 +546,8 @@ export const VILLAGE = {
   hours: (open: number, close: number): string =>
     `As lojas da vila abrem às ${open}h e fecham às ${close}h. Os murais e a caixa de doações funcionam a qualquer hora.`,
   ordersTitle: 'Mural de encomendas',
-  orders: (min: number, max: number, hour: number): string =>
-    `Todo dia, às ${hour}h, o mural da vila traz ${min} ou ${max} pedidos novos — sempre de itens que você já consegue produzir. Você pode entregar a qualquer hora.`,
+  orders: (count: number, hour: number): string =>
+    `Todo dia, às ${hour}h, o mural da vila traz ${count} pedidos novos — sempre de itens que você já consegue produzir. Você pode entregar a qualquer hora.`,
   ordersPay: (factor: string): string =>
     `Cada encomenda paga ${factor} o valor do Danilo. Vale conferir o mural antes de mandar tudo para o caixote.`,
   ordersXp: (share: string): string =>

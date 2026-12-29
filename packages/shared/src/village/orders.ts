@@ -23,13 +23,13 @@ import { BRAZIL_UTC_OFFSET_MS, brazilDayFrom, isBrazilNight } from '../time/braz
 import { VILLAGE_NPC, type VillageNpcId } from './villageNpcs'
 
 /**
- * The village's order board (#194): each board day (from 05:00 Brasília) a player finds 2 or 3 orders, one per NPC,
+ * The village's order board (#194): each board day (from 05:00 Brasília) a player finds 3 orders, one per NPC,
  * each for one item they can produce at their Nível. An order pays ORDERS.payFactor x the box's plain price of what it
  * asks; the day's orders together stay within ORDERS.dayIncomeShare of a DAY at the player's Nível. Drawn with the
  * server's dice the first time the board is read on a new day; delivered at any hour, lowest stars first.
  */
 
-/** Who posts orders and what each of them asks for. */
+/** Who posts orders, one each every day (Lucas 2026-12-29: always 3). */
 export const ORDER_NPCS = [VILLAGE_NPC.lurdinha, VILLAGE_NPC.cida, VILLAGE_NPC.cedinho] as const
 export type OrderNpc = (typeof ORDER_NPCS)[number]
 
@@ -130,18 +130,13 @@ export function orderBudget(level: number): number {
   return dayIncomeAt(level) * ORDERS.dayIncomeShare
 }
 
-/** Draws a board day's orders: 2 or 3 NPCs, each asking one affordable item in as many units as their share allows. */
+/** Draws a board day's orders: every NPC, in any order, asking one affordable item in as many units as their share allows. */
 export function drawOrders(doc: PlayerDoc, random: () => number, night = false, rain = false): VillageOrder[] {
-  const { min, max } = ORDERS.perDay
-  const count = min + Math.floor(random() * (max - min + 1))
-  const share = orderBudget(doc.progress.level) / count
-  const npcs = shuffled(ORDER_NPCS, random).slice(0, count)
-  // If both post orders, leave wood to Cedinho when he cannot ask for a fish.
-  const fish = npcs.includes(VILLAGE_NPC.cedinho) ? catchableFish(doc, night, rain) : []
-  const reserveWood =
-    npcs.includes(VILLAGE_NPC.cedinho) &&
-    npcs.includes(VILLAGE_NPC.cida) &&
-    !fish.some((id) => orderPay(id, 1) <= share)
+  const share = orderBudget(doc.progress.level) / ORDER_NPCS.length
+  const npcs = shuffled(ORDER_NPCS, random)
+  const fish = catchableFish(doc, night, rain)
+  // Leave wood to Cedinho when he cannot ask for a fish.
+  const reserveWood = !fish.some((id) => orderPay(id, 1) <= share)
   const orders: VillageOrder[] = []
   for (const npc of npcs) {
     // Two NPCs never ask for the same item on one day (Dona Cida and Tio Cedinho both burn firewood).

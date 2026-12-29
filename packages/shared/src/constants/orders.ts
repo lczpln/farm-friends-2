@@ -1,11 +1,9 @@
 /**
  * The village's order board (#194, Lucas 2026-12-14; docs/design/village.md "Procura-se"): every Brasília day from
- * 05:00 each player finds 2 or 3 orders on the `mural`, one per NPC, each for one item they can produce at their
+ * 05:00 each player finds 3 orders on the `mural` (Lucas 2026-12-29), one per NPC, each for one item they can produce at their
  * Nível. Delivered at any hour; unmet ones just vanish at 05:00.
  */
 export const ORDERS = {
-  /** Orders a day: drawn between these, both included. */
-  perDay: { min: 2, max: 3 },
   /** An order pays this many times the shipping box's price of what it asks for (plain quality). */
   payFactor: 1.5,
   /** The day's orders together pay at most this share of a day's income at the player's Nível (DAY). */

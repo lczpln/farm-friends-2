@@ -17,6 +17,7 @@ import {
   drawOrders,
   earnsExtra,
   nextOrdersAt,
+  ORDER_NPCS,
   ORDER_REFUSAL,
   orderBudget,
   orderDay,
@@ -62,12 +63,11 @@ describe('the DAY of a Nível', () => {
 })
 
 describe('the village order board', () => {
-  it('posts 2 or 3 orders a day, one per NPC, within a quarter of the DAY at every Nível', () => {
-    const counts = new Set<number>()
+  it('posts 3 orders a day, one per NPC, within a quarter of the DAY at every Nível', () => {
     for (const level of [1, 3, 8, 15, 24, 36]) {
       for (let seed = 1; seed <= 40; seed++) {
         const orders = drawOrders(player(level), dice(seed))
-        counts.add(orders.length)
+        expect(orders).toHaveLength(ORDER_NPCS.length)
         expect(new Set(orders.map((order) => order.npc)).size).toBe(orders.length)
         expect(new Set(orders.map((order) => order.itemId)).size).toBe(orders.length)
         const total = orders.reduce((sum, order) => sum + order.pay, 0)
@@ -78,7 +78,6 @@ describe('the village order board', () => {
         }
       }
     }
-    expect([...counts].sort()).toEqual([2, 3])
   })
 
   it('asks only what the player can produce: crops of their Nível, and no fish on a farm without water', () => {
@@ -139,7 +138,7 @@ describe('the village order board', () => {
         const doc = player(level, biome)
         for (let seed = 1; seed <= 100; seed++) {
           const orders = drawOrders(doc, seededRandom(seed), false, true)
-          expect([2, 3]).toContain(orders.length)
+          expect(orders).toHaveLength(ORDER_NPCS.length)
           expect(new Set(orders.map((o) => o.itemId)).size).toBe(orders.length)
         }
       }
