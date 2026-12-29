@@ -6,6 +6,7 @@ import { CEDINHO } from './cedinhoLines'
 import { GUILHERME_LINES } from './guilhermeLines'
 import { LURDINHA } from './lurdinhaLines'
 import { nextInTurn } from './nextInTurn'
+import type { OrderNpc } from './orders'
 import type { VillageNpcId } from './villageNpcs'
 
 export const REPAIR_FINISH_LINES = [
@@ -132,20 +133,26 @@ export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
  * The note an NPC leaves on the mural for a delivery while the village sleeps (19h-5h, Lucas 2026-12-17): the pay is
  * already there, they fetch the goods early. As short as ORDER_LINES.
  */
-export const ORDER_NOTES: Readonly<Record<'lurdinha' | 'cida' | 'cedinho', readonly string[]>> = {
+export const ORDER_NOTES: Readonly<Record<OrderNpc, readonly string[]>> = {
   lurdinha: ['Passo cedinho. Já jantou?'],
   cida: ['Passo cedo pra buscar.'],
   cedinho: ['Passo cedo. Tem café?'],
+  ana: ['Passo cedinho pra buscar!'],
+  guilherme: ['Passo trotando cedinho!'],
+  wilso: ['Passo cedo. Dorme bem, viu?'],
 }
 
 /**
  * What an NPC says when a player delivers their order on the board (#194): one drawn at random by the room. It is
  * written on the delivered ticket itself (Lucas 2026-12-24), so a line thanks in two short rows at most.
  */
-export const ORDER_LINES: Readonly<Record<'lurdinha' | 'cida' | 'cedinho', readonly string[]>> = {
+export const ORDER_LINES: Readonly<Record<OrderNpc, readonly string[]>> = {
   lurdinha: ['Que capricho, meu bem!', 'Coisa boa da terra!', 'Fresquinho, de primeira!'],
   cida: ['Isso mesmo!', 'Trabalho bem feito.', 'Valeu! Tá aqui o combinado.'],
   cedinho: ['Trabalha que nem o tio, sô!', 'Que capricho, uai!', 'Ô, chegou na hora!'],
+  ana: ['Mão boa, hein?', 'Eita, que beleza!', 'Chegou na hora certa!'],
+  guilherme: ['Iiirrrí! Valeu, bicho!', 'A tropa agradece, bicho!', 'O Robson sentiu o cheiro!'],
+  wilso: ['Equilíbrio perfeito!', 'Que cheirinho bom, hein?', 'A natureza caprichou!'],
 }
 
 /**

@@ -252,6 +252,16 @@ export const REPAIR_USE_TEXT = {
   spout: (hour: number): string => `Liga todo dia às ${hour}h.`,
 } as const
 
+/** Ingredients a recipe takes more than one of whose plural is not the name and an s. */
+const PLURAL_NAMES: Readonly<Partial<Record<string, string>>> = {
+  'Cará-do-ar': 'Carás-do-ar',
+  'Ervilha seca': 'Ervilhas secas',
+  'Feijão-de-corda': 'Feijões-de-corda',
+  'Grão-de-bico': 'Grãos-de-bico',
+  'Ora-pro-nóbis': 'Ora-pro-nóbis',
+  Pimentão: 'Pimentões',
+}
+
 /** Cooking, on the kitchen's stove and in the yard's oven. */
 export const COOKING = {
   intro:
@@ -269,12 +279,11 @@ export const COOKING = {
     'Milho-pipoca não serve no lugar do milho.',
   ],
   /** Before the link to the fish and how rare each one is. */
-  fish: 'Onde a receita pede peixe comum, qualquer peixe de raridade comum serve, e o mais barato vai primeiro. Os incomuns e os raros nunca vão para a panela. Veja a raridade de cada um em ',
+  fish: 'Onde a receita pede peixe comum, qualquer peixe de raridade comum serve, e o mais barato vai primeiro. Os incomuns e os raros nunca entram no lugar dele. Veja a raridade de cada um em ',
   starsTitle: 'Pratos com estrelas',
   stars: [
     'Ingredientes com estrelas aumentam o preço de venda do prato, mas não mudam a energia que ele recupera.',
-    'No fogão, o ingrediente com menos estrelas decide as estrelas do prato. Os que têm menos estrelas são usados primeiro.',
-    'No forno, todos os ingredientes do prato precisam ter a mesma qualidade.',
+    'O ingrediente com menos estrelas decide as estrelas do prato, no fogão e no forno. Os que têm menos estrelas são usados primeiro.',
   ],
   eatTitle: 'Como comer',
   eat: `Na sua fazenda, abra a Bolsa e toque em Comer. Se a energia estiver cheia, o prato fica na Bolsa. Depois de comer, espere ${MEAL_WAIT_HOURS} horas para comer de novo, mesmo que escolha outro prato. Toque no ícone do prato abaixo da barra de energia para ver a Saciedade, o tempo que falta.`,
@@ -284,7 +293,8 @@ export const COOKING = {
   /** What people call any row of the tables. */
   search: 'prato receita',
   commonFish: (units: number): string => (units === 1 ? 'Peixe comum' : 'Peixes comuns'),
-  ingredient: (name: string, units: number): string => (units === 1 ? name : name.replace(/m$/, 'n') + 's'),
+  ingredient: (name: string, units: number): string =>
+    units === 1 ? name : (PLURAL_NAMES[name] ?? name.replace(/m$/, 'n') + 's'),
 } as const
 
 export const DECORATE = {

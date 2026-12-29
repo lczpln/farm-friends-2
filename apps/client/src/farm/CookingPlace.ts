@@ -1,10 +1,12 @@
 import {
   dishOf,
   FARM_REFUSAL,
+  panLoadOf,
   type CookingDish,
   type DishId,
   type FarmCommand,
   type ItemStack,
+  type Recipe,
   type XpGain,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
@@ -109,9 +111,10 @@ export abstract class CookingPlace {
     else if (!refusal) this.comingOut = product
   }
 
-  /** Puts a dish on with these units of the Bolsa. False when they are no longer there. */
-  protected start(command: CookCommand, load: readonly ItemStack[]): boolean {
+  /** Puts a dish on with what the Bolsa holds now, as the server sees it. False when something is no longer there. */
+  protected start(command: CookCommand, { ingredients }: Pick<Recipe, 'ingredients'>): boolean {
     const { session, ui, scene } = this.parts
+    const load = panLoadOf(session.store.doc.inventory, ingredients)?.taken ?? []
     if (session.run(command).refusal) {
       ui.audio.play(SOUND.denied)
       ui.toast.show(COOKING_TEXT.changed, load[0]?.itemId)

@@ -1,0 +1,62 @@
+{
+ "id": "panqueca-de-espinafre",
+ "label": "Panqueca de espinafre",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@folha-clara+2",
+   "B": "@folha-clara+3",
+   "C": "@palha+3",
+   "D": "@folha-3",
+   "E": "@folha+1",
+   "F": "@folha",
+   "G": "@folha+2",
+   "H": "@palha+2",
+   "I": "@grama+3",
+   "J": "@palha+1",
+   "K": "@pinho",
+   "L": "@folha-clara+1",
+   "M": "@terra-4",
+   "N": "@algodao-1",
+   "O": "@algodao"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "........................AAB.....",
+   "............CCCCCCCCCCCDDBABA...",
+   "......BAEDCCCFGCCCCCCFGHHDAAA...",
+   "...EEEEBADCCCCCCCFGCHHHHHDAAA...",
+   "...EIIEAAEDDHHHHHHHHHJHHDAAAA...",
+   "..EIKKIEAAAADJHDDJHDDDHJDLLLL...",
+   "..EIKKIEAAADDDDDDDDDMDJDMMMM....",
+   "...EIIELLDDCCCCCCCCCDDDBABABA...",
+   "...MMMMMDCCCCCCCFGCCCHDABABAAA..",
+   "...EEBADCCCFGCCCCCHFGHHDAAAAAA..",
+   "..EIIEBADCCHHCCHHHHJHHDAAAAAAA..",
+   ".EIKKIEAEDDJHHHJHHHDHJDAAELALL..",
+   ".EIKKIEEAAADJDDDDDDDJDMMMMMMLL..",
+   "..IKKILALLLLDDDDCCCCDDDDABABMM..",
+   ".MEIMMMMMMMDCCCCCCCCCCCHDABEBMN.",
+   ".OMMEEABABDCCCFGCCCCCCFGHDAAEMN.",
+   ".OMEIIEABADCCCCCCCFGHHHHHDAAAMN.",
+   ".OMIKKIAAAADDHHHHHHHHJHHDAAAAMN.",
+   "..EIKKIEAAAADJHDDJHDDDHJDLLLEM..",
+   "..EIKKIEAALALDJDLDJDLDJDLLLLM...",
+   "...EIIELELLLLLDLLLDELLDMMMMM....",
+   "...EEEELLLLLLMMMMMMMMMMNNNN.....",
+   ".......MMMMMMNONONNNNNNNN.......",
+   "...........NNNNNNNNNN...........",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

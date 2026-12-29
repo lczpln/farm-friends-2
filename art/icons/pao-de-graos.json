@@ -1,0 +1,59 @@
+{
+ "id": "pao-de-graos",
+ "label": "Pão de grãos",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@madeira",
+   "B": "@algodao+2",
+   "C": "@palha+2",
+   "D": "@madeira-1",
+   "E": "@madeira+1",
+   "F": "@madeira-escura-3",
+   "G": "@madeira-2",
+   "H": "@madeira-escura-1",
+   "I": "@palha+1",
+   "J": "@madeira-3",
+   "K": "@palha+3",
+   "L": "@madeira-4"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..........AAAAAABCDDDD..........",
+   "........AAEAAABCAFABCDDG........",
+   "......AEAEHAAAAFAAAAFDDBCG......",
+   ".....AEAEAEIAAAAAAADDDDDFGG.....",
+   "....AAAEAEAHIAAAAABCDDDDIHGJ....",
+   "....AAEABCAAKIAAADDFDDIIHGGJ....",
+   "...AAAAAAFAAHKIAAADIIIKHGGGJJ...",
+   "...AAAAAAAAABCKIIIIKKKHGGGGJJ...",
+   "..AAABCAAAAAAFKKIIKKHHGGGGJBCJ..",
+   "..AAAAFAAAAIIIHKKKIHDGGGGJJJFJ..",
+   "..DAAAAAAIIKKKKHKKKIGGGGGJJJJJ..",
+   "..DDADAHIHKHHKHHHHKBCGGGJBCJJJ..",
+   "..DDDDDDHDHDDHDDGGHHFIGJJJFJJJ..",
+   "...DDBCDDDDDDDDGGGGGHHHJJJJJJ...",
+   "...DDDFDDDBCGGGGGGGGJJJJJJJJJ...",
+   "....GGDGDGGFGGGBCGGJJJJJJJJJ....",
+   "....GGGGGGGGGGGGFJJJJBCJJJJJ....",
+   ".....JJJJJBCJJJLLLLLLLFLLLL.....",
+   "......LLLJLFLLLLLLLLLLLLLL......",
+   "........LLLLLLLLLLLLLLLL........",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

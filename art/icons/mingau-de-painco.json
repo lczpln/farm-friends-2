@@ -1,0 +1,61 @@
+{
+ "id": "mingau-de-painco",
+ "label": "Mingau de painço",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@madeira+2",
+   "B": "@madeira+1",
+   "C": "@madeira",
+   "D": "@madeira+3",
+   "E": "@madeira-1",
+   "F": "@agua+3",
+   "G": "@milho",
+   "H": "@milho+2",
+   "I": "@milho+1",
+   "J": "@milho+3",
+   "K": "@agua+2",
+   "L": "@agua+1",
+   "M": "@agua-1",
+   "N": "@agua"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "............................AB..",
+   "...........................ABC..",
+   "..........................DACE..",
+   "..........................ABE...",
+   ".........................ABE....",
+   "........................AACE....",
+   "..........FFFFFFFFFFFF.AACE.....",
+   ".......FFFFFGGGGGGGGFFFABE......",
+   ".....FFFGCCCCCCCCHGHGHABCFF.....",
+   "...FFFGCCAGIGGGACCCIGAACEGFFF...",
+   "..FFJICCAGJCCCCIHACCHABEHGHGFF..",
+   "..FFIGCCGGCCIGCCGGCCGBEGGGGGFF..",
+   "..KKIJCCAJIACJCCIJCCIJIJIHGHLL..",
+   "..KKGHGCCAGIGICCGACIGIGIGGGGLL..",
+   "..KKKKJIJCCCCCCIJIJIHGJIJGLLLM..",
+   "...LLKKKHGIGIGIGIGIGGGIGLLLMM...",
+   "...LLLLKKKKKIJIHGHGJKKLLLMMMM...",
+   "....LLLLNNKKKKKKKKKKKKMMMMMM....",
+   "....LNNNNNNNNMMMMMMMMMMMMMMM....",
+   ".....NNNNNNNMMMMMMMMMMMMMMM.....",
+   "......NNNNNMMMMMMMMMMMMMMM......",
+   ".......NNNMMMMMMMMMMMMMMM.......",
+   ".........MMMMMMMMMMMMMM.........",
+   "..........NNMMMMMMMMMM..........",
+   "...........NNNNMMMMMM...........",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

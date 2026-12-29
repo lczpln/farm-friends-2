@@ -75,6 +75,7 @@ import {
   orderDay,
   ORDER_LINES,
   ORDER_NOTES,
+  type OrderNpc,
   isDonationAmount,
   isNearPiece,
   isVillageNpcId,
@@ -599,7 +600,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       return
     }
     this.deps.store.markPlayerDirty(doc.id)
-    const npc = doc.orders.list[index]!.npc as keyof typeof ORDER_LINES
+    const npc = doc.orders.list[index]!.npc as OrderNpc
     // While the village sleeps the NPC is in bed: they leave a note on the mural instead of a word.
     const note = !isVillageOpen(brazilMinuteOfDay(now))
     const lines = note ? ORDER_NOTES[npc] : ORDER_LINES[npc]

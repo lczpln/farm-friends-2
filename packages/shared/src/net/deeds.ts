@@ -67,6 +67,8 @@ export type ThingDeedAction = (typeof THING_DEED)[keyof typeof THING_DEED]
 export const BODY_DEED = {
   /** The whistle that brings their horse (#888). */
   whistle: 'whistle',
+  /** A dish eaten, turned to whoever is watching. */
+  eat: 'eat',
 } as const
 export type BodyDeedAction = (typeof BODY_DEED)[keyof typeof BODY_DEED]
 
@@ -111,6 +113,8 @@ export interface ThingDeed extends DoneAt {
 export interface BodyDeed extends DoneAt {
   action: BodyDeedAction
   pieceId?: undefined
+  /** What they eat. */
+  itemId?: string
 }
 
 /** One thing done. How much it gave is the doer's own to know. */
