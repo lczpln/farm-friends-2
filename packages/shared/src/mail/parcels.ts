@@ -11,7 +11,7 @@ import type { ReadMail } from './readMail'
 
 /**
  * Everything ordered from an NPC comes in the mailbox when the village opens (Lucas 2026-12-27): Ana's rods and baits,
- * Dona Cida's tools and the bars she smelted. A new kind of order is one more queue here, never a way of its own.
+ * Dona Cida's tools, crafts and the bars she smelted. A new kind of order is one more queue here, never a way of its own.
  */
 
 /** Puts what each NPC owes in one envelope per day it was ordered on; returns how many envelopes came. */
@@ -22,11 +22,12 @@ export function deliverParcels(doc: PlayerDoc, now: EpochMs): number {
   const tools = forge.orders.filter(isDue).map(({ tool, tier, day }): Parcel => ({ itemId: tool, qty: 1, day, tier }))
   const envelopes =
     putInMailbox(doc, VILLAGE_NPC.ana, fishing.orders.filter(isDue), now) +
-    putInMailbox(doc, VILLAGE_NPC.cida, [...tools, ...forge.smelts.filter(isDue)], now)
+    putInMailbox(doc, VILLAGE_NPC.cida, [...tools, ...forge.smelts.filter(isDue), ...forge.crafts.filter(isDue)], now)
   if (envelopes === 0) return 0
   fishing.orders = fishing.orders.filter((order) => !isDue(order))
   forge.orders = forge.orders.filter((order) => !isDue(order))
   forge.smelts = forge.smelts.filter((smelt) => !isDue(smelt))
+  forge.crafts = forge.crafts.filter((craft) => !isDue(craft))
   return envelopes
 }
 

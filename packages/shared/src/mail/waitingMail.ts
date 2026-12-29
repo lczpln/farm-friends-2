@@ -25,7 +25,7 @@ export function lettersCameAt(doc: PlayerDoc, round: EpochMs): boolean {
  */
 function mailboxAt(doc: PlayerDoc, ...times: EpochMs[]): Letter[] {
   const { builds, pendingLetters, fishing, forge } = doc
-  if (![builds, pendingLetters, fishing.orders, forge.orders, forge.smelts].some((due) => due.length))
+  if (![builds, pendingLetters, fishing.orders, forge.orders, forge.smelts, forge.crafts].some((due) => due.length))
     return doc.mailbox
   const copy = cloneDoc(doc)
   for (const at of times) bringMail(copy, settleBuilds(copy, at), at)

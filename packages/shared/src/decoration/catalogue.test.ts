@@ -7,14 +7,15 @@ const share: Record<DecorationFamily, number> = {
   Médios: 0.4,
   Grandes: 1.5,
   Sazonais: 0.5,
+  Raras: 0,
   Feira: 0.5,
 }
 
-const regular = DECORATION.filter((piece) => !piece.fairOnly && !piece.season)
+const regular = DECORATION.filter((piece) => !piece.fairOnly && !piece.season && !piece.isRare)
 
 describe('the decoration catalogue (#205)', () => {
   it('keeps every name, Nível and price, including the order of the eight fair pieces', () => {
-    expect(new Set(DECORATION.map((piece) => piece.id)).size).toBe(56)
+    expect(new Set(DECORATION.map((piece) => piece.id)).size).toBe(61)
     expect(DECORATION.map(({ name, nivel, reis }) => [name, nivel, reis])).toEqual([
       ['canteiro de margaridas', 2, 20],
       ['vaso de flor', 3, 40],
@@ -64,6 +65,11 @@ describe('the decoration catalogue (#205)', () => {
       ['guirlanda de porteira', 8, 1200],
       ['estandarte de Reis', 9, 1500],
       ['coroa de ipê', 10, 2500],
+      ['sino de bambu', 1, 0],
+      ['carranca de porteira', 1, 0],
+      ['lampião de cristal', 1, 0],
+      ['ferradura da sorte', 1, 0],
+      ['ninho de joão-de-barro', 1, 0],
       ['galo de barro', 4, 350],
       ['fitas do Bonfim', 5, 450],
       ['boneca de pano', 6, 600],
@@ -143,6 +149,9 @@ describe('the decoration catalogue (#205)', () => {
       'porteira-natal',
       'porteira-folia',
       'porteira-ipe',
+      'porteira-sino',
+      'porteira-ferradura',
+      'porteira-ninho',
       'fitas-do-bonfim',
       'mobile-de-garrafas',
     ])
@@ -170,6 +179,8 @@ describe('the decoration catalogue (#205)', () => {
       'arvore-de-natal',
       'porteira-sao-joao',
       'porteira-natal',
+      'porteira-carranca',
+      'porteira-lampiao',
       'lanterna-de-papel',
     ])
   })

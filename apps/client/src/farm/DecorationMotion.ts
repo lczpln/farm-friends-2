@@ -1,11 +1,18 @@
 import { SOUND } from '../constants/audio'
 import { VaneTurn, WHISTLE } from './Saci'
 import { swaySpeedOf, vaneFrame, weatherKindOf } from '../world/weatherLook'
-import { type PlayerDoc, type SkyReading, type DecorationId, type MapPiece, type Vec2 } from '@ff2/shared'
+import {
+  VISIBLE_RAIN_MM,
+  type PlayerDoc,
+  type SkyReading,
+  type DecorationId,
+  type MapPiece,
+  type Vec2,
+} from '@ff2/shared'
 import type Phaser from 'phaser'
 import { DECOR_TIMING as T, DECOR_AUDIO, WIND_DRIVEN, audibleShare, ipeFrame } from '../constants/decorationMotion'
-import { drawingFrame, GATE_LOOKS, type Beat } from '../constants/gateDecorations'
-import { LAMPS_LIT_FROM, PIECE_LIGHTS } from '../constants/lighting'
+import { GATE_LOOKS, GATE_POSTS_APART, gateFrame, type Beat, type GateLook } from '../constants/gateDecorations'
+import { LAMPS_LIT_FROM, PIECE_LIGHTS, type PieceLight } from '../constants/lighting'
 import { PIECE_LOOPS } from '../constants/motion'
 import type { GameAudio, LevelLoop } from '../audio/GameAudio'
 import type { WorldLighting } from '../world/WorldLighting'
@@ -31,16 +38,26 @@ function strip(texture: Phaser.Textures.Texture, id: string): Strip {
   return { frames, duration }
 }
 /** What the gate wears is drawn whole at each step, so its frames are those of its piece (GATE_LOOKS). */
-function drawnStrip(id: string, beats: readonly Beat[]): Strip {
+function drawnStrip({ piece, onRight }: MapPiece, beats: readonly Beat[]): Strip {
   let duration = 0
-  const frames = beats.map(({ drawing, ms }) => ({ name: drawingFrame(id, drawing), until: (duration += ms) }))
+  const frames = beats.map(({ drawing, ms }) => ({ name: gateFrame(piece, drawing, onRight), until: (duration += ms) }))
   return { frames, duration }
+}
+/** What stands on the right post of the gate lights up over there. */
+function lightsOf({ piece, onRight }: MapPiece): readonly PieceLight[] | undefined {
+  const lights = PIECE_LIGHTS[piece]
+  if (!onRight || !GATE_LOOKS[piece as DecorationId]?.onPost) return lights
+  const { x, y } = GATE_POSTS_APART
+  return lights?.map((light) => ({ ...light, x: light.x + x, y: light.y + y }))
 }
 export class DecorationMotion {
   readonly id: DecorationId
-  private readonly strip: Strip
+  private strip: Strip
   /** What plays while the lamps are lit, where that is another drawing. */
-  private readonly litStrip: Strip | undefined
+  private litStrip: Strip | undefined
+  private readonly look: GateLook | undefined
+  /** The side of the gate the strips are of. */
+  private onRight: boolean | undefined
   private elapsed: number
   /** Rider and seat follow the same exported frame, even after a pause off screen. */
   sway = 0
@@ -59,14 +76,27 @@ export class DecorationMotion {
     readonly indoors = false,
   ) {
     this.id = piece.piece as DecorationId
-    const look = GATE_LOOKS[this.id]
-    this.strip = look ? drawnStrip(this.id, look.day) : strip(image.texture, this.id)
-    this.litStrip = look?.night && drawnStrip(this.id, look.night)
+    this.look = GATE_LOOKS[this.id]
+    this.strip = strip(image.texture, this.id)
+    this.takeSide()
     this.elapsed = Math.random() * this.strip.duration
     if (this.id === 'galo-cata-vento' && !indoors) audio.load([WHISTLE, SOUND.windChime, SOUND.stepEarth])
     const sound = DECOR_AUDIO[this.id]
     if (sound) audio.load([sound])
     this.resetWind()
+  }
+  /** Tied to the other side of the gate, some are other drawings, with their lights over there. */
+  private takeSide() {
+    const { look, piece } = this
+    this.onRight = piece.onRight
+    if (!look) return
+    this.strip = drawnStrip(piece, look.day)
+    this.litStrip = look.night && drawnStrip(piece, look.night)
+    this.putOut()
+  }
+  private putOut() {
+    this.darken?.()
+    this.darken = undefined
   }
   private resetWind() {
     this.windWait = T.chimeMin + Math.random() * T.chimeRange
@@ -112,7 +142,9 @@ export class DecorationMotion {
   ) {
     const { id, image, piece } = this
     const { minute, lamps: shining } = this.lighting.hour
-    const lit = shining >= LAMPS_LIT_FROM
+    if (piece.onRight !== this.onRight) this.takeSide()
+    const isWet = !!sky && sky.rainMm >= VISIBLE_RAIN_MM
+    const lit = shining >= LAMPS_LIT_FROM && (isWet || !this.look?.nightNeedsRain)
     const distance = Math.hypot(listener.x - piece.position.x, listener.y - piece.position.y)
     this.gain = hidden ? 0 : audibleShare(distance)
     if (id === 'galo-de-barro' && this.lastMinute >= 0 && this.lastMinute < T.dawnMinute && minute >= T.dawnMinute)
@@ -154,16 +186,17 @@ export class DecorationMotion {
       }
       if (image.frame.name !== frame) image.setFrame(frame)
     }
-    const lamps = PIECE_LIGHTS[id]
+    const lamps = lightsOf(piece)
     if (!lamps || this.indoors) return
     // WorldLighting clips each pool by its own radius, which can extend beyond the sprite.
-    const shine =
-      !hidden && image.visible && shining > 0 && (id !== 'arvore-de-natal' || image.frame.name.endsWith(' 1'))
+    const shine = !hidden && image.visible && shining > 0 && this.isAlight(image.frame.name)
     if (shine)
       this.darken ??= id === 'fogueira' ? this.lighting.carryBonfire(image) : this.lighting.carryLights(image, lamps)
-    else if (this.darken) {
-      this.darken()
-      this.darken = undefined
-    }
+    else this.putOut()
+  }
+  /** Some go dark for a moment by night: the Christmas tree's lamps, the carranca's eyes. */
+  private isAlight(frame: string): boolean {
+    if (this.id === 'arvore-de-natal') return frame.endsWith(' 1')
+    return !this.look?.nightNeedsRain || frame !== gateFrame(this.id, '', this.onRight)
   }
 }

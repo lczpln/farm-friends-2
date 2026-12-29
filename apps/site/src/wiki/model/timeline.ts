@@ -9,6 +9,8 @@ import {
   BUILD_NAME,
   CHEST_STEPS,
   CROPS,
+  decorationById,
+  FORGE_CRAFTS,
   FORGE_TOOLS,
   FORGE_UPGRADES,
   GARDEN_STEPS,
@@ -98,6 +100,8 @@ function worldUnlocks(level: number): Unlock[] {
   if (level === HORSE_WHISTLE.nivel) out.push({ icon: HORSE_WHISTLE.itemId, label: HORSE_WHISTLE.name })
   if (level === COW_NIVEL) out.push({ icon: 'leite', key: BARN_ANIMAL.vaca, label: UNLOCK.cow })
   if (level === GOAT_NIVEL) out.push({ icon: 'leite-de-cabra', key: BARN_ANIMAL.cabra, label: UNLOCK.goat })
+  for (const { itemId, level: from } of FORGE_CRAFTS)
+    if (from === level) out.push({ icon: itemId, label: UNLOCK.craft(decorationById(itemId).name) })
   for (const offer of FISHING_SHOP) {
     if (offer.nivel === level) out.push({ icon: offer.itemId, label: offer.name })
   }

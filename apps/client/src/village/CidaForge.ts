@@ -35,7 +35,8 @@ import type { Deal } from '../ui/bag/footerDeal'
 import { formatReis } from '../ui/formatReis'
 import type { FlyingIcons, ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
-import { CidaSmelt } from './CidaSmelt'
+import { CidaCrafts } from './CidaCrafts'
+import { CidaSmelt, type CidaSmeltParts } from './CidaSmelt'
 import type { FarmHud } from '../ui/FarmHud'
 
 export interface CidaForgeParts {
@@ -75,6 +76,7 @@ export class CidaForge {
   private readonly view: BagView
   /** The 'Fundir' tab beside 'Forja' (#173). */
   private readonly smelt: CidaSmelt
+  private readonly crafts: CidaCrafts
   private readonly toolOfIcon = new Map<string, ForgeTool>()
   private busy = false
   /** Paid and on the anvil, until it lands in the Bolsa. */
@@ -88,10 +90,12 @@ export class CidaForge {
     this.recipes = this.recipeView()
     this.view = this.forgeView(false)
     this.orderView = this.forgeView(true)
-    this.smelt = new CidaSmelt({
+    const atForge: CidaSmeltParts = {
       ...parts,
       target: (at) => (at === 'board' ? parts.boardOnScreen() : parts.fireOnScreen()),
-    })
+    }
+    this.smelt = new CidaSmelt(atForge)
+    this.crafts = new CidaCrafts(atForge)
     onRoomMessage<RecipeResultReply>(room, VILLAGE_MSG.recipeResult, (reply) => this.onRecipe(reply))
     onRoomMessage<ForgeResultReply>(room, VILLAGE_MSG.forgeResult, (reply) => this.onResult(reply))
     const watch = () => {
@@ -100,7 +104,8 @@ export class CidaForge {
         parts.bag.isShowing(this.view) ||
         parts.bag.isShowing(this.orderView) ||
         parts.bag.isShowing(this.recipes) ||
-        parts.bag.isShowing(this.smelt.view)
+        parts.bag.isShowing(this.smelt.view) ||
+        parts.bag.isShowing(this.crafts.view)
       )
         return
       this.framed = false
@@ -274,10 +279,11 @@ export class CidaForge {
    */
   open(kind: ForgeRequestKind = 'upgrade'): void {
     this.kind = kind
-    this.smelt.setPlace(kind === 'order' ? 'board' : 'anvil')
-    this.parts.bag.open(
-      kind === 'order' ? [this.orderView, this.smelt.view] : [this.view, this.smelt.view, this.recipes],
-    )
+    const place = kind === 'order' ? 'board' : 'anvil'
+    this.smelt.setPlace(place)
+    this.crafts.setPlace(place)
+    const made = [this.smelt.view, this.crafts.view]
+    this.parts.bag.open(kind === 'order' ? [this.orderView, ...made] : [this.view, ...made, this.recipes])
     this.framed = true
     if (kind === 'order') this.parts.frameBoard()
     else this.parts.frameCida()

@@ -9,6 +9,7 @@ import { FARM_REFUSAL, sellItem } from '../farming/plots'
 import { GIFT_REFUSAL, sendGift } from '../social/gifts'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { DECORATION, decorationById, isDecorationId } from './catalogue'
+import { RARE_ID } from '../constants/rares'
 import { FAIR_ROTATION } from '../calendar/gameCalendar'
 import { fairPieceOf } from './availability'
 import { buyFairPiece, buyDecoration, checkBuyDecoration, DECORATION_REFUSAL } from './purchase'
@@ -77,6 +78,7 @@ describe('buying decorations from Tio Cedinho (#280)', () => {
     [DAISIES, 2, 19, true, DECORATION_REFUSAL.coins],
     ['presepio', 10, 2500, true, DECORATION_REFUSAL.season],
     ['galo-de-barro', 4, 350, true, DECORATION_REFUSAL.fairOnly],
+    [RARE_ID.chime, 60, 2500, true, DECORATION_REFUSAL.notForSale],
   ] as const)(
     'refuses %s (level %i, %i réis, at post %s) with %s and takes nothing',
     (id, level, reis, atPost, reason) => {

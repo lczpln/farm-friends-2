@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account/characterLook'
 import { HORSE_GOES_HOME_DAYS, HORSE_ID, HORSE_WHISTLE, HORSES, type HorseId } from '../constants/horses'
+import { HORSESHOE_SWAP, RARE_ID } from '../constants/rares'
 import { DAY_MS } from '../constants/time'
 import { WALK_SPEED_TILES_PER_SECOND } from '../constants/movement'
 import { INVENTORY } from '../constants/inventory'
@@ -24,7 +25,7 @@ import {
   stableHorse,
   waitingPlace,
 } from './horses'
-import { askAtStable, type StableRequest } from './stable'
+import { askAtStable, stableRequestOf, type StableRequest } from './stable'
 import { blowWhistle, whistleBlock } from './whistle'
 
 const brazilAt = (hour: number) => Date.UTC(2026, 11, 29, hour + 3)
@@ -214,5 +215,35 @@ describe('the whistle (#888)', () => {
     stableHorse(doc)
     expect(whistleBlock(doc, MAP_ID.farm)).toBe(HORSE_REFUSAL.horseInStable)
     expect(whistleBlock(farmer(30), MAP_ID.farm)).toBe(HORSE_REFUSAL.noWhistle)
+  })
+})
+
+describe('the horseshoe he swaps', () => {
+  const { itemId, quality, qty } = HORSESHOE_SWAP
+  const swap = (doc: Doc) => ask(doc, stableRequestOf({ action: 'swapHorseshoe' })!)
+
+  it('costs the best carrots and no réis, twice at most, wherever the first one is', () => {
+    const doc = owner()
+    const { reis } = doc.wallet
+    addItem(doc.inventory, itemId, qty * 3, quality)
+    expect(swap(doc)).toBeNull()
+    doc.layout.placed.push({ id: 9000, frame: RARE_ID.horseshoe, map: 'farm', position: { x: 1, y: 1 } })
+    doc.inventory = doc.inventory.filter((stack) => stack.itemId !== RARE_ID.horseshoe)
+    expect(swap(doc)).toBeNull()
+    expect(swap(doc)).toBe(HORSE_REFUSAL.horseshoeMost)
+    expect(countOf(doc.inventory, itemId, quality)).toBe(qty)
+    expect(countOf(doc.inventory, RARE_ID.horseshoe)).toBe(1)
+    expect(doc.wallet.reis).toBe(reis)
+  })
+
+  it('takes no other carrots, and nothing from who has no horse of his', () => {
+    const doc = owner()
+    addItem(doc.inventory, itemId, qty - 1, quality)
+    addItem(doc.inventory, itemId, qty, quality - 1)
+    expect(swap(doc)).toBe(HORSE_REFUSAL.notEnoughCarrots)
+    const walker = farmer(21)
+    addItem(walker.inventory, itemId, qty, quality)
+    expect(swap(walker)).toBe(HORSE_REFUSAL.needsHorse)
+    expect(countOf(walker.inventory, itemId, quality)).toBe(qty)
   })
 })

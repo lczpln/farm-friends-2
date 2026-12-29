@@ -128,7 +128,20 @@ export const STABLE_TEXT = {
   } satisfies Record<HorseId, string>,
   whistleHint: 'De longe se ouve',
   refused: 'O Guilherme não ouviu direito',
+  /** The horseshoe he swaps for carrots, with whoever has a horse of his. */
+  horseshoe: {
+    use: 'ENFEITA A PORTEIRA',
+    stars: (quality: number) => `Só com ${quality} estrelas`,
+    swap: 'Trocar',
+    needsHorse: 'Compre um cavalo',
+    most: (owned: number) => `Você já tem ${owned}`,
+    missing: 'Faltam cenouras',
+    taken: 'Coloque na porteira',
+  },
 } as const
+
+/** The swap for a horseshoe: this many of the carrots are seen going to him. */
+export const HORSESHOE_SHOW = { carrots: 5 } as const
 
 /** His shop shows a horse's head in its cell and the whole horse, from the side, on the receipt. */
 export const STABLE_PICTURE = { tabIcon: 'cavalo', frame: `${HORSE_CYCLE.idle}-right 0` } as const

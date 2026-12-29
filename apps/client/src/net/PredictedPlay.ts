@@ -122,6 +122,7 @@ export class PredictedPlay {
     this.store.changed()
     this.cellsChanged(confirmation.changedCells, message.command.type === FARM_COMMAND.tick)
     if (confirmation.outcome.paid) this.events.emit('paid', confirmation.outcome.paid)
+    if (confirmation.outcome.nest !== undefined) this.events.emit('nested')
     if (message.seq !== undefined) this.events.emit('answered', message.command, confirmation.outcome, message.seq)
   }
 

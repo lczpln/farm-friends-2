@@ -2,12 +2,15 @@ import {
   BITE_WINDOW_MS,
   CAST_ENERGY,
   checkCast,
+  decorationById,
   ESCAPE,
   fishItemId,
   rodRank,
   FARM_COMMAND,
   FARM_REFUSAL,
   FIGHT_STATE,
+  isDecorationId,
+  isTiedToGate,
   needsFishingLesson,
   fishOf,
   fishingSpotOf,
@@ -29,6 +32,7 @@ import {
 import type Phaser from 'phaser'
 import { SOUND, STAR_TICK_STEPS } from '../constants/audio'
 import type { XpTally } from '../farm/XpTally'
+import { decorationName } from '../constants/decoration'
 import { BITE_CUE, FISHING_TEXT, REEL_RETRIES, REEL_RETRY_MS, ROD } from '../constants/fishing'
 import type { FarmSession } from '../farm/FarmSession'
 import { buzz } from '../ui/kit/feel'
@@ -62,7 +66,7 @@ export interface FishingHooks {
   /** The fish got away or finished its pop into the bag. */
   rodReady: () => void
   /** A landed fish flies on into the bag from where it popped up (screen px). */
-  landed: (result: CatchResult, from: ScreenPoint) => void
+  landed: (itemId: string, from: ScreenPoint) => void
   /** A sound by id. */
   play: (soundId: string, semitones?: number) => void
   /** A world point on the screen. */
@@ -393,8 +397,9 @@ export class FishingSpot {
       result.itemId!,
       FISHING_TEXT.caught(name, result.sizeCm ?? 0),
       (from) => {
-        this.hooks.landed(result, from)
-        this.caughtShown(from)
+        this.hooks.landed(result.itemId!, from)
+        if (result.prize) this.showPrize(result.prize, from)
+        else this.caughtShown(from)
       },
       result.quality ?? 0,
       (i) => this.hooks.play(SOUND.confirm, STAR_TICK_STEPS[i] ?? 0),
@@ -402,6 +407,23 @@ export class FishingSpot {
     // The bonus is its own notice under the top bar; the name and size stay with the fish.
     const bonus = result.perfect ? FISHING_TEXT.perfectCatch : result.firstCatch ? FISHING_TEXT.firstCatch : null
     if (bonus) this.toast.show(bonus, result.itemId)
+  }
+
+  /** What came with the fish (`CATCH_PRIZES`) comes out of the water after it, on its own. */
+  private showPrize(itemId: string, fishFrom: ScreenPoint): void {
+    const name = isDecorationId(itemId) ? decorationName(decorationById(itemId)) : itemId
+    this.hooks.play(SOUND.confirm, STAR_TICK_STEPS.at(-1))
+    this.view.popCatch(
+      itemId,
+      FISHING_TEXT.prize(name),
+      (from) => {
+        this.hooks.landed(itemId, from)
+        this.caughtShown(fishFrom)
+      },
+      0,
+      () => undefined,
+    )
+    if (isDecorationId(itemId) && isTiedToGate(itemId)) this.toast.show(FISHING_TEXT.gatePrize, itemId)
   }
 
   private onAnswered(command: FarmCommand, outcome: CommandOutcome, seq: number): void {

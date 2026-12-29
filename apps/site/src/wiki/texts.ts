@@ -128,7 +128,14 @@ export const DECORATION_TEXT = {
   group: 'Filtrar enfeites por família',
   all: 'Todos',
   /** One piece's family; the filter buttons keep the shop's plural. */
-  family: { Pequenos: 'Pequeno', Médios: 'Médio', Grandes: 'Grande', Sazonais: 'Sazonal', Feira: 'Feira' },
+  family: {
+    Pequenos: 'Pequeno',
+    Médios: 'Médio',
+    Grandes: 'Grande',
+    Sazonais: 'Sazonal',
+    Raras: 'Raro',
+    Feira: 'Feira',
+  },
 } as const
 
 export const levelLabel = (level: number) => `Nível ${level}`
@@ -368,7 +375,7 @@ export const MINE = {
   oddsNote:
     'Mostra, em porcentagem, a chance de cada pedra do andar conter aquele minério. Nos andares mais fundos, a diferença restante corresponde às gemas (veja a tabela abaixo).',
   gems: (floors: { amethyst: number; topaz: number; diamond: number }): string =>
-    `Lá no fundo aparecem gemas: ametista a partir do andar ${floors.amethyst}, topázio imperial a partir do ${floors.topaz} e diamante a partir do ${floors.diamond}. Todas podem ser vendidas, e com o diamante a Dona Cida forja as melhores ferramentas.`,
+    `Lá no fundo aparecem gemas: ametista a partir do andar ${floors.amethyst}, topázio imperial a partir do ${floors.topaz} e diamante a partir do ${floors.diamond}. Todas podem ser vendidas, e a Dona Cida usa o diamante nas melhores ferramentas e a ametista no lampião de cristal da porteira.`,
   gemOddsTitle: 'Chance de cada gema por andar',
   pickaxe: (tier: string, level: number | undefined): string =>
     level === undefined ? 'Qualquer uma' : `De ${tier} (nível ${level})`,
@@ -387,6 +394,7 @@ export const UNLOCK = {
   build: (name: string): string => `Obra: ${name}`,
   recipe: (name: string): string => `Receita: ${name}`,
   dish: (name: string): string => `Prato: ${name}`,
+  craft: (name: string): string => `Encomenda na Dona Cida: ${name}`,
   cow: 'Vaca no celeiro',
   goat: 'Cabra no celeiro',
   spot: (name: string): string => `Pesca: ${name}`,

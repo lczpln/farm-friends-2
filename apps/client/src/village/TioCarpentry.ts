@@ -228,7 +228,7 @@ export class TioCarpentry {
       )
       return
     }
-    if (refusal === DECORATION_REFUSAL.quantity) return
+    if (refusal === DECORATION_REFUSAL.quantity || refusal === DECORATION_REFUSAL.notForSale) return
     if (refusal === DECORATION_REFUSAL.away) this.close()
     talk.say('cedinho', CARPENTRY_LINES.refusals[refusal].replace('{n}', String(decorationById(reply.id).nivel)))
   }

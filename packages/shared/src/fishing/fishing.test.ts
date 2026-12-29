@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook, type Biome } from '../account'
+import { RARE_ID } from '../constants/rares'
 import { GROUND_TERRAIN } from '../ground/constants'
 import { Ground } from '../ground/Ground'
 import { GroundTileset } from '../ground/GroundTileset'
@@ -208,7 +209,7 @@ describe('casting', () => {
 describe('Brejo do Sapo', () => {
   function withLarvae(now = T0) {
     // The last share in each of the four pools is the local species.
-    const rolls = [0, 0.99999, 0.5, 0.5, 0.5]
+    const rolls = [0, 0.99999, 0.5, 0.5, 0.5, 0.5]
     const ctx = { ...farm('mata', [...rolls, ...rolls]), spot: BREJO_SPOT, now }
     ctx.doc.progress.level = 24
     ctx.doc.tools.tiers.vara = 2
@@ -455,6 +456,38 @@ describe('gear at cast time (#328)', () => {
     expect(countOf(ctx.doc.inventory, 'isca-massa')).toBe(0)
     expect(equipFishingGear(ctx.doc, 'ferramenta-vara-bronze', ctx.now)).toBeNull()
     expect(ctx.doc.tools.tiers.vara).toBe(1)
+  })
+})
+
+describe('a prize on the line', () => {
+  /** The last roll of a cast draws the prize: the lowest brings the first of the table. */
+  const lucky = () => {
+    const ctx = farm('rio', [0.5, 0, 0.25, 0.5, 0.5, 0])
+    return { ctx, line: cast(ctx) }
+  }
+
+  it('comes with the landed fish, even with no room left in the Bolsa, and is lost with the one that got away', () => {
+    const { ctx, line } = lucky()
+    expect(line.prize).toBe(RARE_ID.chime)
+    const away = cloneDoc(ctx.doc)
+    expect(reelIn({ ...ctx, doc: away }, { hookMs: -1, taps: [] })).toMatchObject({ landed: false })
+    expect(countOf(away.inventory, RARE_ID.chime)).toBe(0)
+
+    fillBag(ctx.doc)
+    ctx.doc.inventory.pop()
+    const slots = ctx.doc.inventory.length
+    expect(reelPerfect(ctx, line)).toMatchObject({ landed: true, prize: RARE_ID.chime })
+    expect(countOf(ctx.doc.inventory, RARE_ID.chime)).toBe(1)
+    expect(ctx.doc.inventory).toHaveLength(slots + 2)
+  })
+
+  it('is only the fish for who already has the most of it', () => {
+    const { ctx, line } = lucky()
+    ctx.doc.chest.push({ itemId: RARE_ID.chime, quality: 0, qty: 2 })
+    const result = reelPerfect(ctx, line)
+    expect(result.landed).toBe(true)
+    expect(result).not.toHaveProperty('prize')
+    expect(countOf(ctx.doc.inventory, RARE_ID.chime)).toBe(0)
   })
 })
 

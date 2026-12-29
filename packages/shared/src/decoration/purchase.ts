@@ -12,6 +12,8 @@ export const DECORATION_REFUSAL = {
   away: REPAIR_REFUSAL.away,
   fairOnly: 'so-na-feira',
   season: 'fora-de-epoca',
+  /** A rare one: nobody sells it (`rares.ts`). */
+  notForSale: 'nao-se-vende',
   level: REPAIR_REFUSAL.level,
   coins: REPAIR_REFUSAL.coins,
   quantity: FARM_REFUSAL.notEnoughItems,
@@ -30,6 +32,7 @@ export function checkBuyDecoration(
   if (!atCarpentry) return DECORATION_REFUSAL.away
   const piece = decorationById(id)
   if (piece.fairOnly) return DECORATION_REFUSAL.fairOnly
+  if (piece.isRare) return DECORATION_REFUSAL.notForSale
   if (!isDecorationInSeason(piece, now)) return DECORATION_REFUSAL.season
   return checkPayment(doc, id, qty, now)
 }

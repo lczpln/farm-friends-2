@@ -2,7 +2,7 @@
 import { VILLAGE_OPEN_MINUTE } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { hourOf, number, percent, reis, unbroken } from '../format'
-import { GUIDE_SECTION } from '../guideTexts'
+import { GUIDE_SECTION, RARES } from '../guideTexts'
 import { PRICED_GROUP } from '../itemLinks'
 import { baitRows, fishRows, fishingFacts, rodRows, spotRows } from '../model/fishing'
 import { FISHING, SALE, SECTION_TEXT } from '../texts'
@@ -59,6 +59,7 @@ export function fishingSection(): HTMLElement {
         FISHING.rain(percent(1 - facts.rainBiteShare)),
         FISHING.facts.piracema(FISHING.month(startDay, startMonth), FISHING.month(endDay, endMonth)),
         FISHING.how.album,
+        seeAlso(RARES.fishing, SECTION.decorations, RARES.title),
         seeAlso(FISHING.how.cook, SECTION.cooking, GUIDE_SECTION.cozinha.title),
       ]),
       heading3(FISHING.fishTitle, SECTION_TEXT.pesca.icon, PRICED_GROUP.fish),
