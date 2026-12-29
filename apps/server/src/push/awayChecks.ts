@@ -2,9 +2,9 @@ import { MINUTE_MS } from '@ff2/shared'
 
 const CHECK_EVERY_MS = MINUTE_MS
 
-/** News that comes with the clock, also on a farm with nobody on it (a farm's own tick only runs while somebody is). */
+/** What comes with the clock, also on a farm with nobody on it (a farm's own tick only runs while somebody is). */
 export interface AwayCheck {
-  /** Looks for what came since the last look and tells it. */
+  /** Looks for what came since the last look, and tells it or settles it. */
   check(): Promise<void>
 }
 

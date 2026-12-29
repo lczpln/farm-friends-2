@@ -1,0 +1,215 @@
+{
+ "id": "estabulo",
+ "label": "Estábulo do Guilherme",
+ "glb": {
+  "file": "models/estabulo.glb",
+  "unit": 2,
+  "center": false,
+  "ground": false,
+  "textureMode": "material"
+ },
+ "contact": {
+  "under": -2,
+  "reach": "6 * (2 * $art)",
+  "foot": -1,
+  "footHeight": "3 * (2 * $art)"
+ },
+ "materials": {
+  "base": {
+   "material": "pedra-base",
+   "values": {
+    "brightness": -0.15
+   }
+  },
+  "paredes": {
+   "material": "tabuas",
+   "values": {
+    "brightness": 0.02
+   }
+  },
+  "cantos": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": 0
+   }
+  },
+  "acabamento": {
+   "material": "@algodao",
+   "values": {
+    "brightness": -0.02
+   }
+  },
+  "telhado": {
+   "material": "telha",
+   "values": {
+    "brightness": 0
+   },
+   "uv": "slope"
+  },
+  "beiral": {
+   "material": "@algodao",
+   "values": {
+    "brightness": -0.08
+   }
+  },
+  "vao": {
+   "material": "@contorno",
+   "values": {
+    "brightness": 0.05
+   }
+  },
+  "portas": {
+   "material": "tabuas",
+   "values": {
+    "color": "@madeira-escura",
+    "brightness": 0.12
+   },
+   "uvTurn": true
+  },
+  "feno": {
+   "material": "@palha",
+   "values": {
+    "brightness": 0.02
+   }
+  },
+  "palha-chao": {
+   "material": "@palha",
+   "values": {
+    "brightness": -0.26
+   },
+   "outline": false
+  },
+  "ferradura": {
+   "material": "@ferro",
+   "values": {
+    "brightness": 0.16
+   }
+  },
+  "ferro": {
+   "material": "@ferro",
+   "values": {
+    "brightness": -0.12
+   }
+  },
+  "luz": {
+   "material": "@milho",
+   "values": {
+    "brightness": 0.2
+   },
+   "glow": {
+    "radius": 8,
+    "strength": 0.6
+   }
+  },
+  "manta": {
+   "material": "@fruta",
+   "values": {
+    "brightness": 0
+   }
+  },
+  "sela": {
+   "material": "@madeira-escura",
+   "values": {
+    "brightness": -0.04
+   }
+  },
+  "cocho": {
+   "material": "tabuas",
+   "values": {
+    "color": "@madeira",
+    "brightness": -0.08
+   }
+  },
+  "agua": {
+   "material": "@agua",
+   "values": {
+    "brightness": 0.1
+   }
+  }
+ },
+ "parts": [
+  {
+   "id": "janela-lado",
+   "pixels": {
+    "at": [
+     "46 * (2 * $art)",
+     "14 * (2 * $art)",
+     "0 * (2 * $art)"
+    ],
+    "on": {
+     "part": "paredes",
+     "face": "right",
+     "line": true,
+     "relief": 1,
+     "raised": "Fk"
+    },
+    "legend": {
+     "F": "@madeira",
+     "f": "@madeira+1",
+     "k": "@madeira-escura-1",
+     "G": "@janela-1",
+     "h": "@janela",
+     "H": "@janela+1",
+     "g": "@janela-2"
+    },
+    "rows": [
+     "fffffffffffffffffffff",
+     "fFFFFFFFFFFFFFFFFFFFF",
+     "fFkkkkkkkFkkkkkkkFFFF",
+     "fFkHhGGGGFkHhGGGGFFFF",
+     "fFkhGGhGGFkhGGhGGFFFF",
+     "fFkhGGGGGFkhGGGGGFFFF",
+     "fFkGGGGGGFkGGGGGGFFFF",
+     "fFkGGGGGGFkGGGGGGFFFF",
+     "fFkGGGGGGFkGGGGGGFFFF",
+     "fFkGGGGggFkGGGGggFFFF",
+     "fFkGGGgggFkGGGgggFFFF",
+     "fFkGGggggFkGGggggFFFF",
+     "fffffffffffffffffffff",
+     "fFFFFFFFFFFFFFFFFFFFF",
+     "FFFFFFFFFFFFFFFFFFFFF"
+    ]
+   }
+  },
+  {
+   "id": "alcapao",
+   "pixels": {
+    "at": [
+     "46 * (2 * $art)",
+     "36 * (2 * $art)",
+     "0 * (2 * $art)"
+    ],
+    "on": {
+     "part": "paredes",
+     "face": "right",
+     "line": true,
+     "relief": 1,
+     "raised": "F"
+    },
+    "legend": {
+     "F": "@algodao",
+     "f": "@algodao+1",
+     "k": "@contorno",
+     "H": "@palha+1",
+     "h": "@palha",
+     "g": "@palha-1"
+    },
+    "rows": [
+     "fffffffffffffffffff",
+     "fFFFFFFFFFFFFFFFFFF",
+     "fFkkkkkkkkkkkkkkkFF",
+     "fFkkkkkkkkkkkkkkkFF",
+     "fFkkkkkkkkkkkkkkkFF",
+     "fFkkkkkHHHkkkkkkkFF",
+     "fFkkHHHhhHHHkkkkkFF",
+     "fFkHhhhhghhhHHHkkFF",
+     "fFHhhghhhhhghhhHkFF",
+     "fFhhghhhghhhhghhHFF",
+     "fFghhhghhhhghhhhgFF",
+     "fffffffffffffffffff",
+     "fFFFFFFFFFFFFFFFFFF"
+    ]
+   }
+  }
+ ]
+}

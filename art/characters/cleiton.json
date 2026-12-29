@@ -1,0 +1,318 @@
+{
+ "id": "cleiton",
+ "label": "Cleiton, o potro",
+ "note": "Guilherme's colt, a chestnut pinto (#888; redrawn for Lucas 2026-12-29), modelled in Blender (art/models/cavalo.py); see robson.json for the cycles ending in -frente.",
+ "glb": {
+  "file": "models/cleiton.glb",
+  "unit": 17.142857,
+  "shadow": 18,
+  "materials": {
+   "pelo": {
+    "material": "plain",
+    "values": {
+     "color": "@madeira",
+     "amplitude": 0.02,
+     "brightness": -0.06
+    }
+   },
+   "focinho": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.02,
+     "brightness": 0.02
+    }
+   },
+   "estrela": {
+    "material": "plain",
+    "values": {
+     "color": "@algodao",
+     "amplitude": 0.04
+    }
+   },
+   "meia": {
+    "material": "plain",
+    "values": {
+     "color": "@algodao",
+     "amplitude": 0.03,
+     "brightness": 0.04
+    }
+   },
+   "crina": {
+    "material": "plain",
+    "values": {
+     "color": "@cabelo",
+     "amplitude": 0.05
+    }
+   },
+   "cauda": {
+    "material": "plain",
+    "values": {
+     "color": "@cabelo",
+     "amplitude": 0.05
+    }
+   },
+   "casco": {
+    "material": "plain",
+    "values": {
+     "color": "@ferro",
+     "amplitude": 0.04
+    }
+   },
+   "orelha-dentro": {
+    "material": "plain",
+    "values": {
+     "color": "@madeira-escura",
+     "amplitude": 0
+    }
+   },
+   "olho-e": {
+    "material": "@contorno",
+    "outline": false
+   },
+   "olho-d": {
+    "material": "@contorno",
+    "outline": false
+   },
+   "sela": {
+    "material": "plain",
+    "values": {
+     "color": "@madeira-escura",
+     "amplitude": 0.06,
+     "brightness": -0.04
+    }
+   },
+   "manta": {
+    "material": "plain",
+    "values": {
+     "color": "@folha",
+     "amplitude": 0.05
+    }
+   },
+   "manta-barra": {
+    "material": "plain",
+    "values": {
+     "color": "@milho",
+     "amplitude": 0
+    }
+   },
+   "cabresto": {
+    "material": "plain",
+    "values": {
+     "color": "@folha",
+     "amplitude": 0
+    }
+   },
+   "narina-e": {
+    "material": "@madeira-escura",
+    "outline": false
+   },
+   "narina-d": {
+    "material": "@madeira-escura",
+    "outline": false
+   },
+   "mancha": {
+    "material": "plain",
+    "values": {
+     "color": "@algodao",
+     "amplitude": 0.02,
+     "brightness": 0.04
+    }
+   },
+   "molde": {
+    "material": "@flor",
+    "outline": false
+   }
+  },
+  "stamps": {
+   "olho-e": {
+    "rows": [
+     "wee",
+     "eee",
+     "eee",
+     "eee"
+    ],
+    "sideRows": [
+     "wee",
+     "eee",
+     "eee",
+     "eee"
+    ],
+    "legend": {
+     "e": "@contorno",
+     "w": "@algodao"
+    },
+    "replace": "neighbor",
+    "on": [
+     "pelo",
+     "estrela",
+     "crina",
+     "mancha"
+    ]
+   },
+   "olho-d": {
+    "rows": [
+     "wee",
+     "eee",
+     "eee",
+     "eee"
+    ],
+    "sideRows": [
+     "wee",
+     "eee",
+     "eee",
+     "eee"
+    ],
+    "legend": {
+     "e": "@contorno",
+     "w": "@algodao"
+    },
+    "replace": "neighbor",
+    "on": [
+     "pelo",
+     "estrela",
+     "crina",
+     "mancha"
+    ]
+   },
+   "narina-e": {
+    "rows": [
+     "nn",
+     "nn"
+    ],
+    "sideRows": [
+     "nn",
+     "nn"
+    ],
+    "legend": {
+     "n": "@madeira-escura"
+    },
+    "replace": "neighbor",
+    "on": [
+     "focinho"
+    ]
+   },
+   "narina-d": {
+    "rows": [
+     "nn",
+     "nn"
+    ],
+    "sideRows": [
+     "nn",
+     "nn"
+    ],
+    "legend": {
+     "n": "@madeira-escura"
+    },
+    "replace": "neighbor",
+    "on": [
+     "focinho"
+    ]
+   }
+  }
+ },
+ "outline": {
+  "mode": "dark",
+  "color": "@contorno",
+  "scope": "outer"
+ },
+ "directions": 8,
+ "finish": {
+  "clean": true
+ },
+ "tools": {
+  "molde": [
+   "idle-frente",
+   "walk-frente"
+  ]
+ },
+ "cycles": {
+  "idle": {
+   "clip": "idle",
+   "frames": 8,
+   "fps": 5
+  },
+  "walk": {
+   "clip": "walk",
+   "frames": 8,
+   "fps": 14,
+   "events": [
+    {
+     "frame": 0,
+     "name": "casco"
+    },
+    {
+     "frame": 2,
+     "name": "casco"
+    },
+    {
+     "frame": 4,
+     "name": "casco"
+    }
+   ]
+  },
+  "pastar": {
+   "clip": "pastar",
+   "frames": 12,
+   "durations": [
+    160,
+    140,
+    420,
+    180,
+    260,
+    260,
+    260,
+    420,
+    180,
+    260,
+    160,
+    140
+   ],
+   "events": [
+    {
+     "frame": 3,
+     "name": "puxa"
+    },
+    {
+     "frame": 8,
+     "name": "puxa"
+    }
+   ]
+  },
+  "relinchar": {
+   "clip": "relinchar",
+   "frames": 8,
+   "loop": false,
+   "durations": [
+    80,
+    130,
+    80,
+    170,
+    170,
+    150,
+    100,
+    120
+   ],
+   "events": [
+    {
+     "frame": 2,
+     "name": "relincho"
+    },
+    {
+     "frame": 6,
+     "name": "casco"
+    }
+   ]
+  },
+  "idle-frente": {
+   "clip": "idle",
+   "frames": 8,
+   "fps": 5
+  },
+  "walk-frente": {
+   "clip": "walk",
+   "frames": 8,
+   "fps": 14
+  }
+ }
+}

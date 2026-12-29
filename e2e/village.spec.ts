@@ -1,6 +1,7 @@
 import {
   FARM_ROOM_JOIN_PATH,
   gateDoorOf,
+  HORSE_ID,
   MINE_OPEN_LEVEL,
   pickaxeForOre,
   TREE_SEED,
@@ -158,13 +159,18 @@ async function chooseOnEach(page: Page, things: readonly (readonly [number, numb
     points.push(await stillOnPage(page, () => page.evaluate(([u, v]) => window.__ff2world!.tileToPage(u, v), thing)))
   for (const point of points) {
     await page.mouse.click(point.x, point.y)
-    await page.waitForFunction((key) => window.__ff2world!.bubbleActions().includes(key), action)
-    const bubble = await page.evaluate((key) => {
-      const world = window.__ff2world!
-      return world.bubblesOnPage()[world.bubbleActions().indexOf(key)]!
-    }, action)
-    await page.mouse.click(bubble.x, bubble.y)
+    await chooseAction(page, action)
   }
+}
+
+/** Taps an action among the bubbles, once it shows there. */
+async function chooseAction(page: Page, action: string): Promise<void> {
+  await page.waitForFunction((key) => window.__ff2world!.bubbleActions().includes(key), action)
+  const bubble = await page.evaluate((key) => {
+    const world = window.__ff2world!
+    return world.bubblesOnPage()[world.bubbleActions().indexOf(key)]!
+  }, action)
+  await page.mouse.click(bubble.x, bubble.y)
 }
 
 /** The farmer is done with everything he was told. */
@@ -256,13 +262,21 @@ async function takeTreeSeed(page: Page): Promise<void> {
   await page.waitForFunction(() => window.__ff2world!.forestSeedInHand())
 }
 
-test('online: the eastern road reaches the hill before its bridge and returns to the village (#320)', async ({
+/** Waits until the farmer sits in the saddle, or stands on foot again. */
+const riding = (page: Page, wanted: boolean) =>
+  page.waitForFunction((is) => window.__ff2world!.isRiding() === is, wanted)
+
+test('online: a horse carries its rider down the eastern road to the hill, waits while they work there, and they walk back (#320, #888)', async ({
   newFarmer,
 }) => {
   const tag = Math.random().toString(36).slice(2, 6)
   const page = await newFarmer('Ipe' + tag, 'Recanto ' + tag)
   await page.setViewportSize(OBSERVER_VIEWPORT)
-  const seeds = await page.request.post(FARM_ROOM_JOIN_PATH, { data: { startAs: { items: { [TREE_SEED.id]: 2 } } } })
+  const seeds = await page.request.post(FARM_ROOM_JOIN_PATH, {
+    data: {
+      startAs: { items: { [TREE_SEED.id]: 2 }, horse: HORSE_ID.pony },
+    },
+  })
   expect(seeds.status()).toBe(200)
   const errors = await openVillage(page, 'debug&tempo=chuva')
   await goThroughGate(page, [49.5, 29.5], [52.5, 29.5])
@@ -271,12 +285,22 @@ test('online: the eastern road reaches the hill before its bridge and returns to
   // The hill draws its weather as the other maps do (Lucas 2026-12-24).
   await page.waitForFunction(() => (window.__ff2world!.weather()?.drops ?? 0) > 0)
   expect((await page.evaluate(() => window.__ff2world!.position())).u).toBeCloseTo(1.5)
+  await riding(page, true)
+  // Off the horse and on again by its own bubbles.
+  const lane = await walkTo(page, 8, 19.5)
+  await chooseOnEach(page, [[lane.u, lane.v]], 'dismount')
+  await riding(page, false)
+  await page.keyboard.press('e')
+  await chooseAction(page, 'mount')
+  await riding(page, true)
   expect((await walkTo(page, 11.5, 19.5)).u).toBeGreaterThan(10)
   // The forest sign (#321): fell two young trees beside the path, the second told while he is at the first, then read the
   // sign's Cortaram tab on the way out.
   const trees = [FOREST_TREE, NEXT_FOREST_TREE]
   await chooseOnEach(page, trees, 'chop')
   await choresDone(page)
+  // An axe is swung on foot: they got off by themselves.
+  await riding(page, false)
   // Their stumps pulled, a place takes a seed from the Bolsa, as on the farm, and then no other fits there.
   await chooseOnEach(page, trees, 'chop')
   const hasRoom = ([u, v]: readonly number[], room: boolean) =>

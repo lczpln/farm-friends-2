@@ -37,6 +37,8 @@ import {
   executeFarmCommand,
   FARM_COMMAND,
   FARM_MSG,
+  HORSE_REFUSAL,
+  isDoneOnFoot,
   isVisitorCommand,
   MALFORMED_COMMAND_REFUSAL,
   MAP_ID,
@@ -49,7 +51,7 @@ import {
   PLAYER_GROUP_MAX,
   type AppliedCommand,
   type CollisionGrid,
-  type CorrectMessage,
+  type HorseGround,
   type PlayerDoc,
   type RefusedMessage,
   type TimeReply,
@@ -59,15 +61,16 @@ import {
 import { CastLines } from './castLines'
 import type { FarmRoomDeps } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
+import { HorseState } from './HorseState'
 import { MapRoom, type Place, type SeatClient } from './MapRoom'
 import { SkyFeed } from './skyFeed'
 import { answerTravel } from './travel'
-import { applyMove, isFreeSpot, isRecord } from './walking'
+import { isFreeSpot, isRecord } from './walking'
 import { openRoomVoice } from '../voice/roomVoice'
 
 type RiverArea = typeof MAP_ID.river | typeof MAP_ID.brejo | typeof MAP_ID.clinic
 type RiverRoomDeps = Pick<FarmRoomDeps, 'store' | 'maps' | 'now' | 'random' | 'notices' | 'weather'>
-const RiverRoomState = schema({ farmers: t.map(FarmerState) }, 'RiverRoom')
+const RiverRoomState = schema({ farmers: t.map(FarmerState), horses: t.map(HorseState) }, 'RiverRoom')
 
 /**
  * A copy of the Rio da estrada (#275): the public river past the farm's bridge, where players walk and fish side by
@@ -122,6 +125,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     this.onMessage(BREJO_MSG.talk, (client) => this.onTalk(client))
     this.onMessage(BREJO_MSG.acupuncture, (client) => this.onAcupuncture(client))
     this.voice = openRoomVoice(this, this.state.farmers, this.deps)
+    if (this.area === MAP_ID.river) this.openHorses(this.area, this.state.horses)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))
     this.onMessage(FARM_MSG.hooked, (client) => {
@@ -214,6 +218,11 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     return this.front.grid
   }
 
+  /** A horse waits on dry ground only: the stones of the crossing go under with the tide. */
+  protected override horseGround(): HorseGround {
+    return { grid: this.map.collision }
+  }
+
   protected override entranceOf(): Vec2 {
     return this.map.spawns.get(this.area === MAP_ID.river ? RIVER_SPAWN.fromFarm : 'entrada')!
   }
@@ -242,6 +251,10 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     this.lines.pulledIn(client)
   }
 
+  protected override mounted(client: SeatClient): void {
+    this.lines.pulledIn(client)
+  }
+
   /** The sky comes with the doc. */
   protected override sendDoc(client: SeatClient, doc: PlayerDoc): void {
     if (this.area !== MAP_ID.clinic && !this.canAct(client)) {
@@ -263,6 +276,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     if (this.area === MAP_ID.clinic) return doc.location.mapId === this.area
     const rescue = doc.location.mapId === this.area ? settleFlood(doc, this.deps.now()) : doc.rescue
     if (!rescue) return doc.location.mapId === this.area
+    this.leaveHorse(client)
     seat.traveled = true
     this.lines.pulledIn(client)
     const farmer = this.state.farmers.get(client.sessionId)
@@ -313,7 +327,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
       typeof message.y === 'number' &&
       message.y >= farmer.y
     const grid = retreat ? (this.crossing ??= riverGrid(this.map, true)) : this.collisionOf()
-    const result = applyMove(farmer, message, grid, client.userData!.steps, now)
+    const result = this.takeStep(client, farmer, message, grid)
     const onStones = this.area === MAP_ID.river && onRiverStones(farmer.x, farmer.y)
     if (result === 'moved' && (this.area === MAP_ID.brejo || atCrossing || onStones)) {
       const doc = this.deps.store.getPlayer(farmer.playerId)!
@@ -323,7 +337,6 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
       }
       this.keepPlace(client)
     }
-    if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
     this.lines.moved(client)
   }
 
@@ -349,6 +362,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     const parsed = parsePlayerCommand(message.command)
     if (!parsed || !isVisitorCommand(parsed)) return this.refuse(client, doc, seat.lastSeq, MALFORMED_COMMAND_REFUSAL)
     seat.lastSeq = message.seq
+    if (farmer.riding && isDoneOnFoot(parsed.type)) return this.refuse(client, doc, message.seq, HORSE_REFUSAL.onHorse)
     const placeRefusal = checkPlace(this.map, farmer, parsed, POSITION_SLACK_TILES)
     if (placeRefusal) return this.refuse(client, doc, message.seq, placeRefusal)
     // The sky over the water is the server's to read (#305): a cast in the rain gets a bite sooner.
@@ -381,7 +395,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message, {
       now: this.deps.now(),
     })
-    if (reply) client.send(TRAVEL_MSG.traveled, reply)
+    this.answerDoor(client, reply)
   }
 
   private onTime(client: SeatClient, message: unknown): void {

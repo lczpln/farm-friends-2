@@ -1,0 +1,59 @@
+{
+ "id": "flanela",
+ "label": "Flanela aberta",
+ "slot": "sleeves",
+ "layer": 4,
+ "slots": [
+  "flanela",
+  "flanela-faixa*",
+  "flanela-cruz*",
+  "flanela-punho",
+  "flanela-camiseta"
+ ],
+ "colors": {
+  "flanela": {
+   "material": "pano",
+   "values": {
+    "color": "@fruta",
+    "brightness": -0.17
+   }
+  },
+  "flanela-faixa": {
+   "material": "pano",
+   "values": {
+    "color": "@fruta",
+    "brightness": -0.17
+   }
+  },
+  "flanela-faixa-fio": {
+   "material": "pano",
+   "values": {
+    "color": "@pinho",
+    "brightness": -0.08
+   }
+  },
+  "flanela-cruz": {
+   "material": "pano",
+   "values": {
+    "color": "@fruta",
+    "brightness": -0.17
+   }
+  },
+  "flanela-cruz-fio": {
+   "material": "pano",
+   "values": {
+    "color": "@pinho",
+    "brightness": -0.16
+   }
+  },
+  "flanela-cruz-no": {
+   "material": "pano",
+   "values": {
+    "color": "@algodao",
+    "brightness": -0.1
+   }
+  },
+  "flanela-camiseta": "@rocha-funda"
+ },
+ "note": "A piece of Guilherme (Lucas 2026-12-29, drawn from the real Guilherme; art/models/guilherme.py), reusable by players once the wardrobe unlocks. Goes over camisa-xadrez@flanela: its long sleeves and the black T-shirt in the open neck."
+}

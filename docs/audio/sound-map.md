@@ -80,7 +80,8 @@ client may add one-shots on top at random (rooster at dawn, distant dog, hawk).
 | `cerca_toc` | A garden fence board lands a cell out when the sign is paid (#139) | v1 |
 | `placa_desce` | The trail's biome sign drops on its cords (#337): cord swish, a knock where it stops at 0.4 s, soft cord creaks as it swings | v1, wired with #337 part 4 |
 | `placa_sobe` | The biome sign rises away | v1, wired with #337 part 4 |
-| `cavalo_trote_loop` | Riding (horse, decided) | later |
+| `casco_terra_1..3`, `casco_grama_1..3` | One hoof coming down (#888), as each horse's own walk lands it, so a faster horse beats faster: on earth and on grass, short and hollow. `HOOF_SOUND.gain` keeps a ride no louder than the farmer's steps (Lucas 2026-12-29) | v1 |
+| `apito` | Guilherme's whistle blown (#888): two short bright notes, played apart as the farmer blows them | v1 |
 | `deitar` | Lying down in bed (#210) | v1 |
 | `bocejo` | Waking up in bed (#210), on the `bocejo` event of `acordar` | v1 |
 

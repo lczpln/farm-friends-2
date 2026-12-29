@@ -5,6 +5,7 @@ import { giftMail, type ReadMail } from '../mail/readMail'
 import { GIFT } from '../constants/gifts'
 import { addItem, countOf, removeItem } from '../inventory/inventory'
 import { fitsInBag } from '../inventory/bag'
+import { HORSE_WHISTLE } from '../constants/horses'
 import { itemInfo } from '../items/catalogue'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
 import { countToday, countToward } from './theft'
@@ -45,6 +46,7 @@ export function checkGift(sender: PlayerDoc, gift: Gift, now: EpochMs): GiftRefu
   if (
     fishingGearLocked(sender, gift.itemId) ||
     itemInfo(gift.itemId)?.kind === 'sapling' ||
+    gift.itemId === HORSE_WHISTLE.itemId ||
     !itemInfo(gift.itemId) ||
     countOf(sender.inventory, gift.itemId, gift.quality) < gift.qty
   )

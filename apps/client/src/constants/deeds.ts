@@ -1,4 +1,5 @@
 import {
+  BODY_DEED,
   CELL_DEED,
   THING_DEED,
   WILD_DEED,
@@ -13,6 +14,7 @@ import { CHEST } from './chest'
 import { FEED_THROW } from './coop'
 import { EFFECT, WORK_LOOK, WORK_SOUND, type EffectArt, type WorkArc } from './effects'
 import { OTHERS_FISHING } from './fishing'
+import { WHISTLE_BLOW } from './horses'
 import { ACTION, WORK_DURATION_MS, WORK_IMPACT_MS } from './interaction'
 import { chopFeelOf, ROCK_HIT_FEEL, SLASH_FEEL, WILD_SWING, type WildAction } from './wilds'
 
@@ -98,6 +100,11 @@ export const DEED_LOOK: Readonly<Record<DeedAction, DeedLook>> = {
   /** Their body is on the stretcher meanwhile (`world/brejo/WatchedSession`). */
   [THING_DEED.acupuncture]: { sound: SOUND.lieDown },
   [THING_DEED.ringCrystal]: { sound: SOUND.crystalTall, isFromAfar: true },
+  /** Told at its first note, as the horse sets off: the cycle is played from its start all the same. */
+  [BODY_DEED.whistle]: {
+    swing: { cycle: CHARACTER_CYCLE.whistle, durationMs: WHISTLE_BLOW.ms, impactMs: WHISTLE_BLOW.notesMs[0] },
+    sound: SOUND.horseWhistle,
+  },
 }
 
 /** How others are seen at work, whatever they do. */

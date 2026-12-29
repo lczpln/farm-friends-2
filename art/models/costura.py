@@ -174,6 +174,12 @@ def woven(name, cloth, arm, bone, middle, cuts, slot_of):
         bind(link(f"{slot}.{name}", mesh, slot), arm, bone)
 
 
+def crossed(band, place):
+    """0 off a band of the plaid, 1 on it, 2 on its thread."""
+    start, thread, end = band
+    return 0 if not start < place < end else 2 if place < thread else 1
+
+
 def weaves(arm, low, high, arm_x):
     """The striped and the plaid shirt: their bands over the plain shirt's cloth, from its neck band (high) to its hem band
     (low), as even as the camera sees them down the front."""
@@ -185,11 +191,6 @@ def weaves(arm, low, high, arm_x):
 
     def striped(x, y, z, normal):
         return "listra" if sum(z < cut for cut in stripes) % 2 else None
-
-    def crossed(band, place):
-        """0 off the band, 1 on it, 2 on its thread."""
-        start, thread, end = band
-        return 0 if not start < place < end else 2 if place < thread else 1
 
     def checked(x, y, z, normal):
         # a bust is all front, however it swells

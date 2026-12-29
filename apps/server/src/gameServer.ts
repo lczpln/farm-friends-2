@@ -32,6 +32,7 @@ import { registerFarmRoomRoute } from './rooms/farmRoomRoute'
 import { loadFarmWorlds } from './rooms/farmWorld'
 import { registerMineRoomRoute } from './rooms/mineRoomRoute'
 import { loadTrailMapBuilder } from './rooms/trailMaps'
+import { parkedHorsesOf } from './rooms/parkedHorses'
 import { registerTrailRoomRoute } from './rooms/trailRoomRoute'
 import { registerVillageRoomRoute } from './rooms/villageRoomRoute'
 import { loadWorldMaps, type WorldMaps } from './rooms/worldMaps'
@@ -131,8 +132,11 @@ export async function startGameServer(
   const isPlaying = (id: string) => notices.isConnected(id)
   const harvestPush = push && new HarvestPush({ store, push, devices, isPlaying, worlds, weather, now: clock.now })
   const buildPush = push && new BuildPush({ store, push, now: clock.now })
+  // Now too: the server may have been down as somebody's horse should have gone home.
+  const horsesGoHome = { check: async () => parkedHorsesOf(store).sendHome(clock.now()) }
+  await horsesGoHome.check()
   const awayTimer = startAwayChecks(
-    [mailPush, buildPush, harvestPush].filter((check) => check !== undefined),
+    [horsesGoHome, mailPush, buildPush, harvestPush].filter((check) => check !== undefined),
     onError,
   )
   const onGiftLeft = mailPush && ((id: string) => void mailPush.giftLeft(id))

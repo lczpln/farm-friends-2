@@ -38,9 +38,13 @@ import {
   type ItemStack,
   type PlayerDoc,
   type PlayerCommand,
+  HORSE_REFUSAL,
+  HORSE_WHISTLE,
+  type HorseRefusal,
 } from '@ff2/shared'
 import { decorationWords, decorationName } from '../constants/decoration'
 import { GIFT_REFUSAL_TEXT } from '../constants/gifts'
+import { WHISTLE_TEXT } from '../constants/horses'
 import { SOUND } from '../constants/audio'
 import { BAG_TAB_ICON, HUD_TEXT } from '../constants/ui'
 import type { FarmSession } from './FarmSession'
@@ -89,6 +93,7 @@ export function giftEntries(doc: PlayerDoc) {
 /** Why this item cannot be a gift, in the words the player reads, or nothing when it can. */
 export function giftLock(doc: PlayerDoc, itemId: string) {
   if (treeForSapling(itemId)) return 'Plante na sua fazenda'
+  if (itemId === HORSE_WHISTLE.itemId) return WHISTLE_TEXT.notAGift
   return isDecorationId(itemId) ? GIFT_REFUSAL_TEXT[GIFT_REFUSAL.decoration] : gearLock(doc, itemId)
 }
 export function gearLock(doc: PlayerDoc, itemId: string) {
@@ -156,16 +161,27 @@ const isLaid = (itemId: string): itemId is PlaceableId | FenceItemId => isPlacea
 
 /** The same Bolsa in every scene. Decorations stay visible outside their season and never quote a sale price. */
 export type PlaceAction = (id: PlaceableId | FenceItemId) => BagAction
-type Eat = (product: DishId, quality: number) => void
+/** The horse's whistle on this map (#888): why blowing it would bring no horse, and blowing it. */
+export interface BagWhistle {
+  block(): HorseRefusal | null
+  blow(): void
+}
+/** What the things in the Bolsa can be used for where the player is; what is missing shows its plank locked. */
+export interface BagUses {
+  holdSeed?: (id: string) => void
+  equip?: (id: string) => void
+  place?: PlaceAction
+  onLockedSeed?: (level: number, seedId: string) => void
+  eat?: (product: DishId, quality: number) => void
+  now?: () => number
+  /** Missing where no horse comes. */
+  whistle?: BagWhistle
+}
 export function createBagView(
   doc: PlayerDoc,
-  holdSeed?: (id: string) => void,
-  equip?: (id: string) => void,
-  place?: PlaceAction,
-  onLockedSeed?: (level: number, seedId: string) => void,
-  eat?: Eat,
-  now?: () => number,
+  { holdSeed, equip, place, onLockedSeed, eat, now, whistle }: BagUses = {},
 ): BagView {
+  const whistleLock = () => (whistle ? whistle.block() : HORSE_REFUSAL.noHorsesHere)
   return {
     shop: true,
     minRows: 4,
@@ -183,6 +199,10 @@ export function createBagView(
         if (now && mealBlock(doc, now())) return { label, locked: true, disabled: true, onDisabled: run }
         return { label, icon: 'energia', run }
       }
+      if (itemId === HORSE_WHISTLE.itemId)
+        return whistleLock()
+          ? { label: WHISTLE_TEXT.blow, locked: true, disabled: true }
+          : { label: WHISTLE_TEXT.blow, run: () => whistle?.blow() }
       if (quality === 0 && place && canPlaceHere(doc.location.mapId, itemId) && isLaid(itemId)) return place(itemId)
       if (isRodItem(itemId) || isBaitItem(itemId)) {
         if (equippedRodId(doc) === itemId) return { label: ANA_SHOP.hand, disabled: true }
@@ -223,6 +243,7 @@ export function createBagView(
           ['Plante na grama'],
           [FRUIT_TREE_SPACING + ' espaços entre pés'],
         ]
+      if (itemId === HORSE_WHISTLE.itemId) return whistleRows(whistleLock())
       return undefined
     },
     descriptionOf: ({ itemId, pendingLoot }) => (pendingLoot ? 'LIBERA AO SAIR' : bagTipOf(itemId)),
@@ -237,6 +258,10 @@ export function createBagView(
   }
 }
 
+/** What the whistle does, or why not here, in the receipt's rows. */
+const whistleRows = (lock: HorseRefusal | null) =>
+  ((lock && WHISTLE_TEXT.lock[lock]) ?? WHISTLE_TEXT.use).map((row) => [row])
+
 /** What an item is for, said under its name in the Bolsa (undefined: its name says it). */
 function bagTipOf(itemId: string): string | undefined {
   if (isTreeSeedId(itemId)) return SHOP_TEXT.treeSeed
@@ -248,13 +273,9 @@ function bagTipOf(itemId: string): string | undefined {
 export function createFarmBagViews(
   session: FarmSession,
   play: PlaySound,
-  holdSeed: (id: string) => void,
   /** Taking back from the box did not fit in the Bolsa (#410). */
   bagFull: () => void,
-  equip?: (id: string) => void,
-  place?: PlaceAction,
-  onLockedSeed?: (level: number, seedId: string) => void,
-  eat?: Eat,
+  uses: Omit<BagUses, 'now'> = {},
 ): FarmBagViews {
   // The session keeps this doc object (an online answer rebuilds it in place), so views may hold it.
   const doc = session.store.doc
@@ -263,15 +284,12 @@ export function createFarmBagViews(
     play(refusal ? SOUND.denied : sound)
     if (refusal === FARM_REFUSAL.bagFull) bagFull()
   }
-  const bag = createBagView(
-    doc,
-    session.canWork ? holdSeed : undefined,
-    equip,
-    session.canWork ? place : undefined,
-    onLockedSeed,
-    session.canWork ? eat : undefined,
-    () => session.store.now(),
-  )
+  const { holdSeed, place, eat, ...always } = uses
+  const bag = createBagView(doc, {
+    ...always,
+    ...(session.canWork && { holdSeed, place, eat }),
+    now: () => session.store.now(),
+  })
   const toShip: BagView = {
     shop: true,
     heading: SHOP_TEXT.shipping,

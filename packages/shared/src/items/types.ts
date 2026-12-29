@@ -29,6 +29,8 @@ export const ITEM_KIND = {
   cheese: 'cheese',
   flour: 'flour',
   baked: 'baked',
+  /** What calls the player's horse (#888): theirs for good, as the bamboo rod. */
+  whistle: 'whistle',
 } as const
 /** Kinds the shipping box takes. */
 export const SELLABLE_KINDS: readonly ItemKind[] = [

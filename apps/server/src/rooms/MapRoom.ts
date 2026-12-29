@@ -1,19 +1,35 @@
 import { CloseCode, Deferred, Room, type Client } from '@colyseus/core'
 import type { MapSchema } from '@colyseus/schema'
 import {
+  DEED,
+  canHorseEnter,
   FACINGS,
   equipFishingGear,
   readCauso,
   FARM_CLOSE,
   FARM_MSG,
+  HORSE_MSG,
+  HORSE_REFUSAL,
+  MAP_ID,
+  riddenHorse,
+  stableHorse,
+  TRAVEL_MSG,
+  type CorrectMessage,
   type Deed,
   type DeedNotice,
   StepBudget,
   type CollisionGrid,
   type DocMessage,
   type FishingGearReply,
+  type HorseAction,
+  type HorseGround,
+  type HorseRefusal,
+  type HorseReply,
+  type Location,
+  type MapId,
   type PlayerDoc,
   type PlayerId,
+  type TravelReply,
   type Vec2,
 } from '@ff2/shared'
 import type { PlayerNotices } from '../social/PlayerNotices'
@@ -23,8 +39,11 @@ import { MAX_MESSAGES_PER_SECOND, SEAT_HOLD_SECONDS, SEAT_RESERVATION_SECONDS, S
 import { tryLightning } from './lightning'
 import { SKY_CHECK_MS, type SkyFeed, type TrailSkyFeed } from './skyFeed'
 import { FarmerState } from './FarmRoomState'
+import type { HorseState } from './HorseState'
+import { parkedHorsesOf } from './parkedHorses'
 import { seatClosed, seatOpened } from './presence'
-import { isFreeSpot, isRecord, nearestFreeSpot } from './walking'
+import { aheadOf, RoomHorses } from './RoomHorses'
+import { applyMove, isFreeSpot, isRecord, nearestFreeSpot, type StepResult } from './walking'
 
 /** Who holds a seat, decided by the HTTP route from the session (never by the client). */
 export interface SeatAuth {
@@ -94,6 +113,19 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
       this.sendDoc(client, doc)
     })
     this.onMessage(FARM_MSG.equipFishingGear, (client, message) => this.onEquipGear(client, message))
+    this.onMessage(HORSE_MSG.mount, (client) =>
+      this.onHorse(client, 'mount', (horses, farmer, doc) => horses.mount(farmer, doc)),
+    )
+    this.onMessage(HORSE_MSG.dismount, (client, message) =>
+      this.onHorse(client, 'dismount', (horses, farmer, doc) => horses.dismount(farmer, doc, towardsOf(message))),
+    )
+    this.onMessage(HORSE_MSG.whistle, (client) =>
+      this.onHorse(client, 'whistle', (horses, farmer, doc) => {
+        const refusal = horses.whistle(farmer, doc, this.deps.now())
+        if (!refusal) this.showDeed(client, { action: DEED.whistle, at: aheadOf(farmer) })
+        return refusal
+      }),
+    )
   }
 
   /** A timed event can lock the seat before a command. */
@@ -146,6 +178,8 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
   protected abstract readonly deps: MapRoomDeps
   /** Proximity voice (#660), opened in `onCreate` by the rooms where players meet. */
   protected voice: VoicePairs | undefined
+  /** The horses waiting here (#888), opened in `onCreate` by the maps a horse may come into. */
+  protected horses: RoomHorses | undefined
   override maxMessagesPerSecond = MAX_MESSAGES_PER_SECOND
   override seatReservationTimeout = SEAT_RESERVATION_SECONDS
 
@@ -163,11 +197,26 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
     return false
   }
 
+  /** A place of this map as a doc keeps it. */
+  protected keptPlace({ area, x, y }: Place): Location {
+    return { mapId: area, x, y }
+  }
+
+  /** Where a kept place is on this map now; undefined when the map no longer has it. */
+  protected foundPlace({ x, y }: Location): Vec2 | undefined {
+    return { x, y }
+  }
+
   /** Writes where the farmer stands in the player's doc. False when the doc says they are on another map by now. */
-  protected savePlace(doc: PlayerDoc, { area, x, y }: Place): boolean {
-    if (doc.location.mapId !== area) return false
-    doc.location = { mapId: area, x, y }
+  protected savePlace(doc: PlayerDoc, place: Place): boolean {
+    if (doc.location.mapId !== place.area) return false
+    doc.location = this.keptPlace(place)
     return true
+  }
+
+  /** The ground a horse may wait on. */
+  protected horseGround(area: string): HorseGround {
+    return { grid: this.collisionOf(area) }
   }
 
   /** The player's own doc, for the HUD and the bag. */
@@ -191,6 +240,8 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
   }
   /** The player is gone and their farmer waits: whatever they were in the middle of stops. */
   protected waits(_client: SeatClient): void {}
+  /** They got on their horse: whatever they were doing on foot stops. */
+  protected mounted(_client: SeatClient): void {}
   /** The farmer leaves the map for good (`takenOver`: by the player's new seat in this same room). */
   protected left(_client: SeatClient, _farmer: FarmerState, _takenOver: boolean): void {}
 
@@ -206,6 +257,11 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
     const { area, x, y } = this.freePlace(this.arrivalOf(doc))
     // The client starts from the doc, so it must say the same place.
     this.keepIn(doc, { area, x, y })
+    // Whatever brought a rider where no horse goes, theirs went home.
+    if (riddenHorse(doc) && !canHorseEnter(area, area === MAP_ID.farm && !this.ownedBy(playerId))) {
+      stableHorse(doc)
+      parkedHorsesOf(this.deps.store).changed(playerId)
+    }
     seatOpened(this.deps, playerId)
     client.userData = {
       auth,
@@ -231,8 +287,10 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
         y,
         facing: before?.facing ?? FACINGS[0],
         moving: false,
+        riding: riddenHorse(doc) ?? '',
       }),
     )
+    this.horses?.arrived(playerId)
     this.seated(client, doc, before)
   }
 
@@ -297,6 +355,10 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
     else this.clients.find(({ sessionId }) => sessionId === client.sessionId)?.leave(FARM_CLOSE.replaced)
   }
 
+  override onDispose(): void {
+    this.horses?.close()
+  }
+
   /** Takes the farmer off the map, once, however the seat ended. */
   private removeFarmer(client: SeatClient, takenOver: boolean): void {
     this.voice?.left(client.sessionId)
@@ -332,6 +394,73 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
     }
   }
 
+  /** Takes the step a farmer reported, at their own pace or their horse's; a refused one puts them back. */
+  protected takeStep(
+    client: SeatClient,
+    farmer: FarmerState,
+    message: unknown,
+    grid: CollisionGrid = this.collisionOf(farmer.area),
+  ): StepResult {
+    const result = applyMove(farmer, message, grid, client.userData!.steps, this.deps.now())
+    if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
+    return result
+  }
+
+  /** Tells a player what came of the door they asked for. Where no horse goes in, theirs waits outside. */
+  protected answerDoor(client: SeatClient, reply: TravelReply | undefined): void {
+    if (!reply) return
+    if (reply.mapId && !canHorseEnter(reply.mapId, reply.visit !== undefined)) this.leaveHorse(client)
+    client.send(TRAVEL_MSG.traveled, reply)
+  }
+
+  // --- Horses (#888) ----------------------------------------------------------------------------------------------------
+
+  /** `ownerId`: a farm, where only its owner's horse waits. */
+  protected openHorses(map: MapId, shown: MapSchema<HorseState>, ownerId?: PlayerId): void {
+    this.horses = new RoomHorses({
+      store: this.deps.store,
+      map,
+      ownerId,
+      farmers: this.state.farmers,
+      shown,
+      ground: () => this.horseGround(map),
+      keep: ({ x, y }) => this.keptPlace({ area: map, x, y }),
+      find: (kept) => this.freePlace({ area: map, ...(this.foundPlace(kept) ?? this.entranceOf(map)) }),
+    })
+  }
+
+  /** A farmer going in where no horse may leaves theirs where they are. */
+  protected leaveHorse({ sessionId, userData }: SeatClient): void {
+    const farmer = this.state.farmers.get(sessionId)
+    const doc = userData && this.deps.store.getPlayer(userData.auth.playerId)
+    if (farmer && doc) this.horses?.leftBehind(farmer, doc)
+  }
+
+  private onHorse(
+    client: SeatClient,
+    action: HorseAction,
+    run: (horses: RoomHorses, farmer: FarmerState, doc: PlayerDoc) => HorseRefusal | null,
+  ): void {
+    const seat = client.userData
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (!seat || !farmer || seat.replaced || seat.traveled || !this.canAct(client)) return
+    const doc = this.deps.store.getPlayer(seat.auth.playerId)
+    if (!doc) return
+    const refusal = this.horses ? run(this.horses, farmer, doc) : HORSE_REFUSAL.noHorsesHere
+    if (!refusal) {
+      this.keepPlace(client)
+      if (action === 'mount') this.mounted(client)
+    }
+    const { x, y } = farmer
+    client.send(HORSE_MSG.result, {
+      action,
+      horses: doc.horses,
+      x,
+      y,
+      ...(refusal && { refusal }),
+    } satisfies HorseReply)
+  }
+
   // --- Where farmers stand --------------------------------------------------------------------------------------------
 
   /** Saves where the farmer stands, so the player comes back there. Through a door, the doc already says where. */
@@ -354,7 +483,7 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
     return { area, ...(nearestFreeSpot(grid, { x, y }, STEP_OFF_REACH_TILES) ?? this.entranceOf(area)) }
   }
 
-  /** Things now stand where they did not: a farmer on one steps off to the nearest free ground. */
+  /** Things now stand where they did not: a farmer or a horse on one steps off to the nearest free ground. */
   protected stepOff(): void {
     for (const farmer of this.state.farmers.values()) {
       const at = this.freePlace(farmer)
@@ -363,6 +492,7 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
       const doc = this.deps.store.getPlayer(farmer.playerId)
       if (doc) this.keepIn(doc, at)
     }
+    this.horses?.refresh()
   }
 
   private hearNotices(client: SeatClient, doc: PlayerDoc): () => void {
@@ -374,4 +504,11 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
       () => this.sendDoc(client, doc),
     )
   }
+}
+
+/** What a farmer gets off a horse for, if the client said. */
+function towardsOf(message: unknown): Vec2 | undefined {
+  const { towards } = isRecord(message) ? message : {}
+  if (!isRecord(towards) || typeof towards.x !== 'number' || typeof towards.y !== 'number') return undefined
+  return { x: towards.x, y: towards.y }
 }

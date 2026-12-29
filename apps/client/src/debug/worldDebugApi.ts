@@ -21,6 +21,8 @@ export interface WorldDebugApi {
   scene(): string
   position(): { u: number; v: number }
   isWalking(): boolean
+  /** Whether they are in the saddle (#888); null while getting on or off. */
+  isRiding(): boolean | null
   /** Can a tap land at its final page position after a walk with the camera following? */
   readyAfterWalk(): boolean
   walkTo(u: number, v: number): boolean
@@ -212,6 +214,7 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     scene: () => scene.scene.key,
     position: () => ({ u: player.position.x, v: player.position.y }),
     isWalking: () => player.isWalkingPath,
+    isRiding: () => (player.isMounting ? null : player.horse !== undefined),
     readyAfterWalk: () => {
       if (!scene.input.enabled || player.isWalkingPath) return false
       // PixelCamera rounds the scroll. The drawn view has caught up once the foot is within half an art pixel.

@@ -1,4 +1,4 @@
-import type { Facing } from '@ff2/shared'
+import type { Facing, Vec2 } from '@ff2/shared'
 import Phaser from 'phaser'
 import type { CharacterCycle, CharacterLook } from '../constants/character'
 import {
@@ -89,6 +89,9 @@ export class Paperdoll {
   private wanted: CharacterLook | undefined
   /** Frees the layer sheets a doll that keeps them holds. */
   private releaseSheets: () => void = () => undefined
+  /** How far from its foot the doll is drawn (px). */
+  private offsetX = 0
+  private offsetY = 0
   /** Ready when the look last asked for is on the sprite. */
   ready: Promise<void> = Promise.resolve()
 
@@ -158,6 +161,40 @@ export class Paperdoll {
       this.cycle = undefined
     }
     if (this.sprite.frame.name !== frame.textureFrame) this.sprite.setFrame(frame.textureFrame)
+  }
+
+  /** Shows the drawing a cycle is at after this share (0 to 1) of its time. */
+  poseAt(cycle: CharacterCycle, facing: Facing, share: number): void {
+    const frames = this.sprite.anims.get(cycleTag(cycle, facing))?.frames ?? []
+    let left = share * frames.reduce((sum, { duration }) => sum + duration, 0)
+    const index = frames.findIndex(({ duration }) => (left -= duration) < 0)
+    this.pose(cycle, facing, index < 0 ? frames.length - 1 : index)
+  }
+
+  /** Shows the drawing of a cycle that goes with this step of another one (a rider in step with the horse). */
+  poseStep(cycle: CharacterCycle, facing: Facing, step: number): void {
+    const count = this.sprite.anims.get(cycleTag(cycle, facing))?.frames.length
+    if (count) this.pose(cycle, facing, step % count)
+  }
+
+  /** How high over its foot the doll is drawn, up in a saddle (px at its drawn size). */
+  get raisedBy(): number {
+    return -this.offsetY
+  }
+
+  /** Draws the doll this far from its foot (px), up in a saddle: the sprite itself stays on the ground under it. */
+  shift(x: number, y: number): void {
+    if (x === this.offsetX && y === this.offsetY) return
+    this.offsetX = x
+    this.offsetY = y
+    this.placeOrigin()
+  }
+
+  private placeOrigin(): void {
+    if (!this.held) return
+    const [width, height] = this.held.info.frameArt
+    const [footX, footY] = this.held.info.pivot
+    this.sprite.setOrigin((footX - this.offsetX) / width, (footY - this.offsetY) / height)
   }
 
   /** Goes on from the very moment `other`'s cycle is at (two dolls that show one character while its look changes). */
@@ -254,13 +291,22 @@ export class Paperdoll {
     return frame && this.pointIn(String(frame.textureFrame), name)
   }
 
+  /** Where a point of frame `index` of a cycle is, from the doll's foot (px), however it is drawn now. */
+  fromFoot(cycle: CharacterCycle, facing: Facing, index: number, name: string): Vec2 | undefined {
+    const frame = this.sprite.anims.get(cycleTag(cycle, facing))?.frames[index]
+    const point = frame && this.held?.points.get(String(frame.textureFrame))?.get(name)
+    if (!point || !this.held) return undefined
+    const [footX, footY] = this.held.info.pivot
+    return { x: point.x - footX, y: point.y - footY }
+  }
+
   private pointIn(frame: string, name: string): DollPoint | undefined {
     const point = this.held?.points.get(frame)?.get(name)
     if (!point || !this.held) return undefined
     const [footX, footY] = this.held.info.pivot
     return {
-      x: this.sprite.x + (point.x - footX) * this.sprite.scaleX,
-      y: this.sprite.y + (point.y - footY) * this.sprite.scaleY,
+      x: this.sprite.x + (point.x - footX + this.offsetX) * this.sprite.scaleX,
+      y: this.sprite.y + (point.y - footY + this.offsetY) * this.sprite.scaleY,
       front: point.front,
     }
   }
@@ -268,13 +314,9 @@ export class Paperdoll {
   private apply(entry: BakedLookEntry): void {
     const previous = this.held
     this.held = entry
-    const { textureKey, sheet, info } = entry
-    const [frameWidth, frameHeight] = info.frameArt
-    const [footX, footY] = info.pivot
-    this.sprite
-      .setTexture(textureKey)
-      .setOrigin(footX / frameWidth, footY / frameHeight)
-      .setVisible(true)
+    const { textureKey, sheet } = entry
+    this.sprite.setTexture(textureKey).setVisible(true)
+    this.placeOrigin()
     addSheetAnimations(this.sprite, textureKey, sheet, drawingOrderOf)
     const playing = this.playing
     this.playing = ''

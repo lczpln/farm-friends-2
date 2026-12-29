@@ -98,6 +98,12 @@ export const SECTION_TEXT = {
     icon: 'moeda',
     intro: 'Onde vender, como funcionam as encomendas e o que cada morador faz.',
   },
+  cavalos: {
+    title: 'Cavalos',
+    icon: 'cavalo',
+    intro:
+      'A cavalo você atravessa os mapas bem mais rápido do que a pé. Quem vende é o Guilherme, no estábulo da Vila do Sino, ao lado do coreto.',
+  },
   roubo: {
     title: 'Roubo',
     icon: 'mao-pegar',
@@ -371,6 +377,7 @@ export const MINE = {
 } as const
 
 export const UNLOCK = {
+  horse: (name: string, kind: string): string => `Cavalo: ${name} (${kind.toLowerCase()})`,
   theft: 'Roubo nas visitas',
   seed: (name: string): string => `Semente de ${name.toLowerCase()}`,
   fruitTree: (name: string): string => `Frutífera · ${name}`,
@@ -583,6 +590,8 @@ export const VILLAGE = {
     patricia: 'Filha da Tia Lurdinha. Na banca dela você compra galinhas, vacas, cabras e ração.',
     lurdinha:
       'Esposa do Tio Cedinho e mãe da Patricia. Cura quase tudo com verdura, chá e vitamina. Vende sementes, compra sua colheita na hora e cuida da feira, com a decoração da semana.',
+    guilherme:
+      'Filho do Tio Cedinho e da Tia Lurdinha, irmão da Patricia. Vive no estábulo, é doido por cavalo e até relincha. Vende os cavalos e o apito.',
     cida: 'É a ferreira da vila. Melhora suas ferramentas, funde minérios em barras e vende as receitas das máquinas.',
     ana: 'Sua prima, dona do Pancho, da Pantufa e da Pandora. Vende varas e iscas e adora contar como ganhou seus prêmios de pesca — a cada história, o peixe cresce.',
     cedinho:
@@ -592,6 +601,37 @@ export const VILLAGE = {
   wilso:
     'É o doutor da vila, apaixonado por medicina chinesa. Faz acupuntura na clínica e busca quem fica preso na maré do Brejo do Sapo.',
   danilo: 'É o entregador. À meia-noite, paga o que está no caixote e deixa as cartas no correio.',
+} as const
+
+export const HORSES_GUIDE = {
+  head: ['Cavalo', 'Tipo', 'Nível', 'Preço', 'Velocidade'],
+  speed: 'A velocidade é comparada com andar a pé.',
+  once: 'Cada cavalo é comprado uma vez só e já vem com o nome que o Guilherme deu. Ele não pode ser vendido de volta.',
+  oneOut:
+    'Só um cavalo fica fora do estábulo por vez. Para trocar, fale com o Guilherme e escolha outro dos seus: é de graça, e o que estava com você volta sozinho.',
+  rideTitle: 'Montar e desmontar',
+  ride: {
+    mount: 'Toque no seu cavalo e escolha a sela para montar. Montado, toque nele de novo para desmontar.',
+    work: 'Para plantar, usar uma ferramenta ou pescar, você desce sozinho. Para subir de novo, basta tocar no cavalo.',
+    doors:
+      'Cavalo não entra na mina, nas construções nem na fazenda de um amigo. Você desce na entrada, e ele espera do lado de fora. Na sua fazenda ele entra.',
+    waits:
+      'Ele fica parado onde você desceu, mesmo com o jogo fechado, e todos podem ver. Uma plaquinha mostra o nome dele e o do dono.',
+    goesHome: (days: number): string =>
+      `Se você passar ${days} dias sem entrar no jogo, ele volta sozinho para o estábulo.`,
+    call: (open: number, close: number): string =>
+      `Deixou o cavalo longe? O Guilherme chama de graça, das ${open}h às ${close}h.`,
+  },
+  whistleTitle: 'Apito',
+  whistle: {
+    buy: (level: number, price: string): string =>
+      `A partir do nível ${level}, o Guilherme vende um apito por ${price}. Um só serve para todos os seus cavalos.`,
+    use: 'Escolha o apito na Bolsa e toque em Apitar: ela se fecha, e o cavalo vem correndo de onde estiver.',
+    where: 'O apito não funciona onde cavalo não entra, nem com todos os seus cavalos no estábulo.',
+    keep: 'Você pode guardar o apito no Baú, mas não pode vendê-lo nem enviá-lo de presente.',
+  },
+  search: 'cavalo cavalos montar cavalgar andar rápido correr velocidade estábulo guilherme',
+  whistleSearch: 'apito assobio assobiar chamar cavalo longe perdido',
 } as const
 
 export const THEFT_GUIDE = {

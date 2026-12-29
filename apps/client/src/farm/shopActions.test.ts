@@ -160,7 +160,7 @@ describe('the shared shop receipt', () => {
     const now = at(6)
     addItem(doc.inventory, 'tomate-seco', 1, 2)
     const eat = vi.fn()
-    const farm = createBagView(doc, undefined, undefined, undefined, undefined, eat, () => now)
+    const farm = createBagView(doc, { eat, now: () => now })
     const entry = farm.entries()[0]!
     expect(createBagView(doc).actionOf?.(entry)).toMatchObject({ locked: true, disabled: true })
     doc.energy.current = doc.energy.max
@@ -177,7 +177,7 @@ describe('the shared shop receipt', () => {
     doc.progress.level = CROPS.find((c) => c.id === 'milho')!.unlockLevel
     for (const id of [TREE_SEED.id, 'semente-milho', 'milho']) addItem(doc.inventory, id, 1)
     const hold = vi.fn()
-    const farm = createBagView(doc, hold)
+    const farm = createBagView(doc, { holdSeed: hold })
     const away = createBagView(doc)
     for (const entry of farm.entries()) {
       expect(away.actionOf?.(entry)).toMatchObject({ locked: true, disabled: true })
@@ -209,7 +209,7 @@ describe('the shared shop receipt', () => {
         return {}
       },
     } as unknown as FarmSession
-    const { shipping } = createFarmBagViews(session, vi.fn(), vi.fn(), vi.fn())
+    const { shipping } = createFarmBagViews(session, vi.fn(), vi.fn())
     const send = shipping[0]!,
       take = shipping[1]!
     const first = send.actionOf?.(send.entries()[0]!)
@@ -456,7 +456,7 @@ describe('the shop adapters', () => {
     addItem(doc.inventory, bamboo, 1)
     addItem(doc.inventory, rod, 1)
     addItem(doc.inventory, bait, 4)
-    const view = createBagView(doc, undefined, equip)
+    const view = createBagView(doc, { equip })
     const action = (id: string) => view.actionOf?.(view.entries().find((e) => e.itemId === id)!)
     expect(view.entries().some((e) => e.mystery)).toBe(false)
     for (const id of [rod, bait]) expect(action(id)).toMatchObject({ locked: true, disabled: true })
@@ -470,10 +470,10 @@ describe('the shop adapters', () => {
     expect(action(rod)).toMatchObject({ label: 'Vara na mão', disabled: true })
     expect(action(bait)).toMatchObject({ label: 'Tirar do anzol' })
     const visiting = { store: { doc, now: () => 0 }, canWork: false } as unknown as FarmSession
-    const visitorBag = createFarmBagViews(visiting, vi.fn(), vi.fn(), vi.fn(), equip).bag[0]!
+    const visitorBag = createFarmBagViews(visiting, vi.fn(), vi.fn(), { equip }).bag[0]!
     expect(visitorBag.actionOf?.(visitorBag.entries().find((e) => e.itemId === bait)!)?.run).toBeDefined()
     const session = { store: { doc, now: () => 0 }, canWork: true } as unknown as FarmSession
-    const ship = createFarmBagViews(session, vi.fn(), vi.fn(), vi.fn()).shipping[0]!
+    const ship = createFarmBagViews(session, vi.fn(), vi.fn()).shipping[0]!
     expect(ship.entries().map((e) => e.itemId)).toEqual([bamboo, rod, bait])
     for (const e of ship.entries()) {
       expect(e.dimmed).toBe(true)

@@ -88,7 +88,10 @@ import {
   gardenSign,
   gardenOrigin,
   removeStarterSoil,
+  gardenFences,
   gardenSizeFor,
+  HORSE_REFUSAL,
+  isDoneOnFoot,
   type GardenId,
   type GrowGardenCommand,
   nextGardenStep,
@@ -117,6 +120,7 @@ import {
   type GaugesMessage,
   type FarmCommand,
   type FarmState,
+  type HorseGround,
   type PlayerCommand,
   type PlayerDoc,
   type VisitorCommand,
@@ -165,7 +169,7 @@ import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoo
 import { seatHeld } from './presence'
 import { answerTravel } from './travel'
 import { CastLines } from './castLines'
-import { applyMove, isRecord } from './walking'
+import { isRecord } from './walking'
 import type { PlayerPush } from '../push/PushService'
 import { openRoomVoice } from '../voice/roomVoice'
 import type { WorldMaps } from './worldMaps'
@@ -322,6 +326,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.refreshPlots()
 
     this.voice = openRoomVoice(this, this.state.farmers, this.deps)
+    this.openHorses(MAP_ID.farm, this.state.horses, this.ownerId)
     this.onMessage(FARM_MSG.petDog, (client) => {
       if (!this.isCurrentOwner(client) || this.state.arrumando) return
       const farmer = this.state.farmers.get(client.sessionId)
@@ -436,7 +441,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.onMessage(USE_DECORATION, (client, id: unknown) => {
       const seat = client.userData
       const farmer = this.state.farmers.get(client.sessionId)
-      if (!seat || seat.traveled || seat.replaced || !farmer || this.state.arrumando) return
+      if (!seat || seat.traveled || seat.replaced || !farmer || farmer.riding || this.state.arrumando) return
       if (!canTouchDecoration(this.farm.doc.layout, id, farmer, POSITION_SLACK_TILES, farmer.area)) return
       const now = this.deps.now()
       if (id !== STOP_DECORATION) {
@@ -494,6 +499,11 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     return { area: MAP_ID.farm, ...(this.exitOf(place.area) ?? this.entranceOf(MAP_ID.farm)) }
   }
 
+  /** The owner's horse waits anywhere in the yard but in a garden (#888). */
+  protected override horseGround(area: string): HorseGround {
+    return { grid: this.collisionOf(area), gardens: gardenFences(this.farm.doc, this.world.fieldOrigin) }
+  }
+
   protected override entranceOf(area: string): Vec2 {
     return (isInteriorMap(area) && this.roomMap(area).spawns.get(MAP_SPAWN.houseFromFarm)) || this.visitorSpawn()
   }
@@ -542,6 +552,10 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.lines.pulledIn(client)
   }
 
+  protected override mounted(client: SeatClient): void {
+    this.lines.pulledIn(client)
+  }
+
   protected override left(client: SeatClient, farmer: FarmerState, takenOver: boolean): void {
     this.lastDecoration.delete(client.sessionId)
     this.endEdit(client)
@@ -581,15 +595,12 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
         return
       }
     }
-    const grid = this.collisionOf(farmer.area)
     if (farmer.owner && this.farm.doc.energy.sleep) {
       if (isRecord(message) && (message.x !== farmer.x || message.y !== farmer.y))
         client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
       return
     }
-    const result = applyMove(farmer, message, grid, client.userData!.steps, this.deps.now())
-    if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
-    if (result === 'moved') {
+    if (this.takeStep(client, farmer, message) === 'moved') {
       this.lines.moved(client)
       this.thefts.moved(client.sessionId, farmer)
       this.keepPlace(client)
@@ -720,6 +731,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       return reply(true)
     this.thefts.left(client.sessionId)
     this.lines.pulledIn(client)
+    this.leaveHorse(client)
     Object.assign(farmer, this.freePlace({ area: target.mapId, ...target.position }), { moving: false })
     this.keepPlace(client)
     client.userData!.steps = new StepBudget(this.deps.now())
@@ -740,7 +752,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       this.thefts.left(client.sessionId)
       this.state.thieves.delete(client.sessionId)
     }
-    if (reply) client.send(TRAVEL_MSG.traveled, reply)
+    this.answerDoor(client, reply)
   }
 
   private onCommand(client: SeatClient, message: unknown): void {
@@ -766,6 +778,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       return
     }
     seat.lastSeq = message.seq
+    if (farmer.riding && isDoneOnFoot(parsed.type)) return this.refuse(client, message.seq, HORSE_REFUSAL.onHorse)
     if (
       (parsed.type === FARM_COMMAND.deitar || parsed.type === FARM_COMMAND.acordar) &&
       farmer.area !== INTERIOR_MAP.house
@@ -1593,6 +1606,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
 
   private refreshCollision(): void {
     this.blockGround(this.collision, gardenSizeFor(this.farm.doc))
+    this.horses?.refresh()
   }
 
   /**

@@ -227,6 +227,20 @@ import {
   fenceFoot,
   fenceFootprint,
   type FenceRun,
+  canHorseEnter,
+  gardenFences,
+  HORSE_ID,
+  HORSE_MSG,
+  HORSE_REFUSAL,
+  HORSE_WHISTLE,
+  HORSE_GOES_HOME_DAYS,
+  HORSES,
+  STABLE_MSG,
+  type StableReply,
+  type StableRequest,
+  PIECE_REACH_TILES,
+  type HorseReply,
+  type HorseView,
   isPointInPolygon,
   type VisitorNotice,
   visitorEntry,
@@ -274,6 +288,7 @@ import { createTestDatabase } from '../testing/testDatabase'
 import { attachGameRooms, type GameRooms } from './attachGameRooms'
 import { SEAT_HOLD_SECONDS } from './constants'
 import { forestRankingOf } from './forestRanking'
+import { parkedHorsesOf } from './parkedHorses'
 import { registerFarmRoomRoute } from './farmRoomRoute'
 import { villageDocOf } from './villageDoc'
 import { SKY_CHECK_MS, SkyFeed } from './skyFeed'
@@ -299,6 +314,8 @@ interface RoomState {
   farmName: string
   repairs: string
   farmers: Map<string, FarmerView>
+  /** By their owner's player id, on maps a horse may come into (#888). */
+  horses?: Map<string, HorseView>
   plots: Map<string, PlotView>
   estufaPlots: Map<string, PlotView>
   wilds: Map<string, { stage: string; moved: boolean; u: number; v: number }>
@@ -3255,6 +3272,7 @@ describe('farm room', () => {
       { items: { lenha: 0 } },
       { jarHours: 1.5 },
       { jarHours: JAR_MAX_HOURS + 1 },
+      { horse: 'burro' },
     ]) {
       expect((await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs })).status).toBe(400)
     }
@@ -3264,6 +3282,7 @@ describe('farm room', () => {
       tiers: { enxada: 1, regador: 3, machado: 2, vara: 3 },
       items: { lenha: 30, 'ferramenta-vara': 1 },
       jarHours: 9,
+      horse: HORSE_ID.pony,
     }
     const response = await post(FARM_ROOM_JOIN_PATH, owner.cookie, { startAs })
     expect(response.status).toBe(200)
@@ -3273,6 +3292,7 @@ describe('farm room', () => {
       1, 3, 2, 3,
     ])
     expect(countOf(doc.inventory, 'lenha')).toBe(30)
+    expect(doc.horses).toEqual({ owned: [HORSE_ID.pony], out: { horse: HORSE_ID.pony, at: null } })
     expect(countOf(doc.inventory, 'ferramenta-vara')).toBe(1)
     expect(countOf(doc.inventory, 'ferramenta-vara-ouro')).toBe(1)
     const reply = (await response.json()) as FarmSeatReply
@@ -6009,6 +6029,326 @@ describe('changing the rod and the bait (Lucas 2026-12-27)', () => {
   )
 })
 
+describe('horses (#888)', () => {
+  const PONY = HORSE_ID.pony
+  /** A rider on their own pony, whose game opens in `area`. */
+  const rider = async (name: string, area: MapId = MAP_ID.farm, at?: Vec2) => {
+    const player = await newFarmer(name, `Haras ${name}`)
+    const doc = store.getPlayer(player.id)!
+    doc.horses = { owned: [PONY], out: { horse: PONY, at: null } }
+    doc.location = { ...doc.location, ...at, mapId: area }
+    return { ...player, name, doc }
+  }
+  const serverState = (room: Room) => matchMaker.getLocalRoomById(room.roomId).state as unknown as RoomState
+  const farmerIn = (room: Room) => serverState(room).farmers.get(room.sessionId)!
+  /** The answer to one command, past the farm's own ticks. */
+  const appliedTo = async (applied: { next: () => Promise<AppliedCommand> }, seq: number) => {
+    for (;;) {
+      const answer = await applied.next()
+      if (answer.seq === seq) return answer
+    }
+  }
+  const answersOf = (room: Room) => inbox<HorseReply>(room, HORSE_MSG.result)
+  const distance = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y)
+  const travel = async (room: Room, door: string) => {
+    const trips = inbox<TravelReply>(room, TRAVEL_MSG.traveled)
+    room.send(TRAVEL_MSG.travel, { door })
+    return trips.next()
+  }
+
+  it.each(PLACES)(
+    'gets off, whistles for it and gets on again wherever a horse may come, and brings none where it may not: %s',
+    async (area) => {
+      const { cookie, doc, id } = await rider(`Peao ${area.slice(0, 6).replace('-', ' ')}`, area)
+      buildEverything(doc)
+      addItem(doc.inventory, HORSE_WHISTLE.itemId, 1)
+      const game = await openGame(cookie)
+      const answers = answersOf(game)
+      if (!canHorseEnter(area)) {
+        // Back in the stable: nobody is stuck on a horse in the mine or in a room.
+        expect(farmerIn(game).riding).toBe('')
+        expect(doc.horses).toEqual({ owned: [PONY], out: null })
+        doc.horses.out = { horse: PONY, at: { mapId: MAP_ID.farm, x: 23, y: 32.5, facing: 'down', owner: 'Peao' } }
+        game.send(HORSE_MSG.mount)
+        expect((await answers.next()).refusal).toBeDefined()
+        game.send(HORSE_MSG.whistle)
+        expect((await answers.next()).refusal).toBe(HORSE_REFUSAL.noHorsesHere)
+        expect(doc.horses.out.at).toMatchObject({ mapId: MAP_ID.farm })
+        await game.leave()
+        return
+      }
+      expect(farmerIn(game).riding).toBe(PONY)
+      Object.assign(farmerIn(game), oddSpot(gridOf(game, area)))
+      game.send(HORSE_MSG.dismount)
+      const off = await answers.next()
+      expect(off.refusal).toBeUndefined()
+      expect(off.horses.out?.at).toMatchObject({ mapId: area })
+      const horse = serverState(game).horses!.get(id)!
+      expect(distance(off, horse)).toBeLessThan(PIECE_REACH_TILES)
+      expect(farmerIn(game)).toMatchObject({ riding: '', x: off.x, y: off.y })
+
+      // Much later, the game opened again: it still waits there, and takes the farmer to where it stands.
+      const spot = { x: horse.x, y: horse.y }
+      await game.leave()
+      let back = await openGame(cookie)
+      let again = answersOf(back)
+      back.send(HORSE_MSG.mount)
+      expect(await again.next()).toMatchObject({ ...spot, horses: { out: { horse: PONY, at: null } } })
+      expect(farmerIn(back).riding).toBe(PONY)
+      expect(serverState(back).horses!.has(id)).toBe(false)
+      await back.leave()
+
+      // Left on another map, it comes to the whistle: beside them, and for everybody to see come running.
+      const other = area === MAP_ID.trail ? MAP_ID.village : MAP_ID.trail
+      doc.horses.out = { horse: PONY, at: { mapId: other, x: 30, y: 30, facing: 'down', owner: 'Peao' } }
+      parkedHorsesOf(store).changed(id)
+      back = await openGame(cookie)
+      again = answersOf(back)
+      expect(serverState(back).horses!.has(id)).toBe(false)
+      back.send(HORSE_MSG.whistle)
+      expect((await again.next()).horses.out?.at).toMatchObject({ mapId: area })
+      const called = serverState(back).horses!.get(id)!
+      expect(distance(called, farmerIn(back))).toBeLessThan(PIECE_REACH_TILES)
+      expect(called).toMatchObject({ fromStable: false })
+      expect(called.cameAt).toBeGreaterThan(0)
+      await back.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'goes at the speed of the horse, and at walking speed once off it',
+    async () => {
+      const { cookie, doc } = await rider('Peao Veloz')
+      const fastest = HORSES.at(-1)!
+      doc.horses.out = { horse: fastest.id, at: null }
+      const game = await openGame(cookie)
+      const corrections = inbox<Vec2>(game, FARM_MSG.correct)
+      const answers = answersOf(game)
+      const grid = gridOf(game, MAP_ID.farm)
+      /** More than a walker's burst, well inside this horse's. */
+      const stride = 6
+      const start = { x: farmerIn(game).x, y: farmerIn(game).y }
+      const ends = [-1, 1].flatMap((way) => [
+        { x: start.x + way * stride, y: start.y },
+        { x: start.x, y: start.y + way * stride },
+      ])
+      const end = ends.find(({ x, y }) => !grid.isSquareBlocked(x, y, FOOTPRINT_HALF_SIZE_TILES))!
+      clockShiftMs += HOUR_MS // the seat starts with a walker's budget
+      game.send(FARM_MSG.move, { ...end, facing: 'up', moving: false })
+      await until(() => farmerIn(game).x === end.x && farmerIn(game).y === end.y)
+      game.send(HORSE_MSG.dismount)
+      const off = await answers.next()
+      clockShiftMs += HOUR_MS
+      game.send(FARM_MSG.move, { x: start.x, y: start.y, facing: 'up', moving: false })
+      expect(await corrections.next()).toEqual({ x: off.x, y: off.y })
+      await game.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'keeps riding through the farm gate, and waits outside the mine, the house and a friend’s farm',
+    async () => {
+      const bento = await rider('Peao Bento')
+      const lia = await newFarmer('Dona Lia', 'Casa Lia')
+      await post(FRIEND_ROUTES.request, bento.cookie, { name: 'Dona Lia' })
+      await post(FRIEND_ROUTES.accept, lia.cookie, { name: bento.name })
+      const { doc } = bento
+
+      // Into the house: the horse waits by the door, never inside, and is there on the way out.
+      Object.assign(doc.location, doorCentre(world.map.doors.find((door) => door.interior)!))
+      const farm = await openGame(bento.cookie)
+      const entries = inbox<EnterReply>(farm, TRAVEL_MSG.entered)
+      farm.send(TRAVEL_MSG.enter, { door: 'casa' })
+      expect(await entries.next()).toMatchObject({ refused: false, area: INTERIOR_MAP.house })
+      expect(doc.horses.out?.at).toMatchObject({ mapId: MAP_ID.farm })
+      const answers = answersOf(farm)
+      farm.send(HORSE_MSG.mount)
+      expect((await answers.next()).refusal).toBe(HORSE_REFUSAL.noHorse)
+      farm.send(TRAVEL_MSG.enter, { door: 'sair' })
+      await entries.next()
+      farm.send(HORSE_MSG.mount)
+      expect((await answers.next()).refusal).toBeUndefined()
+
+      // Out of the farm's gate, still riding.
+      Object.assign(farmerIn(farm), doorCentre(world.map.doors.find((door) => door.name === 'porteira')!))
+      expect((await travel(farm, 'porteira')).mapId).toBe(MAP_ID.trail)
+      await farm.leave()
+      const trail = await openGame(bento.cookie)
+      expect(farmerIn(trail).riding).toBe(PONY)
+
+      // A friend's gate: it waits on the trail, kept by that gate, and is there after the visit.
+      const map = (matchMaker.getLocalRoomById(trail.roomId) as unknown as { map: GameMap }).map
+      const gate = doorCentre(map.doors.find((door) => door.name === gateDoorOf('Casa Lia'))!)
+      Object.assign(farmerIn(trail), { x: gate.x, y: gate.y + 1 })
+      expect((await travel(trail, gateDoorOf('Casa Lia'))).visit).toBe('Casa Lia')
+      const waiting = doc.horses.out!.at!
+      expect(waiting).toMatchObject({ mapId: MAP_ID.trail, byGate: { farm: 'Casa Lia' } })
+      expect(distance(waiting, gate)).toBeLessThan(PIECE_REACH_TILES)
+      expect(serverState(trail).horses!.has(bento.id)).toBe(true)
+      await trail.leave()
+      const visit = await openGame(bento.cookie, 'Casa Lia')
+      expect(farmerIn(visit).riding).toBe('')
+      expect(serverState(visit).horses!.size).toBe(0)
+      await visit.leave()
+
+      // The mine's mouth.
+      delete doc.steal.visit
+      doc.mineOpenedAt = 1
+      doc.horses.out = { horse: PONY, at: null }
+      doc.location = { mapId: MAP_ID.morro, ...doorCentre(maps.morro.doors.find((door) => door.name === MINE_DOOR)!) }
+      const morro = await openGame(bento.cookie)
+      expect((await travel(morro, MINE_DOOR)).mapId).toBe(MAP_ID.mine)
+      expect(doc.horses.out).toMatchObject({ horse: PONY, at: { mapId: MAP_ID.morro } })
+      await morro.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'works the ground only on foot, with the horse out of the garden, and runs the rest from the saddle',
+    async () => {
+      const { cookie, doc } = await rider('Peao Roca')
+      const { u, v, stand } = fieldCell()
+      doc.garden = { cols: 5, rows: 4 }
+      Object.assign(doc.location, stand)
+      const farm = await openGame(cookie)
+      const refused = inbox<RefusedMessage>(farm, FARM_MSG.refused)
+      const applied = inbox<AppliedCommand>(farm, FARM_MSG.applied)
+      const till = { type: 'till', u, v }
+      farm.send(FARM_MSG.command, { seq: 1, command: till })
+      expect(await refused.next()).toMatchObject({ seq: 1, refusal: HORSE_REFUSAL.onHorse })
+      farm.send(FARM_MSG.command, { seq: 2, command: { type: 'readNote' } })
+      await appliedTo(applied, 2)
+
+      // Got off in the garden: the horse goes to wait outside it, and the work starts where the farmer is.
+      const answers = answersOf(farm)
+      farm.send(HORSE_MSG.dismount)
+      expect(await answers.next()).toMatchObject(stand)
+      const [garden] = gardenFences(doc, world.fieldOrigin)
+      const { x, y } = doc.horses.out!.at!
+      expect(x > garden!.u0 && x < garden!.u1 && y > garden!.v0 && y < garden!.v1).toBe(false)
+      farm.send(FARM_MSG.command, { seq: 3, command: till })
+      await appliedTo(applied, 3)
+      await farm.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'shows a waiting horse to everyone while its owner is away, until it is called away',
+    async () => {
+      const ana = await rider('Peao Ana', MAP_ID.village, maps.village.spawns.get(MAP_SPAWN.villageFromFarm)!)
+      const beto = await newFarmer('Peao Beto', 'Haras Beto')
+      store.getPlayer(beto.id)!.location = { ...ana.doc.location }
+      const anas = await openGame(ana.cookie)
+      const betos = await openGame(beto.cookie)
+      await until(() => stateOf(betos).farmers?.get(anas.sessionId)?.riding === PONY)
+      const answers = answersOf(anas)
+      anas.send(HORSE_MSG.dismount)
+      await answers.next()
+      await until(() => stateOf(betos).horses!.get(ana.id)?.horse === PONY)
+      expect(stateOf(betos).farmers.get(anas.sessionId)!.riding).toBe('')
+      await anas.leave()
+      notices.endSeats(ana.id)
+      expect(stateOf(betos).horses!.get(ana.id)!.owner).toBe(ana.name)
+
+      const denied = answersOf(betos)
+      betos.send(HORSE_MSG.mount)
+      expect((await denied.next()).refusal).toBe(HORSE_REFUSAL.noHorse)
+      expect(stateOf(betos).horses!.has(ana.id)).toBe(true)
+
+      // Home on the farm, she has it brought to her: it leaves every copy of the village at once.
+      ana.doc.horses.out = { horse: PONY, at: { mapId: MAP_ID.farm, x: 23, y: 32.5, facing: 'down', owner: 'Peao' } }
+      parkedHorsesOf(store).changed(ana.id)
+      await until(() => !stateOf(betos).horses!.has(ana.id))
+
+      // Left in the village again, and then not seen for a week: it goes to the stable with nobody asking.
+      ana.doc.horses.out = { horse: PONY, at: { mapId: MAP_ID.village, x: 20, y: 20, facing: 'down', owner: 'Peao' } }
+      parkedHorsesOf(store).changed(ana.id)
+      await until(() => stateOf(betos).horses!.has(ana.id))
+      parkedHorsesOf(store).sendHome(ana.doc.progress.seenAt! + HORSE_GOES_HOME_DAYS * DAY_MS)
+      expect(ana.doc.horses).toEqual({ owned: [PONY], out: null })
+      await until(() => !stateOf(betos).horses!.has(ana.id))
+      await betos.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'comes out of the stable before Guilherme, bought from beside him by day and by nobody far away or at night',
+    async () => {
+      const before = clockShiftMs
+      clockShiftMs = untilBrazilHour(11)
+      const { cookie, doc, id } = await rider(
+        'Peao Novo',
+        MAP_ID.village,
+        maps.village.spawns.get(MAP_SPAWN.villageFromFarm),
+      )
+      doc.horses = { owned: [], out: null }
+      doc.progress.level = HORSES[1]!.nivel
+      doc.wallet.reis = HORSES[0]!.reis + HORSES[1]!.reis
+      const room = await openGame(cookie)
+      const answers = inbox<StableReply>(room, STABLE_MSG.result)
+      const ask = (request: StableRequest) => {
+        room.send(STABLE_MSG.ask, request)
+        return answers.next()
+      }
+      const buyPony = { action: 'buy', horse: PONY } as const
+      expect((await ask(buyPony)).refusal).toBe(HORSE_REFUSAL.stallClosed)
+
+      const post = maps.village.spawns.get(npcSpawn('guilherme', 'posto'))!
+      const yard = maps.village.spawns.get(npcSpawn('guilherme', 'patio'))!
+      Object.assign(farmerIn(room), { x: post.x - 1, y: post.y + 1 })
+      expect((await ask(buyPony)).refusal).toBeUndefined()
+      const waits = () => serverState(room).horses!.get(id)!
+      expect(waits()).toMatchObject({ horse: PONY, fromStable: true })
+      expect(distance(waits(), yard)).toBeLessThan(PIECE_REACH_TILES)
+
+      // The next one takes its place in the yard, and the first is home without being led there.
+      const colt = HORSES[1]!.id
+      const { doc: after } = await ask({ action: 'buy', horse: colt })
+      expect(after).toMatchObject({ wallet: { reis: 0 }, horses: { owned: [PONY, colt], out: { horse: colt } } })
+      expect(waits().horse).toBe(colt)
+      await ask({ action: 'leave' })
+      expect(serverState(room).horses!.has(id)).toBe(false)
+
+      clockShiftMs = untilBrazilHour(22)
+      expect((await ask({ action: 'take', horse: PONY })).refusal).toBe(HORSE_REFUSAL.stallClosed)
+      await room.leave()
+      clockShiftMs = before
+    },
+    TIMEOUT_MS,
+  )
+
+  it('is only got on from beside it', async () => {
+    const { cookie, doc } = await rider('Peao Longe')
+    doc.horses.out = { horse: PONY, at: { mapId: MAP_ID.farm, x: 23, y: 32.5, facing: 'down', owner: 'Peao' } }
+    parkedHorsesOf(store).changed(doc.id)
+    const farm = await openGame(cookie)
+    const answers = answersOf(farm)
+    farm.send(HORSE_MSG.mount)
+    expect((await answers.next()).refusal).toBe(HORSE_REFUSAL.horseTooFar)
+    // Something put on its spot meanwhile: it stepped off, and is got on where it stands now.
+    Object.assign(farmerIn(farm), { x: 23, y: 32.5 })
+    const { horses } = serverState(farm)
+    const applied = inbox<AppliedCommand>(farm, FARM_MSG.applied)
+    addItem(doc.inventory, 'oratorio', 1)
+    farm.send(FARM_MSG.command, {
+      seq: 1,
+      command: { type: 'colocar', decoration: 'oratorio', position: { x: 23, y: 32.5 } },
+    })
+    await appliedTo(applied, 1)
+    const at = horses!.get(doc.id)!
+    expect(at).not.toMatchObject({ x: 23, y: 32.5 })
+    expect(gridOf(farm, MAP_ID.farm).isSquareBlocked(at.x, at.y, FOOTPRINT_HALF_SIZE_TILES)).toBe(false)
+    farm.send(HORSE_MSG.mount)
+    expect(await answers.next()).toMatchObject({ x: at.x, y: at.y })
+    await farm.leave()
+  })
+})
+
 describe('leaving the game and coming back', () => {
   it.each([
     ...PLACES.map((area) => ({ area, friends: false })),
@@ -6075,7 +6415,7 @@ describe('leaving the game and coming back', () => {
       const player = await newFarmer('Bia Pedra', 'Sítio Bia Pedra')
       const doc = store.getPlayer(player.id)!
       const first = await openGame(player.cookie)
-      const spot = { x: 21.5, y: 13.5 }
+      const spot = { x: 23, y: 32.5 }
       expect(gridOf(first, MAP_ID.farm).isSquareBlocked(spot.x, spot.y, FOOTPRINT_HALF_SIZE_TILES)).toBe(false)
       const state = matchMaker.getLocalRoomById(first.roomId).state as unknown as RoomState
       Object.assign(state.farmers.get(first.sessionId)!, spot)

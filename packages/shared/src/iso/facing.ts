@@ -1,4 +1,6 @@
 import { TILE_HALF_HEIGHT, TILE_HALF_WIDTH } from '../constants/world'
+import { screenDirectionToTile } from './projection'
+import type { Vec2 } from './vector'
 
 /** The eight screen directions a character can face, clockwise from screen-down. */
 export const FACINGS = ['down', 'down-left', 'left', 'up-left', 'up', 'up-right', 'right', 'down-right'] as const
@@ -15,6 +17,12 @@ export function facingOfTileDelta(du: number, dv: number, fallback: Facing): Fac
   const angle = Math.atan2(-screenX, screenY)
   const index = (Math.round(angle / EIGHTH_OF_TURN) + FACINGS.length) % FACINGS.length
   return FACINGS[index] ?? fallback
+}
+
+/** The unit direction on the ground of somebody facing that way: `facingOfTileDelta` the other way round. */
+export function tileDirectionOf(facing: Facing, out: Vec2): Vec2 {
+  const angle = FACINGS.indexOf(facing) * EIGHTH_OF_TURN
+  return screenDirectionToTile(-Math.sin(angle), Math.cos(angle), out)
 }
 
 /** The facing after turning by that many eighths of a turn, clockwise (negative: the other way). */

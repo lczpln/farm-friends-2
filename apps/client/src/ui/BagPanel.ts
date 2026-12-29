@@ -47,9 +47,11 @@ export interface BagEntry {
   pendingLoot?: boolean
   locked?: boolean
   family?: string
-  artwork?: { texture: string; frame: string; scale?: number }
+  artwork?: { texture: string; frame: string | number; scale?: number }
   /** Larger receipt image independent of the grid ingredient. */
   previewFrame?: string
+  /** The same from a sheet of its own, at the size it is drawn. */
+  preview?: { texture: string; frame: string }
   itemId: string
   /** Quality stars (0 to 3), drawn as star icons on the cell's top left. */
   quality: number

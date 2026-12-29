@@ -1,5 +1,6 @@
 import { schema, t, type SchemaType } from '@colyseus/schema'
 import { FarmerState } from './FarmRoomState'
+import { HorseState } from './HorseState'
 import { NpcState } from './npcState'
 
 export { NpcState }
@@ -25,6 +26,8 @@ export const VillageRoomState = schema(
   {
     /** By session id. */
     farmers: t.map(FarmerState),
+    /** The horses waiting here, by their owner's player id (#888). */
+    horses: t.map(HorseState),
     /** By VillageNpcId. */
     npcs: t.map(NpcState),
     cat: VillageCatState,

@@ -43,6 +43,8 @@ export const DEV_ITEMS_PARAM = 'bolsa'
 export const DEV_REPAIRS_PARAM = 'consertos'
 /** `?pote=25`: so many hours away wait in the jar on the porch (#206), each time the page opens. */
 export const DEV_JAR_PARAM = 'pote'
+/** `?cavalo=ponei`: starts riding that horse, by its id (#888). */
+export const DEV_HORSE_PARAM = 'cavalo'
 /** A dev build has Tio Cedinho's letter about an unlock waiting in the mailbox: `?carta=galinheiro` (#289). */
 export const DEV_LETTER_PARAM = 'carta'
 /** Scripted checks (`?debug`) start past Tio Cedinho's tour (#137); `?debug&tour` keeps it, to check the tour itself. */

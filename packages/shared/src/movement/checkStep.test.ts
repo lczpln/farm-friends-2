@@ -35,6 +35,20 @@ describe('server check of walking steps', () => {
     expect(refused).toBe(true)
   })
 
+  it('lets a rider go at the speed of the horse, and never keeps it once they are on foot (#888)', () => {
+    const budget = new StepBudget(0)
+    const speed = 2 * WALK_SPEED_TILES_PER_SECOND
+    const ridden = (speed * UPDATE_MS) / 1000
+    let x = 2
+    for (let t = UPDATE_MS; t <= 2_000; t += UPDATE_MS) {
+      expect(budget.allow(grid, { x, y: 2 }, { x: x + ridden, y: 2 }, t, speed)).toBe(true)
+      x += ridden
+    }
+    // Rested on the horse, then off it: no more than a walker's burst is left.
+    budget.allow(grid, { x, y: 2 }, { x, y: 2 }, 60_000, speed)
+    expect(budget.allow(grid, { x, y: 2 }, { x: x - 6, y: 2 }, 60_100)).toBe(false)
+  })
+
   it('refuses standing inside something solid', () => {
     const solid = new CollisionGrid(20, 20)
     solid.blockPolygon([

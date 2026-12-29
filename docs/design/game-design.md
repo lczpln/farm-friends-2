@@ -384,7 +384,8 @@ Prices of everything beyond crops (proposal): `economy-balance.md`.
 - **Goat:** the serra's animal; milk, and it eats scrub (helps clear land).
 - **Sheep (decided):** wool, best in the cold serra; wool becomes cloth, blankets and mattresses (better beds).
 - **Bees:** honey; pollinate fruit trees and sunflowers nearby so they yield more; strongest near forest.
-- **Horse (decided, for now):** the player rides faster. No cart for now.
+- **Horses (#888):** the player rides faster. Guilherme sells four in Vila do Sino, ready to ride and already named; one is
+  out at a time and waits where the player got off. No cart, no feed.
 - **Cat:** keeps rats away from the barn (rats show up when the barn is full and neglected).
 - **Dog:** the guard (below).
 - **Care, systemic:** water (trough fed by the well, or the river); food from **pasture, a living tile** that grows

@@ -575,6 +575,14 @@ export const PIECE_LIGHTS: Readonly<Record<string, readonly PieceLight[]>> = {
     { kind: 'windowGround', x: -45, y: 24 },
     { kind: 'windowGround', x: -16, y: 34 },
   ],
+  // The lantern on the post by the open door, the loft's window and the side one.
+  estabulo: [
+    { kind: 'lantern', x: -18, y: -8 },
+    { kind: 'lanternGround', x: -24, y: 32 },
+    { kind: 'window', x: 66, y: 0 },
+    { kind: 'window', x: 66, y: -37 },
+    { kind: 'windowGround', x: 80, y: 40 },
+  ],
   'casa-cedinho': [
     { kind: 'window', x: -58, y: -48 },
     { kind: 'window', x: 62, y: -16 },

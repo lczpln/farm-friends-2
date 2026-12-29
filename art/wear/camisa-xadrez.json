@@ -249,6 +249,53 @@
      }
     }
    }
+  },
+  "flanela": {
+   "colors": {
+    "camisa": {
+     "material": "pano",
+     "values": {
+      "color": "@fruta",
+      "brightness": -0.17
+     }
+    },
+    "xadrez-faixa": {
+     "material": "pano",
+     "values": {
+      "color": "@fruta",
+      "brightness": -0.17
+     }
+    },
+    "xadrez-faixa-fio": {
+     "material": "pano",
+     "values": {
+      "color": "@pinho",
+      "brightness": -0.08
+     }
+    },
+    "xadrez-cruz": {
+     "material": "pano",
+     "values": {
+      "color": "@fruta",
+      "brightness": -0.17
+     }
+    },
+    "xadrez-cruz-fio": {
+     "material": "pano",
+     "values": {
+      "color": "@pinho",
+      "brightness": -0.16
+     }
+    },
+    "xadrez-cruz-no": {
+     "material": "pano",
+     "values": {
+      "color": "@algodao",
+      "brightness": -0.1
+     }
+    },
+    "camisa-aro": "@rocha-funda"
+   }
   }
  }
 }

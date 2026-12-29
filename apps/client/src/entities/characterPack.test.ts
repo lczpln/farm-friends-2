@@ -1,5 +1,12 @@
 import { readFileSync } from 'node:fs'
-import { CHARACTER_BODIES, CHARACTER_TONES, STARTER_WEAR, variantOf } from '@ff2/shared'
+import {
+  CHARACTER_BODIES,
+  CHARACTER_TONES,
+  STARTER_WEAR,
+  VILLAGE_NPCS,
+  variantOf,
+  type CharacterLook,
+} from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { layerKeys, layersInfoKey, type CharacterLayersInfo } from './characterLook'
 import { splitCharacterSheets, type AssetPack } from './characterPack'
@@ -69,23 +76,28 @@ describe('splitCharacterSheets', () => {
   })
 })
 
-it('exports every starter option in every skin tone', () => {
+describe('the exported pack', () => {
   const root = new URL('../../public/assets/atelier/', import.meta.url)
   const source = JSON.parse(readFileSync(new URL('phaser/pack.json', root), 'utf8')) as AssetPack
   const { pack, sheets } = splitCharacterSheets(source)
   const files = Object.values(pack).flatMap((section) => section.files ?? [])
-  for (const body of CHARACTER_BODIES) {
-    const wearing = STARTER_WEAR.flatMap((slot) =>
-      slot.itemsByBody[body].flatMap((item) =>
-        slot.colours.map((colour) => ({ item, variant: variantOf(item, colour) })),
-      ),
-    )
-    for (const tone of [undefined, ...CHARACTER_TONES]) {
-      const look = { body, tone, wearing }
-      const url = files.find((file) => file.key === layersInfoKey(look))?.url
-      if (!url) throw new Error('Missing wardrobe: ' + layersInfoKey(look))
-      const info = JSON.parse(readFileSync(new URL(url, root), 'utf8')) as CharacterLayersInfo
-      for (const key of layerKeys(look, info)) expect(sheets.has(key), key).toBe(true)
-    }
+  const expectSheetsOf = (look: CharacterLook): void => {
+    const url = files.find((file) => file.key === layersInfoKey(look))?.url
+    if (!url) throw new Error('Missing wardrobe: ' + layersInfoKey(look))
+    const info = JSON.parse(readFileSync(new URL(url, root), 'utf8')) as CharacterLayersInfo
+    for (const key of layerKeys(look, info)) expect(sheets.has(key), key).toBe(true)
   }
+
+  it('has every starter option in every skin tone', () => {
+    for (const body of CHARACTER_BODIES) {
+      const wearing = STARTER_WEAR.flatMap((slot) =>
+        slot.itemsByBody[body].flatMap((item) =>
+          slot.colours.map((colour) => ({ item, variant: variantOf(item, colour) })),
+        ),
+      )
+      for (const tone of [undefined, ...CHARACTER_TONES]) expectSheetsOf({ body, tone, wearing })
+    }
+  })
+
+  it.each(Object.values(VILLAGE_NPCS))('has all that $name wears', ({ look }) => expectSheetsOf(look))
 })

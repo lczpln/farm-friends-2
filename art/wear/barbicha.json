@@ -1,0 +1,19 @@
+{
+ "id": "barbicha",
+ "label": "Barbicha",
+ "slot": "beard",
+ "layer": 6,
+ "slots": [
+  "barbicha",
+  "barbicha-lado",
+  "barbicha-f-*",
+  "barbicha-b-*"
+ ],
+ "colors": {
+  "barbicha": "@cabelo",
+  "barbicha-lado": "@cabelo",
+  "barbicha-f-*": "@cabelo",
+  "barbicha-b-*": "@cabelo"
+ },
+ "note": "A piece of Guilherme (Lucas 2026-12-29, drawn from the real Guilherme; art/models/guilherme.py), reusable by players once the wardrobe unlocks. A moustache and a goatee, the cheeks clean."
+}

@@ -1,4 +1,4 @@
-import type { JoinFarmRequest, JoinMineRequest } from '@ff2/shared'
+import { HORSES, type JoinFarmRequest, type JoinMineRequest } from '@ff2/shared'
 import { DEV_LOGIN_ENABLED } from '../constants/account'
 import { DEBUG_QUERY_FLAG, PERF_QUERY_FLAG } from '../constants/debug'
 import {
@@ -9,6 +9,7 @@ import {
   DEV_TIERS_PARAM,
   DEV_ITEMS_PARAM,
   DEV_REPAIRS_PARAM,
+  DEV_HORSE_PARAM,
   DEV_JAR_PARAM,
   DEV_START_PARAM,
   DEV_TOUR_PARAM,
@@ -21,7 +22,7 @@ import {
  * `?nivel=<n>` and `?reis=<n>` start the owner at that Nível and with that purse (Lucas, 2026-12-15), `?carta=<unlock>`
  * has a letter about it waiting in the mailbox (#289), `?ferramentas=enxada:1,regador:3` gives the hoe and the can
  * those tiers (#401), `?bolsa=lenha:30` puts those in the Bolsa (#273), `?consertos=ponte:1` has those repairs done (#275),
- * `?pote=25` has so many hours away waiting in the porch jar (#206), `?mina=<floor>` puts the player in the mine (#180), and `?debug`
+ * `?cavalo=ponei` starts the owner riding that horse (#888), `?pote=25` has so many hours away waiting in the porch jar (#206), `?mina=<floor>` puts the player in the mine (#180), and `?debug`
  * with `?decoracoes=rede,mirante` places the listed pieces on a fresh farm (`30` loads thirty moving pieces). Debug
  * starts past Tio Cedinho's tour unless `?tour` asks for it (#137): scripted checks skip it as they skip the entry.
  * Other builds always ask for their own farm, from where the farmer was.
@@ -43,13 +44,15 @@ export function devFarmRequest(search: string): JoinFarmRequest {
   const items = countsParam(query.get(DEV_ITEMS_PARAM))
   const repairs = countsParam(query.get(DEV_REPAIRS_PARAM))
   const jarHours = numberParam(query, DEV_JAR_PARAM)
-  const numbers = [level, reis, jarHours]
-  if (numbers.some((asked) => asked !== undefined) || letter !== undefined || tiers || items || repairs) {
+  const horse = HORSES.find(({ id }) => id === query.get(DEV_HORSE_PARAM))?.id
+  const asked = [level, reis, jarHours, letter, horse, tiers, items, repairs]
+  if (asked.some((start) => start !== undefined)) {
     request.startAs = {
       level,
       reis,
       letter,
       jarHours,
+      horse,
       ...(tiers && { tiers }),
       ...(items && { items }),
       ...(repairs && { repairs }),

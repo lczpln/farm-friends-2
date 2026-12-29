@@ -63,7 +63,14 @@ export const THING_DEED = {
 } as const
 export type ThingDeedAction = (typeof THING_DEED)[keyof typeof THING_DEED]
 
-export const DEED = { ...WILD_DEED, ...CELL_DEED, ...THING_DEED } as const
+/** What is done with the body alone, where they stand. */
+export const BODY_DEED = {
+  /** The whistle that brings their horse (#888). */
+  whistle: 'whistle',
+} as const
+export type BodyDeedAction = (typeof BODY_DEED)[keyof typeof BODY_DEED]
+
+export const DEED = { ...WILD_DEED, ...CELL_DEED, ...THING_DEED, ...BODY_DEED } as const
 export type DeedAction = (typeof DEED)[keyof typeof DEED]
 
 interface DoneAt {
@@ -100,13 +107,21 @@ export interface ThingDeed extends DoneAt {
   itemId?: string
 }
 
+/** `at`: where they turn to. */
+export interface BodyDeed extends DoneAt {
+  action: BodyDeedAction
+  pieceId?: undefined
+}
+
 /** One thing done. How much it gave is the doer's own to know. */
-export type Deed = WildDeed | CellDeed | ThingDeed
+export type Deed = WildDeed | CellDeed | ThingDeed | BodyDeed
 export type DeedOf<Action extends DeedAction> = Action extends WildDeedAction
   ? WildDeed
   : Action extends CellDeedAction
     ? CellDeed
-    : ThingDeed
+    : Action extends ThingDeedAction
+      ? ThingDeed
+      : BodyDeed
 
 /** Work on these cells: they turn to the middle one. */
 export function cellDeed(

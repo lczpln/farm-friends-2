@@ -1,4 +1,4 @@
-import { FARM_REFUSAL, type FarmRefusal, type MineRefusal, type UsePlace } from '@ff2/shared'
+import { FARM_REFUSAL, type FarmRefusal, type MineRefusal, type UsePlace, type Vec2 } from '@ff2/shared'
 import { CHORE_PIN_FEEL, LONE_PLACE_ACTIONS } from '../constants/chores'
 import { WORK_STAND_TILES, type ActionId } from '../constants/interaction'
 import type { WildAction } from '../constants/wilds'
@@ -14,6 +14,8 @@ import {
   type WildChore,
 } from './ChoreList'
 import { pieceKey, type Errand } from './Errand'
+
+const CELL_CENTRE = 0.5
 
 /** Why a wild thing cannot be cleared. */
 export type ClearingRefusal = FarmRefusal | MineRefusal
@@ -76,6 +78,16 @@ export interface ChoreNumbers {
   refuse(tapped?: ChoreWork): void
 }
 
+/** His horse, on the maps one comes to (`horses/SceneHorses`): everything told here is done on foot (#888). */
+export interface ChoreRide {
+  /** On its back, or getting on or off. */
+  readonly isRiding: boolean
+  /** Riding up to a place, or getting off there. */
+  readonly isComing: boolean
+  /** Rides up to a place (tiles) and gets off beside it. */
+  goTo(place: Vec2 | UsePlace, viewFollows: boolean): void
+}
+
 export interface FarmerChoresParts {
   clearing: ChoreClearing
   plots: ChorePlots
@@ -93,6 +105,9 @@ export interface FarmerChoresParts {
   energy: () => number
   /** What the marked plots not worked yet will take of it. */
   markedEnergy: () => number
+  ride?: ChoreRide | undefined
+  /** Where a thing to clear stands (tiles), for who rides up to it. */
+  placeOf?: (pieceId: number) => Vec2 | undefined
 }
 
 /**
@@ -106,6 +121,8 @@ export class FarmerChores {
   /** What was said since the last frame: a full Bolsa is told once for all he passes over then, not once for each. */
   private readonly told = new Set<ClearingRefusal>()
   private shown: readonly ChoreNumber[] = []
+  /** What he rides up to now. */
+  private rideTo: Chore | undefined
 
   constructor(private readonly parts: FarmerChoresParts) {
     const { feedback } = parts
@@ -209,7 +226,8 @@ export class FarmerChores {
       return
     }
     if (chore.work.kind === 'plots') plots.drop(id)
-    else if (chore.started) {
+    if (chore === this.rideTo) halt()
+    else if (chore.work.kind !== 'plots' && chore.started) {
       clearing.stop()
       halt()
     }
@@ -224,6 +242,7 @@ export class FarmerChores {
     plots.clear()
     clearing.stop()
     halt()
+    this.rideTo = undefined
     this.list.clear()
     this.showNumbers()
   }
@@ -240,7 +259,7 @@ export class FarmerChores {
       chore.reached = true
       this.showNumbers()
     }
-    if ((chore && this.isOver(chore)) || this.gone.length > 0) this.goOn()
+    if ((chore && this.isOver(chore)) || this.gone.length > 0 || this.hasRiddenUp) this.goOn()
     this.told.clear()
   }
 
@@ -272,11 +291,45 @@ export class FarmerChores {
   private goOn(): void {
     for (const chore of this.gone) this.list.remove(chore)
     for (let chore = this.list.current; chore; chore = this.list.current) {
+      if (!chore.started && this.ridesUpTo(chore)) break
       if (!chore.started) this.begin(chore)
       if (!this.isOver(chore)) break
       this.list.remove(chore)
     }
+    if (!this.isBusy) this.rideTo = undefined
     this.showNumbers()
+  }
+
+  /** He is off his horse by what he rode up to, or stopped on the way there. */
+  private get hasRiddenUp(): boolean {
+    return this.rideTo !== undefined && !this.parts.ride?.isComing
+  }
+
+  /** A rider first gets off beside the next thing; false once he is on foot. */
+  private ridesUpTo(chore: Chore): boolean {
+    const { ride, halt } = this.parts
+    const place = ride?.isRiding && this.placeOf(chore.work)
+    if (!ride || !place) {
+      this.rideTo = undefined
+      return false
+    }
+    if (chore === this.rideTo && ride.isComing) return true
+    this.rideTo = chore
+    halt()
+    ride.goTo(place, this.leadsView(chore))
+    return true
+  }
+
+  private placeOf(work: ChoreWork): Vec2 | UsePlace | undefined {
+    if (work.kind === 'errand') return work.errand.place
+    if (work.kind === 'wild') return this.parts.placeOf?.(work.pieceId)
+    const { u, v } = work.cell
+    return { x: u + CELL_CENTRE, y: v + CELL_CENTRE }
+  }
+
+  /** The view goes along to an errand; told while he worked, the player is looking where they tap and it stays there. */
+  private leadsView({ work, atOnce }: Chore): boolean {
+    return work.kind === 'errand' && atOnce && !work.errand.leavesView
   }
 
   private begin(chore: Chore): void {
@@ -290,8 +343,7 @@ export class FarmerChores {
     }
     if (work.kind === 'errand') {
       const { errand } = work
-      // Told while he worked, the player is looking where they tap: the view stays there.
-      walkBeside(errand.place, () => errand.use(), chore.atOnce && !errand.leavesView)
+      walkBeside(errand.place, () => errand.use(), this.leadsView(chore))
       return
     }
     const { refusal } = clearing.quote(work.pieceId)
@@ -332,6 +384,7 @@ export class FarmerChores {
 
   private isOver(chore: Chore): boolean {
     const { clearing, plots, isOnErrand } = this.parts
+    if (!chore.started) return false
     if (chore.work.kind === 'wild') return !clearing.isBusy
     if (chore.work.kind === 'plots') return !plots.has(chore.id)
     // An errand is over once it is run, or when something else called it off on the way.

@@ -6,10 +6,13 @@ import {
   DECORATION,
   defaultStarterLook,
   giveStarterKit,
+  HORSE_REFUSAL,
+  HORSE_WHISTLE,
 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { SALE_LOCK } from '../constants/saleLock'
 import { decorationName, decorationWords, DECORATION_TEXT } from '../constants/decoration'
+import { WHISTLE_TEXT } from '../constants/horses'
 import {
   createBagView,
   giftEntries,
@@ -67,7 +70,7 @@ describe('Decoração in the Bolsa (#280)', () => {
       addItem(doc.inventory, id, 1)
       const entry = stackEntries(doc.inventory).find((item) => item.itemId === id)!
       expect(isSellable(entry)).toBe(false)
-      const bag = createBagView(doc, undefined, undefined, () => ({ label: 'Colocar', run: () => {} }))
+      const bag = createBagView(doc, { place: () => ({ label: 'Colocar', run: () => {} }) })
       for (const area of ['trilha', 'vila'] as const) {
         doc.location.mapId = area
         expect(bag.actionOf?.(entry)).toMatchObject({ locked: true, disabled: true })
@@ -97,7 +100,7 @@ it('keeps planting one tap away while offering catalogue facts only for crop see
   })
   giveStarterKit(doc)
   const held: string[] = []
-  const bag = createBagView(doc, (id) => held.push(id))
+  const bag = createBagView(doc, { holdSeed: (id) => held.push(id) })
   expect(bag.cropOfSeed?.('semente-rabanete')).toMatchObject({
     growMs: 120000,
     climate: { minC: 12, maxC: 26 },
@@ -166,6 +169,35 @@ it('fades every decoration on the gift tab, after what can be given, and says wh
   }
 })
 
+it('blows the whistle only where its horse may come, and says why not anywhere else (#888)', () => {
+  const doc = createPlayerDoc({
+    id: 'owner',
+    look: defaultStarterLook('mulher'),
+    farm: { name: 'Sítio', biome: 'campo', world: { x: 0, y: 0 } },
+    spawn: { mapId: 'farm', x: 1, y: 1 },
+    now: 0,
+  })
+  doc.inventory = []
+  addItem(doc.inventory, HORSE_WHISTLE.itemId, 1)
+  const [whistle] = createBagView(doc).entries()
+  const lockedPlank = { label: WHISTLE_TEXT.blow, locked: true, disabled: true }
+
+  let blown = 0
+  const outside = createBagView(doc, { whistle: { block: () => null, blow: () => blown++ } })
+  const plank = outside.actionOf?.(whistle!)
+  expect(plank).not.toHaveProperty('locked')
+  plank!.run!(1, { x: 0, y: 0 })
+  expect(blown).toBe(1)
+
+  // The mine gives its Bolsa no whistle at all.
+  const underground = createBagView(doc)
+  expect(underground.actionOf?.(whistle!)).toEqual(lockedPlank)
+  const inStable = createBagView(doc, { whistle: { block: () => HORSE_REFUSAL.horseInStable, blow: () => blown++ } })
+  expect(inStable.actionOf?.(whistle!)).toEqual(lockedPlank)
+  expect(inStable.detailsOf?.(whistle!, 1)).not.toEqual(underground.detailsOf?.(whistle!, 1))
+  expect(giftLock(doc, HORSE_WHISTLE.itemId)).toBe(WHISTLE_TEXT.notAGift)
+})
+
 it('shows padlock and required level for gifted seeds above player level, then unlocks on level-up (#636)', () => {
   const doc = createPlayerDoc({
     id: 'owner',
@@ -180,13 +212,10 @@ it('shows padlock and required level for gifted seeds above player level, then u
   addItem(doc.inventory, 'semente-cenoura', 1)
   const held: string[] = []
   const lockedTaps: Array<[number, string]> = []
-  const bag = createBagView(
-    doc,
-    (id) => held.push(id),
-    undefined,
-    undefined,
-    (level, seedId) => lockedTaps.push([level, seedId]),
-  )
+  const bag = createBagView(doc, {
+    holdSeed: (id) => held.push(id),
+    onLockedSeed: (level, seedId) => lockedTaps.push([level, seedId]),
+  })
 
   const melon = bag.entries().find((e) => e.itemId === 'semente-melancia')!
   const carrot = bag.entries().find((e) => e.itemId === 'semente-cenoura')!

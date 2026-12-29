@@ -1,4 +1,5 @@
 import type { ToolId } from '../player/PlayerDoc'
+import type { HorseId } from '../constants/horses'
 import type { RepairId } from '../constants/repairs'
 import { isFarmMapFile, type FarmMapFile } from '../maps/mapIds'
 import type { AppliedCommand } from '../commands/applied'
@@ -176,7 +177,8 @@ export interface JoinFarmRequest {
    * about that unlock as if before the last midnight, so the joining round puts it in the mailbox; `tiers` gives the
    * forge's tools and the rod that tier (#401 work areas, #420 the metal in hand), as the forge or Ana's shop would;
    * `items` puts these in the Bolsa (the carpentry's wood and stone, #273); `repairs` sets those repairs as done (#275);
-   * `jarHours` has so many hours away waiting in the jar on the porch, with no bonus left from before (#206).
+   * `jarHours` has so many hours away waiting in the jar on the porch, with no bonus left from before (#206); `horse` starts them
+   * riding that horse, theirs from then on (#888).
    */
   startAs?: {
     level?: number
@@ -187,6 +189,7 @@ export interface JoinFarmRequest {
     /** Repairs already done, by level (the bridge to the Rio da estrada, #275). */
     repairs?: Partial<Record<RepairId, number>>
     jarHours?: number
+    horse?: HorseId
   }
   /** Dev-login builds only (#137): start the owner past Tio Cedinho's first-day tour (scripted checks). */
   skipTour?: boolean
@@ -316,6 +319,8 @@ export interface FarmerView {
   y: number
   facing: string
   moving: boolean
+  /** The horse they are on (HorseId, #888), or '' on foot. */
+  riding: string
 }
 
 export interface PlotView {

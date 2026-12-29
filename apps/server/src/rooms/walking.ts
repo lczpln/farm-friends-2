@@ -1,6 +1,7 @@
 import {
   FOOTPRINT_HALF_SIZE_TILES,
   isFacing,
+  moveSpeedOn,
   type CollisionGrid,
   type MoveMessage,
   type StepBudget,
@@ -13,7 +14,11 @@ export interface WalkerState {
   y: number
   facing: string
   moving: boolean
+  /** The horse they are on (#888), or '' on foot. */
+  riding?: string
 }
+
+export type StepResult = 'moved' | 'refused' | 'ignored'
 
 /**
  * A reported step: taken when the walking budget and the map allow it ('moved'), else 'refused' (the room puts the
@@ -25,9 +30,10 @@ export function applyMove(
   collision: CollisionGrid,
   steps: StepBudget,
   now: number,
-): 'moved' | 'refused' | 'ignored' {
+): StepResult {
   if (!isMove(message)) return 'ignored'
-  if (!steps.allow(collision, { x: walker.x, y: walker.y }, message, now)) return 'refused'
+  const speed = moveSpeedOn(walker.riding)
+  if (!steps.allow(collision, { x: walker.x, y: walker.y }, message, now, speed)) return 'refused'
   walker.x = message.x
   walker.y = message.y
   walker.moving = message.moving

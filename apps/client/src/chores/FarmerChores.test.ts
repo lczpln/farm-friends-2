@@ -1,4 +1,4 @@
-import { FARM_REFUSAL, MAX_WAITING_CHORES, vec2 } from '@ff2/shared'
+import { FARM_REFUSAL, MAX_WAITING_CHORES, vec2, type UsePlace, type Vec2 } from '@ff2/shared'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { CHORE_PIN_FEEL } from '../constants/chores'
 import { ACTION, WORK_STAND_TILES, type ActionId } from '../constants/interaction'
@@ -102,6 +102,20 @@ class FakeFarm implements ChoreClearing, ChorePlots {
     this.listeners.get(name)?.()
   }
 
+  /** His horse: he rides up to a place until the test says he is off it there. */
+  readonly horse = {
+    isRiding: false,
+    isComing: false,
+    goTo: (place: Vec2 | UsePlace) => {
+      const { x, y } = 'position' in place ? place.position : place
+      this.log.push(`ride to ${x},${y}`)
+      this.horse.isComing = true
+    },
+  }
+  gotOff() {
+    this.horse.isRiding = this.horse.isComing = false
+  }
+
   readonly chores = new FarmerChores({
     clearing: this,
     plots: this,
@@ -123,6 +137,8 @@ class FakeFarm implements ChoreClearing, ChorePlots {
     halt: () => (this.arrive = undefined),
     energy: () => this.energyLeft,
     markedEnergy: () => this.jobs.length,
+    ride: this.horse,
+    placeOf: (pieceId) => vec2(pieceId, pieceId),
   })
 
   /** One frame after what he was on moved on. */
@@ -535,5 +551,45 @@ describe('FarmerChores', () => {
     farm.arrive = () => farm.log.push('open the chest')
     chores.clear()
     expect(farm.arrive).toBeDefined()
+  })
+
+  describe('on horseback (#888)', () => {
+    beforeEach(() => {
+      farm.horse.isRiding = true
+    })
+
+    it('rides up to the first thing, gets off there and does it all on foot', () => {
+      wild(4)
+      chores.addPlot(till(7))
+      farm.frame()
+      expect(farm.log).toEqual(['ride to 4,4'])
+      expect(farm.isBusy).toBe(false)
+      farm.gotOff()
+      farm.frame()
+      expect(farm.log).toEqual(['ride to 4,4', 'clear 4'])
+      farm.felled()
+      farm.frame()
+      expect(farm.turn).toBe(chores.all[0]!.id)
+      expect(farm.log).toHaveLength(2)
+    })
+
+    it('turns to the next thing when the one he rides to is taken out, and stays on with nothing left', () => {
+      wild(4)
+      chores.addErrand(theWell(farm))
+      chores.drop(chores.onPiece(4)!.id)
+      expect(farm.log).toEqual(['ride to 4,4', 'ride to 3,3'])
+      chores.drop(chores.onPiece(WELL)!.id)
+      farm.horse.isComing = false
+      farm.frame()
+      expect(farm.log).toHaveLength(2)
+      expect(chores.isBusy).toBe(false)
+    })
+
+    it('sets off again when something stopped him on the way', () => {
+      chores.addPlot(till(7))
+      farm.horse.isComing = false
+      farm.frame()
+      expect(farm.log).toEqual(['ride to 7.5,0.5', 'ride to 7.5,0.5'])
+    })
   })
 })

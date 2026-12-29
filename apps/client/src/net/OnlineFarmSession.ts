@@ -104,6 +104,10 @@ export class OwnerFarmSession implements FarmSession {
     this.reporter.report(position, facing, moving)
   }
 
+  tellPosition(position: Vec2, facing: Facing): void {
+    this.reporter.tell(position, facing)
+  }
+
   on<K extends keyof FarmSessionEvents>(name: K, listener: FarmSessionEvents[K]): void {
     this.events.on(name, listener)
   }
@@ -190,6 +194,10 @@ export class VisitorFarmSession implements FarmSession {
 
   reportPosition(position: Vec2, facing: Facing, moving: boolean): void {
     this.reporter.report(position, facing, moving)
+  }
+
+  tellPosition(position: Vec2, facing: Facing): void {
+    this.reporter.tell(position, facing)
   }
 
   on<K extends keyof FarmSessionEvents>(name: K, listener: FarmSessionEvents[K]): void {

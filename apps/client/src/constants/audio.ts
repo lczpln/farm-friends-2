@@ -139,7 +139,17 @@ export const SOUND = {
   /** A step into a puddle after rain (#309). */
   stepPuddle: 'poca_pisar',
   stepEarth: 'passo_terra',
+  /** A horse's neigh (#888). */
+  neigh: 'cavalo',
+  /** One note of the horse's whistle, played twice (`WHISTLE_BLOW`). */
+  horseWhistle: 'apito',
 } as const
+
+/**
+ * Hooves (#888). They must never tire on a long ride (Lucas 2026-12-29): they fall up to 8 times a second and steps 3, so
+ * with this gain the fastest horse sounds as loud as the farmer's own steps, and the others softer (measured in LUFS).
+ */
+export const HOOF_SOUND = { earth: 'casco_terra', grass: 'casco_grama', gain: 0.5 } as const
 
 /** The mine cart (#184): rails clacking as it rolls out (speeding up) and in (slowing down), and its stop. */
 export const CART_SOUND = { leaves: 'carrinho_sai', arrives: 'carrinho_chega', stops: 'carrinho_baque' } as const
@@ -201,6 +211,8 @@ export const VILLAGE_NPC_VOICE: Readonly<Record<VillageNpcId, { id: string; semi
   cida: { id: 'fala_tia', semitones: -2 },
   ana: HIGH_VOICE,
   cedinho: { id: NPC_VOICE.uncle, semitones: 0 },
+  // His father's voice, younger and in more of a hurry.
+  guilherme: { id: NPC_VOICE.uncle, semitones: 4, speed: 2 ** (HIGH_VOICE_PITCH / SEMITONES_PER_OCTAVE) },
 }
 
 /**

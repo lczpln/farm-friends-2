@@ -74,6 +74,7 @@ import type { BubbleOption, ChosenAction, Interactable } from '../interaction/In
 import type { Interactions } from '../interaction/Interactions'
 import type { Cell, SoilPainter } from '../interaction/SoilPainter'
 import { requestTravel } from '../net/requestTravel'
+import type { SceneHorses } from '../horses/SceneHorses'
 import type { PorchJar } from '../jar/PorchJar'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
@@ -213,6 +214,8 @@ export interface FarmTouchParts {
   walkTo: (u: number, v: number, onArrival?: () => void) => boolean
   /** Walks the farmer to the nearest place beside something, then uses it. */
   walkBeside: (place: UsePlace, use: () => void) => boolean
+  /** The horses in the yard, and the player's own ride (#888). */
+  horses: SceneHorses
 }
 
 /**
@@ -535,7 +538,10 @@ export class FarmTouch {
       return
     }
     this.putToolDown()
-    if (choice.action === ACTION.decorate && choice.pieceId !== undefined) return p.decorate(choice.pieceId)
+    if (p.horses.choose(choice)) return p.audio.play(SOUND.tap)
+    const { pieceId } = choice
+    if (choice.action === ACTION.decorate && pieceId !== undefined)
+      return p.horses.onFoot(choice.tile, () => p.decorate(pieceId))
     if (choice.action === ACTION.storeDecoration && choice.pieceId !== undefined)
       return p.storeDecoration(choice.pieceId)
     if (
@@ -548,7 +554,7 @@ export class FarmTouch {
     if (choice.action === ACTION.enter || choice.action === ACTION.knock) {
       // Standing at the door already he goes through with no walk, which would have dropped what he was told.
       p.chores.clear()
-      return p.interior?.walkThrough()
+      return p.horses.onFoot(choice.tile, () => p.interior?.walkThrough())
     }
     if (choice.action === ACTION.petDog || choice.action === ACTION.nameDog) {
       if (!this.canNameDog()) return
@@ -559,13 +565,12 @@ export class FarmTouch {
       const use = choice.action === ACTION.nameDog ? p.nameDog : () => p.thefts()?.petDog(p.player)
       // Face the dog's muzzle from the side, leaving him visible. A moved house may have that spot blocked.
       const spot = vec2(position.x + 0.75, position.y)
-      if (
-        !p.map.collision.isSquareBlocked(spot.x, spot.y, FOOTPRINT_HALF_SIZE_TILES) &&
-        p.walkBeside({ position, spot }, use)
-      )
-        return
-      if (!p.walkBeside({ position, gap: 0.8, reach: 1.25 }, use)) p.audio.play(SOUND.denied)
-      return
+      const isFree = !p.map.collision.isSquareBlocked(spot.x, spot.y, FOOTPRINT_HALF_SIZE_TILES)
+      const beside = { position, gap: 0.8, reach: 1.25 }
+      return p.horses.onFoot(beside, () => {
+        if (isFree && p.walkBeside({ position, spot }, use)) return
+        if (!p.walkBeside(beside, use)) p.audio.play(SOUND.denied)
+      })
     }
     if (choice.action === ACTION.move && choice.pieceId !== undefined) return p.move(choice.pieceId)
     p.audio.play(SOUND.tap)
@@ -1100,15 +1105,17 @@ export class FarmTouch {
     const room = p.room
     if (!door || !room) return
     const centre = doorCentre(door)
-    p.walkTo(centre.x, centre.y, () => {
-      // The room judges where the farmer stands: report the stop before asking.
-      p.session.reportPosition(p.player.position, p.player.facing, false)
-      void requestTravel(room, door.name).then((mapId) => {
-        if (!p.scene.scene.isActive()) return
-        if (mapId) fadeToMap(p.scene, mapId)
-        else p.audio.play(SOUND.denied)
-      })
-    })
+    p.horses.passDoor(door, () =>
+      p.walkTo(centre.x, centre.y, () => {
+        // The room judges where the farmer stands: report the stop before asking.
+        p.session.reportPosition(p.player.position, p.player.facing, false)
+        void requestTravel(room, door.name).then((mapId) => {
+          if (!p.scene.scene.isActive()) return
+          if (mapId) fadeToMap(p.scene, mapId)
+          else p.audio.play(SOUND.denied)
+        })
+      }),
+    )
   }
 
   /** The chip for the tool in hand: the can and its water, a seed and how many are left, or the hoe. */

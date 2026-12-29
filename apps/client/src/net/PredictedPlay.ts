@@ -4,6 +4,7 @@ import {
   type BrejoGathered,
   BREJO_SPOT,
   FARM_MSG,
+  HORSE_MSG,
   PredictedFarm,
   type AppliedMessage,
   type Biome,
@@ -11,6 +12,7 @@ import {
   type FieldOrigin,
   type Ground,
   type GroundCell,
+  type HorseReply,
   type PlayerCommand,
   type RefusedMessage,
   type SpotId,
@@ -75,6 +77,7 @@ export class PredictedPlay {
     onRoomMessage<DocMessage>(room, FARM_MSG.doc, (message) => this.onDoc(message))
     onRoomMessage<AppliedMessage>(room, FARM_MSG.applied, (message) => this.onApplied(message))
     onRoomMessage<RefusedMessage>(room, FARM_MSG.refused, (message) => this.onRefused(message))
+    onRoomMessage<HorseReply>(room, HORSE_MSG.result, ({ horses }) => this.predicted.keepHorses(horses))
   }
 
   /** The predicted ground (the one given, kept in step). */

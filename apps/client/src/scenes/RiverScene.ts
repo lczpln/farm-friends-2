@@ -59,6 +59,7 @@ import { heldToolsKey } from '../entities/heldTools'
 import { Player } from '../entities/Player'
 import { createBagView } from '../farm/bagViews'
 import { tellGear } from '../fishing/GearSwitch'
+import { SceneHorses, whistleOf } from '../horses/SceneHorses'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
 import { listenForTaps } from '../input/TapToWalk'
@@ -128,6 +129,8 @@ interface Arrival {
 const RIVER_ACTIONS: ReadonlySet<string> = new Set([
   ACTION.walk,
   ACTION.travel,
+  ACTION.mount,
+  ACTION.dismount,
   ACTION.fish,
   ACTION.gather,
   ACTION.enter,
@@ -153,6 +156,8 @@ export class RiverScene extends Phaser.Scene {
   private player!: Player
   private walker: WorldWalker | undefined
   private reporter!: PositionReporter
+  /** Only by the road's river: no horse goes into the marsh nor the clinic (#888). */
+  private horses: SceneHorses | undefined
   private interactions!: Interactions
   private bubbles!: ActionBubbles
   private pan!: CameraPan
@@ -432,7 +437,12 @@ export class RiverScene extends Phaser.Scene {
     this.hud.updateTheftNews(this.store.now())
     this.bag = new BagPanel(
       this,
-      [createBagView(this.store.doc, undefined, clinic ? undefined : (id) => this.equipGear(id))],
+      [
+        createBagView(this.store.doc, {
+          ...(!clinic && { equip: (id) => this.equipGear(id) }),
+          whistle: whistleOf(() => this.horses),
+        }),
+      ],
       (id) => this.audio.play(id),
       this.store,
       fishingBusy,
@@ -469,6 +479,24 @@ export class RiverScene extends Phaser.Scene {
       this.walker.cutTo(0, 60)
     } else this.walker.snapCamera()
     const walker = this.walker
+    this.horses =
+      this.place === 'rio'
+        ? new SceneHorses(this, {
+            room,
+            store: this.store,
+            player: this.player,
+            others: this.remote,
+            walker,
+            interactions: this.interactions,
+            terrain: ground,
+            ground: () => ({ grid: this.map.collision }),
+            report: () => this.reportPosition(),
+            audio: this.audio,
+            bag: this.bag,
+            map: this.map,
+            area: MAP_ID.river,
+          })
+        : undefined
     this.farmerPin = new FarmerPin(
       this,
       this.player.sprite,
@@ -666,11 +694,17 @@ export class RiverScene extends Phaser.Scene {
     this.fishing.update(deltaMs, this.bag.isOpen || this.hud.isMenuOpen)
     this.farmerPin.update(this.time.now, this.blocked || !!this.clinic)
     this.homePin?.update(this.time.now, this.blocked)
-    if (!this.approach?.drowning && !this.approach?.leaping && !this.clinic?.care?.isLyingDown)
+    if (
+      !this.approach?.drowning &&
+      !this.approach?.leaping &&
+      !this.clinic?.care?.isLyingDown &&
+      !this.horses?.movesFarmer
+    )
       this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(this.occlusion.hidingFarmer)
     this.remote.update()
+    this.horses?.update(deltaMs)
     this.clinic?.update(deltaMs)
     this.othersFishing.update()
     this.voice.update(performance.now(), deltaMs)
@@ -762,7 +796,7 @@ export class RiverScene extends Phaser.Scene {
   private onAction(choice: ChosenAction) {
     this.audio.play(SOUND.tap)
     this.fishing.cancel()
-    if (this.blocked || this.clinic?.care?.choose(choice)) return
+    if (this.blocked || this.clinic?.care?.choose(choice) || this.horses?.choose(choice)) return
     if (choice.action === ACTION.walk) this.walker?.walkTo(choice.tile.x, choice.tile.y)
     else if (choice.action === ACTION.gather && choice.pieceId !== undefined) this.approach?.gather(choice.pieceId)
     else if (choice.action === ACTION.travel || choice.action === ACTION.enter)
@@ -778,6 +812,7 @@ export class RiverScene extends Phaser.Scene {
           fishing: this.fishing,
           denied: () => this.audio.play(SOUND.denied),
           walkTo: (u, v, onArrival) => walker.walkTo(u, v, onArrival),
+          onFoot: (place, run) => (this.horses ? this.horses.onFoot(place, run) : run()),
         },
         choice.tile,
       )
@@ -799,14 +834,13 @@ export class RiverScene extends Phaser.Scene {
   }
   /** What is asked next is judged where the farmer stands now. */
   private reportPosition() {
-    this.reporter.report(this.player.position, this.player.facing, false)
-    this.reporter.flush()
+    this.reporter.tell(this.player.position, this.player.facing)
   }
   private goThrough(door: MapDoor | undefined) {
     const room = this.room
     if (!door || !room) return
     const centre = doorCentre(door)
-    this.walker?.walkTo(centre.x, centre.y, () => {
+    const goIn = () => {
       this.reportPosition()
       void requestTravel(room, door.name).then((mapId) => {
         if (room !== this.room || !this.scene.isActive()) return
@@ -815,7 +849,10 @@ export class RiverScene extends Phaser.Scene {
         this.leaving = true
         fadeToMap(this, mapId)
       })
-    })
+    }
+    const walk = () => this.walker?.walkTo(centre.x, centre.y, goIn)
+    if (this.horses) this.horses.passDoor(door, walk)
+    else walk()
   }
 }
 

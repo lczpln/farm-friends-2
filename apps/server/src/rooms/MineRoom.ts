@@ -35,7 +35,6 @@ import {
   mineZoneCells,
   passageHitsToday,
   type CollisionGrid,
-  type CorrectMessage,
   type GameMap,
   type MineHitAppliedReply,
   type MinePassageHitAppliedReply,
@@ -53,7 +52,7 @@ import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoo
 import { mineDocOf } from './mineDoc'
 import { MineRockState, MineRoomState } from './MineRoomState'
 import { answerTravel } from './travel'
-import { applyMove, isRecord } from './walking'
+import { isRecord } from './walking'
 import type { WorldMaps } from './worldMaps'
 import { openRoomVoice } from '../voice/roomVoice'
 
@@ -132,9 +131,7 @@ export abstract class MineRoom extends MapRoom<MineRoomState> {
 
   private onMove(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    if (!farmer) return
-    const result = applyMove(farmer, message, this.collisionOf(), client.userData!.steps, this.deps.now())
-    if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
+    if (farmer) this.takeStep(client, farmer, message)
   }
 
   private onHit(client: SeatClient, message: unknown): void {
@@ -322,7 +319,7 @@ export abstract class MineRoom extends MapRoom<MineRoomState> {
   private onTravel(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message)
-    if (reply) client.send(TRAVEL_MSG.traveled, reply)
+    this.answerDoor(client, reply)
   }
 
   private onTime(client: SeatClient, message: unknown): void {

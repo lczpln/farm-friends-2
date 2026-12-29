@@ -5,6 +5,7 @@ import {
   DEED,
   REPUTATION_POINTS,
   FARM_MSG,
+  HORSE_REFUSAL,
   MAP_ID,
   MAP_SPAWN,
   MORRO_POINT,
@@ -24,7 +25,6 @@ import {
   isTreeSeedId,
   TRAVEL_MSG,
   type CollisionGrid,
-  type CorrectMessage,
   type PlayerDoc,
   type TimeReply,
   type Vec2,
@@ -38,10 +38,11 @@ import { visitorHides, visitorTree } from './forestVisitor'
 import { forestRankingFor, tallyTree } from './forestRanking'
 import type { FarmRoomDeps } from './FarmRoom'
 import { FarmerState } from './FarmRoomState'
+import { HorseState } from './HorseState'
 import { MapRoom, type Place, type SeatClient } from './MapRoom'
 import { SkyFeed } from './skyFeed'
 import { answerTravel } from './travel'
-import { applyMove, isRecord } from './walking'
+import { isRecord } from './walking'
 import { openRoomVoice } from '../voice/roomVoice'
 
 type ForestRoomDeps = Pick<FarmRoomDeps, 'store' | 'maps' | 'now' | 'random' | 'notices' | 'weather'>
@@ -49,7 +50,13 @@ const ForestRoot = schema({ stage: t.string(), hits: t.uint8(), u: t.float32(), 
 type SeatData = NonNullable<SeatClient['userData']>
 type Worker = { doc: PlayerDoc; session: SeatData }
 const ForestRoomState = schema(
-  { farmers: t.map(FarmerState), trees: t.map(ForestRoot), visitorTree: t.uint32(), visitorHidden: t.boolean() },
+  {
+    farmers: t.map(FarmerState),
+    horses: t.map(HorseState),
+    trees: t.map(ForestRoot),
+    visitorTree: t.uint32(),
+    visitorHidden: t.boolean(),
+  },
   'ForestRoom',
 )
 
@@ -69,6 +76,7 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
     this.sky = new SkyFeed(this.deps.weather, MORRO_POINT)
     this.watchSky(this.sky, () => this.sky.tick((type, message) => this.broadcast(type, message)))
     this.voice = openRoomVoice(this, this.state.farmers, this.deps)
+    this.openHorses(MAP_ID.morro, this.state.horses)
     this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FOREST_MSG.work, (client, message) => this.work(client, message))
     this.onMessage(FOREST_MSG.plant, (client, message) => this.plant(client, message))
@@ -129,9 +137,8 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
   private onMove(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (!farmer) return
-    const result = applyMove(farmer, message, this.collisionOf(), client.userData!.steps, this.deps.now())
+    this.takeStep(client, farmer, message)
     if (this.state.visitorTree) this.updateVisitor()
-    if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
   }
 
   private work(client: SeatClient, message: unknown) {
@@ -141,7 +148,8 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
     const { pieceId, stage } = message as Record<string, unknown>
     if (typeof pieceId !== 'number' || !Number.isSafeInteger(pieceId) || typeof stage !== 'string') return
     worker.session.lastSeq = seq
-    const result = this.hill.work(doc, farmer, { seq, pieceId, stage }, this.deps.now())
+    const now = this.deps.now()
+    const result = farmer.riding ? HORSE_REFUSAL.onHorse : this.hill.work(doc, farmer, { seq, pieceId, stage }, now)
     if (typeof result !== 'string') {
       if (result.felled) this.broughtDown(worker, result.stage)
       this.worked(client, worker, { pieceId, cut: result })
@@ -156,7 +164,8 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
     const { u, v, seedId } = message as Record<string, unknown>
     if (!Number.isSafeInteger(u) || !Number.isSafeInteger(v) || !isTreeSeedId(seedId)) return
     worker.session.lastSeq = seq
-    const result = this.hill.plant(doc, farmer, { u: u as number, v: v as number, seedId }, this.deps.now())
+    const place = { u: u as number, v: v as number, seedId }
+    const result = farmer.riding ? HORSE_REFUSAL.onHorse : this.hill.plant(doc, farmer, place, this.deps.now())
     if (typeof result !== 'string') {
       this.tally(worker, FOREST_TALLY.planted)
       const cell = { u: u as number, v: v as number }
@@ -259,7 +268,7 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
   private onTravel(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const reply = answerTravel(this.deps.store, this.deps.maps, this.hill.map, client.userData, farmer, message)
-    if (reply) client.send(TRAVEL_MSG.traveled, reply)
+    this.answerDoor(client, reply)
   }
 
   private onTime(client: SeatClient, message: unknown): void {

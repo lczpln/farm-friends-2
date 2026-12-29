@@ -38,6 +38,12 @@ export class FigureTrack {
     this.samples.push({ at, x, y, facing })
   }
 
+  /** They got here some other way (a leap off a horse): the track goes on from this place. */
+  startFrom(at: number, { x, y }: Vec2, facing: Facing): void {
+    this.samples.length = 0
+    this.samples.push({ at, x, y, facing })
+  }
+
   /** Shown `lagMs` late for the next `forMs`: they wait where they are while the clock falls behind. */
   fallBehind(lagMs: number, forMs: number): void {
     this.wantedLagMs = Math.max(lagMs, REMOTE_DELAY_MS)

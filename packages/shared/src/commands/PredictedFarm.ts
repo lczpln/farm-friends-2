@@ -81,6 +81,11 @@ export class PredictedFarm {
     }
   }
 
+  /** The player's horses are told by the room, never by the farm's commands (#888). */
+  keepHorses(horses: PlayerDoc['horses']): void {
+    for (const { doc } of [this.confirmed, this.state]) doc.horses = cloneDoc(horses)
+  }
+
   get pendingCount(): number {
     return this.pending.length
   }

@@ -48,6 +48,10 @@ import {
   smeltOre,
   type SmeltPlace,
   type SmeltResultReply,
+  npcSpawn,
+  STABLE_MSG,
+  stableRequestOf,
+  type StableReply,
   isNearFishingBoard,
   isNearForgeBoard,
   orderTool,
@@ -83,7 +87,6 @@ import {
   type AnimalResultReply,
   type StallResultReply,
   type CollisionGrid,
-  type CorrectMessage,
   type DonatedReply,
   type GoldenBookReply,
   type OrdersReply,
@@ -107,7 +110,7 @@ import { VillageCat } from './villageCat'
 import { NpcState, VillageRoomState } from './VillageRoomState'
 import { VillageNpcs } from './villageNpcs'
 import { villageDocOf } from './villageDoc'
-import { applyMove, isRecord } from './walking'
+import { isRecord } from './walking'
 import type { FarmWorlds } from './farmWorld'
 import type { WorldMaps } from './worldMaps'
 import { openRoomVoice } from '../voice/roomVoice'
@@ -167,6 +170,8 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       this.sendRestorations(client)
     })
     this.voice = openRoomVoice(this, this.state.farmers, this.deps)
+    this.openHorses(MAP_ID.village, this.state.horses)
+    this.onMessage(STABLE_MSG.ask, (client, message) => this.onStable(client, message))
     this.setSimulationInterval(() => this.tickNpcs(), NPC_TICK_MS)
     const rehearsal = danceSpot(this.deps.maps.village)
     this.onMessage(VILLAGE_MSG.sawBow, (client) => {
@@ -326,9 +331,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
 
   private onMove(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
-    if (!farmer) return
-    const result = applyMove(farmer, message, this.collisionOf(), client.userData!.steps, this.deps.now())
-    if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
+    if (farmer) this.takeStep(client, farmer, message)
   }
 
   /**
@@ -455,6 +458,27 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       doc,
       refusal: refusal ?? undefined,
     } satisfies AnimalResultReply)
+  }
+
+  /** Guilherme's stable (#888): its horses come out to who asked for one, for everybody there to see. */
+  private onStable(client: SeatClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const doc = this.ownDoc(client)
+    const request = stableRequestOf(message)
+    if (!farmer || !doc || !request || !this.horses) return
+    const now = this.deps.now()
+    const atPost = this.npcs.isAtPost('guilherme', { x: farmer.x, y: farmer.y }, now)
+    const { spawns } = this.deps.maps.village
+    const keeper = spawns.get(npcSpawn('guilherme', 'posto'))!
+    const yard = spawns.get(npcSpawn('guilherme', 'patio'))!
+    const refusal = this.horses.askAtStable(farmer, doc, request, now, { atPost, keeper, yard })
+    if (!refusal) this.deps.store.markPlayerDirty(doc.id)
+    client.send(STABLE_MSG.result, {
+      request,
+      doc,
+      serverTime: now,
+      ...(refusal && { refusal }),
+    } satisfies StableReply)
   }
 
   private onStallBuy(client: SeatClient, message: unknown, vendor: 'lurdinha' | 'patricia'): void {
@@ -713,7 +737,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       message,
       { now: this.deps.now() },
     )
-    if (reply) client.send(TRAVEL_MSG.traveled, reply)
+    this.answerDoor(client, reply)
   }
 
   private onTime(client: SeatClient, message: unknown): void {

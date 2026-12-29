@@ -2359,6 +2359,57 @@
      "name": "jato"
     }
    ]
+  },
+  "montar": {
+   "clip": "montar",
+   "frames": 6,
+   "loop": false,
+   "durations": [
+    70,
+    90,
+    80,
+    110,
+    90,
+    80
+   ]
+  },
+  "montado": {
+   "clip": "montado",
+   "frames": 1,
+   "fps": 4
+  },
+  "trotar": {
+   "clip": "trotar",
+   "frames": 4,
+   "fps": 16
+  },
+  "galopar": {
+   "clip": "galopar",
+   "frames": 4,
+   "fps": 12
+  },
+  "apitar": {
+   "clip": "apitar",
+   "frames": 6,
+   "loop": false,
+   "durations": [
+    70,
+    130,
+    170,
+    110,
+    260,
+    90
+   ],
+   "events": [
+    {
+     "frame": 2,
+     "name": "apito"
+    },
+    {
+     "frame": 4,
+     "name": "apito"
+    }
+   ]
   }
  },
  "tools": {
@@ -2452,42 +2503,74 @@
   "shorts-joelho-l": [
    "sentar",
    "balançar",
-   "ordenhar"
+   "ordenhar",
+   "montar",
+   "montado",
+   "trotar",
+   "galopar"
   ],
   "shorts-joelho-r": [
    "sentar",
    "balançar",
-   "ordenhar"
+   "ordenhar",
+   "montar",
+   "montado",
+   "trotar",
+   "galopar"
   ],
   "longa-colo-l": [
    "sentar",
    "balançar",
-   "ordenhar"
+   "ordenhar",
+   "montar",
+   "montado",
+   "trotar",
+   "galopar"
   ],
   "vestido-colo-l": [
    "sentar",
    "balançar",
-   "ordenhar"
+   "ordenhar",
+   "montar",
+   "montado",
+   "trotar",
+   "galopar"
   ],
   "saia-colo-l": [
    "sentar",
    "balançar",
-   "ordenhar"
+   "ordenhar",
+   "montar",
+   "montado",
+   "trotar",
+   "galopar"
   ],
   "longa-colo-r": [
    "sentar",
    "balançar",
-   "ordenhar"
+   "ordenhar",
+   "montar",
+   "montado",
+   "trotar",
+   "galopar"
   ],
   "vestido-colo-r": [
    "sentar",
    "balançar",
-   "ordenhar"
+   "ordenhar",
+   "montar",
+   "montado",
+   "trotar",
+   "galopar"
   ],
   "saia-colo-r": [
    "sentar",
    "balançar",
-   "ordenhar"
+   "ordenhar",
+   "montar",
+   "montado",
+   "trotar",
+   "galopar"
   ]
  },
  "wardrobe": [

@@ -2,13 +2,13 @@ import { bicaAtLevel } from '../repairs/repairPieces'
 import { pieceAt } from '../wilds/wildCollision'
 import { BUILD_ID } from '../constants/builds'
 import { ZONE_KIND } from '../constants/reach'
-import { fieldZoneOrigin, GARDEN_MARGIN_CELLS, type FieldOrigin } from '../farming/garden'
-import { fenceLines, gardenFencePieces } from '../farming/gardenFence'
+import { fieldZoneOrigin, GARDEN_MARGIN_CELLS, gardenSizeFor, type FieldOrigin } from '../farming/garden'
+import { fenceLines, gardenFencePieces, type FenceLines } from '../farming/gardenFence'
 import { GROUND_TERRAIN } from '../ground/constants'
 import type { Ground } from '../ground/Ground'
 import type { Vec2 } from '../iso/vector'
 import type { GameMap, MapPiece } from '../maps/GameMap'
-import type { FarmLayout, GardenId, GardenSize } from '../player/PlayerDoc'
+import type { FarmLayout, GardenId, GardenSize, PlayerDoc } from '../player/PlayerDoc'
 
 // Tiled pieces have positive IDs. Reserve stable negative keys for the generated runs, even as a side grows.
 const SIDES = ['back', 'left', 'front', 'right']
@@ -27,6 +27,15 @@ export function fencePieceId(key: string, garden: GardenId = 'first'): number {
 export function gardenOrigin(layout: FarmLayout, original: FieldOrigin): FieldOrigin {
   const run = layout.moved[FIRST_RUN]
   return run ? { u: run.x - 0.5 - GARDEN_MARGIN_CELLS, v: run.y - GARDEN_MARGIN_CELLS } : original
+}
+
+/** Where the fence of each of the farm's gardens runs now. `original`: the map's own field. */
+export function gardenFences(doc: PlayerDoc, original: FieldOrigin | undefined): FenceLines[] {
+  const { secondGarden } = doc.layout
+  return [
+    ...(original ? [fenceLines(gardenOrigin(doc.layout, original), gardenSizeFor(doc))] : []),
+    ...(secondGarden ? [fenceLines(secondGarden, gardenSizeFor(doc, 'second'))] : []),
+  ]
 }
 
 export function originForMove(at: Vec2): FieldOrigin {

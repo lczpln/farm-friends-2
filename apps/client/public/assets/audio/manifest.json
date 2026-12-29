@@ -117,6 +117,15 @@
         "audio/sfx/amb_vila_noite.m4a"
       ]
     },
+    "apito": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/apito.ogg",
+        "audio/sfx/apito.m4a"
+      ]
+    },
     "arvore_cai": {
       "kind": "sfx",
       "loop": false,
@@ -536,6 +545,60 @@
       "urls": [
         "audio/sfx/carta.ogg",
         "audio/sfx/carta.m4a"
+      ]
+    },
+    "casco_grama_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/casco_grama_1.ogg",
+        "audio/sfx/casco_grama_1.m4a"
+      ]
+    },
+    "casco_grama_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/casco_grama_2.ogg",
+        "audio/sfx/casco_grama_2.m4a"
+      ]
+    },
+    "casco_grama_3": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/casco_grama_3.ogg",
+        "audio/sfx/casco_grama_3.m4a"
+      ]
+    },
+    "casco_terra_1": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/casco_terra_1.ogg",
+        "audio/sfx/casco_terra_1.m4a"
+      ]
+    },
+    "casco_terra_2": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/casco_terra_2.ogg",
+        "audio/sfx/casco_terra_2.m4a"
+      ]
+    },
+    "casco_terra_3": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/casco_terra_3.ogg",
+        "audio/sfx/casco_terra_3.m4a"
       ]
     },
     "cavalo": {
@@ -2474,6 +2537,16 @@
     "canto_uivo": [
       "canto_uivo_1",
       "canto_uivo_2"
+    ],
+    "casco_grama": [
+      "casco_grama_1",
+      "casco_grama_2",
+      "casco_grama_3"
+    ],
+    "casco_terra": [
+      "casco_terra_1",
+      "casco_terra_2",
+      "casco_terra_3"
     ],
     "colher": [
       "colher_1",

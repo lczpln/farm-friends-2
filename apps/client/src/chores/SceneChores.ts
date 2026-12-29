@@ -11,7 +11,7 @@ import type { PlayerStore } from '../state/PlayerStore'
 import type { WorldWalker } from '../world/WorldWalker'
 import { ChorePins } from './ChorePins'
 import { ChoreTaps } from './ChoreTaps'
-import { FarmerChores, NO_PLOTS, type ChoreClearing, type ChorePlots } from './FarmerChores'
+import { FarmerChores, NO_PLOTS, type ChoreClearing, type ChorePlots, type ChoreRide } from './FarmerChores'
 import { NOTHING_OVERHEAD, type Overhead } from './pinPose'
 
 /** The ground he works on a map: the plots marked there. */
@@ -42,6 +42,8 @@ export interface SceneChoresParts {
   flames?: readonly Box[]
   /** What else hangs over the ground now: the numbers keep off it. */
   overhead?: () => Overhead
+  /** The map's horses, on those one comes to riding (`horses/SceneHorses`). */
+  horses?: ChoreRide
 }
 
 /**
@@ -82,6 +84,8 @@ export class SceneChores {
       },
       energy: () => energyAt(store.doc.energy, store.now()),
       markedEnergy: () => ground?.markedEnergy() ?? 0,
+      ride: parts.horses,
+      placeOf: (pieceId) => interactions.onPiece(pieceId)?.tile,
     })
     this.taps = new ChoreTaps({ chores: this.chores, pins: this.pins, interactions, bubbles, audio })
   }

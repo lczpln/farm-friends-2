@@ -27,6 +27,7 @@ const LYING_WIDTH_SCALE = 0.4
 export class FigureShadow {
   private readonly foot: Phaser.GameObjects.Image
   private readonly cast: Phaser.GameObjects.Image
+  private touchesGround = true
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -47,7 +48,7 @@ export class FigureShadow {
   follow(groundY: number = this.figure.y, floorDepth?: number): void {
     const { figure, cast } = this
     // A figure not drawn yet (its look still baking) casts nothing, its round shadow included.
-    this.foot.setPosition(figure.x, groundY).setVisible(figure.visible)
+    this.foot.setPosition(figure.x, groundY).setVisible(figure.visible && this.touchesGround)
     const depth = floorDepth ?? DEPTH.shadows
     if (this.foot.depth !== depth) {
       this.foot.setDepth(depth)
@@ -68,6 +69,11 @@ export class FigureShadow {
       .setAngle(UPRIGHT_TO_GROUND_DEG + SHADOW_CAST_ANGLE_DEG + sun.turn)
       .setScale(figure.scaleX * LYING_WIDTH_SCALE, figure.scaleY * reach)
       .setAlpha(SHADOW_ALPHA * sun.strength)
+  }
+
+  /** Off the ground (in a saddle) a figure has no round shadow of its own, only its silhouette. */
+  setTouchesGround(touches: boolean): void {
+    this.touchesGround = touches
   }
 
   /** Sizes the round shadow with a figure that grows or shrinks from its feet (a visitor arriving or leaving). */

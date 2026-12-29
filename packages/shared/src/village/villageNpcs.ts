@@ -14,6 +14,7 @@ export const VILLAGE_NPC = {
   cida: 'cida',
   ana: 'ana',
   cedinho: 'cedinho',
+  guilherme: 'guilherme',
 } as const
 export type VillageNpcId = (typeof VILLAGE_NPC)[keyof typeof VILLAGE_NPC]
 export const VILLAGE_NPC_IDS: readonly VillageNpcId[] = Object.values(VILLAGE_NPC)
@@ -47,6 +48,19 @@ export const UNCLE_LOOK: CharacterLook = {
     { item: 'cabelo-curto', variant: 'branco' },
     { item: 'barba', variant: 'grisalho' },
     { item: 'chapeu' },
+  ],
+}
+
+/** Guilherme, drawn from the pictures Lucas sent: wavy hair, a goatee and a plaid flannel over black. He looks like anybody. */
+const GUILHERME_LOOK: CharacterLook = {
+  body: 'homem',
+  wearing: [
+    { item: 'botas' },
+    { item: 'calca' },
+    { item: 'camisa-xadrez', variant: 'flanela' },
+    { item: 'flanela' },
+    { item: 'cabelo-ondulado' },
+    { item: 'barbicha' },
   ],
 }
 
@@ -104,10 +118,14 @@ export const VILLAGE_NPCS: Readonly<Record<VillageNpcId, VillageNpcInfo>> = {
     strollMinute: 14 * 60 + 20,
   },
   cedinho: { name: 'Tio Cedinho', look: UNCLE_LOOK, postFacing: 'down', strollMinute: 16 * 60 + 30 },
+  guilherme: { name: 'Guilherme', look: GUILHERME_LOOK, postFacing: 'down', strollMinute: 11 * 60 },
 }
 
-/** The village map's spawns for an NPC: where they stand by day (`posto`) and the door they go in by (`casa`). */
-export type NpcSpot = 'posto' | 'casa' | 'loja'
+/**
+ * The village map's spawns for an NPC: where they stand by day (`posto`), the door they go in by (`casa`) and, for
+ * Guilherme, where his horses come out to (`patio`).
+ */
+export type NpcSpot = 'posto' | 'casa' | 'loja' | 'patio'
 export const npcSpawn = (npc: VillageNpcId, spot: NpcSpot): string => `npc-${npc}-${spot}`
 /** The walk around the fair square: spawns `passeio-1`.. in order, a loop. */
 export const STROLL_SPAWN_PREFIX = 'passeio-'

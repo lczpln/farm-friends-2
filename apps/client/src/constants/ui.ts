@@ -1,6 +1,6 @@
 import { ORCHARD } from '@ff2/shared'
 import { BUBBLE_PAPER_COLOURS } from './interaction'
-import { atDensity, BAR_ITEM_ID, FENCE_ITEM } from '@ff2/shared'
+import { atDensity, BAR_ITEM_ID, FENCE_ITEM, HORSES } from '@ff2/shared'
 import { BAG_SHEET_ART, NOTICE_ART } from './entryArt'
 /**
  * Where notices hang (the toast): under the HUD's lowest piece, the sun/moon clock at the top right
@@ -565,6 +565,7 @@ export const HANGING_SIGN = {
  */
 export const ICON_OF_ITEM: Readonly<Record<string, string>> = {
   ...Object.fromEntries(ORCHARD.map((t) => [t.sapling, 'muda-arvore'])),
+  ...Object.fromEntries(HORSES.map(({ id, icon }) => [id, icon])),
   [FENCE_ITEM.run]: 'cerca',
   [FENCE_ITEM.gate]: 'portao-cerca',
   [BAR_ITEM_ID.silver]: 'barra-cobre-prata',

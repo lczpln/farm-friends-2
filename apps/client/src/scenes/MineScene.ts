@@ -407,13 +407,10 @@ export class MineScene extends Phaser.Scene {
     this.bag = new BagPanel(
       this,
       [
-        createBagView(
-          this.store.doc,
-          undefined,
-          (id) => this.gear.equip(id),
-          undefined,
-          (level, seedId) => this.toast.show(SHOP_TEXT.plantLocked(level), seedId),
-        ),
+        createBagView(this.store.doc, {
+          equip: (id) => this.gear.equip(id),
+          onLockedSeed: (level, seedId) => this.toast.show(SHOP_TEXT.plantLocked(level), seedId),
+        }),
       ],
       (id) => this.audio.play(id),
       this.store,

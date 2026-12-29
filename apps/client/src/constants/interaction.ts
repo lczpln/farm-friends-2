@@ -125,6 +125,11 @@ export const ACTION = {
   gateStall: 'gate-stall',
   /** Take a thing out of what the farmer was told to do (Lucas 2026-12-25). */
   dropChore: 'drop-chore',
+  /** Get on one's horse, and off it (#888). */
+  mount: 'mount',
+  dismount: 'dismount',
+  /** Guilherme's horses, by day: to buy, to bring out or to leave with him. */
+  stable: 'stable',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
@@ -294,6 +299,9 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   'forest-ranking': 'Ver',
   'gate-stall': 'Banca',
   'drop-chore': 'Tirar da fila',
+  mount: 'Montar',
+  dismount: 'Desmontar',
+  stable: 'Cavalos',
 }
 
 /**
@@ -385,6 +393,9 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   'forest-ranking': 'olho',
   'gate-stall': 'barraquinha',
   'drop-chore': 'fechar',
+  mount: 'sela',
+  dismount: 'desmontar',
+  stable: 'cavalo',
 }
 const BROWN_INK = 0x7d5d4b
 /** Icons drawn in another colour than their own: the X and the turning arrow are white, faint on the paper (critic). */

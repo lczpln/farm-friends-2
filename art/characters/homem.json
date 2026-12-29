@@ -747,6 +747,130 @@
     "outline": true,
     "of": "calca",
     "tone": 0.08
+   },
+   "flanela": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3
+   },
+   "flanela-*": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.35,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "flanela",
+    "tone": 0.04
+   },
+   "flanela-punho": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.4,
+     "brightness": -0.08
+    },
+    "light": {
+     "contrast": 0.7,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 3,
+    "outline": true,
+    "of": "flanela",
+    "tone": 0.1
+   },
+   "flanela-camiseta": {
+    "material": "pano",
+    "values": {
+     "amplitude": 0.2,
+     "brightness": -0.1
+    },
+    "light": {
+     "contrast": 0.4,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 2,
+    "outline": false
+   },
+   "barbicha-*": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0,
+     "brightness": -0.12
+    },
+    "light": {
+     "contrast": 0,
+     "self": 0
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 1,
+    "outline": false
+   },
+   "barbicha": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0.1,
+     "brightness": -0.1
+    },
+    "light": {
+     "contrast": 0.95,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 4
+   },
+   "cabelo-ondulado*": {
+    "values": {
+     "brightness": -0.07
+    }
+   },
+   "cabelo-ondulado-mecha": {
+    "values": {
+     "brightness": 0.03
+    }
+   },
+   "barbicha-lado": {
+    "material": "plain",
+    "values": {
+     "amplitude": 0.1,
+     "brightness": -0.1
+    },
+    "light": {
+     "contrast": 0.95,
+     "self": 0.1
+    },
+    "dither": {
+     "bands": 0
+    },
+    "bands": 4,
+    "outline": true
    }
   },
   "snap": [
@@ -825,6 +949,41 @@
        3
       ],
       "from": "face.bigode"
+     },
+     {
+      "at": "face.bigode-e",
+      "cell": [
+       "face.bigode-e-x",
+       "face.bigode-e-y"
+      ],
+      "slots": [
+       "barbicha-b-e"
+      ],
+      "size": [
+       2,
+       3
+      ],
+      "from": "face.bigode",
+      "aside": 0.6
+     },
+     {
+      "at": "face.bigode-e",
+      "cell": [
+       "face.bigode-e-x",
+       "face.bigode-e-y"
+      ],
+      "slots": [
+       "barbicha-f-e"
+      ],
+      "size": [
+       2,
+       3
+      ],
+      "from": "face.bigode",
+      "aside": [
+       0.68,
+       0.8
+      ]
      },
      {
       "at": "face.bigode-e",
@@ -937,6 +1096,41 @@
        "face.bigode-d-y"
       ],
       "slots": [
+       "barbicha-b-d"
+      ],
+      "size": [
+       2,
+       3
+      ],
+      "from": "face.bigode",
+      "aside": 0.6
+     },
+     {
+      "at": "face.bigode-d",
+      "cell": [
+       "face.bigode-d-x",
+       "face.bigode-d-y"
+      ],
+      "slots": [
+       "barbicha-f-d"
+      ],
+      "size": [
+       2,
+       3
+      ],
+      "from": "face.bigode",
+      "aside": [
+       0.68,
+       0.8
+      ]
+     },
+     {
+      "at": "face.bigode-d",
+      "cell": [
+       "face.bigode-d-x",
+       "face.bigode-d-y"
+      ],
+      "slots": [
        "bigode-p-d"
       ],
       "size": [
@@ -967,6 +1161,26 @@
       "at": "face.bigode",
       "slots": [
        "cavanhaque"
+      ],
+      "aside": [
+       0.65,
+       1
+      ]
+     },
+     {
+      "at": "face.bigode",
+      "slots": [
+       "barbicha"
+      ],
+      "aside": [
+       0.35,
+       0.65
+      ]
+     },
+     {
+      "at": "face.bigode",
+      "slots": [
+       "barbicha-lado"
       ],
       "aside": [
        0.65,
@@ -1783,6 +1997,57 @@
      "name": "jato"
     }
    ]
+  },
+  "montar": {
+   "clip": "montar",
+   "frames": 6,
+   "loop": false,
+   "durations": [
+    70,
+    90,
+    80,
+    110,
+    90,
+    80
+   ]
+  },
+  "montado": {
+   "clip": "montado",
+   "frames": 1,
+   "fps": 4
+  },
+  "trotar": {
+   "clip": "trotar",
+   "frames": 4,
+   "fps": 16
+  },
+  "galopar": {
+   "clip": "galopar",
+   "frames": 4,
+   "fps": 12
+  },
+  "apitar": {
+   "clip": "apitar",
+   "frames": 6,
+   "loop": false,
+   "durations": [
+    70,
+    130,
+    170,
+    110,
+    260,
+    90
+   ],
+   "events": [
+    {
+     "frame": 2,
+     "name": "apito"
+    },
+    {
+     "frame": 4,
+     "name": "apito"
+    }
+   ]
   }
  },
  "tools": {
@@ -1885,12 +2150,20 @@
   "shorts-joelho-l": [
    "sentar",
    "balançar",
-   "ordenhar"
+   "ordenhar",
+   "montar",
+   "montado",
+   "trotar",
+   "galopar"
   ],
   "shorts-joelho-r": [
    "sentar",
    "balançar",
-   "ordenhar"
+   "ordenhar",
+   "montar",
+   "montado",
+   "trotar",
+   "galopar"
   ]
  },
  "wardrobe": [
@@ -1957,7 +2230,10 @@
   "cabelo-topete-chapeu",
   "cabelo-trancas-chapeu",
   "cabelo-wilso",
-  "jaleco-wilso"
+  "jaleco-wilso",
+  "flanela",
+  "cabelo-ondulado",
+  "barbicha"
  ],
  "variants": {
   "morena": {
@@ -2071,6 +2347,7 @@
     "bochecha-*",
     "cabelo-*",
     "barba*",
+    "barbicha*",
     "bigode*",
     "cavanhaque*",
     "oculos*",

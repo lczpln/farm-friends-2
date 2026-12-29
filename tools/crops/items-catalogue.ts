@@ -9,7 +9,7 @@
  * also in DAY, against what they cost. They must pay back, but slowly, and add less than crops do.
  */
 import { CASUAL_INCOME_PER_DAY, type EnergyAction } from './economy-rules'
-import { MONJOLO, PRESS_BUCKETS, PRESS_HOURS } from '@ff2/shared'
+import { HORSE_WHISTLE, HORSES, MONJOLO, PRESS_BUCKETS, PRESS_HOURS } from '@ff2/shared'
 import { nice } from './ladder'
 
 export const INCOME_LEVELS = [...CASUAL_INCOME_PER_DAY.keys()].sort((a, b) => a - b)
@@ -134,7 +134,6 @@ type UtilityAnimal = readonly [name: string, level: number, shelter: string, day
 export const UTILITY_ANIMALS: readonly UtilityAnimal[] = [
   ['Cachorro', 4, 'Casinha (conserto do Tio)', 0.0, 0.01, 'filhote do cachorro do Tio Cedinho; guarda contra ladrão'],
   ['Gato', 8, 'Celeiro', 0.2, 0.005, 'afasta ratos do celeiro'],
-  ['Cavalo', 15, 'Estábulo', 2.0, 0.02, 'anda 1,6× mais rápido; viagens a amigos longe'],
 ]
 /** [level, DAY in petiscos]: alert 1..5 */
 export const DOG_TRAINING: readonly (readonly [level: number, days: number])[] = [
@@ -363,6 +362,10 @@ export function goals(): Goal[] {
       stone: 0,
       effect: { kind: 'utility', upkeep: day(level) * upkeep },
     })
+  }
+  // Guilherme's horses and whistle at the game's own prices (#888): nothing to feed or care for.
+  for (const { name, nivel, reis } of [...HORSES, HORSE_WHISTLE]) {
+    out.push({ kind: 'cavalo', name, level: nivel, coins: reis, wood: 0, stone: 0, effect: { kind: 'none' } })
   }
   for (const [level, days] of DOG_TRAINING) {
     out.push({

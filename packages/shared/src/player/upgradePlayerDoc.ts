@@ -163,6 +163,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   42: (doc) => ({ ...doc, brejoGathered: {} }),
   /** 43 -> 44: existing rescue receipts never acquire the new pending charge flag. */
   43: (doc) => doc,
+  /** 44 -> 45: the horses of #888, none bought yet. */
+  44: (doc) => ({ ...doc, horses: { owned: [], out: null } }),
 }
 
 /**

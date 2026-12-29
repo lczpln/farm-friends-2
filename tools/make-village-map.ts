@@ -152,6 +152,11 @@ const STREETS: readonly CellRect[] = [
     [25, 7],
     [25, 18],
   ]),
+  // The yard of Guilherme's stable, where his horses come out, at the end of a lane from the bandstand (#888).
+  ...street([
+    [26, 7],
+    [31, 7],
+  ]),
   // The forge's yard.
   ...street([
     [31, 18],
@@ -176,6 +181,8 @@ const BUILDINGS: readonly (readonly [piece: Placed, lot: CellRect])[] = [
   [['venda', 20.12, 13.07], { u0: 18, v0: 11, u1: 23, v1: 15 }],
   [['forja', 30, 12.4], { u0: 28, v0: 11, u1: 33, v1: 14 }],
   [['carpintaria', 17.5, 27.9], { u0: 16, v0: 26, u1: 20, v1: 30 }],
+  // In the empty corner past the bandstand: far enough right for the forge's roof to leave its yard in sight (#888).
+  [['estabulo', 31, 3.6], { u0: 29, v0: 2, u1: 33, v1: 5 }],
   [['casa-ana', 5.8, 23.2], { u0: 4, v0: 21, u1: 8, v1: 25 }],
   [['casa-cedinho', 2.6, 14.5], { u0: 0, v0: 13, u1: 4, v1: 17 }],
   // The chapel square: the chapel's facade (+v) opens on it, the bell tower beside.
@@ -197,7 +204,7 @@ const BUILDINGS: readonly (readonly [piece: Placed, lot: CellRect])[] = [
   [['chafariz', 19.6, 19.9], { u0: 19, v0: 19, u1: 20, v1: 20 }],
 ]
 
-/** Tio Cedinho, Tia Lurdinha and their daughter Patricia live in his house (Lucas 2026-12-24). */
+/** Tio Cedinho, Tia Lurdinha and their daughter Patricia live in his house (Lucas 2026-12-24); Guilherme sleeps by his horses. */
 const CEDINHO_DOOR = [3.1, 17.66] as const
 /** The venda's door: nobody sleeps there, it only closes for the night. */
 const SHOP_DOOR = [20.6, 16.7] as const
@@ -213,7 +220,10 @@ const NPC_SPOTS: Readonly<Record<VillageNpcId, { casa: readonly [number, number]
     cida: { casa: [31.25, 14.47], posto: [31, 15.7] },
     ana: { casa: [6.4, 26.33], posto: [6, 27.33] },
     cedinho: { casa: CEDINHO_DOOR, posto: [17.13, 31.2] },
+    guilherme: { casa: [30.9, 6], posto: [31.5, 6.8] },
   }
+/** Before the stable's door, beside Guilherme: his horses come out to here. */
+const STABLE_YARD = [29.4, 7.7] as const
 /** The NPCs' daily walk: a loop around the fountain, through the fair square (spawns passeio-1..). */
 const STROLL_LOOP: readonly (readonly [number, number])[] = [
   [17.6, 20.9],
@@ -285,11 +295,18 @@ const DRESSING: readonly Placed[] = [
   ['tora', 14.6, 29.6],
   ['pilha-de-lenha', 14.2, 28],
   ['fardo-de-feno', 30.4, 17.4],
+  // Around the stable's yard (#888).
+  ['fardo-de-feno', 28.6, 4.6],
+  ['balde', 29.4, 6],
+  ['cerca-curta', 30.6, 9.1],
+  ['cerca-curta', 31.75, 9.1],
+  ['florzinhas_g', 29.7, 9.1],
+  ['tufo_flor', 32.7, 8.8],
   ['canteiro-de-margaridas', 26.2, 4.4],
   ['canteiro-de-margaridas', 9.8, 23.4],
   ['banco', 10.9, 12.0],
   ['banco', 9.6, 28.9],
-  ['florzinhas_g', 26, 7],
+  ['florzinhas_g', 26, 8.9],
   ['florzinhas_m', 19.4, 8.6],
   ['florzinhas_g', 4.4, 19],
   ['florzinhas_p', 7, 13],
@@ -377,10 +394,6 @@ const TREES: readonly Placed[] = [
   ['pinheiro', 16.6, 10],
   ['arvore', 18.6, 10.2],
   ['arvore_larga', 27.8, 3],
-  ['pinheiro', 29.8, 5],
-  ['arvore', 31.6, 2.5],
-  ['arbusto', 28.2, 6.6],
-  ['arvore_alta', 31.6, 7],
   ['pinheiro', 25, 1.5],
   ['arbusto', 16.6, 0.6],
   ['arbusto', 2, 8],
@@ -540,6 +553,7 @@ function writeMap(): void {
     map.addSpawn(npcSpawn(npc, 'casa'), spots.casa[0] + BORDER_TILES, spots.casa[1] + BORDER_TILES)
     map.addSpawn(npcSpawn(npc, 'posto'), spots.posto[0] + BORDER_TILES, spots.posto[1] + BORDER_TILES)
   }
+  map.addSpawn(npcSpawn('guilherme', 'patio'), STABLE_YARD[0] + BORDER_TILES, STABLE_YARD[1] + BORDER_TILES)
   STROLL_LOOP.forEach(([u, v], index) => map.addSpawn(strollSpawn(index), u + BORDER_TILES, v + BORDER_TILES))
   for (const band of BORDER_BANDS) map.addCollision(band)
   map.addCollision(chapelLampFoot())

@@ -19,6 +19,10 @@ import { headAboveFootOfLook } from '../constants/village'
 import { axeEdgeOf } from '../entities/axeEdge'
 import { FigureShadow } from '../entities/FigureShadow'
 import { withHeldTool } from '../entities/heldTools'
+import { RIDER_CYCLES } from '../constants/horses'
+import type { HorseKeeper } from '../horses/HorseKeeper'
+import { RemoteRide } from '../horses/RemoteRide'
+import type { Stand } from '../horses/Saddle'
 import { Paperdoll, type DollPoint } from '../entities/Paperdoll'
 import { OthersDeeds, type DeedsParts } from '../farm/OthersDeeds'
 import type { Box } from '../names/nameBox'
@@ -27,7 +31,7 @@ import { PlayerNames, type NamedFigure, type NameNeighbour } from '../names/Play
 import type { GroundRise } from '../world/bridgeDeck'
 import { depthOfFoot } from '../world/depth'
 import type { FigureComings } from './FigureComings'
-import { FigureTrack } from './FigureTrack'
+import { FigureTrack, type Stance } from './FigureTrack'
 import { parseLook } from './parseLook'
 
 /**
@@ -80,7 +84,16 @@ export interface AimedCycle {
 const HELD_IN_CYCLES = Object.entries(TOOL_OF_CYCLE) as [CharacterCycle, ToolId][]
 
 /** What a figure in a room's state carries to be drawn: a player (FarmerView) or a village NPC (NpcView). */
-export type FigureView = Pick<FarmerView, 'name' | 'look' | 'x' | 'y' | 'facing'> & Partial<Pick<FarmerView, 'tools'>>
+export type FigureView = Pick<FarmerView, 'name' | 'look' | 'x' | 'y' | 'facing'> &
+  Partial<Pick<FarmerView, 'tools' | 'riding'>>
+
+/** What a figure that may ride needs (#888). */
+export interface FigureRide {
+  /** Its player's id. */
+  rider: string
+  keeper: HorseKeeper
+  groundRise: GroundRise | undefined
+}
 
 /**
  * Someone in the room drawn from its state (another player, a village NPC): where they were REMOTE_DELAY_MS ago,
@@ -109,6 +122,11 @@ export class RemoteFigure {
   private destroyed = false
   /** The tools they are drawn with (tiers as JSON). */
   private tools: string | undefined
+  private readonly ride: RemoteRide | undefined
+  /** They were drawn on the move. */
+  private rodeOn = false
+  /** The room's latest word. */
+  private view: FigureView
 
   constructor(
     scene: Phaser.Scene,
@@ -117,15 +135,27 @@ export class RemoteFigure {
     private pose?: CharacterCycle,
     /** What it plays besides standing and walking. */
     private extraCycles: readonly CharacterCycle[] = pose ? [pose] : [],
+    riding?: FigureRide,
   ) {
+    this.view = view
+    // Whoever has a horse here is about to ride it: their first leap is seen whole.
+    if (riding && (view.riding || riding.keeper.placeOf(riding.rider)))
+      this.extraCycles = [...extraCycles, ...RIDER_CYCLES]
     this.look = parseLook(view.look)
     this.headAboveFoot = headAboveFootOfLook(this.look)
     this.tools = view.tools
-    this.doll = new Paperdoll(scene, this.outfitOf(this.look, view.tools), [...REMOTE_FIGURE_CYCLES, ...extraCycles])
+    this.doll = new Paperdoll(scene, this.outfitOf(this.look, view.tools), [
+      ...REMOTE_FIGURE_CYCLES,
+      ...this.extraCycles,
+    ])
     this.shadow = new FigureShadow(scene, this.doll.sprite)
     this.name = view.name
     if (isFacing(view.facing)) this.facing = view.facing
     this.track = new FigureTrack(now, view, this.facing)
+    if (!riding) return
+    const { rider, keeper, groundRise } = riding
+    const standOn = (at: Vec2) => standOnGround(at, groundRise)
+    this.ride = new RemoteRide(this.doll, { rider, keeper, standOn }, { ...view, riding: view.riding ?? '' })
   }
 
   /** What they wear, with the tools of what they are seen doing here. */
@@ -138,9 +168,10 @@ export class RemoteFigure {
   }
 
   /** A cycle this map did not say it would see: its drawings load now, and the next one is seen whole. */
-  private learn(cycle: CharacterCycle): void {
-    if (this.extraCycles.includes(cycle)) return
-    this.extraCycles = [...this.extraCycles, cycle]
+  private learn(...cycles: readonly CharacterCycle[]): void {
+    const unknown = cycles.filter((cycle) => !this.extraCycles.includes(cycle))
+    if (unknown.length === 0) return
+    this.extraCycles = [...this.extraCycles, ...unknown]
     this.doll.setLook(this.outfitOf(this.look, this.tools), [...REMOTE_FIGURE_CYCLES, ...this.extraCycles])
   }
 
@@ -150,7 +181,25 @@ export class RemoteFigure {
       this.tools = view.tools
       this.doll.setLook(this.outfitOf(this.look, view.tools))
     }
-    this.track.take(now, view, isFacing(view.facing) ? view.facing : this.facing)
+    this.view = view
+    const facing = isFacing(view.facing) ? view.facing : this.facing
+    if (view.riding) this.learn(...RIDER_CYCLES)
+    const rodeTo = this.ride?.take({ ...view, riding: view.riding ?? '' }, now)
+    if (rodeTo) this.track.take(now, rodeTo, facing)
+    else if (!this.ride?.isChanging) this.track.take(now, view, facing)
+  }
+
+  /** Moves their horse on, and the leap to or off it; returns where that has them stand (tiles) meanwhile. */
+  private rideOn(now: number, stance: Stance): Stance {
+    const { ride, view } = this
+    if (!ride) return stance
+    const facing = ride.change({ ...view, riding: view.riding ?? '' }, stance, now)
+    if (facing) this.track.startFrom(now, stance, facing)
+    const foot = ride.saddle.advance(this.lastDrawnAt ? now - this.lastDrawnAt : 0)
+    if (!foot) return stance
+    // Once the leap is over they go on from where it ends.
+    this.track.startFrom(now, foot, facing ?? stance.facing)
+    return { ...foot, facing: facing ?? stance.facing, moving: false }
   }
 
   draw(
@@ -161,8 +210,12 @@ export class RemoteFigure {
     interior?: { scale: number; depth: number },
     groundRise?: GroundRise,
   ): void {
-    const { x, y, facing, moving: isWalking } = this.track.play(now)
+    const { x, y, facing, moving: isWalking } = this.rideOn(now, this.track.play(now))
+    const saddle = this.ride?.saddle
     if (this.track.isBehind) moving = isWalking
+    // A horse goes too fast to glide in standing: it goes on as long as it moves, and through a gap in the news.
+    else if (saddle?.mount) moving = isWalking || (moving && this.rodeOn)
+    this.rodeOn = moving
     this.facing = facing
     this.tile.x = x
     this.tile.y = y
@@ -170,7 +223,8 @@ export class RemoteFigure {
     this.lastDrawnAt = now
     if (moving) this.swingEndsAt = 0
     else if (this.nextSwing) this.startSwing(this.nextSwing)
-    if (now < this.swingEndsAt) {
+    if (saddle?.mount) saddle.pose(facing, moving)
+    else if (now < this.swingEndsAt) {
       // The work cycle plays on by itself.
     } else if (typeof gesture === 'object') {
       const facing = facingOfTileDelta(gesture.x - x, gesture.y - y, this.facing)
@@ -194,8 +248,11 @@ export class RemoteFigure {
     const depth = interior
       ? interior.depth + floorY
       : (abovePreview ? DEPTH.farmerGhost : 0) + depthOfFoot(this.world.y)
-    if (sprite.depth !== depth) sprite.setDepth(depth)
+    const drawnAt = saddle?.place({ x: this.world.x, y: footY, depth }) ?? depth
+    if (sprite.depth !== drawnAt) sprite.setDepth(drawnAt)
+    this.shadow.setTouchesGround(!saddle?.isOverHorse)
     this.shadow.follow(footY, interior && interior.depth - 1)
+    saddle?.land()
   }
 
   decorate(pose: CharacterCycle | undefined, at?: { x: number; y: number; depth: number }) {
@@ -256,6 +313,7 @@ export class RemoteFigure {
 
   destroy(): void {
     this.destroyed = true
+    this.ride?.destroy(this.tile)
     this.doll.sprite.destroy()
     this.shadow.destroy()
   }
@@ -273,6 +331,7 @@ export class RemoteFigure {
   /** Grows or shrinks the figure from its feet (arriving, leaving); its shadow follows. */
   scaleTo(scale: number): void {
     this.doll.sprite.setScale(scale)
+    this.ride?.saddle.mount?.scaleTo(scale)
     this.shadow.scaleFoot(scale)
     this.shadow.follow()
   }
@@ -304,8 +363,14 @@ export class RemoteFigure {
 
   /** How high the top of the head is over the foot, as drawn now (world px). */
   get head(): number {
-    return this.headAboveFoot * this.doll.sprite.scaleY
+    return (this.headAboveFoot + this.doll.raisedBy) * this.doll.sprite.scaleY
   }
+}
+
+/** Where a ground point (tiles) is drawn outdoors. */
+function standOnGround({ x, y }: Vec2, groundRise: GroundRise | undefined): Stand {
+  const foot = tileToWorld(x, y, vec2())
+  return { x: foot.x, y: foot.y - Math.round(groundRise?.(x, y) ?? 0), depth: depthOfFoot(foot.y) }
 }
 
 /** What a map gives to draw the others on it. */
@@ -337,6 +402,10 @@ export class RemoteFarmers {
   private seeded = false
   /** How high the ground they walk on is drawn (the bridge's deck, #275). */
   groundRise: GroundRise | undefined
+  /** The horses of the map, where one may come (#888): set before the first update. */
+  horses: HorseKeeper | undefined
+  /** Who else on the map has a name (the horses): each finds its place among the players' ones. */
+  moreNames: ((names: NamedFigure[]) => void) | undefined
   /** Players whose names are off for now, by seat (a crowd round one rock, #183). */
   private readonly quiet = new Set<string>()
   private readonly nameTags: PlayerNames
@@ -364,7 +433,9 @@ export class RemoteFarmers {
       this.present.add(sessionId)
       let farmer = this.farmers.get(sessionId) ?? this.cameBack(sessionId, view.playerId, farmers)
       if (!farmer) {
-        farmer = new RemoteFigure(this.scene, view, now, undefined, this.parts.cyclesOf?.(view) ?? [])
+        const { horses: keeper, groundRise } = this
+        const riding = keeper && { rider: view.playerId, keeper, groundRise }
+        farmer = new RemoteFigure(this.scene, view, now, undefined, this.parts.cyclesOf?.(view) ?? [], riding)
         this.farmers.set(sessionId, farmer)
         this.players.set(sessionId, view.playerId)
         if (this.seeded) this.parts.comings?.arrive(farmer)
@@ -398,6 +469,7 @@ export class RemoteFarmers {
         silent: !farmer.showsName || !farmer.isDressed || this.quiet.has(sessionId),
       })
     }
+    this.moreNames?.(figures)
     this.nameTags.update(figures, now)
   }
 
