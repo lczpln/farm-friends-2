@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { WIND_BENDS, type WindBend } from '../constants/motion'
+import { PIECE_LOOPS, WIND_BENDS, type WindBend } from '../constants/motion'
 import { prefersReducedMotion } from '../ui/kit/feel'
 import { bendRows, type BentBand } from './bendRows'
 import { windOver } from './SceneWind'
@@ -101,9 +101,10 @@ export function bendInWind(image: Image): void {
   image.setRenderNodeRole(SUBMITTER_ROLE, BENT_PLANT_NODE)
 }
 
-/** Keeps a picture out of the wind: what stands inside a building. */
+/** Keeps a piece's image out of the wind, on its still picture: what stands inside a building. */
 export function shelterFromWind(image: Image): void {
   image.setRenderNodeRole(SUBMITTER_ROLE, null)
+  if (image instanceof Phaser.GameObjects.Sprite && PIECE_LOOPS[image.name]) image.stop().setFrame(image.name)
 }
 
 /** Whatever lies over a plant bends exactly as it does, or stands as still as it does. */
