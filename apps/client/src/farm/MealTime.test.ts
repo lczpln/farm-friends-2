@@ -1,8 +1,9 @@
-import { addItem, createPlayerDoc, defaultStarterLook, dishOf, FARM_COMMAND, type PlayerDoc } from '@ff2/shared'
+import { addItem, createPlayerDoc, defaultStarterLook, dishOf, type PlayerDoc } from '@ff2/shared'
 import { describe, expect, it, vi } from 'vitest'
 import { SOUND } from '../constants/audio'
 import { biteSoundOf, MEAL_SHOW } from '../constants/meals'
 import { MealTime, type MealTimeParts } from './MealTime'
+import type { Swallow } from './swallow'
 
 vi.mock('./EatenDish', () => ({ EatenDish: vi.fn() }))
 
@@ -34,13 +35,10 @@ function tableFor(energy: number, canShow = true, viewFollows = true) {
   }
   const parts = {
     scene: { time: { delayedCall: (ms: number, run: () => void) => timers.push({ ms, run }) } },
-    session: {
-      run: vi.fn(() => {
-        order.push('eaten')
-        doc.energy.current += ENERGY
-        return { refusal: null }
-      }),
-    },
+    swallow: vi.fn<Swallow>((_dish, _quality, done) => {
+      order.push('eaten')
+      done(ENERGY)
+    }),
     store: { doc, now: () => NOW },
     player: {
       sprite: { x: 0, y: 0 },
@@ -72,7 +70,7 @@ describe('eating a dish from the Bolsa', () => {
     const { meals, parts, ui, order, wait, cycle } = tableFor(10)
     meals.eat(DISH, 0)
     expect(order).toEqual(['bag closes', 'on their feet', 'work put down', 'eaten'])
-    expect(parts.session.run).toHaveBeenCalledWith({ type: FARM_COMMAND.comerFornada, product: DISH, quality: 0 })
+    expect(parts.swallow).toHaveBeenCalledWith(DISH, 0, expect.any(Function))
     expect(cycle()).toBe('comer')
     // The bar fills as the energy lands in it, not before.
     expect(ui.hud.holdEnergy).toHaveBeenCalledWith(ENERGY)
@@ -111,6 +109,19 @@ describe('eating a dish from the Bolsa', () => {
     fed.meals.eat(DISH, 0)
     expect(fed.order).toEqual([])
     expect(fed.ui.toast.showCooldown).toHaveBeenCalled()
+  })
+
+  it('waits for a room to answer, and goes on when it refuses', () => {
+    const { meals, parts, ui, cycle } = tableFor(10)
+    let answer: (gained?: number) => void = () => {}
+    parts.swallow.mockImplementation((_dish, _quality, done) => (answer = done))
+    meals.eat(DISH, 0)
+    expect(meals.isEating).toBe(true)
+    expect(cycle()).toBeUndefined()
+    answer(undefined)
+    expect(meals.isEating).toBe(false)
+    expect(cycle()).toBeUndefined()
+    expect(ui.hud.holdEnergy).not.toHaveBeenCalled()
   })
 
   it('feeds them at once where they cannot be seen eating', () => {

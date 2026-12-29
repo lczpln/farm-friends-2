@@ -57,6 +57,9 @@ import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { heldToolsKey } from '../entities/heldTools'
 import { Player } from '../entities/Player'
 import { createBagView } from '../farm/bagViews'
+import { mapMeals } from '../farm/mapMeals'
+import type { MealTime } from '../farm/MealTime'
+import { swallowInSession } from '../farm/swallow'
 import { tellGear } from '../fishing/GearSwitch'
 import { SceneHorses, whistleOf } from '../horses/SceneHorses'
 import { CameraPan } from '../input/CameraPan'
@@ -185,6 +188,7 @@ export class RiverScene extends Phaser.Scene {
   private fishing!: FishingSpot
   private othersFishing!: OthersFishing
   /** Set once the room let the player through a door: its closing is then expected. */
+  private meals?: MealTime
   private leaving = false
   private loading!: MapLoading
 
@@ -200,6 +204,7 @@ export class RiverScene extends Phaser.Scene {
     this.homePin = undefined
     this.leaving = false
     this.walker = undefined
+    this.meals = undefined
     this.loading = new MapLoading(this, data?.splash)
     void this.connect()
   }
@@ -438,6 +443,8 @@ export class RiverScene extends Phaser.Scene {
       [
         createBagView(this.store.doc, {
           ...(!clinic && { equip: (id) => this.equipGear(id) }),
+          eat: (dish, quality) => this.meals?.eat(dish, quality),
+          now: () => this.store.now(),
           whistle: whistleOf(() => this.horses),
         }),
       ],
@@ -466,6 +473,7 @@ export class RiverScene extends Phaser.Scene {
       callback: () => {
         this.hud.updateEnergy(this.store.now())
         this.hud.updateTheftNews(this.store.now())
+        this.meals?.refresh()
       },
     })
 
@@ -495,6 +503,20 @@ export class RiverScene extends Phaser.Scene {
             area: MAP_ID.river,
           })
         : undefined
+    this.meals = mapMeals({
+      scene: this,
+      map: this.map,
+      swallow: swallowInSession(this.session),
+      store: this.store,
+      player: this.player,
+      walker,
+      audio: this.audio,
+      hud: this.hud,
+      bag: this.bag,
+      toast: this.toast,
+      horses: this.horses,
+      isBusy: () => this.blocked,
+    })
     this.farmerPin = new FarmerPin(
       this,
       this.player.sprite,
@@ -683,7 +705,7 @@ export class RiverScene extends Phaser.Scene {
 
   private step(deltaMs: number): void {
     this.approach?.advance()
-    if (!this.fishing.active) this.walker!.update(deltaMs, this.blocked)
+    if (!this.fishing.active) this.walker!.update(deltaMs, this.blocked || this.meals?.isEating)
     this.fishing.update(deltaMs, this.bag.isOpen || this.hud.isMenuOpen)
     this.farmerPin.update(this.time.now, this.blocked)
     this.homePin?.update(this.time.now, this.blocked)
@@ -742,7 +764,14 @@ export class RiverScene extends Phaser.Scene {
 
   /** A tap opens bubbles where it landed, "walk" first; a drag that panned is not a tap. */
   private onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
-    if (this.blocked || this.pan.consumedGesture || this.startsOnUi(over) || this.fishing.ownsTap) return
+    if (
+      this.blocked ||
+      this.meals?.isEating ||
+      this.pan.consumedGesture ||
+      this.startsOnUi(over) ||
+      this.fishing.ownsTap
+    )
+      return
     if (this.bag.isOpen) {
       this.bag.close()
       return
@@ -768,7 +797,7 @@ export class RiverScene extends Phaser.Scene {
   }
 
   private openNearest(): void {
-    if (this.blocked) return
+    if (this.blocked || this.meals?.isEating) return
     const near = this.approach?.nearest() ?? this.interactions.nearest(this.player.position)
     const target =
       this.clinic && near && doorAt(this.map, near.tile)

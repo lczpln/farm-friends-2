@@ -4,7 +4,10 @@ import {
   DEED,
   canHorseEnter,
   FACINGS,
+  eatDish,
   equipFishingGear,
+  FARM_COMMAND,
+  parsePlayerCommand,
   readCauso,
   FARM_CLOSE,
   FARM_MSG,
@@ -20,6 +23,7 @@ import {
   StepBudget,
   type CollisionGrid,
   type DocMessage,
+  type EatReply,
   type FishingGearReply,
   type HorseAction,
   type HorseGround,
@@ -38,6 +42,7 @@ import type { VoicePairs } from '../voice/VoicePairs'
 import { MAX_MESSAGES_PER_SECOND, SEAT_HOLD_SECONDS, SEAT_RESERVATION_SECONDS, STEP_OFF_REACH_TILES } from './constants'
 import { tryLightning } from './lightning'
 import { SKY_CHECK_MS, type SkyFeed, type TrailSkyFeed } from './skyFeed'
+import { mealDeed } from './farmDeeds'
 import { FarmerState } from './FarmRoomState'
 import type { HorseState } from './HorseState'
 import { parkedHorsesOf } from './parkedHorses'
@@ -113,6 +118,7 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
       this.sendDoc(client, doc)
     })
     this.onMessage(FARM_MSG.equipFishingGear, (client, message) => this.onEquipGear(client, message))
+    this.onMessage(FARM_MSG.eat, (client, message) => this.onEat(client, message))
     this.onMessage(HORSE_MSG.mount, (client) =>
       this.onHorse(client, 'mount', (horses, farmer, doc) => horses.mount(farmer, doc)),
     )
@@ -173,6 +179,23 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
     if (!refusal) this.deps.store.markPlayerDirty(doc.id)
     const reply: FishingGearReply = { action: 'equip', doc, itemId, qty: 1, serverTime, refusal }
     client.send(FARM_MSG.fishingGearResult, reply)
+  }
+
+  /** A dish is the player's own, so they eat it wherever they are (Lucas 2026-12-29). */
+  private onEat(client: SeatClient, message: unknown): void {
+    const seat = client.userData
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (!seat || !farmer || seat.replaced || seat.traveled || !this.canAct(client) || !isRecord(message)) return
+    const command = parsePlayerCommand({ ...message, type: FARM_COMMAND.comerFornada })
+    const doc = this.deps.store.getPlayer(seat.auth.playerId)
+    if (!doc || command?.type !== FARM_COMMAND.comerFornada) return
+    const { product, quality } = command
+    const refusal = eatDish(doc, product, quality, this.deps.now()) ?? undefined
+    if (!refusal) {
+      this.deps.store.markPlayerDirty(doc.id)
+      this.showDeed(client, mealDeed(farmer, product))
+    }
+    client.send(FARM_MSG.eaten, { doc, refusal } satisfies EatReply)
   }
 
   protected abstract readonly deps: MapRoomDeps

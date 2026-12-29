@@ -2,13 +2,14 @@ import { machineCountdown } from '../edit/machineActions'
 import { NOTHING_OVERHEAD } from '../chores/pinPose'
 import { SceneChores } from '../chores/SceneChores'
 import { SceneHorses, whistleOf } from '../horses/SceneHorses'
-import { mealBlock } from '@ff2/shared'
+
 import { GateInvitation } from '../farm/GateInvitation'
 import { Werewolf } from '../farm/Werewolf'
 import { Nursery } from '../farm/Nursery'
 import { Oven } from '../farm/Oven'
 import { DogNameSheet } from '../farm/DogNameSheet'
 import { MealTime } from '../farm/MealTime'
+import { swallowInSession } from '../farm/swallow'
 import { Monjolo } from '../farm/Monjolo'
 import { Workbench } from '../farm/Workbench'
 import { FarmDecorations } from '../farm/FarmDecorations'
@@ -289,7 +290,6 @@ export class FarmScene extends Phaser.Scene {
   private farmInput!: FarmInput
   private dogNameSheet?: DogNameSheet
   private monjolo?: Monjolo
-  private lastMealBlock?: ReturnType<typeof mealBlock>
   private nursery?: Nursery
   private oven?: Oven
   private meals?: MealTime
@@ -1452,14 +1452,18 @@ export class FarmScene extends Phaser.Scene {
   private makeMealTime(session: FarmSession): MealTime {
     return new MealTime({
       scene: this,
-      session,
+      swallow: swallowInSession(session),
       store: this.store,
       player: this.player,
       walker: this.walker,
       ui: this.ui,
       toScreen: (world) => this.space.toScreen(world),
       canShow: () =>
-        !this.playBlocked && !this.interior?.resting && !this.player.isMounting && this.ui.levelUp.shownLevel === null,
+        !this.playBlocked &&
+        !this.interior?.resting &&
+        !this.player.isMounting &&
+        !this.thefts?.isTaking &&
+        this.ui.levelUp.shownLevel === null,
       onTheirFeet: (run) => {
         this.decorations?.stand()
         this.horses.offSaddle(run)
@@ -1909,11 +1913,7 @@ export class FarmScene extends Phaser.Scene {
       this.look.occlusion.reveal(x, y, 2 * FARM_REFRESH_MS, true)
     }
     this.ui.hud.updateEnergy(now)
-    const blocked = mealBlock(this.store.doc, now)
-    if (blocked !== this.lastMealBlock) {
-      this.lastMealBlock = blocked
-      this.ui.bag.refresh()
-    }
+    this.meals?.refresh()
     this.tour?.refresh(now)
     // A visitor sees a repair Tio finished on the owner's farm (the room's view).
     this.repairPieces?.sync()

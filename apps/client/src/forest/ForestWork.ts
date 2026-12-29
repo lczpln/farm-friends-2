@@ -444,8 +444,8 @@ export class ForestWork implements ChoreClearing {
   hideVisitor(): void {
     this.visitor.clear()
   }
-  update(ms: number) {
-    this.work.update(ms)
+  update(ms: number, paused = false) {
+    this.work.update(ms, paused)
     const { visitorTree, visitorHidden } = this.room.state as ForestView
     const root = this.roots.get(visitorTree)
     if (root?.stage && isBigTreeFrame(root.stage))

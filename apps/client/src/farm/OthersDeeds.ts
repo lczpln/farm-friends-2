@@ -25,6 +25,7 @@ import { onRoomMessage } from '../net/onRoomMessage'
 import type { RemoteFigure } from '../net/RemoteFarmers'
 import { iconFrame } from '../ui/icons'
 import type { Blow } from './TreeChop'
+import { showOthersMeals } from './othersMeals'
 import { WorkEffects } from './WorkEffects'
 
 /** What a map shows of its own as somebody's tool bites. */
@@ -83,8 +84,9 @@ export class OthersDeeds implements NameNeighbour {
     private readonly parts: DeedsParts,
   ) {
     this.effects = new WorkEffects(scene)
+    showOthersMeals(scene, this, parts.audio)
     const stop = onRoomMessage<DeedNotice>(room, FARM_MSG.deed, (deed) => {
-      if (parts.isWatching?.() ?? true) this.told(deed)
+      if (parts.isWatching?.() ?? true) this.onceDrawn(deed, () => this.told(deed))
     })
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, stop)
   }
@@ -118,6 +120,16 @@ export class OthersDeeds implements NameNeighbour {
   /** Whether a cell still has to look as it was before the tool on its way. */
   holdsCell({ u, v }: AreaCell): boolean {
     return this.swings.has(tileKey(u, v))
+  }
+
+  /** What nobody was seen doing here yet may have no drawings: a deed that can wait is shown whole once they are in. */
+  private onceDrawn({ sessionId, action }: DeedNotice, show: () => void): void {
+    const { swing, waitsForDrawings } = DEED_LOOK[action]
+    const figure = this.figureOf(sessionId)
+    if (!waitsForDrawings || !swing || !figure || figure.knows(swing.cycle)) return show()
+    void figure.prepare(swing.cycle).then(() => {
+      if (!figure.gone) show()
+    })
   }
 
   private told(notice: DeedNotice): void {
