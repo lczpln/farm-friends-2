@@ -460,7 +460,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     } satisfies AnimalResultReply)
   }
 
-  /** Guilherme's stable (#888): its horses come out to the yard before him, for everybody there to see. */
+  /** Guilherme's stable (#888): its horses come out to who asked for one, for everybody there to see. */
   private onStable(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     const doc = this.ownDoc(client)
@@ -468,8 +468,10 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     if (!farmer || !doc || !request || !this.horses) return
     const now = this.deps.now()
     const atPost = this.npcs.isAtPost('guilherme', { x: farmer.x, y: farmer.y }, now)
-    const yard = this.deps.maps.village.spawns.get(npcSpawn('guilherme', 'patio'))!
-    const refusal = this.horses.askAtStable(farmer, doc, request, now, atPost, yard)
+    const { spawns } = this.deps.maps.village
+    const keeper = spawns.get(npcSpawn('guilherme', 'posto'))!
+    const yard = spawns.get(npcSpawn('guilherme', 'patio'))!
+    const refusal = this.horses.askAtStable(farmer, doc, request, now, { atPost, keeper, yard })
     if (!refusal) this.deps.store.markPlayerDirty(doc.id)
     client.send(STABLE_MSG.result, {
       request,

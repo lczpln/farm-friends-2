@@ -7,17 +7,19 @@ import { HORSES_GUIDE, SECTION_TEXT } from '../texts'
 import { named } from './materials'
 import { bullets, heading3, note, paper, table, wikiSection } from './section'
 
-const HORSE_ICON = 'cavalo'
-
 function horseTable(): HTMLElement {
   const rows = HORSES.map((horse) => [
-    named(HORSE_ICON, horse.name, horse.id),
+    named(horse.icon, horse.name, horse.id),
     horse.kind,
     String(horse.nivel),
     reis(horse.reis),
     multiplier(horse.speed),
   ])
-  return table(HORSES_GUIDE.head, rows, { stack: true, about: HORSES.map((horse) => horse.id), rowSearch: HORSES_GUIDE.search })
+  return table(HORSES_GUIDE.head, rows, {
+    stack: true,
+    about: HORSES.map((horse) => horse.id),
+    rowSearch: HORSES_GUIDE.search,
+  })
 }
 
 export function horsesSection(): HTMLElement {

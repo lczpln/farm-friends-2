@@ -34,6 +34,17 @@ const HALF_TURN = 4
 /** Round the horse's back: by its tail on either side, then straight behind it. */
 const BACK_TURNS = [3, -3, HALF_TURN] as const
 const SIDES_FROM_THE_FRONT = [0, 1, -1, 2, -2, 3, -3, HALF_TURN] as const
+/** Beside somebody on the screen a horse is seen whole; below them it hides them, above them they hide it. */
+const SIDES_IN_SIGHT: readonly Facing[] = [
+  'right',
+  'left',
+  'down-right',
+  'down-left',
+  'up-right',
+  'up-left',
+  'down',
+  'up',
+]
 
 /** Whether a horse may be left at this point of the ground. */
 export function canHorseWait({ grid, gardens = [], others = [] }: HorseGround, { x, y }: Vec2): boolean {
@@ -52,12 +63,24 @@ export function nearestHorseSpot(ground: HorseGround, from: Vec2): Vec2 {
 
 /** Where a called horse comes to a halt: before whoever called it, else on another side of them, else the nearest place. */
 export function calledHorseSpot(ground: HorseGround, caller: Vec2, facing: Facing): Vec2 {
-  for (const eighths of SIDES_FROM_THE_FRONT) {
-    const direction = tileDirectionOf(turnedFacing(facing, eighths), vec2())
-    const at = vec2(caller.x + direction.x * CALLED_HORSE_TILES, caller.y + direction.y * CALLED_HORSE_TILES)
-    if (canHorseWait(ground, at) && isLineClear(ground.grid, caller, at)) return at
+  const sides = SIDES_FROM_THE_FRONT.map((eighths) => turnedFacing(facing, eighths))
+  return freeSideOf(ground, caller, sides) ?? nearestHorseSpot(ground, caller)
+}
+
+/** Where a horse brought out for somebody stops: beside them, where they see it best, else wherever there is room in the yard. */
+export function broughtHorseSpot(ground: HorseGround, rider: Vec2, yard: Vec2): Vec2 {
+  return freeSideOf(ground, rider, SIDES_IN_SIGHT) ?? nearestHorseSpot(ground, yard)
+}
+
+/** The first of these sides of a point where a horse may wait, with nothing in between. */
+function freeSideOf(ground: HorseGround, { x, y }: Vec2, sides: readonly Facing[]): Vec2 | undefined {
+  const direction = vec2()
+  for (const side of sides) {
+    tileDirectionOf(side, direction)
+    const at = vec2(x + direction.x * CALLED_HORSE_TILES, y + direction.y * CALLED_HORSE_TILES)
+    if (canHorseWait(ground, at) && isLineClear(ground.grid, { x, y }, at)) return at
   }
-  return nearestHorseSpot(ground, caller)
+  return undefined
 }
 
 /**

@@ -604,6 +604,7 @@ export class VillageScene extends Phaser.Scene {
       map: this.map,
       area: MAP_ID.village,
       stable: this.map.spawns.get(npcSpawn('guilherme', 'casa')),
+      isByVillager: () => this.npcs.isBySomebody(this.player.position),
     })
     const fountain = this.map.pieces.findIndex((piece) => piece.piece === VILLAGE_PIECE.fountain)
     this.fountainStory =

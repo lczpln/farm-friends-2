@@ -2,6 +2,7 @@ import type { MapSchema } from '@colyseus/schema'
 import {
   askAtStable,
   blowWhistle,
+  broughtHorseSpot,
   calledHorseSpot,
   dismountHorse,
   facingOfTileDelta,
@@ -49,6 +50,16 @@ export interface RoomHorsesDeps {
   keep: (at: Vec2) => Location
   /** Where a kept place is on this map now, on free ground. */
   find: (kept: Location) => Vec2
+}
+
+/** Guilherme's stable, for somebody who asks him for something. */
+export interface StablePlaces {
+  /** Whether they stand by him while he works. */
+  atPost: boolean
+  /** Where he stands: no horse comes to a halt on him. */
+  keeper: Vec2
+  /** The place before the stable, for a horse with no room beside them. */
+  yard: Vec2
 }
 
 /**
@@ -109,23 +120,23 @@ export class RoomHorses {
 
   /** Whistles for the horse that waits somewhere: it comes running to beside them. */
   whistle(farmer: FarmerState, doc: PlayerDoc, now: EpochMs): HorseRefusal | null {
-    const { map, ownerId } = this.deps
+    const { ownerId } = this.deps
     const isVisit = ownerId !== undefined && ownerId !== doc.id
     const refusal = blowWhistle(doc, now, farmer.area, () => this.placeBeside(farmer, doc.id), isVisit)
     if (!refusal) this.parked.changed(doc.id)
     return refusal
   }
 
-  /** Asks Guilherme for something; `yard` is the place before him, where a horse comes out to. */
+  /** Asks Guilherme for something: a horse he brings out comes to beside them. */
   askAtStable(
     farmer: FarmerState,
     doc: PlayerDoc,
     request: StableRequest,
     now: EpochMs,
-    atPost: boolean,
-    yard: Vec2,
+    { atPost, keeper, yard }: StablePlaces,
   ): HorseRefusal | null {
-    const spot = nearestHorseSpot(this.groundFor(doc.id), yard)
+    const ground = this.groundFor(doc.id)
+    const spot = broughtHorseSpot({ ...ground, others: [...(ground.others ?? []), keeper] }, farmer, yard)
     const refusal = askAtStable(doc, request, now, atPost, this.placeAt(spot, farmer, facingTo(farmer, spot)))
     if (!refusal) this.parked.changed(doc.id)
     return refusal

@@ -72,8 +72,10 @@ export const RIDE_PACE = { from: 0.45, gainMs: 260, slowsWithinTiles: 0.9, slowe
 export const HORSE_TAP = { halfWidth: atDensity(13), height: atDensity(23), below: atDensity(3) } as const
 export const RIDDEN_TAP = { halfWidth: atDensity(8), height: atDensity(36), below: atDensity(3) } as const
 
-/** Somebody's waiting horse shows its name and whose it is to a player this near (tiles), or once tapped. */
+/** A waiting horse shows its name and whose it is to a player this near (tiles), or once tapped. */
 export const HORSE_NAME_NEAR_TILES = 5
+/** Of several, the one whose name shows keeps it until another is nearer by this much (tiles). */
+export const HORSE_NAME_STAYS_TILES = 0.75
 /** Whose horse it is, on its name. */
 export const HORSE_NAME = (horse: string, owner: string): string => `${horse} de ${owner}`
 
@@ -128,18 +130,8 @@ export const STABLE_TEXT = {
   refused: 'O Guilherme não ouviu direito',
 } as const
 
-/** The horses' pictures in his shop: this way round, this much of their size. */
-export const STABLE_PICTURE = {
-  frame: `${HORSE_CYCLE.idle}-down-right 0`,
-  scale: {
-    [HORSE_ID.pony]: 0.66,
-    [HORSE_ID.colt]: 0.6,
-    [HORSE_ID.mangalarga]: 0.56,
-    [HORSE_ID.quarterHorse]: 0.54,
-  } satisfies Record<HorseId, number>,
-  /** Until they are loaded. */
-  icon: 'cavalo',
-} as const
+/** His shop shows a horse's head in its cell and the whole horse, from the side, on the receipt. */
+export const STABLE_PICTURE = { tabIcon: 'cavalo', frame: `${HORSE_CYCLE.idle}-right 0` } as const
 
 /** A called horse comes running, for everybody there to see. */
 export const RUN_UP = {

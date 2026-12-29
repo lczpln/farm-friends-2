@@ -16,6 +16,8 @@ export interface HorseSheet {
   kind: string
   /** The name Guilherme gave it. */
   name: string
+  /** Its head, in the icons. */
+  icon: string
   nivel: number
   reis: number
   /** How many times faster than on foot. */
@@ -24,10 +26,26 @@ export interface HorseSheet {
 
 /** In the order they unlock. */
 export const HORSES: readonly HorseSheet[] = [
-  { id: HORSE_ID.pony, kind: 'Pônei', name: 'Robson', nivel: 15, reis: 33_500, speed: 1.3 },
-  { id: HORSE_ID.colt, kind: 'Potro', name: 'Cleiton', nivel: 21, reis: 100_000, speed: 1.5 },
-  { id: HORSE_ID.mangalarga, kind: 'Mangalarga', name: 'Jurandir', nivel: 27, reis: 220_000, speed: 1.7 },
-  { id: HORSE_ID.quarterHorse, kind: 'Quarto de Milha', name: 'Wanderlei', nivel: 32, reis: 320_000, speed: 2 },
+  { id: HORSE_ID.pony, kind: 'Pônei', name: 'Robson', icon: 'cavalo', nivel: 15, reis: 33_500, speed: 1.3 },
+  { id: HORSE_ID.colt, kind: 'Potro', name: 'Cleiton', icon: 'potro', nivel: 21, reis: 100_000, speed: 1.5 },
+  {
+    id: HORSE_ID.mangalarga,
+    kind: 'Mangalarga',
+    name: 'Jurandir',
+    icon: 'mangalarga',
+    nivel: 27,
+    reis: 220_000,
+    speed: 1.7,
+  },
+  {
+    id: HORSE_ID.quarterHorse,
+    kind: 'Quarto de Milha',
+    name: 'Wanderlei',
+    icon: 'quarto-de-milha',
+    nivel: 32,
+    reis: 320_000,
+    speed: 2,
+  },
 ]
 
 /** The whistle that brings the horse from wherever it is; one is enough for all of them. */

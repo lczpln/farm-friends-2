@@ -17,7 +17,6 @@ import {
   type StableRequest,
 } from '@ff2/shared'
 import { SOUND } from '../constants/audio'
-import { ICONS_KEY } from '../constants/entry'
 import { HORSE_LOOK, STABLE_PICTURE, STABLE_TEXT, WHISTLE_TEXT } from '../constants/horses'
 import { SHOP_TEXT } from '../constants/shop'
 import { STALL_TEXT } from '../constants/village'
@@ -29,7 +28,6 @@ import { buyDeal } from '../ui/bag/perkPrice'
 import { levelLock } from '../ui/bag/shopModel'
 import type { BagAction, BagEntry, BagPoint, BagView } from '../ui/BagPanel'
 import { formatReis } from '../ui/formatReis'
-import { iconFrame } from '../ui/icons'
 import type { NpcTalk } from './NpcTalk'
 import type { StallTrade } from './StallTrade'
 
@@ -55,7 +53,7 @@ export class GuilhermeStable {
     const { room, store } = parts.shop
     this.view = {
       shop: true,
-      tabIcon: STABLE_PICTURE.icon,
+      tabIcon: STABLE_PICTURE.tabIcon,
       title: () => STABLE_TEXT.tab,
       heading: STABLE_TEXT.heading,
       emptyTitle: STABLE_TEXT.empty,
@@ -107,7 +105,6 @@ export class GuilhermeStable {
   private horseEntry(id: HorseId): BagEntry {
     const { store, scene } = this.parts.shop
     const { sheet } = HORSE_LOOK[id]
-    const { frame, scale, icon } = STABLE_PICTURE
     const isLocked = !this.owns(id) && store.doc.progress.level < horseSheet(id).nivel
     return {
       itemId: id,
@@ -115,9 +112,8 @@ export class GuilhermeStable {
       qty: 0,
       label: '',
       ...levelLock(isLocked, STABLE_TEXT.hint[id]),
-      artwork: scene.textures.exists(sheet)
-        ? { texture: sheet, frame, scale: scale[id] }
-        : { texture: ICONS_KEY, frame: iconFrame(scene, icon) },
+      // Its head stands in until its sheet is loaded.
+      ...(scene.textures.exists(sheet) && { preview: { texture: sheet, frame: STABLE_PICTURE.frame } }),
     }
   }
 

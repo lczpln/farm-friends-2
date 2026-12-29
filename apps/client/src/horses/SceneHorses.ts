@@ -3,7 +3,6 @@ import {
   doorCentre,
   GROUND_TERRAIN,
   HORSE_REFUSAL,
-  horseSheet,
   vec2,
   whistleBlock,
   type GameMap,
@@ -22,20 +21,16 @@ import {
   BUBBLES_OVER_HEAD_PX,
   BUBBLES_OVER_NAME_PX,
   HORSE_LOOK,
-  HORSE_NAME,
-  HORSE_NAME_NEAR_TILES,
   HORSE_TAP,
   HORSE_TARGET,
   RIDDEN_TAP,
   RUN_UP,
 } from '../constants/horses'
 import { ACTION, KEYBOARD_REACH_TILES } from '../constants/interaction'
-import { NAME_TIMES } from '../constants/nameTags'
 import type { ChoreRide } from '../chores/FarmerChores'
 import type { Player } from '../entities/Player'
 import type { ChosenAction, Interactable } from '../interaction/Interactable'
 import type { Interactions, LooseThings } from '../interaction/Interactions'
-import type { NamedFigure } from '../names/PlayerNames'
 import type { RemoteFarmers } from '../net/RemoteFarmers'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { WorldWalker } from '../world/WorldWalker'
@@ -44,6 +39,7 @@ import { SOUND } from '../constants/audio'
 import type { BagWhistle } from '../farm/bagViews'
 import type { BagPanel } from '../ui/BagPanel'
 import { FarmerRide } from './FarmerRide'
+import { HorseNames } from './HorseNames'
 import { HorseSounds } from './HorseSounds'
 import { WaitingHorses } from './WaitingHorses'
 import type { WaitingHorse } from './WaitingHorse'
@@ -72,6 +68,8 @@ export interface SceneHorsesParts {
   stable?: Vec2
   /** Getting on or off calls off what the farmer was told before. */
   dropWork?: () => void
+  /** Whether the player stands by a villager, whose name shows. */
+  isByVillager?: () => boolean
   /** False while the player is in a building. */
   isOutdoors?: () => boolean
 }
@@ -91,8 +89,7 @@ export class SceneHorses implements LooseThings, ChoreRide {
   private readonly ride: FarmerRide
   private readonly sounds: HorseSounds
   private readonly blower: Whistle
-  /** The last horse tapped, and until when its name shows wherever the player is. */
-  private tapped: { owner: string; until: number } | undefined
+  private readonly names: HorseNames
 
   constructor(
     scene: Phaser.Scene,
@@ -122,9 +119,17 @@ export class SceneHorses implements LooseThings, ChoreRide {
       hoof: (at) => this.sounds.hoof(at, false),
       neigh: (at) => this.sounds.neigh(at),
     })
+    this.names = new HorseNames({
+      waiting: this.waiting,
+      rider: () => this.rider,
+      position: () => player.position,
+      isByVillager: parts.isByVillager ?? (() => false),
+    })
     if (others) {
       others.horses = this.waiting
-      others.moreNames = (names) => this.appendNames(names)
+      others.moreNames = (names) => {
+        if (parts.isOutdoors?.() !== false) this.names.appendTo(names)
+      }
     }
     this.ride = new FarmerRide({ ...parts, denied, rider: this.rider, horses: this.waiting })
     interactions.loose = this
@@ -210,7 +215,7 @@ export class SceneHorses implements LooseThings, ChoreRide {
     if (player.horse?.body === gameObject) return player.riding && this.riddenTarget()
     for (const [owner, horse] of this.waiting.all) {
       if (horse.figure.body !== gameObject) continue
-      this.tapped = { owner, until: performance.now() + NAME_TIMES.tappedShows }
+      this.names.tappedOn(owner)
       return this.waitingTarget(owner, horse, tile)
     }
     return undefined
@@ -233,7 +238,8 @@ export class SceneHorses implements LooseThings, ChoreRide {
       anchor: vec2(player.sprite.x, player.sprite.y - player.headAboveFoot + BUBBLES_OVER_HEAD_PX),
       tile: { ...player.position },
       actions: [ACTION.dismount],
-      outline: { images: [player.horse!.body, player.sprite] },
+      // One rim round both: the rider's own would run over the horse.
+      outline: { images: [player.horse!.body, player.sprite], baseDepth: player.horse!.body.depth },
     }
   }
 
@@ -245,33 +251,6 @@ export class SceneHorses implements LooseThings, ChoreRide {
       tile: vec2(tile.x, tile.y),
       actions: isOwn ? [ACTION.walk, ACTION.mount] : [ACTION.walk],
       outline: { images: [figure.body] },
-    }
-  }
-
-  // --- Names ------------------------------------------------------------------------------------------------------------
-
-  /** Everybody can tell whose horse it is (Lucas 2026-12-29): its name and its owner's, as one comes near or taps it. */
-  private appendNames(names: NamedFigure[]): void {
-    const { rider } = this
-    const { player } = this.parts
-    if (this.parts.isOutdoors?.() === false) return
-    const now = performance.now()
-    for (const [owner, { figure, at, isWalking }] of this.waiting.all) {
-      const { x, y, visible } = figure.body
-      const isNear = Math.hypot(at.x - player.position.x, at.y - player.position.y) <= HORSE_NAME_NEAR_TILES
-      const isTapped = this.tapped?.owner === owner && now < this.tapped.until
-      const { name } = horseSheet(figure.horse)
-      names.push({
-        // Another horse of the same owner's is another figure, with a name of its own.
-        id: `${HORSE_TARGET}:${owner}:${figure.horse}`,
-        name: owner === rider ? name : HORSE_NAME(name, this.waiting.ownerName(owner)),
-        x,
-        y,
-        head: HORSE_LOOK[figure.horse].head,
-        moving: isWalking,
-        named: 'around',
-        silent: !visible || !(isNear || isTapped),
-      })
     }
   }
 }

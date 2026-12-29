@@ -1,4 +1,13 @@
-import { atDensity, UNLOCK, TOOL_LETTERS, unlockName, type BuildingUnlock, type UnlockId } from '@ff2/shared'
+import {
+  atDensity,
+  HORSE_ID,
+  horseSheet,
+  UNLOCK,
+  TOOL_LETTERS,
+  unlockName,
+  type BuildingUnlock,
+  type UnlockId,
+} from '@ff2/shared'
 import { toolTierIcon } from './wilds'
 import { PAPER_INK } from './ui'
 
@@ -155,10 +164,10 @@ export const UNLOCK_ICON: Readonly<Record<BuildingUnlock, string>> = {
   [UNLOCK.celeiro12]: 'desbloqueio-celeiro',
   [UNLOCK.casinha]: 'casa',
   [UNLOCK.cozinha]: 'desbloqueio-cozinha',
-  [UNLOCK.ponei]: 'cavalo',
-  [UNLOCK.potro]: 'cavalo',
-  [UNLOCK.mangalarga]: 'cavalo',
-  [UNLOCK.quartoDeMilha]: 'cavalo',
+  [UNLOCK.ponei]: horseSheet(HORSE_ID.pony).icon,
+  [UNLOCK.potro]: horseSheet(HORSE_ID.colt).icon,
+  [UNLOCK.mangalarga]: horseSheet(HORSE_ID.mangalarga).icon,
+  [UNLOCK.quartoDeMilha]: horseSheet(HORSE_ID.quarterHorse).icon,
   [UNLOCK.apito]: 'apito',
 }
 

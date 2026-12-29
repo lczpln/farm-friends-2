@@ -226,6 +226,15 @@ export class VillageNpcFigures implements NameNeighbour {
     return this.villagers.get(id)?.figure
   }
 
+  /** Whether one of them stands near enough to a point (tiles) for their name to show to whoever is there. */
+  isBySomebody({ x, y }: Vec2): boolean {
+    for (const id of this.villagers.keys()) {
+      const view = this.views().get(id)
+      if (view && Math.hypot(view.x - x, view.y - y) <= NPC_TAG.showWithinTiles) return true
+    }
+    return false
+  }
+
   /** Where the NPCs stand (world px): grass bends under them too. */
   appendFeet(feet: Vec2[]): void {
     if (this.cat.sprite.visible) feet.push(this.cat.sprite)

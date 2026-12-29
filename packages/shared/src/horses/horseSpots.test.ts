@@ -3,7 +3,7 @@ import { CollisionGrid } from '../collision/CollisionGrid'
 import { CALLED_HORSE_TILES, HORSES_APART_TILES, STEP_DOWN_TILES } from '../constants/horses'
 import { fenceLines, gardenFencePieces } from '../farming/gardenFence'
 import type { Vec2 } from '../iso/vector'
-import { calledHorseSpot, canHorseWait, getOff, type HorseGround } from './horseSpots'
+import { broughtHorseSpot, calledHorseSpot, canHorseWait, getOff, type HorseGround } from './horseSpots'
 
 const FIELD = { u: 6, v: 6 }
 const GARDEN = fenceLines(FIELD)
@@ -113,5 +113,30 @@ describe('a called horse (#888)', () => {
     const ground = farmGround()
     const spot = calledHorseSpot(ground, { x: GARDEN.u0 + 1.5, y: GARDEN.v0 + 1.5 }, 'down')
     expect(canHorseWait(ground, spot)).toBe(true)
+  })
+})
+
+describe('a horse brought out of the stable (#888)', () => {
+  const rider = { x: 12, y: 12 }
+  const yard = { x: 6, y: 16 }
+  const depth = ({ x, y }: Vec2) => x + y
+
+  it('stops level with its rider on the screen, where neither hides the other, and off whoever stands there', () => {
+    const grid = new CollisionGrid(24, 24)
+    const spot = broughtHorseSpot({ grid }, rider, yard)
+    expect(apart(spot, rider)).toBeCloseTo(CALLED_HORSE_TILES)
+    expect(depth(spot)).toBeCloseTo(depth(rider))
+    const other = broughtHorseSpot({ grid, others: [spot] }, rider, yard)
+    expect(apart(other, spot)).toBeGreaterThanOrEqual(HORSES_APART_TILES)
+    expect(depth(other)).toBeCloseTo(depth(rider))
+  })
+
+  it('waits in the yard when there is no room beside its rider', () => {
+    const grid = new CollisionGrid(24, 24)
+    block(grid, 10, 10, 11.6, 14)
+    block(grid, 12.4, 10, 14, 14)
+    block(grid, 10, 10, 14, 11.6)
+    block(grid, 10, 12.4, 14, 14)
+    expect(broughtHorseSpot({ grid }, rider, yard)).toEqual(yard)
   })
 })

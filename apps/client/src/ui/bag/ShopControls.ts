@@ -384,7 +384,20 @@ export class ShopControls {
     )
     const perk = deal?.kind === 'price' && !entry?.mystery ? deal.perk : undefined
     const tagged = !!deal && !entry?.mystery && isTagged(deal)
-    const key = JSON.stringify([entry?.itemId, entry?.artwork?.texture, action, name, qty, price, lines, crop?.id, recipe, perk, trade])
+    const key = JSON.stringify([
+      entry?.itemId,
+      entry?.artwork?.texture,
+      entry?.preview?.texture,
+      action,
+      name,
+      qty,
+      price,
+      lines,
+      crop?.id,
+      recipe,
+      perk,
+      trade,
+    ])
     if (key === this.detailKey) return
     this.detailKey = key
     this.clearDetail()
@@ -395,15 +408,17 @@ export class ShopControls {
     this.detail.add(this.label(name, middle, recipe ? RECIPE.nameY : 268, NAME_WIDTH))
     if (!entry) return
     const frame = entry.previewFrame ? this.scene.textures.getFrame(PIECES_ATLAS_KEY, entry.previewFrame) : undefined
-    const hero = frame
-      ? this.scene.add
-          .image(rows.heroX, infoY, PIECES_ATLAS_KEY, entry.previewFrame)
-          .setOrigin(0.5)
-          .setScale(68 / Math.max(frame.width, frame.height))
-      : (entry.artwork
-          ? this.scene.add.image(rows.heroX, infoY, entry.artwork.texture, entry.artwork.frame)
-          : addIcon(this.scene, rows.heroX, infoY, entry.itemId)
-        ).setScale(2 * (entry.artwork?.scale ?? 1))
+    const hero = entry.preview
+      ? this.scene.add.image(rows.heroX, infoY, entry.preview.texture, entry.preview.frame)
+      : frame
+        ? this.scene.add
+            .image(rows.heroX, infoY, PIECES_ATLAS_KEY, entry.previewFrame)
+            .setOrigin(0.5)
+            .setScale(68 / Math.max(frame.width, frame.height))
+        : (entry.artwork
+            ? this.scene.add.image(rows.heroX, infoY, entry.artwork.texture, entry.artwork.frame)
+            : addIcon(this.scene, rows.heroX, infoY, entry.itemId)
+          ).setScale(2 * (entry.artwork?.scale ?? 1))
     if (entry.mystery) hero.setTintMode(Phaser.TintModes.FILL).setTint(MYSTERY_COLOUR)
     this.heroAt = { x: rows.heroX, y: infoY }
     if (recipe) {
