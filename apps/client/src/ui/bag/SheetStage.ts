@@ -10,4 +10,15 @@ export interface SheetStage {
   leave(): void
   /** Where what is paid for it flies to, on the screen. */
   readonly target: BagPoint
+  /** Its lines are the view's entries, one each: the player picks them as cells of a grid. */
+  readonly rows?: SheetRows
+}
+
+export interface SheetRows {
+  /** The line at a point of the paper; there may be none there. */
+  at(x: number, y: number): number
+  /** The middle of a line's picture, on the screen. */
+  centreOf(index: number): BagPoint
+  /** The lines as they are now, with this one picked (-1: none). */
+  draw(picked: number): void
 }

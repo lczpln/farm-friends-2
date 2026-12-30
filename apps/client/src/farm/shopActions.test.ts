@@ -79,7 +79,7 @@ describe('the shared shop receipt', () => {
     addItem(doc.inventory, 'fuba', 1, 3)
     addItem(doc.inventory, 'batata', 2)
     const bake = vi.fn()
-    const view = recipeBook('oven', doc, bake, vi.fn())
+    const view = recipeBook('oven', doc, bake, () => false, vi.fn())
     const dishes = view.entries()
     const dish = (id: string) => dishes.find((e) => e.itemId === id)!
     const potato = dish('batata-assada')
@@ -100,7 +100,7 @@ describe('the shared shop receipt', () => {
     expect(action).toMatchObject({ label: 'Assar', note: 'com fubá perfeito', cost: { itemId: 'lenha', qty: 1 } })
     expect(bake).not.toHaveBeenCalled()
     action.run!(1, cell)
-    expect(bake).toHaveBeenCalledWith(expect.objectContaining({ product: 'broa-de-milho' }))
+    expect(bake).toHaveBeenCalledWith(expect.objectContaining({ product: 'broa-de-milho' }), cell)
   })
 
   it('keeps the food count on the receipt and refuses a missing fuel tap without baking', () => {
@@ -109,7 +109,7 @@ describe('the shared shop receipt', () => {
     addItem(doc.inventory, 'fuba', 2)
     const notify = vi.fn()
     const bake = vi.fn()
-    const view = recipeBook('oven', doc, bake, notify)
+    const view = recipeBook('oven', doc, bake, () => false, notify)
     const entry = view.entries().find((e) => e.itemId === 'broa-de-milho')!
     const receipt = receiptOf(view, entry, 1, view.dealOf(entry))
     expect(receipt.recipe?.ingredients).toEqual([{ itemId: 'fuba', name: 'Fubá', have: 2, need: 1 }])

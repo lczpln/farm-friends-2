@@ -409,6 +409,16 @@ describe('upgradePlayerDoc', () => {
     expect(upgradePlayerDoc(v38)).toEqual({ ...doc, stall: emptyStall() })
   })
 
+  it('upgrades a version 48 doc: the dish on the fire is the first of its queue, no step paid', () => {
+    const doc: Record<string, unknown> = { ...playedDoc(), v: 48 }
+    delete doc.cooking
+    const stove = { product: 'moqueca', quality: 2, startedAt: 1, readyAt: 9 }
+    expect(upgradePlayerDoc({ ...doc, stove })).toEqual({
+      ...playedDoc(),
+      cooking: { oven: { level: 0, dishes: [] }, stove: { level: 0, dishes: [stove] } },
+    })
+  })
+
   it('upgrades a version 36 doc: the Baú as it was, no step paid (#409)', () => {
     const doc = playedDoc()
     const v36: Record<string, unknown> = { ...doc, v: 36 }

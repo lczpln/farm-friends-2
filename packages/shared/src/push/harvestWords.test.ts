@@ -41,7 +41,7 @@ it('finds the machines that are done, not those at work nor the oven, which ring
   })
   doc.mill = { quality: 0, startedAt: 0, readyAt: 100 }
   doc.nursery = { sapling: 'muda-laranja', startedAt: 0, readyAt: 200 }
-  doc.oven = { product: 'broa-de-milho', quality: 0, startedAt: 0, readyAt: 100 }
+  doc.cooking.oven.dishes = [{ product: 'broa-de-milho', quality: 0, startedAt: 0, readyAt: 100 }]
   expect(readyMachines(doc, 99)).toEqual([])
   expect(readyMachines(doc, 100)).toEqual(['no monjolo'])
 })

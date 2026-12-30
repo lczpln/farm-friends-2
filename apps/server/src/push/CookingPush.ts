@@ -3,7 +3,7 @@ import {
   cookingWords,
   HARVEST_ALERT,
   PUSH_EVENT,
-  type AwayDish,
+  type AwayDishes,
   type EpochMs,
   type PlayerDoc,
   type PlayerId,
@@ -20,14 +20,14 @@ export interface CookingPushDeps {
 }
 
 /**
- * Tells players who are away that a dish is ready in the oven or on the stove, as it is, at any hour (Lucas 2026-12-30).
- * It keeps none of the harvests' pauses: each place holds one dish and only its owner starts another, so an absence has
- * two notifications at most. Every dish rings once.
+ * Tells players who are away that the dishes in the oven or on the stove are ready, at any hour, as the last one of the
+ * place's queue is (Lucas 2026-12-30). It keeps none of the harvests' pauses: only the owner puts more in, so an
+ * absence has two notifications at most.
  */
 export class CookingPush implements AwayCheck {
   /** What got ready until here was told, or seen in the game. As the server starts, it may have been. */
   private lookedAt: EpochMs
-  /** The dishes told a little before they were ready, by player, until they are. */
+  /** The places told a little before their last dish was ready, by player, until it is. */
   private readonly toldEarly = new Map<string, EpochMs>()
 
   constructor(private readonly deps: CookingPushDeps) {
@@ -45,16 +45,16 @@ export class CookingPush implements AwayCheck {
   }
 
   private async look(doc: PlayerDoc, lastLook: EpochMs, now: EpochMs): Promise<void> {
-    const keyOf = ({ id }: AwayDish) => `${doc.id} ${id}`
-    const dishes = awayDishes(doc)
-    const isNews = (dish: AwayDish) => dish.readyAt > lastLook && !this.toldEarly.has(keyOf(dish))
-    const done = dishes.filter(({ readyAt }) => readyAt <= now)
+    const keyOf = ({ id }: AwayDishes) => `${doc.id} ${id}`
+    const places = awayDishes(doc)
+    const isNews = (dishes: AwayDishes) => dishes.readyAt > lastLook && !this.toldEarly.has(keyOf(dishes))
+    const done = places.filter(({ readyAt }) => readyAt <= now)
     const ready = done.filter(isNews)
     if (ready.length === 0) return
-    const isSoon = ({ readyAt }: AwayDish) => readyAt > now && readyAt <= now + HARVEST_ALERT.togetherMs
-    const soon = dishes.filter((dish) => isSoon(dish) && isNews(dish))
-    for (const dish of soon) this.toldEarly.set(keyOf(dish), dish.readyAt)
-    const waiting = done.filter((dish) => !isNews(dish))
+    const isSoon = ({ readyAt }: AwayDishes) => readyAt > now && readyAt <= now + HARVEST_ALERT.togetherMs
+    const soon = places.filter((place) => isSoon(place) && isNews(place))
+    for (const place of soon) this.toldEarly.set(keyOf(place), place.readyAt)
+    const waiting = done.filter((place) => !isNews(place))
     await this.deps.push.tell(doc.id, PUSH_EVENT.cooking, '', cookingWords({ ready, soon, waiting }))
   }
 }

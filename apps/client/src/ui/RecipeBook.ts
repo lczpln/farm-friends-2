@@ -1,8 +1,9 @@
-import { formatDuration, MINUTE_MS, type PlayerDoc } from '@ff2/shared'
+import { formatDuration, hasFreePlace, MINUTE_MS, type PlayerDoc } from '@ff2/shared'
 import { COOKING_PLACE, COOKING_TEXT, type CookingPlaceId, type RecipeOf } from '../constants/cooking'
+import { QUEUE_TEXT } from '../constants/cookingQueue'
 import { SHOP_TEXT } from '../constants/shop'
 import { inBookOrder, recipeRows, type RecipeRow } from '../farm/recipeRows'
-import type { BagEntry, BagView } from './BagPanel'
+import type { BagEntry, BagPoint, BagView } from './BagPanel'
 import { levelLock } from './bag/shopModel'
 import { DURATION_ICON } from './duration'
 
@@ -18,7 +19,8 @@ function firstToCook<Row extends { available: boolean; quality: number }>(rows: 
 export function recipeBook<Place extends CookingPlaceId>(
   place: Place,
   doc: PlayerDoc,
-  cook: (recipe: RecipeOf<Place>) => void,
+  cook: (recipe: RecipeOf<Place>, from: BagPoint) => void,
+  isCooking: () => boolean,
   notify: (text: string, icon: string) => void,
 ): BagView {
   const { icon, title, verb, fuel } = COOKING_PLACE[place]
@@ -71,8 +73,10 @@ export function recipeBook<Place extends CookingPlaceId>(
       })
       if (locked)
         return refused(recipe.lenha > 0 ? verb : COOKING_TEXT.noFire, SHOP_TEXT.level(recipe.level), 'cadeado')
+      if (!hasFreePlace(doc, place))
+        return { label: QUEUE_TEXT.full, disabled: true, onDisabled: () => notify(QUEUE_TEXT.full, icon) }
       if (!available) return refused(label, label, missing?.icon ?? fuel)
-      return { label, note, cost, run: () => cook(recipe) }
+      return { label: isCooking() ? QUEUE_TEXT.add : label, note, cost, run: (_qty, from) => cook(recipe, from) }
     },
   }
 }

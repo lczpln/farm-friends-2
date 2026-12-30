@@ -66,7 +66,7 @@ describe('wood oven', () => {
       d.progress.level = level
       expect(bake(d, product, now)).toBeNull()
       expect(d.inventory).toEqual([])
-      expect(repairsView(d, now).oven).toEqual({ product, startedAt: now, readyAt: ready })
+      expect(repairsView(d, now).oven).toEqual([{ product, startedAt: now, readyAt: ready }])
       expect(collectBatch(d, ready - 1)).toBe(FARM_REFUSAL.tooSoon)
       const loaded = cloneDoc(d)
       expect(bake(loaded, product, ready)).toBe(FARM_REFUSAL.workBusy)
@@ -97,7 +97,7 @@ describe('wood oven', () => {
       addItem(doc.inventory, fish, units, quality)
       addItem(doc.inventory, 'lenha', 1)
       expect(bake(doc, dish, now)).toBeNull()
-      const ready = doc.oven!.readyAt
+      const ready = doc.cooking.oven.dishes[0]!.readyAt
       expect(collectBatch(doc, ready)).toBeNull()
       const sale = cloneDoc(doc)
       const balance = sale.wallet.reis
@@ -125,7 +125,7 @@ describe('wood oven', () => {
     addItem(doc.inventory, 'peixe-tilapia', 1, 2)
     addItem(doc.inventory, 'peixe-tilapia', 1)
     expect(bake(doc, 'tilapia-assada', now)).toBeNull()
-    expect(doc.oven).toMatchObject({ quality: 0 })
+    expect(doc.cooking.oven.dishes[0]).toMatchObject({ quality: 0 })
     expect(countOf(doc.inventory, 'peixe-tilapia', 2)).toBe(1)
     expect(countOf(doc.inventory, 'peixe-tilapia', 0)).toBe(0)
     expect(countOf(doc.inventory, 'peixe-dourado', 2)).toBe(1)
@@ -141,15 +141,15 @@ describe('wood oven', () => {
     addItem(doc.inventory, 'ovo', 1, 3)
     expect(bake(doc, 'bolo-de-laranja', now)).toBeNull()
     expect(doc.inventory).toEqual([])
-    expect(doc.oven).toMatchObject({ product: 'bolo-de-laranja', quality: 1 })
+    expect(doc.cooking.oven.dishes[0]).toMatchObject({ product: 'bolo-de-laranja', quality: 1 })
   })
 
   it('keeps the original four-hour deadline of a batch saved before individual cooking times', () => {
     const d = farm()
     const readyAt = now + 4 * HOUR_MS
-    d.oven = { product: 'broa-de-milho', quality: 1, startedAt: now, readyAt }
+    d.cooking.oven.dishes = [{ product: 'broa-de-milho', quality: 1, startedAt: now, readyAt }]
     const loaded = cloneDoc(d)
-    expect(repairsView(loaded, now).oven?.readyAt).toBe(readyAt)
+    expect(repairsView(loaded, now).oven?.[0]?.readyAt).toBe(readyAt)
     expect(collectBatch(loaded, readyAt - 1)).toBe(FARM_REFUSAL.tooSoon)
     expect(collectBatch(loaded, readyAt)).toBeNull()
     expect(countOf(loaded.inventory, 'broa-de-milho', 1)).toBe(1)
@@ -185,7 +185,7 @@ describe('wood oven', () => {
     d.repairs.forno = 1
     expect(bake(d, 'tomate-seco', now)).toBeNull()
     expect(countOf(d.inventory, 'tomate')).toBe(0)
-    const ready = d.oven!.readyAt
+    const ready = d.cooking.oven.dishes[0]!.readyAt
     while (d.inventory.length < INVENTORY.bagSlots) addItem(d.inventory, 'pedra', INVENTORY.stackMax)
     expect(collectBatch(d, ready)).toBe(FARM_REFUSAL.bagFull)
     d.inventory.pop()

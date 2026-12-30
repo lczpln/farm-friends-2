@@ -30,7 +30,7 @@ import type { LetterKind, UnlockId } from '../mail/letters'
 import type { TheftScene } from '../village/theftLetters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 48
+export const PLAYER_DOC_VERSION = 49
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -106,10 +106,9 @@ export interface PlayerDoc {
   buildPlan: PlannedBuildId | null
   /** Permanent recipes learned from Dona Cida. A finished craft stays on the bench until collected. */
   recipes: MachineId[]
+  /** The yard's oven and the kitchen's stove (version 49): each cooks its dishes one after the other. */
+  cooking: { oven: CookingQueue<OvenProduct>; stove: CookingQueue<StoveProduct> }
   /** Absent on older farms and whenever a workshop is empty. */
-  oven?: CookingDish<OvenProduct>
-  /** The kitchen's stove (#803): the dish stays on it until taken. */
-  stove?: CookingDish<StoveProduct>
   mill?: { quality: number; startedAt: EpochMs; readyAt: EpochMs }
   nursery?: { sapling: string; startedAt: EpochMs; readyAt: EpochMs }
   bench: { machine: MachineId; startedAt: EpochMs; readyAt: EpochMs } | null
@@ -188,7 +187,15 @@ export interface HorsePlace extends Omit<Location, 'spawn'> {
   came?: { at: EpochMs; fromStable: boolean }
 }
 
-/** A dish on the fire, or done and waiting to be taken. */
+/** Read it through `commands/cookingQueue.ts`. */
+export interface CookingQueue<Product extends DishId> {
+  /** How many of its steps (`COOKING_STEPS`) were paid. */
+  level: number
+  /** In the order they went in; a finished one keeps its place until taken. */
+  dishes: CookingDish<Product>[]
+}
+
+/** A dish on the fire, waiting for it with its times already known, or done and waiting to be taken. */
 export interface CookingDish<Product extends DishId> {
   product: Product
   quality: Quality

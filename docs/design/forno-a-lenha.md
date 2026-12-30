@@ -4,9 +4,9 @@ At Nível 16 Tio Cedinho can repair the oven for 30,000 réis, 30 lenha, 100 ped
 
 The kitchen's stove (#803, [cozinha.md](cozinha.md)) is a second place to cook with recipes of its own. The two share the book, the fire, the wait between meals and the cooking XP.
 
-## One batch
+## One batch at a time
 
-The oven holds one batch. Each batch consumes one log plus the food below, up to three ingredients of any stars, and yields one dish with the stars of the worst of them. Preparation continues offline. Existing batches keep their original completion time. Taking the dish out gives XP ([how much](cozinha.md#xp)).
+The oven bakes one batch at a time, and its [queue](cozinha.md#the-queue) may hold more. Each batch consumes one log plus the food below, up to three ingredients of any stars, and yields one dish with the stars of the worst of them. Preparation continues offline. Existing batches keep their original completion time. Taking the dish out gives XP ([how much](cozinha.md#xp)).
 
 | Nível | Dish | Ingredients | Minutes | Base réis | Net réis | Work | XP at its Nível | Energy |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |

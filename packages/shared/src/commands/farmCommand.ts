@@ -85,6 +85,9 @@ export const FARM_COMMAND = {
   /** Puts a dish on the kitchen's stove (#803): the rules pick the ingredients in the Bolsa. */
   cozinhar: 'cozinhar',
   tirarDoFogao: 'tirarDoFogao',
+  /** Pays the next step of the oven's queue of dishes, or of the stove's. */
+  aumentarFilaDoForno: 'aumentarFilaDoForno',
+  aumentarFilaDoFogao: 'aumentarFilaDoFogao',
   fazerMuda: 'fazerMuda',
   pegarMuda: 'pegarMuda',
   nameDog: 'nameDog',
@@ -260,6 +263,11 @@ export interface GrowChestCommand {
   type: typeof FARM_COMMAND.aumentarBau
 }
 
+/** Takes the finished dish that started at `startedAt`, or, without it, all that are done and fit in the Bolsa. */
+export type TakeDishesCommand =
+  | { type: typeof FARM_COMMAND.retirarFornada; startedAt?: number }
+  | { type: typeof FARM_COMMAND.tirarDoFogao; startedAt?: number }
+
 /** Opens a kept letter by its id (#289). */
 export interface ReadLetterCommand {
   type: typeof FARM_COMMAND.readLetter
@@ -339,9 +347,10 @@ export type PlayerCommand =
   | { type: typeof FARM_COMMAND.readBuild; startedAt: number }
   | EatCommand
   | { type: typeof FARM_COMMAND.assar; product: OvenProduct }
-  | { type: typeof FARM_COMMAND.retirarFornada }
   | { type: typeof FARM_COMMAND.cozinhar; product: StoveProduct }
-  | { type: typeof FARM_COMMAND.tirarDoFogao }
+  | TakeDishesCommand
+  | { type: typeof FARM_COMMAND.aumentarFilaDoForno }
+  | { type: typeof FARM_COMMAND.aumentarFilaDoFogao }
   | { type: typeof FARM_COMMAND.nameDog; name: string }
   | { type: typeof FARM_COMMAND.moerMilho; quality: number }
   | { type: typeof FARM_COMMAND.fazerMuda; fruit: string; quality: number }
@@ -485,7 +494,13 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
         ? { type: raw.type, sapling: raw.sapling }
         : null
     case FARM_COMMAND.retirarFornada:
-    case FARM_COMMAND.tirarDoFogao:
+    case FARM_COMMAND.tirarDoFogao: {
+      const { type, startedAt } = raw
+      if (startedAt === undefined) return { type }
+      return typeof startedAt === 'number' && Number.isSafeInteger(startedAt) ? { type, startedAt } : null
+    }
+    case FARM_COMMAND.aumentarFilaDoForno:
+    case FARM_COMMAND.aumentarFilaDoFogao:
     case FARM_COMMAND.pegarFuba:
     case FARM_COMMAND.pegarMaquina:
     case FARM_COMMAND.deitar:

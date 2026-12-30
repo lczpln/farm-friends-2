@@ -68,7 +68,7 @@ export class Stove extends CookingPlace {
   /** A tap on the balloon of a dish that is ready: he goes and takes it out. */
   takeAt(x: number, y: number): boolean {
     if (this.parts.bubbles.isOpen || !this.fire?.isReadyAt(x, y)) return false
-    this.goThere(() => this.use())
+    this.goThere(() => this.takeReady())
     return true
   }
 
@@ -83,22 +83,22 @@ export class Stove extends CookingPlace {
         target: `piece:${piece.piece}`,
         anchor: { x: image.x, y: image.y - STOVE_LOOK.bubblesAbove },
         tile: piece.position,
-        actions: [ACTION.walk, ACTION.cook],
+        actions: [ACTION.walk, ...(this.isReady ? [ACTION.takeDishes] : []), ACTION.cook],
         outline: { images: [image] },
         onSelection: (selected) => (this.selected = selected),
       },
       {},
-      { [ACTION.cook]: this.bubble() },
+      { [ACTION.cook]: this.bubble(), [ACTION.takeDishes]: this.takeBubble() },
     )
     ui.audio.play(SOUND.bubbles)
     return true
   }
 
   choose({ action }: ChosenAction): boolean {
-    if (action !== ACTION.cook) return false
-    // The book opens where he is, and says how long a dish still takes; for one that is ready he goes there.
-    if (this.isReady) this.goThere(() => this.use())
-    else this.use()
+    // The book opens where he is; for dishes that are ready he goes there.
+    if (action === ACTION.takeDishes) this.goThere(() => this.takeReady())
+    else if (action === ACTION.cook) this.open()
+    else return false
     return true
   }
 
@@ -107,7 +107,8 @@ export class Stove extends CookingPlace {
     const { standing } = this
     if (!standing) return
     const { fire, smoke, steam, image } = standing
-    fire.update(this.dishOnFire, this.parts.session.store.now(), { selected: this.selected })
+    this.refreshSheet()
+    fire.update(this.dishesOnFire, this.parts.session.store.now(), { selected: this.selected })
     smoke.update(0, 0)
     const { x, y } = STOVE_LOOK.lid
     steam.update(fire.isBurning, image.x + x, image.y + y, image.depth + STOVE_LOOK.steamOver)
@@ -118,10 +119,13 @@ export class Stove extends CookingPlace {
     return recipeBook(
       'stove',
       session.store.doc,
-      (recipe) => {
+      (recipe, from) => {
+        const command = { type: COOKING_PLACE.stove.start, product: recipe.product }
+        if (this.isCooking) return this.addToQueue(command, recipe, from)
         ui.bag.close()
         this.goThere(() => this.cook(recipe))
       },
+      () => this.isCooking,
       (text, icon) => ui.toast.show(text, icon),
     )
   }
@@ -142,10 +146,10 @@ export class Stove extends CookingPlace {
   }
 
   /** He walks to where one cooks from and faces it; the server hears where he stands before what he does. */
-  private goThere(use: () => void): void {
+  protected goThere(use: () => void): boolean {
     const { session, player, walkBeside } = this.parts
-    if (!this.standing) return
-    walkBeside({ ...this.standing.piece, spot: STOVE_SIDE }, () => {
+    if (!this.standing) return false
+    return walkBeside({ ...this.standing.piece, spot: STOVE_SIDE }, () => {
       session.reportPosition(player.position, player.facing, false)
       use()
     })

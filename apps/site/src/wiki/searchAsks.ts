@@ -21,7 +21,7 @@ const START: readonly Asked[] = [
     'não tenho nada para fazer',
   ),
   answer('O mouse funciona do mesmo jeito', 'dá para jogar com o mouse'),
-  answer('Prato pronto no fogão ou no forno', 'o jogo avisa quando a comida fica pronta'),
+  answer('Pratos prontos no fogão ou no forno', 'o jogo avisa quando a comida fica pronta'),
   answer('se você tiver o cachorro de guarda', 'o jogo avisa quando me roubam'),
   answer('Carta, presente ou encomenda no correio', 'o jogo avisa quando chega carta'),
   answer('jogou pozinho nas suas plantas ou bateu na sua porta', 'o jogo avisa quando alguém me visita'),
@@ -514,6 +514,19 @@ const ANIMALS_AND_COOKING: readonly Asked[] = [
   answer('Toque no fogão ou no forno, escolha a receita', 'como cozinho', 'como faço comida', 'como faço um prato'),
   answer('O fogão a lenha fica na cozinha', 'onde fica o fogão', 'como libero o fogão'),
   answer('O forno a lenha fica no quintal', 'onde fica o forno', 'como libero o forno'),
+  answer(
+    'Com a fila, você deixa vários de uma vez',
+    'posso cozinhar vários pratos',
+    'como faço uma fila de pratos',
+    'quantos pratos cabem no fogão',
+  ),
+  answer(
+    'abra a aba Fila no próprio fogão ou forno',
+    'como aumento a fila',
+    'como aumento o fogão',
+    'como melhoro o forno',
+  ),
+  answer('toque no balão em cima do fogão ou do forno', 'como retiro o prato', 'como pego a comida pronta'),
   answer('guardam o prato pronto até você retirar', 'a comida queima', 'posso cozinhar com o jogo fechado'),
   answer(
     'Depois de comer, há um intervalo',

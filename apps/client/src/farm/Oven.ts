@@ -30,18 +30,25 @@ export class Oven extends CookingPlace {
     return this.usable && this.fire.isReadyAt(x, y)
   }
 
-  override use(): void {
-    if (this.usable) super.use()
+  override open(): void {
+    if (this.usable) super.open()
   }
 
   update(hidden: boolean, selectedPiece?: number): void {
     const { session } = this.parts
     const shown = !hidden && this.fire.works
-    const dish = session.canWork ? this.dishOnFire : this.visitorJob()
-    this.fire.update(shown ? dish : undefined, session.store.now(), {
+    if (session.canWork) this.refreshSheet()
+    const dishes = session.canWork ? this.dishesOnFire : (this.visitorJob() ?? [])
+    this.fire.update(shown ? dishes : [], session.store.now(), {
       hidden,
       selected: selectedPiece === this.pieceId,
     })
+  }
+
+  /** The farmer walked to it before anything opened. */
+  protected goThere(use: () => void): boolean {
+    use()
+    return true
   }
 
   protected book() {
@@ -49,10 +56,13 @@ export class Oven extends CookingPlace {
     return recipeBook(
       'oven',
       session.store.doc,
-      (recipe) => {
-        if (this.start({ type: COOKING_PLACE.oven.start, product: recipe.product }, recipe)) ui.bag.close()
+      (recipe, from) => {
+        const command = { type: COOKING_PLACE.oven.start, product: recipe.product }
+        if (this.isCooking) this.addToQueue(command, recipe, from)
+        else if (this.start(command, recipe)) ui.bag.close()
         else ui.bag.refresh()
       },
+      () => this.isCooking,
       (text, icon) => ui.toast.show(text, icon),
     )
   }

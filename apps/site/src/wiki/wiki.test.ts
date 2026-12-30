@@ -21,6 +21,8 @@ import {
   THEFT,
   CROPS,
   CHEST_STEPS,
+  COOKING_SPOTS,
+  COOKING_STEPS,
   DECORATION,
   IPE_BLOOM,
   SEASONS,
@@ -197,6 +199,8 @@ describe('timeline', () => {
     for (const dish of [...STOVE.recipes, ...OVEN.recipes]) add(dish.level, UNLOCK.dish(dish.name))
     for (const spot of OPEN_SPOTS) add(spot.level, UNLOCK.spot(spot.name))
     for (const step of CHEST_STEPS) add(step.level, UNLOCK.chest(step.slots))
+    for (const spot of COOKING_SPOTS)
+      for (const step of COOKING_STEPS[spot]) add(step.level, UNLOCK.cookingQueue(spot, step.places))
     for (const { tree } of orchardRows(MONTHS.length)) add(tree.level, UNLOCK.fruitTree(tree.name))
     add(MINE_OPEN_LEVEL, UNLOCK.mine)
     add(THEFT.minLevel, UNLOCK.theft)

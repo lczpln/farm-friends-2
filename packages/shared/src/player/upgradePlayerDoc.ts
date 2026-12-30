@@ -171,6 +171,14 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   46: (doc) => ({ ...doc, luck: { thrown: {}, received: { day: 0, count: 0 } } }),
   /** 47 -> 48: who threw it while the player was away, for Danilo's note: nobody yet. */
   47: (doc) => ({ ...doc, luck: { ...(doc.luck as object), whileAway: [] } }),
+  /** 48 -> 49: the queue of dishes: what was in the oven or on the stove is its first one, no step paid yet. */
+  48: ({ oven, stove, ...doc }) => ({
+    ...doc,
+    cooking: {
+      oven: { level: 0, dishes: oven ? [oven] : [] },
+      stove: { level: 0, dishes: stove ? [stove] : [] },
+    },
+  }),
 }
 
 /**

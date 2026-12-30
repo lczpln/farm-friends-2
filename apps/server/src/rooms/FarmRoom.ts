@@ -822,6 +822,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
         FARM_COMMAND.acordar,
         FARM_COMMAND.cozinhar,
         FARM_COMMAND.tirarDoFogao,
+        FARM_COMMAND.aumentarFilaDoFogao,
         FARM_COMMAND.readNote,
         FARM_COMMAND.readThefts,
         FARM_COMMAND.skipTour,

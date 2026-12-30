@@ -1482,14 +1482,14 @@ describe('farm room', () => {
       const { farmers } = matchMaker.getLocalRoomById(room.roomId).state as unknown as RoomState
       Object.assign(farmers.get(room.sessionId)!, STOVE_SIDE)
       room.send(FARM_MSG.command, { seq: 2, command: { type: 'cozinhar', product: 'pamonha' } })
-      await until(() => doc.stove?.product === 'pamonha')
+      await until(() => doc.cooking.stove.dishes[0]?.product === 'pamonha')
       await room.leave()
 
       room = await joinRoom(cookie)
       const back = { ...STOVE_SIDE, area: INTERIOR_MAP.house }
       await until(() => stateOf(room!).farmers?.size === 1)
       expect(stateOf(room).farmers.get(room.sessionId)).toMatchObject(back)
-      clockShiftMs = doc.stove!.readyAt - Date.now()
+      clockShiftMs = doc.cooking.stove.dishes[0]!.readyAt - Date.now()
       room.send(FARM_MSG.command, { seq: 1, command: { type: 'tirarDoFogao' } })
       await until(() => countOf(doc.inventory, 'pamonha') === 1)
     } finally {

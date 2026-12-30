@@ -23,11 +23,12 @@ const cookingPush = () =>
     isPlaying: () => playing,
     now: () => now,
   })
+const takes = (minutes: number) => ({ startedAt: now, readyAt: now + minutes * MINUTE_MS })
 const bake = (minutes: number) => {
-  owner.oven = { product: 'broa-de-milho', quality: 0, startedAt: now, readyAt: now + minutes * MINUTE_MS }
+  owner.cooking.oven.dishes.push({ product: 'broa-de-milho', quality: 0, ...takes(minutes) })
 }
 const fry = (minutes: number) => {
-  owner.stove = { product: 'moqueca', quality: 0, startedAt: now, readyAt: now + minutes * MINUTE_MS }
+  owner.cooking.stove.dishes.push({ product: 'moqueca', quality: 0, ...takes(minutes) })
 }
 const wait = async (push: CookingPush, minutes: number) => {
   for (let i = 0; i < minutes; i++) {
@@ -82,4 +83,15 @@ it('does not tell a finished dish again after a restart', async () => {
   now += 10 * MINUTE_MS
   await wait(cookingPush(), 5)
   expect(tell).not.toHaveBeenCalled()
+})
+
+it('waits for the last dish of a queue, then tells them all at once', async () => {
+  const push = cookingPush()
+  fry(5)
+  fry(30)
+  await wait(push, 29)
+  expect(tell).not.toHaveBeenCalled()
+  await wait(push, 30)
+  expect(tell).toHaveBeenCalledTimes(1)
+  expect(tell.mock.calls[0]![3]!.body).toBe('Já pode tirar 2 pratos do fogão.')
 })

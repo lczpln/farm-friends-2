@@ -11,7 +11,7 @@ import {
   FRUIT_OFF_MULTIPLIER,
   SEASON_STAR_CAP,
 } from '@ff2/shared'
-import type { Biome, MachineId, RepairId, WeatherInstrument } from '@ff2/shared'
+import type { Biome, CookingSpot, MachineId, RepairId, WeatherInstrument } from '@ff2/shared'
 import { listed, number } from './format'
 import type { RoutineTime } from './model/routine'
 import { pricesByStars } from './model/stars'
@@ -86,7 +86,7 @@ export const START = {
     whatLead: 'Com o jogo fechado, você recebe aviso de:',
     what: {
       harvest: 'Colheita, ovo ou leite pronto para pegar.',
-      dish: 'Prato pronto no fogão ou no forno.',
+      dish: 'Pratos prontos no fogão ou no forno: um aviso só, quando a fila termina.',
       thief: 'Ladrão na sua fazenda, se você tiver o cachorro de guarda.',
       mail: 'Carta, presente ou encomenda no correio.',
       friend: 'Amigo que ajudou em uma obra, jogou pozinho nas suas plantas ou bateu na sua porta.',
@@ -302,13 +302,23 @@ export const COOKING = {
   how: [
     'Toque no fogão ou no forno, escolha a receita e confirme. Cozinhar não gasta energia — a tabela abaixo lista os ingredientes e a lenha necessários (pratos crus não usam lenha).',
     'O fogão e o forno preparam um prato por vez, continuam funcionando com o jogo fechado e guardam o prato pronto até você retirar.',
+    'Para retirar, toque no balão em cima do fogão ou do forno: ele entrega de uma vez tudo o que está pronto e cabe na Bolsa.',
     'Você ganha XP ao retirar o prato pronto. O valor na tabela vale para o nível em que a receita abre e cresce conforme o seu nível.',
     'Milho-pipoca não serve no lugar do milho.',
   ],
   /** Before the link to how to turn them on. */
-  alerts: 'Fora do jogo, o celular avisa quando o prato fica pronto. Veja como ativar em ',
+  alerts: 'Fora do jogo, o celular avisa quando o último prato da fila fica pronto. Veja como ativar em ',
   /** Before the link to the fish and how rare each one is. */
   fish: 'Receitas que pedem “peixe comum” aceitam qualquer espécie comum — o jogo usa o mais barato primeiro e nunca gasta peixes incomuns ou raros. Veja as raridades em ',
+  queueTitle: 'Fila de pratos',
+  queue: (places: number): readonly string[] => [
+    `No começo, cabe ${places} prato no fogão e ${places} no forno. Com a fila, você deixa vários de uma vez: quando um fica pronto, o próximo começa sozinho, mesmo com o jogo fechado.`,
+    'Cada prato gasta os ingredientes e a lenha ao entrar na fila, e o prato pronto ocupa o lugar até você retirar.',
+    'Para aumentar, abra a aba Fila no próprio fogão ou forno e toque em Aumentar. Os lugares novos abrem na hora, e cada melhoria é paga uma única vez.',
+  ],
+  queueHead: ['Onde', 'Nível', 'Pratos na fila', 'Preço'],
+  queueSpot: { stove: 'Fogão', oven: 'Forno' } satisfies Record<CookingSpot, string>,
+  queueSearch: 'aumentar ampliar fila maior vários pratos',
   starsTitle: 'Pratos com estrelas',
   stars: [
     'Ingredientes com estrelas aumentam o preço de venda do prato, mas não mudam a energia recuperada.',

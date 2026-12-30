@@ -32,7 +32,7 @@ function cook(...held: Held[]) {
 function bookOf(doc: ReturnType<typeof cook>) {
   const start = vi.fn()
   const notify = vi.fn()
-  const view = recipeBook('stove', doc, start, notify)
+  const view = recipeBook('stove', doc, start, () => doc.cooking.stove.dishes.length > 0, notify)
   const entries = view.entries()
   const cell = (dish: StoveProduct) => entries.find(({ itemId }) => itemId === dish)!
   return { view, entries, cell, plank: (dish: StoveProduct) => view.actionOf!(cell(dish))!, start, notify }
@@ -69,7 +69,7 @@ describe("the stove's recipe book", () => {
     expect(plank('bolo-de-fuba').note).toBe('com leite de vaca perfeito')
     expect(plank('pamonha')).toMatchObject({ label: 'Cozinhar', note: undefined })
     plank('moqueca').run!(1, { x: 0, y: 0 })
-    expect(start).toHaveBeenCalledWith(expect.objectContaining({ product: 'moqueca' }))
+    expect(start).toHaveBeenCalledWith(expect.objectContaining({ product: 'moqueca' }), { x: 0, y: 0 })
   })
 
   it('asks for no lenha where the recipe burns none', () => {
@@ -112,5 +112,23 @@ describe("the stove's recipe book", () => {
     plank('peixe-frito').onDisabled!()
     expect(notify).toHaveBeenCalledWith('Falta peixe comum', 'peixe-lambari')
     expect(start).not.toHaveBeenCalled()
+  })
+
+  it('puts one more in the queue while a dish cooks, until its places are taken', () => {
+    const doc = cook(['lenha', 9], ['milho', 9])
+    doc.cooking.stove = {
+      level: 1,
+      dishes: [
+        { product: 'pamonha', quality: 0, startedAt: 0, readyAt: 1 },
+        { product: 'pamonha', quality: 0, startedAt: 1, readyAt: 2 },
+      ],
+    }
+    const { plank, notify } = bookOf(doc)
+    expect(plank('pamonha')).toMatchObject({ label: 'Pôr na fila', cost: { itemId: 'lenha', qty: 1 } })
+    doc.cooking.stove.dishes.push({ product: 'pamonha', quality: 0, startedAt: 2, readyAt: 3 })
+    expect(plank('pamonha')).toMatchObject({ label: 'Fila cheia', disabled: true })
+    expect(plank('pamonha').locked).toBeFalsy()
+    plank('pamonha').onDisabled!()
+    expect(notify).toHaveBeenCalledWith('Fila cheia', expect.any(String))
   })
 })

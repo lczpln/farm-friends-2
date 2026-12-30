@@ -440,10 +440,10 @@ it was drawn by the same artist as that house.
   crops, eggs and milk on a copy, by the tick's own rules (`farming/settleField`), with the weather rows the server's
   `push/HarvestPush` loads; a new thing that can be stolen joins it. What nobody can steal (press, monjolo, nursery...) never rings, it is
   one line in the words (`push/harvestWords.ts`, no gender needed: "Hora de colher ...").
-- Dishes on the phone (Lucas 2026-12-30, event `cooking`): the oven and the stove ring by themselves, as each dish is ready, at any hour,
-  with none of the harvests' pauses (dishes take 2 min to 2 h, and an absence has one of each place at most). Each dish rings once and is never a
+- Dishes on the phone (Lucas 2026-12-30, event `cooking`): the oven and the stove ring by themselves, at any hour, with none of the harvests'
+  pauses: one notice for each place, as the last dish of its queue is ready, so two an absence at most. Each dish rings once and is never a
   line of the harvests' notification (Lucas: no push twice); two ready within 10 min of each other share one. Server `push/CookingPush`, words
-  `push/cookingWords.ts` (no gender needed: "Moqueca no ponto!"). A new place to cook joins `awayDishes`.
+  `push/cookingWords.ts` (no gender needed: "Moqueca no ponto!", "3 pratos do fogão"). A new place to cook joins `awayDishes`.
 - Tio Cedinho's jobs on the phone (Lucas 2026-12-27, event `build`): a friend's help and a finished job are told at once, at any hour,
   one notification at a time. `push/buildWords.ts` has the words of every building and repair
   level: a new one does not compile, or fails its test, without them. Help is told by the farm room (`onHelpBuild`), a finished job by server
@@ -744,6 +744,12 @@ it was drawn by the same artist as that house.
   `tools/crops/oven-sim.ts` and the owner. On screen both are one component each, `farm/CookingPlace` (what flies in and out, balloon,
   caption), `farm/CookingFire` and `ui/RecipeBook`; `Oven` and `Stove` say only what differs (`COOKING_PLACE`). A new place to cook is
   another entry there. Ingredients with stars are named under the plank's label (`BagAction.note`, two lines), never by squeezing letters.
+- Queue of dishes (Lucas 2026-12-30, PlayerDoc v49 `cooking.stove|oven` `{level, dishes}`, shared `commands/cookingQueue.ts`): each place holds 1 dish,
+  then 3 and 5 (`COOKING_STEPS`: réis only, bought in that place's sheet, there at once). One cooks at a time and the next starts by itself; a dish's
+  `startedAt` and `readyAt` are settled as it goes in, so nothing has to run while the player is away. A finished one keeps its place until
+  taken; ingredients and lenha are paid as it goes in. The balloon and the "Retirar" bubble take all that is ready and fits; one alone is
+  taken in the sheet's Fila tab (`ui/QueuePage` says what each line is and does, `farm/QueueList` draws them). Lines instead of cells are the
+  sheet's `SheetStage.rows`. With a dish on the fire the sheet stays open for the next one; only the first closes it for the show.
 - Eating (Lucas 2026-12-29): "Comer" closes the Bolsa at once and the farmer tosses the dish up, catches it, takes one bite and it is gone
   (`farm/MealTime` is the flow, `farm/EatenDish` the dish, cycle `comer`, numbers in `constants/meals.ts`); whoever is near sees it too
   (`BODY_DEED.eat`, `farm/othersMeals`). It works on every map, friends' farms and the mine too (Lucas: no restriction of place): where a

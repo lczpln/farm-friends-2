@@ -23,7 +23,7 @@ While the job runs the house cannot be moved (`isUnderWork`); things round it ca
 
 ## The stove
 
-- One dish at a time. It cooks by the server's clock (`doc.stove`: product, stars, start and end) and waits for ever once done. Only the owner cooks and takes.
+- One dish cooks at a time, by the server's clock, and waits for ever once done. With [a longer queue](#the-queue) the next one starts by itself. Only the owner cooks and takes.
 - A dish burns the lenha its recipe says, one unless its line in the table has another `lenha` (Lucas 2026-12-29), as in the oven, and costs none of the farmer's energy. The sashimi is raw fish: `lenha: 0`, and the stove stays unlit while it is made. It is the only raw dish of the 72. Lenha was all that held it back: at its first 180 réis (work 1), whoever fished and cut sashimi all day with the energy the garden leaves over would earn up to 78 % more at Nível 15. At 60 réis and work 0.3 that is at most 24 % there, 14 % at 20 and 8 % at 40.
 - “Peixe” in a recipe is any **common** fish. A rarer one never goes in the pan.
 - The cheapest units go in first, so good fish and stars are kept for last. A dish has the stars of its worst ingredient. Units of different stars may go in together.
@@ -85,6 +85,21 @@ Lucas: being a cook should be worth it (2026-12-27), and a dish must make sense 
 - **At least 20 % over the ingredients sold apart,** with eggs, milk and cheese at three stars, as well-fed animals always give them, and the crops at none, as a dish has the stars of its worst ingredient. Without that floor cheese beside a plain tomato was worth more sold by itself.
 
 Prices are rounded to 50 réis, to 100 from 5,000 up. The omelete caipira was the only dish of before that broke the rule and went from 5,000 to 4,650 (Lucas: “Vamos igualar pra não dar pra explorar isso”). `packages/shared/src/constants/recipe.test.ts` holds the floor for every dish: a new one that breaks it fails.
+
+## The queue
+
+Players asked to leave several dishes at once (Lucas 2026-12-30). The stove and the yard's oven each have a queue of their own (`PlayerDoc.cooking`, shared `commands/cookingQueue.ts`):
+
+- One dish cooks at a time. The next starts the moment the one before it is done, also with the game closed.
+- Ingredients and lenha are paid as each dish goes in. A finished dish keeps its place until it is taken.
+- Its steps are bought at the place itself, for réis only, and open at once (`COOKING_STEPS`, the only place the numbers live).
+
+| Place | 3 dishes | 5 dishes |
+| --- | --- | --- |
+| Stove | Nível 24, 90,000 réis | Nível 29, 130,000 réis |
+| Oven | Nível 27, 75,000 réis | Nível 33, 120,000 réis |
+
+It opens at Nível 24 because at 21 to 23 the moqueca already makes cooking worth 19 % of a casual day, and a full queue there would make it 36 %. What holds a long queue back is the lenha: a casual player with the 17 a day of the farm's own trees earns 0.6 to 2.3 % more with 1, 3 and 5 places than with 1, 2 and 3, and one who plays all day under 2 %, as the fire burns the same hours.
 
 ## XP
 

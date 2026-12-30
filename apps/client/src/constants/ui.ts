@@ -139,6 +139,8 @@ export const BAG_SHEET = {
     /** Closed tabs sit lower and a tone darker, behind the frame (critique 04 r4: 4 to 6 px). */
     closedDrop: atDensity(2.5),
     closedTint: 0xd8c8a8,
+    /** The check of a tab with something ready, over its icon's lower left (from the icon's left and middle). */
+    seal: { x: 7, y: 11 },
   },
   /** The footer strip: its text from the paper's left and right, and a hairline above it. */
   footerInset: atDensity(2),

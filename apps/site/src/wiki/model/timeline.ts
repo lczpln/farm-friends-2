@@ -30,7 +30,7 @@ import { FIRST_LEVEL, LAST_LEVEL } from '../constants'
 import { jobKey } from '../itemLinks'
 import { buildRows, machineRows } from './buildings'
 import { carpentryPieces, decorationIcon } from './decorations'
-import { ovenDishes, stoveDishes } from './dishes'
+import { ovenDishes, queueRows, stoveDishes } from './dishes'
 import { OPEN_SPOTS } from './fishing'
 import { repairRows } from './repairs'
 import { CARPENTRY, AREA_SHAPE, AREA_TOOL_LABEL, UNLOCK, toolIcon, toolWithTier } from '../texts'
@@ -85,6 +85,8 @@ function worldUnlocks(level: number): Unlock[] {
   for (const tree of ORCHARD)
     if (tree.level === level) out.push({ icon: tree.fruit, label: UNLOCK.fruitTree(tree.name) })
   for (const step of CHEST_STEPS) if (step.level === level) out.push({ icon: 'bau', label: UNLOCK.chest(step.slots) })
+  for (const { spot, step } of queueRows())
+    if (step.level === level) out.push({ icon: 'fila-maior', label: UNLOCK.cookingQueue(spot, step.places) })
   if (level === MINE_OPEN_LEVEL) out.push({ icon: 'desbloqueio-mina', label: UNLOCK.mine })
   for (const spot of OPEN_SPOTS) if (spot.level === level) out.push({ icon: 'mapa', label: UNLOCK.spot(spot.name) })
   for (const build of buildRows())

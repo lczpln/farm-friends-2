@@ -1,11 +1,11 @@
 /** "Cozinha e forno": where and how to cook, what eating gives and every recipe of the stove and of the oven. */
-import { MINUTE_MS, REPAIRS } from '@ff2/shared'
+import { COOKING_START_PLACES, MINUTE_MS, REPAIRS } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { durationLabel, el } from '../dom'
-import { duration, number } from '../format'
+import { duration, number, reis } from '../format'
 import { COOKING, GUIDE_SECTION, START } from '../guideTexts'
 import { ANCHOR, PRICED_GROUP, itemId } from '../itemLinks'
-import { ovenDishes, stoveDishes, type DishRow } from '../model/dishes'
+import { ovenDishes, queueRows, stoveDishes, type DishRow } from '../model/dishes'
 import { SALE, SECTION_TEXT } from '../texts'
 import { materialList, named } from './materials'
 import { bullets, heading3, paper, seeAlso, table, wikiSection } from './section'
@@ -28,6 +28,16 @@ function recipeTable(dishes: readonly DishRow[]): HTMLElement {
   })
 }
 
+function queueTable(): HTMLElement {
+  const rows = queueRows().map(({ spot, step }) => [
+    COOKING.queueSpot[spot],
+    number(step.level),
+    number(step.places),
+    reis(step.price),
+  ])
+  return table(COOKING.queueHead, rows, { rowSearch: COOKING.queueSearch })
+}
+
 export function cookingSection(): HTMLElement {
   const { title, icon } = GUIDE_SECTION.cozinha
   return wikiSection(
@@ -48,6 +58,9 @@ export function cookingSection(): HTMLElement {
         seeAlso(COOKING.alerts, itemId(ANCHOR.notifications), START.alertsTitle),
         seeAlso(COOKING.fish, itemId(PRICED_GROUP.fish), SECTION_TEXT.pesca.title),
       ]),
+      heading3(COOKING.queueTitle),
+      bullets(COOKING.queue(COOKING_START_PLACES)),
+      queueTable(),
       heading3(COOKING.starsTitle),
       bullets(COOKING.stars),
       heading3(COOKING.eatTitle),

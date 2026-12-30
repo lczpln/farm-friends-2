@@ -368,7 +368,7 @@ export class FarmTouch {
       const target = p.interactions.onPiece(oven.pieceId)
       if (target)
         this.walkToUse(target, () => {
-          if (p.store.doc.oven) oven.use()
+          oven.takeReady()
         })
       return
     }
@@ -609,6 +609,7 @@ export class FarmTouch {
     else if (choice.action === ACTION.steal) p.theftErrands?.tell(this.plantLoot(cellOf(choice.tile.x, choice.tile.y)))
     else if (choice.action === ACTION.wishLuck)
       p.luckErrands?.tell(this.luckyPlant(cellOf(choice.tile.x, choice.tile.y)))
+    else if (choice.action === ACTION.takeDishes) this.walkToUse(choice, () => p.oven()?.takeReady())
     else if (choice.action === ACTION.repairInfo) {
       const repair = RepairPieces.repairOfTarget(choice.target)
       const mill = p.monjolo()
@@ -616,7 +617,7 @@ export class FarmTouch {
       const nursery = p.nursery()
       if (repair === REPAIR_ID.viveiro && nursery?.usable) this.walkToUse(choice, () => nursery.use())
       else if (repair === REPAIR_ID.forno && oven?.usable) {
-        this.walkToUse(choice, () => oven.use())
+        this.walkToUse(choice, () => oven.open())
       } else if (repair === REPAIR_ID.monjolo && mill?.usable && this.lastTapped) {
         const target = this.lastTapped
         this.walkToUse(choice, () => mill.use(target, p.bubbles, choice.cornQuality))
@@ -809,7 +810,14 @@ export class FarmTouch {
     const repair = RepairPieces.repairOfTarget(target.target)
     if (repair === REPAIR_ID.viveiro && this.parts.nursery()?.usable) return target
     if (repair === REPAIR_ID.monjolo && this.parts.monjolo()?.usable) return target
-    if (repair === REPAIR_ID.forno && this.parts.oven()?.usable) return target
+    const oven = this.parts.oven()
+    if (repair === REPAIR_ID.forno && oven?.usable) {
+      if (!oven.isReady) return target
+      const actions = target.actions.flatMap((action) =>
+        action === ACTION.repairInfo ? [ACTION.takeDishes, action] : [action],
+      )
+      return { ...target, actions }
+    }
     if (repair === REPAIR_ID.casinha && this.canNameDog())
       return {
         ...target,
@@ -1058,6 +1066,7 @@ export class FarmTouch {
               ? oven.bubble()
               : this.parts.repairs()?.bubbleOf(repair, target.pieceId)
       if (bubble) extras[ACTION.repairInfo] = bubble
+      if (repair === REPAIR_ID.forno && oven?.usable) extras[ACTION.takeDishes] = oven.takeBubble()
     }
     for (const action of target.actions) {
       if (this.lockedOnVisit(action)) extras[action] = { locked: true, iconId: LOCKED_ICON_ON_VISIT[action] }
