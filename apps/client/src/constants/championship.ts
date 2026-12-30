@@ -1,11 +1,4 @@
-import {
-  atDensity,
-  CHAMPIONSHIP_TROPHY,
-  cmWords,
-  DAY_MS,
-  fishOf,
-  type ChampionshipLeadNotice,
-} from '@ff2/shared'
+import { atDensity, CHAMPIONSHIP_TROPHY, cmWords, DAY_MS, fishOf, type ChampionshipLeadNotice } from '@ff2/shared'
 import { waitWords } from '../ui/duration'
 import { bagFrameScene, bagPaperScene } from './entryArt'
 
@@ -13,8 +6,11 @@ import { bagFrameScene, bagPaperScene } from './entryArt'
 export const CHAMPIONSHIP_ICON = CHAMPIONSHIP_TROPHY
 
 const paperOf = (rows: number) => ({ frame: bagFrameScene(rows), paper: bagPaperScene(rows), shop: true }) as const
-/** The paper fits the three first places, or those and the reader's own row under them. */
-export const CHAMPIONSHIP_PICTURES = { short: paperOf(4), tall: paperOf(5) } as const
+/** The papers and how many places each has room for, the reader's own row at the foot among them. */
+export const CHAMPIONSHIP_PAPERS = [
+  { rows: 3, picture: paperOf(4) },
+  { rows: 4, picture: paperOf(5) },
+] as const
 
 /** Sizes in screen px (designed at density 1). */
 export const CHAMPIONSHIP_LOOK = {
@@ -29,6 +25,8 @@ export const CHAMPIONSHIP_LOOK = {
   clockGap: atDensity(2),
   /** With her trophy bubble on, the fishing tip's tag stands over its own bubble, clear of the two beside it. */
   tipCaption: { above: true, shift: -atDensity(3) },
+  /** The thumb of a list longer than its paper, in the paper's margin. */
+  thumbGap: atDensity(2),
   pinLine: { colour: 0xc9b088, height: atDensity(0.5), gap: atDensity(2) },
 } as const
 

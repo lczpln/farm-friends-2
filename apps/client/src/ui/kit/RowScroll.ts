@@ -23,6 +23,7 @@ export class RowScroll {
 
   constructor(
     scene: Phaser.Scene,
+    /** Read at each touch, so a list may show more or fewer rows the next time it opens. */
     private readonly rows: ListRows,
     width: number,
     place: ListPlace,
@@ -31,16 +32,17 @@ export class RowScroll {
     /** Draws the rows from `start` on. */
     private readonly draw: () => void,
   ) {
-    const { visible, height: row } = rows
     const inside = (p: Phaser.Input.Pointer) => {
       const at = place()
+      const { visible, height: row } = rows
       return !!at && p.x >= at.x && p.x <= at.x + width && p.y >= at.y && p.y < at.y + row * visible
     }
     const down = (p: Phaser.Input.Pointer) => {
       this.drag = inside(p) ? { pointer: p, first: this.start } : undefined
     }
     const move = (p: Phaser.Input.Pointer) => {
-      if (this.drag?.pointer === p && p.isDown) this.scrollTo(this.drag.first + Math.round((p.downY - p.y) / row))
+      if (this.drag?.pointer === p && p.isDown)
+        this.scrollTo(this.drag.first + Math.round((p.downY - p.y) / rows.height))
     }
     const wheel = (p: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number) => {
       if (inside(p)) this.scrollTo(this.start + Math.sign(dy))

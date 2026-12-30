@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
-import { CHAMPIONSHIP_TROPHY } from '../constants/championship'
+import { CHAMPIONSHIP, CHAMPIONSHIP_TROPHY } from '../constants/championship'
 import { DAY_MS, HOUR_MS } from '../constants/time'
 import { countOf } from '../inventory/inventory'
 import { claimOrder } from '../mail/parcels'
@@ -104,7 +104,7 @@ describe('the first place', () => {
     expect(land(doc, 'bia', 12)).toMatchObject({ tied: false, lost: ['caio'] })
   })
 
-  it('counts each player by their biggest, and Ana shows three and the reader', () => {
+  it('counts each player by their biggest, and those tied share a place', () => {
     const doc = running()
     land(doc, 'bia', 12)
     land(doc, 'bia', 9)
@@ -117,10 +117,20 @@ describe('the first place', () => {
       ['CAIO', 1, 14],
       ['DAVI', 1, 14],
       ['BIA', 3, 12],
+      ['EVA', 4, 8],
     ])
-    expect(reply.pinned).toMatchObject({ name: 'EVA', place: 4, own: true })
-    expect(readChampionship(doc, 'bia', MONDAY, () => look)!.pinned).toBeNull()
+    expect(reply.pinned).toBeNull()
     expect(readChampionship(emptyChampionshipDoc(), 'bia', MONDAY, () => look)).toBeNull()
+  })
+
+  it('keeps the row of a reader below the list', () => {
+    const doc = running()
+    const last = CHAMPIONSHIP.shownRows + 1
+    for (let place = 1; place <= last; place++) land(doc, `p${place}`, 100 - place)
+    const { look } = createTestDoc()
+    const reply = readChampionship(doc, `p${last}`, MONDAY + DAY_MS, () => look)!
+    expect(reply.rows).toHaveLength(CHAMPIONSHIP.shownRows)
+    expect(reply.pinned).toMatchObject({ place: last, own: true })
   })
 })
 

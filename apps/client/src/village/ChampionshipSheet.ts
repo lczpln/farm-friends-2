@@ -4,10 +4,11 @@ import { SOUND } from '../constants/audio'
 import {
   CHAMPIONSHIP_ICON,
   CHAMPIONSHIP_LOOK,
-  CHAMPIONSHIP_PICTURES,
+  CHAMPIONSHIP_PAPERS,
   CHAMPIONSHIP_TEXT,
   championshipTimeLeft,
 } from '../constants/championship'
+import { LIST_THUMB } from '../constants/hud'
 import { RANKING_ROW } from '../constants/rankingRow'
 import { BAG_SHEET, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
 import { BagSheet } from '../ui/bag/BagSheet'
@@ -15,12 +16,16 @@ import { DURATION_ICON } from '../ui/duration'
 import { FriendPortraits } from '../ui/friends/FriendPortraits'
 import { addIcon, iconFrame } from '../ui/icons'
 import { prefersReducedMotion, pulseFeel } from '../ui/kit/feel'
+import { RowScroll } from '../ui/kit/RowScroll'
+import type { ListRows } from '../ui/menu/listRows'
 import { addScreenText } from '../ui/paperSlice'
 import { RankingRow } from '../ui/ranking/RankingRow'
 
+const ROW_STEP = RANKING_ROW.height + RANKING_ROW.gap
+
 /**
- * Ana's championship on paper (#930): the week's fish and how long is left, then who is first, the reader's own
- * biggest under a thin line when it is not among them. What the server sent does not change while it is open.
+ * Ana's championship on paper (#930): the week's fish and how long is left, then the places, scrolled by whole rows when
+ * the paper can't hold them, the reader's own under a thin line while it is out of sight. What the server sent does not change while it is open.
  */
 export class ChampionshipSheet {
   private readonly sheet: BagSheet
@@ -32,7 +37,16 @@ export class ChampionshipSheet {
   private readonly emptyText: Phaser.GameObjects.BitmapText
   private readonly pinLine: Phaser.GameObjects.Rectangle
   private rows: RankingRow[] = []
+  /** The reader's own row at the foot, for when the list does not show it. */
   private pinned: RankingRow | undefined
+  /** The reader's place in the list, -1 when it is not in it. */
+  private ownIndex = -1
+  /** The list's window: its top left is `listAt`'s. */
+  private readonly window: ListRows = { visible: 1, height: ROW_STEP }
+  private readonly track = { top: 0, height: 0 }
+  private readonly listAt: Phaser.GameObjects.Container
+  private readonly scroll: RowScroll
+  private alpha = 1
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -61,6 +75,17 @@ export class ChampionshipSheet {
     this.emptyText = ink(CHAMPIONSHIP_TEXT.empty).setCenterAlign()
     const { colour, height } = CHAMPIONSHIP_LOOK.pinLine
     this.pinLine = scene.add.rectangle(0, 0, 1, height, colour).setOrigin(0, 0).setScrollFactor(0).setDepth(depth)
+    const thumb = scene.add.rectangle(0, 0, LIST_THUMB.width, 1, LIST_THUMB.colour).setOrigin(0)
+    this.listAt = scene.add.container(0, 0, [thumb]).setScrollFactor(0).setDepth(depth)
+    this.scroll = new RowScroll(
+      scene,
+      this.window,
+      this.width,
+      () => (this.isSettled && this.listAt.visible ? this.listAt : undefined),
+      thumb.setX(this.width + CHAMPIONSHIP_LOOK.thumbGap),
+      this.track,
+      () => this.layoutRows(),
+    )
     this.clear()
   }
 
@@ -80,8 +105,15 @@ export class ChampionshipSheet {
     const fish = fishOf(reply.fishId)!
     this.clear()
     this.play(SOUND.open)
-    const { short, tall } = CHAMPIONSHIP_PICTURES
-    this.sheet.show([{ iconId: CHAMPIONSHIP_ICON, title: CHAMPIONSHIP_TEXT.tab }], 0, reply.pinned ? tall : short, {
+    this.ownIndex = reply.rows.findIndex(({ own }) => own)
+    const own = reply.pinned ?? reply.rows[this.ownIndex]
+    const total = reply.rows.length + (reply.pinned ? 1 : 0)
+    const paper = CHAMPIONSHIP_PAPERS.find(({ rows }) => rows >= total) ?? CHAMPIONSHIP_PAPERS.at(-1)!
+    // The reader's own row takes the last place of the paper when the list does not open on it.
+    const hidesOwn = !!own && (!!reply.pinned || this.ownIndex >= paper.rows)
+    this.window.visible = paper.rows - (hidesOwn ? 1 : 0)
+    this.track.height = this.window.visible * ROW_STEP - RANKING_ROW.gap
+    this.sheet.show([{ iconId: CHAMPIONSHIP_ICON, title: CHAMPIONSHIP_TEXT.tab }], 0, paper.picture, {
       layout: (left, top, alpha) => this.layout(left, top, alpha),
       onTap: () => undefined,
     })
@@ -90,11 +122,13 @@ export class ChampionshipSheet {
     this.name.setText(fish.name)
     this.wait.setText(championshipTimeLeft(reply.endsAt - this.now()))
     this.rows = reply.rows.map((row) => this.makeRow(row))
-    this.pinned = reply.pinned ? this.makeRow(reply.pinned) : undefined
-    this.pinLine.setVisible(!!this.pinned)
+    this.pinned = hidesOwn ? this.makeRow(own) : undefined
+    this.listAt.setVisible(true)
+    this.scroll.show(this.rows.length)
     this.emptyText.setVisible(this.rows.length === 0)
     for (const part of this.head) part.setVisible(true)
-    this.allRows.forEach((row, i) => row.pop(i))
+    const popped = [...this.rows.slice(0, this.window.visible), ...(this.pinned ? [this.pinned] : [])]
+    popped.forEach((row, i) => row.pop(i))
     if (!prefersReducedMotion()) pulseFeel(this.scene, [this.fish], CHAMPIONSHIP_LOOK.fish.scale)
   }
 
@@ -132,7 +166,7 @@ export class ChampionshipSheet {
   }
 
   private layout(left: number, top: number, alpha: number): void {
-    const { fish, lineGap, headTop, listTop, clockGap, pinLine } = CHAMPIONSHIP_LOOK
+    const { fish, lineGap, headTop, listTop, clockGap } = CHAMPIONSHIP_LOOK
     const middle = top + headTop + fish.size / 2
     this.fish.setPosition(left + fish.size / 2, middle)
     const textLeft = left + fish.size + fish.gap
@@ -151,18 +185,32 @@ export class ChampionshipSheet {
       Math.round(left + (this.width - this.emptyText.width) / 2),
       Math.round(rowsTop + RANKING_ROW.height),
     )
-    const step = RANKING_ROW.height + RANKING_ROW.gap
-    this.rows.forEach((row, i) => row.place(left, rowsTop + i * step, alpha))
+    this.alpha = alpha
+    this.listAt.setPosition(left, rowsTop).setAlpha(alpha)
+    this.layoutRows()
+  }
+
+  /** The rows of the window, and the reader's own at the foot while the window does not show it. */
+  private layoutRows(): void {
+    const { x: left, y: top } = this.listAt
+    const { visible } = this.window
+    const { start } = this.scroll
+    const isShown = (i: number) => i >= start && i < start + visible
+    this.rows.forEach((row, i) => row.place(left, top + (i - start) * ROW_STEP, this.alpha, isShown(i)))
     if (!this.pinned) return
-    const lineTop = rowsTop + this.rows.length * step - RANKING_ROW.gap + pinLine.gap
-    this.pinLine.setPosition(left, lineTop).setSize(this.width, pinLine.height)
-    this.pinned.place(left, lineTop + pinLine.gap, alpha)
+    const { pinLine } = CHAMPIONSHIP_LOOK
+    const lineTop = top + visible * ROW_STEP - RANKING_ROW.gap + pinLine.gap
+    const isPinned = !isShown(this.ownIndex)
+    this.pinLine.setPosition(left, lineTop).setSize(this.width, pinLine.height).setVisible(isPinned)
+    this.pinned.place(left, lineTop + pinLine.gap, this.alpha, isPinned)
   }
 
   private clear(): void {
     for (const row of this.allRows) row.destroy()
     this.rows = []
     this.pinned = undefined
+    this.scroll.release()
+    this.listAt.setVisible(false)
     for (const part of [...this.head, this.emptyText, this.pinLine]) part.setVisible(false)
   }
 }

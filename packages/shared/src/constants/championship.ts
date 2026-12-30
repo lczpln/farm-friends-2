@@ -4,6 +4,6 @@
 export const CHAMPIONSHIP_TROPHY = 'trofeu-de-pesca'
 
 export const CHAMPIONSHIP = {
-  /** Rows Ana shows; a reader below them gets their own row under the list. */
-  shownRows: 3,
+  /** Rows Ana's list holds, as the forest's ranking; a reader below them gets their own row under it. */
+  shownRows: 20,
 } as const
