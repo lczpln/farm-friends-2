@@ -233,7 +233,7 @@ function startAsPlayer(doc: PlayerDoc, as: NonNullable<JoinFarmRequest['startAs'
   }
   const grants = []
   for (const [itemId, qty] of stacks) {
-    if ((!itemInfo(itemId) && !isDecorationId(itemId)) || !Number.isSafeInteger(qty) || qty < 1) return false
+    if (!itemInfo(itemId) || !Number.isSafeInteger(qty) || qty < 1) return false
     if (isRodItem(itemId)) {
       if (qty !== 1) return false
       if (countOf(doc.inventory, itemId)) continue

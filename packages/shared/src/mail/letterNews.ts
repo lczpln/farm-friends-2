@@ -1,7 +1,7 @@
 import { HORSE_ID, type HorseId } from '../constants/horses'
 import type { ForgeTool } from '../constants/tools'
 import { horseSheet } from '../horses/horses'
-import { itemInfo } from '../items'
+import { itemName } from '../items'
 import type { Letter, Parcel } from '../player/PlayerDoc'
 import { forgedToolName } from '../village/toolNames'
 import { VILLAGE_NPC } from '../village/villageNpcs'
@@ -81,7 +81,7 @@ type ParcelItem = Pick<Parcel, 'itemId' | 'qty' | 'tier'>
 
 /** The ordered thing's name; a forged tool has its tier's. */
 export function parcelName({ itemId, tier }: ParcelItem): string {
-  return tier === undefined ? itemInfo(itemId)!.name : forgedToolName(itemId as ForgeTool, tier)
+  return tier === undefined ? itemName(itemId) : forgedToolName(itemId as ForgeTool, tier)
 }
 
 /** "Isca boa ×5"; a forged tool has no count. */

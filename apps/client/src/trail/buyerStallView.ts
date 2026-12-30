@@ -1,7 +1,6 @@
 import { STALL, stallBuysLeft, stallBuysToday, type EpochMs, type PlayerDoc, type StallGoods } from '@ff2/shared'
 import { GATE_STALL, GATE_STALL_TEXT } from '../constants/gateStall'
 import { COIN_ICON } from '../constants/ui'
-import { stackName } from '../farm/bagViews'
 import { buyAction } from '../farm/shopActions'
 import type { BagEntry, BagLine, BagPoint, BagView } from '../ui/BagPanel'
 import { formatReis } from '../ui/formatReis'
@@ -32,7 +31,6 @@ export function buyerStallView(doc: PlayerDoc, now: () => EpochMs, visit: StallV
     slots: () => STALL.slots,
     entries: () =>
       visit.goods().map(({ itemId, quality, qty, slot }) => ({ itemId, quality, qty, slot, label: String(qty) })),
-    nameOf: stackName,
     dealOf: (entry) => ({ kind: 'price', qty: 1, unit: priceOf(entry) }),
     detailsOf: (entry, qty) => {
       const price = priceOf(entry)
