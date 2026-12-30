@@ -12,6 +12,8 @@ export const PUSH_EVENT = {
   build: 'build',
   /** A visitor knocks on the farmhouse door (`knockWords`). */
   knock: 'knock',
+  /** A dish is ready in the oven or on the stove (`cookingWords`). */
+  cooking: 'cooking',
 } as const
 export type PushEvent = (typeof PUSH_EVENT)[keyof typeof PUSH_EVENT]
 
@@ -94,5 +96,19 @@ export const PUSH_SHEETS: Readonly<Record<PushEvent, PushSheet>> = {
     urgent: true,
     // Per visitor: one who keeps knocking rings the phone once.
     quietMs: 10 * MINUTE_MS,
+  },
+  [PUSH_EVENT.cooking]: {
+    // Each dish brings its own words (`cookingWords`).
+    message: {
+      title: 'Comida no ponto!',
+      body: 'Tem prato pronto na sua fazenda.',
+      icon: 'comida-192.png',
+      tag: PUSH_EVENT.cooking,
+    },
+    keepMs: 6 * HOUR_MS,
+    // A battery-saving phone would hold it back, and the fire stands idle meanwhile.
+    urgent: true,
+    // `CookingPush` tells each dish once.
+    quietMs: 0,
   },
 }
