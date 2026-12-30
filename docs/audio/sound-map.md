@@ -163,8 +163,16 @@ The landing stays below harvest (`colher`, -10 dBFS). Reuse `ui_negado` for a re
 | `pozinho_vento` | The hands' soft swish as good luck powder is thrown (#359), 170 ms before it leaves them: soft, yet loud enough to be heard over the day music, −14 dBFS | v1 |
 | `pozinho_sorte` | Good luck powder leaves the hands over a friend's plant (#359): fairy dust, a quick celesta run up to a bright chord and glass dust falling off it (Lucas 2026-12-29), −11 dBFS | v1 |
 | `emote` | Emote/sticker pop | v1 |
+| `reacao_oi` | The Oi sticker (#933): a warm two-note call on the plucked string, one on each end of the hand's wave (0.15 and 0.45 s), −13 dBFS | v1 |
+| `reacao_valeu` | The Valeu sticker: the heart's "tum-TUM" (0.16 and 0.33 s) under a tender chord, then its next beat alone and faint, −11 dBFS | v1 |
+| `reacao_kkk` | The Kkk sticker: a small falling giggle from the village's recorded "a", loud on the sunflower's hops (0.09, 0.36, 0.63 s), −13 dBFS | v1 |
+| `reacao_eita` | The Eita sticker: a knock and a spring thrown up (0.05 s), its smaller echo at the second jolt (0.77 s), −13 dBFS | v1 |
+| `reacao_festa` | The Festa sticker: the string is drawn, a paper pop at 0.39 s and a smaller one at 0.86 s, bits tinkling after each, −12 dBFS | v1 |
 | `espirro` | Patricia sneezes at the village cat (#204), −11 dBFS | v1 |
 | `mutirao` | A hand given on a mutirão | v1 |
+
+The `reacao_*` start with their sticker and keep its beat. Everybody near hears them: another player's is fainter with
+the distance (`loudnessAt`), as every sound others make.
 
 ## Animals (`audio/social.cx.js`)
 
