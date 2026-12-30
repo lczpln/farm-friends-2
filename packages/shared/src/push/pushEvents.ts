@@ -12,6 +12,10 @@ export const PUSH_EVENT = {
   build: 'build',
   /** A visitor knocks on the farmhouse door (`knockWords`). */
   knock: 'knock',
+  /** A dish is ready in the oven or on the stove (`cookingWords`). */
+  cooking: 'cooking',
+  /** A friend threw good luck powder on the plants (`luckWords`). */
+  luck: 'luck',
 } as const
 export type PushEvent = (typeof PUSH_EVENT)[keyof typeof PUSH_EVENT]
 
@@ -94,5 +98,32 @@ export const PUSH_SHEETS: Readonly<Record<PushEvent, PushSheet>> = {
     urgent: true,
     // Per visitor: one who keeps knocking rings the phone once.
     quietMs: 10 * MINUTE_MS,
+  },
+  [PUSH_EVENT.cooking]: {
+    // Each dish brings its own words (`cookingWords`).
+    message: {
+      title: 'Comida no ponto!',
+      body: 'Tem prato pronto na sua fazenda.',
+      icon: 'comida-192.png',
+      tag: PUSH_EVENT.cooking,
+    },
+    keepMs: 6 * HOUR_MS,
+    // A battery-saving phone would hold it back, and the fire stands idle meanwhile.
+    urgent: true,
+    // `CookingPush` tells each dish once.
+    quietMs: 0,
+  },
+  [PUSH_EVENT.luck]: {
+    // Each one says which friend it was (`luckWords`).
+    message: {
+      title: 'Boa sorte!',
+      body: 'Jogaram pozinho de boa sorte na sua horta!',
+      icon: 'pozinho-192.png',
+      tag: PUSH_EVENT.luck,
+    },
+    keepMs: DAY_MS,
+    urgent: false,
+    // Once per visit is the visit's to say (`TheftVisit.luckTold`).
+    quietMs: 0,
   },
 }

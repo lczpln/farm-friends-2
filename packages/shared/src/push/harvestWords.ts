@@ -61,12 +61,11 @@ export function harvestWords({ ready, soon, waiting }: HarvestNews, machines: re
   }
 }
 
-/** Where a finished job waits, as the notification says it. Nobody can take these, so they never ring by themselves. */
+/** Where a finished job waits, as the notification says it. Nobody can take these, so they never ring by themselves.
+ * The oven and the stove do (`cookingWords`), so they are not told here again. */
 export function readyMachines(doc: PlayerDoc, now: EpochMs): string[] {
   const isDone = (job?: { readyAt: EpochMs } | null) => !!job && job.readyAt <= now
   return [
-    isDone(doc.oven) && 'no forno',
-    isDone(doc.stove) && 'no fogão',
     isDone(doc.mill) && 'no monjolo',
     doc.layout.placed.some(({ press }) => isDone(press)) && 'na prensa',
     isDone(doc.nursery) && 'no viveiro',

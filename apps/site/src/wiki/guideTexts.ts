@@ -295,6 +295,8 @@ export const COOKING = {
     'Você ganha XP ao retirar o prato pronto. O valor na tabela vale para o nível em que a receita abre e cresce conforme o seu nível.',
     'Milho-pipoca não serve no lugar do milho.',
   ],
+  /** Before the link to how to turn them on. */
+  alerts: 'Fora do jogo, o celular avisa quando o prato fica pronto. Veja como ativar em ',
   /** Before the link to the fish and how rare each one is. */
   fish: 'Receitas que pedem “peixe comum” aceitam qualquer espécie comum — o jogo usa o mais barato primeiro e nunca gasta peixes incomuns ou raros. Veja as raridades em ',
   starsTitle: 'Pratos com estrelas',
@@ -398,7 +400,7 @@ export const FRIENDS = {
       `Você pode jogar até ${friend} por dia em cada amigo, e cada fazenda recebe até ${farm} por dia no total. O ícone de trevo abaixo da energia mostra quantos você já jogou ali hoje.`,
     once: 'Cada planta só pode receber pozinho uma vez.',
     name: (points: number): string => `O primeiro pozinho que você joga no dia dá +${points} de reputação (Gente Boa).`,
-    note: 'Se alguém jogar pozinho nas suas plantas enquanto você estiver fora, o bilhete do Danilo avisa quem ajudou.',
+    note: `Se alguém jogar pozinho nas suas plantas enquanto você estiver fora, o bilhete do Danilo avisa quem ajudou. Fora do jogo, também chega uma notificação. ${TURN_ON_ALERTS}`,
   },
   voiceTitle: 'Conversar por voz',
   voice: {
