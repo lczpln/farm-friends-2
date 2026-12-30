@@ -40,4 +40,14 @@ describe('keepAudioRunning', () => {
     contextListeners.get('statechange')?.()
     expect(context.resume).toHaveBeenCalledTimes(1)
   })
+
+  it('resumes sound on return to the page, even before another touch', () => {
+    const { context, doc, listeners } = setup('suspended')
+    doc.visibilityState = 'hidden'
+    listeners.get('visibilitychange')?.()
+    expect(context.resume).not.toHaveBeenCalled()
+    doc.visibilityState = 'visible'
+    listeners.get('visibilitychange')?.()
+    expect(context.resume).toHaveBeenCalledOnce()
+  })
 })

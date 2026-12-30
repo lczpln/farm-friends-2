@@ -1,17 +1,26 @@
 import type { Room } from '@colyseus/sdk'
 import {
+  BREJO_MSG,
+  TRAVEL_MSG,
+  VOICE_DISTANCE,
   VOICE_MSG,
+  type EnterReply,
   type FarmerView,
+  type PlayerId,
+  type TravelReply,
   type VoiceMuteRequest,
   type VoiceMutesMessage,
   type VoicePairedMessage,
   type VoicePartedMessage,
   type VoiceSetRequest,
+  type VoiceRetryRequest,
   type VoiceSignal,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
+import { resumeOnInteraction } from '../audio/audioResume'
 import type { MediaChannel } from '../audio/mediaUnlock'
 import { voiceGain } from '../audio/soundSettings'
+import { JOIN_DOC_TIMEOUT_MS } from '../constants/net'
 import { VOICE_ICE_SERVERS, VOICE_SIGNAL_EVERY_MS } from '../constants/voice'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
@@ -20,19 +29,20 @@ import { lowerGameWhileCapturing } from './gameUnderMic'
 import { Microphone, type MicOutcome } from './Microphone'
 import { SignalQueue } from './SignalQueue'
 import { VoicePeer } from './VoicePeer'
+import { VoiceRecovery } from './VoiceRecovery'
 import { VoiceSpeaker } from './VoiceSpeaker'
 
 const REGISTRY_KEY = 'voiceChat'
 
 /** What a room must offer to carry voice. */
-export type VoiceRoom = Pick<Room, 'onMessage' | 'send' | 'sessionId' | 'state' | 'onDrop' | 'onReconnect'>
+export type VoiceRoom = Pick<Room, 'onMessage' | 'send' | 'sessionId' | 'state' | 'onDrop' | 'onReconnect' | 'onLeave'>
 
-/** One nearby player this player is connected to. */
+/** One player in the same area this player is connected to. */
 interface Companion {
   sessionId: string
   peer: VoicePeer
   speaker?: VoiceSpeaker
-  failed: boolean
+  incoming?: MediaStreamTrack
 }
 
 export interface VoiceChatParts {
@@ -46,15 +56,19 @@ export interface VoiceChatParts {
 /**
  * Proximity voice for the whole game (#661): on from the start, so a player hears who is near without a microphone
  * (#696), until turned off in the menu, which this device remembers. It connects to whoever the server pairs in the
- * room on screen. The microphone starts muted and closes on every map change, dropped connection or when the game goes
- * to the background; it never opens by itself and is never saved.
+ * room on screen. A live microphone can follow its player on a confirmed trip. It closes on a drop, a terminal exit,
+ * a failed trip or backgrounding. Neither a new login nor a new map can open it.
  */
 export class VoiceChat {
   private on: boolean
   private room: VoiceRoom | undefined
+  private accepting = false
+  private enteringArea: string | undefined
+  private transfer: { playerId: PlayerId; timeout: ReturnType<typeof setTimeout> } | undefined
   private stopRoom: (() => void)[] = []
   private readonly companions = new Map<string, Companion>()
   private readonly queue = new SignalQueue()
+  private readonly recovery = new VoiceRecovery()
   private mutes: ReadonlySet<string> = new Set()
   private readonly mic: Microphone
   private track: MediaStreamTrack | null = null
@@ -67,7 +81,9 @@ export class VoiceChat {
     this.on = parts.kept.on
     this.mic = parts.mic((track) => {
       this.track = track
-      for (const { peer } of this.companions.values()) peer.say(track)
+      for (const { peer, sessionId } of this.companions.values()) {
+        peer.say(track && this.near(sessionId) ? track : null)
+      }
       this.changed()
     })
   }
@@ -94,6 +110,9 @@ export class VoiceChat {
           prefs.set({ ...prefs.settings, voiceOn })
         },
       },
+    })
+    resumeOnInteraction(() => {
+      for (const { speaker } of voice.companions.values()) speaker?.resume()
     })
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') voice.closeMic()
@@ -130,7 +149,7 @@ export class VoiceChat {
     this.on = on
     this.parts.kept.on = on
     if (!on) {
-      this.mic.close()
+      this.closeMic()
       this.partAll()
     }
     this.tellRoom()
@@ -139,31 +158,71 @@ export class VoiceChat {
 
   /** The player's tap on the microphone: also turns voice back on, once the browser lets it record. */
   async openMic(): Promise<MicOutcome> {
+    if (!this.accepting) return 'cancelled'
     const outcome = await this.mic.open()
     if (outcome !== 'open') return outcome
     if (!this.on) this.setOn(true)
-    else if ([...this.companions.values()].some(({ failed }) => failed)) this.meetAgain()
     return outcome
   }
 
   closeMic(): void {
+    clearTimeout(this.transfer?.timeout)
+    this.transfer = undefined
     this.mic.close()
   }
 
+  /** Every map uses this when joining fails, including a login redirect or a retry. */
+  cancelTravel(): void {
+    if (this.transfer) this.closeMic()
+  }
+
   /** Voice in this map's room, until the returned call (the scene ending). */
-  enter(room: VoiceRoom): () => void {
-    this.leave()
+  enter(room: VoiceRoom, playerId: PlayerId): () => void {
+    if (this.room) this.leave()
+    if (this.transfer) {
+      if (this.transfer.playerId !== playerId) this.closeMic()
+      else {
+        clearTimeout(this.transfer.timeout)
+        this.transfer = undefined
+      }
+    }
     this.room = room
+    this.accepting = true
     const dropped = () => {
-      this.mic.close()
+      this.accepting = false
+      this.closeMic()
       this.partAll()
     }
-    const back = () => this.tellRoom()
+    const back = () => {
+      this.accepting = true
+      this.tellRoom()
+    }
+    const ended = () => {
+      // A takeover leaves the game on the old scene with the "Jogar aqui" panel.
+      // Shut down now, including any unanswered permission request.
+      if (this.room === room) this.leave()
+    }
+    const travel = () => {
+      if (!this.accepting) return
+      this.accepting = false
+      this.partAll()
+      // Only a track already recording may cross a door. A pending permission belongs to the old map.
+      if (!this.mic.isOpen) return this.closeMic()
+      this.transfer = { playerId, timeout: setTimeout(() => this.cancelTravel(), JOIN_DOC_TIMEOUT_MS) }
+    }
     room.onDrop(dropped)
     room.onReconnect(back)
+    room.onLeave(ended)
     this.stopRoom = [
+      onRoomMessage<EnterReply>(room, TRAVEL_MSG.entered, ({ area, refused }) => {
+        if (!refused) this.enterArea(area)
+      }),
+      onRoomMessage<TravelReply>(room, TRAVEL_MSG.traveled, ({ mapId }) => {
+        if (mapId) travel()
+      }),
+      onRoomMessage(room, BREJO_MSG.rescued, travel),
       onRoomMessage<VoicePairedMessage>(room, VOICE_MSG.paired, (message) => this.meet(message)),
-      onRoomMessage<VoicePartedMessage>(room, VOICE_MSG.parted, ({ pair }) => this.part(pair)),
+      onRoomMessage<VoicePartedMessage>(room, VOICE_MSG.parted, ({ pair, retrying }) => this.part(pair, retrying)),
       onRoomMessage<VoiceSignal>(room, VOICE_MSG.signal, (signal) =>
         this.companions.get(signal.pair)?.peer.take(signal),
       ),
@@ -171,12 +230,13 @@ export class VoiceChat {
         this.mutes = new Set(players)
         this.changed()
       }),
+      () => room.onLeave.remove(ended),
       () => room.onDrop.remove(dropped),
       () => room.onReconnect.remove(back),
     ]
     if (this.on) this.tellRoom()
     return () => {
-      if (this.room === room) this.leave()
+      if (this.room === room) this.leave(!!this.transfer)
     }
   }
 
@@ -195,52 +255,67 @@ export class VoiceChat {
    * each frame.
    */
   update(now: number, speaking: (sessionId: string, volume: number) => void): void {
-    const me = this.room && this.farmerOf(this.room.sessionId)
-    if (!me) return
-    for (const { sessionId, speaker } of this.companions.values()) {
+    const me = this.listener()
+    for (const companion of this.companions.values()) {
+      const { sessionId, incoming, peer } = companion
+      // Idle, muted peers need neither distance calculations nor an audio graph.
+      if (!this.track && (!incoming || incoming.muted) && !companion.speaker) continue
       const other = this.farmerOf(sessionId)
-      if (!speaker || !other) continue
-      speaker.place(me, other, this.mutes.has(other.playerId))
+      const near = me && other && inRange(me, other)
+      peer.say(near ? this.track : null)
+      if (!near || !incoming || incoming.muted || incoming.readyState === 'ended') {
+        companion.speaker?.destroy()
+        companion.speaker = undefined
+        continue
+      }
+      const muted = this.mutes.has(other.playerId)
+      if (muted && !companion.speaker) continue
+      const speaker = (companion.speaker ??= this.parts.speaker(incoming))
+      speaker.place(me, other, muted)
+      if (muted) continue
       const volume = speaker.heardVolume(now)
       if (volume > 0) speaking(sessionId, volume)
     }
   }
 
-  private leave(): void {
+  private leave(traveling = false): void {
+    this.accepting = false
     for (const stop of this.stopRoom.splice(0)) stop()
-    this.mic.close()
+    if (!traveling) this.closeMic()
     this.partAll()
     this.room = undefined
+    this.enteringArea = undefined
   }
 
   private meet({ pair, sessionId, offers }: VoicePairedMessage): void {
-    if (!this.on || this.companions.has(pair)) return
+    if (!this.accepting || !this.on || this.companions.has(pair)) return
     const companion: Companion = {
       sessionId,
-      failed: false,
       peer: new VoicePeer(this.parts.connection(), offers, {
         describe: (description) => this.queue.describe(pair, description),
         candidate: (candidate) => this.queue.addCandidate(pair, candidate),
         heard: (track) => {
           companion.speaker?.destroy()
-          companion.speaker = this.parts.speaker(track)
+          companion.speaker = undefined
+          companion.incoming = track
         },
+        connected: () => this.recovery.cancel(pair, sessionId),
         failed: () => {
-          companion.failed = true
-          this.onFailed?.(sessionId)
+          if (this.recovery.failed(pair, sessionId) && this.near(sessionId)) this.onFailed?.(sessionId)
         },
       }),
     }
-    companion.peer.say(this.track)
+    if (this.track && this.near(sessionId)) companion.peer.say(this.track)
     this.companions.set(pair, companion)
     this.sender ??= setInterval(() => this.sendNext(), VOICE_SIGNAL_EVERY_MS)
   }
 
-  private part(pair: string): void {
+  private part(pair: string, replacing = false): void {
     const companion = this.companions.get(pair)
     if (!companion) return
     this.companions.delete(pair)
     this.queue.drop(pair)
+    this.recovery.cancel(pair, companion.sessionId, replacing)
     companion.peer.close()
     companion.speaker?.destroy()
     if (this.companions.size > 0) return
@@ -252,21 +327,44 @@ export class VoiceChat {
     for (const pair of [...this.companions.keys()]) this.part(pair)
   }
 
-  /** Off and on again at the server: it introduces everyone near anew. */
-  private meetAgain(): void {
-    this.partAll()
-    if (!this.room) return
-    sendIfOpen(this.room, VOICE_MSG.set, { on: false } satisfies VoiceSetRequest)
-    this.tellRoom()
+  /** A farm interior uses the same room. Silence its previous area even before the state patch arrives. */
+  private enterArea(area: string): void {
+    if (!this.mic.isOpen) this.closeMic()
+    this.enteringArea = area
+    for (const companion of this.companions.values()) {
+      companion.peer.say(null)
+      companion.speaker?.destroy()
+      companion.speaker = undefined
+    }
+  }
+
+  private listener(): FarmerView | undefined {
+    const me = this.room && this.farmerOf(this.room.sessionId)
+    if (this.enteringArea !== undefined && me?.area !== this.enteringArea) return undefined
+    this.enteringArea = undefined
+    return me
+  }
+
+  private near(sessionId: string): boolean {
+    const me = this.listener()
+    const other = this.farmerOf(sessionId)
+    return !!me && !!other && inRange(me, other)
   }
 
   private tellRoom(): void {
-    if (this.room) sendIfOpen(this.room, VOICE_MSG.set, { on: this.on } satisfies VoiceSetRequest)
+    const message: VoiceSetRequest = this.on ? { on: true, area: true } : { on: false }
+    if (this.room) sendIfOpen(this.room, VOICE_MSG.set, message)
   }
 
   private sendNext(): void {
+    if (!this.room) return
     const signal = this.queue.next()
-    if (signal && this.room) sendIfOpen(this.room, VOICE_MSG.signal, signal)
+    if (signal) {
+      sendIfOpen(this.room, VOICE_MSG.signal, signal)
+      return
+    }
+    const pair = this.recovery.next()
+    if (pair) sendIfOpen(this.room, VOICE_MSG.retry, { pair } satisfies VoiceRetryRequest)
   }
 
   private farmerOf(sessionId: string): FarmerView | undefined {
@@ -276,4 +374,9 @@ export class VoiceChat {
   private changed(): void {
     for (const listener of this.listeners) listener()
   }
+}
+
+/** Both directions fail closed on a missing position or a change of area, even before the next server check. */
+function inRange(a: FarmerView, b: FarmerView): boolean {
+  return a.area === b.area && Math.hypot(a.x - b.x, a.y - b.y) < VOICE_DISTANCE.silentTiles
 }

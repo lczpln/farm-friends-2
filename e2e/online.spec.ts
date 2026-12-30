@@ -123,6 +123,8 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
   await visitor.setViewportSize(VISITOR_VIEWPORT)
   await befriend(visitor, owner, `Dona${tag}`, `Visita${tag}`)
   const visitorErrors = await openGame(visitor, startingAt(...FARM_GATE_INSIDE))
+  // Capture starts on the home farm and follows the visitor through both doors.
+  await tapMic(visitor, true)
   await goThroughGate(visitor, FARM_GATE_INSIDE, FARM_GATE)
   await sceneIs(visitor, 'trail')
   await expectArrival(visitor, 'Trilha', 'trail')
@@ -187,7 +189,7 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
 
   // The owner hears the visitor speak without touching a microphone (#696); then both speak and hear each other (#647):
   // the voice goes straight between the two pages.
-  await tapMic(visitor, true)
+  expect((await api(visitor, () => window.__ff2!.voice()))?.mic?.open).toBe(true)
   await voiceMarkIs(owner, `Visita${tag}`, 'speaking')
   await tapMic(owner, true)
   await voiceMarkIs(visitor, `Dona${tag}`, 'speaking')
@@ -345,9 +347,12 @@ test('online: a dropped connection comes back on the same seat, without loading 
   expect(await api(owner, () => window.__ff2!.tile(19, 18))).toMatchObject({ crop: 'rabanete' })
 
   // The same farm opened in another tab takes over; the first one says so and stays closed until it plays here.
+  await tapMic(owner, true)
   const other = await owner.context().newPage()
   const otherErrors = await openGame(other)
   await stateIs(owner, 'replaced')
+  expect((await api(owner, () => window.__ff2!.voice()))?.mic?.open).toBe(false)
+  expect((await api(other, () => window.__ff2!.voice()))?.mic?.open).toBe(false)
   expect(await api(other, () => window.__ff2!.tile(19, 18))).toMatchObject({ crop: 'rabanete' })
   await other.waitForTimeout(RECONNECT_MIN_UPTIME_MS)
   expect(await owner.evaluate(() => (window.__ff2 as { sameScene?: boolean }).sameScene)).toBe(true)

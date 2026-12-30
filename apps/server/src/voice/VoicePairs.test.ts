@@ -1,4 +1,11 @@
-import { VOICE_MSG, VOICE_PAIRING, VOICE_SIGNAL_LIMITS, type VoicePairedMessage } from '@ff2/shared'
+import {
+  PLAYER_GROUP_MAX,
+  VOICE_MSG,
+  VOICE_DISTANCE,
+  VOICE_PAIRING,
+  VOICE_SIGNAL_LIMITS,
+  type VoicePairedMessage,
+} from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { VoicePairs, type VoicePlace } from './VoicePairs'
 
@@ -42,7 +49,7 @@ describe('VoicePairs', () => {
   it('introduces two near players once both turned voice on, one of them making the offer', () => {
     const { voice, stand, sent } = room()
     stand('ana', 0)
-    stand('rui', VOICE_PAIRING.joinTiles)
+    stand('rui', VOICE_DISTANCE.silentTiles)
     voice.set('ana', true)
     expect(sent).toEqual([])
     voice.set('rui', true)
@@ -53,33 +60,70 @@ describe('VoicePairs', () => {
     ])
   })
 
-  it('never introduces players out of range, in another area, or one player in two tabs', () => {
+  it('never introduces players in another area or one player in two tabs', () => {
     const { voice, stand, sent } = room()
     stand('ana', 0)
-    stand('far', VOICE_PAIRING.joinTiles + 1)
     stand('indoors', 0, 'house')
     stand('ana-tab', 0, 'farm', 'ana')
     for (const id of ['ana', 'indoors', 'ana-tab']) voice.set(id, true)
     stand('ana-tab', -10, 'farm', 'ana')
-    voice.set('far', true)
     voice.update()
     expect(sent).toEqual([])
   })
 
-  it('parts a pair only past the margin, and introduces them again when they come back', () => {
-    const { voice, stand, news } = pairOfFriends()
-    stand('rui', VOICE_PAIRING.leaveTiles)
+  it('keeps a muted room connected across distance and parts only the seats changing area', () => {
+    const { voice, stand, sent, news } = room()
+    const seats = Array.from({ length: PLAYER_GROUP_MAX }, (_, index) => String(index))
+    for (const id of seats) {
+      stand(id, Number(id) * VOICE_DISTANCE.silentTiles * 2)
+      voice.set(id, true)
+    }
+    expect(sent).toHaveLength(PLAYER_GROUP_MAX * (PLAYER_GROUP_MAX - 1))
+    for (const id of seats) expect(sent.filter(({ to }) => to === id)).toHaveLength(PLAYER_GROUP_MAX - 1)
+    news()
+    stand('0', VOICE_DISTANCE.silentTiles * 2)
     voice.update()
     expect(news()).toEqual([])
-    stand('rui', VOICE_PAIRING.leaveTiles + 1)
+    stand('0', 0, 'house')
     voice.update()
-    expect(news()).toEqual(PARTED)
-    stand('rui', VOICE_PAIRING.leaveTiles)
-    voice.update()
+    expect(news()).toHaveLength(2 * (PLAYER_GROUP_MAX - 1))
+  })
+
+  it('only pairs clients without a local microphone range gate within hearing distance', () => {
+    const { voice, stand, news } = room()
+    stand('ana', 0)
+    stand('rui', VOICE_DISTANCE.silentTiles + 1)
+    voice.set('ana', true)
+    voice.set('rui', true, false)
     expect(news()).toEqual([])
     stand('rui', 1)
     voice.update()
-    expect(news()).toEqual([`ana ${VOICE_MSG.paired}`, `rui ${VOICE_MSG.paired}`])
+    expect(news()).toHaveLength(2)
+    stand('rui', VOICE_DISTANCE.silentTiles)
+    voice.update()
+    expect(news()).toEqual(PARTED)
+  })
+
+  it('replaces only the failed pair and ignores stale, duplicate and unauthorized retries', () => {
+    const { voice, stand, news, wait, pair, sent } = pairOfFriends()
+    stand('eve', 1)
+    voice.set('eve', true)
+    news()
+    wait(VOICE_PAIRING.retryMs)
+    voice.retry('eve', pair)
+    expect(news()).toEqual([])
+    voice.retry('rui', pair)
+    const fresh = (sent[2]!.message as VoicePairedMessage).pair
+    expect(fresh).not.toBe(pair)
+    expect(news()).toEqual([...PARTED, `ana ${VOICE_MSG.paired}`, `rui ${VOICE_MSG.paired}`])
+    voice.retry('ana', pair)
+    voice.retry('ana', fresh)
+    voice.signal('ana', offer(pair))
+    expect(news()).toEqual([])
+    wait(VOICE_PAIRING.retryMs)
+    stand('rui', 0, 'house')
+    voice.retry('ana', fresh)
+    expect(news()).toEqual([])
   })
 
   it('stops both when one turns voice off, leaves, or goes to another area or map', () => {
@@ -119,5 +163,22 @@ describe('VoicePairs', () => {
     wait(1_000)
     voice.signal('ana', offer(pair))
     expect(news()).toHaveLength(1)
+  })
+
+  it('notices area changes even if the room updates a seat in place', () => {
+    const place = { playerId: 'ana', area: 'farm', x: 0, y: 0 }
+    const sent: string[] = []
+    const voice = new VoicePairs({
+      placeOf: (id) => (id === 'ana' ? place : { playerId: 'rui', area: 'farm', x: 1, y: 1 }),
+      send: (to, type) => sent.push(to + ' ' + type),
+      now: () => 0,
+      newPairId: () => 'pair',
+    })
+    voice.set('ana', true)
+    voice.set('rui', true)
+    sent.length = 0
+    place.area = 'house'
+    voice.update()
+    expect(sent).toEqual(PARTED)
   })
 })

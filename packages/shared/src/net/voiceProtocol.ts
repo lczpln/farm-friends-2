@@ -3,12 +3,14 @@ import type { PlayerId } from '../player/PlayerDoc'
 
 /**
  * Proximity voice (#660), the same messages in every room where players meet. The server only introduces two players
- * who turned voice on and stand near each other, and passes their connection setup along; the voice itself goes
+ * who turned voice on and share an area, and passes their connection setup along; the voice itself goes
  * straight between their browsers. Setup data shows network addresses: never store or log it.
  */
 export const VOICE_MSG = {
   /** client -> server: turn voice on or off for this seat (`VoiceSetRequest`); every seat starts off. */
   set: 'voice-set',
+  /** client -> server: replace one failed connection without disturbing any other pair. */
+  retry: 'voice-retry',
   /** server -> client: connect to this player (`VoicePairedMessage`). */
   paired: 'voice-paired',
   /** server -> client: close that connection (`VoicePartedMessage`). */
@@ -23,6 +25,12 @@ export const VOICE_MSG = {
 
 export interface VoiceSetRequest {
   on: boolean
+  /** This client gates its microphone by distance, so it can safely connect throughout the area. */
+  area?: boolean
+}
+
+export interface VoiceRetryRequest {
+  pair: string
 }
 
 export interface VoiceMuteRequest {
@@ -46,6 +54,8 @@ export interface VoicePairedMessage {
 
 export interface VoicePartedMessage {
   pair: string
+  /** A replacement follows for this seat. Keep its retry delay. */
+  retrying?: boolean
 }
 
 export interface VoiceDescription {

@@ -13,12 +13,10 @@ export const VOICE_DISTANCE = {
 
 /** When the server connects and disconnects two players' voices (#660). */
 export const VOICE_PAIRING = {
-  /** Two talkers this close are introduced to each other. */
-  joinTiles: VOICE_DISTANCE.silentTiles,
-  /** Only past this do they part, so two players at the edge don't reconnect over and over. */
-  leaveTiles: VOICE_DISTANCE.silentTiles + 3,
-  /** How often the rooms look at the distances, in ms. */
+  /** How often the rooms check area changes, in ms. */
   checkMs: 500,
+  /** A pair can only be replaced this often, even when both peers ask. */
+  retryMs: 2_000,
 } as const
 
 /**

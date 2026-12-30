@@ -13,6 +13,7 @@ export class VoiceSpeaker {
   /** Chrome feeds a remote stream to Web Audio only while some element plays it too; this one stays silent. */
   private readonly pump: HTMLAudioElement
   private lastLoudAt = -Infinity
+  private nextCheck = 0
   /** What each setting is sliding to: asking again every frame would pile up work in the audio engine. */
   private readonly targets = new Map<AudioParam, number>()
   private volume = 0
@@ -26,7 +27,7 @@ export class VoiceSpeaker {
     this.pump = new Audio()
     this.pump.muted = true
     this.pump.srcObject = stream
-    this.pump.play().catch(() => undefined)
+    this.resume()
     this.source = context.createMediaStreamSource(stream)
     this.meter = context.createAnalyser()
     this.meter.fftSize = VOICE_SPEAKING.samples
@@ -37,6 +38,11 @@ export class VoiceSpeaker {
     this.side = context.createStereoPanner()
     this.source.connect(this.meter)
     this.source.connect(this.tone).connect(this.gain).connect(this.side).connect(out)
+  }
+
+  /** An autoplay refusal or a suspended phone can leave this paused until the next gesture. */
+  resume(): void {
+    if (this.pump.srcObject && this.pump.paused) this.pump.play().catch(() => undefined)
   }
 
   /** Follows the two characters; a voice this player muted is silent wherever it comes from. */
@@ -50,12 +56,14 @@ export class VoiceSpeaker {
 
   /** How loud this voice is heard now: 0 while they say nothing. */
   heardVolume(now: number): number {
-    if (this.volume === 0) return 0
+    if (this.volume === 0 || now < this.nextCheck) return 0
     this.meter.getFloatTimeDomainData(this.samples)
     let power = 0
     for (const sample of this.samples) power += sample * sample
     if (Math.sqrt(power / this.samples.length) >= VOICE_SPEAKING.level) this.lastLoudAt = now
-    return now - this.lastLoudAt <= VOICE_SPEAKING.holdMs ? this.volume : 0
+    if (now - this.lastLoudAt <= VOICE_SPEAKING.holdMs) return this.volume
+    this.nextCheck = now + VOICE_SPEAKING.quietCheckMs
+    return 0
   }
 
   destroy(): void {

@@ -383,7 +383,7 @@ export const FRIENDS = {
   },
   voiceTitle: 'Conversar por voz',
   voice: {
-    on: 'Você já escuta quem está por perto automaticamente. Para falar também, toque no botão de microfone acima da Bolsa — ele sempre começa desligado ao entrar no jogo, e quando você ativa, o som do jogo abaixa para facilitar a conversa.',
+    on: 'Você já escuta quem está por perto. Para falar, toque no microfone acima da Bolsa. O som do jogo abaixa e o microfone continua ligado ao mudar de lugar. Ele começa desligado ao entrar no jogo e desliga se a conexão cair ou se o jogo ficar em segundo plano.',
     distance: (clear: number, silent: number): string =>
       `A voz fica nítida até ${clear} passos de distância, vai diminuindo aos poucos e some a partir de ${silent} passos. Só quem quer falar precisa ligar o microfone.`,
     mute: 'O nome de quem está falando fica verde. Não quer ouvir alguém? Toque no nome da pessoa para silenciá-la — ela não recebe nenhum aviso.',

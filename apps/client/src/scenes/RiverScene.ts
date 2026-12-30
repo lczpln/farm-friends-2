@@ -454,6 +454,7 @@ export class RiverScene extends Phaser.Scene {
     )
     this.toast = new Toast(this)
     this.voice = new SceneVoice(this, {
+      playerId: this.store.doc.id,
       room,
       farmers: this.remote,
       hud: this.hud,

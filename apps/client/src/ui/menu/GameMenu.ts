@@ -337,6 +337,7 @@ export class GameMenu {
   private async signOut() {
     if (this.signingOut) return
     this.signingOut = true
+    this.voice?.closeMic()
     this.logout.setLabel('Saindo...')
     try {
       await this.alerts?.leave()
