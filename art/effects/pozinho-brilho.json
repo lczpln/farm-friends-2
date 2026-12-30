@@ -1,63 +1,100 @@
 {
  "id": "pozinho-brilho",
  "label": "Planta com sorte",
- "note": "A plant with the powder on it, until it is picked (#359): a small gold glint on its leaves every 3.5 seconds, now on one side, now on the other, looped. The origin is the middle of the leaves.",
- "frames": 48,
- "fps": 7,
- "burst": true,
  "canvas": [
-  24,
-  24
+  64,
+  56
  ],
  "origin": [
-  12,
-  12
+  32,
+  40
  ],
+ "frames": 32,
+ "fps": 10,
+ "count": 1,
+ "life": 27,
+ "lit": false,
+ "fade": false,
  "colors": [
-  "@milho+1"
+  "@milho",
+  "@milho+1",
+  "@milho+2",
+  "@milho"
+ ],
+ "shape": "star",
+ "radius": [
+  1,
+  8,
+  0.5
  ],
  "layers": [
   {
-   "count": 1,
-   "life": 7,
-   "start": 2,
+   "origin": [
+    16.5,
+    42.5
+   ],
    "velocity": [
     0,
-    0
-   ],
-   "radius": [
-    0.6,
-    5,
-    0.6
-   ],
-   "shape": "star",
-   "fade": false,
-   "lit": false,
-   "origin": [
-    9.5,
-    10.5
+    -0.75
    ]
   },
   {
-   "count": 1,
-   "life": 7,
-   "start": 26,
+   "origin": [
+    47.5,
+    38.5
+   ],
    "velocity": [
     0,
-    0
+    -0.9
+   ],
+   "start": 11
+  },
+  {
+   "origin": [
+    34.5,
+    49.5
+   ],
+   "velocity": [
+    0,
+    -0.31
+   ],
+   "start": 21,
+   "radius": [
+    1,
+    7,
+    0.5
+   ]
+  },
+  {
+   "shape": "dot",
+   "emit": {
+    "line": [
+     [
+      16,
+      43
+     ],
+     [
+      47,
+      42
+     ]
+    ]
+   },
+   "count": 14,
+   "life": 16,
+   "velocity": [
+    0,
+    -0.75
+   ],
+   "spread": [
+    0.27,
+    0.35
    ],
    "radius": [
-    0.6,
-    5,
-    0.6
-   ],
-   "shape": "star",
-   "fade": false,
-   "lit": false,
-   "origin": [
-    15.5,
-    13.5
+    0.45,
+    2.2,
+    0.45
    ]
   }
- ]
+ ],
+ "note": "A friend's powder rises around the plant until harvest. The origin is the centre of its plot at every growth stage."
 }
