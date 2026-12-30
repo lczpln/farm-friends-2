@@ -168,7 +168,8 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
   await visitor.mouse.click(wishLuck.x, wishLuck.y)
   for (const page of [visitor, owner]) await page.waitForFunction(() => window.__ff2!.isLucky(19, 18))
 
-  // A tap on one's own farmer opens the stickers, and the one picked shows over them to both.
+  // A tap on one's own farmer beside the field adds "Reagir" to what the ground offers; it opens the stickers, and the
+  // one picked shows over them to both.
   const farmer = await api(visitor, () => {
     const { u, v } = window.__ff2world!.position()
     return window.__ff2world!.tileToPage(u, v)
@@ -177,6 +178,8 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
     owner.waitForFunction(() => window.__ff2world!.stickers()[0]),
     (async () => {
       await visitor.mouse.click(farmer.x, farmer.y - FARMER_CHEST_PX)
+      const react = await bubbleOf(visitor, 'react')
+      await visitor.mouse.click(react.x, react.y)
       const sticker = await bubbleOf(visitor, 'send-reaction')
       await visitor.mouse.click(sticker.x, sticker.y)
     })(),
