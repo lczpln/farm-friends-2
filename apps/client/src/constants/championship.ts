@@ -25,8 +25,10 @@ export const CHAMPIONSHIP_LOOK = {
   clockGap: atDensity(2),
   /** With her trophy bubble on, the fishing tip's tag stands over its own bubble, clear of the two beside it. */
   tipCaption: { above: true, shift: -atDensity(3) },
-  /** The thumb of a list longer than its paper, in the paper's margin. */
+  /** The thumb of a list longer than its paper stands this clear of the rows' band and of the paper's edge. */
   thumbGap: atDensity(2),
+  /** The rows leave this much of the paper's right free, for the thumb to have its room. */
+  rowsShort: atDensity(2),
   pinLine: { colour: 0xc9b088, height: atDensity(0.5), gap: atDensity(2) },
 } as const
 

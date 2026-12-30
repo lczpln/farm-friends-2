@@ -25,7 +25,7 @@ const ROW_STEP = RANKING_ROW.height + RANKING_ROW.gap
 
 /**
  * Ana's championship on paper (#930): the week's fish and how long is left, then the places, scrolled by whole rows when
- * the paper can't hold them, the reader's own under a thin line while it is out of sight. What the server sent does not change while it is open.
+ * the paper can't hold them, the reader's own under a thin line until the list reaches it. What the server sent does not change while it is open.
  */
 export class ChampionshipSheet {
   private readonly sheet: BagSheet
@@ -82,7 +82,7 @@ export class ChampionshipSheet {
       this.window,
       this.width,
       () => (this.isSettled && this.listAt.visible ? this.listAt : undefined),
-      thumb.setX(this.width + CHAMPIONSHIP_LOOK.thumbGap),
+      thumb.setX(this.rowWidth + RANKING_ROW.ownBand.inset + CHAMPIONSHIP_LOOK.thumbGap),
       this.track,
       () => this.layoutRows(),
     )
@@ -111,7 +111,7 @@ export class ChampionshipSheet {
     const paper = CHAMPIONSHIP_PAPERS.find(({ rows }) => rows >= total) ?? CHAMPIONSHIP_PAPERS.at(-1)!
     // The reader's own row takes the last place of the paper when the list does not open on it.
     const hidesOwn = !!own && (!!reply.pinned || this.ownIndex >= paper.rows)
-    this.window.visible = paper.rows - (hidesOwn ? 1 : 0)
+    this.window.visible = paper.rows - (reply.pinned ? 1 : 0)
     this.track.height = this.window.visible * ROW_STEP - RANKING_ROW.gap
     this.sheet.show([{ iconId: CHAMPIONSHIP_ICON, title: CHAMPIONSHIP_TEXT.tab }], 0, paper.picture, {
       layout: (left, top, alpha) => this.layout(left, top, alpha),
@@ -127,7 +127,7 @@ export class ChampionshipSheet {
     this.scroll.show(this.rows.length)
     this.emptyText.setVisible(this.rows.length === 0)
     for (const part of this.head) part.setVisible(true)
-    const popped = [...this.rows.slice(0, this.window.visible), ...(this.pinned ? [this.pinned] : [])]
+    const popped = [...this.rows.slice(0, paper.rows - (hidesOwn ? 1 : 0)), ...(this.pinned ? [this.pinned] : [])]
     popped.forEach((row, i) => row.pop(i))
     if (!prefersReducedMotion()) pulseFeel(this.scene, [this.fish], CHAMPIONSHIP_LOOK.fish.scale)
   }
@@ -149,12 +149,16 @@ export class ChampionshipSheet {
         own,
         placeWidth: CHAMPIONSHIP_LOOK.placeWidth,
       },
-      this.width,
+      this.rowWidth,
     )
   }
 
   private get width(): number {
     return this.sheet.paperWidth - BAG_SHEET.padding * 2
+  }
+
+  private get rowWidth(): number {
+    return this.width - CHAMPIONSHIP_LOOK.rowsShort
   }
 
   private get allRows(): RankingRow[] {
@@ -190,19 +194,21 @@ export class ChampionshipSheet {
     this.layoutRows()
   }
 
-  /** The rows of the window, and the reader's own at the foot while the window does not show it. */
+  /** The rows of the window; the reader's own takes the place of the last one until the list comes down to it. */
   private layoutRows(): void {
     const { x: left, y: top } = this.listAt
     const { visible } = this.window
     const { start } = this.scroll
-    const isShown = (i: number) => i >= start && i < start + visible
-    this.rows.forEach((row, i) => row.place(left, top + (i - start) * ROW_STEP, this.alpha, isShown(i)))
+    const isBelow = !!this.pinned && (this.ownIndex < 0 || this.ownIndex >= start + visible)
+    const shown = visible - (isBelow && this.ownIndex >= 0 ? 1 : 0)
+    this.rows.forEach((row, i) =>
+      row.place(left, top + (i - start) * ROW_STEP, this.alpha, i >= start && i < start + shown),
+    )
     if (!this.pinned) return
     const { pinLine } = CHAMPIONSHIP_LOOK
-    const lineTop = top + visible * ROW_STEP - RANKING_ROW.gap + pinLine.gap
-    const isPinned = !isShown(this.ownIndex)
-    this.pinLine.setPosition(left, lineTop).setSize(this.width, pinLine.height).setVisible(isPinned)
-    this.pinned.place(left, lineTop + pinLine.gap, this.alpha, isPinned)
+    const lineTop = top + shown * ROW_STEP - RANKING_ROW.gap + pinLine.gap
+    this.pinLine.setPosition(left, lineTop).setSize(this.rowWidth, pinLine.height).setVisible(isBelow)
+    this.pinned.place(left, lineTop + pinLine.gap, this.alpha, isBelow)
   }
 
   private clear(): void {
