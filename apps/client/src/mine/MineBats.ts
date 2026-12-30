@@ -5,9 +5,6 @@ import { SOUND } from '../constants/audio'
 import { DEPTH } from '../constants/depth'
 import { BAT_PATHS, ROOST } from '../constants/mineBats'
 import { prefersReducedMotion } from '../ui/kit/feel'
-import type { LightShare } from '../world/lightShare'
-import type { WorldLighting } from '../world/WorldLighting'
-import { batTint } from './batLight'
 import { batCount, batPose, stirsRoost } from './batFlight'
 
 interface Bat {
@@ -17,18 +14,15 @@ interface Bat {
   shadow: Phaser.GameObjects.Image
 }
 
-/** A purely visual roost. No physics, input, map blockers or network state. */
+/** A purely visual roost. No physics, input, map blockers or network state. The mine's light falls on the bats as on any piece. */
 export class MineBats {
   private readonly bats: Bat[] = []
   private readonly wall = tileToWorld(ROOST.tile.x, ROOST.tile.y, vec2())
   private elapsed = -1
-  /** Reused for every bat so a frame allocates nothing. */
-  private readonly light: LightShare = { r: 0, g: 0, b: 0 }
 
   constructor(
     scene: Phaser.Scene,
     floor: number,
-    private readonly lighting: Pick<WorldLighting, 'lightAt'>,
     private readonly play: (id: string) => void,
   ) {
     const count = batCount(floor)
@@ -36,12 +30,14 @@ export class MineBats {
     const albino = Math.random() < ROOST.albinoChance ? Math.floor(Math.random() * count) : -1
     for (const [i, path] of BAT_PATHS.slice(0, count).entries()) {
       const prefix = i === albino ? ROOST.palePrefix : ROOST.prefix
-      const picture = () => scene.add.image(0, 0, PIECES_ATLAS_KEY, prefix + ROOST.sleepFrame).setLighting(false)
+      const picture = () => scene.add.image(0, 0, PIECES_ATLAS_KEY, prefix + ROOST.sleepFrame)
       const shadow = picture()
+        .setLighting(false)
         .setTintMode(Phaser.TintModes.FILL)
         .setTint(ROOST.shadow)
         .setDepth(ROOST.depth - 1)
       const body = picture().setDepth(ROOST.depth)
+      if (i === albino) body.setTint(ROOST.paleTint)
       const bat = { path, prefix, shadow, body }
       this.draw(bat)
       this.bats.push(bat)
@@ -52,24 +48,16 @@ export class MineBats {
     if (this.bats.length && this.elapsed < 0 && stirsRoost(at, ROOST.breakTiles)) this.wake()
   }
 
-  /** Once a frame, after the light was worked out. */
   update(deltaMs: number, player: Vec2): void {
     if (!this.bats.length) return
     if (this.elapsed < 0) {
-      if (!stirsRoost(player, ROOST.approachTiles)) return this.lightUp()
+      if (!stirsRoost(player, ROOST.approachTiles)) return
       this.wake()
     }
     this.elapsed += deltaMs
     for (let i = this.bats.length - 1; i >= 0; i--) {
       const bat = this.bats[i]!
       if (!this.draw(bat)) this.remove(i)
-    }
-    this.lightUp()
-  }
-
-  private lightUp(): void {
-    for (const { body, prefix } of this.bats) {
-      body.setTint(batTint(this.lighting.lightAt(body.x, body.y, this.light), prefix === ROOST.palePrefix))
     }
   }
 

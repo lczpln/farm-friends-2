@@ -1,5 +1,5 @@
 import { atDensity } from '@ff2/shared'
-import { LIGHT_MAP_DEPTH, NIGHT_EFFECT_OVER_MAP } from './lighting'
+import { DEPTH } from './depth'
 
 /** The slate ridge just over the deep galleries' first torch. Relative offsets in design pixels. */
 export const ROOST = {
@@ -14,8 +14,7 @@ export const ROOST = {
   shadow: 0x080613,
   shadowOffset: atDensity(2),
   shadowDrop: atDensity(27),
-  /** Over the light map: the bats take the light their own way (BAT_LIGHT), or a torch would turn them salmon. */
-  depth: LIGHT_MAP_DEPTH + NIGHT_EFFECT_OVER_MAP,
+  depth: DEPTH.flyers,
   alertMs: 205,
   releaseFrameMs: 67,
   release: ['solta', 'salto', 'mergulho', 'ergue'],
@@ -27,21 +26,8 @@ export const ROOST = {
   alertFrame: 'alerta',
   prefix: 'morcego_',
   palePrefix: 'morcego_albino-',
-} as const
-
-/**
- * How the mine's light falls on a bat (critic 2026-12-30: a lilac bat under a warm light, never a pink one, and still
- * found asleep in the dark).
- */
-export const BAT_LIGHT = {
-  /** How much brighter than the stone round it a bat reads. */
-  gain: 1.1,
-  /** The most light it takes, as a share of its own drawn brightness. */
-  cap: 0.82,
-  /** How much of the light's colour it takes; the rest falls as plain brightness. */
-  colourShare: 0.35,
-  /** The rare white one is drawn cream: less light, and cooler, keeps it white in the dark and off the torch's glare. */
-  pale: { r: 0.62, g: 0.77, b: 0.93 },
+  /** The rare white one is drawn cream: cooled, it reads white in the mine's light. */
+  paleTint: 0xaad4ff,
 } as const
 
 /** Perches and the narrow seams between the slabs. Each swoop banks back to the wall on a different arc. */
