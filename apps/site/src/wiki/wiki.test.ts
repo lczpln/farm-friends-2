@@ -478,7 +478,10 @@ describe('smart search', () => {
 
   it('answers a question with the best lines only, and a name or a "quais" with all of them', () => {
     const page = buildIndex(CROPS.map(({ id }) => ({ title: 'Culturas', text: `Semente ${id}` })))
-    expect(searchIndex(page, 'onde compro semente').scores.size).toBe(QUESTION_ANSWERS)
+    const question = searchIndex(page, 'onde compro semente')
+    expect(question).toMatchObject({ isCut: true })
+    expect(question.scores.size).toBe(QUESTION_ANSWERS)
+    expect(searchIndex(page, 'semente')).toMatchObject({ isCut: false })
     expect(searchIndex(page, 'semente').scores.size).toBe(CROPS.length)
     expect(searchIndex(page, 'quais sementes existem').scores.size).toBe(CROPS.length)
   })

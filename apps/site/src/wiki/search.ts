@@ -57,6 +57,8 @@ export interface PageAnswer {
   shown?: number
   corrected?: string
   closest?: boolean
+  /** Only the best ones show: there were more. */
+  isCut?: boolean
   /** Every section, the ones that answer best first; page order when nothing is being searched. */
   order: HTMLElement[]
 }
@@ -102,7 +104,7 @@ export function bindSearch(sections: readonly HTMLElement[]): PageSearch {
   function apply(query: string): PageAnswer {
     const searching = askedWords(query).length > 0
     document.body.classList.toggle('buscando', searching)
-    const { scores, corrected, closest, isQuestion } = searchIndex(index, query)
+    const { scores, corrected, closest, isQuestion, isCut } = searchIndex(index, query)
     const best = new Map<HTMLElement, number>()
     const bestIn = new Map<Element, number>()
     items.forEach(({ element, section }, number) => {
@@ -132,7 +134,7 @@ export function bindSearch(sections: readonly HTMLElement[]): PageSearch {
     const value = (section: HTMLElement): number =>
       (best.get(section) ?? 0) * (named.scores.has(pageOrder.indexOf(section)) ? bonus : 1)
     const order = [...pageOrder].sort((a, b) => value(b) - value(a))
-    return { shown: scores.size, corrected, closest, order }
+    return { shown: scores.size, corrected, closest, isCut, order }
   }
   return { apply }
 }

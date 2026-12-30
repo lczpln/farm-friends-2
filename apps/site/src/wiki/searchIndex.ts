@@ -276,6 +276,8 @@ export interface SearchAnswer {
   corrected?: string
   /** Asked as a question, not just the name of a thing. */
   isQuestion: boolean
+  /** More entries answer than the ones to show. */
+  isCut: boolean
   /** No entry has everything that was asked: these are the closest ones. */
   closest: boolean
 }
@@ -420,6 +422,7 @@ export function searchIndex(index: SearchIndex, query: string): SearchAnswer {
     scores: new Map(shown.map(({ number, value }) => [number, value])),
     corrected: fixed ? written : undefined,
     isQuestion,
+    isCut: shown.length < worthy.length,
     closest: shown.length > 0 && !shown.some(({ answered }) => answered * known >= enough),
   }
 }

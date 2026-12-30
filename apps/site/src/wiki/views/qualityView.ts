@@ -18,7 +18,7 @@ import { multiplier, percent } from '../format'
 import { FRIENDS, GUIDE_SECTION } from '../guideTexts'
 import { ANCHOR, PRICED_GROUP, itemId } from '../itemLinks'
 import { NUMBERS_TITLE, QUALITY, SECTION_TEXT } from '../texts'
-import { chip } from './materials'
+import { chip, jumps } from './materials'
 import { bullets, heading3, paper, seeAlso, table, wikiSection } from './section'
 
 /** Where to see the price of each thing with every number of stars. */
@@ -83,7 +83,7 @@ export function qualitySection(): HTMLElement {
       el('p', {}, SECTION_TEXT.estrelas.intro),
       el('div', { class: 'wk-estrelas' }, ...boxes),
       heading3(QUALITY.pricesTitle),
-      el('div', { class: 'wk-chips' }, ...PRICED),
+      jumps(...PRICED),
     ),
     paper(
       heading3(QUALITY.how, 'broto'),

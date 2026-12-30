@@ -1,6 +1,6 @@
 /** "Como começar": the first day, the controls, daily routine and mobile notifications. */
 import { HARVEST_ALERT, MAX_WAITING_CHORES, STARTING_REIS } from '@ff2/shared'
-import { SECTION } from '../constants'
+import { SEARCH_ATTR, SECTION } from '../constants'
 import { el } from '../dom'
 import { duration, listed, number, reis } from '../format'
 import { GUIDE_SECTION, START } from '../guideTexts'
@@ -58,7 +58,7 @@ export function startSection(): HTMLElement {
     ),
     paper(
       heading3(START.alertsTitle, 'sino', ANCHOR.notifications),
-      bullets([alerts.enable], alerts.search),
+      el('p', { [SEARCH_ATTR.extra]: alerts.search }, alerts.enable),
       el('p', {}, alerts.whatLead),
       bullets(Object.values(alerts.what), alerts.search),
       note(

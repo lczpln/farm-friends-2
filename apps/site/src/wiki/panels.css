@@ -161,7 +161,8 @@
 .wk-papel h3:before {
   content: '';
   position: absolute;
-  right: 0;
+  /* Turned, its corner passes its own box: this keeps it inside the heading. */
+  right: 2px;
   width: 7px;
   height: 7px;
   background: #c5853c;
@@ -265,6 +266,44 @@
   }
   #xp-rolar {
     max-height: max(145px, min(585px, calc(100dvh - var(--toolbar) - 108px)));
+  }
+}
+
+/* Buttons to the parts of a long subject: the subjects' own wood, smaller. */
+.wk-atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px 12px;
+  padding: 3px 2px 7px;
+}
+.wk-atalhos .wk-chip {
+  min-height: 40px;
+  padding: 2px 12px 2px 6px;
+  gap: 6px;
+  color: #361b10;
+  text-shadow: 0 1px #fff3bc;
+  background: #ffd795;
+  border: 2px solid #e6953a;
+  box-shadow:
+    inset 0 2px #fff1ac,
+    0 0 0 2px #431d0a,
+    0 4px #994b19,
+    0 4px 0 2px #431d0a;
+  -webkit-tap-highlight-color: transparent;
+}
+.wk-atalhos .wk-chip:active {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 2px #fff1ac,
+    0 0 0 2px #431d0a;
+}
+/* The note under a list stands apart from its last line. */
+.wk-pontos + .wk-nota {
+  margin-top: 12px;
+}
+@media (max-width: 879px) {
+  .wk-atalhos .wk-chip {
+    min-height: 44px;
   }
 }
 

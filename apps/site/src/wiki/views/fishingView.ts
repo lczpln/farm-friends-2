@@ -1,13 +1,12 @@
 /** "Pesca": the fish, rods, spots and baits, from the fishing catalogue. */
 import { VILLAGE_OPEN_MINUTE } from '@ff2/shared'
 import { SECTION } from '../constants'
-import { el } from '../dom'
 import { hourOf, number, percent, reis, unbroken } from '../format'
 import { GUIDE_SECTION, RARES } from '../guideTexts'
 import { ANCHOR, PRICED_GROUP, itemId } from '../itemLinks'
 import { baitRows, fishRows, fishingFacts, rodRows, spotRows } from '../model/fishing'
 import { FISHING, SALE, SECTION_TEXT } from '../texts'
-import { chip, named, namedInline } from './materials'
+import { chip, jumps, named, namedInline } from './materials'
 import { bullets, heading3, note, paper, seeAlso, table, wikiSection } from './section'
 import { starCells, starHead } from './starPrices'
 
@@ -44,9 +43,7 @@ export function fishingSection(): HTMLElement {
     SECTION_TEXT.pesca.title,
     SECTION_TEXT.pesca.icon,
     paper(
-      el(
-        'div',
-        { class: 'wk-chips' },
+      jumps(
         chip(SECTION_TEXT.pesca.icon, FISHING.fishTitle, PRICED_GROUP.fish),
         chip('mapa', FISHING.spotsTitle),
         chip('ferramenta-vara', FISHING.rodsTitle, ANCHOR.rods),

@@ -15,6 +15,7 @@ export const PAGE = {
   clear: 'Limpar busca',
   nothing: 'Não encontrei nada com isso. Tente outra palavra.',
   results: (count: number): string => (count === 1 ? `${count} resultado` : `${count} resultados`),
+  best: (count: number): string => `As ${count} melhores respostas`,
   closest: 'Não achei tudo o que você procurou. Veja o que é mais parecido:',
   corrected: (words: string): string => `Mostrando resultados para “${words}”.`,
   indexLabel: 'Seções',
@@ -183,7 +184,7 @@ export const WATER_LABEL: Record<WaterNeed, string> = {
 export const WATERING = {
   title: 'Rega',
   intro: (floor: string, max: string): string =>
-    `Regue uma vez por dia para a planta continuar crescendo. A água dura pelo menos ${floor} e pode chegar a ${max} em dias frescos e úmidos. Planta com sede não morre: ela apenas pausa o crescimento até ser regada.`,
+    `Planta com sede não morre: ela apenas pausa o crescimento até ser regada. Regue uma vez por dia para ela continuar crescendo. A água dura pelo menos ${floor} e pode chegar a ${max} em dias frescos e úmidos.`,
   note: (share: string): string =>
     `Você já pode regar de novo quando sobrar menos de ${share} de água. Com o regador na mão, um contorno claro destaca os canteiros que aceitam água.`,
 } as const
