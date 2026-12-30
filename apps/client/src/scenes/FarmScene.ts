@@ -178,8 +178,8 @@ import { XpTally } from '../farm/XpTally'
 import { NPC_TALK_OVER_BAG } from '../constants/village'
 import { OthersFishing } from '../fishing/OthersFishing'
 import { FishingLesson } from '../fishing/FishingLesson'
-import { FISHING_STATE, FishingSpot, type FishingState } from '../fishing/FishingSpot'
-import { CHARACTER_CYCLE } from '../constants/character'
+import { FishingSpot } from '../fishing/FishingSpot'
+import { RodInHand } from '../fishing/RodInHand'
 import { CHEST } from '../constants/chest'
 import { ROD } from '../constants/fishing'
 import { StepDust } from '../farm/StepDust'
@@ -288,6 +288,7 @@ export class FarmScene extends Phaser.Scene {
   private look!: FarmWorldLook
   /** Fishing at the pond; only on one's own farm. */
   private fishing: FishingSpot | undefined
+  private rod!: RodInHand
   private othersFishing: OthersFishing | undefined
   /** The well's piece, which squashes when the can is filled. */
   private well: Phaser.GameObjects.Image | undefined
@@ -953,6 +954,12 @@ export class FarmScene extends Phaser.Scene {
           )
         : undefined
     this.ui.audio.load([SOUND.bobberSplash])
+    this.rod = new RodInHand({
+      map: this.map,
+      doc: () => this.store.doc,
+      player: this.player,
+      chip: this.ui.chip,
+    })
     this.fishing = new FishingSpot(this, session, this.ui.toast, {
       lesson,
       closePanels: () => {
@@ -961,7 +968,7 @@ export class FarmScene extends Phaser.Scene {
       },
       spent: (energy, at) => this.feedback.emit('worked', { energy, screenX: at.x, screenY: at.y }),
       hooked: () => this.room && sendIfOpen(this.room, FARM_MSG.hooked),
-      rodReady: () => this.touch.holdRod(),
+      rodReady: () => this.rod.hold(),
       landed: (itemId, from) => {
         this.feedback.emit('harvested', { itemId, qty: 1, screenX: from.x, screenY: from.y })
       },
@@ -974,7 +981,7 @@ export class FarmScene extends Phaser.Scene {
       },
       xp: new XpTally(this.feedback),
       angler: {
-        pose: (state) => this.poseAngler(state),
+        pose: (state) => this.rod.pose(state),
         rodTip: () => this.player.pointOf(ROD.tipPoint),
       },
     })
@@ -1675,6 +1682,7 @@ export class FarmScene extends Phaser.Scene {
       chores,
       choreTaps: taps,
       fishing: this.fishing,
+      rod: this.rod,
       sites: this.sites,
       workFlow: this.workFlow,
       chip: this.ui.chip,
@@ -1819,7 +1827,7 @@ export class FarmScene extends Phaser.Scene {
     const fieldOrigin = fieldZoneOrigin(this.map)
     if (!fieldOrigin) return undefined
     // Ana only teaches the first cast. Keep Cedinho quiet through later casts and between them, too.
-    const fishing = () => this.fishing?.ownsTap || this.touch.rodHeld
+    const fishing = () => this.fishing?.ownsTap || this.rod.isHeld
     return new CedinhoTour({
       scene: this,
       store: this.store,
@@ -2066,17 +2074,6 @@ export class FarmScene extends Phaser.Scene {
   /** Whether this farm has water to fish in. */
   private get hasWater(): boolean {
     return this.map.zones.some((zone) => zone.kind === ZONE_KIND.water)
-  }
-
-  /** The farmer with the rod (#420): casts, holds it out, hauls while a fish fights, puts it away. */
-  private poseAngler(state: FishingState): void {
-    const player = this.player
-    if (state === FISHING_STATE.casting) {
-      this.ui.chip.hide()
-      player.startWorkThen(CHARACTER_CYCLE.cast, CHARACTER_CYCLE.fish)
-    } else if (state === FISHING_STATE.fighting) player.loopWork(CHARACTER_CYCLE.reel)
-    else if (state === FISHING_STATE.reeling) player.loopWork(CHARACTER_CYCLE.fish)
-    else if (state === FISHING_STATE.idle) player.endWork()
   }
 
   private step(deltaMs: number): void {

@@ -14,7 +14,6 @@ import {
   cropOfSeed,
   tileToWorld,
   WORKBENCH_FRAME,
-  rodOfDoc,
   isPointInPolygon,
   isRiverOpen,
   doorCentre,
@@ -67,6 +66,7 @@ import { isLockedOnVisit, lockedLineIsFishing, takesLuck, visitorPlotAction } fr
 import { FENCE_TARGET } from '../constants/fence'
 import type { Player } from '../entities/Player'
 import type { FishingSpot } from '../fishing/FishingSpot'
+import { rodLook, type RodInHand } from '../fishing/RodInHand'
 import type { CameraPan } from '../input/CameraPan'
 import type { ActionBubbles, ActionCounts, ActionExtras } from '../interaction/ActionBubbles'
 import { DoubleTap } from '../interaction/DoubleTap'
@@ -165,6 +165,8 @@ export interface FarmTouchParts {
   chores: FarmerChores
   choreTaps: ChoreTaps
   fishing: FishingSpot | undefined
+  /** The rod between casts. */
+  rod: RodInHand
   sites: FarmSites
   workFlow: FarmWorkFlow
   chip: ToolChip
@@ -318,10 +320,9 @@ export class FarmTouch {
     if (this.laysFence) return
     const cell = cellOf(tile.x, tile.y)
     if (!isInside && this.tapNumber(worldX, worldY, tile, over)) return
-    if (this.rodHeld) {
-      if (p.map.zones.some((zone) => zone.kind === ZONE_KIND.water && isPointInPolygon(tile.x, tile.y, zone.area))) {
-        p.sites.goFishing(vec2(tile.x, tile.y))
-      } else this.putToolAway()
+    if (p.rod.isHeld) {
+      if (p.rod.tapAt(tile) === 'cast') p.sites.goFishing(vec2(tile.x, tile.y))
+      else this.putToolAway()
       return
     }
     const painted = p.painter.tap(cell)
@@ -398,7 +399,7 @@ export class FarmTouch {
     if (isHolding && action && p.workFlow.worksCell(cellOf(tile.x, tile.y), action)) return false
     const numbered = p.choreTaps.numberAt(x, y, over)
     if (!numbered) return false
-    if (isHolding || this.rodHeld) this.putToolAway()
+    if (isHolding || p.rod.isHeld) this.putToolAway()
     this.openBubbles(numbered, cellOf(numbered.tile.x, numbered.tile.y))
     return true
   }
@@ -409,7 +410,7 @@ export class FarmTouch {
     if (p.playBlocked()) return
     if (p.fishing?.ownsTap) p.fishing.tap()
     else if (p.interior?.inside) p.interior.showDoor()
-    else if (!this.rodHeld) this.openNearest()
+    else if (!p.rod.isHeld) this.openNearest()
   }
 
   /**
@@ -684,16 +685,7 @@ export class FarmTouch {
     p.walker.stopFollowing()
     p.painter.done()
     this.lastAction = { target: BAG_TARGET, action: ACTION.fish, tile: vec2(p.player.position.x, p.player.position.y) }
-    this.holdRod()
-  }
-
-  get rodHeld(): boolean {
-    return this.lastAction?.action === ACTION.fish && this.parts.chip.isShown
-  }
-
-  /** After a catch or an escape the rod stays ready, without entering soil painting mode. */
-  holdRod(): void {
-    if (this.lastAction?.action === ACTION.fish) this.parts.chip.show(this.toolLook(this.lastAction))
+    p.rod.hold()
   }
 
   /** The chip for the tool in hand changed under the farmer (water used, seeds left): show it again. */
@@ -725,7 +717,7 @@ export class FarmTouch {
     const p = this.parts
     p.painter.done()
     p.fence()?.laying.drop()
-    if (this.rodHeld) p.walker.cancelArrival()
+    if (p.rod.isHeld) p.walker.cancelArrival()
     const tool = p.chip.putAway()
     p.area()?.hide()
     p.area()?.closeFan()
@@ -1153,10 +1145,7 @@ export class FarmTouch {
   /** The chip for the tool in hand: the can and its water, a seed and how many are left, or the hoe. */
   private toolLook(choice: ChosenAction): ToolLook {
     const doc = this.parts.store.doc
-    if (choice.action === ACTION.fish) {
-      const rod = rodOfDoc(doc)
-      return { iconId: rod.id === 'bambu' ? ACTION_ICONS.fish : `ferramenta-vara-${rod.id}` }
-    }
+    if (choice.action === ACTION.fish) return rodLook(doc)
     if (choice.action === ACTION.water) {
       const max = WATERING_CAN_CHARGES[doc.tools.tiers.regador] ?? WATERING_CAN_CHARGES[0]!
       return {

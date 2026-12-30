@@ -134,8 +134,8 @@ export class FarmDebugView {
   }
 
   get toolInHand(): ActionId | undefined {
-    const { painter, touch } = this.parts()
-    if (touch.rodHeld) return ACTION.fish
+    const { painter, chip } = this.parts()
+    if (chip.holdsRod) return ACTION.fish
     return painter.isHolding ? painter.action : undefined
   }
 

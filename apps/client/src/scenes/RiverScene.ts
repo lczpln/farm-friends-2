@@ -19,6 +19,7 @@ import {
   needsFishingLesson,
   doorAt,
   doorCentre,
+  isRodItem,
   FARM_COMMAND,
   FARM_MSG,
   tileToWorld,
@@ -81,14 +82,15 @@ import { sendIfOpen } from '../net/sendIfOpen'
 import { requestTravel } from '../net/requestTravel'
 import { waitForDoc } from '../net/roomLoad'
 import { GameClock } from '../state/GameClock'
+import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
 import { clinicCyclesOf, RemoteFarmers, riverCyclesOf } from '../net/RemoteFarmers'
 import { showPlaceSign } from '../ui/PlaceSign'
-import { CHARACTER_CYCLE } from '../constants/character'
 import { ROD } from '../constants/fishing'
 import { XpTally } from '../farm/XpTally'
 import { FishingLesson } from '../fishing/FishingLesson'
-import { FISHING_STATE, FishingSpot, type FishingState } from '../fishing/FishingSpot'
+import { FishingSpot } from '../fishing/FishingSpot'
+import { RodInHand } from '../fishing/RodInHand'
 import { goFishing } from '../fishing/goFishing'
 import { bobberSpot, fishingStand } from '../fishing/fishingStand'
 import { OthersFishing } from '../fishing/OthersFishing'
@@ -96,6 +98,7 @@ import { RiverSession } from '../net/RiverSession'
 import { HomePin } from '../trail/HomePin'
 import { BagPanel } from '../ui/BagPanel'
 import { FarmHud } from '../ui/FarmHud'
+import { ToolChip } from '../ui/hud/ToolChip'
 import { FarmerPin } from '../ui/FarmerPin'
 
 import { GiftFlow } from '../ui/friends/GiftFlow'
@@ -186,6 +189,9 @@ export class RiverScene extends Phaser.Scene {
   private voice!: SceneVoice
   private session!: RiverSession
   private fishing!: FishingSpot
+  private chip!: ToolChip
+  private rod!: RodInHand
+  private feedback!: GameFeedback
   private othersFishing!: OthersFishing
   /** Set once the room let the player through a door: its closing is then expected. */
   private meals?: MealTime
@@ -412,6 +418,8 @@ export class RiverScene extends Phaser.Scene {
       ...(clinic ? [ORDER_VOICE.wilso.id, SOUND.doorClose, SOUND.coin, ...ACUPUNCTURE_SOUNDS] : []),
       ...(marsh ? [SOUND.harvest, 'canto_sapo'] : []),
       SOUND.bobberSplash,
+      SOUND.toolTaken,
+      SOUND.toolStowed,
       ...WeatherSounds.soundIds(),
     ])
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
@@ -522,7 +530,7 @@ export class RiverScene extends Phaser.Scene {
     this.farmerPin = new FarmerPin(
       this,
       this.player.sprite,
-      () => ({ top: this.hud.bottom, bottom: this.voice.top }),
+      () => ({ top: this.hud.bottom, bottom: this.bottomTop }),
       () => {
         this.audio.play(SOUND.tap)
         walker.recentre()
@@ -537,6 +545,9 @@ export class RiverScene extends Phaser.Scene {
       toast: this.toast,
       audio: this.audio,
     })
+    this.feedback = feedback
+    this.chip = new ToolChip(this, () => this.putRodAway())
+    this.rod = new RodInHand({ map: this.map, doc: () => this.store.doc, player: this.player, chip: this.chip })
     const lesson =
       needsFishingLesson(this.store.doc) && this.map.zones.some((zone) => zone.kind === ZONE_KIND.water)
         ? new FishingLesson(
@@ -554,7 +565,7 @@ export class RiverScene extends Phaser.Scene {
       },
       spent: (energy, at) => feedback.emit('worked', { energy, screenX: at.x, screenY: at.y }),
       hooked: () => sendIfOpen(room, FARM_MSG.hooked),
-      rodReady: () => undefined,
+      rodReady: () => this.rod.hold(),
       landed: (itemId, from) => {
         feedback.emit('harvested', { itemId, qty: 1, screenX: from.x, screenY: from.y })
       },
@@ -567,7 +578,7 @@ export class RiverScene extends Phaser.Scene {
       },
       xp: new XpTally(feedback),
       angler: {
-        pose: (state) => this.poseAngler(state),
+        pose: (state) => this.rod.pose(state),
         rodTip: () => this.player.pointOf(ROD.tipPoint),
       },
     })
@@ -589,7 +600,7 @@ export class RiverScene extends Phaser.Scene {
         this,
         foot,
         this.farmerPin,
-        () => ({ top: this.hud.bottom, bottom: this.voice.top }),
+        () => ({ top: this.hud.bottom, bottom: this.bottomTop }),
         () => {
           this.audio.play(SOUND.tap)
           walker.lookAt(foot.x, foot.y)
@@ -610,7 +621,7 @@ export class RiverScene extends Phaser.Scene {
         reporter: this.reporter,
         water: this.water,
         pins: [this.farmerPin, this.homePin],
-        band: () => ({ top: this.hud.bottom, bottom: this.voice.top }),
+        band: () => ({ top: this.hud.bottom, bottom: this.bottomTop }),
         feedback,
         space,
         close: () => {
@@ -618,6 +629,7 @@ export class RiverScene extends Phaser.Scene {
           this.hud.closeMenu()
           this.bubbles.close()
           this.fishing.cancel()
+          this.chip.hide()
           this.toast.hide()
         },
         rescue: () => {
@@ -679,6 +691,7 @@ export class RiverScene extends Phaser.Scene {
           bank: bank ? { u: bank.x, v: bank.y } : null,
           msToTarget: this.fishing.msToTarget(),
           catchText: this.fishing.catchText,
+          rodHeld: this.rod.isHeld,
           others: this.othersFishing.shown,
         }
       },
@@ -754,6 +767,7 @@ export class RiverScene extends Phaser.Scene {
     return over.some(
       (o) =>
         this.bubbles.owns(o) ||
+        this.chip.owns(o) ||
         this.hud.owns(o) ||
         this.bag.owns(o) ||
         this.gifts.owns(o) ||
@@ -788,18 +802,23 @@ export class RiverScene extends Phaser.Scene {
     }
     const tile = worldToTile(worldX, worldY, vec2())
     if (this.place === 'rio' && (tile.x < 1 || tile.y < 1) && !doorAt(this.map, tile)) return
+    const onPath = this.approach?.at(tile, worldX, worldY)
+    if (this.rod.isHeld) {
+      // The stones and planks over the water are for walking, not for the line.
+      if (!onPath && this.rod.tapAt(tile) === 'cast') this.goFish(tile)
+      else this.putRodAway()
+      return
+    }
     const target =
       this.clinic && doorAt(this.map, tile)
         ? this.clinic.exit()
-        : (this.clinic?.care?.among(over) ??
-          this.approach?.at(tile, worldX, worldY) ??
-          this.interactions.at(tile, over))
+        : (this.clinic?.care?.among(over) ?? onPath ?? this.interactions.at(tile, over))
     if (!target) return
     this.showBubbles(target)
   }
 
   private openNearest(): void {
-    if (this.blocked || this.meals?.isEating) return
+    if (this.blocked || this.meals?.isEating || this.rod.isHeld) return
     const near = this.approach?.nearest() ?? this.interactions.nearest(this.player.position)
     const target =
       this.clinic && near && doorAt(this.map, near.tile)
@@ -825,37 +844,50 @@ export class RiverScene extends Phaser.Scene {
     else if (choice.action === ACTION.gather && choice.pieceId !== undefined) this.approach?.gather(choice.pieceId)
     else if (choice.action === ACTION.travel || choice.action === ACTION.enter)
       this.goThrough(doorOfTarget(this.map, choice.target))
-    else if (choice.action === ACTION.fish) {
-      const walker = this.walker
-      if (!walker) return
-      walker.follow()
-      goFishing(
-        {
-          map: this.map,
-          player: this.player,
-          fishing: this.fishing,
-          denied: () => this.audio.play(SOUND.denied),
-          walkTo: (u, v, onArrival) => walker.walkTo(u, v, onArrival),
-          onFoot: (place, run) => (this.horses ? this.horses.onFoot(place, run) : run()),
-        },
-        choice.tile,
-      )
-    }
+    else if (choice.action === ACTION.fish) this.goFish(choice.tile)
+  }
+
+  /** Goes to the bank by the tapped water and casts, from a bubble or with the rod already in hand. */
+  private goFish(tapped: Vec2): void {
+    const walker = this.walker
+    if (!walker) return
+    walker.follow()
+    goFishing(
+      {
+        map: this.map,
+        player: this.player,
+        fishing: this.fishing,
+        denied: () => this.audio.play(SOUND.denied),
+        walkTo: (u, v, onArrival) => walker.walkTo(u, v, onArrival),
+        onFoot: (place, run) => (this.horses ? this.horses.onFoot(place, run) : run()),
+      },
+      vec2(tapped.x, tapped.y),
+    )
+  }
+
+  /** The rod back into the Bolsa: its check, or a tap off the water. */
+  private putRodAway(): void {
+    this.walker?.cancelArrival()
+    const rod = this.chip.putAway()
+    if (rod) this.feedback.emit('toolStowed', { iconId: rod.iconId, screenX: rod.x, screenY: rod.y })
+  }
+
+  /** Where the interface at the bottom of the screen begins: what floats over the world keeps above it. */
+  private get bottomTop(): number {
+    return Math.min(this.voice.top, this.chip.top ?? Infinity)
   }
 
   /** Changes the rod or the bait on the bank: the prediction shows it at once and the room confirms. */
   private equipGear(itemId: string): void {
     const { refusal } = this.session.run({ type: FARM_COMMAND.equipFishingGear, itemId })
+    if (!refusal && isRodItem(itemId)) {
+      this.bag.close()
+      this.bubbles.close()
+      this.rod.hold()
+    }
     tellGear({ store: this.store, bag: this.bag, toast: this.toast, audio: this.audio }, itemId, !!refusal)
   }
 
-  private poseAngler(state: FishingState): void {
-    const player = this.player
-    if (state === FISHING_STATE.casting) player.startWorkThen(CHARACTER_CYCLE.cast, CHARACTER_CYCLE.fish)
-    else if (state === FISHING_STATE.fighting) player.loopWork(CHARACTER_CYCLE.reel)
-    else if (state === FISHING_STATE.reeling) player.loopWork(CHARACTER_CYCLE.fish)
-    else if (state === FISHING_STATE.idle) player.endWork()
-  }
   /** What is asked next is judged where the farmer stands now. */
   private reportPosition() {
     this.reporter.tell(this.player.position, this.player.facing)

@@ -186,6 +186,8 @@ export interface RiverFishingDebug {
   bank: { u: number; v: number } | null
   msToTarget: number | null
   catchText: string | null
+  /** Whether the rod is in hand between casts. */
+  rodHeld: boolean
   /** What the other anglers' lines are doing now, and the words over what they landed. */
   others: { phases: CastPhase[]; catches: string[] }
 }
