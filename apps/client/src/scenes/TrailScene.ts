@@ -409,6 +409,7 @@ export class TrailScene extends Phaser.Scene {
       bag: () => this.bag,
       doc: () => this.store.doc,
       now: () => this.store.now(),
+      hud: () => this.hud,
       toast: () => this.toast,
       play: (id) => this.audio.play(id),
     })

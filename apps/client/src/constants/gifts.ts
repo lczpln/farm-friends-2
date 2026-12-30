@@ -1,4 +1,5 @@
 import { atDensity, GIFT_REFUSAL, type GiftRefusal } from '@ff2/shared'
+import { MENU_LAYER } from './hud'
 import { PAPER_INK } from './ui'
 
 /** Gifts between friends (#195): the Bolsa opens on its own tab, a paper over it picks how many and sends. */
@@ -76,6 +77,8 @@ export const GIFT_FEEL = {
   offTop: atDensity(24),
   flyMs: 520,
   arc: atDensity(28),
+  /** Over the friends sheet, which comes back meanwhile (added to UI_DEPTH). */
+  depth: MENU_LAYER.closeIcon + 2,
 } as const
 
 export const GIFT_OPEN = {

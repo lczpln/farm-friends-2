@@ -5,6 +5,7 @@ import { BUTTON_FONT_KEY } from '../../constants/entry'
 import { CARPENTRY_SCENE, FRIENDS_SCENE, MENU_SCENE } from '../../constants/entryArt'
 import { FRIENDS_ICON, FRIENDS_MOTION, FRIENDS_REFRESH_MS, FRIENDS_SHEET, FRIENDS_TEXT } from '../../constants/friends'
 import { LIST_THUMB, MENU, MENU_LAYER } from '../../constants/hud'
+import { TRADE_FEEL } from '../../constants/shop'
 import { FEEL, UI_DEPTH } from '../../constants/ui'
 import type { FriendBook } from '../../state/FriendBook'
 import { pressFeel } from '../kit/feel'
@@ -76,6 +77,9 @@ export class FriendsSheet {
   private readonly unfriendPaper: UnfriendPaper
   /** The gift units left as last shown: a change (a gift sent, midnight) lays the sheet out again. */
   private shownLeft: number = GIFT.perSenderDay
+  /** What the gift just sent leaves for today, until the sheet goes. */
+  private leftAfterGift = Infinity
+  private shieldTimer: Phaser.Time.TimerEvent | undefined
   /** Where the list's window is on the screen, from the last layout. */
   private window = { left: 0, top: 0, width: 0, height: 0 }
 
@@ -172,7 +176,7 @@ export class FriendsSheet {
   }
 
   get isSettled(): boolean {
-    return this.sheet.isSettled
+    return this.sheet.isSettled && !this.shieldTimer
   }
 
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
@@ -188,11 +192,28 @@ export class FriendsSheet {
 
   /** Slides in from the right in the menu's place, and asks the server for the list again. */
   open(anchor: FriendsSheetAnchor): void {
-    this.anchor = anchor
     this.scroll = 0
+    this.slideIn(anchor)
+    this.popLinesIn()
+    this.play(SOUND.open)
+  }
+
+  /**
+   * Back from the Bolsa after a gift: the list stands where it was scrolled to, and the gift's own sound is enough. The
+   * meter counts the gift at once (`giftsLeft` units may still go), even when the room's doc is late. A second tap
+   * meant for Enviar does nothing here.
+   */
+  comeBack(anchor: FriendsSheetAnchor, giftsLeft: number): void {
+    this.leftAfterGift = giftsLeft
+    this.slideIn(anchor)
+    this.coverWithShield()
+    this.shieldTimer = this.scene.time.delayedCall(TRADE_FEEL.doubleTapMs, () => this.uncover())
+  }
+
+  private slideIn(anchor: FriendsSheetAnchor): void {
+    this.anchor = anchor
     this.showQuota()
     this.showList(this.book.list, false)
-    this.popLinesIn()
     this.field = new TextField(
       this.scene,
       0,
@@ -206,7 +227,6 @@ export class FriendsSheet {
     this.stopWatching = this.book.watch((list) => this.showList(list, true))
     this.setContentVisible(true)
     this.sheet.slideIn({ x: anchor.left, y: anchor.top }, 1)
-    this.play(SOUND.open)
     void this.book.refresh()
     this.refresher?.remove()
     this.refresher = this.scene.time.addEvent({
@@ -256,7 +276,7 @@ export class FriendsSheet {
   /** Presentear: the sheet closes and the scene opens the Bolsa for the friend's gift. */
   private gift(name: string): void {
     if (!this.sheet.isOpen) return
-    if (this.giftsLeft() <= 0) return this.refused(GIFT_TEXT.noneLeft)
+    if (this.unitsLeft() <= 0) return this.refused(GIFT_TEXT.noneLeft)
     this.play(SOUND.tap)
     this.sheet.hide()
     this.onClosed()
@@ -424,7 +444,7 @@ export class FriendsSheet {
             refuse: (name) => void this.answer(name, false),
             gift: (name) => this.gift(name),
             unfriend: (name) => this.askUnfriend(name),
-            canGift: () => this.giftsLeft() > 0,
+            canGift: () => this.unitsLeft() > 0,
             explainTheft: (name) => this.explainTheft(name),
             moved: () => (this.dirty = true),
           },
@@ -456,6 +476,8 @@ export class FriendsSheet {
 
   private cleared(): void {
     this.endDrag()
+    this.uncover()
+    this.leftAfterGift = Infinity
     this.unfriendPaper.hide()
     this.thumb.setVisible(false)
     this.stopWatching?.()
@@ -478,13 +500,17 @@ export class FriendsSheet {
     this.quota.setVisible(visible)
   }
 
+  private unitsLeft(): number {
+    return Math.min(this.giftsLeft(), this.leftAfterGift)
+  }
+
   private showQuota(): void {
-    this.shownLeft = this.giftsLeft()
+    this.shownLeft = this.unitsLeft()
     this.quota.set(Math.max(0, GIFT.perSenderDay - this.shownLeft))
   }
 
   private relayoutIfMoved(): void {
-    if (this.sheet.isOpen && this.giftsLeft() !== this.shownLeft) {
+    if (this.sheet.isOpen && this.unitsLeft() !== this.shownLeft) {
       this.showQuota()
       this.quota.setVisible(true)
       this.dirty = true
@@ -523,12 +549,23 @@ export class FriendsSheet {
   private onDrag(pointer: Phaser.Input.Pointer): void {
     if (this.drag?.pointer !== pointer || !pointer.isDown) return
     if (!this.shield.visible && pointer.getDistance() < FRIENDS_MOTION.dragSlop) return
+    this.coverWithShield()
+    this.scrollTo(this.drag.startIndex + Math.round((pointer.downY - pointer.y) / FRIENDS_SHEET.friendLine))
+  }
+
+  /** Takes every tap on the screen. */
+  private coverWithShield(): void {
     const { width, height } = this.scene.scale
     this.shield
       .setPosition(width / 2, height / 2)
       .setSize(width, height)
       .setVisible(true)
-    this.scrollTo(this.drag.startIndex + Math.round((pointer.downY - pointer.y) / FRIENDS_SHEET.friendLine))
+  }
+
+  private uncover(): void {
+    this.shieldTimer?.remove()
+    this.shieldTimer = undefined
+    this.shield.setVisible(false)
   }
 
   private endDrag(pointer?: Phaser.Input.Pointer): void {
