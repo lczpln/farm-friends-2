@@ -476,6 +476,7 @@ export class TrailScene extends Phaser.Scene {
     })
     this.map.pieces.forEach((piece, index) => this.stalls.add(piece, pieceImages[index]!, this.gates))
     this.voice = new SceneVoice(this, {
+      playerId: this.store.doc.id,
       room,
       farmers: this.remote,
       hud: this.hud,

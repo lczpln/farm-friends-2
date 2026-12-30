@@ -17,8 +17,16 @@ export function keepAudioRunning(context: ResumableContext, doc: Document = docu
     if (!AUDIO_NEEDS_RESUME_STATES.includes(context.state)) return
     context.resume().catch(() => undefined)
   }
-  for (const gesture of RESUME_GESTURES) doc.addEventListener(gesture, resume, { capture: true, passive: true })
+  resumeOnInteraction(resume, doc)
   context.addEventListener('statechange', () => {
+    if (doc.visibilityState === 'visible') resume()
+  })
+}
+
+/** The gesture that lets the game play audio can also unblock an incoming voice. */
+export function resumeOnInteraction(resume: () => void, doc: Document = document): void {
+  for (const gesture of RESUME_GESTURES) doc.addEventListener(gesture, resume, { capture: true, passive: true })
+  doc.addEventListener('visibilitychange', () => {
     if (doc.visibilityState === 'visible') resume()
   })
 }

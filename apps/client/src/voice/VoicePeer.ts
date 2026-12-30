@@ -1,11 +1,12 @@
 import type { VoiceCandidate, VoiceDescription, VoiceSignal } from '@ff2/shared'
-import { VOICE_CONNECT_TIMEOUT_MS } from '../constants/voice'
+import { VOICE_CONNECT_TIMEOUT_MS, VOICE_DISCONNECTED_MS } from '../constants/voice'
 
 export interface VoicePeerHooks {
   describe: (description: VoiceDescription) => void
   candidate: (candidate: VoiceCandidate) => void
   /** The other player's voice arrived. */
   heard: (track: MediaStreamTrack) => void
+  connected: () => void
   /** No direct way between the two devices, also after a second try. */
   failed: () => void
 }
@@ -50,15 +51,27 @@ export class VoicePeer {
 
   /** What this side says: its microphone, or null while muted. */
   say(track: MediaStreamTrack | null): void {
+    if (this.track === track) return
     this.track = track
-    this.run(() => this.line?.sender.replaceTrack(track))
+    this.run(() => this.replace())
+  }
+
+  private async replace(): Promise<void> {
+    try {
+      await this.line?.sender.replaceTrack(this.track)
+    } catch {
+      // In particular, never leave a live microphone attached if detaching it was refused.
+      if (this.closed) return
+      this.close()
+      this.hooks.failed()
+    }
   }
 
   take({ description, candidates }: VoiceSignal): void {
     this.run(async () => {
       if (description) await this.accept(description)
       for (const candidate of candidates ?? []) {
-        if (this.connection.remoteDescription) await this.connection.addIceCandidate(candidate)
+        if (this.connection.remoteDescription) await this.add(candidate)
         else this.early.push(candidate)
       }
     })
@@ -71,16 +84,24 @@ export class VoicePeer {
     this.connection.close()
   }
 
+  private async add(candidate: VoiceCandidate): Promise<void> {
+    try {
+      await this.connection.addIceCandidate(candidate)
+    } catch {
+      // One stale candidate must not discard its whole batch or prevent the answer.
+    }
+  }
+
   private async accept(description: VoiceDescription): Promise<void> {
     // The server lets each side send either kind: an unexpected one is ignored.
     if ((description.type === 'offer') === this.offers) return
     await this.connection.setRemoteDescription(description)
-    for (const candidate of this.early.splice(0)) await this.connection.addIceCandidate(candidate)
+    for (const candidate of this.early.splice(0)) await this.add(candidate)
     if (this.offers) return
     this.line ??= this.connection.getTransceivers()[0]
     if (this.line) {
       this.line.direction = 'sendrecv'
-      await this.line.sender.replaceTrack(this.track)
+      await this.replace()
     }
     await this.connection.setLocalDescription()
     this.tellLocal()
@@ -95,7 +116,7 @@ export class VoicePeer {
 
   private tellLocal(): void {
     const local = this.connection.localDescription
-    if (local && (local.type === 'offer' || local.type === 'answer'))
+    if (!this.closed && local && (local.type === 'offer' || local.type === 'answer'))
       this.hooks.describe({ type: local.type, sdp: local.sdp })
   }
 
@@ -103,6 +124,11 @@ export class VoicePeer {
     if (state === 'connected') {
       clearTimeout(this.timer)
       this.retried = false
+      this.hooks.connected()
+    }
+    if (state === 'disconnected' && !this.retried) {
+      clearTimeout(this.timer)
+      this.timer = setTimeout(() => this.retry(), VOICE_DISCONNECTED_MS)
     }
     if (state === 'failed') this.retry()
   }

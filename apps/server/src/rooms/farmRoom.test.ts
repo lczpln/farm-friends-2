@@ -83,6 +83,7 @@ import {
   werewolfNight,
   FARM_ROOM_JOIN_PATH,
   VOICE_MSG,
+  VOICE_PAIRING,
   type VoicePairedMessage,
   type VoicePartedMessage,
   type VoiceSignal,
@@ -3440,8 +3441,8 @@ describe('proximity voice (#660)', () => {
         const paired = [ivoRoom, liaRoom].map((room) => inbox<VoicePairedMessage>(room, VOICE_MSG.paired))
         const parted = inbox<VoicePartedMessage>(ivoRoom, VOICE_MSG.parted)
         const heard = inbox<VoiceSignal>(liaRoom, VOICE_MSG.signal)
-        ivoRoom.send(VOICE_MSG.set, { on: true })
-        liaRoom.send(VOICE_MSG.set, { on: true })
+        ivoRoom.send(VOICE_MSG.set, { on: true, area: true })
+        liaRoom.send(VOICE_MSG.set, { on: true, area: true })
         const [forIvo, forLia] = await Promise.all(paired.map((box) => box.next()))
         expect(forIvo).toEqual({ pair: forLia!.pair, sessionId: liaRoom.sessionId, offers: !forLia!.offers })
         expect(forLia!.sessionId).toBe(ivoRoom.sessionId)
@@ -3454,8 +3455,18 @@ describe('proximity voice (#660)', () => {
           expect(await mutes.next()).toEqual({ players: muted ? [lia.id] : [] })
           expect(store.getPlayer(ivo.id)!.voiceMutes).toEqual(muted ? [lia.id] : [])
         }
-        await liaRoom.leave()
-        expect(await parted.next()).toEqual({ pair: forIvo!.pair })
+        clockShiftMs += VOICE_PAIRING.retryMs
+        try {
+          liaRoom.send(VOICE_MSG.retry, { pair: forLia!.pair })
+          expect(await parted.next()).toEqual({ pair: forIvo!.pair, retrying: true })
+          const [newIvo, newLia] = await Promise.all(paired.map((box) => box.next()))
+          expect(newIvo!.pair).not.toBe(forIvo!.pair)
+          expect(newLia!.pair).toBe(newIvo!.pair)
+          await liaRoom.leave()
+          expect(await parted.next()).toEqual({ pair: newIvo!.pair })
+        } finally {
+          clockShiftMs -= VOICE_PAIRING.retryMs
+        }
         await ivoRoom.leave()
       }
 

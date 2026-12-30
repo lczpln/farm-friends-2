@@ -343,6 +343,7 @@ export class ForestScene extends Phaser.Scene {
     this.toast = new Toast(this)
     this.gear = new GearSwitch(room, { store: this.store, bag: this.bag, toast: this.toast, audio: this.audio })
     this.voice = new SceneVoice(this, {
+      playerId: this.store.doc.id,
       room,
       farmers: this.remote,
       hud: this.hud,

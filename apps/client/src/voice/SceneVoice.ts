@@ -1,3 +1,4 @@
+import type { PlayerId } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { VOICE_SOUND_ID, VOICE_TEXT } from '../constants/voice'
@@ -12,6 +13,7 @@ import { nextMusicShare } from './musicDip'
 import { VoiceChat, type VoiceRoom } from './VoiceChat'
 
 export interface SceneVoiceParts {
+  playerId: PlayerId
   room: VoiceRoom
   farmers: RemoteFarmers
   hud: FarmHud
@@ -55,8 +57,8 @@ export class SceneVoice {
     hud.host({
       owns: (gameObject) => this.button!.owns(gameObject) || farmers.ownsName(gameObject),
     })
+    const leaveRoom = voice.enter(room, parts.playerId)
     this.showMic(voice)
-    const leaveRoom = voice.enter(room)
     const stopWatching = voice.watch(() => this.showMic(voice))
     voice.onFailed = (sessionId) => {
       // Someone who only listens never asked to talk: a notice for every stranger passing by would be noise.

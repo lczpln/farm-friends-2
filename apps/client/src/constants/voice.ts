@@ -36,6 +36,8 @@ export const VOICE_SPEAKING = {
   level: 0.015,
   /** Kept lit over the short silences between words. */
   holdMs: 400,
+  /** A WebRTC track can stay unmuted after its sender has stopped sending. */
+  quietCheckMs: 80,
   samples: 512,
 } as const
 
@@ -103,10 +105,22 @@ export const VOICE_SOUND_ID = { on: SOUND.confirm, off: SOUND.tap, denied: SOUND
 export const VOICE_TEXT = {
   denied: 'Libere o microfone no navegador e toque de novo',
   unsupported: 'Este aparelho não consegue usar a voz',
-  noConnection: (name: string) => `A voz não conectou com ${name}. Ligue o microfone de novo para tentar`,
+  noConnection: (name: string) => `A voz não conectou com ${name}. Tentando de novo…`,
   muted: (name: string) => `Você não ouve mais ${name}`,
   unmuted: (name: string) => `Você voltou a ouvir ${name}`,
 } as const
 
 /** A direct connection that has not opened by then counts as failed. */
 export const VOICE_CONNECT_TIMEOUT_MS = 20 * SECOND_MS
+
+/** Keep the same connection across a brief loss of coverage, then ask for an ICE restart. */
+export const VOICE_DISCONNECTED_MS = 4 * SECOND_MS
+
+/** Upper bound on the increasing delay before asking for a new pair. */
+export const VOICE_RETRY_MAX_MS = 60 * SECOND_MS
+
+/**
+ * How long an open microphone waits for the next map. A slow phone may take the loading of a whole trip (the seat has no
+ * limit of its own, then the doc), so it is well past `JOIN_DOC_TIMEOUT_MS`; a join that fails closes it at once.
+ */
+export const VOICE_TRAVEL_MAX_MS = 45 * SECOND_MS
