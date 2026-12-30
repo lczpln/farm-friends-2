@@ -56,7 +56,7 @@ sfx("mutirao", { norm: -9, fx: [QUINTAL()] }, play("martelo_1"), at(0.15, play("
     CHORD.map((note) => at(0.3, celesta(note, 0.24, 0, 0.6))),
     DUST.map((note, i) => at(0.4 + i * 0.065 + r() * 0.02, glass(note, 0.2 - i * 0.013, r() * 1.2 - 0.6, 0.22))))
   // The hand's soft swish, a sound of its own: it starts 170 ms before the powder leaves (client LUCK_THROW.swish).
-  sfx("pozinho_vento", { norm: -22, fx: AIR() },
+  sfx("pozinho_vento", { norm: -14, fx: AIR() },
     noise({ color: "pink", dur: 0.13, env: [0.12, 0.02, 0.9, 0.12], filter: { type: "bp", from: 450, to: 2100, q: 0.9 }, vol: 0.6, pan: -0.2, seed: 710 }),
     at(0.1, noise({ color: "pink", dur: 0.05, env: [0.05, 0.05, 0.7, 0.2], filter: { type: "bp", from: 2100, to: 900, q: 0.8 }, vol: 0.42, pan: 0.2, seed: 711 })))
 }

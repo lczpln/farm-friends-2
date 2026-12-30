@@ -160,7 +160,7 @@ The landing stays below harvest (`colher`, -10 dBFS). Reuse `ui_negado` for a re
 | `roubo_ok` | Item stolen | v1 |
 | `roubo_pego` | Caught red-handed: thief drops loot | v1 |
 | `visita_chega` | A friend enters your farm (the owner's notice, #169; leaving is silent) | v1 |
-| `pozinho_vento` | The hands' soft swish as good luck powder is thrown (#359), 170 ms before it leaves them, −22 dBFS | v1 |
+| `pozinho_vento` | The hands' soft swish as good luck powder is thrown (#359), 170 ms before it leaves them: soft, yet loud enough to be heard over the day music, −14 dBFS | v1 |
 | `pozinho_sorte` | Good luck powder leaves the hands over a friend's plant (#359): fairy dust, a quick celesta run up to a bright chord and glass dust falling off it (Lucas 2026-12-29), −11 dBFS | v1 |
 | `emote` | Emote/sticker pop | v1 |
 | `espirro` | Patricia sneezes at the village cat (#204), −11 dBFS | v1 |
