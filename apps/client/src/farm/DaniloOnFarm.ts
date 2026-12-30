@@ -49,6 +49,8 @@ interface DaniloParts {
   theftLines: () => readonly TheftNote[]
   /** His lines on which friends threw good luck powder meanwhile (#359); none for a visitor. */
   luckLines: () => readonly LuckNote[]
+  /** Whether the owner is out on the farm: that note waits while they are inside the house or another building. */
+  isOutdoors: () => boolean
   /** Tells the server the note on thefts and help was read. */
   readThefts: () => void
   /** The shipping box's picture on the map (it squashes as he empties it). */
@@ -208,8 +210,9 @@ export class DaniloOnFarm implements NameNeighbour {
     })
   }
 
-  /** Who took what (#191) and who helped (#359) while the owner was away, in one letter: after the payout's note. */
+  /** Who took what (#191) and who helped (#359) while the owner was away or indoors, in one letter: after the payout's note. */
   private openAwayNote(): void {
+    if (!this.parts.isOutdoors()) return
     const news = { losses: theftLosses(this.parts.theftLines()), luck: this.parts.luckLines() }
     if (news.losses.length + news.luck.length === 0) return
     this.note.show({ words: drawAwayLetter(news, Math.random), news }, () => this.parts.readThefts())
