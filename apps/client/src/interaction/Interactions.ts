@@ -31,7 +31,7 @@ import {
   type ActionId,
 } from '../constants/interaction'
 import { pieceCoversPoint } from '../world/pieceOpacity'
-import type { Interactable, OutlineTarget } from './Interactable'
+import type { Interactable, OutlineTarget, OwnFarmer } from './Interactable'
 
 const ZONE_PREFIX = 'zone:'
 const PIECE_PREFIX = 'piece:'
@@ -202,8 +202,22 @@ export class Interactions {
     this.pieces.splice(index, 1)
   }
 
-  /** What a tap at a ground point (tiles), over these interactive objects, offers; undefined on blocked ground. */
+  /** The player's own farmer where a world point is on them. */
+  ownFarmer: ((x: number, y: number) => OwnFarmer | undefined) | undefined
+
+  /**
+   * What a tap at a ground point (tiles), over these interactive objects, offers, the player's own farmer under the
+   * finger included; undefined on blocked ground.
+   */
   at(tile: Vec2, over: readonly Phaser.GameObjects.GameObject[]): Interactable | undefined {
+    const { x, y } = tileToWorld(tile.x, tile.y, vec2())
+    const farmer = this.ownFarmer?.(x, y)
+    const thing = this.thingAt(tile, over)
+    if (!farmer) return thing
+    return { ...(thing ?? groundTarget(tile)), farmer }
+  }
+
+  private thingAt(tile: Vec2, over: readonly Phaser.GameObjects.GameObject[]): Interactable | undefined {
     const tapped = vec2(tile.x, tile.y)
     for (const gameObject of over) {
       const loose = this.loose?.under(gameObject, tapped)

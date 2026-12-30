@@ -8,6 +8,7 @@ import { Werewolf } from '../farm/Werewolf'
 import { Nursery } from '../farm/Nursery'
 import { Oven } from '../farm/Oven'
 import { DogNameSheet } from '../farm/DogNameSheet'
+import { SceneReactions } from '../reactions/SceneReactions'
 import { MealTime } from '../farm/MealTime'
 import { swallowInSession } from '../farm/swallow'
 import { Monjolo } from '../farm/Monjolo'
@@ -299,6 +300,7 @@ export class FarmScene extends Phaser.Scene {
   private nursery?: Nursery
   private oven?: Oven
   private meals?: MealTime
+  private reactions!: SceneReactions
   private bench?: Workbench
   private touch!: FarmTouch
   private sites!: FarmSites
@@ -1085,6 +1087,15 @@ export class FarmScene extends Phaser.Scene {
     this.interior.onPlaced = () => this.decorations?.refresh()
     this.horses = this.makeHorses(session, this.room!)
     this.meals = this.makeMealTime(session)
+    this.reactions = new SceneReactions(this, {
+      room: this.room!,
+      player: this.player,
+      others: this.remoteFarmers,
+      interactions: this.interactions,
+      bubbles: this.bubbles,
+      audio: () => this.ui.audio,
+    })
+    this.interior.ownFarmer = this.interactions.ownFarmer
     this.setUpActions(session)
     this.setUpEditing(session, pieceImages, shadows)
     if (session.canWork && this.room) {
@@ -1103,6 +1114,7 @@ export class FarmScene extends Phaser.Scene {
       otherPlayers: () => this.remoteFarmers?.names ?? [],
       lighting: () => this.look.lighting.state(),
       weather: () => this.look.weather.state(),
+      stickers: () => this.reactions.stickers.tags,
     })
   }
 
@@ -1722,6 +1734,7 @@ export class FarmScene extends Phaser.Scene {
       playBlocked: () => this.playBlocked,
       walkTo: (u, v, onArrival) => this.walkTo(u, v, onArrival),
       walkBeside: (place, use) => this.walkBeside(place, use),
+      reactions: this.reactions,
       horses: this.horses,
     })
   }

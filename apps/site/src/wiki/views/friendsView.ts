@@ -1,5 +1,5 @@
 /** "Amigos": requests, visits, good luck powder, voice and the reputation bar. */
-import { JOB_HELP_MINUTES, LUCK, PLAYER_GROUP_MAX, VOICE_DISTANCE } from '@ff2/shared'
+import { JOB_HELP_MINUTES, LUCK, PLAYER_GROUP_MAX, REACTIONS, VOICE_DISTANCE } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { percent } from '../format'
 import { FRIENDS, GUIDE_SECTION, START } from '../guideTexts'
@@ -55,6 +55,16 @@ export function friendsSection(): HTMLElement {
           FRIENDS.voice.off,
         ],
         'chat falar silenciar',
+      ),
+      heading3(FRIENDS.reactionsTitle, 'reagir'),
+      bullets(
+        [
+          FRIENDS.reactions.how,
+          FRIENDS.reactions.which(REACTIONS.map(({ name }) => name)),
+          FRIENDS.reactions.free,
+          FRIENDS.reactions.bubble,
+        ],
+        'reagir reacao sticker figurinha emoji emote',
       ),
     ),
     paper(

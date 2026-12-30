@@ -223,6 +223,7 @@ import {
   BODY_DEED,
   FARM_REFUSAL,
   PLACE_REFUSAL,
+  REACTION,
   REPUTATION_POINTS,
   type BuildHelp,
   SOCIAL_MSG,
@@ -4929,6 +4930,13 @@ describe('mine rooms', () => {
       luMine.send(MINE_MSG.ring, { pieceId: crystal.id })
       const ring = { action: DEED.ringCrystal, at: crystal.position, pieceId: crystal.id }
       expect(await biaHears.next()).toEqual({ sessionId: luMine.sessionId, ...ring })
+      // A sticker over one's farmer reaches the others too, on any map: only a known one, and none on top of another.
+      luMine.send(FARM_MSG.react, { reaction: 'palavrao' })
+      luMine.send(FARM_MSG.react, { reaction: REACTION.festa })
+      luMine.send(FARM_MSG.react, { reaction: REACTION.oi })
+      luMine.send(MINE_MSG.ring, { pieceId: crystal.id })
+      expect(await biaHears.next()).toMatchObject({ action: DEED.react, reaction: REACTION.festa })
+      expect(await biaHears.next()).toMatchObject({ action: DEED.ringCrystal })
       await luMine.leave()
       await biaMine.leave()
     },

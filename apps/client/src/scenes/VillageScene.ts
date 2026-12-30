@@ -83,6 +83,7 @@ import { Player } from '../entities/Player'
 import { heldToolsKey } from '../entities/heldTools'
 import { SHOP_TEXT } from '../constants/shop'
 import { createBagView } from '../farm/bagViews'
+import { SceneReactions } from '../reactions/SceneReactions'
 import { mapMeals } from '../farm/mapMeals'
 import type { MealTime } from '../farm/MealTime'
 import { swallowInRoom } from '../farm/swallow'
@@ -202,6 +203,7 @@ export class VillageScene extends Phaser.Scene {
   private bag!: BagPanel
   private gear!: GearSwitch
   private meals?: MealTime
+  private reactions?: SceneReactions
   private gifts!: GiftFlow
   private occlusion!: OcclusionFade
   private grass!: GrassBends
@@ -666,6 +668,14 @@ export class VillageScene extends Phaser.Scene {
             },
           })
     const walker = this.walker
+    this.reactions = new SceneReactions(this, {
+      room,
+      player: this.player,
+      others: this.remote,
+      interactions: this.interactions,
+      bubbles: this.bubbles,
+      audio: () => this.audio,
+    })
     this.meals = mapMeals({
       scene: this,
       map: this.map,
@@ -1024,7 +1034,7 @@ export class VillageScene extends Phaser.Scene {
 
   private onAction(choice: ChosenAction): void {
     this.audio.play(SOUND.tap)
-    if (this.horses?.choose(choice)) return
+    if (this.reactions?.choose(choice) || this.horses?.choose(choice)) return
     const npc = choice.target.startsWith(NPC_TARGET_PREFIX) ? choice.target.slice(NPC_TARGET_PREFIX.length) : ''
     if (npc in VILLAGE_NPCS) this.goToNpc(npc as VillageNpcId, choice.action)
     else if (choice.action === ACTION.enter) this.goThrough(this.clinic.door)

@@ -2131,6 +2131,51 @@
         "audio/music/radio_viola.m4a"
       ]
     },
+    "reacao_eita": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/reacao_eita.ogg",
+        "audio/sfx/reacao_eita.m4a"
+      ]
+    },
+    "reacao_festa": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/reacao_festa.ogg",
+        "audio/sfx/reacao_festa.m4a"
+      ]
+    },
+    "reacao_kkk": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/reacao_kkk.ogg",
+        "audio/sfx/reacao_kkk.m4a"
+      ]
+    },
+    "reacao_oi": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/reacao_oi.ogg",
+        "audio/sfx/reacao_oi.m4a"
+      ]
+    },
+    "reacao_valeu": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/reacao_valeu.ogg",
+        "audio/sfx/reacao_valeu.m4a"
+      ]
+    },
     "regar": {
       "kind": "sfx",
       "loop": false,

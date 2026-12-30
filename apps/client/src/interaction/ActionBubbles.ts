@@ -8,6 +8,7 @@ import {
   ACTION,
   ACTION_ICONS,
   countAtOf,
+  FARMER_TARGET,
   BUBBLE_EMPTY,
   BUBBLE_FEEL,
   BUBBLE_ICON_TINTS,
@@ -34,7 +35,14 @@ import { arcAnchor, lastPlaceOn, layoutBubbles, layoutList, wheelSeat } from './
 import { paperPillTexture } from './paperBubbleTexture'
 import type { ActionId } from '../constants/interaction'
 import { BubbleCaptionTag } from './BubbleCaptionTag'
-import type { BubbleArrangement, BubbleCaption, BubbleOption, ChosenAction, Interactable } from './Interactable'
+import type {
+  BubbleArrangement,
+  BubbleCaption,
+  BubbleOption,
+  ChosenAction,
+  Interactable,
+  OwnFarmer,
+} from './Interactable'
 import { TapOutline } from './TapOutline'
 
 // The clock plus “3h 59” needs its own space under both Move and Store.
@@ -274,9 +282,14 @@ export class ActionBubbles {
    * (`extras`, which may grey them out too).
    */
   show(interactable: Interactable, counts: ActionCounts = {}, extras: ActionExtras = {}): void {
+    const { farmer, actions } = interactable
+    if (farmer && actions.every((action) => action === ACTION.walk)) {
+      this.showFarmer(farmer, interactable.tile)
+      return
+    }
     this.showOptions(
       interactable,
-      interactable.actions.map((action) => {
+      (farmer ? [...actions, ACTION.react] : actions).map((action) => {
         const count = counts[action]
         const extra = extras[action]
         const locked = extra?.locked === true
@@ -295,6 +308,29 @@ export class ActionBubbles {
         }
       }),
     )
+  }
+
+  /** The stickers over the player's own farmer, in the same arc as the seeds. */
+  private showFarmer({ anchor, outline, options }: OwnFarmer, tile: Vec2): void {
+    this.showOptions({ target: FARMER_TARGET, anchor, outline, tile, actions: [] }, [...options])
+  }
+
+  /** The stickers' arc keeps over the farmer as they walk (`anchor`: over them now, world px). */
+  followFarmer(anchor: Vec2): void {
+    const { open } = this
+    if (open?.target !== FARMER_TARGET) return
+    const dx = Math.round(anchor.x - open.anchor.x)
+    const dy = Math.round(anchor.y - open.anchor.y)
+    if (dx === 0 && dy === 0) return
+    for (const point of [open.anchor, ...this.centres]) {
+      point.x += dx
+      point.y += dy
+    }
+    for (const bubble of this.bubbles) {
+      bubble.homeX += dx
+      bubble.iconX += dx
+      for (const part of [bubble.paper, bubble.icon]) part.setPosition(part.x + dx, part.y + dy)
+    }
   }
 
   /** The planting arc over a plot: one bubble per seed, the last one turning it when there are more (`turn`). */
@@ -916,6 +952,7 @@ export class ActionBubbles {
       cornQuality: option.cornQuality,
       milk: option.milk,
       machine: option.machine,
+      reaction: option.reaction,
       stop: option.stop,
       confirmed: option.confirmed,
     }

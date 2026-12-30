@@ -1,0 +1,59 @@
+{
+ "id": "reacao-kkk",
+ "label": "Kkk",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@laranja",
+   "B": "@laranja-1",
+   "C": "@laranja+1",
+   "D": "@laranja+2",
+   "E": "@milho+2",
+   "F": "@milho+1",
+   "G": "@laranja-2",
+   "H": "@milho",
+   "I": "@laranja-3",
+   "J": "@contorno",
+   "K": "@algodao+3",
+   "L": "@fruta+1"
+  },
+  "rows": [
+   "................................",
+   "...............AA...............",
+   "..............AAAB..............",
+   "........CCC...AAAB...DCC........",
+   "........CCCA.AAAABB.DCCC........",
+   "........CCCCAEEEFFFADCCA........",
+   "........CCEEEEEFFFFFFFBA........",
+   "........CEEEEFFFFFFFFFFG........",
+   "...AAAAAEEEFFFFFFFFFFFFFBCCAA...",
+   "...AAAAEEEFFFFFFFFFFFFFFHGAAA...",
+   "...BAAEEEFFFFFFFFFFFFFFFFHGBB...",
+   "....BAEEFFFFFFFFFFFFFFFFFHIB....",
+   ".....BEFFFJJJFFFFFFFJJJFFHI.....",
+   "....CFEFFJFFFJFFFFFJFFFJFHHB....",
+   "..CCCFFFFJFFFJFFFFFJFFFJFHHBCC..",
+   ".CCCCFFFFFFFFFFFFFFFFFFFFHHBCCC.",
+   ".CCCCFFFFFFFFFFFFFFFFFFFFHHBCCC.",
+   "..AAAFFFFFJKKKKKKKKKKJFFFHHGAA..",
+   "....AFFFFFJJJJJJJJJJJJFFHHHG....",
+   ".....BFFFFFJLLLLLLLLJFFFHHG.....",
+   "....CCFFFFFJLLLLLLLLJFFHHHGA....",
+   "...CCAFFFFFFJLLLLLLJFFHHHHGAA...",
+   "...AAAIFFFFFFFFFFFFFFHHHHGGAA...",
+   "...ABBBIHFFFFFFFFFFFHHHHIIAAA...",
+   "........AHHFFFFFFHHHHHHG........",
+   "........DBHHHHHHHHHHHHBB........",
+   "........DCBGGHHHHHHBBBBC........",
+   "........CCAA.GGGGII.CCCC........",
+   "........CCA...AAAB...CCC........",
+   "..............AAAB..............",
+   "...............AA...............",
+   "................................"
+  ]
+ }
+}

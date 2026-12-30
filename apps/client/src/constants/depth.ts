@@ -33,6 +33,8 @@ export const DEPTH = {
   handedItems: 745_000,
   /** What flies over everything standing (the mine's bats), under the light map: the dark and the torches fall on it. */
   flyers: 746_000,
+  /** The stickers of the reactions, over the hour's light and under the names. */
+  stickers: 770_000,
   /** Other players' names, over everything on the ground. */
   names: 800_000,
   /** The mask over a thief, but on the owner's screen, where it is a button (farm/TheftChase). */

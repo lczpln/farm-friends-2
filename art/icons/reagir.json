@@ -1,0 +1,56 @@
+{
+ "id": "reagir",
+ "label": "Reagir",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@algodao+2",
+   "B": "@algodao+1",
+   "C": "@fruta+1",
+   "D": "@fruta",
+   "E": "@algodao",
+   "F": "@fruta+2",
+   "G": "@fruta-1",
+   "H": "@fruta-2",
+   "I": "@algodao-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..........AAAAAABBBBBB..........",
+   "........AAAAAAABBBBBBBBB........",
+   ".......AAAAAABBBBBBBBBBBB.......",
+   ".....AAAAAABCBBBBBBDBBBBBBE.....",
+   ".....AAAAAFCCCCBBDDGGGBBBBE.....",
+   "....AAAABFCCFCCCCCDDGHHBBBBE....",
+   "...AAAABBCCFFCCCCDDDGHHBBBBEE...",
+   "...AAABBBCCCCCCCCDDDGHHBBBBEE...",
+   "...BBBBBBCCCCCCCDDDGGHHBBBEEE...",
+   "...BBBBBBBCCCCCDDDDGGHBBBBEEE...",
+   "...BBBBBBBCCCCDDDDGGHHBBBBEEE...",
+   "...BBBBBBBBDDDDDDGGGHBBBBEEEE...",
+   "...BBBBBBBBBDDDGGGGHBBBBEEEEE...",
+   "...BBBBBBBBBBGGGGHHBBBBBEEEEE...",
+   "....BBBBBBBBBBGGHHBBBBBEEEEE....",
+   ".....BBBBBBBBBBHHBBBBEEEEEE.....",
+   ".....EBBBBBBBBBBBBBEEEEEEEE.....",
+   ".......EEBBBBBBEEEEEEEEEE.......",
+   "........EEEEEEEEEEEEEEEE........",
+   "........EEEEIEEEEEEEEE..........",
+   "........EEEI....................",
+   "........EII.....................",
+   "........E.......................",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

@@ -137,6 +137,9 @@ export const ACTION = {
   dismount: 'dismount',
   /** Guilherme's horses, by day: to buy, to bring out or to leave with him. */
   stable: 'stable',
+  /** The arc of stickers for one's own farmer, and one of them (Lucas 2026-12-30). */
+  react: 'react',
+  sendReaction: 'send-reaction',
 } as const
 export type ActionId = (typeof ACTION)[keyof typeof ACTION]
 
@@ -171,6 +174,8 @@ export const MINE_ROCK_TARGET = 'mine-rock'
 export const MINE_PASSAGE_TARGET = 'mine-passage'
 /** The open stair where the passage rock stood (#183): "Descer". */
 export const MINE_STAIR_TARGET = 'mine-stair'
+/** The player's own farmer: the arc of stickers. */
+export const FARMER_TARGET = 'farmer'
 /** The mine cart on a floor (#184): its arc lists the stops the player reached. */
 export const MINE_CART_TARGET = `piece:${MINE_CART_PIECE}`
 /** A broken repair piece on the farm (#272): `repair:<repair id>`, one target per repair. */
@@ -312,6 +317,8 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   mount: 'Montar',
   dismount: 'Desmontar',
   stable: 'Cavalos',
+  react: 'Reagir',
+  'send-reaction': 'Reagir',
 }
 
 /**
@@ -409,6 +416,9 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   mount: 'sela',
   dismount: 'desmontar',
   stable: 'cavalo',
+  react: 'reagir',
+  // Each sticker's bubble shows its own icon (`constants/reactions`).
+  'send-reaction': 'reagir',
 }
 const BROWN_INK = 0x7d5d4b
 /** Icons drawn in another colour than their own: the X and the turning arrow are white, faint on the paper (critic). */
