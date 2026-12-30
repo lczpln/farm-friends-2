@@ -10,8 +10,8 @@ import {
   VOICE_SIGNAL_LIMITS,
 } from '@ff2/shared'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { VOICE_CONNECT_TIMEOUT_MS, VOICE_SIGNAL_EVERY_MS } from '../constants/voice'
 import { JOIN_DOC_TIMEOUT_MS } from '../constants/net'
+import { VOICE_CONNECT_TIMEOUT_MS, VOICE_SIGNAL_EVERY_MS, VOICE_TRAVEL_MAX_MS } from '../constants/voice'
 import { Microphone } from './Microphone'
 import { VoiceChat, type VoiceRoom } from './VoiceChat'
 import type { VoiceSpeaker } from './VoiceSpeaker'
@@ -450,10 +450,23 @@ describe('VoiceChat', () => {
     next.tell(VOICE_MSG.paired, PAIRED)
     await settle()
     expect(connections[1]!.saying).toBe(track)
-    await vi.advanceTimersByTimeAsync(JOIN_DOC_TIMEOUT_MS * 2)
+    await vi.advanceTimersByTimeAsync(VOICE_TRAVEL_MAX_MS * 2)
     expect(getUserMedia).toHaveBeenCalledOnce()
     expect(track.stop).not.toHaveBeenCalled()
     expect(voice.isMicOpen).toBe(true)
+  })
+
+  it('keeps the open microphone through a map that loads slower than its first doc may take', async () => {
+    const { voice, track } = setup()
+    const first = fakeRoom()
+    const leave = voice.enter(first.room, 'p-me')
+    await voice.openMic()
+    first.tell(TRAVEL_MSG.traveled, { mapId: 'vila' })
+    leave()
+    await vi.advanceTimersByTimeAsync(JOIN_DOC_TIMEOUT_MS * 2)
+    voice.enter(fakeRoom().room, 'p-me')
+    expect(voice.isMicOpen).toBe(true)
+    expect(track.stop).not.toHaveBeenCalled()
   })
 
   it('does not reopen a muted mic on travel or transfer across a different login', async () => {
@@ -516,7 +529,7 @@ describe('VoiceChat', () => {
       leave()
       if (reason === 'manual mute') voice.closeMic()
       if (reason === 'join failure') voice.cancelTravel()
-      if (reason === 'timeout') await vi.advanceTimersByTimeAsync(JOIN_DOC_TIMEOUT_MS * 2)
+      if (reason === 'timeout') await vi.advanceTimersByTimeAsync(VOICE_TRAVEL_MAX_MS * 2)
       expect(track.stop).toHaveBeenCalledOnce()
       voice.enter(fakeRoom().room, 'p-me')
       expect(voice.isMicOpen).toBe(false)

@@ -12,6 +12,7 @@ import {
   KNOCK_COOLDOWN_MS,
   type Knocked,
   knockWords,
+  luckWords,
   PUSH_SHEETS,
   SOCIAL_MSG,
   type FriendNotice,
@@ -1175,6 +1176,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     const farm = farmContext(this.farm, now)
     const ctx = estufa ? estufaContext(farm) : farm
     if (!ctx || (!estufa && farmer.area !== MAP_ID.farm)) return refuse(LUCK_REFUSAL.nothingGrows)
+    const ownerOutdoors = this.ownerOutdoors()
     const refusal =
       checkPlace(estufa ? this.estufa : this.map, farmer, { type: FARM_COMMAND.harvest, u, v }, POSITION_SLACK_TILES) ??
       checkLuck(ctx, friend, u, v) ??
@@ -1184,7 +1186,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
           u,
           v,
           friend: farmer.name,
-          away: !this.ownerClient(),
+          away: !ownerOutdoors,
           sky: this.sky.theftScenes(),
         },
         undefined,
@@ -1193,11 +1195,27 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       ).refusal
     if (refusal) return refuse(refusal)
     creditLuck(friend, this.ownerId, now)
+    if (ownerOutdoors) this.noticeLuck(ownerOutdoors, friend, farmer.name)
+    else this.tellAwayOwnerOfLuck(friend, farmer.name)
     this.deps.store.markPlayerDirty(friend.id)
     this.showDeed(client, cellDeed(CELL_DEED.wishLuck, [{ u, v }]))
     this.sendDoc(client, friend)
     this.refreshPlot(u, v, estufa)
     this.setLuckView(now)
+  }
+
+  /** An owner out of the game hears it on their phone, once per visit however many plants the friend blesses. */
+  private tellAwayOwnerOfLuck({ steal: { visit } }: PlayerDoc, name: string): void {
+    if (!visit || visit.luckTold || this.deps.notices.isConnected(this.ownerId)) return
+    visit.luckTold = true
+    void this.deps.push?.tell(this.ownerId, PUSH_EVENT.luck, '', luckWords(name))
+  }
+
+  /** An owner out on the farm sees a notice instead of Danilo's note, once per visit too. */
+  private noticeLuck(owner: SeatClient, { steal: { visit } }: PlayerDoc, name: string): void {
+    if (!visit || visit.luckNoticed) return
+    visit.luckNoticed = true
+    owner.send(SOCIAL_MSG.luckThrown, { name } satisfies FriendNotice)
   }
 
   /** The owner reached a marked visitor. Interrupt the current bar or return the latest harvest, never both. */
@@ -1732,6 +1750,12 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
 
   private clientOf(sessionId: string): SeatClient | undefined {
     return this.clients.find((client) => client.sessionId === sessionId)
+  }
+
+  /** The owner while out on the farm: not away, nor inside one of its buildings. */
+  private ownerOutdoors(): SeatClient | undefined {
+    const owner = this.ownerClient()
+    return owner && this.state.farmers.get(owner.sessionId)?.area === MAP_ID.farm ? owner : undefined
   }
 
   private ownerClient(): SeatClient | undefined {

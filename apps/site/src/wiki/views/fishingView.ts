@@ -80,8 +80,8 @@ export function fishingSection(): HTMLElement {
       table(FISHING.rodsHead, rods, { about: rodRows().map((rod) => rod.itemId) }),
       heading3(FISHING.baitsTitle, 'lata-minhoca'),
       note(FISHING.bait),
-      note(FISHING.larvae(facts.larvae, facts.gatherEnergy)),
       table(FISHING.baitsHead, baits, { stack: true, about: baitRows().map((bait) => bait.icon) }),
+      bullets([FISHING.larvae(facts.larvae, facts.gatherEnergy)], FISHING.larvaeSearch),
     ),
   )
 }

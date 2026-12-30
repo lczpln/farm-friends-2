@@ -118,3 +118,9 @@ export const VOICE_DISCONNECTED_MS = 4 * SECOND_MS
 
 /** Upper bound on the increasing delay before asking for a new pair. */
 export const VOICE_RETRY_MAX_MS = 60 * SECOND_MS
+
+/**
+ * How long an open microphone waits for the next map. A slow phone may take the loading of a whole trip (the seat has no
+ * limit of its own, then the doc), so it is well past `JOIN_DOC_TIMEOUT_MS`; a join that fails closes it at once.
+ */
+export const VOICE_TRAVEL_MAX_MS = 45 * SECOND_MS

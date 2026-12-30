@@ -57,7 +57,7 @@ export function checkLuck(owner: FarmContext, friend: PlayerDoc, u: number, v: n
   return plantLuckRefusal(owner, u, v) ?? luckOutlook(owner.doc.id, received, friend, owner.now).block
 }
 
-/** The powder lands on the owner's plant; away, Danilo tells them which friend it was. */
+/** The powder lands on the owner's plant; unless they are out on the farm (`ownerAway`), Danilo tells them which friend it was. */
 export function blessPlot(
   owner: FarmContext,
   u: number,

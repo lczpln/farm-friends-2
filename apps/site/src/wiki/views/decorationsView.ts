@@ -87,7 +87,7 @@ export function decorationsSection(): HTMLElement {
       bullets([...SEASONS.map((season) => DECORATE.season(season.name, spanWords(season))), DECORATE.seasonKeep]),
       heading3(DECORATE.gateTitle, 'porteira-natal'),
       bullets([
-        DECORATE.gate(capitalized(listed(gatePieces.map((piece) => piece.name)))),
+        DECORATE.gate(listed(gatePieces.map((piece) => piece.name))),
         DECORATE.gateChange,
         DECORATE.gateTrail,
         DECORATE.gateConfetti(decorationById('porteira-carnaval').name),

@@ -644,6 +644,10 @@ export interface TheftVisit {
   caught: boolean
   /** Thefts of this visit nobody recovered (version 35, #646): each costs reputation once the thief leaves. */
   thefts: number
+  /** The farm's owner was already told on their phone of this visit's good luck powder; absent until then. */
+  luckTold?: true
+  /** The same, by the notice in the game while the owner was out on the farm. */
+  luckNoticed?: true
   /** Earlier units stay out of inventory until the server ends this visit. */
   earlier?: ItemStack[]
   /** Only this unit is still recoverable by the owner. */
@@ -679,7 +683,7 @@ export interface LuckLedger {
   thrown: Record<PlayerId, DailyCount>
   /** Plants of this farm that took it today, from everyone together. */
   received: DailyCount
-  /** Who threw it while the player was away, for Danilo's note on their next entry (version 48); emptied once read. */
+  /** Who threw it while the player was away or indoors, for Danilo's note as they are next out on the farm (version 48); emptied once read. */
   whileAway: LuckNote[]
 }
 

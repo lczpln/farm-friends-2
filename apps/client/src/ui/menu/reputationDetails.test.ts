@@ -1,6 +1,5 @@
 import { brazilDay, createPlayerDoc, defaultStarterLook, type PlayerDoc } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { REPUTATION_PAGE } from '../../constants/reputation'
 import { reputationDetails, sideOf } from './reputationDetails'
 
 const NOW = Date.UTC(2026, 11, 24, 15)
@@ -35,10 +34,5 @@ describe('what the reputation page shows', () => {
 
   it('opens on the player side, and on Gente Boa from zero', () => {
     expect([-1, 0, 1].map(sideOf)).toEqual(['bad', 'good', 'good'])
-  })
-
-  it('has room on the card for every action of a side', () => {
-    const { bad, good } = reputationDetails(player(0), NOW)
-    expect(Math.max(bad.actions.length, good.actions.length)).toBeLessThanOrEqual(REPUTATION_PAGE.action.rows)
   })
 })

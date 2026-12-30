@@ -7,7 +7,6 @@ import {
   type LuckOutlook,
   type LuckRefused,
   type LuckRequest,
-  type UsePlace,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
@@ -26,7 +25,7 @@ import { sendIfOpen } from '../net/sendIfOpen'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { Toast } from '../ui/kit/Toast'
-import type { WorldWalker } from '../world/WorldWalker'
+import type { WalkPlace, WorldWalker } from '../world/WorldWalker'
 import type { FarmSession } from './FarmSession'
 import type { PowderThrow } from './PowderThrow'
 import type { WorkEffects } from './WorkEffects'
@@ -37,7 +36,7 @@ const CELL_CENTRE = 0.5
 export interface LuckyPlant {
   readonly key: string
   readonly request: LuckRequest
-  readonly place: UsePlace
+  readonly place: WalkPlace
   /** Still growing, with none on it yet. */
   isReady(): boolean
   picture(): Phaser.GameObjects.Image | undefined

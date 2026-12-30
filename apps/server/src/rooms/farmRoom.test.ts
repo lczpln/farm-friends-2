@@ -1954,6 +1954,8 @@ describe('farm room', () => {
       const home = await joinRoom(owner.cookie)
       const applied = inbox<AppliedCommand>(home, FARM_MSG.applied)
       const seen = inbox<{ action: string }>(home, FARM_MSG.deed)
+      const noticed = vi.fn()
+      home.onMessage(SOCIAL_MSG.luckThrown, noticed)
       const visit = await joinRoom(friend.cookie, 'sitio da noemia')
       const friendDocs = inbox<DocMessage>(visit, FARM_MSG.doc)
       const refused = inbox<LuckRefused>(visit, FARM_MSG.luckRefused)
@@ -1984,13 +1986,40 @@ describe('farm room', () => {
       expect(doc.luck.received.count).toBe(2)
       expect(doc.luck.whileAway).toEqual([])
 
+      // Inside the house there is no notice: Danilo's note keeps it for when they step out.
+      const ownerSeat = seats.farmers.get(home.sessionId)!
+      Object.assign(ownerSeat, { area: INTERIOR_MAP.house })
+      delete doc.tiles[key]!.crop!.lucky
+      throwIt()
+      await friendDocs.next()
+      expect(doc.luck.whileAway).toMatchObject([{ name: 'Tomé', qty: 1 }])
+      // Out on the farm it was told by a notice, once for both plants.
+      expect(noticed.mock.calls).toEqual([[{ name: 'Tomé' }]])
+      Object.assign(ownerSeat, { area: MAP_ID.farm })
+      doc.luck.whileAway = []
+
       // With the owner away, Danilo's note keeps who it was.
       await home.leave()
       await until(() => stateOf(visit).farmers.size === 1)
-      delete doc.tiles[key]!.crop!.lucky
-      throwIt()
-      expect((await friendDocs.next()).doc.luck.thrown[owner.id]?.count).toBe(3)
+      const throwAgain = async () => {
+        delete doc.tiles[key]!.crop!.lucky
+        delete store.getPlayer(friend.id)!.luck.thrown[owner.id]
+        throwIt()
+        await friendDocs.next()
+      }
+      tellAway.mockClear()
+      // Playing on another map, the phone stays quiet.
+      const stopPlaying = notices.connect(owner.id, vi.fn())
+      await throwAgain()
+      stopPlaying()
       expect(doc.luck.whileAway).toMatchObject([{ name: 'Tomé', qty: 1 }])
+      expect(tellAway).not.toHaveBeenCalled()
+
+      // Out of the game it rings once in a visit, however many plants.
+      await throwAgain()
+      await throwAgain()
+      const words = expect.objectContaining({ body: 'Tomé jogou pozinho de boa sorte na sua horta!' })
+      expect(tellAway.mock.calls).toEqual([[owner.id, PUSH_EVENT.luck, '', words]])
       await visit.leave()
     },
     TIMEOUT_MS,

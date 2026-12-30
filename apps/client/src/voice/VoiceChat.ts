@@ -20,8 +20,7 @@ import type Phaser from 'phaser'
 import { resumeOnInteraction } from '../audio/audioResume'
 import type { MediaChannel } from '../audio/mediaUnlock'
 import { voiceGain } from '../audio/soundSettings'
-import { JOIN_DOC_TIMEOUT_MS } from '../constants/net'
-import { VOICE_ICE_SERVERS, VOICE_SIGNAL_EVERY_MS } from '../constants/voice'
+import { VOICE_ICE_SERVERS, VOICE_SIGNAL_EVERY_MS, VOICE_TRAVEL_MAX_MS } from '../constants/voice'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import { SoundPrefs } from '../state/SoundPrefs'
@@ -208,7 +207,7 @@ export class VoiceChat {
       this.partAll()
       // Only a track already recording may cross a door. A pending permission belongs to the old map.
       if (!this.mic.isOpen) return this.closeMic()
-      this.transfer = { playerId, timeout: setTimeout(() => this.cancelTravel(), JOIN_DOC_TIMEOUT_MS) }
+      this.transfer = { playerId, timeout: setTimeout(() => this.cancelTravel(), VOICE_TRAVEL_MAX_MS) }
     }
     room.onDrop(dropped)
     room.onReconnect(back)

@@ -252,6 +252,12 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
     visitorHad,
   )
 
+  // The friends list took the Bolsa's place, ready for the next gift; the medal closes it.
+  await visitor.waitForFunction((name) => window.__ff2!.friendButtonOnPage(name, 'gift'), `Dona${tag}`)
+  expect(await api(visitor, () => window.__ff2!.bagTab())).toBe(-1)
+  await tapPoint(visitor, await api(visitor, () => window.__ff2!.menuPointOnPage('medal')))
+  await visitor.waitForFunction((name) => !window.__ff2!.friendButtonOnPage(name, 'gift'), `Dona${tag}`)
+
   // Voltar on the friend's gate (#168): the visitor walks to it and goes out onto the trail, in front of the friend's
   // gate (#337). The walk home along the trail is not repeated here: gates may stand far apart, and the village spec
   // already walks the trail through a gate.

@@ -4,6 +4,7 @@ import { WORK_STAND_TILES, type ActionId } from '../constants/interaction'
 import type { WildAction } from '../constants/wilds'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { WorkJob } from '../work/WorkQueue'
+import type { WalkPlace } from '../world/WorldWalker'
 import {
   areSameNumbers,
   ChoreList,
@@ -94,7 +95,7 @@ export interface FarmerChoresParts {
   numbers: ChoreNumbers
   feedback: Pick<GameFeedback, 'on'>
   /** Walks him to the nearest place beside something, then uses it; false when there is no way there. */
-  walkBeside: (place: UsePlace, use: () => void, viewFollows: boolean) => boolean
+  walkBeside: (place: WalkPlace, use: () => void, viewFollows: boolean) => boolean
   /** Still on his way to use something. */
   isOnErrand: () => boolean
   /** Tiles left of the way he is walking, 0 when he stands. */

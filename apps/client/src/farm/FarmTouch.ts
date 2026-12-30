@@ -984,7 +984,7 @@ export class FarmTouch {
     return {
       key: `plot:${u},${v}`,
       request: { u, v },
-      place: { position: middle, reach: WORK_REACH_TILES, gap: WORK_STAND_TILES },
+      place: { position: middle, reach: WORK_REACH_TILES, gap: WORK_STAND_TILES, isCell: true },
       picture,
       tapped: () => {
         const plot = this.plotAt(cell)
