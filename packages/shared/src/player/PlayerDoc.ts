@@ -681,7 +681,7 @@ export interface LuckLedger {
   thrown: Record<PlayerId, DailyCount>
   /** Plants of this farm that took it today, from everyone together. */
   received: DailyCount
-  /** Who threw it while the player was away, for Danilo's note on their next entry (version 48); emptied once read. */
+  /** Who threw it while the player was away or indoors, for Danilo's note as they are next out on the farm (version 48); emptied once read. */
   whileAway: LuckNote[]
 }
 

@@ -1185,7 +1185,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
           u,
           v,
           friend: farmer.name,
-          away: !this.ownerClient(),
+          away: this.ownerMissesIt(farmer.area),
           sky: this.sky.theftScenes(),
         },
         undefined,
@@ -1741,6 +1741,13 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
 
   private clientOf(sessionId: string): SeatClient | undefined {
     return this.clients.find((client) => client.sessionId === sessionId)
+  }
+
+  /** Whether the owner cannot see what happens in `area`: not on the farm, or inside another building of it. */
+  private ownerMissesIt(area: string): boolean {
+    const session = this.ownerClient()?.sessionId
+    const owner = session && this.state.farmers.get(session)
+    return !owner || (owner.area !== MAP_ID.farm && owner.area !== area)
   }
 
   private ownerClient(): SeatClient | undefined {

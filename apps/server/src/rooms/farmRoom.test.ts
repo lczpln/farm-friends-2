@@ -1983,6 +1983,16 @@ describe('farm room', () => {
       expect(doc.luck.received.count).toBe(2)
       expect(doc.luck.whileAway).toEqual([])
 
+      // Inside the house the owner sees none of it: Danilo's note keeps it for when they step out.
+      const ownerSeat = seats.farmers.get(home.sessionId)!
+      Object.assign(ownerSeat, { area: INTERIOR_MAP.house })
+      delete doc.tiles[key]!.crop!.lucky
+      throwIt()
+      await friendDocs.next()
+      expect(doc.luck.whileAway).toMatchObject([{ name: 'Tomé', qty: 1 }])
+      Object.assign(ownerSeat, { area: MAP_ID.farm })
+      doc.luck.whileAway = []
+
       // With the owner away, Danilo's note keeps who it was.
       await home.leave()
       await until(() => stateOf(visit).farmers.size === 1)

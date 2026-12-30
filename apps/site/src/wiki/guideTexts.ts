@@ -380,7 +380,7 @@ export const FRIENDS = {
       `Você pode jogar até ${friend} por dia em cada amigo, e cada fazenda recebe até ${farm} por dia no total. O ícone de trevo abaixo da energia mostra quantos você já jogou ali hoje.`,
     once: 'Cada planta só pode receber pozinho uma vez.',
     name: (points: number): string => `O primeiro pozinho que você joga no dia dá +${points} de reputação (Gente Boa).`,
-    note: `Se alguém jogar pozinho nas suas plantas enquanto você estiver fora, o bilhete do Danilo avisa quem ajudou. Fora do jogo, também chega uma notificação. ${TURN_ON_ALERTS}`,
+    note: `Se alguém jogar pozinho nas suas plantas enquanto você estiver fora, o bilhete do Danilo avisa quem ajudou. Se você estiver dentro de casa ou de outra construção, um aviso aparece na hora e o bilhete espera você sair. Fora do jogo, também chega uma notificação. ${TURN_ON_ALERTS}`,
   },
   voiceTitle: 'Conversar por voz',
   voice: {

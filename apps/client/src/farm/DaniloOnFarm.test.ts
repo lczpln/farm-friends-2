@@ -64,14 +64,19 @@ it('tells on one note who took and who helped while the owner was away, and says
   const readThefts = vi.fn()
   const losses = [{ name: 'Bia', itemId: 'cenoura', qty: 2 }]
   const luck = [{ name: 'Ana', qty: 3 }]
+  let outdoors = false
   const parts = {
     payout: () => null,
     theftLines: () => losses,
     luckLines: () => luck,
+    isOutdoors: () => outdoors,
     readThefts,
   } as unknown as ConstructorParameters<typeof DaniloOnFarm>[2]
   const danilo = new DaniloOnFarm({} as Phaser.Scene, { state: {} } as Room, parts)
   danilo.allowNotes()
+  danilo.update()
+  expect(showNote, 'it waits while the owner is inside a building').not.toHaveBeenCalled()
+  outdoors = true
   danilo.update()
   expect(showNote).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ news: { losses, luck } }),
