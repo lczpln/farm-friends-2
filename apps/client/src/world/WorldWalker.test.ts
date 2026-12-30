@@ -1,4 +1,4 @@
-import { CollisionGrid, vec2, type Vec2 } from '@ff2/shared'
+import { CollisionGrid, tileToWorld, vec2, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { expect, it, vi } from 'vitest'
 import type { Player } from '../entities/Player'
@@ -31,8 +31,9 @@ class FakePlayer {
   }
 }
 
-function walkerOn(player: FakePlayer): WorldWalker {
-  const image = { setDepth: () => image, setVisible: () => image, setPosition: () => image, visible: true }
+function walkerOn(player: FakePlayer, setPosition = vi.fn()): WorldWalker {
+  const image = { setDepth: () => image, setVisible: () => image, setPosition, visible: true }
+  setPosition.mockReturnValue(image)
   const scene = { game: {}, cameras: { main: { setZoom: () => undefined } }, add: { image: () => image } }
   return new WorldWalker(
     scene as unknown as Phaser.Scene,
@@ -68,4 +69,12 @@ it('uses a thing at once when already beside it, else at the end of the walk, fa
   walker.update(FRAME_MS)
   expect(use).toHaveBeenCalledTimes(2)
   expect(player.face).toHaveBeenLastCalledWith(8, 8)
+})
+
+it('frames the whole cell of a plant it walks to, not the spot where the farmer stops', () => {
+  const marker = vi.fn()
+  const plant = vec2(6.5, 4.5)
+  walkerOn(new FakePlayer(), marker).walkBeside({ position: plant, gap: 0.75, isCell: true }, vi.fn())
+  const { x, y } = tileToWorld(plant.x, plant.y, vec2())
+  expect(marker).toHaveBeenCalledExactlyOnceWith(x, y)
 })

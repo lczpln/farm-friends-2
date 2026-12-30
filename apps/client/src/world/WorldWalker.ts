@@ -20,6 +20,12 @@ export function showWalkTarget(image: Phaser.GameObjects.Image, destination: Vec
   image.setPosition(at.x * scale, (at.y - lift) * scale).setVisible(true)
 }
 
+/** Something to walk up to and use, and how its marker shows meanwhile. */
+export interface WalkPlace extends UsePlace {
+  /** A cell of ground (a plant): the marker frames that cell, not the spot at its edge where the farmer stops. */
+  isCell?: boolean
+}
+
 const preferences = new WeakMap<Phaser.Game, number>()
 
 /**
@@ -87,7 +93,7 @@ export class WorldWalker {
    * when already beside it; there they face it and `use` runs. False when nowhere in reach of it can be walked to.
    * `viewFollows` false leaves the view where it is: the player is looking at something else.
    */
-  walkBeside(place: UsePlace, use: () => void, viewFollows = true): boolean {
+  walkBeside(place: WalkPlace, use: () => void, viewFollows = true): boolean {
     this.cancelArrival()
     const path = findPathBeside(this.collision, this.player.position, place)
     if (!path) return false
@@ -95,7 +101,7 @@ export class WorldWalker {
       this.player.face(place.position.x, place.position.y)
       use()
     }
-    if (path.length > 0) return this.walkAlong(path, arrive, viewFollows)
+    if (path.length > 0) return this.walkAlong(path, arrive, viewFollows, place.isCell ? place.position : undefined)
     this.player.stopPath()
     if (viewFollows) this.follow()
     arrive()
@@ -108,12 +114,13 @@ export class WorldWalker {
     return 'position' in to ? (findPathBeside(this.collision, from, to) ?? []) : findPath(this.collision, from, to)
   }
 
-  private walkAlong(path: readonly Vec2[], onArrival?: () => void, viewFollows = true): boolean {
+  /** `marked` is where the marker shows, when not at the end of the way. */
+  private walkAlong(path: readonly Vec2[], onArrival?: () => void, viewFollows = true, marked?: Vec2): boolean {
     this.onArrival = path.length > 0 ? onArrival : undefined
     if (path.length === 0) return false
     this.player.walkPath(path)
     if (viewFollows) this.follow()
-    const destination = path[path.length - 1]!
+    const destination = marked ?? path[path.length - 1]!
     showWalkTarget(
       this.walkTarget,
       destination,

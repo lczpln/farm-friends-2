@@ -5,7 +5,6 @@ import {
   type FarmRoomView,
   type StealRequest,
   type TheftOutlook,
-  type UsePlace,
   type Vec2,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
@@ -18,7 +17,7 @@ import type { Player } from '../entities/Player'
 import type { Interactable } from '../interaction/Interactable'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { Toast } from '../ui/kit/Toast'
-import type { WorldWalker } from '../world/WorldWalker'
+import type { WalkPlace, WorldWalker } from '../world/WorldWalker'
 import type { FarmSession } from './FarmSession'
 import type { FarmThefts } from './FarmThefts'
 import { stepBackFrom } from './theftRules'
@@ -28,7 +27,7 @@ export interface Loot {
   /** Names it, apart from everything else in the same place. */
   readonly key: string
   readonly request: StealRequest
-  readonly place: UsePlace
+  readonly place: WalkPlace
   /** Still there to be taken. */
   isReady(): boolean
   /** Its picture as it stands now, which its number stands over. */

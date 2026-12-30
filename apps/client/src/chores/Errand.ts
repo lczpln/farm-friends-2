@@ -1,14 +1,15 @@
-import type { MapPiece, UsePlace } from '@ff2/shared'
+import type { MapPiece } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { ActionId } from '../constants/interaction'
 import type { Interactable } from '../interaction/Interactable'
 import type { Interactions } from '../interaction/Interactions'
+import type { WalkPlace } from '../world/WorldWalker'
 
 /** One thing to go to and use once, in its turn: the well, or what a visitor takes on a friend's farm. */
 export interface Errand {
   /** Names the thing: he is told to go to each only once. */
   readonly key: string
-  readonly place: UsePlace
+  readonly place: WalkPlace
   /** What he does there, where a map has more than one kind of errand. */
   readonly action?: ActionId
   /** The view stays where the player taps, even when he had nothing else to do. */
