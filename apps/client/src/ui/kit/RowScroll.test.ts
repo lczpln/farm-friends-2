@@ -12,6 +12,7 @@ const { RowScroll } = await import('./RowScroll')
 
 const ROW = 44
 const VISIBLE = 4
+const TRACK = 160
 
 function list(total: number) {
   const input = new EventEmitter()
@@ -27,7 +28,7 @@ function list(total: number) {
     300,
     () => ({ x: 10, y: 100 }),
     rectangle as unknown as Phaser.GameObjects.Rectangle,
-    50,
+    { top: 50, height: TRACK },
     () => {},
   )
   scroll.show(total)
@@ -46,7 +47,7 @@ describe('RowScroll', () => {
     expect(thumb).toMatchObject({ visible: true, y: 50 })
     drag(200, 200 - ROW * 3)
     expect(scroll.start).toBe(1)
-    expect(thumb.y + thumb.height).toBeCloseTo(50 + ROW * VISIBLE)
+    expect(thumb.y + thumb.height).toBe(50 + TRACK)
     scroll.show(VISIBLE + 1, scroll.start)
     expect(scroll.start).toBe(1)
   })

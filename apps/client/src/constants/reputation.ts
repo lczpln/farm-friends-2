@@ -139,6 +139,8 @@ export const REPUTATION_PAGE = {
     /** Clear px at the outer end of the first rows: round corners. */
     corner: [4, 2, 1, 1],
     pad: atDensity(5),
+    /** The paper's drawn edge. */
+    line: 2,
     cut: { x: 6, y: 24 },
     outline: '#30140f',
     /** Multiplies the parchment: each side's own paper, and the closed tab's. */
@@ -154,8 +156,9 @@ export const REPUTATION_PAGE = {
     upToGap: atDensity(3),
     height: atDensity(62),
   },
-  /** What moves the score: rows at least this tall, a thin rule above each; what the paper can't hold is scrolled to. */
-  action: { row: atDensity(22), wordsGap: atDensity(4), foot: atDensity(1.5) },
+  /** What moves the score: rows at least this tall, a thin rule above each; what the paper can't hold is scrolled to. The thumb
+   * keeps `thumbGap` clear all round; the rows leave it room on both sides, so nothing jumps as the tabs turn. */
+  action: { row: atDensity(22), wordsGap: atDensity(4), foot: atDensity(1.5), thumbGap: atDensity(2) },
   /** Two rows of words stand closer than their line; and from one row's middle to the next one's. */
   words: { spacing: -4, step: 20 },
   rule: 0xc9a97c,

@@ -5,9 +5,15 @@ import type { ListRows } from '../menu/listRows'
 /** Where the list's top left is on the screen now, or nothing while it is hidden. */
 export type ListPlace = () => { x: number; y: number } | undefined
 
+/** What the thumb slides along, in the thumb's own parent. */
+export interface ThumbTrack {
+  top: number
+  height: number
+}
+
 /**
  * Scrolls a list by whole rows, by drag or wheel, only when it has more rows than show at once; a thumb says how far.
- * The list draws its own rows from `start` on, and gives the `thumb` it drew, whose track starts at `thumbTop`.
+ * The list draws its own rows from `start` on, and gives the `thumb` it drew, and the `track` it slides along.
  */
 export class RowScroll {
   /** The first row on show. */
@@ -21,7 +27,7 @@ export class RowScroll {
     width: number,
     place: ListPlace,
     private readonly thumb: Phaser.GameObjects.Rectangle,
-    private readonly thumbTop: number,
+    private readonly track: ThumbTrack,
     /** Draws the rows from `start` on. */
     private readonly draw: () => void,
   ) {
@@ -57,13 +63,14 @@ export class RowScroll {
   }
 
   private scrollTo(index: number): void {
-    const { total, thumb } = this
-    const { visible, height: row } = this.rows
+    const { total, thumb, track } = this
+    const { visible } = this.rows
     this.start = Phaser.Math.Clamp(index, 0, Math.max(0, total - visible))
     thumb.setVisible(total > visible)
     if (total > visible) {
-      const part = (row * visible) / total
-      thumb.setY(this.thumbTop + this.start * part).setDisplaySize(LIST_THUMB.width, visible * part)
+      const at = (row: number) => Math.round((track.height * row) / total)
+      const from = at(this.start)
+      thumb.setY(track.top + from).setDisplaySize(LIST_THUMB.width, at(this.start + visible) - from)
     }
     this.draw()
   }

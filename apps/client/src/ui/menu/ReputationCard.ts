@@ -14,6 +14,10 @@ import type { BonusLine, PointsLine, ReputationSide, SideDetails } from './reput
 const { card: CARD, bonus: BONUS, action: ACTION, words: WORDS, ink: INK } = REPUTATION_PAGE
 const SIDES = ['bad', 'good'] as const
 const ACTIONS_TOP = CARD.tab + BONUS.height
+const RULE = 1
+/** From the card's right edge to the thumb, and to the rows' end left of it. */
+const THUMB_RIGHT = CARD.line + ACTION.thumbGap + LIST_THUMB.width
+const ROW_RIGHT = THUMB_RIGHT + ACTION.thumbGap
 
 /**
  * The details page's card: a tab per side and, on the open one, what the side gives and what moves the score there.
@@ -32,36 +36,38 @@ export class ReputationCard {
     private readonly scene: Phaser.Scene,
     private readonly width: number,
     /** From the card's top to the paper's foot: how many actions show at once comes from it. */
-    height: number,
+    room: number,
   ) {
-    this.rows = listRows(height - ACTIONS_TOP - ACTION.foot - CARD.shade.y, ACTION.row)
+    this.rows = listRows(room - ACTIONS_TOP - ACTION.foot - CARD.shade.y, ACTION.row)
     this.content = scene.add.container(0, 0)
     this.body = scene.add
       .container(0, 0)
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + MENU_LAYER.content)
-    // In the margin right of the points, clear of the paper's outline.
-    this.thumb = scene.add
-      .rectangle(width - (CARD.pad + LIST_THUMB.width) / 2 - 1, 0, LIST_THUMB.width, 1, LIST_THUMB.colour)
-      .setOrigin(0)
+    this.thumb = scene.add.rectangle(width - THUMB_RIGHT, 0, LIST_THUMB.width, 1, LIST_THUMB.colour).setOrigin(0)
+    const trackTop = ACTIONS_TOP + RULE + ACTION.thumbGap
+    const trackFoot = this.height - CARD.line - ACTION.thumbGap
     this.scroll = new RowScroll(
       scene,
       this.rows,
       width,
       () => (this.body.visible ? { x: this.body.x, y: this.body.y + ACTIONS_TOP } : undefined),
       this.thumb,
-      ACTIONS_TOP,
+      { top: trackTop, height: trackFoot - trackTop },
       () => this.placeActions(),
     )
   }
 
+  private get height(): number {
+    return ACTIONS_TOP + this.rows.visible * this.rows.height + ACTION.foot
+  }
+
   /** Shows a side from its first action on, or from where it was scrolled to. */
   show(side: ReputationSide, details: SideDetails, keepScroll = false): void {
-    const { scene, body, content, thumb, width, rows } = this
+    const { scene, body, content, thumb, width, height } = this
     content.removeAll(true)
     body.remove([content, thumb])
     body.removeAll(true)
-    const height = ACTIONS_TOP + rows.visible * rows.height + ACTION.foot
     const key = ensureReputationCard(scene, side, width, height)
     const shade = scene.add.image(CARD.shade.x, CARD.shade.y, key).setOrigin(0, 0)
     shade.setTintMode(Phaser.TintModes.FILL).setTint(MENU.card.ink).setAlpha(CARD.shade.alpha)
@@ -128,7 +134,9 @@ export class ReputationCard {
   private addAction({ icon, words, points }: PointsLine, side: ReputationSide): Phaser.GameObjects.Container {
     const { scene, width } = this
     const middle = Math.round(this.rows.height / 2)
-    const rule = scene.add.rectangle(CARD.pad, 0, width - 2 * CARD.pad, 1, REPUTATION_PAGE.rule).setOrigin(0, 0)
+    const rule = scene.add
+      .rectangle(CARD.pad, 0, width - CARD.pad - ROW_RIGHT, RULE, REPUTATION_PAGE.rule)
+      .setOrigin(0, 0)
     const picture = addIcon(scene, 0, middle, icon)
     picture.setX(CARD.pad + picture.width / 2)
     const word = this.words(words)
@@ -141,7 +149,7 @@ export class ReputationCard {
     // On the paper tab the score rides the bar with: these points move that number.
     const tab = scene.add.graphics()
     const tabWidth = number.width + 2 * REPUTATION_BAR.marker.padding
-    const tabX = width - CARD.pad - SCORE_TAB_RIM - tabWidth
+    const tabX = width - ROW_RIGHT - SCORE_TAB_RIM - tabWidth
     drawScoreTab(tab, tabX, middle, tabWidth)
     number.setX(tabX + REPUTATION_BAR.marker.padding + number.width * number.originX)
     const line = scene.add.container(0, 0, [rule, picture, word, tab, number])

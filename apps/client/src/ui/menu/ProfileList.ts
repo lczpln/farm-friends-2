@@ -58,7 +58,7 @@ export class ProfileList {
       width,
       () => (this.body.visible ? this.body : undefined),
       thumb,
-      0,
+      { top: 0, height: visible * row },
       () => this.draw(),
     )
   }
