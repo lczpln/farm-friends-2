@@ -14,7 +14,7 @@ interface Bat {
   shadow: Phaser.GameObjects.Image
 }
 
-/** A purely visual roost. No physics, input, map blockers or network state. */
+/** A purely visual roost. No physics, input, map blockers or network state. The mine's light falls on the bats as on any piece. */
 export class MineBats {
   private readonly bats: Bat[] = []
   private readonly wall = tileToWorld(ROOST.tile.x, ROOST.tile.y, vec2())
@@ -30,12 +30,13 @@ export class MineBats {
     const albino = Math.random() < ROOST.albinoChance ? Math.floor(Math.random() * count) : -1
     for (const [i, path] of BAT_PATHS.slice(0, count).entries()) {
       const prefix = i === albino ? ROOST.palePrefix : ROOST.prefix
-      const picture = () => scene.add.image(0, 0, PIECES_ATLAS_KEY, prefix + ROOST.sleepFrame).setLighting(false)
+      const picture = () => scene.add.image(0, 0, PIECES_ATLAS_KEY, prefix + ROOST.sleepFrame)
       const shadow = picture()
+        .setLighting(false)
         .setTintMode(Phaser.TintModes.FILL)
         .setTint(ROOST.shadow)
         .setDepth(ROOST.depth - 1)
-      const body = picture().setTint(ROOST.sleepTint).setDepth(ROOST.depth)
+      const body = picture().setDepth(ROOST.depth)
       const bat = { path, prefix, shadow, body }
       this.draw(bat)
       this.bats.push(bat)
@@ -80,7 +81,6 @@ export class MineBats {
     const name = prefix + frame
     if (body.frame.name !== name) {
       body.setFrame(name)
-      if (frame === ROOST.alertFrame) body.setTint(ROOST.tint)
       shadow.setFrame(name)
     }
     body.setPosition(x, y).setScale(scale).setAngle(pose.angle).setAlpha(alpha)
