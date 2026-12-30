@@ -494,17 +494,15 @@ function edgeDistance(u: number, v: number): number {
   return Math.hypot(du, dv)
 }
 
-/** Split the front band around the approach and its wider last row. */
-const road = shiftRect(ROAD_OUT)
+/**
+ * The closed ground of the border. Both sides of the gate road (the village's sign, Wilso's clinic) stay open to the
+ * map's edge, up to the road to the Morro: a farmer walks on all the grass seen there, and only what stands on it blocks.
+ */
 const gate = shiftRect(GATE)
 const BORDER_BANDS: readonly CellRect[] = [
   { u0: 0, v0: 0, u1: WORLD_SIZE_TILES - 1, v1: BORDER_TILES - 1 },
-  { u0: 0, v0: road.v0, u1: road.u0 - 1, v1: gate.v1 },
-  { u0: road.u1 + 1, v0: road.v0, u1: WORLD_SIZE_TILES - 1, v1: road.v1 },
-  { u0: gate.u1 + 1, v0: gate.v0, u1: WORLD_SIZE_TILES - 1, v1: gate.v1 },
   { u0: 0, v0: BORDER_TILES, u1: BORDER_TILES - 1, v1: BORDER_TILES + MAP_SIZE_TILES - 1 },
   { u0: eastRoad.u0, u1: forestDoor.u1, v0: BORDER_TILES, v1: forestDoor.v0 - 1 },
-  { u0: eastRoad.u0, u1: forestDoor.u1, v0: forestDoor.v1 + 1, v1: road.v0 - 1 },
 ]
 
 /** A tree stands only on grass, clear of buildings. */
