@@ -4,7 +4,16 @@
  * it from @ff2/shared. Update these in the same PR that changes the game system they describe.
  */
 import { workArea } from '@ff2/shared'
-import type { AreaTool, CropRole, ForgeTool, MineOre, VillageNpcId, WaterNeed, WorkAreaShape } from '@ff2/shared'
+import type {
+  AreaTool,
+  CookingSpot,
+  CropRole,
+  ForgeTool,
+  MineOre,
+  VillageNpcId,
+  WaterNeed,
+  WorkAreaShape,
+} from '@ff2/shared'
 
 export const PAGE = {
   title: 'Wiki do sítio',
@@ -399,6 +408,8 @@ export const UNLOCK = {
   energy: (amount: number, total: number): string => `+${amount} de energia (total: ${total})`,
   garden: (cols: number, rows: number, plots: number): string => `Horta ${cols} × ${rows} (${plots} canteiros)`,
   chest: (slots: number): string => `Baú com ${slots} espaços`,
+  cookingQueue: (spot: CookingSpot, places: number): string =>
+    `Fila com ${places} pratos no ${spot === 'stove' ? 'fogão' : 'forno'}`,
   mine: 'A mina abre',
   build: (name: string): string => `Obra: ${name}`,
   recipe: (name: string): string => `Receita: ${name}`,

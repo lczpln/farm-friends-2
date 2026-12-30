@@ -23,6 +23,7 @@ import {
   BAG_SLOT,
   FOOTER_FEEL,
   LEVEL_PIP,
+  SHEET_STAGE,
   QUALITY_STAR_ICON,
   UI_DEPTH,
 } from '../constants/ui'
@@ -179,10 +180,11 @@ export interface BagView {
   minRows?: number
   /** Keep both directions of a Baú transfer labelled, even on the inactive tab. */
   keepTitle?: boolean
+  /** What its tab says instead while another one is open; it needs `keepTitle`. */
+  closedTitle?(): string
+  /** Something in it is ready to be taken: a green check on its closed tab. */
+  hasReady?(): boolean
 }
-
-/** The middle of what a view draws instead of a grid, on the shops' paper: between the heading and the receipt. */
-const STAGE = { x: 146, y: 149 } as const
 
 /** Opaque pixels in the 32px cadeado frame start at (5, 2). Keep the shackle inside the drawn slot. */
 const LOCK = { left: 5, top: 2, inset: 4, scale: 0.56 } as const
@@ -397,6 +399,7 @@ export class BagPanel {
   /** Centre of a cell or a tab on the screen, once the sheet stopped moving (for scripted checks). */
   cellCentre(index: number): { x: number; y: number } | null {
     if (!this.sheet.isSettled || index < 0 || index >= this.shown) return null
+    if (this.stage?.rows) return this.stage.rows.centreOf(index)
     const icon = this.cells[index]?.icon
     return icon?.visible ? { x: icon.x, y: icon.y } : null
   }
@@ -764,14 +767,14 @@ export class BagPanel {
       : Math.min(this.maxRows(), Math.max(fewest, Math.ceil(this.entries.length / columns)))
     // An empty view shows no grid, only its faded icon and one line.
     this.slots = empty || view.stage ? 0 : view.featured ? 1 : (pageSlots ?? rows * columns)
-    this.shown = Math.min(this.entries.length, this.slots)
+    this.shown = view.stage?.rows ? this.entries.length : Math.min(this.entries.length, this.slots)
     if (this.closeUp?.from.length !== this.shown) this.closeUp = undefined
     this.selected = Math.min(this.selected, this.shown - 1)
     while (this.cells.length < this.slots) this.cells.push(this.makeCell())
     this.cells.forEach((c, i) => {
       this.setCellShown(c, i < this.slots)
       c.slot.setScale(1)
-      const entry = i < this.shown ? this.entries[i] : undefined
+      const entry = i < Math.min(this.shown, this.slots) ? this.entries[i] : undefined
       c.icon.setVisible(entry !== undefined)
       const badge = entry?.pendingLoot ? THEFT_ICON : entry?.locked ? 'cadeado' : entry?.badge
       if (badge && !c.lock)
@@ -799,7 +802,8 @@ export class BagPanel {
     const tabs = this.views.map((v, i) => ({
       iconId: v.tabIcon,
       picture: v.tabPicture?.(),
-      title: v.title(),
+      title: (i !== this.viewIndex && v.closedTitle?.()) || v.title(),
+      hasReady: i !== this.viewIndex && v.hasReady?.(),
       titleIcon: i === this.viewIndex && empty ? undefined : v.titleIcon,
       keepTitle: v.keepTitle,
     }))
@@ -821,7 +825,7 @@ export class BagPanel {
           const m = this.metrics
           this.grid = { left: left + m.x, top: top + m.y, alpha }
           for (let i = 0; i < this.slots; i++) this.placeCell(i)
-          view.stage?.place(left + STAGE.x, top + STAGE.y, alpha)
+          view.stage?.place(left + SHEET_STAGE.x, top + SHEET_STAGE.y, alpha)
         },
         onTap: (x, y) => this.onGridTap(x, y),
         onPointerDown: (x, y) => {
@@ -832,6 +836,8 @@ export class BagPanel {
       },
     )
     this.setStage(view.stage)
+    if (view.stage) this.selectionRim.setVisible(false)
+    view.stage?.rows?.draw(this.selected)
     return opening
   }
 
@@ -850,6 +856,9 @@ export class BagPanel {
     else if (view.shop) {
       this.forgetChoice()
       this.selected = this.firstPick() || this.selected
+      // Never on an empty place: a tap there leads away.
+      if (this.entries[this.selected]?.opensTab !== undefined && view.firstPick)
+        this.selected = view.firstPick(this.entries)
     }
   }
 
@@ -890,7 +899,7 @@ export class BagPanel {
 
   private placeCell(i: number): void {
     const c = this.cells[i]
-    if (!c) return
+    if (!c || i >= this.slots) return
     const { columns, countInset } = BAG
     const { cell } = this.metrics
     const { left, top, alpha } = this.grid
@@ -935,7 +944,14 @@ export class BagPanel {
     c.level?.setPosition(x + pipMiddle, y + pipMiddle, a, i < this.shown)
   }
 
-  private hitCell(x: number, y: number): { index: number; entry: BagEntry; cell: Cell } | undefined {
+  /** The entry under a point of the paper. A stage with lines has no cells. */
+  private hitCell(x: number, y: number): { index: number; entry: BagEntry; cell?: Cell } | undefined {
+    const rows = this.stage?.rows
+    if (rows) {
+      const index = rows.at(x, y)
+      const entry = index < this.shown ? this.entries[index] : undefined
+      return entry && { index, entry }
+    }
     const m = this.metrics
     const column = Math.floor((x - m.x) / m.cell)
     const row = Math.floor((y - m.y) / m.cell)
@@ -952,7 +968,7 @@ export class BagPanel {
     const index = this.indexOfStack(this.aimed, this.hitCell(x, y)?.index ?? -1)
     const entry = index < this.shown ? this.entries[index] : undefined
     const cell = this.cells[index]
-    return entry && cell ? { index, entry, cell } : undefined
+    return entry && (cell || this.stage?.rows) ? { index, entry, cell } : undefined
   }
 
   private onGridTap(x: number, y: number): void {
@@ -973,12 +989,13 @@ export class BagPanel {
     this.nameSelected()
     if (before >= 0) this.placeCell(before)
     this.placeCell(index)
-    pressFeel(this.scene, [cell.icon], cell.icon.scaleX)
+    this.stage?.rows?.draw(this.selected)
+    if (cell) pressFeel(this.scene, [cell.icon], cell.icon.scaleX)
     if (view?.shop) {
       this.play(SOUND.tap)
       return
     }
-    if (view?.onTap) view.onTap(entry, { x: cell.icon.x, y: cell.icon.y })
+    if (view?.onTap && cell) view.onTap(entry, { x: cell.icon.x, y: cell.icon.y })
     else this.play(SOUND.tap)
   }
 

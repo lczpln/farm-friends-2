@@ -67,7 +67,8 @@ export function stationAsBuilt(map: GameMap, piece: MapPiece, doc: PlayerDoc): M
 export interface RepairsView {
   dogName?: string
   dogPlaque?: string
-  oven?: Omit<NonNullable<PlayerDoc['oven']>, 'quality'>
+  /** The dishes in the oven, their stars left out; absent when it is empty. */
+  oven?: Omit<PlayerDoc['cooking']['oven']['dishes'][number], 'quality'>[]
   nursery?: PlayerDoc['nursery']
   mill?: { startedAt: EpochMs; readyAt: EpochMs }
   levels: Partial<Record<RepairId, number>>
@@ -93,10 +94,13 @@ export function repairsView(doc: PlayerDoc, now: EpochMs): RepairsView {
   }
   const working = repairWorkingOn(doc, now)
   const what = doc.builds[0]?.what
+  const baking = doc.cooking.oven.dishes
   return {
     ...(levels.casinha && doc.story.dogPlaque && { dogPlaque: doc.story.dogPlaque }),
     ...(levels.casinha && doc.dogName && { dogName: doc.dogName }),
-    ...(doc.oven && { oven: { product: doc.oven.product, startedAt: doc.oven.startedAt, readyAt: doc.oven.readyAt } }),
+    ...(baking.length > 0 && {
+      oven: baking.map(({ product, startedAt, readyAt }) => ({ product, startedAt, readyAt })),
+    }),
     ...(doc.nursery && { nursery: { ...doc.nursery } }),
     ...(doc.mill && { mill: { startedAt: doc.mill.startedAt, readyAt: doc.mill.readyAt } }),
     levels,

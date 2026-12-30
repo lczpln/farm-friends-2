@@ -1,12 +1,13 @@
-import { dishOf, type CookingDish, type DishId, type EpochMs } from '@ff2/shared'
-import type Phaser from 'phaser'
+import { dishOf, queueAt, type CookingDish, type DishId, type EpochMs } from '@ff2/shared'
+import Phaser from 'phaser'
 import type { GameAudio, LevelLoop } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
-import { COOKING_FIRE, type FireLook } from '../constants/cooking'
+import { COOKING_FIRE, READY_COUNT, type FireLook } from '../constants/cooking'
 import { DEPTH } from '../constants/depth'
-import { ICONS_KEY } from '../constants/entry'
+import { ICONS_KEY, NAME_FONT_KEY } from '../constants/entry'
 import { HUD_SCENE } from '../constants/entryArt'
 import { GATE_STALL } from '../constants/gateStall'
+import { QUEUE_MARK } from '../constants/cookingQueue'
 import { iconFrame } from '../ui/icons'
 import { prefersReducedMotion } from '../ui/kit/feel'
 import { FramedProgressBar } from '../ui/kit/FramedProgressBar'
@@ -19,12 +20,16 @@ const CLOUD = GATE_STALL.balloon
 /** What shows of a dish on the fire: its stars are only seen in the Bolsa. */
 export type DishOnFire = Omit<CookingDish<DishId>, 'quality'>
 
-/** A dish cooking by itself: the flames and their light, the bar that fills, and the balloon with the dish once it is ready. */
+/**
+ * Dishes cooking by themselves, one after the other: the flames and their light, the bar that fills, and the balloon
+ * with the oldest dish that is ready, and how many are.
+ */
 export class CookingFire {
   private readonly bar: FramedProgressBar
   private readonly balloon: SignBalloon
   private readonly reduced = prefersReducedMotion()
   private meal?: Phaser.GameObjects.Image
+  private count?: { chip: Phaser.GameObjects.Graphics; digits: Phaser.GameObjects.BitmapText }
   private shown?: DishId
   private putOut?: () => void
   private crackle?: LevelLoop
@@ -72,15 +77,16 @@ export class CookingFire {
     return this.works && this.balloon.isUp && this.balloon.isAt(x, y, CLOUD.tapPadPx)
   }
 
-  /** Once a frame: the dish on it, none while it is out of sight. The balloon makes room for the bubbles of the piece. */
-  update(dish: DishOnFire | undefined, now: EpochMs, { hidden = false, selected = false }): void {
-    const cooking = dish && now < dish.readyAt ? dish : undefined
-    this.sign(cooking ? undefined : dish?.product, selected, hidden)
+  /** Once a frame: its dishes, none while it is out of sight. The balloon makes room for the bubbles of the piece. */
+  update(dishes: readonly DishOnFire[], now: EpochMs, { hidden = false, selected = false }): void {
+    const { ready, cooking } = queueAt(dishes, now)
+    this.sign(ready[0]?.product, selected, hidden)
+    this.showCount(ready.length)
     this.bar.setVisible(!!cooking)
     if (cooking) {
       const elapsed = Math.max(0, now - cooking.startedAt)
       this.bar
-        .setPosition(this.image.x, this.signY('bar', COOKING_FIRE.barAbove))
+        .setPosition(this.image.x, ready.length > 0 ? this.barOverBalloon : this.barY)
         .setProgress(elapsed / (cooking.readyAt - cooking.startedAt))
       if (dishOf(cooking.product)!.lenha > 0) this.burn(elapsed)
       else this.goOut()
@@ -97,6 +103,17 @@ export class CookingFire {
   private signY(sign: 'bar' | 'balloon', above: number): number {
     const { image, look } = this
     return image.y - (look.signs?.[sign] ?? image.displayHeight * image.originY + above)
+  }
+
+  private get barY(): number {
+    return this.signY('bar', COOKING_FIRE.barAbove)
+  }
+
+  /** With a dish ready the bar makes room for its balloon, bob included. */
+  private get barOverBalloon(): number {
+    const { balloonAbove, balloonSide } = COOKING_FIRE
+    const top = this.signY('balloon', balloonAbove) - balloonSide - CLOUD.bob
+    return Math.min(this.barY, Math.round(top - COOKING_FIRE.barClear - this.bar.height / 2))
   }
 
   private burn(elapsed: number): void {
@@ -132,6 +149,29 @@ export class CookingFire {
       this.shown = product
     }
     this.balloon.setHidden(selected)
+  }
+
+  /** One dish needs no number: the balloon already shows it. */
+  private showCount(ready: number): void {
+    if (ready > 1) this.count ??= this.makeCount()
+    this.count?.chip.setVisible(ready > 1)
+    this.count?.digits.setVisible(ready > 1).setText(String(ready))
+  }
+
+  private makeCount() {
+    const { scene } = this
+    const { x, y, side } = READY_COUNT
+    const half = side / 2
+    const chip = scene.add.graphics({ x, y }).fillStyle(QUEUE_MARK.ink)
+    chip.fillRect(-half, 1 - half, side, side - 2).fillRect(1 - half, -half, side - 2, side)
+    chip.fillStyle(QUEUE_MARK.green).fillRect(2 - half, 2 - half, side - 4, side - 4)
+    const digits = scene.add
+      .bitmapText(x, y, NAME_FONT_KEY, '')
+      .setOrigin(0.5)
+      .setTintMode(Phaser.TintModes.FILL)
+      .setTint(QUEUE_MARK.check)
+    this.balloon.addContents([chip, digits])
+    return { chip, digits }
   }
 
   private putInBalloon(product: DishId): void {

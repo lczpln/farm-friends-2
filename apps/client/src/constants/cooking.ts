@@ -66,12 +66,18 @@ export const COOKING_FIRE = {
   /** How far over the picture the bar stands, and the balloon, where the place has no spot of its own for them. */
   barAbove: atDensity(7),
   balloonAbove: atDensity(2),
+  /** The balloon's drawn height over its tip, and what stays free between it and a bar that shows over it. */
+  balloonSide: 30,
+  barClear: 4,
   /** The crackle: its level beside the fire, and how far away it is no longer heard. */
   crackle: 0.28,
   heardTo: atDensity(140),
   /** The middle and the side of the small dish in the balloon, in its 32 px icon. */
   emblem: { x: 16, y: 12, side: 12 },
 } as const
+
+/** How many dishes are ready, by the balloon's top right corner and clear of the dish (from its tip). */
+export const READY_COUNT = { x: 25, y: -26, side: 18 } as const
 
 /** How the lenha and the ingredients fly in: the first one's wait after the lenha, and the time between two. */
 interface Loading {
@@ -89,6 +95,7 @@ export const COOKING_PLACE = {
     fuel: OVEN.fuel,
     start: FARM_COMMAND.assar,
     take: FARM_COMMAND.retirarFornada,
+    grow: FARM_COMMAND.aumentarFilaDoForno,
     loading: { afterMs: 110, everyMs: 70 },
   },
   stove: {
@@ -99,6 +106,7 @@ export const COOKING_PLACE = {
     fuel: STOVE.fuel,
     start: FARM_COMMAND.cozinhar,
     take: FARM_COMMAND.tirarDoFogao,
+    grow: FARM_COMMAND.aumentarFilaDoFogao,
     // One by one into the pan, as he stands over it.
     loading: { afterMs: 700, everyMs: 230 },
   },
@@ -126,6 +134,7 @@ export const COOKING_TEXT = {
   book: 'Receitas',
   emptyBook: 'Sem receitas',
   take: 'Retirar',
+  takeReady: (dishes: number) => (dishes > 1 ? `Retirar ${dishes}` : 'Retirar'),
   changed: 'Confira os ingredientes',
   noFuel: 'Falta lenha',
   /** What one does to a dish that never meets the fire. */

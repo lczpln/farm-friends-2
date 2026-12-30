@@ -45,6 +45,8 @@ type NothingToSee = (typeof FARM_COMMAND)[
   | 'equipFishingGear'
   | 'cozinhar'
   | 'tirarDoFogao'
+  | 'aumentarFilaDoForno'
+  | 'aumentarFilaDoFogao'
   | 'cast'
   | 'reel'
   | 'growGarden'
@@ -130,8 +132,12 @@ export function deedOf(command: PlayerCommand, scene: DeedScene): Told | undefin
       return pieceDeed(THING_DEED.takeFlour, pieceNamed(map, FARM_PIECE.monjolo), MONJOLO.product)
     case FARM_COMMAND.assar:
       return pieceDeed(THING_DEED.bake, pieceNamed(map, FARM_PIECE.forno), firstInto(command.product))
-    case FARM_COMMAND.retirarFornada:
-      return pieceDeed(THING_DEED.takeBatch, pieceNamed(map, FARM_PIECE.forno), doc.oven?.product)
+    case FARM_COMMAND.retirarFornada: {
+      const { dishes } = doc.cooking.oven
+      // Without one picked, the oldest comes out first.
+      const taken = dishes.find(({ startedAt }) => startedAt === command.startedAt) ?? dishes[0]
+      return pieceDeed(THING_DEED.takeBatch, pieceNamed(map, FARM_PIECE.forno), taken?.product)
+    }
     case FARM_COMMAND.comerFornada:
       return () => mealDeed(scene.standsAt, command.product)
     case FARM_COMMAND.alimentar:

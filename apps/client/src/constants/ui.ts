@@ -139,6 +139,8 @@ export const BAG_SHEET = {
     /** Closed tabs sit lower and a tone darker, behind the frame (critique 04 r4: 4 to 6 px). */
     closedDrop: atDensity(2.5),
     closedTint: 0xd8c8a8,
+    /** The check of a tab with something ready, over its icon's lower left (from the icon's left and middle). */
+    seal: { x: 7, y: 8 },
   },
   /** The footer strip: its text from the paper's left and right, and a hairline above it. */
   footerInset: atDensity(2),
@@ -202,6 +204,9 @@ export const BAG_LAYER = {
   /** Icons flying into the bag are drawn over its button, so they go in through its mouth (critic, PR 89 r3). */
   flyingIcon: 36,
 } as const
+/** The middle of what a view draws instead of a grid, on the shops' paper: between the heading and the receipt. */
+export const SHEET_STAGE = { x: 146, y: 149 } as const
+
 /**
  * Each item of the bag sits in a slot pressed into the paper (critique 01, round 3): a darker paper square inset from
  * the cell, its top and left edges in shadow and its bottom and right edges lit (the light comes from the upper left).

@@ -21,6 +21,7 @@ import { hearDrags } from '../../input/tapsOnly'
 import { changeFont, fontMetrics } from '../atelierFont'
 import { iconFrame } from '../icons'
 import { countUp, prefersReducedMotion } from '../kit/feel'
+import { addReadySeal } from '../kit/queueMarks'
 import { addTabPaper, tabTop } from '../kit/tabPaper'
 import { WoodSheet } from '../kit/WoodSheet'
 import { formatReis } from '../formatReis'
@@ -35,6 +36,8 @@ export interface SheetTab {
   title: string
   titleIcon?: string
   keepTitle?: boolean
+  /** A green check on its icon. */
+  hasReady?: boolean
 }
 
 /** The wood frame's and the paper's screen-scene pictures. */
@@ -71,6 +74,8 @@ interface TabParts {
   icon: Phaser.GameObjects.Image
   title: Phaser.GameObjects.BitmapText
   titleIcon: Phaser.GameObjects.Image
+  /** Made the first time the tab has something ready. */
+  seal?: Phaser.GameObjects.Graphics
 }
 
 const ICON_SIZE = PAPER_LABEL.iconSize
@@ -368,6 +373,7 @@ export class BagSheet {
       const middle = top + Math.round((y - openTop) / 2)
       let cursor = tabX + tab.padX
       parts.icon.setPosition(cursor, middle - ICON_SIZE / 2).setAlpha(a)
+      parts.seal?.setPosition(cursor + tab.seal.x, middle + tab.seal.y).setAlpha(a)
       cursor += ICON_SIZE + tab.iconGap
       parts.title.setPosition(cursor, middle - Math.round(parts.title.height / 2)).setAlpha(a)
       cursor += parts.title.width + tab.iconGap
@@ -486,6 +492,11 @@ export class BagSheet {
       const showTitle = tab !== undefined && (isOpen || tab.keepTitle === true)
       parts.title.setVisible(showTitle)
       parts.titleIcon.setVisible(tab?.titleIcon !== undefined && isOpen)
+      if (tab?.hasReady)
+        parts.seal ??= addReadySeal(this.scene, 0, 0)
+          .setScrollFactor(0)
+          .setDepth(UI_DEPTH + BAG_LAYER.close)
+      parts.seal?.setVisible(tab?.hasReady === true)
       if (!tab) return
       if (tab.picture) parts.icon.setTexture(tab.picture)
       else parts.icon.setTexture(ICONS_KEY, iconFrame(this.scene, tab.iconId))
@@ -537,6 +548,7 @@ export class BagSheet {
       parts.icon.setVisible(tab !== undefined)
       parts.title.setVisible(tab !== undefined && (i === this.active || tab.keepTitle === true))
       parts.titleIcon.setVisible(tab?.titleIcon !== undefined && i === this.active)
+      parts.seal?.setVisible(tab?.hasReady === true)
     })
     if (!shown) this.content = undefined
   }

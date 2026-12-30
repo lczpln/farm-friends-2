@@ -134,9 +134,12 @@ describe('what the others see of an owner at work', () => {
     const atOven = { at: oven.position, pieceId: oven.id }
     const batch = { product: 'doce-de-abobora', quality: 1 } as const
     expect(seen({ type: 'assar', ...batch }, yard)).toEqual({ ...atOven, action: 'bake', itemId: 'abobora' })
-    yard.doc.oven = { ...batch, startedAt: 0, readyAt: 1 }
-    const tell = deedOf({ type: 'retirarFornada' }, yard)
-    delete yard.doc.oven
+    yard.doc.cooking.oven.dishes = [
+      { product: 'milho-assado', quality: 0, startedAt: 0, readyAt: 1 },
+      { ...batch, startedAt: 1, readyAt: 2 },
+    ]
+    const tell = deedOf({ type: 'retirarFornada', startedAt: 1 }, yard)
+    yard.doc.cooking.oven.dishes = []
     expect(tell?.({ refusal: null })).toEqual({ ...atOven, action: 'takeBatch', itemId: batch.product })
     // Eaten turned to whoever is watching: a step along both axes of the ground goes straight down the screen.
     const eaten = { action: 'eat', at: { x: 21, y: 21 }, itemId: batch.product }

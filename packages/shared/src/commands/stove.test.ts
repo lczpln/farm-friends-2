@@ -78,7 +78,7 @@ describe('the stove', () => {
 
       const ready = now + minutes * MINUTE_MS
       const later = cloneDoc(doc)
-      expect(later.stove).toEqual({ product, quality: 1, startedAt: now, readyAt: ready })
+      expect(later.cooking.stove.dishes).toEqual([{ product, quality: 1, startedAt: now, readyAt: ready }])
       expect(cook(later, product, ready)).toBe(FARM_REFUSAL.workBusy)
       expect(takeFromStove(later, ready - 1)).toBe(FARM_REFUSAL.tooSoon)
       expect(later.progress).toMatchObject({ level, xp: 0 })
@@ -124,7 +124,7 @@ describe('the stove', () => {
     expect(cook(doc, 'peixe-frito', now)).toBeNull()
     expect(countOf(doc.inventory, 'peixe-lambari')).toBe(0)
     expect(countOf(doc.inventory, 'peixe-bagre')).toBe(1)
-    delete doc.stove
+    doc.cooking.stove.dishes = []
     expect(cook(doc, 'peixe-frito', now)).toBe(FARM_REFUSAL.notEnoughItems)
     expect(countOf(doc.inventory, 'peixe-dourado')).toBe(3)
     expect(countOf(doc.inventory, 'peixe-traira')).toBe(3)
@@ -170,7 +170,7 @@ describe('the stove', () => {
   it('keeps the dish on the stove, XP and all, while the Bolsa is full', () => {
     const doc = stocked('pamonha')
     expect(cook(doc, 'pamonha', now)).toBeNull()
-    const ready = doc.stove!.readyAt
+    const ready = doc.cooking.stove.dishes[0]!.readyAt
     while (doc.inventory.length < INVENTORY.bagSlots) addItem(doc.inventory, 'pedra', INVENTORY.stackMax)
     expect(takeFromStove(doc, ready)).toBe(FARM_REFUSAL.bagFull)
     expect(doc.progress.xp).toBe(0)
@@ -201,7 +201,7 @@ describe('the stove', () => {
     const doc = stocked('sashimi')
     const ctx = { doc, now } as Parameters<typeof runFarmCommand>[0]
     expect(runFarmCommand(ctx, { type: 'cozinhar', product: 'sashimi' })).toEqual({ refusal: null })
-    const later = { ...ctx, now: doc.stove!.readyAt }
+    const later = { ...ctx, now: doc.cooking.stove.dishes[0]!.readyAt }
     expect(runFarmCommand(later, { type: 'tirarDoFogao' }).xpGain).toEqual({ xp: 9, levelsGained: 0, level: 15 })
   })
 

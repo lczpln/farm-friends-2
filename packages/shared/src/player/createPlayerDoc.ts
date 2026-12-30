@@ -56,6 +56,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
     inventory: [{ itemId: rodItemId(rodOf('bambu')), qty: 1, quality: 0 }],
     chest: [],
     chestLevel: 0,
+    cooking: { oven: { level: 0, dishes: [] }, stove: { level: 0, dishes: [] } },
     tools: startTools(),
     garden: { ...GARDEN_START },
     shipping: { items: [], day: 0, lastPayout: null },

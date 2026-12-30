@@ -1,5 +1,6 @@
 /** What the kitchen's stove and the yard's oven cook, in one shape: the recipe tables and the timeline read it. */
 import {
+  COOKING_STEPS,
   COMMON_FISH,
   cookingXp,
   itemInfo,
@@ -8,6 +9,8 @@ import {
   STOVE,
   type Ingredient,
   type Recipe,
+  type CookingSpot,
+  type CookingStep,
 } from '@ff2/shared'
 import { COOKING } from '../guideTexts'
 import { COMMON_FISH_KEY } from '../itemLinks'
@@ -37,3 +40,8 @@ const rowOf = (recipe: Recipe): DishRow => ({
 
 export const stoveDishes: readonly DishRow[] = STOVE.recipes.map(rowOf)
 export const ovenDishes: readonly DishRow[] = OVEN.recipes.map(rowOf)
+
+/** The steps of each place's queue, the stove's first. */
+export function queueRows(): { spot: CookingSpot; step: CookingStep }[] {
+  return (['stove', 'oven'] as const).flatMap((spot) => COOKING_STEPS[spot].map((step) => ({ spot, step })))
+}

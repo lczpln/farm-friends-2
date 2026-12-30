@@ -140,9 +140,11 @@ export function checkPlace(
       return null
     case FARM_COMMAND.assar:
     case FARM_COMMAND.retirarFornada:
+    case FARM_COMMAND.aumentarFilaDoForno:
       return isNearPiece(map, farmer, FARM_PIECE.forno, slack) ? null : PLACE_REFUSAL.tooFar
     case FARM_COMMAND.cozinhar:
     case FARM_COMMAND.tirarDoFogao:
+    case FARM_COMMAND.aumentarFilaDoFogao:
       return isNearPiece(map, farmer, HOUSE_PIECE.stove, slack) ? null : PLACE_REFUSAL.tooFar
     case FARM_COMMAND.fazerMuda:
     case FARM_COMMAND.pegarMuda:

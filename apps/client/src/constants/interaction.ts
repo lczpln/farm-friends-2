@@ -81,8 +81,10 @@ export const ACTION = {
   decorate: 'decorate',
   sleep: 'sleep',
   wake: 'wake',
-  /** The kitchen's stove (#803): its recipe book, or the dish that is ready on it. */
+  /** The kitchen's stove (#803): its recipe book and its queue. */
   cook: 'cook',
+  /** Takes the dishes that are ready off the stove, or out of the yard's oven. */
+  takeDishes: 'take-dishes',
   /** A visitor at a friend's gate goes back out to the trail (#168, #337). */
   goHome: 'go-home',
   /** A friend's gate on the trail: go in to visit their farm (#337). */
@@ -278,6 +280,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   sleep: 'Dormir',
   wake: 'Acordar',
   cook: 'Cozinhar',
+  'take-dishes': 'Retirar',
   'go-home': 'Voltar',
   visit: 'Visitar',
   befriend: 'Adicionar',
@@ -369,6 +372,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   sleep: 'lua',
   wake: 'olho',
   cook: 'desbloqueio-cozinha',
+  'take-dishes': 'mao',
   'go-home': 'casa',
   // A friend's gate offers a visit, any other neighbour's a friend request.
   visit: 'seta-direita',
