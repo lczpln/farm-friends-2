@@ -7,6 +7,7 @@ import {
   bubbleOf,
   cameraSettled,
   dialogOnPage,
+  FISH_SIZE,
   freezeGame,
   openGame,
   PHONE_TAG,
@@ -100,7 +101,7 @@ test('casts into the stream, hooks on the bite and plays the rhythm fight to its
   const caught = FISH.find((fish) => outcome.catchText?.startsWith(`${fish.name},`))
   if (outcome.catchText) {
     if (!caught) throw new Error(`Unknown catch: ${outcome.catchText}`)
-    expect(outcome.catchText).toMatch(/, \d+ cm$/)
+    expect(outcome.catchText).toMatch(FISH_SIZE)
     // A fresh album always earns the first-catch bonus, plus the species' difficulty bonus.
     const xp = Math.floor(sideWorkXp(before.level, CAST_ENERGY) + catchXp(before.level, caught.difficulty, true))
     expect(outcome.xpText).toBe(XP_LABEL.text(xp))

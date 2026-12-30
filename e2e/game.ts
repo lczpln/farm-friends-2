@@ -7,6 +7,9 @@ import { expect, type Page } from '@playwright/test'
  */
 export const E2E_HOUR = 'hora=12'
 
+/** How a catch ends: its size with one decimal, or none when it is whole ("14,7 cm", "15 cm"). */
+export const FISH_SIZE = /, \d+(,[1-9])? cm$/
+
 /** Opens the game with its debug API at E2E_HOUR (unless the query names an hour) and waits until the farm is ready. */
 export async function openGame(page: Page, query = 'debug'): Promise<string[]> {
   const errors = await loadGame(page, query)
