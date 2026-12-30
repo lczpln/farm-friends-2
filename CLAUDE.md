@@ -159,6 +159,9 @@ it was drawn by the same artist as that house.
   `stumpSheetOf` for its sheet. Only a planted big tree is written down (`WildState.tree`, absent = the small one). A stump left alone
   beats planting by 2 days for both kinds (seeds 6 and 8 days, stumps 4 and 6), the same on the Morro. On the Morro birds sow the seed of the tree the map has there, so its big trees come back. Its Plantar
   shows a bubble for each kind held (`treeSeedOptions`); `FOREST_MSG.plant` carries `seedId`.
+- One catalogue of items (Lucas 2026-12-30): everything a player can hold is in shared `items/catalogue.ts`, decorations too (`ITEM_KIND.decoration`).
+  A name comes only from `itemName(id)`, never from a table of its own: the crystal lantern's letter crashed as decorations were
+  apart. `farm/everyItem.test.ts` fails on an item with no name or icon; a new way to get items joins its `GIVEN`.
 - Indoor decoration (#282, Lucas 2026-12-23): in the house, coop and barn (never the greenhouse) the owner may stand
   machines and the one-tile pieces of `INDOOR_DECORATIONS` (shared `decoration/catalogue.ts`; no tall trees or scarecrow).
   `roomPlaced` (`layout/interior.ts`) is what stands in a room; `FarmInterior` draws and lights it, and

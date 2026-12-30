@@ -21,7 +21,7 @@ import type { BagEntry, BagPanel, BagView } from '../ui/BagPanel'
 import type { FlyingIcons } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
 import { ANA_SHOP } from '../constants/anaShop'
-import { stackName, shippingDeal, stackEntries } from './bagViews'
+import { shippingDeal, stackEntries } from './bagViews'
 import type { FarmSession } from './FarmSession'
 
 export interface FarmChestParts {
@@ -136,7 +136,6 @@ export class FarmChest {
       minRows: Math.ceil(INVENTORY.bagSlots / BAG.columns),
       ...own,
       entries: () => stackEntries(source()).map((entry) => (equipped(entry) ? { ...entry, dimmed: true } : entry)),
-      nameOf: stackName,
       dealOf: shippingDeal,
       detailsOf: (entry, qty) => {
         const lock = equipped(entry)

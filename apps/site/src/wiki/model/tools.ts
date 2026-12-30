@@ -6,7 +6,7 @@ import {
   BAR_SELL_PRICE,
   ORE_ITEM_NAMES,
   SMELT,
-  itemInfo,
+  itemName,
   smeltPrice,
   FORGE_TOOLS,
   FORGE_UPGRADES,
@@ -65,7 +65,7 @@ export function forgeRows(): ForgeRow[] {
       reis: step.reis,
       material: {
         icon: materialIcon(step.material.itemId),
-        name: itemInfo(step.material.itemId)?.name ?? step.material.itemId,
+        name: itemName(step.material.itemId),
         qty: step.material.qty,
       },
     })),

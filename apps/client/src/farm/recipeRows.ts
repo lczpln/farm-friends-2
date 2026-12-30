@@ -2,7 +2,7 @@ import {
   COMMON_FISH,
   countOf,
   ingredientsHeld,
-  itemInfo,
+  itemName,
   itemsServingAs,
   panLoadOf,
   type Ingredient,
@@ -14,7 +14,7 @@ import { starredWith } from './starredWith'
 
 /** What the ingredient is called and drawn as: of the common fish, the one that would go in first. */
 function lookOf({ itemId }: Ingredient, load: PanLoad | null) {
-  if (itemId !== COMMON_FISH) return { itemId, name: itemInfo(itemId)!.name }
+  if (itemId !== COMMON_FISH) return { itemId, name: itemName(itemId) }
   const fish = itemsServingAs(itemId)
   const first = load?.taken.find((unit) => fish.includes(unit.itemId))?.itemId ?? fish[0]!
   return { itemId: first, name: COOKING_TEXT.commonFish }
@@ -24,7 +24,7 @@ function lookOf({ itemId }: Ingredient, load: PanLoad | null) {
 function bestOf({ taken }: PanLoad, takesAnyFish: boolean): string | undefined {
   const best = taken.reduce((best, unit) => (unit.quality > best.quality ? unit : best))
   const isCommon = takesAnyFish && itemsServingAs(COMMON_FISH).includes(best.itemId)
-  const name = isCommon ? COOKING_TEXT.commonFish : itemInfo(best.itemId)!.name
+  const name = isCommon ? COOKING_TEXT.commonFish : itemName(best.itemId)
   return starredWith({ itemId: isCommon ? COMMON_FISH : best.itemId, name }, best.quality)
 }
 

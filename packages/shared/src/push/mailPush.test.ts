@@ -9,6 +9,7 @@ import { lastMailRound } from '../mail/mailRound'
 import { lettersCameAt, waitingMail } from '../mail/waitingMail'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { cloneDoc, type PlayerDoc, type WaitingGift } from '../player/PlayerDoc'
+import { FORGE_CRAFTS } from '../village/forgeCraft'
 import type { VillageNpcId } from '../village/villageNpcs'
 import { mailWords, parcelPhrase } from './mailWords'
 
@@ -74,6 +75,12 @@ describe('what the phone says of the mail', () => {
       'Suas encomendas chegaram: enxada de cobre e 2 barras de cobre.',
       'cida-192.png',
     ])
+  })
+
+  it('names what Dona Cida makes besides tools', () => {
+    const doc = away()
+    doc.forge.crafts.push(...FORGE_CRAFTS.map(({ itemId }) => ({ itemId, qty: 1, day: TODAY })))
+    expect(said(doc)).toEqual(['Carta da Dona Cida', 'Sua encomenda chegou: lampião de cristal.', 'cida-192.png'])
   })
 
   it('has the plural of all that can be ordered', () => {

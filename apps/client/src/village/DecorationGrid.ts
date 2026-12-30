@@ -1,6 +1,7 @@
 import {
   DECORATION,
   decorationById,
+  decorationName,
   isDecorationAtCarpentry,
   shopPriceFor,
   type DecorationId,
@@ -9,7 +10,7 @@ import {
 import { decorationHint } from '../constants/shop'
 import { buyDeal } from '../ui/bag/perkPrice'
 import { levelLock } from '../ui/bag/shopModel'
-import { DECORATION_TAB, decorationName, decorationWords } from '../constants/decoration'
+import { DECORATION_TAB, decorationWords } from '../constants/decoration'
 import { buyAction } from '../farm/shopActions'
 import type { BagEntry, BagPoint, BagView } from '../ui/BagPanel'
 
