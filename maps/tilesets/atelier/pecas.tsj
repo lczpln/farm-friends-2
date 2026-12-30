@@ -5,7 +5,7 @@
  "name": "pecas",
  "tilewidth": 690,
  "tileheight": 732,
- "tilecount": 1098,
+ "tilecount": 1099,
  "columns": 0,
  "margin": 0,
  "spacing": 0,
@@ -35335,6 +35335,64 @@
   },
   {
    "id": 1059,
+   "image": "pecas/trofeu-de-pesca.png",
+   "imagewidth": 70,
+   "imageheight": 106,
+   "properties": [
+    {
+     "name": "piece",
+     "type": "string",
+     "value": "trofeu-de-pesca"
+    },
+    {
+     "name": "frame",
+     "type": "string",
+     "value": "trofeu-de-pesca"
+    }
+   ],
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0,
+    "objects": [
+     {
+      "id": 1,
+      "name": "pegada",
+      "type": "",
+      "rotation": 0,
+      "visible": true,
+      "width": 0,
+      "height": 0,
+      "x": 35,
+      "y": 53,
+      "polygon": [
+       {
+        "x": -0.29,
+        "y": -8.42
+       },
+       {
+        "x": 16.78,
+        "y": 0.12
+       },
+       {
+        "x": 0,
+        "y": 8.51
+       },
+       {
+        "x": -17.07,
+        "y": -0.03
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 1060,
    "image": "pecas/tufo.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -35352,7 +35410,7 @@
    ]
   },
   {
-   "id": 1060,
+   "id": 1061,
    "image": "pecas/tufo_p.png",
    "imagewidth": 10,
    "imageheight": 18,
@@ -35375,7 +35433,7 @@
    ]
   },
   {
-   "id": 1061,
+   "id": 1062,
    "image": "pecas/tufo.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -35398,7 +35456,7 @@
    ]
   },
   {
-   "id": 1062,
+   "id": 1063,
    "image": "pecas/tufo_g.png",
    "imagewidth": 24,
    "imageheight": 34,
@@ -35421,7 +35479,7 @@
    ]
   },
   {
-   "id": 1063,
+   "id": 1064,
    "image": "pecas/tufo_capim.png",
    "imagewidth": 14,
    "imageheight": 28,
@@ -35444,7 +35502,7 @@
    ]
   },
   {
-   "id": 1064,
+   "id": 1065,
    "image": "pecas/tufo_flor.png",
    "imagewidth": 18,
    "imageheight": 26,
@@ -35467,7 +35525,7 @@
    ]
   },
   {
-   "id": 1065,
+   "id": 1066,
    "image": "pecas/tufo_ralo.png",
    "imagewidth": 14,
    "imageheight": 18,
@@ -35490,7 +35548,7 @@
    ]
   },
   {
-   "id": 1066,
+   "id": 1067,
    "image": "pecas/vagem.png",
    "imagewidth": 46,
    "imageheight": 110,
@@ -35508,7 +35566,7 @@
    ]
   },
   {
-   "id": 1067,
+   "id": 1068,
    "image": "pecas/abobora_semente.png",
    "imagewidth": 20,
    "imageheight": 12,
@@ -35531,7 +35589,7 @@
    ]
   },
   {
-   "id": 1068,
+   "id": 1069,
    "image": "pecas/abobrinha_broto.png",
    "imagewidth": 14,
    "imageheight": 20,
@@ -35554,7 +35612,7 @@
    ]
   },
   {
-   "id": 1069,
+   "id": 1070,
    "image": "pecas/vagem_jovem.png",
    "imagewidth": 42,
    "imageheight": 68,
@@ -35577,7 +35635,7 @@
    ]
   },
   {
-   "id": 1070,
+   "id": 1071,
    "image": "pecas/vagem_flor.png",
    "imagewidth": 44,
    "imageheight": 110,
@@ -35600,7 +35658,7 @@
    ]
   },
   {
-   "id": 1071,
+   "id": 1072,
    "image": "pecas/vagem.png",
    "imagewidth": 46,
    "imageheight": 110,
@@ -35623,7 +35681,7 @@
    ]
   },
   {
-   "id": 1072,
+   "id": 1073,
    "image": "pecas/varal-de-roupas.png",
    "imagewidth": 102,
    "imageheight": 140,
@@ -35681,7 +35739,7 @@
    }
   },
   {
-   "id": 1073,
+   "id": 1074,
    "image": "pecas/vaso-de-flor.png",
    "imagewidth": 48,
    "imageheight": 100,
@@ -35739,7 +35797,7 @@
    }
   },
   {
-   "id": 1074,
+   "id": 1075,
    "image": "pecas/venda.png",
    "imagewidth": 352,
    "imageheight": 388,
@@ -35797,7 +35855,7 @@
    }
   },
   {
-   "id": 1075,
+   "id": 1076,
    "image": "pecas/viola-caipira.png",
    "imagewidth": 54,
    "imageheight": 144,
@@ -35855,7 +35913,7 @@
    }
   },
   {
-   "id": 1076,
+   "id": 1077,
    "image": "pecas/viveiro-passaro-bicando.png",
    "imagewidth": 20,
    "imageheight": 24,
@@ -35873,7 +35931,7 @@
    ]
   },
   {
-   "id": 1077,
+   "id": 1078,
    "image": "pecas/viveiro-passaro-pousado.png",
    "imagewidth": 20,
    "imageheight": 24,
@@ -35891,7 +35949,7 @@
    ]
   },
   {
-   "id": 1078,
+   "id": 1079,
    "image": "pecas/viveiro-passaro-saltando.png",
    "imagewidth": 20,
    "imageheight": 28,
@@ -35909,7 +35967,7 @@
    ]
   },
   {
-   "id": 1079,
+   "id": 1080,
    "image": "pecas/viveiro.png",
    "imagewidth": 142,
    "imageheight": 152,
@@ -35967,7 +36025,7 @@
    }
   },
   {
-   "id": 1080,
+   "id": 1081,
    "image": "pecas/viveiro.png",
    "imagewidth": 142,
    "imageheight": 152,
@@ -36030,7 +36088,7 @@
    }
   },
   {
-   "id": 1081,
+   "id": 1082,
    "image": "pecas/viveiro_consertado.png",
    "imagewidth": 140,
    "imageheight": 146,
@@ -36093,7 +36151,7 @@
    }
   },
   {
-   "id": 1082,
+   "id": 1083,
    "image": "pecas/zona-mina-agulhas-baixas.png",
    "imagewidth": 30,
    "imageheight": 50,
@@ -36111,7 +36169,7 @@
    ]
   },
   {
-   "id": 1083,
+   "id": 1084,
    "image": "pecas/zona-mina-agulhas.png",
    "imagewidth": 48,
    "imageheight": 78,
@@ -36129,7 +36187,7 @@
    ]
   },
   {
-   "id": 1084,
+   "id": 1085,
    "image": "pecas/zona-mina-ametista-baixo.png",
    "imagewidth": 32,
    "imageheight": 46,
@@ -36147,7 +36205,7 @@
    ]
   },
   {
-   "id": 1085,
+   "id": 1086,
    "image": "pecas/zona-mina-ametista.png",
    "imagewidth": 50,
    "imageheight": 88,
@@ -36165,7 +36223,7 @@
    ]
   },
   {
-   "id": 1086,
+   "id": 1087,
    "image": "pecas/zona-mina-cacamba-frente.png",
    "imagewidth": 78,
    "imageheight": 82,
@@ -36183,7 +36241,7 @@
    ]
   },
   {
-   "id": 1087,
+   "id": 1088,
    "image": "pecas/zona-mina-crista.png",
    "imagewidth": 118,
    "imageheight": 250,
@@ -36201,7 +36259,7 @@
    ]
   },
   {
-   "id": 1088,
+   "id": 1089,
    "image": "pecas/zona-mina-diamante-baixo.png",
    "imagewidth": 32,
    "imageheight": 46,
@@ -36219,7 +36277,7 @@
    ]
   },
   {
-   "id": 1089,
+   "id": 1090,
    "image": "pecas/zona-mina-diamante.png",
    "imagewidth": 50,
    "imageheight": 88,
@@ -36237,7 +36295,7 @@
    ]
   },
   {
-   "id": 1090,
+   "id": 1091,
    "image": "pecas/zona-mina-lajes.png",
    "imagewidth": 108,
    "imageheight": 206,
@@ -36255,7 +36313,7 @@
    ]
   },
   {
-   "id": 1091,
+   "id": 1092,
    "image": "pecas/zona-mina-topazio-baixo.png",
    "imagewidth": 32,
    "imageheight": 46,
@@ -36273,7 +36331,7 @@
    ]
   },
   {
-   "id": 1092,
+   "id": 1093,
    "image": "pecas/zona-mina-topazio.png",
    "imagewidth": 50,
    "imageheight": 88,
@@ -36291,7 +36349,7 @@
    ]
   },
   {
-   "id": 1093,
+   "id": 1094,
    "image": "pecas/zona-mina-trilhos.png",
    "imagewidth": 90,
    "imageheight": 54,
@@ -36309,7 +36367,7 @@
    ]
   },
   {
-   "id": 1094,
+   "id": 1095,
    "image": "pecas/zona-sitio-argila.png",
    "imagewidth": 28,
    "imageheight": 42,
@@ -36327,7 +36385,7 @@
    ]
   },
   {
-   "id": 1095,
+   "id": 1096,
    "image": "pecas/zona-sitio-cogumelo.png",
    "imagewidth": 28,
    "imageheight": 40,
@@ -36345,7 +36403,7 @@
    ]
   },
   {
-   "id": 1096,
+   "id": 1097,
    "image": "pecas/zona-sitio-pequi.png",
    "imagewidth": 24,
    "imageheight": 40,
@@ -36363,7 +36421,7 @@
    ]
   },
   {
-   "id": 1097,
+   "id": 1098,
    "image": "pecas/zona-sitio-pinhao.png",
    "imagewidth": 22,
    "imageheight": 40,

@@ -5198,8 +5198,8 @@
    "fits": true
   },
   {
-   "id": "vagem",
-   "label": "Vagem",
+   "id": "trofeu-de-pesca",
+   "label": "Troféu de pesca",
    "index": 577,
    "x": 32,
    "y": 2304,
@@ -5207,8 +5207,8 @@
    "fits": true
   },
   {
-   "id": "varal-de-roupas",
-   "label": "Varal de roupas",
+   "id": "vagem",
+   "label": "Vagem",
    "index": 578,
    "x": 64,
    "y": 2304,
@@ -5216,8 +5216,8 @@
    "fits": true
   },
   {
-   "id": "vaso-de-flor",
-   "label": "Vaso de flor",
+   "id": "varal-de-roupas",
+   "label": "Varal de roupas",
    "index": 579,
    "x": 96,
    "y": 2304,
@@ -5225,8 +5225,8 @@
    "fits": true
   },
   {
-   "id": "vidro",
-   "label": "Vidro",
+   "id": "vaso-de-flor",
+   "label": "Vaso de flor",
    "index": 580,
    "x": 128,
    "y": 2304,
@@ -5234,8 +5234,8 @@
    "fits": true
   },
   {
-   "id": "vila",
-   "label": "Vila do Sino",
+   "id": "vidro",
+   "label": "Vidro",
    "index": 581,
    "x": 160,
    "y": 2304,
@@ -5243,8 +5243,8 @@
    "fits": true
   },
   {
-   "id": "viola-caipira",
-   "label": "Viola caipira",
+   "id": "vila",
+   "label": "Vila do Sino",
    "index": 582,
    "x": 192,
    "y": 2304,
@@ -5252,8 +5252,8 @@
    "fits": true
   },
   {
-   "id": "viveiro",
-   "label": "Viveiro",
+   "id": "viola-caipira",
+   "label": "Viola caipira",
    "index": 583,
    "x": 224,
    "y": 2304,
@@ -5261,8 +5261,8 @@
    "fits": true
   },
   {
-   "id": "yakisoba",
-   "label": "Yakisoba",
+   "id": "viveiro",
+   "label": "Viveiro",
    "index": 584,
    "x": 0,
    "y": 2336,
@@ -5270,10 +5270,19 @@
    "fits": true
   },
   {
-   "id": "zzz",
-   "label": "Sono",
+   "id": "yakisoba",
+   "label": "Yakisoba",
    "index": 585,
    "x": 32,
+   "y": 2336,
+   "size": 32,
+   "fits": true
+  },
+  {
+   "id": "zzz",
+   "label": "Sono",
+   "index": 586,
+   "x": 64,
    "y": 2336,
    "size": 32,
    "fits": true
