@@ -67,6 +67,7 @@ async function cookTwoPamonhas(page: Page): Promise<void> {
   await pressPlank(page)
   await spentOnDishes(page, 2, 2)
   await openStove(page)
+  await page.waitForFunction(() => window.__ff2!.bagCellOnPage(1) !== null)
   const more = await stillOnPage(page, () => page.evaluate(() => window.__ff2!.bagCellOnPage(1)!))
   await page.mouse.click(more.x, more.y)
   await pressPlank(page)
@@ -77,6 +78,7 @@ async function cookTwoPamonhas(page: Page): Promise<void> {
   await pressPlank(page)
   await spentOnDishes(page, 1, 0)
   await page.keyboard.press('Escape')
+  await page.waitForFunction(() => window.__ff2!.bagGone())
 }
 
 /** Indoors the view is dragged both ways like on any map (Lucas, 2026-12-29), and stays where it was left. */

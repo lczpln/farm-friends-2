@@ -77,7 +77,7 @@ export const COOKING_FIRE = {
 } as const
 
 /** How many dishes are ready, by the balloon's top right corner and clear of the dish (from its tip). */
-export const READY_COUNT = { x: 25, y: -28, side: 18 } as const
+export const READY_COUNT = { x: 25, y: -26, side: 18 } as const
 
 /** How the lenha and the ingredients fly in: the first one's wait after the lenha, and the time between two. */
 interface Loading {
