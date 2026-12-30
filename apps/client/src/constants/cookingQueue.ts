@@ -1,4 +1,4 @@
-/** The queue of dishes in a place's recipe book (Lucas 2026-12-30), in screen px from the paper's top left. */
+/** The queue of dishes in a place's recipe book (Lucas 2026-12-30), in screen px of the paper. */
 export const QUEUE_LIST = {
   /** One row for each place, and one for the places still to buy. */
   firstY: 60,

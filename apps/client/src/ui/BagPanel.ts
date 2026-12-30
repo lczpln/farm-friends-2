@@ -23,6 +23,7 @@ import {
   BAG_SLOT,
   FOOTER_FEEL,
   LEVEL_PIP,
+  SHEET_STAGE,
   QUALITY_STAR_ICON,
   UI_DEPTH,
 } from '../constants/ui'
@@ -184,9 +185,6 @@ export interface BagView {
   /** Something in it is ready to be taken: a green check on its closed tab. */
   hasReady?(): boolean
 }
-
-/** The middle of what a view draws instead of a grid, on the shops' paper: between the heading and the receipt. */
-const STAGE = { x: 146, y: 149 } as const
 
 /** Opaque pixels in the 32px cadeado frame start at (5, 2). Keep the shackle inside the drawn slot. */
 const LOCK = { left: 5, top: 2, inset: 4, scale: 0.56 } as const
@@ -776,7 +774,7 @@ export class BagPanel {
     this.cells.forEach((c, i) => {
       this.setCellShown(c, i < this.slots)
       c.slot.setScale(1)
-      const entry = i < this.shown ? this.entries[i] : undefined
+      const entry = i < Math.min(this.shown, this.slots) ? this.entries[i] : undefined
       c.icon.setVisible(entry !== undefined)
       const badge = entry?.pendingLoot ? THEFT_ICON : entry?.locked ? 'cadeado' : entry?.badge
       if (badge && !c.lock)
@@ -827,7 +825,7 @@ export class BagPanel {
           const m = this.metrics
           this.grid = { left: left + m.x, top: top + m.y, alpha }
           for (let i = 0; i < this.slots; i++) this.placeCell(i)
-          view.stage?.place(left + STAGE.x, top + STAGE.y, alpha)
+          view.stage?.place(left + SHEET_STAGE.x, top + SHEET_STAGE.y, alpha)
         },
         onTap: (x, y) => this.onGridTap(x, y),
         onPointerDown: (x, y) => {
@@ -838,6 +836,7 @@ export class BagPanel {
       },
     )
     this.setStage(view.stage)
+    if (view.stage) this.selectionRim.setVisible(false)
     view.stage?.rows?.draw(this.selected)
     return opening
   }
@@ -900,7 +899,7 @@ export class BagPanel {
 
   private placeCell(i: number): void {
     const c = this.cells[i]
-    if (!c) return
+    if (!c || i >= this.slots) return
     const { columns, countInset } = BAG
     const { cell } = this.metrics
     const { left, top, alpha } = this.grid

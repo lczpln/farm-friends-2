@@ -204,6 +204,9 @@ export const BAG_LAYER = {
   /** Icons flying into the bag are drawn over its button, so they go in through its mouth (critic, PR 89 r3). */
   flyingIcon: 36,
 } as const
+/** The middle of what a view draws instead of a grid, on the shops' paper: between the heading and the receipt. */
+export const SHEET_STAGE = { x: 146, y: 149 } as const
+
 /**
  * Each item of the bag sits in a slot pressed into the paper (critique 01, round 3): a darker paper square inset from
  * the cell, its top and left edges in shadow and its bottom and right edges lit (the light comes from the upper left).

@@ -1,3 +1,4 @@
+import { COOKING_STEPS } from '@ff2/shared'
 import { expect, test, type Page } from '@playwright/test'
 import { PNG } from 'pngjs'
 import { JAR_TEXT } from '../apps/client/src/constants/porchJar'
@@ -30,22 +31,52 @@ const TWO_FINGER_STEP_PX = 12
 /** The foot of the kitchen's stove (tiles, inside the house), and how far over it a tap lands on its body (CSS px). */
 const STOVE_FOOT = { u: 7.934, v: 0.459 }
 const STOVE_TAP_PX = 30
+const FIRST_STEP = COOKING_STEPS.stove[0]!
 
 const bubbleActions = (page: Page) => page.evaluate(() => window.__ff2!.bubbleOptions().map((option) => option.action))
 
-/** Two ears of corn and a log from the Bolsa go on the kitchen's stove as a pamonha (#803). */
-async function cookPamonha(page: Page): Promise<void> {
+/** Presses the plank of the open sheet. */
+async function pressPlank(page: Page): Promise<void> {
+  await page.waitForFunction(() => window.__ff2!.bagActionOnPage() !== null)
+  const plank = await stillOnPage(page, () => page.evaluate(() => window.__ff2!.bagActionOnPage()!))
+  await page.mouse.click(plank.x, plank.y)
+}
+
+const spentOnDishes = (page: Page, lenha: number, milho: number) =>
+  page.waitForFunction(
+    ([lenha, milho]) => {
+      const units = (id: string) => window.__ff2!.player().inventory.find(({ itemId }) => itemId === id)?.qty ?? 0
+      return units('lenha') === lenha && units('milho') === milho && window.__ff2!.pendingCommands() === 0
+    },
+    [lenha, milho] as const,
+  )
+
+async function openStove(page: Page): Promise<void> {
   const stove = await tileOnPage(page, STOVE_FOOT.u, STOVE_FOOT.v)
   await page.mouse.click(stove.x, stove.y - STOVE_TAP_PX)
   const cook = await stillOnPage(page, () => bubbleOf(page, 'cook'))
   await page.mouse.click(cook.x, cook.y)
-  await page.waitForFunction(() => window.__ff2!.bagActionOnPage() !== null)
-  const plank = await stillOnPage(page, () => page.evaluate(() => window.__ff2!.bagActionOnPage()!))
-  await page.mouse.click(plank.x, plank.y)
-  await page.waitForFunction(() => {
-    const units = (id: string) => window.__ff2!.player().inventory.find(({ itemId }) => itemId === id)?.qty ?? 0
-    return units('lenha') === 2 && units('milho') === 0 && window.__ff2!.pendingCommands() === 0
-  })
+}
+
+/**
+ * Two ears of corn and a log from the Bolsa go on the kitchen's stove as a pamonha (#803). With its only place taken the
+ * sheet opens on the queue, whose next places are bought there, and a second pamonha waits in one of them.
+ */
+async function cookTwoPamonhas(page: Page): Promise<void> {
+  await openStove(page)
+  await pressPlank(page)
+  await spentOnDishes(page, 2, 2)
+  await openStove(page)
+  const more = await stillOnPage(page, () => page.evaluate(() => window.__ff2!.bagCellOnPage(1)!))
+  await page.mouse.click(more.x, more.y)
+  await pressPlank(page)
+  await page.waitForFunction(() => window.__ff2!.player().reis === 0 && window.__ff2!.pendingCommands() === 0)
+  const recipes = await stillOnPage(page, () => page.evaluate(() => window.__ff2!.bagTabOnPage(0)!))
+  await page.mouse.click(recipes.x, recipes.y)
+  await page.waitForFunction(() => window.__ff2world!.bagActionLabel() === 'Pôr na fila')
+  await pressPlank(page)
+  await spentOnDishes(page, 1, 0)
+  await page.keyboard.press('Escape')
 }
 
 /** Indoors the view is dragged both ways like on any map (Lucas, 2026-12-29), and stays where it was left. */
@@ -67,7 +98,10 @@ async function dragTheRoom(page: Page): Promise<void> {
 test('the same farm opens the renovated house, where one sleeps and cooks, and returns through its sill', async ({
   page,
 }) => {
-  const errors = await openGame(page, `${startingAt(12, 16)}&nivel=15&consertos=casa:1&bolsa=lenha:3,milho:2`)
+  const errors = await openGame(
+    page,
+    `${startingAt(12, 16)}&nivel=${FIRST_STEP.level}&reis=${FIRST_STEP.price}&consertos=casa:1&bolsa=lenha:3,milho:4`,
+  )
   // The porch jar stands before the door: a tap on its flowers is its own (#206).
   await cameraSettled(page)
   const jar = (await api(page, () => window.__ff2!.porchJar()))!.onPage
@@ -109,7 +143,7 @@ test('the same farm opens the renovated house, where one sleeps and cooks, and r
           !window.__ff2!.player().changingPose &&
           window.__ff2!.pendingCommands() === 0,
       )
-      await cookPamonha(page)
+      await cookTwoPamonhas(page)
     }
   }
   expect(errors).toEqual([])

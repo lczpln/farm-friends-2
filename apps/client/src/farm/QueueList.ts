@@ -4,7 +4,7 @@ import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { QUEUE_LIST, QUEUE_TEXT } from '../constants/cookingQueue'
 import { NAME_FONT_KEY } from '../constants/entry'
-import { BAG_LAYER, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
+import { BAG_LAYER, LABEL_FONT_KEY, SHEET_STAGE, UI_DEPTH } from '../constants/ui'
 import type { BagPoint } from '../ui/BagPanel'
 import type { SheetRows, SheetStage } from '../ui/bag/SheetStage'
 import { waitWords } from '../ui/duration'
@@ -47,7 +47,7 @@ export class QueueList implements SheetStage, SheetRows {
   }
 
   place(x: number, y: number, alpha: number): void {
-    this.box.setPosition(x, y).setAlpha(alpha)
+    this.box.setPosition(x - SHEET_STAGE.x, y - SHEET_STAGE.y).setAlpha(alpha)
   }
 
   enter(): void {

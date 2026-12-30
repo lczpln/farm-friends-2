@@ -138,8 +138,10 @@ export abstract class CookingPlace {
   }
 
   /** The book's bubble; with no free place it says how long the dish on the fire still takes. */
-  bubble(): { iconId: string; caption: { text: string } } {
+  bubble(): { iconId: string; caption?: { text: string } } {
     const { icon, verb } = COOKING_PLACE[this.id]
+    // Beside "Retirar" there is no room for a second caption.
+    if (this.isReady) return { iconId: icon }
     const { cooking } = queueAt(this.dishes, this.now)
     if (!cooking || hasFreePlace(this.parts.session.store.doc, this.id))
       return { iconId: icon, caption: { text: verb } }
