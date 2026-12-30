@@ -644,6 +644,8 @@ export interface TheftVisit {
   caught: boolean
   /** Thefts of this visit nobody recovered (version 35, #646): each costs reputation once the thief leaves. */
   thefts: number
+  /** The farm's owner was already told on their phone of this visit's good luck powder; absent until then. */
+  luckTold?: true
   /** Earlier units stay out of inventory until the server ends this visit. */
   earlier?: ItemStack[]
   /** Only this unit is still recoverable by the owner. */

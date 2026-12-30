@@ -12,6 +12,7 @@ import {
   KNOCK_COOLDOWN_MS,
   type Knocked,
   knockWords,
+  luckWords,
   PUSH_SHEETS,
   SOCIAL_MSG,
   type FriendNotice,
@@ -1193,11 +1194,19 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       ).refusal
     if (refusal) return refuse(refusal)
     creditLuck(friend, this.ownerId, now)
+    this.tellAwayOwnerOfLuck(friend, farmer.name)
     this.deps.store.markPlayerDirty(friend.id)
     this.showDeed(client, cellDeed(CELL_DEED.wishLuck, [{ u, v }]))
     this.sendDoc(client, friend)
     this.refreshPlot(u, v, estufa)
     this.setLuckView(now)
+  }
+
+  /** An owner out of the game hears it on their phone, once per visit however many plants the friend blesses. */
+  private tellAwayOwnerOfLuck({ steal: { visit } }: PlayerDoc, name: string): void {
+    if (!visit || visit.luckTold || this.deps.notices.isConnected(this.ownerId)) return
+    visit.luckTold = true
+    void this.deps.push?.tell(this.ownerId, PUSH_EVENT.luck, '', luckWords(name))
   }
 
   /** The owner reached a marked visitor. Interrupt the current bar or return the latest harvest, never both. */
