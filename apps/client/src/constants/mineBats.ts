@@ -1,5 +1,5 @@
 import { atDensity } from '@ff2/shared'
-import { LIGHT_MAP_DEPTH, NIGHT_EFFECT_OVER_MAP } from './lighting'
+import { DEPTH } from './depth'
 
 /** The slate ridge just over the deep galleries' first torch. Relative offsets in design pixels. */
 export const ROOST = {
@@ -11,12 +11,10 @@ export const ROOST = {
   firstFloor: 16,
   groupFloor: 21,
   flockFloor: 26,
-  tint: 0xeadffa,
-  sleepTint: 0xaca2ce,
   shadow: 0x080613,
   shadowOffset: atDensity(2),
   shadowDrop: atDensity(27),
-  depth: LIGHT_MAP_DEPTH + NIGHT_EFFECT_OVER_MAP,
+  depth: DEPTH.flyers,
   alertMs: 205,
   releaseFrameMs: 67,
   release: ['solta', 'salto', 'mergulho', 'ergue'],
@@ -28,6 +26,8 @@ export const ROOST = {
   alertFrame: 'alerta',
   prefix: 'morcego_',
   palePrefix: 'morcego_albino-',
+  /** The rare white one is drawn cream: cooled, it reads white in the mine's light. */
+  paleTint: 0xaad4ff,
 } as const
 
 /** Perches and the narrow seams between the slabs. Each swoop banks back to the wall on a different arc. */
