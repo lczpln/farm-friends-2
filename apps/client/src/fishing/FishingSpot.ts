@@ -40,6 +40,7 @@ import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
 import type { FishingLesson } from './FishingLesson'
 import { FishingView, type ToScreen } from './FishingView'
+import type { RodInHand } from './RodInHand'
 import type { WaterFloat } from '../world/water/waterRings'
 
 /** Where fishing is at: nothing, waiting for the server's bite, the bobber floating, biting, fighting, reeling in. */
@@ -63,8 +64,6 @@ export interface FishingHooks {
   spent: (energy: number, at: ScreenPoint) => void
   /** The fish is on the hook: the others on the map see him haul. */
   hooked: () => void
-  /** The fish got away or finished its pop into the bag. */
-  rodReady: () => void
   /** A landed fish flies on into the bag from where it popped up (screen px). */
   landed: (itemId: string, from: ScreenPoint) => void
   /** A sound by id. */
@@ -77,16 +76,8 @@ export interface FishingHooks {
   bagFull: () => void
   /** Summed Nível XP of a cast and its catch (#404). */
   xp: XpTally
-  /** The farmer with the rod (#420): poses for each moment of fishing, and the rod's tip the line hangs from. */
-  angler: Angler
-}
-
-/** The farmer holding the rod, as fishing moves them. */
-export interface Angler {
-  /** Fishing moved on to `state`: the farmer casts, holds, hauls or puts the rod away. */
-  pose: (state: FishingState) => void
-  /** The rod's tip in world px on the frame on show, or undefined while the sheet has none (the line then leaves the hand). */
-  rodTip: () => { x: number; y: number } | undefined
+  /** The farmer's rod: posed at each moment of fishing, in hand again once the fish is in the bag or got away. */
+  rod: RodInHand
 }
 
 /**
@@ -134,6 +125,10 @@ export class FishingSpot {
       if (this.castSeq !== undefined && this.castSeq <= answeredSeq) this.stop()
       if (this.reelSeq !== undefined && this.reelSeq <= answeredSeq) this.reelSeq = undefined
     })
+  }
+
+  get rod(): RodInHand {
+    return this.hooks.rod
   }
 
   get lesson(): FishingLesson | undefined {
@@ -293,7 +288,7 @@ export class FishingSpot {
     if (!this.active) return
     const biting = this.state === FISHING_STATE.bite
     const biteAge = biting && line ? this.serverNow() - line.biteAt : null
-    const tip = this.hooks.angler.rodTip()
+    const tip = this.rod.tip
     if (tip) this.view.moveHand(tip.x, tip.y)
     if (this.state === FISHING_STATE.casting && now - this.castAt < ROD.lineAfterMs) this.view.clearLine()
     else {
@@ -312,7 +307,7 @@ export class FishingSpot {
     if (state === this.state) return
     if (this.state === FISHING_STATE.idle) this.hooks.closePanels()
     this.state = state
-    this.hooks.angler.pose(state)
+    this.rod.pose(state)
   }
 
   private serverNow(): number {
@@ -473,7 +468,7 @@ export class FishingSpot {
   /** The catch's show is over (the fish flew from `from` into the bag, or got away): its "+XP" may rise. */
   private caughtShown(from: ScreenPoint | undefined): void {
     this.showingCatch = false
-    this.hooks.rodReady()
+    this.rod.hold()
     this.catchShown = true
     this.xpFrom = from
     this.showXp()

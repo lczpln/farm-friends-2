@@ -40,12 +40,14 @@ test('online: over the repaired bridge to the Rio da estrada, where a catch show
   let landed: string | null = null
   for (let cast = 0; cast < CASTS_FOR_A_CATCH && !landed; cast++) {
     landed = await castAndPlay(lu, cast === 0)
-    await lu.waitForFunction(() => window.__ff2world!.riverFishing()!.state === 'idle')
+    // The rod stays in hand for the next cast, as at home (Lucas 2026-12-30).
+    await lu.waitForFunction(() => window.__ff2world!.riverFishing()!.rodHeld)
   }
   expect(landed).toMatch(/, \d+ cm$/)
   expect(FISH.some((fish) => fish.spots[RIVER_SPOT] && landed!.startsWith(`${fish.name},`))).toBe(true)
   await fightSeenByBia
   expect(await (await seenByBia).jsonValue()).toBe(landed)
+  await castAgainThenPutTheRodAway(lu)
   expect(luErrors).toEqual([])
   expect(biaErrors).toEqual([])
 })
@@ -57,18 +59,39 @@ async function crossToTheRiver(page: Page): Promise<void> {
   await readyAfterWalk(page)
 }
 
-/** Taps the water, picks Pescar (Ana's first lesson on the first cast) and plays the fight; the catch's text, or null. */
-async function castAndPlay(page: Page, first: boolean): Promise<string | null> {
+async function tapTheWater(page: Page): Promise<void> {
   const water = (await page.evaluate(() => window.__ff2world!.riverFishing()))!.water!
   const at = await page.evaluate(([u, v]) => window.__ff2world!.tileToPage(u!, v!), [water.u, water.v])
   await page.mouse.click(at.x, at.y)
-  await page.waitForFunction(() => window.__ff2world!.bubbleActions().includes('fish'))
-  const fish = await page.evaluate(() => {
-    const index = window.__ff2world!.bubbleActions().indexOf('fish')
-    return window.__ff2world!.bubblesOnPage()[index]!
-  })
-  await page.mouse.click(fish.x, fish.y)
-  if (first) await readLesson(page)
+}
+
+/** With the rod in hand a tap on the water casts with no bubbles; the bite is let go, and a tap on the bank stows it. */
+async function castAgainThenPutTheRodAway(page: Page): Promise<void> {
+  await tapTheWater(page)
+  await page.waitForFunction(() => window.__ff2world!.riverFishing()!.state !== 'idle')
+  await page.waitForFunction(() => window.__ff2world!.riverFishing()!.rodHeld)
+  const { bank } = (await page.evaluate(() => window.__ff2world!.riverFishing()))!
+  const at = await page.evaluate(([u, v]) => window.__ff2world!.tileToPage(u!, v!), [bank!.u, bank!.v])
+  await page.mouse.click(at.x, at.y)
+  await page.waitForFunction(() => !window.__ff2world!.riverFishing()!.rodHeld)
+  expect(await page.evaluate(() => window.__ff2world!.bubbleActions())).toEqual([])
+}
+
+/**
+ * Taps the water and plays the fight; the catch's text, or null. The first cast picks Pescar and hears Ana's lesson, the
+ * next ones have the rod in hand already.
+ */
+async function castAndPlay(page: Page, first: boolean): Promise<string | null> {
+  await tapTheWater(page)
+  if (first) {
+    await page.waitForFunction(() => window.__ff2world!.bubbleActions().includes('fish'))
+    const fish = await page.evaluate(() => {
+      const index = window.__ff2world!.bubbleActions().indexOf('fish')
+      return window.__ff2world!.bubblesOnPage()[index]!
+    })
+    await page.mouse.click(fish.x, fish.y)
+    await readLesson(page)
+  }
   return page.evaluate(async (catchShownMs) => {
     const nextFrame = () => new Promise(requestAnimationFrame)
     const pressSpace = () => {
