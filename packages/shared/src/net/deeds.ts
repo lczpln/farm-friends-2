@@ -1,4 +1,5 @@
 import type { AreaCell } from '../farming/workArea'
+import type { ReactionId } from '../constants/reactions'
 import { vec2, type Vec2 } from '../iso/vector'
 
 /** From a cell's corner to its middle, in tiles. */
@@ -71,6 +72,8 @@ export const BODY_DEED = {
   whistle: 'whistle',
   /** A dish eaten, turned to whoever is watching. */
   eat: 'eat',
+  /** A sticker shown over them. */
+  react: 'react',
 } as const
 export type BodyDeedAction = (typeof BODY_DEED)[keyof typeof BODY_DEED]
 
@@ -117,6 +120,8 @@ export interface BodyDeed extends DoneAt {
   pieceId?: undefined
   /** What they eat. */
   itemId?: string
+  /** The sticker they show. */
+  reaction?: ReactionId
 }
 
 /** One thing done. How much it gave is the doer's own to know. */

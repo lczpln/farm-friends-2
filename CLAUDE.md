@@ -754,6 +754,13 @@ it was drawn by the same artist as that house.
   taken; ingredients and lenha are paid as it goes in. The balloon and the "Retirar" bubble take all that is ready and fits; one alone is
   taken in the sheet's Fila tab (`ui/QueuePage` says what each line is and does, `farm/QueueList` draws them). Lines instead of cells are the
   sheet's `SheetStage.rows`. With a dish on the fire the sheet stays open for the next one; only the first closes it for the show.
+- Reactions (Lucas 2026-12-30: stickers only, never an animation of the farmer; in the seeds' arc): a tap on one's own farmer opens the five of
+  `REACTIONS` (shared `constants/reactions.ts`), and the one picked shows over them for 2 s to everyone in the area. Free, on every map, nothing gained, and
+  nothing they are at stops for it. Where the tap already had bubbles (a plot, a horse) those stay and "Reagir" joins them. `FARM_MSG.react` ->
+  `BODY_DEED.react`, looks only; the server drops an unknown one or one sooner than `REACTION_MS`, the client's `ReactionPace` makes the next pick wait.
+  Client `reactions/`: a new map makes a `SceneReactions` and asks its `choose` first of all. `Stickers` draws them over the light map, so
+  never dark, and names keep off them. The arc and the rim follow a farmer who walks (`ActionBubbles.followFarmer`). The art is one sheet, `personagem_reacoes`, written by
+  `tools/item-art/reacoes.ts`, with an icon each: a new sticker is one more there and a line in `REACTIONS`.
 - Eating (Lucas 2026-12-29): "Comer" closes the Bolsa at once and the farmer tosses the dish up, catches it, takes one bite and it is gone
   (`farm/MealTime` is the flow, `farm/EatenDish` the dish, cycle `comer`, numbers in `constants/meals.ts`); whoever is near sees it too
   (`BODY_DEED.eat`, `farm/othersMeals`). It works on every map, friends' farms and the mine too (Lucas: no restriction of place): where a

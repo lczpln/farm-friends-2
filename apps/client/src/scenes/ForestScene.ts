@@ -59,6 +59,7 @@ import { reportClientError } from '../debug/errorReporter'
 import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { Player } from '../entities/Player'
 import { createBagView } from '../farm/bagViews'
+import { SceneReactions } from '../reactions/SceneReactions'
 import { mapMeals } from '../farm/mapMeals'
 import type { MealTime } from '../farm/MealTime'
 import { swallowInRoom } from '../farm/swallow'
@@ -143,6 +144,7 @@ export class ForestScene extends Phaser.Scene {
   private bag!: BagPanel
   private gear!: GearSwitch
   private meals?: MealTime
+  private reactions?: SceneReactions
   private levelUp!: LevelUpCelebration
   private gifts!: GiftFlow
   private toast!: Toast
@@ -485,6 +487,14 @@ export class ForestScene extends Phaser.Scene {
       horses: this.horses,
     })
     this.queue = queue
+    this.reactions = new SceneReactions(this, {
+      room,
+      player: this.player,
+      others: this.remote,
+      interactions: this.interactions,
+      bubbles: this.bubbles,
+      audio: () => this.audio,
+    })
     this.meals = mapMeals({
       scene: this,
       map: this.map,
@@ -719,7 +729,7 @@ export class ForestScene extends Phaser.Scene {
   private onAction(choice: ChosenAction) {
     const { action, target, tile, pieceId, choreId } = choice
     this.audio.play(SOUND.tap)
-    if (this.horses?.choose(choice)) return
+    if (this.reactions?.choose(choice) || this.horses?.choose(choice)) return
     if (action === ACTION.plantTree) this.plantAt(choice)
     else if (action === ACTION.dropChore) this.queue?.taps.drop(choreId)
     else if (pieceId !== undefined && isWildAction(action)) this.goClear(pieceId, action)

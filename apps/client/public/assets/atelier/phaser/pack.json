@@ -68,6 +68,12 @@
    },
    {
     "type": "aseprite",
+    "key": "personagem_reacoes",
+    "textureURL": "personagens/reacoes.png",
+    "atlasURL": "personagens/reacoes.json"
+   },
+   {
+    "type": "aseprite",
     "key": "personagem_robson",
     "textureURL": "personagens/robson.png",
     "atlasURL": "personagens/robson.json"

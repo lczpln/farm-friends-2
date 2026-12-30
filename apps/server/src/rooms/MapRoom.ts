@@ -14,9 +14,13 @@ import {
   HORSE_MSG,
   HORSE_REFUSAL,
   MAP_ID,
+  isReactionId,
+  REACTION_MS,
+  REACTION_SLACK_MS,
   riddenHorse,
   stableHorse,
   TRAVEL_MSG,
+  vec2,
   type CorrectMessage,
   type Deed,
   type DeedNotice,
@@ -69,6 +73,8 @@ export interface MapSeat {
   lastSeq: number
   /** Stops this seat hearing the player's notices (on leaving). */
   stopNotices: () => void
+  /** The next sticker counts from here on (server ms). */
+  reactsFrom?: number
   /** Forgets this seat among the player's seats (once it is over). */
   forget: () => void
   /** The player is gone and their farmer stands waiting for them, with the place already kept. */
@@ -119,6 +125,7 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
     })
     this.onMessage(FARM_MSG.equipFishingGear, (client, message) => this.onEquipGear(client, message))
     this.onMessage(FARM_MSG.eat, (client, message) => this.onEat(client, message))
+    this.onMessage(FARM_MSG.react, (client, message) => this.onReact(client, message))
     this.onMessage(HORSE_MSG.mount, (client) =>
       this.onHorse(client, 'mount', (horses, farmer, doc) => horses.mount(farmer, doc)),
     )
@@ -196,6 +203,18 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
       this.showDeed(client, mealDeed(farmer, product))
     }
     client.send(FARM_MSG.eaten, { doc, refusal } satisfies EatReply)
+  }
+
+  /** A sticker over their farmer (Lucas 2026-12-30): looks only, told to everyone else there. One too soon is dropped. */
+  private onReact(client: SeatClient, message: unknown): void {
+    const seat = client.userData
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (!seat || !farmer || seat.replaced || seat.traveled || !isRecord(message)) return
+    const { reaction } = message
+    const now = this.deps.now()
+    if (!isReactionId(reaction) || now < (seat.reactsFrom ?? 0)) return
+    seat.reactsFrom = now + REACTION_MS - REACTION_SLACK_MS
+    this.showDeed(client, { action: DEED.react, at: vec2(farmer.x, farmer.y), reaction })
   }
 
   protected abstract readonly deps: MapRoomDeps

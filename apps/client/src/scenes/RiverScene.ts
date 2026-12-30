@@ -56,6 +56,7 @@ import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { heldToolsKey } from '../entities/heldTools'
 import { Player } from '../entities/Player'
 import { createBagView } from '../farm/bagViews'
+import { SceneReactions } from '../reactions/SceneReactions'
 import { mapMeals } from '../farm/mapMeals'
 import type { MealTime } from '../farm/MealTime'
 import { swallowInSession } from '../farm/swallow'
@@ -192,6 +193,7 @@ export class RiverScene extends Phaser.Scene {
   private othersFishing!: OthersFishing
   /** Set once the room let the player through a door: its closing is then expected. */
   private meals?: MealTime
+  private reactions?: SceneReactions
   private leaving = false
   private loading!: MapLoading
 
@@ -518,6 +520,14 @@ export class RiverScene extends Phaser.Scene {
             area: MAP_ID.river,
           })
         : undefined
+    this.reactions = new SceneReactions(this, {
+      room,
+      player: this.player,
+      others: this.remote,
+      interactions: this.interactions,
+      bubbles: this.bubbles,
+      audio: () => this.audio,
+    })
     this.meals = mapMeals({
       scene: this,
       map: this.map,
@@ -816,7 +826,7 @@ export class RiverScene extends Phaser.Scene {
           this.approach?.at(tile, worldX, worldY) ??
           this.interactions.at(tile, over))
     if (!target) return
-    this.showBubbles(target)
+    this.showBubbles({ ...target, farmer: this.interactions.ownFarmer?.(worldX, worldY) })
   }
 
   private openNearest(): void {
@@ -840,6 +850,7 @@ export class RiverScene extends Phaser.Scene {
 
   private onAction(choice: ChosenAction) {
     this.audio.play(SOUND.tap)
+    if (this.reactions?.choose(choice)) return
     this.fishing.cancel()
     if (this.blocked || this.clinic?.care?.choose(choice) || this.horses?.choose(choice)) return
     if (choice.action === ACTION.walk) this.walker?.walkTo(choice.tile.x, choice.tile.y)

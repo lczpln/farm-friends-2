@@ -883,6 +883,13 @@ const FRIENDS: readonly Asked[] = [
     'como silencio alguém',
     'não quero ouvir uma pessoa',
   ),
+  answer(
+    'Toque no seu personagem e escolha um sticker',
+    'como uso as reações',
+    'como mando um emoji',
+    'como dou oi para alguém',
+    'tem figurinha no jogo',
+  ),
   answer('desligue a opção Voz', 'como desligo a voz', 'como tiro o som das pessoas'),
   answer('movem a barra de reputação no perfil', 'o que é reputação', 'o que é malandro', 'onde vejo minha reputação'),
   answer(

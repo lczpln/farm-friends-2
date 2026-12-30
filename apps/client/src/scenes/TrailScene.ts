@@ -57,6 +57,7 @@ import { Player } from '../entities/Player'
 import { SHOP_TEXT } from '../constants/shop'
 import { EFFECT } from '../constants/effects'
 import { createBagView } from '../farm/bagViews'
+import { SceneReactions } from '../reactions/SceneReactions'
 import { mapMeals } from '../farm/mapMeals'
 import type { MealTime } from '../farm/MealTime'
 import { swallowInRoom } from '../farm/swallow'
@@ -153,6 +154,7 @@ export class TrailScene extends Phaser.Scene {
   private bag!: BagPanel
   private gear!: GearSwitch
   private meals?: MealTime
+  private reactions?: SceneReactions
   private gifts!: GiftFlow
   private toast!: Toast
   private occlusion!: OcclusionFade
@@ -529,6 +531,14 @@ export class TrailScene extends Phaser.Scene {
       map: this.map,
       area: MAP_ID.trail,
     })
+    this.reactions = new SceneReactions(this, {
+      room,
+      player: this.player,
+      others: this.remote,
+      interactions: this.interactions,
+      bubbles: this.bubbles,
+      audio: () => this.audio,
+    })
     this.meals = mapMeals({
       scene: this,
       map: this.map,
@@ -774,7 +784,7 @@ export class TrailScene extends Phaser.Scene {
 
   private onAction(choice: ChosenAction): void {
     this.audio.play(SOUND.tap)
-    if (this.horses?.choose(choice)) return
+    if (this.reactions?.choose(choice) || this.horses?.choose(choice)) return
     const door = doorOfTarget(this.map, choice.target)
     if (choice.action === ACTION.walk) {
       const gate = door && this.gateOfDoor(door.name)

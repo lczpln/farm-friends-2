@@ -55,6 +55,7 @@ import { exposeWorldDebugApi } from '../debug/worldDebugApi'
 import { Player } from '../entities/Player'
 import { SHOP_TEXT } from '../constants/shop'
 import { createBagView } from '../farm/bagViews'
+import { SceneReactions } from '../reactions/SceneReactions'
 import { mapMeals } from '../farm/mapMeals'
 import type { MealTime } from '../farm/MealTime'
 import { swallowInRoom } from '../farm/swallow'
@@ -184,6 +185,7 @@ export class MineScene extends Phaser.Scene {
   private bag!: BagPanel
   private gear!: GearSwitch
   private meals?: MealTime
+  private reactions?: SceneReactions
   private levelUp!: LevelUpCelebration
   private gifts!: GiftFlow
   private toast!: Toast
@@ -479,6 +481,14 @@ export class MineScene extends Phaser.Scene {
       feedback,
       others: this.remote,
       flames: torchFlames(pieceImages),
+    })
+    this.reactions = new SceneReactions(this, {
+      room,
+      player: this.player,
+      others: this.remote,
+      interactions: this.interactions,
+      bubbles: this.bubbles,
+      audio: () => this.audio,
     })
     this.meals = mapMeals({
       scene: this,
@@ -777,8 +787,10 @@ export class MineScene extends Phaser.Scene {
     if (target) this.showBubbles(target)
   }
 
-  private onAction({ action, target, tile, pieceId, choreId, stop }: ChosenAction): void {
+  private onAction(choice: ChosenAction): void {
+    const { action, target, tile, pieceId, choreId, stop } = choice
     this.audio.play(SOUND.tap)
+    if (this.reactions?.choose(choice)) return
     if (action === ACTION.mine) this.breakRock(pieceId)
     else if (action === ACTION.dropChore) this.queue?.taps.drop(choreId)
     else if (action === ACTION.cart && stop === undefined) this.openCartList()

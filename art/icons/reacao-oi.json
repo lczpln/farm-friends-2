@@ -1,0 +1,52 @@
+{
+ "id": "reacao-oi",
+ "label": "Oi",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@palha+1",
+   "B": "@palha",
+   "C": "@palha-3",
+   "D": "@palha+2",
+   "E": "@palha-1"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   ".........AAA....AAB.............",
+   "........AAAAB..AAAB.............",
+   "........AAAABC.AAABB............",
+   "........AAAABC.AAABB............",
+   "...AAB..AAAABC.AAABB..DA........",
+   "..AAAAB.AAAABCAAAAB..DAAB.......",
+   "..AAAABC.AAABBCAAAB.CDAABB......",
+   "..AAAAAC.AAAABCAAAB.CDAAB.......",
+   "...AAAABCAAAABCAAABCDAABB.......",
+   "...AAAABCAAAABCAAABCDAABB.......",
+   "....AAAACAAAABCAAABCAAAB........",
+   "....AAAABCAAAACAAABCAABB........",
+   "....AAAAACDDDDAAAACDAABB........",
+   ".....AAADCDDDACAAACAAAB...DD....",
+   ".....AADDCDDAAAAAACABBB..DDAA...",
+   "......ADDDCAAAAAAACAAB.DDDAAAB..",
+   "......DDDAAAAAAAAAAAABDDAAAABB..",
+   "......DDAAAAAAAAAAAABDDAAABBB...",
+   ".....AAAAAAAAAAAAAADDDAAABBB....",
+   ".....AAAAAAAAAAAAADDAAAABBB.....",
+   ".....AAAAAAAEEEAADDAAABBB.......",
+   "......AAAAEEAAAEEEAAABBB........",
+   "......AAAAAAAAAAAAAABBB.........",
+   "......BAAAAAAAAAAABBBB..........",
+   ".......BAAAAAAABBBBBB...........",
+   "........BBBBBBBBBBBB............",
+   "..........BBBBBBBB..............",
+   "............BBBB................",
+   "................................",
+   "................................"
+  ]
+ }
+}

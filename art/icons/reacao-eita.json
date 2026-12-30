@@ -1,0 +1,53 @@
+{
+ "id": "reacao-eita",
+ "label": "Eita",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@laranja-1",
+   "B": "@milho",
+   "C": "@milho+1",
+   "D": "@fruta-1",
+   "E": "@fruta-2",
+   "F": "@fruta"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "...............AA...............",
+   "...............AA...............",
+   ".......A......AAAA......A.......",
+   "........AA....ABBA....AA........",
+   "........ABAA..ABBA..AABA........",
+   "........ABBBAABCCBAABBBA........",
+   "........ABCBBDDDDEEBBCBA........",
+   "........ABCCCDDDDEECCCBA........",
+   ".........BBCCDDDDEECCBB.........",
+   "..AAAAAAABBCCDDDDEECCBBAAAAAAA..",
+   "...AABBBBBCCCCDDDECCCCBBBBBAA...",
+   "....AABCCCCCCCDDDECCCCCCCBAA....",
+   ".....AABCCCCCCDDDECCCCCCBAA.....",
+   "......AABCCCCCDDDECCCCCBAA......",
+   "......AABCCCCCDDDECCCCCBAA......",
+   ".....AABCCCCCCDDDECCCCCCBAA.....",
+   "....AABCCCCCCCDDDECCCCCCCBAA....",
+   "...AABBBBBCCCCCCCCCCCCBBBBBAA...",
+   "..AAAAAAABBCCCFFDDCCCBBAAAAAAA..",
+   ".........BBCCCFDDDCCCBB.........",
+   "........ABCCCBDDDEBCCCBA........",
+   "........ABCBBBDEEEBBBCBA........",
+   "........ABBBAABEEBAABBBA........",
+   "........ABAA..ABBA..AABA........",
+   "........AA....ABBA....AA........",
+   ".......A......AAAA......A.......",
+   "...............AA...............",
+   "...............AA...............",
+   "................................",
+   "................................"
+  ]
+ }
+}
