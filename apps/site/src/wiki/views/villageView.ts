@@ -2,9 +2,11 @@
 import { VILLAGE_OPEN_MINUTE } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { hourOf, listed, percent, reis, times } from '../format'
+import { PLACES, START } from '../guideTexts'
+import { ANCHOR, itemId } from '../itemLinks'
 import { acupunctureRows, chestRows, npcRows, rareSeedLevel, villageFacts } from '../model/village'
 import { BAG, SECTION_TEXT, VILLAGE } from '../texts'
-import { bullets, heading3, note, paper, table, wikiSection } from './section'
+import { bullets, heading3, note, paper, seeAlso, table, wikiSection } from './section'
 
 export function villageSection(): HTMLElement {
   const facts = villageFacts
@@ -16,7 +18,14 @@ export function villageSection(): HTMLElement {
     SECTION_TEXT.vila.icon,
     paper(
       heading3(VILLAGE.sellTitle, 'caixote'),
-      bullets([VILLAGE.sellCrate, VILLAGE.sellStall(percent(facts.stallRatio))], VILLAGE.sellSearch),
+      bullets(
+        [
+          VILLAGE.sellCrate,
+          VILLAGE.sellStall(percent(facts.stallRatio)),
+          seeAlso(VILLAGE.sellOwnStall, itemId(ANCHOR.stall), PLACES.stallTitle),
+        ],
+        VILLAGE.sellSearch,
+      ),
       bullets([VILLAGE.hours(facts.openHour, facts.closeHour)]),
       heading3(VILLAGE.ordersTitle, 'cesta'),
       bullets([
@@ -27,13 +36,17 @@ export function villageSection(): HTMLElement {
         VILLAGE.ordersSeed(rareSeedLevel()),
       ]),
       heading3(VILLAGE.lettersTitle, 'carta'),
-      bullets([...Object.values(VILLAGE.letters), VILLAGE.parcels(hourOf(VILLAGE_OPEN_MINUTE)), VILLAGE.alerts]),
+      bullets([
+        ...Object.values(VILLAGE.letters),
+        VILLAGE.parcels(hourOf(VILLAGE_OPEN_MINUTE)),
+        seeAlso(VILLAGE.alerts, itemId(ANCHOR.notifications), START.alertsTitle),
+      ]),
     ),
     paper(
       heading3(VILLAGE.donateTitle, 'sino'),
       bullets([
         VILLAGE.donate(listed(facts.donationAmounts.map((amount) => reis(amount)))),
-        ...goals,
+        VILLAGE.goals(listed(goals)),
         VILLAGE.goldenBook(reis(facts.goldenBook.firstReis)),
       ]),
     ),
@@ -52,7 +65,7 @@ function clinic(): HTMLElement {
   const { energy, priceShare } = villageFacts.acupuncture
   const prices = acupunctureRows().map((row) => [String(row.level), reis(row.price)])
   return paper(
-    heading3(VILLAGE.clinicTitle, 'acupuntura'),
+    heading3(VILLAGE.clinicTitle, 'acupuntura', ANCHOR.clinic),
     bullets([how, gives(energy), fits, worth(percent(priceShare))], VILLAGE.clinicSearch),
     table(VILLAGE.clinicHead, prices, { stack: false }),
   )
@@ -60,7 +73,7 @@ function clinic(): HTMLElement {
 
 function chestTable(): HTMLElement {
   const rows = chestRows().map((row) => [String(row.level), String(row.slots), row.price ? reis(row.price) : BAG.free])
-  return table(BAG.growHead, rows, { stack: false })
+  return table(BAG.growHead, rows, { rowSearch: BAG.growSearch })
 }
 
 export function bagSection(): HTMLElement {
@@ -69,7 +82,10 @@ export function bagSection(): HTMLElement {
     SECTION.bag,
     SECTION_TEXT.bolsa.title,
     SECTION_TEXT.bolsa.icon,
-    paper(bullets([BAG.bag(bagSlots, stackMax), BAG.chest(chestSlots), BAG.full, BAG.quantity, BAG.tabs, BAG.bamboo])),
+    paper(
+      heading3(BAG.howTitle, 'bolsa'),
+      bullets([BAG.bag(bagSlots, stackMax), BAG.chest(chestSlots), BAG.full, BAG.quantity, BAG.tabs, BAG.bamboo]),
+    ),
     paper(heading3(BAG.growTitle, 'bau', 'bau'), chestTable(), note(BAG.grow)),
   )
 }

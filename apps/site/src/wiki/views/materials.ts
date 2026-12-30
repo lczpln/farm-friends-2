@@ -13,6 +13,9 @@ export const named = (iconId: string, name: string, key = iconId): HTMLElement =
 export const chip = (iconId: string, name: string, key = iconId, search: Record<string, string> = {}): HTMLElement =>
   el('span', { class: 'wk-chip', [ITEM_ATTR]: key, ...search }, icon(iconId), name)
 
+/** Buttons that lead to the parts of a long subject, or to where a kind of thing is told. */
+export const jumps = (...chips: readonly HTMLElement[]): HTMLElement => el('div', { class: 'wk-atalhos' }, ...chips)
+
 /** Names in a row, each leading to its thing: "Traíra, Dourado". */
 export const namedInline = (things: readonly { key: string; name: string }[]): HTMLElement =>
   el(

@@ -15,7 +15,10 @@ export function wikiSection(id: SectionId, title: string, iconId: string, ...bod
   return el('section', { class: 'wk-secao', id, 'data-secao': id, 'data-titulo': title }, heading, ...body)
 }
 
-/** Keep each heading with its results, so a filtered table or list leaves no orphan title. */
+/**
+ * Keep each heading with its results, so a filtered table or list leaves no orphan title. A paragraph is an answer like
+ * any line of a list: left out of the search, what it says could not be found.
+ */
 export function paper(...children: Child[]): HTMLDivElement {
   const panel = el('div', { class: 'papel wk-papel' })
   let block = panel
@@ -24,6 +27,7 @@ export function paper(...children: Child[]): HTMLDivElement {
       block = el('div', { [SEARCH_ATTR.group]: '' })
       panel.append(block)
     }
+    if (child instanceof HTMLParagraphElement) child.setAttribute(SEARCH_ATTR.item, '')
     append(block, [child])
   }
   for (const group of panel.querySelectorAll(`:scope > div[${SEARCH_ATTR.group}]`)) {
@@ -59,12 +63,12 @@ export const steps = (items: readonly Child[], search?: string): HTMLOListElemen
     ...items.map((item) => el('li', { [SEARCH_ATTR.item]: '', [SEARCH_ATTR.extra]: search }, item)),
   )
 
-/** A link to another subject of the wiki. */
-export const sectionLink = (id: SectionId, title: string): HTMLAnchorElement => el('a', { href: `#${id}` }, title)
+/** A link to another subject or subheading anchor of the wiki. */
+export const sectionLink = (target: string, title: string): HTMLAnchorElement => el('a', { href: `#${target}` }, title)
 
-/** "Veja mais em Clima.": a sentence that ends in a link to another subject. */
-export const seeAlso = (lead: string, id: SectionId, title: string): HTMLSpanElement =>
-  el('span', {}, lead, sectionLink(id, title), '.')
+/** "Veja mais em Clima.": a sentence that ends in a link to another subject or subheading. */
+export const seeAlso = (lead: string, target: string, title: string): HTMLSpanElement =>
+  el('span', {}, lead, sectionLink(target, title), '.')
 
 export const note = (text: string): HTMLParagraphElement => el('p', { class: 'wk-nota' }, text)
 

@@ -3,8 +3,8 @@ import { MINUTE_MS, REPAIRS } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { durationLabel, el } from '../dom'
 import { duration, number } from '../format'
-import { COOKING, GUIDE_SECTION } from '../guideTexts'
-import { PRICED_GROUP } from '../itemLinks'
+import { COOKING, GUIDE_SECTION, START } from '../guideTexts'
+import { ANCHOR, PRICED_GROUP, itemId } from '../itemLinks'
 import { ovenDishes, stoveDishes, type DishRow } from '../model/dishes'
 import { SALE, SECTION_TEXT } from '../texts'
 import { materialList, named } from './materials'
@@ -43,7 +43,11 @@ export function cookingSection(): HTMLElement {
         seeAlso(COOKING.order, SECTION.repairs, SECTION_TEXT.carpintaria.title),
       ]),
       heading3(COOKING.howTitle),
-      bullets([...COOKING.how, COOKING.alerts, seeAlso(COOKING.fish, SECTION.fishing, SECTION_TEXT.pesca.title)]),
+      bullets([
+        ...COOKING.how,
+        seeAlso(COOKING.alerts, itemId(ANCHOR.notifications), START.alertsTitle),
+        seeAlso(COOKING.fish, itemId(PRICED_GROUP.fish), SECTION_TEXT.pesca.title),
+      ]),
       heading3(COOKING.starsTitle),
       bullets(COOKING.stars),
       heading3(COOKING.eatTitle),

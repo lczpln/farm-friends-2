@@ -3,7 +3,7 @@ import { SECTION } from '../constants'
 import { listed, number, reis, times } from '../format'
 import { animalProducts, barnAnimalRows, barnFacts, coopFacts } from '../model/animals'
 import { GUIDE_SECTION } from '../guideTexts'
-import { PRICED_GROUP } from '../itemLinks'
+import { ANCHOR, PRICED_GROUP, itemId } from '../itemLinks'
 import { ANIMALS, SALE, SECTION_TEXT } from '../texts'
 import { named } from './materials'
 import { bullets, heading3, note, paper, seeAlso, table, wikiSection } from './section'
@@ -25,17 +25,16 @@ export function animalsSection(): HTMLElement {
     SECTION_TEXT.bichos.title,
     SECTION_TEXT.bichos.icon,
     paper(
-      heading3(ANIMALS.coopTitle, 'ovo'),
+      heading3(ANIMALS.feedTitle, 'racao'),
       note(SECTION_TEXT.bichos.intro),
       bullets([
-        ANIMALS.coopSizes(list(coop.sizes)),
-        ANIMALS.hen(reis(coop.henPrice)),
+        ANIMALS.meal(coop.portionsPerMeal),
         ANIMALS.racao(reis(coop.racaoPrice), coop.racaoPerMilho, coop.racaoPerCapim),
         ANIMALS.silo(coop.silo),
-        ANIMALS.meal(coop.portionsPerMeal),
-        ANIMALS.nest(coop.eggsPerNest),
-        seeAlso(ANIMALS.buildLink, SECTION.buildings, GUIDE_SECTION.construcoes.title),
+        seeAlso(ANIMALS.buildLink, itemId(ANCHOR.builds), SECTION_TEXT.carpintaria.title),
       ]),
+      heading3(ANIMALS.coopTitle, 'ovo'),
+      bullets([ANIMALS.coopSizes(list(coop.sizes)), ANIMALS.hen(reis(coop.henPrice)), ANIMALS.nest(coop.eggsPerNest)]),
     ),
     paper(
       heading3(ANIMALS.barnTitle, 'leite'),

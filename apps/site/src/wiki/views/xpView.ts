@@ -1,6 +1,7 @@
-/** "Nível, XP e energia": the energy bar, the work areas, the XP curve and the table of every Nível. */
+/** "Nível, XP e energia": the energy bar, the XP curve and the table of every Nível. */
 import {
   ACUPUNCTURE,
+  CAST_ENERGY,
   ENERGY_COST,
   JAR_MAX_HOURS,
   maxEnergyForLevel,
@@ -11,27 +12,17 @@ import {
 import { FIRST_LEVEL, GUIDE, LEVEL_SEARCH_LIMIT, SEARCH_ATTR, SECTION, XP_LAST_LEVEL } from '../constants'
 import { el } from '../dom'
 import { number, percent, times } from '../format'
-import { areaRows } from '../model/tools'
-import { energyFacts, firstBedSpeedup, levelRows } from '../model/levels'
 import { GUIDE_SECTION } from '../guideTexts'
-import { AREA_SHAPE, ENERGY, SECTION_TEXT, XP } from '../texts'
-import { bullets, heading3, note, paper, seeAlso, table, wikiSection } from './section'
-import { CAST_ENERGY } from '@ff2/shared'
+import { ANCHOR, itemId } from '../itemLinks'
+import { energyFacts, firstBedSpeedup, levelRows } from '../model/levels'
+import { ENERGY, SECTION_TEXT, VILLAGE, XP } from '../texts'
+import { bullets, heading3, paper, seeAlso, table, wikiSection } from './section'
 
 /** The first Nível at which the energy bar reaches its soft cap. */
 function softCapLevel(): number {
   let level = 1
   while (maxEnergyForLevel(level) < energyFacts.softCap && level < LEVEL_SEARCH_LIMIT) level++
   return level
-}
-
-function areaTable(): HTMLElement {
-  const rows = areaRows().map((row) => [
-    AREA_SHAPE[row.shape],
-    ENERGY.levelEnergy(row.byTool.enxada.level, row.byTool.enxada.energy),
-    ENERGY.levelEnergy(row.byTool.regador.level, row.byTool.regador.energy),
-  ])
-  return table(ENERGY.areaHead, rows, { stack: true })
 }
 
 export function xpSection(): HTMLElement {
@@ -67,13 +58,11 @@ export function xpSection(): HTMLElement {
         ENERGY.regen(ENERGY.perPoint(1 / energyFacts.awakePerMinute)),
         ENERGY.sleep(times(firstBedSpeedup)),
         seeAlso(ENERGY.eat, SECTION.cooking, GUIDE_SECTION.cozinha.title),
-        seeAlso(ENERGY.acupuncture(ACUPUNCTURE.energy), SECTION.village, SECTION_TEXT.vila.title),
+        seeAlso(ENERGY.acupuncture(ACUPUNCTURE.energy), itemId(ANCHOR.clinic), VILLAGE.clinicTitle),
         ENERGY.costs(ENERGY_COST.till, ENERGY_COST.plant, ENERGY_COST.water, ENERGY_COST.harvest),
         ENERGY.cast(CAST_ENERGY),
+        seeAlso(ENERGY.areaLink, itemId(ANCHOR.workAreas), ENERGY.areaTitle),
       ]),
-      heading3(ENERGY.areaTitle),
-      areaTable(),
-      note(ENERGY.areaNote),
     ),
     paper(
       heading3(XP.title, 'estrela'),

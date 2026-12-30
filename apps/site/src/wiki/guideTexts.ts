@@ -1,4 +1,3 @@
-import { villageFacts } from './model/village'
 /**
  * The guide's own subjects in pt-BR: the first day, the kinds of farm, the weather, buildings and machines, friends and
  * the places of the world. Like texts.ts, no game number is ever typed here: a sentence that needs one takes the value.
@@ -16,14 +15,15 @@ import type { Biome, MachineId, RepairId, WeatherInstrument } from '@ff2/shared'
 import { listed, number } from './format'
 import type { RoutineTime } from './model/routine'
 import { pricesByStars } from './model/stars'
-import { CROP_STAT, SALE, TURN_ON_ALERTS } from './texts'
+import { villageFacts } from './model/village'
+import { CROP_STAT, SALE } from './texts'
 
 export const GUIDE_SECTION = {
   comeco: { title: 'Como começar', icon: 'broto' },
+  frutiferas: { title: 'Árvores frutíferas', icon: 'fruta-laranja' },
   fazendas: { title: 'Tipos de fazenda', icon: 'mapa' },
   clima: { title: 'Clima', icon: 'sol-nuvem' },
   cozinha: { title: 'Cozinha e forno', icon: 'moqueca' },
-  construcoes: { title: 'Construções e máquinas', icon: 'desbloqueio-galinheiro' },
   amigos: { title: 'Amigos', icon: 'amigos' },
   lugares: { title: 'Trilha, Morro e rio', icon: 'andar' },
 } as const
@@ -49,7 +49,7 @@ export const START = {
   },
   controlsTitle: 'Como jogar no celular',
   controls: {
-    tap: 'Toque em qualquer objeto para ver o que pode fazer com ele, ou toque no chão e escolha Andar para ir até lá.',
+    tap: 'Toque em qualquer objeto para ver o que pode fazer com ele, ou toque no chão e escolha Andar.',
     paint: 'Com uma ferramenta ou semente na mão, toque nos canteiros ou arraste o dedo para marcar vários de uma vez.',
     queue: (most: string): string =>
       `Não precisa esperar uma ação acabar: enquanto o fazendeiro trabalha, toque em outra coisa para colocá-la na fila (cabem até ${most} ações em espera).`,
@@ -70,13 +70,32 @@ export const START = {
   routineNote: 'O jogo segue o horário de Brasília.',
   routine: {
     midnight:
-      'O Danilo paga o que está no caixote e entrega as cartas dos moradores. Os animais comem, chegam as sementes do dia no caixote da Tia Lurdinha e os limites de presentes e roubos zeram.',
+      'O Danilo paga o que está no caixote e entrega as cartas dos moradores. Os animais comem, chegam as sementes do dia, a reputação recua um pouco para o zero e os limites diários (presentes, roubos, pozinho, bancas e acupuntura) zeram.',
     morning:
-      'As lojas da vila abrem, o mural traz pedidos novos, as pedras da mina reaparecem, as encomendas da Ana e da Dona Cida chegam pelo correio e a bica rega a horta.',
+      'As lojas da vila abrem, o mural traz pedidos novos, as pedras da mina reaparecem, as encomendas da Ana e da Dona Cida chegam pelo correio e a ',
     evening:
       'As lojas da vila fecham e o Tio Cedinho para de trabalhar até a manhã seguinte. Os murais continuam funcionando.',
   } satisfies Record<RoutineTime, string>,
+  routineSpout: { label: 'bica', after: ' rega a horta.' },
   back: 'Ao fechar o jogo, seu fazendeiro permanece no mapa por alguns segundos. Quando voltar, você continua de onde parou.',
+  alertsTitle: 'Notificações no celular',
+  alerts: {
+    /** Said only here: whatever sends a notification links to this block. */
+    enable:
+      'Para ativar, abra Configurações (na medalha do seu nível) e ligue as Notificações. No iPhone, adicione antes o jogo à Tela de Início.',
+    whatLead: 'Com o jogo fechado, você recebe aviso de:',
+    what: {
+      harvest: 'Colheita, ovo ou leite pronto para pegar.',
+      dish: 'Prato pronto no fogão ou no forno.',
+      thief: 'Ladrão na sua fazenda, se você tiver o cachorro de guarda.',
+      mail: 'Carta, presente ou encomenda no correio.',
+      friend: 'Amigo que ajudou em uma obra, jogou pozinho nas suas plantas ou bateu na sua porta.',
+      build: 'Obra terminada pelo Tio Cedinho.',
+    },
+    harvestPace: (first: string, between: string, unanswered: number): string =>
+      `Para não incomodar, os avisos de colheita pronta só começam ${first} depois que você sai, respeitam intervalo mínimo de ${between} e pausam após ${unanswered} avisos sem você abrir o jogo.`,
+    search: 'notificação notificações alerta alertas aviso avisos avisar ligar ligo ativar celular iphone',
+  },
 } as const
 
 export const FARMS = {
@@ -177,12 +196,11 @@ export const BUILDINGS = {
   title: 'Construções',
   garden: (cols: number, rows: number): string =>
     `A segunda horta começa com ${cols} × ${rows} canteiros e uma bica quebrada. Toque na placa ao lado de cada horta para ampliá-la.`,
-  how: 'Na carpintaria do Tio Cedinho, abra a aba Obras, escolha a construção e posicione na fazenda. O pagamento e os materiais são entregues na hora do pedido.',
-  wait: (open: number, close: number): string =>
-    `O tempo de obra só corre das ${open}h às ${close}h, e o Tio Cedinho executa uma obra por vez (incluindo consertos e a reforma da casa).`,
+  how: 'Escolha a construção na aba Obras do Tio Cedinho e posicione na fazenda. O pagamento e os materiais são entregues na hora do pedido.',
   help: (minutes: number): string =>
-    `Amigos que visitarem sua fazenda podem ajudar: ao tocar na obra, o tempo cai ${minutes} minutos. Cada amigo pode ajudar uma vez por obra.`,
-  alerts: `Fora do jogo, seu aparelho avisa na hora quando um amigo ajuda e quando a obra fica pronta. ${TURN_ON_ALERTS}`,
+    `Amigos que visitarem sua fazenda podem ajudar: ao tocar na obra, o tempo cai ${minutes} minutos (cada amigo ajuda uma vez por obra).`,
+  alerts:
+    'Fora do jogo, você recebe aviso no celular quando um amigo ajuda ou quando a obra fica pronta. Veja como ativar em ',
   head: ['Obra', 'Nível', 'Preço', 'Materiais', 'Trabalho'],
   free: 'Só os materiais',
   machinesTitle: 'Máquinas',
@@ -209,7 +227,7 @@ const [flourPrice, ...flourWithStars] = pricesByStars(MONJOLO.price).map((price)
 export const REPAIR_USE: Partial<Record<RepairId, string>> = {
   casa: 'Amplia a casa e abre a cozinha com fogão a lenha (peça na aba Casa da carpintaria). Durante a obra você usa a casa normalmente, só não pode movê-la.',
   forno: 'Assa pratos no quintal para vender ou recuperar energia.',
-  viveiro: `Transforma uma fruta em uma muda da mesma árvore em ${NURSERY_BATCH_MS / HOUR_MS} horas, sem gastar réis (uma por vez). Mudas também podem ser compradas na feira da vila, das ${villageFacts.openHour}h às ${villageFacts.closeHour}h.`,
+  viveiro: `Transforma uma fruta em uma muda da mesma árvore em ${NURSERY_BATCH_MS / HOUR_MS} horas, sem gastar réis (uma por vez).`,
   monjolo: `Moenda de milho: transforma ${MONJOLO.units} milhos da mesma qualidade em fubá em ${MONJOLO.hours} horas. Mantém as estrelas do milho e rende ${flourPrice} réis sem estrelas (ou ${listed(flourWithStars)} com uma, duas e três estrelas).`,
   casinha: 'Traz o cachorro de guarda, que late para avisar quando alguém tenta roubar sua fazenda.',
   estacao:
@@ -222,17 +240,29 @@ export const REPAIR_USE: Partial<Record<RepairId, string>> = {
 export const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'] as const
 
 export const REPAIR_USE_TEXT = {
-  title: 'Para que serve cada obra',
+  title: 'Para que serve cada conserto',
   /** Before the link to the subject of the recipes. */
   recipes: ' Veja as receitas em ',
-  orchardTitle: 'Árvores frutíferas',
-  orchardTips: [
-    `Plante a muda na grama livre, deixando pelo menos ${FRUIT_TREE_SPACING} espaços de distância de outra árvore frutífera. Não precisa regar.`,
+  /** Before the link to the fruit trees subject on the Viveiro bullet. */
+  orchard: ' Veja todas as frutas e safras em ',
+  greenhouse: (first: number, later: string): string =>
+    `Começa com ${first} canteiros e, com as melhorias, passa a ${later}.`,
+  spout: (hour: number): string => `Liga todo dia às ${hour}h.`,
+} as const
+
+export const ORCHARD_GUIDE = {
+  intro: `Compre a muda na feira da vila, das ${villageFacts.openHour}h às ${villageFacts.closeHour}h, e plante na grama: árvore frutífera não ocupa canteiro nem precisa de rega.`,
+  rulesTitle: 'Como plantar e colher',
+  tips: [
+    `Plante a muda na grama livre, deixando pelo menos ${FRUIT_TREE_SPACING} espaços de distância de outra árvore frutífera.`,
     `A primeira colheita sempre nasce no prazo normal. Depois dela, fora da safra, a árvore demora ${FRUIT_OFF_MULTIPLIER} vezes mais para dar frutos e eles chegam no máximo a ${SEASON_STAR_CAP} estrelas.`,
     'O prazo da próxima colheita só começa a contar quando você colhe. Fruta madura parada no pé não acumula.',
     'Para mudar a árvore de lugar, colha os frutos maduros primeiro e corte com o machado: a muda volta para a Bolsa (árvores adultas também rendem lenha), mas ela recomeça do zero ao ser replantada.',
   ],
-  orchardHead: [
+  nurseryLink: 'Para produzir novas mudas de graça a partir de uma fruta, conserte o ',
+  nurseryName: 'Viveiro',
+  tableTitle: 'Frutas, safras e preços',
+  head: [
     'Fruta',
     'Nível',
     'Muda na feira',
@@ -246,10 +276,7 @@ export const REPAIR_USE_TEXT = {
   months: (from: string, to: string): string => `${from}\u00a0a\u00a0${to}`,
   /** Between two seasons of a year: never alone at the end of a line. */
   andMonths: ' e\u00a0',
-  orchardSearch: 'viveiro muda fruta frutífera pomar safra',
-  greenhouse: (first: number, later: string): string =>
-    `Começa com ${first} canteiros e, com as melhorias, passa a ${later}.`,
-  spout: (hour: number): string => `Liga todo dia às ${hour}h.`,
+  search: 'viveiro muda fruta frutífera pomar safra',
 } as const
 
 /** Ingredients a recipe takes more than one of whose plural is not the name and an s. */
@@ -278,7 +305,8 @@ export const COOKING = {
     'Você ganha XP ao retirar o prato pronto. O valor na tabela vale para o nível em que a receita abre e cresce conforme o seu nível.',
     'Milho-pipoca não serve no lugar do milho.',
   ],
-  alerts: `Fora do jogo, seu aparelho avisa quando o prato fica pronto. ${TURN_ON_ALERTS}`,
+  /** Before the link to how to turn them on. */
+  alerts: 'Fora do jogo, o celular avisa quando o prato fica pronto. Veja como ativar em ',
   /** Before the link to the fish and how rare each one is. */
   fish: 'Receitas que pedem “peixe comum” aceitam qualquer espécie comum — o jogo usa o mais barato primeiro e nunca gasta peixes incomuns ou raros. Veja as raridades em ',
   starsTitle: 'Pratos com estrelas',
@@ -363,11 +391,12 @@ export const FRIENDS = {
   names:
     'Quando muita gente se reúne no mesmo lugar, alguns nomes se escondem para não poluir a tela. Toque no personagem para ver quem é.',
   gifts: (perDay: number): string =>
-    `Envie presentes pela lista de amigos: até ${perDay} itens por dia no total (enfeites não podem ser enviados). O presente fica aguardando no correio até a pessoa abrir.`,
+    `Envie presentes pela lista de amigos: até ${perDay} itens por dia no total (enfeites, mudas de frutíferas, o apito, a vara de bambu e a vara e a isca em uso não podem ser enviados). O presente fica aguardando no correio até a pessoa abrir.`,
   visitTitle: 'Visitar um amigo',
   visit:
     'Siga pela Trilha até a porteira do amigo, toque nela (ou na placa com o nome) e escolha Visitar. A visita é gratuita e funciona mesmo quando ele está offline.',
-  knock: `Você pode bater na porta da casa de um amigo para chamar a atenção dele — o aviso aparece na tela ou como notificação se ele estiver fora do jogo. ${TURN_ON_ALERTS}`,
+  knock:
+    'Você pode bater na porta da casa de um amigo para chamar a atenção dele — o aviso aparece na tela ou como notificação no celular se ele estiver fora do jogo. Veja como ativar em ',
   fish: 'Se a fazenda dele for de Beira do rio, você pode pescar lá — e o peixe fica com você.',
   help: (minutes: number): string =>
     `Durante o dia, toque em uma obra do Tio Cedinho para acelerar o trabalho em ${minutes} minutos (cada amigo pode ajudar uma vez por obra).`,
@@ -381,7 +410,7 @@ export const FRIENDS = {
       `Você pode jogar até ${friend} por dia em cada amigo, e cada fazenda recebe até ${farm} por dia no total. O ícone de trevo abaixo da energia mostra quantos você já jogou ali hoje.`,
     once: 'Cada planta só pode receber pozinho uma vez.',
     name: (points: number): string => `O primeiro pozinho que você joga no dia dá +${points} de reputação (Gente Boa).`,
-    note: `Se alguém jogar pozinho nas suas plantas com você na fazenda, um aviso aparece na hora. Se você estiver dentro de casa, de outra construção ou em outro lugar, o bilhete do Danilo conta quem ajudou quando você voltar para a fazenda. Fora do jogo, também chega uma notificação. ${TURN_ON_ALERTS}`,
+    note: `Se alguém jogar pozinho nas suas plantas com você na fazenda, um aviso aparece na hora. Se você estiver em outro lugar ou dentro de uma construção, o bilhete do Danilo conta quem ajudou quando você voltar para a fazenda. Fora do jogo, o celular também avisa. Veja como ativar em `,
   },
   voiceTitle: 'Conversar por voz',
   voice: {
@@ -401,11 +430,11 @@ export const FRIENDS = {
   drift: (slow: number, fast: number): string =>
     `Toda noite a reputação recua um pouco em direção ao zero: ${slow} pontos quando está perto do neutro e até ${fast} pontos perto dos extremos.`,
   goodPerks: (discount: string, bonus: string): string =>
-    `Bônus de Gente Boa: desconto em sementes, ração, animais, varas, iscas e enfeites, além de pagamento maior nas encomendas. Com a barra cheia, são ${discount} de desconto e ${bonus} a mais.`,
+    `Bônus de Gente Boa: desconto em sementes, mudas de frutíferas, ração, animais, cavalos, apito, varas, iscas e enfeites, além de pagamento maior nas encomendas. Com a barra cheia, são ${discount} de desconto e ${bonus} a mais.`,
   badPerks: (from: number, to: number, ratio: string): string =>
     `Bônus de Malandro: roubos mais rápidos e pagamento melhor na banca da Tia Lurdinha. Com a barra cheia, o roubo cai de ${from} para ${to} ${to === 1 ? 'segundo' : 'segundos'}, e a banca paga ${ratio} do valor.`,
   titles: (side: number, top: number): string =>
-    `Entre -${side} e +${side} pontos, seu título é Neutro. A partir de ${top} pontos, você se torna Coração de Ouro (no lado positivo) ou Rei dos Ladrões (no negativo).`,
+    `Com menos de ${side} pontos para qualquer lado, seu título é Neutro. A partir de ${side} você vira Gente Boa ou Malandro, e a partir de ${top}, Coração de Ouro ou Rei dos Ladrões.`,
 } as const
 
 export const PLACES = {
@@ -446,7 +475,7 @@ export const PLACES = {
     sign: (rows: number): string =>
       `A placa na entrada mostra o ranking dos ${rows} jogadores que mais plantaram e mais cortaram árvores no Morro (árvores da sua fazenda, tocos e mato não entram na conta).`,
     reputation: (tree: number, stump: number, planted: number): string =>
-      `Cuidar do Morro também afeta sua reputação: plantar soma +${planted}, cortar tira -${tree} e arrancar um toco tira -${stump} (deixe o toco no chão para a árvore crescer de novo).`,
+      `Cuidar do Morro também afeta sua reputação: plantar soma +${planted}, cortar tira -${tree} e arrancar um toco tira -${stump} (deixe o toco no chão para a árvore crescer de novo). Entenda os bônus em `,
   },
   riverTitle: 'Rio da estrada',
   river: {

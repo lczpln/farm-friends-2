@@ -1,5 +1,6 @@
 import { BIOMES, BIOME_TEXT } from '@ff2/shared'
 import { expect, test } from '@playwright/test'
+import { WIKI_ASKS } from '../apps/site/src/wiki/searchAsks'
 import { SITE_PREVIEW_PORT } from '../playwright.config'
 
 const SITE_URL = `http://localhost:${SITE_PREVIEW_PORT}/`
@@ -149,6 +150,15 @@ test('the wiki links to the full XP table, navigates subjects and searches acros
   await page.locator('#q').fill('onde compro cemente de cenora?')
   await expect(page.locator('#contagem')).toContainText('“compro semente cenoura”')
   await expect(page.locator('main section:visible').first()).toHaveId('culturas')
+  // Questions whose answer has other words: the line that answers is the first one on the screen.
+  for (const [question, answer] of [
+    ['minha planta morreu', 'Planta com sede não morre'],
+    ['qto tempo demora pra energia encher?', 'A energia se recupera sozinha'],
+    ['nao consigo pegar o peixe', 'os dois aros se juntarem'],
+  ] as const) {
+    await page.locator('#q').fill(question)
+    await expect(page.locator('main [data-item]:visible').first()).toContainText(answer)
+  }
   await page.locator('#q').fill('casa cachorro')
   await expect(page.locator('main section:visible').first()).toHaveId('carpintaria')
   // The bar itself comes before the forge's tools, which only ask for it.
@@ -180,6 +190,15 @@ test('the wiki links to the full XP table, navigates subjects and searches acros
   await page.locator('#voltar').click()
   await expect(page.locator('#q')).toHaveValue('proteger a sua')
   await expect(page.locator('#voltar')).toBeHidden()
+  // A line that was reworded would leave its questions with no answer.
+  const unanswered = await page.evaluate(
+    (says) => {
+      const lines = [...document.querySelectorAll('[data-item]')].map((item) => item.textContent!.replace(/\s+/g, ' '))
+      return says.filter((said) => !lines.some((line) => line.includes(said)))
+    },
+    WIKI_ASKS.map(({ says }) => says),
+  )
+  expect(unanswered).toEqual([])
   // Every link leads somewhere, and to one place only.
   const lost = await page.evaluate(() =>
     [...document.querySelectorAll('main a[href^="#"]')]

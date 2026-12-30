@@ -1,12 +1,21 @@
 import { placeIcons } from '../icons'
 import { GUIDE } from './constants'
 import { IN_GAME } from './inGame'
-import { itemId } from './itemLinks'
+import { ANCHOR, itemId } from './itemLinks'
 import { PAGE } from './texts'
+
+/** Subjects that became part of another one: their old addresses still lead there. */
+const MOVED: Readonly<Record<string, string>> = { [ANCHOR.builds]: itemId(ANCHOR.builds) }
 
 /** Worn for a moment by the thing a link led to. */
 const POINTED_OUT = 'wk-apontada'
 const SEARCH_ICON = 'lupa'
+
+/** The id of the place the address names. */
+function placeAsked(): string {
+  const id = location.hash.slice(1)
+  return MOVED[id] ?? id
+}
 
 /** What was on the screen: how far down, under which search and at which address. */
 interface Place {
@@ -102,7 +111,7 @@ export function bindNavigation(sections: HTMLElement[], input: HTMLInputElement,
   }
   function arrive(keyboard = false): void {
     toggle(false)
-    const id = location.hash.slice(1)
+    const id = placeAsked()
     const section = sectionOf(id)
     const target = section?.hidden ? undefined : section
     const found = target ?? sections.find((s) => !s.hidden)
@@ -116,7 +125,10 @@ export function bindNavigation(sections: HTMLElement[], input: HTMLInputElement,
       place.tabIndex = -1
       place.focus({ preventScroll: true })
     }
-    place.scrollIntoView({ behavior: 'instant', block: isThing ? 'center' : 'start' })
+    place.scrollIntoView({
+      behavior: 'instant',
+      block: isThing && !(place instanceof HTMLHeadingElement) ? 'center' : 'start',
+    })
     if (isThing) pointOut(place)
   }
   /** Lights up the thing a link led to, for a moment. */
@@ -176,7 +188,7 @@ export function bindNavigation(sections: HTMLElement[], input: HTMLInputElement,
   }
   function returnTo({ y, query }: Place): void {
     search(query)
-    if (!query) select(sectionOf(location.hash.slice(1))?.id ?? sections[0]!.id)
+    if (!query) select(sectionOf(placeAsked())?.id ?? sections[0]!.id)
     showBack()
     scrollTo({ top: y, behavior: 'instant' })
   }
@@ -226,7 +238,7 @@ export function bindNavigation(sections: HTMLElement[], input: HTMLInputElement,
   addEventListener('scroll', scroll, { passive: true })
   function filtered(): void {
     toggle(false)
-    const id = location.hash.slice(1)
+    const id = placeAsked()
     const first = sections.find((s) => !s.hidden)
     const saved = sectionOf(id)
     select((document.body.classList.contains('buscando') ? first : (saved ?? first))?.id ?? '')

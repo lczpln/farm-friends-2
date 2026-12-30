@@ -11,18 +11,72 @@ export const IGNORED_WORDS: ReadonlySet<string> = new Set(
     a o as os um uma uns umas e ou de do da dos das em no na nos nas por pelo pela pelos pelas para pra pro ao aos com
     sem que qual quais quem quando onde aonde como quanto quanta quantos quantas porque pq vc voce voces eu meu minha
     meus minhas seu sua seus suas ele ela eles elas isso isto esse essa este esta aquele aquela la aqui ali me se te lhe
-    nao sim mais menos muito muita ja so tambem mesmo ser sou e eh foi sao era ter tem tenho tinha ha existe fica ficam
+    nao sim mais menos muito muita ja so tambem mesmo ser sou e eh foi sao era ter tem tenho tinha ha existe fica ficam fico ficar ficou
     fazer faco faz fazem feito posso pode podem poder consigo consegue conseguir devo deve preciso precisa quero quer
     querer sei saber da dar ganhar ganho ganha pegar pego arrumar arrumo obter usar uso serve funciona funcionam jogo
     jogar coisa coisas tipo tipos melhor bom boa ai entao cada todo toda todos todas
     custa custam custar preco valor vale rapido rapida devagar agora hoje primeiro lugar
     acho achar acha encontro encontrar encontra pega pegam demora demoram leva render rende rendem caro cara barato
-    comeca funcionar precisar quantidade cada maneira jeito
+    comeca funcionar precisar quantidade cada maneira jeito forma
+    esta estou estao estava estavam estar tava fui foram sera seria vai vou vao ir indo veio vem vindo
+    algum alguma alguns algumas nenhum nenhuma outro outra outros outras num numa nesse nessa neste nesta nisso disso
+    dele dela deles delas comigo gente pessoal alguem ninguem favor ajuda ajudem ola oi obrigado
+    sempre nunca ainda depois antes enquanto entre ate sobre tudo nada algo tanto tal assim mas porem bem mal
+    gostaria queria poderia deveria precisava tinham estivesse acontece acontecer
+    dizer significa explicar explica saber entender parece vezes
   `),
 )
 
+/** How people write in a hurry, a word or two for each, swapped before a question is read. */
+export const SHORT_FOR: Readonly<Record<string, string>> = {
+  q: 'que',
+  oq: 'o que',
+  oque: 'o que',
+  pq: 'por que',
+  porque: 'por que',
+  qto: 'quanto',
+  qnto: 'quanto',
+  qnt: 'quanto',
+  qtos: 'quantos',
+  qts: 'quantos',
+  qtas: 'quantas',
+  qdo: 'quando',
+  qnd: 'quando',
+  qd: 'quando',
+  ql: 'qual',
+  p: 'para',
+  pra: 'para',
+  pro: 'para',
+  pros: 'para',
+  pras: 'para',
+  n: 'nao',
+  naum: 'nao',
+  ta: 'esta',
+  to: 'estou',
+  tou: 'estou',
+  tao: 'estao',
+  tava: 'estava',
+  vcs: 'voces',
+  tbm: 'tambem',
+  tb: 'tambem',
+  msm: 'mesmo',
+  dps: 'depois',
+  hj: 'hoje',
+  mto: 'muito',
+  mt: 'muito',
+  msg: 'mensagem',
+  cel: 'celular',
+}
+
 /** Pairs that say nothing together, though the second word alone does: "quanto tempo" is not about the weather. */
-export const IGNORED_PAIRS: ReadonlySet<string> = new Set(['quanto tempo', 'que horas', 'que hora', 'que dia'])
+export const IGNORED_PAIRS: ReadonlySet<string> = new Set([
+  'quanto tempo',
+  'que horas',
+  'que hora',
+  'que dia',
+  'quem falo',
+  'quem falar',
+])
 
 /** Two words, whatever stands between them, that name one thing of the game: "casa das galinhas". */
 export const ONE_THING: Readonly<Record<string, string>> = {
@@ -70,6 +124,12 @@ export const SAME_WORD: Readonly<Record<string, string>> = {
   pet: 'cachorro',
   farm: 'fazenda',
   chat: 'voz',
+  // Not the stump, "toco".
+  tocar: 'toque',
+  pegou: 'roubou',
+  pegaram: 'roubaram',
+  levou: 'roubou',
+  levaram: 'roubaram',
   x2: 'dobro',
 }
 
@@ -138,8 +198,19 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   vagalume: list('lumes borboleta pote'),
   jarro: list('pote'),
   vidro: list('pote'),
+  forca: list('energia'),
   estamina: list('energia'),
   stamina: list('energia'),
+  sozinho: list('automaticamente automatica'),
+  sozinha: list('automaticamente automatica'),
+  foge: list('escapar'),
+  fugir: list('escapar'),
+  fugiu: list('escapar'),
+  bloquear: list('silenciar ouvir'),
+  silenciar: list('ouvir voz'),
+  mudo: list('silenciar ouvir voz'),
+  bonzinho: list('boa reputacao'),
+  mau: list('malandro reputacao'),
   ladrao: list('roubo roubar'),
   furtar: list('roubo roubar'),
   furto: list('roubo roubar'),
@@ -156,6 +227,8 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   quebrada: list('conserto consertar obra'),
   frango: list('galinha'),
   galo: list('galinha'),
+  bicho: list('galinha vaca cabra animal'),
+  bichos: list('galinha vaca cabra animal'),
   animal: list('galinha vaca cabra bicho'),
   animais: list('galinha vaca cabra bicho'),
   montar: list('cavalo'),
@@ -229,12 +302,17 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   calor: list('temperatura'),
   chover: list('chuva'),
   estacao: list('clima temperatura'),
+  geando: list('geada'),
+  gear: list('geada'),
   neve: list('geada'),
   gelo: list('geada'),
   raio: list('tempestade'),
   temporal: list('tempestade'),
   bioma: list('fazenda'),
   amizade: list('amigo'),
+  primo: list('amigo'),
+  irmao: list('amigo'),
+  irma: list('amigo'),
   convidar: list('amigo amizade visitar'),
   adicionar: list('amigo'),
   mandar: list('presente'),

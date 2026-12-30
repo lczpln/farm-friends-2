@@ -6,13 +6,14 @@
 
 /** The Níveis the timeline shows (the range the pages cover). */
 export const FIRST_LEVEL = 1
-export const LAST_LEVEL = 60
+export const LAST_LEVEL = 70
 /** Níveis shown together by the timeline's range buttons, and the first range shown. */
 export const LEVEL_RANGE_SIZE = 20
 export const LEVEL_RANGES = [
   { from: FIRST_LEVEL, to: LEVEL_RANGE_SIZE },
   { from: LEVEL_RANGE_SIZE + 1, to: LEVEL_RANGE_SIZE * 2 },
-  { from: LEVEL_RANGE_SIZE * 2 + 1, to: LAST_LEVEL },
+  { from: LEVEL_RANGE_SIZE * 2 + 1, to: LEVEL_RANGE_SIZE * 3 },
+  { from: LEVEL_RANGE_SIZE * 3 + 1, to: LAST_LEVEL },
   { from: FIRST_LEVEL, to: LAST_LEVEL },
 ] as const
 export const DEFAULT_LEVEL_RANGE = 0
@@ -62,15 +63,40 @@ export const COLUMN_SHARE = 0.25
 /** An entry named as what was asked counts up to this much more: the row "Tomate" before a recipe that takes one. */
 export const NAME_BONUS = 0.9
 /** "Quanto custa": an entry with a price counts this many times more. */
-export const PRICE_BONUS = 1.4
+export const PRICE_BONUS = 2.6
+/** An entry with the kind of answer a question asks for counts this many times more: an hour for "que horas". */
+export const ANSWER_BONUS = 1.5
+/** And a sentence this many times more than a table's row, for who asks how, where or why. */
+export const SENTENCE_BONUS = 1.35
+/**
+ * What a question asks to do, named as the game's own button: "escolha Plantar" is how one plants. It counts this many
+ * times more.
+ */
+export const ACTION_BONUS = 1.6
+/** An entry whose own questions (searchAsks.ts) are what was asked counts up to this much more. */
+export const ASK_BONUS = 3
+/** A word of one of those questions counts this share of one in the text. */
+export const ASK_SHARE = 0.8
+/** The same words asked in another way ("onde pesco", "como pesco") fit this much. */
+export const OTHER_QUESTION_SHARE = 0.6
+/** A question is put in other words than its answer: entries down to this share of the best one are kept. */
+export const WORTH_ANSWERING = 0.2
+/** A question wants its answer, not everything that has the word: only this many show. */
+export const QUESTION_ANSWERS = 10
+/** An entry with less than this share of what was asked is only something alike, and the page says so. */
+export const CLOSE_ENOUGH = 0.5
 /** How hard an entry falls for each word asked that it does not have (the power of the share it answers). */
 export const MISSING_WORD_LOSS = 2
+/** The same for a question, which says more than what it is about. */
+export const MISSING_WORD_LOSS_ASKED = 1.3
 /** A word at the very end of an entry counts this much less than one that opens it. */
 export const LATE_WORD_LOSS = 0.2
 /** An entry that answers this much worse than the best one is left out: the best answers would drown in it. */
 export const WORTH_SHOWING = 0.55
 /** A subject whose own name answers the search counts this many times more, so it comes before one that only mentions the word. */
 export const SECTION_NAME_BONUS = 2
+/** The same for a question: there the subject's name says less than the answer itself. */
+export const SECTION_NAME_BONUS_ASKED = 1.2
 /** A word this short only matches itself or its start, never another form of it. */
 export const SHORTEST_ROOT = 3
 /** Typing mistakes forgiven, by word length. A shorter word must be right. */
@@ -92,27 +118,27 @@ export const STICKY_INDEX_FROM_PX = 900
 /** Section ids, in page order (also the index chips' anchors). */
 export const SECTION = {
   start: 'comeco',
+  bag: 'bolsa',
   levels: 'niveis',
-  crops: 'culturas',
-  quality: 'estrelas',
   xp: 'xp',
+  crops: 'culturas',
+  orchard: 'frutiferas',
+  quality: 'estrelas',
   tools: 'ferramentas',
   farms: 'fazendas',
   weather: 'clima',
-  repairs: 'carpintaria',
-  cooking: 'cozinha',
-  buildings: 'construcoes',
-  decorations: 'decoracao',
-  mine: 'mina',
   wilds: 'mato',
-  fishing: 'pesca',
+  repairs: 'carpintaria',
   animals: 'bichos',
-  village: 'vila',
+  cooking: 'cozinha',
+  decorations: 'decoracao',
+  fishing: 'pesca',
+  mine: 'mina',
   horses: 'cavalos',
+  village: 'vila',
+  places: 'lugares',
   friends: 'amigos',
   theft: 'roubo',
-  places: 'lugares',
-  bag: 'bolsa',
 } as const
 export type SectionId = (typeof SECTION)[keyof typeof SECTION]
 

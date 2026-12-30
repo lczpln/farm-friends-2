@@ -1,13 +1,14 @@
-/** "Horta e ferramentas": the garden's steps, the can, the forge and the smelting. */
-import { SMELT, VILLAGE_CLOSE_MINUTE, VILLAGE_OPEN_MINUTE } from '@ff2/shared'
+/** "Horta e ferramentas": the garden's steps, the can, the forge, work areas and smelting. */
+import { BUILD_ID, SMELT, VILLAGE_CLOSE_MINUTE, VILLAGE_OPEN_MINUTE } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { el } from '../dom'
 import { hourOf, number, reis } from '../format'
-import { GUIDE_SECTION } from '../guideTexts'
-import { canCharges, forgeRows, gardenRows, smeltRows, type ForgeStep } from '../model/tools'
-import { CAN, FORGE, GARDEN, SECTION_TEXT, TOOL_NAME, levelLabel, toolIcon } from '../texts'
+import { BUILDINGS } from '../guideTexts'
+import { ANCHOR, itemId, jobKey } from '../itemLinks'
+import { areaRows, canCharges, forgeRows, gardenRows, smeltRows, type ForgeStep } from '../model/tools'
+import { AREA_SHAPE, CAN, ENERGY, FORGE, GARDEN, SECTION_TEXT, TOOL_NAME, levelLabel, toolIcon } from '../texts'
 import { materialList, named } from './materials'
-import { heading3, note, pair, paper, seeAlso, table, wikiSection } from './section'
+import { bullets, heading3, note, pair, paper, seeAlso, table, wikiSection } from './section'
 
 /** A tool that stands for all its metals always shows the first one, iron (Lucas 2026-12-27). */
 const FIRST_TIER = 0
@@ -19,7 +20,16 @@ function gardenTable(): HTMLElement {
     number(row.plots),
     row.price === 0 ? GARDEN.free : reis(row.price),
   ])
-  return table(GARDEN.head, rows, { numeric: 'all' })
+  return table(GARDEN.head, rows, { numeric: 'all', rowSearch: GARDEN.search })
+}
+
+function areaTable(): HTMLElement {
+  const rows = areaRows().map((row) => [
+    AREA_SHAPE[row.shape],
+    ENERGY.levelEnergy(row.byTool.enxada.level, row.byTool.enxada.energy),
+    ENERGY.levelEnergy(row.byTool.regador.level, row.byTool.regador.energy),
+  ])
+  return table(ENERGY.areaHead, rows, { stack: true })
 }
 
 /** What one tier asks for, a line for each thing. */
@@ -60,7 +70,7 @@ export function toolsSection(): HTMLElement {
         heading3(GARDEN.title, 'cerca', 'cerca'),
         gardenTable(),
         note(GARDEN.note),
-        el('p', {}, seeAlso(GARDEN.second, SECTION.buildings, GUIDE_SECTION.construcoes.title)),
+        el('p', {}, seeAlso(GARDEN.second, itemId(jobKey(BUILD_ID.secondGarden)), BUILDINGS.title)),
       ),
       paper(heading3(CAN.title, 'ferramenta-regador'), el('p', {}, CAN.charges(canCharges()))),
     ),
@@ -68,6 +78,13 @@ export function toolsSection(): HTMLElement {
       heading3(FORGE.title, 'ferramenta-picareta'),
       el('p', {}, FORGE.intro(hourOf(VILLAGE_OPEN_MINUTE), hourOf(VILLAGE_CLOSE_MINUTE))),
       forgeTable(),
+      bullets([
+        seeAlso(FORGE.axeBenefit, SECTION.wilds, SECTION_TEXT.mato.title),
+        seeAlso(FORGE.pickaxeBenefit, SECTION.mine, SECTION_TEXT.mina.title),
+      ]),
+      heading3(ENERGY.areaTitle, 'ferramenta-enxada', ANCHOR.workAreas),
+      areaTable(),
+      note(ENERGY.areaNote),
       heading3(FORGE.barsTitle, 'barra-cobre'),
       el('p', {}, FORGE.smelt(SMELT.oresPerBar)),
       smeltTable(),

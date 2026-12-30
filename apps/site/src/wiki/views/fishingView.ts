@@ -3,10 +3,10 @@ import { VILLAGE_OPEN_MINUTE } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { hourOf, number, percent, reis, unbroken } from '../format'
 import { GUIDE_SECTION, RARES } from '../guideTexts'
-import { PRICED_GROUP } from '../itemLinks'
+import { ANCHOR, PRICED_GROUP, itemId } from '../itemLinks'
 import { baitRows, fishRows, fishingFacts, rodRows, spotRows } from '../model/fishing'
 import { FISHING, SALE, SECTION_TEXT } from '../texts'
-import { named, namedInline } from './materials'
+import { chip, jumps, named, namedInline } from './materials'
 import { bullets, heading3, note, paper, seeAlso, table, wikiSection } from './section'
 import { starCells, starHead } from './starPrices'
 
@@ -43,6 +43,11 @@ export function fishingSection(): HTMLElement {
     SECTION_TEXT.pesca.title,
     SECTION_TEXT.pesca.icon,
     paper(
+      jumps(
+        chip(SECTION_TEXT.pesca.icon, FISHING.fishTitle, PRICED_GROUP.fish),
+        chip('mapa', FISHING.spotsTitle),
+        chip('ferramenta-vara', FISHING.rodsTitle, ANCHOR.rods),
+      ),
       heading3(FISHING.howTitle, 'fisgada'),
       bullets([
         FISHING.how.cast,
@@ -59,9 +64,23 @@ export function fishingSection(): HTMLElement {
         FISHING.rain(percent(1 - facts.rainBiteShare)),
         FISHING.facts.piracema(FISHING.month(startDay, startMonth), FISHING.month(endDay, endMonth)),
         FISHING.how.album,
-        seeAlso(RARES.fishing, SECTION.decorations, RARES.title),
+        seeAlso(RARES.fishing, itemId(ANCHOR.rares), RARES.title),
         seeAlso(FISHING.how.cook, SECTION.cooking, GUIDE_SECTION.cozinha.title),
       ]),
+    ),
+    paper(
+      heading3(FISHING.spotsTitle, 'mapa', 'mapa'),
+      table(FISHING.spotsHead, spots, { stack: true }),
+      note(FISHING.spotFriend),
+      heading3(FISHING.rodsTitle, 'ferramenta-vara', ANCHOR.rods),
+      note(FISHING.shop(facts.can, hourOf(VILLAGE_OPEN_MINUTE))),
+      table(FISHING.rodsHead, rods, { about: rodRows().map((rod) => rod.itemId) }),
+      heading3(FISHING.baitsTitle, 'lata-minhoca'),
+      note(FISHING.bait),
+      table(FISHING.baitsHead, baits, { stack: true, about: baitRows().map((bait) => bait.icon) }),
+      bullets([FISHING.larvae(facts.larvae, facts.gatherEnergy)], FISHING.larvaeSearch),
+    ),
+    paper(
       heading3(FISHING.fishTitle, SECTION_TEXT.pesca.icon, PRICED_GROUP.fish),
       note(SECTION_TEXT.pesca.intro),
       table(starHead(FISHING.fishHead, SALE.label), fish, {
@@ -70,18 +89,6 @@ export function fishingSection(): HTMLElement {
         about: fishRows().map((row) => row.icon),
         rowSearch: FISHING.fishSearch,
       }),
-    ),
-    paper(
-      heading3(FISHING.spotsTitle, 'mapa', 'mapa'),
-      table(FISHING.spotsHead, spots, { stack: true }),
-      note(FISHING.spotFriend),
-      heading3(FISHING.rodsTitle, 'ferramenta-vara'),
-      note(FISHING.shop(facts.can, hourOf(VILLAGE_OPEN_MINUTE))),
-      table(FISHING.rodsHead, rods, { about: rodRows().map((rod) => rod.itemId) }),
-      heading3(FISHING.baitsTitle, 'lata-minhoca'),
-      note(FISHING.bait),
-      table(FISHING.baitsHead, baits, { stack: true, about: baitRows().map((bait) => bait.icon) }),
-      bullets([FISHING.larvae(facts.larvae, facts.gatherEnergy)], FISHING.larvaeSearch),
     ),
   )
 }
