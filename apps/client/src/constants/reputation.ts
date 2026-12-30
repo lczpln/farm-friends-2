@@ -154,8 +154,8 @@ export const REPUTATION_PAGE = {
     upToGap: atDensity(3),
     height: atDensity(62),
   },
-  /** What moves the score: one row each, a thin rule above each. Both sides' cards have room for the longer list. */
-  action: { row: atDensity(22), rows: 5, wordsGap: atDensity(4), foot: atDensity(1.5) },
+  /** What moves the score: rows at least this tall, a thin rule above each; what the paper can't hold is scrolled to. */
+  action: { row: atDensity(22), wordsGap: atDensity(4), foot: atDensity(1.5) },
   /** Two rows of words stand closer than their line; and from one row's middle to the next one's. */
   words: { spacing: -4, step: 20 },
   rule: 0xc9a97c,

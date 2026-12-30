@@ -1,8 +1,9 @@
-import Phaser from 'phaser'
+import type Phaser from 'phaser'
 import { ICONS_KEY } from '../../constants/entry'
 import { LIST_THUMB, MENU, MENU_LAYER } from '../../constants/hud'
 import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
+import { RowScroll } from '../kit/RowScroll'
 import { addScreenText } from '../paperSlice'
 import { listRows, type ListRows } from './listRows'
 import type { ProfileLine } from './profileData'
@@ -16,11 +17,9 @@ export class ProfileList {
   private readonly rows: ListRows
   private readonly body: Phaser.GameObjects.Container
   private readonly slots
-  private readonly thumb
+  private readonly scroll: RowScroll
   private readonly hint
   private data: ProfileLine[] = []
-  private start = 0
-  private drag?: { pointer: Phaser.Input.Pointer; first: number }
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly width: number,
@@ -33,8 +32,8 @@ export class ProfileList {
     const text = () => addScreenText(scene, LABEL_FONT_KEY)
     this.body = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH).setVisible(false)
     this.hint = text().setText('Pesque para preencher\nseu álbum!').setPosition(0, 18)
-    this.thumb = scene.add.rectangle(0, 0, LIST_THUMB.width, 1, LIST_THUMB.colour).setOrigin(0)
-    this.body.add([this.thumb, this.hint])
+    const thumb = scene.add.rectangle(width - LIST_THUMB.width, 0, LIST_THUMB.width, 1, LIST_THUMB.colour).setOrigin(0)
+    this.body.add([thumb, this.hint])
     this.slots = Array.from({ length: visible }, (_, i) => {
       const icon = image('foice').setPosition(17, row / 2)
       const name = text().setOrigin(0, 0.5),
@@ -53,29 +52,19 @@ export class ProfileList {
       this.body.add(line)
       return { line, icon, name, detail, stars, paw }
     })
-    const inside = (p: Phaser.Input.Pointer) =>
-      this.body.visible &&
-      p.x >= this.body.x &&
-      p.x <= this.body.x + width &&
-      p.y >= this.body.y &&
-      p.y < this.body.y + row * visible
-    const down = (p: Phaser.Input.Pointer) => {
-      this.drag = inside(p) ? { pointer: p, first: this.start } : undefined
-    }
-    const move = (p: Phaser.Input.Pointer) => {
-      if (this.drag?.pointer === p && p.isDown) this.scroll(this.drag.first + Math.round((p.downY - p.y) / row))
-    }
-    const wheel = (p: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number) => {
-      if (inside(p)) this.scroll(this.start + Math.sign(dy))
-    }
-    scene.input.on('pointerdown', down).on('pointermove', move).on('wheel', wheel)
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
-      scene.input.off('pointerdown', down).off('pointermove', move).off('wheel', wheel),
+    this.scroll = new RowScroll(
+      scene,
+      this.rows,
+      width,
+      () => (this.body.visible ? this.body : undefined),
+      thumb,
+      0,
+      () => this.draw(),
     )
   }
   setVisible(value: boolean) {
     this.body.setVisible(value)
-    this.drag = undefined
+    this.scroll.release()
   }
   place(left: number, top: number, alpha: number) {
     this.body.setPosition(left, top).setAlpha(alpha)
@@ -83,21 +72,12 @@ export class ProfileList {
   show(data: ProfileLine[]) {
     this.data = data
     this.hint.setVisible(data.length === 0)
-    this.scroll(0)
+    this.scroll.show(data.length)
   }
-  private scroll(index: number) {
-    const n = this.data.length
-    const { visible, height: row } = this.rows
-    this.start = Phaser.Math.Clamp(index, 0, Math.max(0, n - visible))
-    this.thumb.setVisible(n > visible)
-    if (n > visible) {
-      const part = (row * visible) / n
-      this.thumb
-        .setPosition(this.width - LIST_THUMB.width, this.start * part)
-        .setDisplaySize(LIST_THUMB.width, visible * part)
-    }
+  private draw() {
+    const { height: row } = this.rows
     for (const [i, slot] of this.slots.entries()) {
-      const entry = this.data[this.start + i]
+      const entry = this.data[this.scroll.start + i]
       slot.line.setVisible(!!entry)
       if (!entry) continue
       slot.icon.setFrame(iconFrame(this.scene, entry.icon))

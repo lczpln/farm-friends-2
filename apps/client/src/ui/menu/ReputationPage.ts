@@ -29,12 +29,14 @@ export class ReputationPage {
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly width: number,
+    /** From the page's top to the paper's foot. */
+    height: number,
     /** Lays the sheet out again as the page moves. */
     private readonly relayout: () => void,
     private readonly onTurn: () => void,
   ) {
     this.bar = new ReputationBar(scene, true)
-    this.card = new ReputationCard(scene, width)
+    this.card = new ReputationCard(scene, width, height - BAR.height)
     const half = (side: ReputationSide) =>
       scene.add
         .zone(0, 0, width / 2, BAR.height + CARD.tab)
@@ -54,18 +56,18 @@ export class ReputationPage {
     return SIDES.some((side) => this.halves[side] === gameObject)
   }
 
-  /** Reads the score again. */
-  show(doc: PlayerDoc, now: EpochMs): void {
+  /** Reads the score again; the list stays where it was scrolled to. */
+  show(doc: PlayerDoc, now: EpochMs, keepScroll = true): void {
     this.bar.show(reputationOf(doc, now))
     this.details = reputationDetails(doc, now)
-    this.card.show(this.side, this.details[this.side])
+    this.card.show(this.side, this.details[this.side], keepScroll)
   }
 
   /** Opens on the player's side: the bar comes up from `barDrop` px lower, where the Profile has it, then the card. */
   open(doc: PlayerDoc, now: EpochMs, barDrop: number): void {
     const { motion, scene } = this
     this.side = sideOf(reputationOf(doc, now))
-    this.show(doc, now)
+    this.show(doc, now, false)
     scene.tweens.killTweensOf([motion, this.turn])
     this.card.slide(0, 1)
     if (prefersReducedMotion()) return
