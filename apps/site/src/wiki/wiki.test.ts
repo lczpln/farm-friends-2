@@ -227,9 +227,10 @@ describe('timeline', () => {
   })
   it('says what a rare one asks for in the numbers of the rules', () => {
     const how = Object.fromEntries(rareRows().map(({ id, how }) => [id, how]))
-    expect(how[RARE_ID.figurehead]).toContain('só no Rio da estrada ou no Brejo do Sapo: mais ou menos um a cada 400')
+    expect(how[RARE_ID.figurehead]).toContain('só no Rio da estrada ou no Brejo do Sapo): cerca de um a cada 400')
     expect(how[RARE_ID.lantern]).toContain('5 ametistas, 2 barras de prata e 20.000 réis')
     expect(how[RARE_ID.horseshoe]).toContain('40 cenouras de 3 estrelas')
+    expect(how[RARE_ID.nest]).toContain('Limite de um por fazenda')
   })
   it('says each season in whole months, or by its days', () => {
     expect(SEASONS.map((season) => spanWords(season))).toEqual([

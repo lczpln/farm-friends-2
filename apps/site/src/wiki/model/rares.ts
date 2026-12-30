@@ -39,7 +39,7 @@ const ways: Partial<Record<string, string>> = {
     ]),
   ),
   [RARE_ID.horseshoe]: RARES.horseshoe(material(HORSESHOE_SWAP), HORSESHOE_SWAP.quality),
-  [RARE_ID.nest]: RARES.nest(NEST.dawnHour, NEST.oneIn),
+  [RARE_ID.nest]: RARES.nest(NEST.dawnHour, NEST.oneIn, RARE_MOST[RARE_ID.nest]),
 }
 
 export const rareRows = (): RareRow[] =>

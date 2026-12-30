@@ -284,4 +284,9 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   pinheiro: list('arvore'),
   prato: list('cozinha forno receita comer energia'),
   fuba: list('monjolo milho broa'),
+  fome: list('comer prato saciedade'),
+  alerta: list('aviso notificacao notificacoes'),
+  mare: list('brejo sapo'),
+  medico: list('clinica wilso acupuntura'),
+  po: list('pozinho sorte trevo'),
 }
