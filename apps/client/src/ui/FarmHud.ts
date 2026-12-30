@@ -512,10 +512,10 @@ export class FarmHud {
     this.friends.open(this.menu.placeNow())
   }
 
-  /** A gift was sent from the Bolsa: the friends list is there again, where the player left it. */
-  backToFriends(): void {
+  /** A gift was sent from the Bolsa: the friends list is there again, where the player left it, with `giftsLeft` units still to give. */
+  backToFriends(giftsLeft: number): void {
     this.medal.setRaised(true)
-    this.friends.comeBack(this.menu.placeNow())
+    this.friends.comeBack(this.menu.placeNow(), giftsLeft)
   }
 
   /** The Wiki row: the menu slides out and the wiki's drawer rises over everything. Closing it is back in the game. */

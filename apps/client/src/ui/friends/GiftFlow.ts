@@ -117,7 +117,7 @@ export class GiftFlow {
       // Whoever left the gift tab while the server answered went somewhere else: only the notice follows them.
       if (bag().isShowing(this.view)) {
         bag().close()
-        hud().backToFriends()
+        hud().backToFriends(reply.giftsLeft)
       }
       hud().notify(toast(), GIFT_TEXT.sent(reply.name), GIFT_ICON.gift)
     } catch (error) {
