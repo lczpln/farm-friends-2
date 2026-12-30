@@ -1,5 +1,5 @@
 import { MILK_ITEM_OF } from '../items/barn'
-import { itemInfo } from '../items/catalogue'
+import { itemName } from '../items/catalogue'
 import { COOP_ITEM_ID } from '../items/coop'
 import { joinNews } from '../mail/letterNews'
 import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
@@ -74,7 +74,7 @@ export function readyMachines(doc: PlayerDoc, now: EpochMs): string[] {
 }
 
 const isProduct = (itemId: string) => itemId === COOP_ITEM_ID.ovo || MILKS.has(itemId)
-const nameOf = (itemId: string) => (MILKS.has(itemId) ? 'leite' : itemInfo(itemId)!.name.toLowerCase())
+const nameOf = (itemId: string) => (MILKS.has(itemId) ? 'leite' : itemName(itemId).toLowerCase())
 const cropNames = (itemIds: readonly string[]) => [
   ...new Set(itemIds.filter((itemId) => !isProduct(itemId)).map(nameOf)),
 ]

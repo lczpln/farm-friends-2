@@ -4,7 +4,7 @@ import {
   FARM_MSG,
   INTERIOR_MAP,
   type StealRequest,
-  itemInfo,
+  itemName,
   THEFT,
   THEFT_REFUSAL,
   THEFT_EVENT,
@@ -318,7 +318,7 @@ export class FarmThefts {
           screenY: hands.y,
           trail: true,
         })
-        toast.show(THEFT_TEXT.recovered(notice.qty, itemInfo(notice.itemId)!.name), notice.itemId)
+        toast.show(THEFT_TEXT.recovered(notice.qty, itemName(notice.itemId)), notice.itemId)
         return
       }
       toast.show(THEFT_TEXT.caughtOwner(notice.name), THEFT_ICON)

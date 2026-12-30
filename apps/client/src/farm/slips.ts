@@ -4,6 +4,7 @@ import {
   DAY_MS,
   DANILO_NOTE,
   itemInfo,
+  itemName,
   priceAtQuality,
   type EpochMs,
   type Payout,
@@ -56,7 +57,7 @@ const SOLD_COLUMNS: readonly SlipColumn[] = [
   { label: 'TOTAL', x: 278 },
 ]
 
-const nameOf = (itemId: string): string => (itemInfo(itemId)?.name ?? itemId).toUpperCase()
+const nameOf = (itemId: string): string => itemName(itemId).toUpperCase()
 
 const dateOf = (day: number): string => new Date(day * DAY_MS).toISOString().slice(0, 10).split('-').reverse().join('/')
 

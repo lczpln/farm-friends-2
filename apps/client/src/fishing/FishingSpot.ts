@@ -2,7 +2,6 @@ import {
   BITE_WINDOW_MS,
   CAST_ENERGY,
   checkCast,
-  decorationById,
   ESCAPE,
   fishItemId,
   rodRank,
@@ -10,6 +9,7 @@ import {
   FARM_REFUSAL,
   FIGHT_STATE,
   isDecorationId,
+  itemName,
   isTiedToGate,
   needsFishingLesson,
   fishOf,
@@ -32,7 +32,6 @@ import {
 import type Phaser from 'phaser'
 import { SOUND, STAR_TICK_STEPS } from '../constants/audio'
 import type { XpTally } from '../farm/XpTally'
-import { decorationName } from '../constants/decoration'
 import { BITE_CUE, FISHING_TEXT, REEL_RETRIES, REEL_RETRY_MS, ROD } from '../constants/fishing'
 import type { FarmSession } from '../farm/FarmSession'
 import { buzz } from '../ui/kit/feel'
@@ -406,7 +405,7 @@ export class FishingSpot {
 
   /** What came with the fish (`CATCH_PRIZES`) comes out of the water after it, on its own. */
   private showPrize(itemId: string, fishFrom: ScreenPoint): void {
-    const name = isDecorationId(itemId) ? decorationName(decorationById(itemId)) : itemId
+    const name = itemName(itemId)
     this.hooks.play(SOUND.confirm, STAR_TICK_STEPS.at(-1))
     this.view.popCatch(
       itemId,

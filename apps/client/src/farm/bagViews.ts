@@ -13,7 +13,6 @@ import {
   isBaitItem,
   isRodItem,
   fishingGearLocked,
-  DECORATION,
   ITEM_KIND,
   decorationById,
   isDecorationId,
@@ -22,6 +21,7 @@ import {
   isSellableItem,
   lurdinhaBuys,
   itemInfo,
+  itemName,
   priceAtQuality,
   treeForSapling,
   FRUIT_TREE_SPACING,
@@ -42,7 +42,7 @@ import {
   HORSE_WHISTLE,
   type HorseRefusal,
 } from '@ff2/shared'
-import { decorationWords, decorationName } from '../constants/decoration'
+import { decorationWords } from '../constants/decoration'
 import { GIFT_REFUSAL_TEXT } from '../constants/gifts'
 import { WHISTLE_TEXT } from '../constants/horses'
 import { SOUND } from '../constants/audio'
@@ -57,9 +57,9 @@ type PlaySound = (id: string) => void
 /** Keep catalogue order within each kind (notably the seed ladder), then the carpenter's family order. */
 const items = catalogueItems()
 const BAG_ORDER = new Map(
-  [...Object.values(ITEM_KIND).flatMap((kind) => items.filter((item) => item.kind === kind)), ...DECORATION].map(
-    ({ id }, index) => [id, index],
-  ),
+  Object.values(ITEM_KIND)
+    .flatMap((kind) => items.filter((item) => item.kind === kind))
+    .map(({ id }, index) => [id, index]),
 )
 const stackEntry = (stack: ItemStack): BagEntry => ({
   ...stack,
@@ -74,8 +74,6 @@ export const stackEntries = (stacks: readonly ItemStack[]): BagEntry[] =>
         b.quality - a.quality,
     )
     .map(stackEntry)
-export const stackName = ({ itemId }: BagEntry) =>
-  isDecorationId(itemId) ? decorationName(decorationById(itemId)) : undefined
 const goodsBeforeLocked = (entries: BagEntry[]): BagEntry[] =>
   entries.sort((a, b) => Number(!!a.dimmed) - Number(!!b.dimmed))
 /** The whole Bolsa where things are sold: what cannot be stays in view, faded, after what can (Lucas 2026-12-27). */
@@ -126,17 +124,16 @@ export function saleList(
   doc: PlayerDoc,
   dealOf: (entry: BagEntry, qty?: number) => Deal,
   lockOf: SaleLock = saleLock,
-): Pick<BagView, 'entries' | 'nameOf' | 'detailsOf' | 'dealOf'> {
+): Pick<BagView, 'entries' | 'detailsOf' | 'dealOf'> {
   return {
     entries: () => outgoingEntries(doc, lockOf),
-    nameOf: stackName,
     // A locked item quotes no price, even the rod in hand, which sells once another takes its place.
     detailsOf: ({ itemId }) => lockOf(doc, itemId)?.map((row) => [row]),
     dealOf: (entry, qty) => (entry.dimmed ? { kind: 'note', words: '' } : dealOf(entry, qty)),
   }
 }
 export function equipMessage(doc: PlayerDoc, itemId: string) {
-  const name = itemInfo(itemId)!.name
+  const name = itemName(itemId)
   return isRodItem(itemId) ? ANA_SHOP.using(name) : doc.fishing.bait === itemId ? name + ' no anzol' : ANA_SHOP.removed
 }
 export const isSellable = (stack: ItemStack) => isSellableItem(stack.itemId)
@@ -187,7 +184,6 @@ export function createBagView(
     shop: true,
     minRows: 4,
     tabIcon: BAG_TAB_ICON.bag,
-    nameOf: stackName,
     cropOfSeed,
     actionOf: ({ itemId, quality, pendingLoot }) => {
       if (pendingLoot) return { label: 'Roubado', disabled: true }

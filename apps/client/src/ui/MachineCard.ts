@@ -1,5 +1,5 @@
 import { DURATION_ICON } from './duration'
-import { MACHINES, countOf, itemInfo, type MachineId, type PlayerDoc } from '@ff2/shared'
+import { MACHINES, countOf, itemName, type MachineId, type PlayerDoc } from '@ff2/shared'
 import Phaser from 'phaser'
 import { ICONS_KEY } from '../constants/entry'
 import { MENU_SCENE } from '../constants/entryArt'
@@ -97,7 +97,7 @@ export class MachineCard {
       if (have < need) this.affordable = false
       row.icon.setFrame(iconFrame(this.scene, item)).setPosition(x - 106, top)
       row.label
-        .setText(itemInfo(item)!.name)
+        .setText(itemName(item))
         .setScale(1)
         .setPosition(x - 80, top)
       row.count
