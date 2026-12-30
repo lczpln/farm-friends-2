@@ -1,6 +1,7 @@
 import type Phaser from 'phaser'
 import { UPDATING } from '../constants/net'
 import type { MapLoading } from '../ui/MapLoading'
+import { VoiceChat } from '../voice/VoiceChat'
 import { JoinRoomError } from './joinRoom'
 
 /** HTTP status the server answers when this page was built for another protocol version. */
@@ -16,6 +17,7 @@ export function isOutdatedClient(error: unknown): boolean {
  * (a phone that kept the old JS open across a deploy). Returns true when it did, so the caller stops there.
  */
 export function reloadIfJoinRequiresEntry(error: unknown, scene: Phaser.Scene, loading: MapLoading): boolean {
+  VoiceChat.of(scene.game)?.cancelTravel()
   // An expired login cannot recover by retrying the same join. Entry rechecks the cookie
   // and restores the login assets released on the farm.
   if (error instanceof JoinRoomError && error.status === 401) {

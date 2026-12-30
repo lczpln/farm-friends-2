@@ -664,7 +664,15 @@ export class FarmScene extends Phaser.Scene {
     })
     const { hud, bag, toast, audio } = this.ui
     if (this.room && this.remoteFarmers) {
-      this.voice = new SceneVoice(this, { room: this.room, farmers: this.remoteFarmers, hud, bag, toast, audio })
+      this.voice = new SceneVoice(this, {
+        playerId: this.store.doc.id,
+        room: this.room,
+        farmers: this.remoteFarmers,
+        hud,
+        bag,
+        toast,
+        audio,
+      })
     }
     this.fence = this.makeFence(session, shadows)
     this.clearing = new FarmClearing({
