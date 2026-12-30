@@ -278,6 +278,7 @@ export const COOKING = {
     'Você ganha XP ao retirar o prato pronto. O valor na tabela vale para o nível em que a receita abre e cresce conforme o seu nível.',
     'Milho-pipoca não serve no lugar do milho.',
   ],
+  alerts: `Fora do jogo, seu aparelho avisa quando o prato fica pronto. ${TURN_ON_ALERTS}`,
   /** Before the link to the fish and how rare each one is. */
   fish: 'Receitas que pedem “peixe comum” aceitam qualquer espécie comum — o jogo usa o mais barato primeiro e nunca gasta peixes incomuns ou raros. Veja as raridades em ',
   starsTitle: 'Pratos com estrelas',

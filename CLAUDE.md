@@ -438,8 +438,12 @@ it was drawn by the same artist as that house.
   is ready, at any hour and to every Nível. `HARVEST_ALERT` (shared `push/awayHarvest.ts`) has the pace: nothing in the first 5 min
   away, 30 min between two, none after 3 with the game not opened; what is ready within 10 min goes along. `awayHarvests` works out
   crops, eggs and milk on a copy, by the tick's own rules (`farming/settleField`), with the weather rows the server's
-  `push/HarvestPush` loads; a new thing that can be stolen joins it. What nobody can steal (oven, stove, press...) never rings, it is
+  `push/HarvestPush` loads; a new thing that can be stolen joins it. What nobody can steal (press, monjolo, nursery...) never rings, it is
   one line in the words (`push/harvestWords.ts`, no gender needed: "Hora de colher ...").
+- Dishes on the phone (Lucas 2026-12-30, event `cooking`): the oven and the stove ring by themselves, as each dish is ready, at any hour,
+  with none of the harvests' pauses (dishes take 2 min to 2 h, and an absence has one of each place at most). Each dish rings once and is never a
+  line of the harvests' notification (Lucas: no push twice); two ready within 10 min of each other share one. Server `push/CookingPush`, words
+  `push/cookingWords.ts` (no gender needed: "Moqueca no ponto!"). A new place to cook joins `awayDishes`.
 - Tio Cedinho's jobs on the phone (Lucas 2026-12-27, event `build`): a friend's help and a finished job are told at once, at any hour,
   one notification at a time. `push/buildWords.ts` has the words of every building and repair
   level: a new one does not compile, or fails its test, without them. Help is told by the farm room (`onHelpBuild`), a finished job by server
