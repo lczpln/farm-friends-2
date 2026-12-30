@@ -1,20 +1,17 @@
 import type Phaser from 'phaser'
 import { EFFECT } from '../constants/effects'
 import { LUCK_GLINT } from '../constants/luck'
-import { addStripAnimation } from '../entities/asepriteSheet'
+import { addStripAnimation, LOOP_FOREVER } from '../entities/asepriteSheet'
 
-const LOOP_FOREVER = -1
-/** Each glint starts this share of the loop after the one before: neighbours never twinkle together. */
-const APART = 0.618
+/** Offset the loop along both plot axes so harvesting and replanting never synchronise neighbours. */
+const PHASE_STEP = { u: 0.618, v: 0.25 }
 
-/** The middle of what the plant's picture shows (world px), whatever its size and the empty room round it. */
-function middleOfLeaves({ x, y, frame, originX, originY, scaleX, scaleY }: Phaser.GameObjects.Image): [number, number] {
-  const middleX = frame.x + frame.cutWidth / 2 - originX * frame.realWidth
-  const middleY = frame.y + frame.cutHeight / 2 - originY * frame.realHeight
-  return [Math.round(x + middleX * scaleX), Math.round(y + middleY * scaleY)]
+function startFrame(key: string, frames: number): number {
+  const [u, v] = key.split(',').map(Number) as [number, number]
+  return Math.floor(((u * PHASE_STEP.u + v * PHASE_STEP.v) % 1) * frames)
 }
 
-/** A small gold glint on the leaves of each plant with a friend's good luck powder on it (#359), until it is harvested. */
+/** Stars rise from the centre of a lucky plot until harvest, even while the plant changes height. */
 export class LuckGlints {
   private readonly glints = new Map<string, Phaser.GameObjects.Sprite>()
 
@@ -26,7 +23,7 @@ export class LuckGlints {
     const glint = this.glints.get(key) ?? this.newGlint(key)
     // Just over its plant, never over the night's light: whoever stands before the plant covers it.
     glint
-      ?.setPosition(...middleOfLeaves(plant))
+      ?.setPosition(plant.x, plant.y)
       .setScale(plant.scaleX)
       .setDepth(plant.depth + 1)
   }
@@ -50,7 +47,7 @@ export class LuckGlints {
       .setOrigin(...origin)
       .setAlpha(0)
       // Each at its own point of the loop: a row of them never twinkles as one.
-      .play({ key: art, startFrame: Math.floor(((this.glints.size * APART) % 1) * strip.frames) })
+      .play({ key: art, startFrame: startFrame(key, strip.frames) })
     this.glints.set(key, glint)
     this.scene.tweens.add({ targets: glint, alpha: 1, delay: LUCK_GLINT.afterMs, duration: LUCK_GLINT.fadeMs })
     return glint
