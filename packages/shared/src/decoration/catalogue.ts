@@ -153,3 +153,8 @@ export function isDecorationId(value: unknown): value is DecorationId {
 export function decorationById(id: DecorationId): Decoration {
   return byId.get(id)!
 }
+
+/** Its name as a title: "Lampião de cristal". */
+export function decorationName({ name }: Decoration): string {
+  return name.charAt(0).toUpperCase() + name.slice(1)
+}

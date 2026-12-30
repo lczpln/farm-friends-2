@@ -1,5 +1,6 @@
 import { HORSE_ID, type HorseId } from '../constants/horses'
 import type { ForgeTool } from '../constants/tools'
+import { decorationById, decorationName, isDecorationId } from '../decoration/catalogue'
 import { fishOf } from '../fishing/catalogue'
 import { cmWords } from '../fishing/fishLength'
 import { horseSheet } from '../horses/horses'
@@ -27,14 +28,16 @@ export const LETTER_NEWS = {
   /** Only a clue: neither the place nor its hours (Lucas 2026-12-29). */
   brejo: 'A água do rio baixou e apareceram umas pedras. Os sapos foram todos pra lá. Onde será que vai dar?',
   championship: {
-    first: 'Toda segunda vai ter campeonato de pesca! Quem pegar o maior peixe da semana ganha um troféu.',
-    you: 'Você',
-    youWon: (fish: string) => `Você ganhou o campeonato, com ${fish}! O troféu é seu.`,
+    first: 'Toda segunda tem campeonato de pesca! O maior peixe ganha um troféu.',
+    youWon: (fish: string) => `${fish} ganhou o campeonato!`,
+    youTied: (fish: string) => `${fish} empatou em primeiro!`,
     won: (name: string, fish: string) => `${name} ganhou o campeonato, com ${fish}.`,
-    tied: (names: string, fish: string) => `${names} empataram em primeiro, com ${fish}.`,
-    trophies: ' Tem troféu pra todo mundo!',
+    tied: (names: string, fish: string) => `${names} empataram, com ${fish}.`,
+    more: (n: number) => `mais ${n}`,
     nobody: (fish: string) => `Ninguém pegou ${fish} na semana passada.`,
-    next: (fish: string) => `O peixe desta semana é ${fish}. Boa sorte!`,
+    nextOfFirst: (fish: string) => `Começa com ${fish}!`,
+    /** Beside the trophy there is room for one line. */
+    next: (fish: string) => `Agora é ${fish}!`,
   },
   and: ' e ',
   plainLine: 'Uma carta pra você.',
@@ -94,7 +97,8 @@ type ParcelItem = Pick<Parcel, 'itemId' | 'qty' | 'tier'>
 
 /** The ordered thing's name; a forged tool has its tier's. */
 export function parcelName({ itemId, tier }: ParcelItem): string {
-  return tier === undefined ? itemInfo(itemId)!.name : forgedToolName(itemId as ForgeTool, tier)
+  if (tier !== undefined) return forgedToolName(itemId as ForgeTool, tier)
+  return isDecorationId(itemId) ? decorationName(decorationById(itemId)) : itemInfo(itemId)!.name
 }
 
 /** "Isca boa ×5"; a forged tool has no count. */
@@ -111,19 +115,30 @@ export function joinNews(parts: readonly string[]): string {
 
 export type LetterNews = Pick<Letter, 'from' | 'unlocks' | 'attachments' | 'championship'>
 
-/** Ana's championship letter (#930), a paragraph each: how last week ended, and the new week's fish. */
+/**
+ * Ana's championship letter (#930), a paragraph each: how last week ended, and the new week's fish. The paper holds six
+ * lines, and three and one beside a trophy: a longer text runs over the seal (`championshipLetter.test.ts`).
+ */
 export function championshipNews({ fishId, last }: ChampionshipNews, won: boolean): [result: string, next: string] {
   const text = LETTER_NEWS.championship
   const { article, name } = fishOf(fishId)!
-  const next = text.next(`${article === 'um' ? 'o' : 'a'} ${name.toLowerCase()}`)
-  if (!last) return [text.first, next]
+  const newFish = name.toLowerCase()
+  if (!last) return [text.first, text.nextOfFirst(`${article === 'um' ? 'o' : 'a'} ${newFish}`)]
+  const next = text.next(newFish)
   const lastFish = fishOf(last.fishId)!
   const lastName = lastFish.name.toLowerCase()
   if (last.cm === null) return [text.nobody(lastName), next]
-  const fish = `${lastFish.article} ${lastName} de ${cmWords(last.cm)}`
-  const names = won ? [text.you, ...last.winners] : last.winners
-  if (names.length > 1) return [text.tied(joinNews(names), fish) + (won ? text.trophies : ''), next]
-  return [won ? text.youWon(fish) : text.won(names[0]!, fish), next]
+  const sized = `${lastName} de ${cmWords(last.cm)}`
+  const fish = `${lastFish.article} ${sized}`
+  const { winners } = last
+  if (won) {
+    const own = `${lastFish.article === 'um' ? 'Seu' : 'Sua'} ${sized}`
+    return [(winners.length > 0 ? text.youTied : text.youWon)(own), next]
+  }
+  const [first = '', ...others] = winners
+  if (others.length === 0) return [text.won(first, fish), next]
+  const second = others.length === 1 ? others[0]! : text.more(others.length)
+  return [text.tied(joinNews([first, second]), fish), next]
 }
 
 /** One list for the Cartas preview or the current page. */

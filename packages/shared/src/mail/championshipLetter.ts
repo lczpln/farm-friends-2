@@ -1,4 +1,4 @@
-import { CHAMPIONSHIP, CHAMPIONSHIP_TROPHY } from '../constants/championship'
+import { CHAMPIONSHIP_TROPHY } from '../constants/championship'
 import { mondayStart, type ChampionshipResult, type ChampionshipTurn } from '../fishing/championship'
 import type { EpochMs, Letter, PlayerDoc } from '../player/PlayerDoc'
 import { VILLAGE_NPC } from '../village/villageNpcs'
@@ -22,10 +22,7 @@ export function queueChampionshipLetter(doc: PlayerDoc, { monday, fishId, last }
   const kept = (doc.fishing.championshipMail ?? []).filter(({ won }) => won)
   const won = last?.winners.some(({ playerId }) => playerId === doc.id) ?? false
   const names = last?.winners.filter(({ playerId }) => playerId !== doc.id).map(({ name }) => name) ?? []
-  const news: ChampionshipNews = {
-    fishId,
-    last: last && { ...last, winners: names.slice(0, CHAMPIONSHIP.namedWinners) },
-  }
+  const news: ChampionshipNews = { fishId, last: last && { ...last, winners: names } }
   doc.fishing.championshipMail = [...kept, { monday, news, won }]
 }
 

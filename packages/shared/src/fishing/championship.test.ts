@@ -140,7 +140,7 @@ describe("Ana's letter", () => {
     expect(lettersCameAt(doc, MONDAY)).toBe(true)
     expect(mailWords(waitingMail(doc, MONDAY))).toMatchObject({
       title: 'Carta da Ana',
-      body: expect.stringContaining('O peixe desta semana é o lambari.'),
+      body: expect.stringContaining('Começa com o lambari!'),
     })
     expect(deliverLetters(doc, MONDAY)).toHaveLength(1)
     expect(areLettersDue(doc, MONDAY)).toBe(false)
@@ -153,7 +153,7 @@ describe("Ana's letter", () => {
     }
     const letters = deliverLetters(doc, MONDAY + WEEK)
     expect(letters).toHaveLength(2)
-    expect(letterNews(letters[0]!)).toContain('Você ganhou o campeonato, com um lambari de 14,7 cm!')
+    expect(letterNews(letters[0]!)).toContain('Seu lambari de 14,7 cm ganhou o campeonato!')
     for (const { id } of letters) claimOrder(doc, id, MONDAY + WEEK)
     expect(countOf(doc.inventory, CHAMPIONSHIP_TROPHY)).toBe(2)
     expect(doc.mailbox).toEqual([])
@@ -167,11 +167,12 @@ describe("Ana's letter", () => {
       return { text: letterNews(letter!), won: !!letter!.attachments }
     }
     expect(told(['bia'])).toEqual({
-      text: 'BIA ganhou o campeonato, com um lambari de 14,7 cm. O peixe desta semana é a traíra. Boa sorte!',
+      text: 'BIA ganhou o campeonato, com um lambari de 14,7 cm. Agora é traíra!',
       won: false,
     })
-    expect(told(['bia', 'caio']).text).toContain('BIA e CAIO empataram em primeiro')
-    expect(told(['bia', 'eva'])).toMatchObject({ text: expect.stringContaining('Você e BIA empataram'), won: true })
+    expect(told(['bia', 'caio']).text).toContain('BIA e CAIO empataram,')
+    expect(told(['bia', 'caio', 'davi']).text).toContain('BIA e mais 2 empataram,')
+    expect(told(['bia', 'eva'])).toMatchObject({ text: expect.stringContaining('empatou em primeiro!'), won: true })
     expect(told([]).text).toContain('Ninguém pegou lambari na semana passada.')
   })
 

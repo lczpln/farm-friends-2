@@ -23,8 +23,13 @@ export const CHAMPIONSHIP_LOOK = {
   fish: { scale: 2, size: atDensity(32), gap: atDensity(5) },
   /** Under the head: its lines, then the places. */
   lineGap: atDensity(2),
-  listTop: atDensity(36),
+  headTop: atDensity(3),
+  listTop: atDensity(41),
+  /** The first place's trophy stands whole between the paper's edge and the head. */
+  placeWidth: atDensity(16),
   clockGap: atDensity(2),
+  /** With her trophy bubble on, the fishing tip's tag stands over its own bubble, clear of the two beside it. */
+  tipCaption: { above: true, shift: -atDensity(3) },
   pinLine: { colour: 0xc9b088, height: atDensity(0.5), gap: atDensity(2) },
 } as const
 
@@ -37,7 +42,6 @@ export function championshipTimeLeft(ms: number): string {
 
 export const CHAMPIONSHIP_TEXT = {
   tab: 'Campeonato',
-  ends: 'Acaba em',
   empty: 'Ninguém pegou\num ainda.',
   over: 'O campeonato já acabou',
 } as const

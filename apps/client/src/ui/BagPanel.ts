@@ -3,6 +3,7 @@ import { isDesktopLayout } from '../constants/render'
 import { THEFT_ICON } from '../constants/theft'
 import Phaser from 'phaser'
 import {
+  decorationName,
   type PlayerDoc,
   type ItemStack,
   pendingLoot,
@@ -11,7 +12,6 @@ import {
   decorationById,
   isDecorationId,
 } from '@ff2/shared'
-import { decorationName } from '../constants/decoration'
 import { MYSTERY_COLOUR, MYSTERY_NAME, TRADE_FEEL } from '../constants/shop'
 import { SOUND } from '../constants/audio'
 import { COUNT_FONT_KEY, ICONS_KEY } from '../constants/entry'

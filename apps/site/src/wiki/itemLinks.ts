@@ -43,6 +43,7 @@ export const ANCHOR = {
   luck: 'pozinho-sorte',
   spout: 'bica',
   rods: 'varas',
+  championship: 'campeonato-pesca',
 } as const
 
 /** Things told about under another name: flour where it is ground. */

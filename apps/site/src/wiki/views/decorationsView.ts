@@ -1,16 +1,24 @@
 /** The carpenter's catalogue. A global search temporarily looks across all families. */
-import { decorationById, FENCE_FARM_MAX, FENCE_ITEM, RARE_ID, seasonById, SEASONS } from '@ff2/shared'
+import {
+  CHAMPIONSHIP_TROPHY,
+  decorationById,
+  FENCE_FARM_MAX,
+  FENCE_ITEM,
+  RARE_ID,
+  seasonById,
+  SEASONS,
+} from '@ff2/shared'
 import { spanWords } from '../calendarWords'
 import { SEARCH_ATTR, SECTION } from '../constants'
 import { el, icon } from '../dom'
 import { capitalized, listed, number, reis } from '../format'
-import { DECORATE, RARES } from '../guideTexts'
+import { CHAMPIONSHIP_GUIDE, DECORATE, RARES } from '../guideTexts'
 import { ANCHOR, itemId } from '../itemLinks'
 import { carpentryPieces, decorationIcon, fairPieces, fitsIndoors, gatePieces, touchPieces } from '../model/decorations'
 import { mostOfEach, rareRows } from '../model/rares'
 import { CROP_STAT, DECORATION_TEXT, SECTION_TEXT, levelLabel } from '../texts'
 import { named } from './materials'
-import { bullets, heading3, note, paper, table, wikiSection } from './section'
+import { bullets, heading3, note, paper, seeAlso, table, wikiSection } from './section'
 import { medal } from './timelineView'
 
 export function decorationsSection(): HTMLElement {
@@ -102,6 +110,8 @@ export function decorationsSection(): HTMLElement {
         { stack: true, about: rareRows().map(({ id }) => id), rowSearch: RARES.search },
       ),
       note(RARES.keep),
+      heading3(CHAMPIONSHIP_GUIDE.trophyTitle, CHAMPIONSHIP_TROPHY, CHAMPIONSHIP_TROPHY),
+      bullets([seeAlso(CHAMPIONSHIP_GUIDE.trophyLink, itemId(ANCHOR.championship), CHAMPIONSHIP_GUIDE.title)]),
     ),
     paper(
       heading3(DECORATE.fairTitle, 'galo-de-barro'),

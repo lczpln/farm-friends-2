@@ -1,4 +1,5 @@
 import {
+  decorationName,
   BITE_WINDOW_MS,
   CAST_ENERGY,
   checkCast,
@@ -32,7 +33,6 @@ import {
 import type Phaser from 'phaser'
 import { SOUND, STAR_TICK_STEPS } from '../constants/audio'
 import type { XpTally } from '../farm/XpTally'
-import { decorationName } from '../constants/decoration'
 import { BITE_CUE, FISHING_TEXT, REEL_RETRIES, REEL_RETRY_MS, ROD } from '../constants/fishing'
 import type { FarmSession } from '../farm/FarmSession'
 import { buzz } from '../ui/kit/feel'

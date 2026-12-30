@@ -28,7 +28,6 @@ export class ChampionshipSheet {
   private readonly fish: Phaser.GameObjects.Image
   private readonly clock: Phaser.GameObjects.Image
   private readonly name: Phaser.GameObjects.BitmapText
-  private readonly ends: Phaser.GameObjects.BitmapText
   private readonly wait: Phaser.GameObjects.BitmapText
   private readonly emptyText: Phaser.GameObjects.BitmapText
   private readonly pinLine: Phaser.GameObjects.Rectangle
@@ -36,12 +35,11 @@ export class ChampionshipSheet {
   private pinned: RankingRow | undefined
 
   constructor(
-    scene: Phaser.Scene,
+    private readonly scene: Phaser.Scene,
     corner: () => { right: number; top: number },
     private readonly play: (id: string) => void,
     private readonly now: () => number,
   ) {
-    this.scene = scene
     this.sheet = new BagSheet(
       scene,
       corner,
@@ -59,15 +57,12 @@ export class ChampionshipSheet {
     this.fish = addIcon(scene, 0, 0, CHAMPIONSHIP_ICON).setScrollFactor(0).setDepth(depth)
     this.clock = addIcon(scene, 0, 0, DURATION_ICON).setScrollFactor(0).setDepth(depth)
     this.name = ink()
-    this.ends = ink(CHAMPIONSHIP_TEXT.ends)
     this.wait = ink()
     this.emptyText = ink(CHAMPIONSHIP_TEXT.empty).setCenterAlign()
     const { colour, height } = CHAMPIONSHIP_LOOK.pinLine
     this.pinLine = scene.add.rectangle(0, 0, 1, height, colour).setOrigin(0, 0).setScrollFactor(0).setDepth(depth)
     this.clear()
   }
-
-  private readonly scene: Phaser.Scene
 
   get isOpen(): boolean {
     return this.sheet.isOpen
@@ -100,7 +95,7 @@ export class ChampionshipSheet {
     this.emptyText.setVisible(this.rows.length === 0)
     for (const part of this.head) part.setVisible(true)
     this.allRows.forEach((row, i) => row.pop(i))
-    if (!prefersReducedMotion()) pulseFeel(this.scene, [this.fish])
+    if (!prefersReducedMotion()) pulseFeel(this.scene, [this.fish], CHAMPIONSHIP_LOOK.fish.scale)
   }
 
   close(): void {
@@ -108,7 +103,20 @@ export class ChampionshipSheet {
   }
 
   private makeRow({ place, look, name, cm, own }: ChampionshipRow): RankingRow {
-    return new RankingRow(this.scene, this.portraits, { place, look, name, amount: cmWords(cm), own }, this.width)
+    return new RankingRow(
+      this.scene,
+      this.portraits,
+      {
+        place,
+        badge: place === 1 ? CHAMPIONSHIP_ICON : undefined,
+        look,
+        name,
+        detail: cmWords(cm),
+        own,
+        placeWidth: CHAMPIONSHIP_LOOK.placeWidth,
+      },
+      this.width,
+    )
   }
 
   private get width(): number {
@@ -120,20 +128,18 @@ export class ChampionshipSheet {
   }
 
   private get head() {
-    return [this.fish, this.clock, this.name, this.ends, this.wait] as const
+    return [this.fish, this.clock, this.name, this.wait] as const
   }
 
   private layout(left: number, top: number, alpha: number): void {
-    const { fish, lineGap, listTop, clockGap, pinLine } = CHAMPIONSHIP_LOOK
-    const middle = top + fish.size / 2
+    const { fish, lineGap, headTop, listTop, clockGap, pinLine } = CHAMPIONSHIP_LOOK
+    const middle = top + headTop + fish.size / 2
     this.fish.setPosition(left + fish.size / 2, middle)
     const textLeft = left + fish.size + fish.gap
-    const block = this.name.height + lineGap + this.ends.height + lineGap + this.clock.displayHeight
+    const block = this.name.height + lineGap + this.clock.displayHeight
     let y = Math.round(middle - block / 2)
     this.name.setPosition(textLeft, y)
     y += this.name.height + lineGap
-    this.ends.setPosition(textLeft, y)
-    y += this.ends.height + lineGap
     this.clock.setPosition(textLeft + this.clock.displayWidth / 2, y + this.clock.displayHeight / 2)
     this.wait.setPosition(
       textLeft + this.clock.displayWidth + clockGap,

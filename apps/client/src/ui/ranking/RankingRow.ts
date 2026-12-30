@@ -1,11 +1,13 @@
 import type { CharacterLook } from '@ff2/shared'
 import Phaser from 'phaser'
+import { NAME_FONT_KEY } from '../../constants/entry'
 import { FRIEND_PORTRAIT } from '../../constants/friends'
 import { RANKING_ROW } from '../../constants/rankingRow'
 import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { fitText } from '../friends/friendLines'
 import type { FriendPortraits } from '../friends/FriendPortraits'
 import { ensureRingedDisc } from '../headPortrait'
+import { addIcon } from '../icons'
 import { prefersReducedMotion, pulseFeel } from '../kit/feel'
 import { addScreenText } from '../paperSlice'
 
@@ -25,14 +27,18 @@ interface RowPart {
 /** What a row says. */
 export interface RankingLine {
   place: number
+  /** An icon in the number's stead (the first place's trophy). */
+  badge?: string
   look: CharacterLook
   name: string
   /** A quieter line under the name. */
   detail?: string
-  /** What ranks them, at the row's right. */
-  amount: string
+  /** What ranks them, at the row's right; left out where the detail says it, so a long name has the whole width. */
+  amount?: string
   /** The reader's own row. */
   own: boolean
+  /** A wider place for a list with badges, the same on all its rows. */
+  placeWidth?: number
 }
 
 /** One line of a ranking on a sheet's paper, the same on every ranking: its owner places it from its top left. */
@@ -49,7 +55,8 @@ export class RankingRow {
     line: RankingLine,
     width: number,
   ) {
-    const { height, lineGap, placeWidth, cellGap, ownBand, layer, ink, detailInk } = RANKING_ROW
+    const { height, lineGap, cellGap, ownBand, layer, ink, detailInk } = RANKING_ROW
+    const placeWidth = line.placeWidth ?? RANKING_ROW.placeWidth
     const middle = height / 2
     if (line.own) {
       this.band = scene.add
@@ -59,20 +66,25 @@ export class RankingRow {
         .setDepth(UI_DEPTH + layer.band)
       this.add(this.band, width / 2, middle)
     }
-    const place = this.text(String(line.place), ink)
-    this.add(place, Math.round(placeWidth / 2 - place.width / 2), Math.round(middle - place.height / 2))
+    if (line.badge) {
+      const badge = addIcon(scene, 0, 0, line.badge)
+      this.add(badge.setScrollFactor(0).setDepth(UI_DEPTH + layer.ink), placeWidth / 2, middle)
+    } else {
+      const place = this.text(String(line.place), ink)
+      this.add(place, Math.round(placeWidth / 2 - place.width / 2), Math.round(middle - place.height / 2))
+    }
     const disc = FRIEND_PORTRAIT.radius + FRIEND_PORTRAIT.ring
     const headX = placeWidth + cellGap + disc
     this.addHead(portraits, line.look, headX, middle)
-    const amount = this.text(line.amount, ink)
+    const amount = line.amount === undefined ? undefined : this.text(line.amount, ink)
     const textLeft = headX + disc + cellGap
-    const name = this.text(line.name, ink, width - amount.width - cellGap - textLeft)
+    const name = this.nameText(line.name, width - (amount ? amount.width + cellGap : 0) - textLeft)
     const detail = line.detail === undefined ? undefined : this.text(line.detail, detailInk, width - textLeft)
     const block = name.height + (detail ? lineGap + detail.height : 0)
     const top = Math.round(middle - block / 2)
     // The amount stands on the name's line, so the detail has the whole width under both (critic).
     this.add(name, textLeft, top)
-    this.add(amount, width - amount.width, top)
+    if (amount) this.add(amount, width - amount.width, top)
     if (detail) this.add(detail, textLeft, top + name.height + lineGap)
   }
 
@@ -143,9 +155,22 @@ export class RankingRow {
     })
   }
 
+  /** A name too long for the label font goes in the small capitals, which keep more of it. */
+  private nameText(name: string, room: number): Phaser.GameObjects.BitmapText {
+    const text = this.text(name, RANKING_ROW.ink)
+    if (text.width <= room) return text
+    text.destroy()
+    return this.text(name.toLocaleUpperCase('pt-BR'), RANKING_ROW.ink, room, NAME_FONT_KEY)
+  }
+
   /** A text too long for its room loses letters until it fits. */
-  private text(words: string, colour: number, room = Infinity): Phaser.GameObjects.BitmapText {
-    const text = addScreenText(this.scene, LABEL_FONT_KEY, words)
+  private text(
+    words: string,
+    colour: number,
+    room = Infinity,
+    font: string = LABEL_FONT_KEY,
+  ): Phaser.GameObjects.BitmapText {
+    const text = addScreenText(this.scene, font, words)
     return text
       .setText(fitText(words, room, (shorter) => text.setText(shorter).width))
       .setTintMode(Phaser.TintModes.FILL)

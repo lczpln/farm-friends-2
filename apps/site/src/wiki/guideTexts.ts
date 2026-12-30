@@ -391,6 +391,27 @@ export const RARES = {
   search: 'raro raros premio ganhar conseguir porteira',
 } as const
 
+/** Ana's weekly fishing championship (#930). */
+export const CHAMPIONSHIP_GUIDE = {
+  title: 'Campeonato de pesca da Ana',
+  start: 'Os campeonatos começam na primeira segunda-feira depois que alguém do servidor consertar a ponte.',
+  week: 'Toda segunda-feira, à meia-noite, a Ana sorteia o peixe da semana e avisa todo mundo por carta.',
+  count:
+    'Você não precisa se inscrever: pesque o peixe da semana em qualquer lugar e o seu maior já conta. O peixe continua sendo seu.',
+  after: 'Só valem os peixes pescados depois que o campeonato da semana começou. Recordes antigos do álbum não entram.',
+  see: (rows: string): string =>
+    `Para ver quem está ganhando, toque na Ana, na vila, e escolha o troféu: aparecem o peixe, quanto tempo falta, os ${rows} primeiros e o seu maior.`,
+  lead: 'O jogo avisa quando você assume o primeiro lugar e, se você estiver jogando, quando alguém passa você.',
+  prize:
+    'O maior peixe ganha um troféu de pesca, dentro da carta da segunda-feira seguinte. Se houver empate, todos os empatados ganham um.',
+  nobody: 'Se ninguém pescar o peixe da semana, não há vencedor e começa o próximo.',
+  trophy:
+    'Cada vitória dá um troféu, e todos podem ficar juntos no chão do sítio. Ele não pode ser vendido nem dado de presente.',
+  trophyTitle: 'Troféu de pesca',
+  trophyLink: 'O troféu de pesca é o prêmio do campeonato da semana, um por vitória, e fica no chão do sítio. Veja em ',
+  search: 'campeonato concurso torneio competicao premio trofeu ana ganhar',
+} as const
+
 export const FRIENDS = {
   addTitle: 'Fazer amigos',
   add: 'Toque na medalha do seu nível no topo da tela, abra Amigos e digite o nome do jogador. Assim que a pessoa aceitar, vocês aparecem na lista um do outro.',

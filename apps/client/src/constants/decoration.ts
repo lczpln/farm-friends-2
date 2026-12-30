@@ -42,10 +42,6 @@ export function decorationWords(piece: Decoration): string {
   return ACTIONS[piece.id] ?? (isTiedToGate(piece.id) ? DECORATION_TEXT.gate : DECORATION_TEXT.plain)
 }
 
-export function decorationName(piece: Decoration): string {
-  return piece.name.charAt(0).toUpperCase() + piece.name.slice(1)
-}
-
 /** Offsets from banca-feira's foot. Keep the display left of Lurdinha's name tag. */
 export const FAIR_DISPLAY = {
   title: 'Decoração da semana',

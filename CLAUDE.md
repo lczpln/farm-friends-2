@@ -392,6 +392,12 @@ it was drawn by the same artist as that house.
   the fish and its size (none = got away). `FARM_MSG.hooked` is looks only, believed around the bite; the `reel` still decides. Client
   `fishing/OthersFishing` (cast, hold and haul with their own rod, `OthersCatch` for the fish); the ring and bar are only for who plays.
   A line's drawing is `fishing/FishingLine`, one's own and others'. A new map with fishing needs both, and its figures the fishing cycles.
+- Ana's weekly championship (#930, Lucas 2026-12-30): rules in shared `fishing/championship.ts`, one world doc (`campeonato-pesca`) that only the server's
+  `social/FishingChampionship` writes. Every Monday 0h Brasília it ends the week and draws a fish among all that bite today (`CHAMPIONSHIP_FISH`); it waits
+  for the first bridge mended on the server. A landed fish counts by itself, on every map: a new place to fish calls `countCatch` as the others do. Ties all
+  win; a week may have no winner. The prize is one decoration, `CHAMPIONSHIP_TROPHY`, never sold nor given, one per win and no most, only in the winner's
+  letter; never a number or words on it (Lucas). Ana's bubble for it wears no caption (Lucas).
+  A fish's size is said with one decimal everywhere (`cmWords`: 14,7 cm; a whole one shows none, 15 cm): never format a size by hand.
 - The rod between casts (Lucas 2026-12-30: one system wherever one fishes, "centralizada, para não ser esquecida"): `fishing/RodInHand`. It
   stays in hand after a fish, a tap on the water casts again with no bubbles, one elsewhere puts it away; a rod taken from the Bolsa goes to
   the hand. A new map can't leave it out: `FishingSpot` asks for a rod and drives it, `listenForFishingTaps` is the only way for taps to reach

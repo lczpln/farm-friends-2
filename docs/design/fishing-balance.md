@@ -361,13 +361,15 @@ One Nível (#404, owner 2026-12-17): all fishing XP goes to the Nível.
 
 On average 37–42 % of the garden's XP per energy (rule table); the garden stays at least 2.35× ahead.
 
-## Records and the weekly contest
+## Records and the weekly championship
 
 - **Album:** losing a hooked fish records a sighting with zero catches, preserving first-catch XP. It keeps each player's biggest fish of each species (size in cm and its quality). The village board shows
   the server's record per species.
-- **Concurso da Ana:** each Monday a species is drawn among those that bite at the public river, so no biome is
-  left out (never the boat's fish). The biggest catch by Sunday wins. Prizes are a trophy decoration and a title for
-  the top 3 and a keepsake for everyone who enters; little money.
+- **Campeonato da Ana** (#930, Lucas 2026-12-30; code in shared `fishing/championship.ts`): every Monday at 0h (Brasília) one
+  species is drawn among all that can be caught today, the Brejo's too (never the boat's fish). The biggest one landed
+  after that counts, until the next Monday; earlier catches never do. It starts on the first Monday after somebody on the
+  server has mended the bridge. Everyone tied for the biggest gets the prize, one trophy decoration by mail, always the
+  same drawing, and a week may have no winner. The prize is only looks, so a Rio farm's edge costs nobody anything.
 
 ## Piracema
 
@@ -376,7 +378,7 @@ As the real closed season: 1 November to 28 February, opening with the weather s
 fish gives XP, counts in the album and for records, and cannot be sold. Fish from elsewhere (tilápia, tucunaré) can
 be kept, as under the real law.
 
-| Peixe | Piracema (1/nov–28/fev) | Concurso da semana |
+| Peixe | Piracema (1/nov–28/fev) | Campeonato da semana |
 |---|---|---|
 | Lambari | pode levar | sim |
 | Canivete | pode levar | sim |
@@ -400,10 +402,10 @@ be kept, as under the real law.
 | Matrinxã | pode levar | sim |
 | Piracanjuba | soltar | sim |
 | Jaú | pode levar | sim |
-| Tuvira | pode levar | — |
-| Muçum | pode levar | — |
-| Jacundá | pode levar | — |
-| Piramboia | pode levar | — |
+| Tuvira | pode levar | sim |
+| Muçum | pode levar | sim |
+| Jacundá | pode levar | sim |
+| Piramboia | pode levar | sim |
 | Arraia | pode levar | — |
 | Pirarucu | pode levar | — |
 

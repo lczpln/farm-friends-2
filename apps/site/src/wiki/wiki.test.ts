@@ -24,6 +24,7 @@ import {
   COOKING_SPOTS,
   COOKING_STEPS,
   DECORATION,
+  CHAMPIONSHIP_TROPHY,
   IPE_BLOOM,
   SEASONS,
   FORGE_UPGRADES,
@@ -223,11 +224,13 @@ describe('timeline', () => {
       ).toEqual((expected.get(level) ?? []).sort())
     }
   })
-  it('tells of every decoration once: at the carpenter, at the fair, or how a rare one comes', () => {
+  it("tells of every decoration once: at the carpenter, at the fair, how a rare one comes, or as Ana's prize", () => {
     const rares = rareRows()
     expect(rares.every(({ how }) => how)).toBe(true)
     const told = [...carpentryPieces, ...fairPieces].map((piece) => piece.id)
-    expect([...told, ...rares.map(({ id }) => id)].sort()).toEqual(DECORATION.map((piece) => piece.id).sort())
+    expect([...told, ...rares.map(({ id }) => id), CHAMPIONSHIP_TROPHY].sort()).toEqual(
+      DECORATION.map((piece) => piece.id).sort(),
+    )
   })
   it('says what a rare one asks for in the numbers of the rules', () => {
     const how = Object.fromEntries(rareRows().map(({ id, how }) => [id, how]))

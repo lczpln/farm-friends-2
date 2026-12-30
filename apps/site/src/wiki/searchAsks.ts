@@ -591,6 +591,20 @@ const DECORATION: readonly Asked[] = [
 
 const FISHING_AND_MINE: readonly Asked[] = [
   answer(
+    'Toda segunda-feira, à meia-noite, a Ana sorteia',
+    'como funciona o campeonato de pesca',
+    'qual o peixe da semana',
+  ),
+  answer('Você não precisa se inscrever', 'como participo do campeonato', 'onde me inscrevo no campeonato'),
+  answer('Para ver quem está ganhando', 'quem está ganhando o campeonato', 'como vejo o ranking da pesca'),
+  answer(
+    'O maior peixe ganha um troféu',
+    'como ganho o troféu',
+    'o que ganho no campeonato',
+    'e se empatar no campeonato',
+  ),
+  answer('Os campeonatos começam na primeira segunda', 'quando começa o campeonato'),
+  answer(
     'A mina se chama A Lavra e tem',
     'quantos andares tem a mina',
     'até que andar dá para ir',

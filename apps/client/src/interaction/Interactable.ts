@@ -68,6 +68,8 @@ export type BubbleArrangement = 'arc' | 'list'
 /** A line under a bubble, on a parchment tag: a price with a coin, or a plain text. */
 export interface BubbleCaption {
   above?: boolean
+  /** Moves the tag sideways, off the bubble next to its own (px). */
+  shift?: number
   /** A first line over the text: what the price or the Nível is for ("+5 espaços", #409). */
   lead?: string
   /** A padlock before the text: the Nível it waits for, never read as part of the lead. */

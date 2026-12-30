@@ -2,405 +2,66 @@
  "id": "trofeu-de-pesca",
  "label": "Troféu de pesca",
  "density": 2,
- "polish": {
-  "tones": 4,
-  "drawn": true
- },
  "parts": [
   {
-   "id": "base",
-   "material": "@madeira-escura",
-   "shape": {
-    "scale": "$art",
-    "union": [
-     {
-      "solid": "cylinder",
-      "r": 11.5,
-      "h": 3,
-      "at": [
-       0,
-       1.5,
-       0
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": 8,
-      "h": 6.5,
-      "at": [
-       0,
-       5.5,
-       0
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": "taca",
-   "material": "@milho",
-   "shape": {
-    "scale": "$art",
-    "union": [
-     {
-      "solid": "lathe",
-      "profile": [
-       [
-        0,
-        8
-       ],
-       [
-        6,
-        8
-       ],
-       [
-        6,
-        10
-       ],
-       [
-        3.6,
-        11.5
-       ],
-       [
-        3,
-        15
-       ],
-       [
-        4.5,
-        17
-       ],
-       [
-        9,
-        21
-       ],
-       [
-        11.5,
-        27
-       ],
-       [
-        12.5,
-        36
-       ],
-       [
-        0,
-        36
-       ]
-      ]
-     },
-     {
-      "solid": "cylinder",
-      "r": 13.2,
-      "h": 2.4,
-      "at": [
-       0,
-       36,
-       0
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": "alcas",
-   "material": "@milho",
-   "values": {
-    "brightness": -0.08
-   },
-   "shape": {
-    "scale": "$art",
-    "union": [
-     {
-      "solid": "tube",
-      "curve": true,
-      "r": 1.6,
-      "points": [
-       [
-        8,
-        33,
-        -8
-       ],
-       [
-        12.5,
-        34,
-        -12.5
-       ],
-       [
-        14.5,
-        29.5,
-        -14.5
-       ],
-       [
-        11,
-        25,
-        -11
-       ],
-       [
-        6,
-        22,
-        -6
-       ]
-      ]
-     },
-     {
-      "solid": "tube",
-      "curve": true,
-      "r": 1.6,
-      "points": [
-       [
-        -8,
-        33,
-        8
-       ],
-       [
-        -12.5,
-        34,
-        12.5
-       ],
-       [
-        -14.5,
-        29.5,
-        14.5
-       ],
-       [
-        -11,
-        25,
-        11
-       ],
-       [
-        -6,
-        22,
-        6
-       ]
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": "agua",
-   "material": "@agua",
-   "shape": {
-    "scale": "$art",
-    "union": [
-     {
-      "solid": "cylinder",
-      "r": 11,
-      "h": 2,
-      "at": [
-       0,
-       37,
-       0
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": "peixe",
-   "material": "@laranja",
-   "shape": {
-    "scale": "$art",
+   "id": "trofeu",
+   "pixels": {
     "at": [
      0,
-     "39 * $art",
-     0
-    ],
-    "rot": [
      0,
-     45,
      0
     ],
-    "union": [
-     {
-      "solid": "tube",
-      "curve": true,
-      "points": [
-       [
-        -9,
-        3,
-        0
-       ],
-       [
-        -7,
-        10,
-        0
-       ],
-       [
-        0,
-        15.5,
-        0
-       ],
-       [
-        8,
-        16,
-        0
-       ],
-       [
-        13,
-        12.5,
-        0
-       ]
-      ],
-      "r": [
-       1.8,
-       4.5,
-       6,
-       5.2,
-       2.4
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": "barriga",
-   "material": "@palha",
-   "shape": {
-    "scale": "$art",
-    "at": [
-     0,
-     "39 * $art",
-     0
-    ],
-    "rot": [
-     0,
-     45,
-     0
-    ],
-    "union": [
-     {
-      "solid": "tube",
-      "curve": true,
-      "points": [
-       [
-        -5.5,
-        5,
-        2.5
-       ],
-       [
-        -2.5,
-        8.5,
-        3.5
-       ],
-       [
-        2.5,
-        11,
-        4
-       ],
-       [
-        8,
-        11.5,
-        3.4
-       ]
-      ],
-      "r": [
-       1.5,
-       2.6,
-       3,
-       2
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": "barbatanas",
-   "material": "@fruta",
-   "shape": {
-    "scale": "$art",
-    "at": [
-     0,
-     "39 * $art",
-     0
-    ],
-    "rot": [
-     0,
-     45,
-     0
-    ],
-    "union": [
-     {
-      "solid": "inflate",
-      "outline": [
-       [
-        -9,
-        4
-       ],
-       [
-        -17,
-        9
-       ],
-       [
-        -14.5,
-        2.5
-       ],
-       [
-        -16,
-        -4
-       ],
-       [
-        -8,
-        1
-       ]
-      ],
-      "thickness": 4,
-      "at": [
-       1,
-       1,
-       0
-      ]
-     },
-     {
-      "solid": "inflate",
-      "outline": [
-       [
-        -7,
-        15
-       ],
-       [
-        -9,
-        22
-       ],
-       [
-        -1,
-        24.5
-       ],
-       [
-        6,
-        21
-       ]
-      ],
-      "thickness": 3.5
-     }
-    ]
-   }
-  },
-  {
-   "id": "olho",
-   "material": "@contorno",
-   "outline": false,
-   "shape": {
-    "scale": "$art",
-    "at": [
-     0,
-     "39 * $art",
-     0
-    ],
-    "rot": [
-     0,
-     45,
-     0
-    ],
-    "union": [
-     {
-      "solid": "sphere",
-      "r": 1.7,
-      "at": [
-       8.6,
-       17.3,
-       4.6
-      ]
-     }
+    "shade": false,
+    "legend": {
+     "H": "@milho+2",
+     "A": "@milho+1",
+     "B": "@milho",
+     "C": "@milho-1",
+     "D": "@milho-2",
+     "N": "@laranja+1",
+     "L": "@laranja",
+     "M": "@laranja-1",
+     "F": "@laranja-2",
+     "P": "@palha+1",
+     "E": "@contorno",
+     "w": "@agua",
+     "S": "@agua+2",
+     "V": "@madeira-escura+1",
+     "W": "@madeira-escura",
+     "X": "@madeira-escura-1"
+    },
+    "rows": [
+     "..............FFFFF.............",
+     "...........NNFFFFFFFN...........",
+     ".........NNNNNFFFFFNNNN.........",
+     ".FFF....NNNNNNNNNNNNNNNNN.......",
+     "FFFFF..NNNNLLLLLLLLLLLLNNN......",
+     ".FFFFFNNNLLLLLLLLLLLLEELLLL.....",
+     "..FFFFNNLLLLLLLLLLMLLEELLLLL....",
+     "...FFFFLLLLLLMMMLLMLLLLLLLLLL...",
+     "..FFFFFFLLMPPPPPPPMLLLLLLMMMM...",
+     ".FFFFFFMMPPPPPPPPPPPLLLLLLLL....",
+     "FFFFF...MPPPPPPPPPPPPPPPPPP.....",
+     ".FFF...S..PPPPPPPPPPPPPPPPS.....",
+     "......SSSSSwwwPPPPPPPPwSwSSS....",
+     ".......wwSSwwwSSSSSSwwwSwwS.....",
+     "...BBBBHHAAAAAAAAAAAAAACDDCCCC..",
+     "..BBBBBHHAABBBBBBBBBBBCCDCCCCCC.",
+     ".BBBBBBBHAABBBBBBBBBBBCCDCCCCCCC",
+     ".BBB...HHAABBBBBBBBBBBCCDD...CCC",
+     ".BBBB..HHAABBBBBBBBBBBCCDD.CCCCC",
+     "..BBBBBHHAABBBBBBBBBBBCCDDCCCCC.",
+     "...BBBBBHHAABBBBBBBBBCCDCCCCCC..",
+     ".....BBB.HAAAAABBBCDDCCD.CC.....",
+     ".............AAABDDD............",
+     "............AAAABDDCCD..........",
+     "..........VAAABBBBBCCDDX........",
+     ".........VVVVVVVVWWWWWXXX.......",
+     ".........VVWWWWWWWWWWXXXX.......",
+     "........VVVVVVVVVWWWWWWXXX......",
+     "........VVWWWWWWWWWWWWXXXX......",
+     "........WWWWWWWWWWWWXXXXXX......",
+     ".........WWWWWWWWWWWXXXXX......."
     ]
    }
   }

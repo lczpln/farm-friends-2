@@ -25,6 +25,7 @@ import {
   BREJO_LARVAE_QTY,
   BREJO_SPOT,
   CAST_ENERGY,
+  CHAMPIONSHIP_FISH,
   CATCH_BONUS_BY_DIFFICULTY,
   EXOTIC_FISH,
   FISH,
@@ -73,19 +74,6 @@ export const PERFECT_SHARE = 0.3
 
 // Rods, spots, species, baits, size cuts, piracema lists and XP numbers are the game's (@ff2/shared fishing/).
 export { BAITS, CAST_ENERGY, FISH, NO_BAIT, RODS, SPOTS }
-
-// --- Records and the weekly contest (Concurso da Ana) ---
-// The album keeps each player's biggest fish of each species; the village board shows the server's record. Each
-// Monday a species is drawn among those that bite at the public river (nobody is left out by biome); the biggest
-// catch by Sunday wins. Prizes: trophy decoration + title for the top 3, a keepsake for everyone who enters.
-export const CONTEST_TOP = 3
-
-export function contestSpecies(fishList: readonly Fish[] = FISH): Fish[] {
-  return fishList.filter((f) => {
-    const w = f.spots[PUBLIC_SPOT]
-    return w !== undefined && w[0] + w[1] > 0
-  })
-}
 
 // --- XP (#404: one Nível) ---
 /**
@@ -453,11 +441,11 @@ function prizes(): string[] {
 }
 
 function seasonsTable(): string[] {
-  const lines = ['| Peixe | Piracema (1/nov–28/fev) | Concurso da semana |', '|---|---|---|']
-  const contest = new Set(contestSpecies().map((f) => f.id))
+  const lines = ['| Peixe | Piracema (1/nov–28/fev) | Campeonato da semana |', '|---|---|---|']
+  const championship = new Set(CHAMPIONSHIP_FISH.map((f) => f.id))
   for (const f of FISH) {
     const closed = PIRACEMA_FISH.has(f.id) ? 'soltar' : EXOTIC_FISH.has(f.id) ? 'pode levar (de fora)' : 'pode levar'
-    lines.push(`| ${f.name} | ${closed} | ${contest.has(f.id) ? 'sim' : '—'} |`)
+    lines.push(`| ${f.name} | ${closed} | ${championship.has(f.id) ? 'sim' : '—'} |`)
   }
   return lines
 }
@@ -570,7 +558,7 @@ export function check(): string[] {
     }
   }
 
-  // Piracema and contest sets name real fish; fish from elsewhere are never closed.
+  // Piracema and championship sets name real fish; fish from elsewhere are never closed.
   const ids = new Set(FISH.map((f) => f.id))
   for (const [name, group] of [
     ['piracema', PIRACEMA_FISH],
@@ -588,8 +576,8 @@ export function check(): string[] {
     const share = reisPerEnergy(spot, r.id, night, NO_BAIT, { ...piracema, rain }) / farmAt(r.nivel)
     if (share < minShare) errors.push(`piracema: ${r.name} pays ${percent(share)} of farming (floor 15 %)`)
   }
-  if (contestSpecies().some((f) => f.rarity === 'lendário'))
-    errors.push('the contest can draw a fish only the boat reaches')
+  if (CHAMPIONSHIP_FISH.some((f) => f.rarity === 'lendário'))
+    errors.push('the championship can draw a fish only the boat reaches')
 
   return errors
 }

@@ -144,6 +144,7 @@ import { OrderBoard } from '../village/OrderBoard'
 import { CidaForge } from '../village/CidaForge'
 import { TioCarpentry } from '../village/TioCarpentry'
 import { CARPENTRY_FEEL } from '../constants/carpentry'
+import { CHAMPIONSHIP_LOOK } from '../constants/championship'
 import { ForgeBeat } from '../village/ForgeBeat'
 import { SmeltWaiting } from '../village/SmeltWaiting'
 import { FORGE_FEEL, FORGE_PIECE } from '../constants/forge'
@@ -913,7 +914,9 @@ export class VillageScene extends Phaser.Scene {
         {},
         {
           [ACTION.forecast]: { caption: { text: ACTION_LABELS.forecast, above: true } },
-          [ACTION.tip]: { caption: { text: ACTION_LABELS.tip } },
+          [ACTION.tip]: {
+            caption: { text: ACTION_LABELS.tip, ...(this.championship.isOn ? CHAMPIONSHIP_LOOK.tipCaption : {}) },
+          },
           [ACTION.fishingShop]: { caption: { text: ACTION_LABELS[ACTION.fishingShop] } },
         },
       )

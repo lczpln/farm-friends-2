@@ -1,4 +1,5 @@
 import {
+  decorationName,
   addItem,
   canGoOnStall,
   catalogueItems,
@@ -13,7 +14,7 @@ import {
 import { describe, expect, it, vi } from 'vitest'
 import type { FarmSession } from './FarmSession'
 import { SALE_LOCK } from '../constants/saleLock'
-import { decorationName, decorationWords, DECORATION_TEXT } from '../constants/decoration'
+import { decorationWords, DECORATION_TEXT } from '../constants/decoration'
 import { WHISTLE_TEXT } from '../constants/horses'
 import {
   createBagView,

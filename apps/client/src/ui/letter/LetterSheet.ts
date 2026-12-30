@@ -1,4 +1,13 @@
-import { letterNews, type CharacterBody, type Letter, type MailEntry, type GiftMail, type ReadMail } from '@ff2/shared'
+import {
+  fishItemId,
+  fishOf,
+  letterNews,
+  type CharacterBody,
+  type Letter,
+  type MailEntry,
+  type GiftMail,
+  type ReadMail,
+} from '@ff2/shared'
 import Phaser from 'phaser'
 import {
   BUTTON_FONT_KEY,
@@ -96,7 +105,7 @@ export class LetterSheet {
   claimCentre() {
     if (this.collecting || !this.open || !this.claimButton?.active || this.sheet.scaleY !== 1) return null
     const { x, y } = this.sheet
-    return { x, y: y + this.claimButton.y }
+    return { x: x + this.claimButton.x, y: y + this.claimButton.y }
   }
   private open = false
   private onClosed: (() => void) | undefined
@@ -353,13 +362,14 @@ export class LetterSheet {
   }
 
   private addParcel(letter: Letter): void {
-    const { y, width, height } = LETTER_LOOK.parcel
+    const { underText, width, height } = LETTER_LOOK.parcel
+    const { x, y } = letter.championship ? underText : { x: 0, y: LETTER_LOOK.parcel.y }
     const stamp = mailStamp(letter)
     if (stamp) {
-      this.stamp(stamp.full, 0, y, 1)
+      this.stamp(stamp.full, x, y, 1)
       return
     }
-    this.addClaimButton(letter, 0, y, width, height, LETTER_TEXT.claim)
+    this.addClaimButton(letter, x, y, width, height, LETTER_TEXT.claim)
   }
 
   private fillOrder(
@@ -599,7 +609,7 @@ export class LetterSheet {
     return step
   }
 
-  /** The seal at (x, y) with one icon per unlock, side by side (none when the letter unlocks nothing). */
+  /** The seal at (x, y) with one icon per unlock, side by side, or the championship's fish of the week (#930). */
   private addSeal(letter: Letter, x: number, y: number): Phaser.GameObjects.Image {
     const icons = letter.unlocks.slice(0, LETTER_ART.maxSealIcons)
     const step = LETTER_LOOK.sealIconStep
@@ -607,6 +617,8 @@ export class LetterSheet {
     if (icons.length > 1) x -= ((icons.length - 1) * step) / 2
     const seal = this.scene.add.image(x, y, letterSealScene(Math.max(1, icons.length)))
     this.content.add(seal)
+    if (letter.championship && !letter.attachments)
+      this.content.add(addIcon(this.scene, x, y, fishItemId(fishOf(letter.championship.fishId)!)))
     const first = x - ((icons.length - 1) * step) / 2
     icons.forEach((unlock, i) => {
       const iconX = Math.round(first + i * step)

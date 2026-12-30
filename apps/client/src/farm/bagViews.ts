@@ -2,6 +2,7 @@ import { ANA_SHOP } from '../constants/anaShop'
 import { SALE_LOCK, SALE_LOCK_USE, type ReceiptRows } from '../constants/saleLock'
 import { SHOP_TEXT } from '../constants/shop'
 import {
+  decorationName,
   dishOf,
   mealBlock,
   type DishId,
@@ -42,7 +43,7 @@ import {
   HORSE_WHISTLE,
   type HorseRefusal,
 } from '@ff2/shared'
-import { decorationWords, decorationName } from '../constants/decoration'
+import { decorationWords } from '../constants/decoration'
 import { GIFT_REFUSAL_TEXT } from '../constants/gifts'
 import { WHISTLE_TEXT } from '../constants/horses'
 import { SOUND } from '../constants/audio'
