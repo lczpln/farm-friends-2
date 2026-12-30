@@ -1,18 +1,15 @@
 import { VILLAGE_MSG, type ChampionshipReply } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
-import { CHAMPIONSHIP_ICON, CHAMPIONSHIP_TEXT, championshipLines } from '../constants/championship'
-import { DEBUG_CHAMPIONSHIP_TALK } from '../debug/debugFlags'
+import { CHAMPIONSHIP_ICON, CHAMPIONSHIP_TEXT } from '../constants/championship'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { Toast } from '../ui/kit/Toast'
 import { ChampionshipSheet } from './ChampionshipSheet'
-import type { NpcTalk } from './NpcTalk'
 
 export interface AnaChampionshipParts {
   scene: Phaser.Scene
   room: Room
-  talk: NpcTalk
   toast: Toast
   play: (id: string) => void
   now: () => number
@@ -42,11 +39,9 @@ export class AnaChampionship {
   }
 
   private show(reply: ChampionshipReply | null): void {
-    const { toast, talk, now } = this.parts
     if (!this.asked) return
     this.asked = false
-    if (!reply) toast.show(CHAMPIONSHIP_TEXT.over, CHAMPIONSHIP_ICON)
-    else if (DEBUG_CHAMPIONSHIP_TALK) talk.say('ana', championshipLines(reply, now()))
+    if (!reply) this.parts.toast.show(CHAMPIONSHIP_TEXT.over, CHAMPIONSHIP_ICON)
     else this.sheet.open(reply)
   }
 }

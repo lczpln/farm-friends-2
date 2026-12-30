@@ -551,7 +551,6 @@ export class VillageScene extends Phaser.Scene {
     this.championship = new AnaChampionship({
       scene: this,
       room,
-      talk: this.talk,
       toast: this.toast,
       play: (id) => this.audio.play(id),
       now: () => this.store.now(),
