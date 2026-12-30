@@ -854,11 +854,13 @@ const FRIENDS: readonly Asked[] = [
   ),
   answer('O ícone de trevo abaixo da energia', 'quantos pozinhos posso jogar', 'o que é o trevo'),
   answer(
-    'toque no botão de microfone',
+    'toque no microfone acima da Bolsa',
     'como falo com os outros',
     'como ligo o microfone',
     'tem conversa no jogo',
     'ninguém me ouve',
+    'por que o microfone desligou',
+    'o microfone desliga sozinho',
   ),
   answer(
     'Toque no nome da pessoa para silenciá-la',
