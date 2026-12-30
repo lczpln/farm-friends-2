@@ -40,8 +40,8 @@ export const BAT_LIGHT = {
   cap: 0.82,
   /** How much of the light's colour it takes; the rest falls as plain brightness. */
   colourShare: 0.35,
-  /** The rare white one takes less, or it would burn out by a torch. */
-  paleShare: 0.75,
+  /** The rare white one is drawn cream: less light, and cooler, keeps it white in the dark and off the torch's glare. */
+  pale: { r: 0.62, g: 0.77, b: 0.93 },
 } as const
 
 /** Perches and the narrow seams between the slabs. Each swoop banks back to the wall on a different arc. */
