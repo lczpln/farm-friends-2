@@ -38,6 +38,20 @@ it('keeps the gate, road and route from the village street to the steps clear', 
   expect(findPath(map.collision, steps, carpentry).at(-1)).toEqual(carpentry)
 })
 
+it('lets a farmer walk on the grass all round the clinic, to the edge of the map', () => {
+  const map = village()
+  placeClinic(map)
+  const steps = vec2(42.25, 42.2)
+  const beforeTheDoor = vec2(42.5, 45)
+  const byTheRightWall = vec2(44.5, 40)
+  const behindIt = vec2(44.5, 36.5)
+  const besideTheRoad = vec2(41.5, 48)
+  const frontCorner = vec2(52, 53)
+  for (const spot of [beforeTheDoor, byTheRightWall, behindIt, besideTheRoad, frontCorner]) {
+    expect(findPath(map.collision, steps, spot).at(-1)).toEqual(spot)
+  }
+})
+
 it('leaves every NPC spawn and its routes to work and to the market clear', () => {
   const map = village()
   placeClinic(map)
