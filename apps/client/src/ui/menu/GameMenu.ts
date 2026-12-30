@@ -156,11 +156,13 @@ export class GameMenu {
       new ProfileRow(scene, () => this.visit('settings'), 'perfil-ajustes', 'Configurações'),
     ]
     const width = this.sheet.frame.width - 2 * (MENU.border + MENU.padding)
+    const paperRoom = this.sheet.frame.height - 2 * (MENU.border + MENU.padding)
     this.causos = new CausoAlbum(scene, width, (id) => this.visit('causos', id))
     this.card = new PlayerCard(scene, width, () => this.visit('reputation'))
     this.reputation = new ReputationPage(
       scene,
       width,
+      paperRoom - PAGE_TOP_HEIGHT - REPUTATION_PAGE.top,
       () => this.sheet.layout(),
       () => this.play(SOUND.tap),
     )
@@ -176,7 +178,6 @@ export class GameMenu {
       this.visit(this.causos.reading ? 'causos' : 'profile'),
     )
     this.title = addScreenText(scene, LABEL_FONT_KEY).setDepth(UI_DEPTH + MENU_LAYER.content)
-    const paperRoom = this.sheet.frame.height - 2 * (MENU.border + MENU.padding)
     this.list = new ProfileList(scene, width, paperRoom - PAGE_TOP_HEIGHT - MENU.divider.gap)
     this.logout = new RedButton(
       scene,

@@ -3,7 +3,7 @@ import { CARPENTRY_SCENE } from '../../constants/entryArt'
 import { REPUTATION_PAGE } from '../../constants/reputation'
 import type { ReputationSide } from './reputationDetails'
 
-const LINE = 2
+const LINE = REPUTATION_PAGE.card.line
 
 /**
  * The details page's card, painted once per side: a piece of the parchment in the side's colour, with the open tab one
