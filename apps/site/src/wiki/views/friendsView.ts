@@ -42,7 +42,7 @@ export function friendsSection(): HTMLElement {
           FRIENDS.luck.limits(LUCK.perFriendFarmDay, LUCK.perFarmDay),
           FRIENDS.luck.once,
           FRIENDS.luck.name(points.luck),
-          FRIENDS.luck.note,
+          seeAlso(FRIENDS.luck.note, itemId(ANCHOR.notifications), START.alertsTitle),
         ],
         'ajudar ajuda sorte trevo pó planta amigo horta estrela',
       ),

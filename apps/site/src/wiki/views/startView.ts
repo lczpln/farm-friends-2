@@ -58,17 +58,15 @@ export function startSection(): HTMLElement {
     ),
     paper(
       heading3(START.alertsTitle, 'sino', ANCHOR.notifications),
-      bullets(
-        [
-          alerts.enable,
-          alerts.what,
-          alerts.harvestPace(
-            duration(HARVEST_ALERT.afterLeavingMs),
-            duration(HARVEST_ALERT.betweenMs),
-            HARVEST_ALERT.unanswered,
-          ),
-        ],
-        alerts.search,
+      bullets([alerts.enable], alerts.search),
+      el('p', {}, alerts.whatLead),
+      bullets(Object.values(alerts.what), alerts.search),
+      note(
+        alerts.harvestPace(
+          duration(HARVEST_ALERT.afterLeavingMs),
+          duration(HARVEST_ALERT.betweenMs),
+          HARVEST_ALERT.unanswered,
+        ),
       ),
     ),
   )

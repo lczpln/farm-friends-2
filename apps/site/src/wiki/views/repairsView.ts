@@ -21,7 +21,7 @@ import { repairName, repairRows } from '../model/repairs'
 import { spoutHour } from '../model/routine'
 import { villageFacts } from '../model/village'
 import { CARPENTRY, SECTION_TEXT } from '../texts'
-import { materialList, named } from './materials'
+import { chip, materialList, named } from './materials'
 import { bullets, heading3, paper, seeAlso, table, wikiSection } from './section'
 
 /** The jobs that bring a place to cook. */
@@ -80,6 +80,13 @@ export function repairsSection(): HTMLElement {
     text.title,
     text.icon,
     paper(
+      el(
+        'div',
+        { class: 'wk-chips' },
+        chip('tora', CARPENTRY.pricesTitle, ANCHOR.repairPrices),
+        chip('desbloqueio-celeiro', BUILDINGS.title, ANCHOR.builds),
+        chip('moedor', BUILDINGS.machinesTitle, ANCHOR.machines),
+      ),
       heading3(CARPENTRY.title, 'tora'),
       el('p', {}, text.intro(villageFacts.openHour, villageFacts.closeHour)),
       bullets([
@@ -88,7 +95,7 @@ export function repairsSection(): HTMLElement {
       ]),
       heading3(REPAIR_USE_TEXT.title),
       bullets(uses),
-      heading3(CARPENTRY.pricesTitle),
+      heading3(CARPENTRY.pricesTitle, undefined, ANCHOR.repairPrices),
       table(CARPENTRY.head, rows, { stack: true, about: repairRows().map((row) => row.key) }),
     ),
     paper(

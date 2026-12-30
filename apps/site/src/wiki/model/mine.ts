@@ -35,6 +35,8 @@ export interface OreRow {
   /** Hits on a small rock by pickaxe tier; undefined where the pickaxe is too weak. */
   hits: (number | undefined)[]
   yield: { min: number; max: number }
+  /** The first and the last floor it is found on. */
+  floors: { first: number; last: number }
   /** Pickaxe tier it asks for: 0 iron, 1 bronze, 2 prata, 3 ouro. */
   pickaxeTier: number
   /** What Danilo pays for one. */
@@ -50,6 +52,7 @@ export function oreRows(): OreRow[] {
       tier < MINE_ORE_MIN_PICKAXE_TIER[ore] ? undefined : hitsToBreak({ ore, size: MINE_ROCK_SIZE.small }, tier),
     ),
     yield: MINE_YIELD[ore],
+    floors: floorsOf(ore),
     pickaxeTier: MINE_ORE_MIN_PICKAXE_TIER[ore],
     price: itemInfo(itemOfOre(ore))!.sellPrice,
   }))
@@ -62,13 +65,14 @@ export function floorOdds(): { floor: number; odds: Readonly<Record<MineOre, num
 
 /** The first floor each gem is found on. */
 export const GEM_FROM_FLOOR = {
-  amethyst: firstFloorOf('amethyst'),
-  topaz: firstFloorOf('topaz'),
-  diamond: firstFloorOf('diamond'),
+  amethyst: floorsOf('amethyst').first,
+  topaz: floorsOf('topaz').first,
+  diamond: floorsOf('diamond').first,
 } as const
 
-function firstFloorOf(ore: MineOre): number {
-  return floorOdds().find(({ odds }) => odds[ore] > 0)!.floor
+function floorsOf(ore: MineOre): { first: number; last: number } {
+  const floors = floorOdds().filter(({ odds }) => odds[ore] > 0)
+  return { first: floors[0]!.floor, last: floors.at(-1)!.floor }
 }
 
 export const mineFacts = {

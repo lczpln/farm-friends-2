@@ -16,7 +16,7 @@ import { listed, number } from './format'
 import type { RoutineTime } from './model/routine'
 import { pricesByStars } from './model/stars'
 import { villageFacts } from './model/village'
-import { CROP_STAT, SALE, TURN_ON_ALERTS } from './texts'
+import { CROP_STAT, SALE } from './texts'
 
 export const GUIDE_SECTION = {
   comeco: { title: 'Como começar', icon: 'broto' },
@@ -49,7 +49,7 @@ export const START = {
   },
   controlsTitle: 'Como jogar no celular',
   controls: {
-    tap: 'Toque em qualquer objeto para ver o que pode fazer com ele (dois toques numa planta madura colhem direto), ou toque no chão e escolha Andar.',
+    tap: 'Toque em qualquer objeto para ver o que pode fazer com ele, ou toque no chão e escolha Andar.',
     paint: 'Com uma ferramenta ou semente na mão, toque nos canteiros ou arraste o dedo para marcar vários de uma vez.',
     queue: (most: string): string =>
       `Não precisa esperar uma ação acabar: enquanto o fazendeiro trabalha, toque em outra coisa para colocá-la na fila (cabem até ${most} ações em espera).`,
@@ -80,11 +80,21 @@ export const START = {
   back: 'Ao fechar o jogo, seu fazendeiro permanece no mapa por alguns segundos. Quando voltar, você continua de onde parou.',
   alertsTitle: 'Notificações no celular',
   alerts: {
-    enable: `${TURN_ON_ALERTS} No iPhone, adicione antes o jogo à Tela de Início.`,
-    what: 'Com as notificações ativas, você recebe aviso quando uma colheita, ovo ou leite fica pronto, quando o cachorro de guarda alerta sobre um roubo, quando chega carta ou presente no correio, quando um amigo ajuda ou termina uma obra do Tio Cedinho e quando alguém bate na sua porta.',
+    /** Said only here: whatever sends a notification links to this block. */
+    enable:
+      'Para ativar, abra Configurações (na medalha do seu nível) e ligue as Notificações. No iPhone, adicione antes o jogo à Tela de Início.',
+    whatLead: 'Com o jogo fechado, você recebe aviso de:',
+    what: {
+      harvest: 'Colheita, ovo ou leite pronto para pegar.',
+      dish: 'Prato pronto no fogão ou no forno.',
+      thief: 'Ladrão na sua fazenda, se você tiver o cachorro de guarda.',
+      mail: 'Carta, presente ou encomenda no correio.',
+      friend: 'Amigo que ajudou em uma obra, jogou pozinho nas suas plantas ou bateu na sua porta.',
+      build: 'Obra terminada pelo Tio Cedinho.',
+    },
     harvestPace: (first: string, between: string, unanswered: number): string =>
       `Para não incomodar, os avisos de colheita pronta só começam ${first} depois que você sai, respeitam intervalo mínimo de ${between} e pausam após ${unanswered} avisos sem você abrir o jogo.`,
-    search: 'notificação notificações alerta alertas aviso avisos celular colheita pronta madura ovo leite iphone',
+    search: 'notificação notificações alerta alertas aviso avisos avisar ligar ligo ativar celular iphone',
   },
 } as const
 
@@ -241,7 +251,7 @@ export const REPAIR_USE_TEXT = {
 } as const
 
 export const ORCHARD_GUIDE = {
-  intro: `Compre mudas na feira da vila, das ${villageFacts.openHour}h às ${villageFacts.closeHour}h, ou multiplique frutas de graça depois de consertar o Viveiro. Diferente das culturas da horta, as árvores frutíferas ficam na grama e não precisam de rega.`,
+  intro: `Compre a muda na feira da vila, das ${villageFacts.openHour}h às ${villageFacts.closeHour}h, e plante na grama: árvore frutífera não ocupa canteiro nem precisa de rega.`,
   rulesTitle: 'Como plantar e colher',
   tips: [
     `Plante a muda na grama livre, deixando pelo menos ${FRUIT_TREE_SPACING} espaços de distância de outra árvore frutífera.`,
@@ -381,7 +391,7 @@ export const FRIENDS = {
   names:
     'Quando muita gente se reúne no mesmo lugar, alguns nomes se escondem para não poluir a tela. Toque no personagem para ver quem é.',
   gifts: (perDay: number): string =>
-    `Envie presentes pela lista de amigos: até ${perDay} itens por dia no total (enfeites, mudas de frutíferas, o apito e a vara de bambu não podem ser enviados). O presente fica aguardando no correio até a pessoa abrir.`,
+    `Envie presentes pela lista de amigos: até ${perDay} itens por dia no total (enfeites, mudas de frutíferas, o apito, a vara de bambu e a vara e a isca em uso não podem ser enviados). O presente fica aguardando no correio até a pessoa abrir.`,
   visitTitle: 'Visitar um amigo',
   visit:
     'Siga pela Trilha até a porteira do amigo, toque nela (ou na placa com o nome) e escolha Visitar. A visita é gratuita e funciona mesmo quando ele está offline.',
@@ -400,7 +410,7 @@ export const FRIENDS = {
       `Você pode jogar até ${friend} por dia em cada amigo, e cada fazenda recebe até ${farm} por dia no total. O ícone de trevo abaixo da energia mostra quantos você já jogou ali hoje.`,
     once: 'Cada planta só pode receber pozinho uma vez.',
     name: (points: number): string => `O primeiro pozinho que você joga no dia dá +${points} de reputação (Gente Boa).`,
-    note: `Se alguém jogar pozinho nas suas plantas enquanto você estiver fora, o bilhete do Danilo avisa quem ajudou. Fora do jogo, também chega uma notificação. ${TURN_ON_ALERTS}`,
+    note: `Se alguém jogar pozinho nas suas plantas enquanto você estiver fora, o bilhete do Danilo conta quem ajudou. Fora do jogo, o celular também avisa. Veja como ativar em `,
   },
   voiceTitle: 'Conversar por voz',
   voice: {
@@ -420,7 +430,7 @@ export const FRIENDS = {
   drift: (slow: number, fast: number): string =>
     `Toda noite a reputação recua um pouco em direção ao zero: ${slow} pontos quando está perto do neutro e até ${fast} pontos perto dos extremos.`,
   goodPerks: (discount: string, bonus: string): string =>
-    `Bônus de Gente Boa: desconto nas lojas da vila (sementes, mudas de frutíferas, ração, animais, cavalos, apito, varas, iscas e enfeites) e pagamento maior nas encomendas. Com a barra cheia, são ${discount} de desconto e ${bonus} a mais.`,
+    `Bônus de Gente Boa: desconto em sementes, mudas de frutíferas, ração, animais, cavalos, apito, varas, iscas e enfeites, além de pagamento maior nas encomendas. Com a barra cheia, são ${discount} de desconto e ${bonus} a mais.`,
   badPerks: (from: number, to: number, ratio: string): string =>
     `Bônus de Malandro: roubos mais rápidos e pagamento melhor na banca da Tia Lurdinha. Com a barra cheia, o roubo cai de ${from} para ${to} ${to === 1 ? 'segundo' : 'segundos'}, e a banca paga ${ratio} do valor.`,
   titles: (side: number, top: number): string =>

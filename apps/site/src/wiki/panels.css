@@ -267,3 +267,7 @@
     max-height: max(145px, min(585px, calc(100dvh - var(--toolbar) - 108px)));
   }
 }
+
+.wk-papel h3[id] {
+  scroll-margin-top: calc(var(--toolbar) + 20px);
+}

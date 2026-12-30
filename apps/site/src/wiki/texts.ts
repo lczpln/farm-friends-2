@@ -27,9 +27,6 @@ export const PAGE = {
   home: 'Página inicial',
 } as const
 
-/** Where the game's notifications are turned on. */
-export const TURN_ON_ALERTS = 'Para ativar, abra Configurações (na medalha do seu nível) e ligue as Notificações.'
-
 /** The columns of what a thing sells for, with none to three stars. */
 export const SALE = {
   label: 'Venda',
@@ -53,7 +50,8 @@ export const SECTION_TEXT = {
   estrelas: {
     title: 'Estrelas e qualidade',
     icon: 'estrela',
-    intro: 'Itens bem cuidados podem vir com estrelas, e cada estrela aumenta o preço de venda. O XP não muda.',
+    intro:
+      'O que você planta, pesca, cria e cozinha pode vir com estrelas, e cada estrela aumenta o preço de venda. O XP não muda.',
   },
   xp: {
     title: 'Nível, XP e energia',
@@ -65,7 +63,7 @@ export const SECTION_TEXT = {
   },
   carpintaria: {
     title: 'Obras e carpintaria',
-    icon: 'tora',
+    icon: 'desbloqueio-galinheiro',
     intro: (open: number, close: number) =>
       `Fale com o Tio Cedinho na vila para pedir consertos e construções (aba Obras) ou a reforma da casa (aba Casa). Ele faz uma obra por vez, das ${open}h às ${close}h — o que faltar continua no dia seguinte. Enquanto estiver trabalhando na sua fazenda, ele não aparece na vila.`,
   },
@@ -208,7 +206,7 @@ export const QUALITY = {
     fruits: 'Frutas',
     animalProducts: 'Ovo, leite e queijo',
   },
-  how: 'Estrelas na horta',
+  how: 'Como conseguir estrelas',
   care: (min: string): string =>
     `Mantenha a terra sempre molhada. Se a planta passar menos de ${min} do crescimento com a terra úmida, a colheita vem sem estrelas.`,
   chance: (top: string): string =>
@@ -222,7 +220,7 @@ export const QUALITY = {
   otherTitle: 'Estrelas em outras atividades',
   otherHead: ['Atividade', 'Como conseguir estrelas'],
   other: {
-    luck: 'Garante pelo menos uma estrela na colheita de um amigo. Veja em ',
+    luck: 'Se um amigo jogar pozinho na sua planta enquanto ela cresce, ela dá pelo menos uma estrela. Veja em ',
     fruits: (cap: number): string =>
       `A chance sobe com o seu nível acima do da árvore; fora da safra, chegam no máximo a ${cap} estrelas. Veja em `,
     fish: 'Depende de acertar os toques sem cair nas fintas e do seu nível. Veja em ',
@@ -307,6 +305,8 @@ export const GARDEN = {
   size: (cols: number, rows: number): string => `${cols} × ${rows}`,
   free: 'Grátis',
   note: 'Chegou ao nível necessário? Toque na placa ao lado do portão da horta e pague para ampliar.',
+  /** What people type to find its steps. */
+  search: 'aumentar ampliar horta maior',
   second: 'Você também pode construir uma segunda horta com o Tio Cedinho. Veja o preço em ',
 } as const
 
@@ -333,9 +333,9 @@ export const FORGE = {
 } as const
 
 export const CARPENTRY = {
-  title: 'Consertos e reformas',
+  title: 'Como pedir uma obra',
   head: ['Obra', 'Nível', 'Preço', 'Materiais', 'Trabalho'],
-  pricesTitle: 'Preços e materiais dos consertos',
+  pricesTitle: 'Preços dos consertos',
   decoration: (name: string, seasonal: boolean) => `Decoração · ${name}${seasonal ? ' (só na época)' : ''}`,
 } as const
 
@@ -360,7 +360,9 @@ export const MINE = {
     `Você encontra outros jogadores na mina, até ${players} por andar. As pedras de minério são individuais: ninguém pega o seu ouro.`,
   passage: (hits: number, energy: number): string =>
     `Para descer ao próximo andar, quebre a pedra da passagem junto com quem estiver ali. Ela aguenta ${hits} batidas no total (somando todos os jogadores), gastando ${energy} de energia por batida. Depois de aberta, a escada fica liberada para todos até a manhã seguinte.`,
-  oreHead: ['Minério ou gema', 'Rende', 'Picareta', 'Vende por'],
+  oreHead: ['Minério ou gema', 'Onde aparece', 'Rende', 'Picareta', 'Vende por'],
+  /** Where a rock is found, from the first to the last floor that has it. */
+  floorRange: (from: number, to: number): string => `Do andar ${from} ao ${to}`,
   hitsTitle: 'Batidas na pedra pequena',
   hitsRock: 'Pedra',
   hitsNote:
@@ -678,7 +680,7 @@ export const THEFT_GUIDE = {
       'Os limites zeram à meia-noite (horário de Brasília). Só conta quando a barra completa — mesmo que o dono recupere os itens depois, o roubo continua contando.',
     disc: 'O disco de ladrão, logo abaixo da energia, mostra quantos roubos você já fez no dia. Toque nele para ver os limites.',
     harvestAlert:
-      'Você também pode receber aviso no celular assim que colheitas, ovos ou leite ficarem prontos para colher antes de um ladrão. Veja em ',
+      'Quer colher antes do ladrão? O celular avisa assim que uma colheita, um ovo ou leite fica pronto. Veja como ativar em ',
   },
   recover: {
     title: 'Como recuperar seus itens',
@@ -699,13 +701,13 @@ export const THEFT_GUIDE = {
     name: (letters: number): string =>
       `Para batizar o cachorro, toque na casinha e escolha Dar nome (até ${letters} letras, contando espaços). O nome aparece para os visitantes e pode ser trocado de graça quando quiser.`,
     pet: 'Você também pode fazer carinho tocando na casinha — não gasta energia e só o dono pode.',
-    bark: 'Ele late assim que alguém começa a roubar. Se você estiver na fazenda (mesmo dentro de casa), o retrato dele aparece com “Au! Au! Au!”. Fora do jogo, chega no celular — veja como ativar em ',
+    bark: 'Ele late assim que alguém começa a roubar. Se você estiver na fazenda (mesmo dentro de casa), o retrato dele aparece com “Au! Au! Au!”. Fora do jogo, o aviso chega no celular. Veja como ativar em ',
     only: 'O cachorro só avisa: quem corre atrás do ladrão é você. Sem ele, os roubos funcionam do mesmo jeito, só não há alerta.',
   },
   /** What people may type to find each block. */
   search: {
     all: 'roubo roubar ladrão máscara',
-    limits: 'roubo roubar ladrão proteção proteger notificação aviso colheita',
+    limits: 'roubo roubar ladrão proteção proteger',
     recover: 'roubo roubar ladrão recuperar pegar de volta',
     dog: 'roubo roubar ladrão cachorro cão latido latir proteção casinha notificação notificações aviso',
   },
@@ -719,6 +721,7 @@ export const BAG = {
     `O Baú fica ao lado da porta da casa e começa com ${slots} espaços. Toque nele para abrir.`,
   growTitle: 'Aumentar o Baú',
   growHead: ['Nível', 'Espaços', 'Preço'],
+  growSearch: 'aumentar ampliar baú maior',
   free: 'Grátis',
   grow: 'Chegou ao nível necessário? Toque no Baú e depois no balão com a seta verde para comprar a melhoria. Os espaços novos liberam na hora, e você paga uma única vez.',
   full: 'Com a Bolsa cheia, não dá para colher, cortar, minerar nem pescar. Guarde algo no Baú ou venda antes de continuar.',

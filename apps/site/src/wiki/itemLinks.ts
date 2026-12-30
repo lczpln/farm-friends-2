@@ -31,6 +31,7 @@ export const PRICED_GROUP = {
 export const ANCHOR = {
   notifications: 'notificacoes',
   workAreas: 'ferramentas-area',
+  repairPrices: 'consertos',
   builds: 'construcoes',
   machines: 'maquinas',
   farmPace: 'o-que-nasce',
@@ -41,6 +42,7 @@ export const ANCHOR = {
   reputation: 'reputacao',
   luck: 'pozinho-sorte',
   spout: 'bica',
+  rods: 'varas',
 } as const
 
 /** Things told about under another name: flour where it is ground. */

@@ -33,6 +33,7 @@ export function mineSection(): HTMLElement {
   const facts = mineFacts
   const ores = oreRows().map((row) => [
     named(row.icon, row.itemName),
+    MINE.floorRange(row.floors.first, row.floors.last),
     MINE.yield(row.yield.min, row.yield.max),
     pickaxeCell(row.pickaxeTier),
     reis(row.price),

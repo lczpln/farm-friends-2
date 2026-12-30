@@ -73,7 +73,7 @@ function clinic(): HTMLElement {
 
 function chestTable(): HTMLElement {
   const rows = chestRows().map((row) => [String(row.level), String(row.slots), row.price ? reis(row.price) : BAG.free])
-  return table(BAG.growHead, rows, { stack: false })
+  return table(BAG.growHead, rows, { rowSearch: BAG.growSearch })
 }
 
 export function bagSection(): HTMLElement {

@@ -20,7 +20,7 @@ function gardenTable(): HTMLElement {
     number(row.plots),
     row.price === 0 ? GARDEN.free : reis(row.price),
   ])
-  return table(GARDEN.head, rows, { numeric: 'all' })
+  return table(GARDEN.head, rows, { numeric: 'all', rowSearch: GARDEN.search })
 }
 
 function areaTable(): HTMLElement {

@@ -1,12 +1,13 @@
 /** "Pesca": the fish, rods, spots and baits, from the fishing catalogue. */
 import { VILLAGE_OPEN_MINUTE } from '@ff2/shared'
 import { SECTION } from '../constants'
+import { el } from '../dom'
 import { hourOf, number, percent, reis, unbroken } from '../format'
 import { GUIDE_SECTION, RARES } from '../guideTexts'
 import { ANCHOR, PRICED_GROUP, itemId } from '../itemLinks'
 import { baitRows, fishRows, fishingFacts, rodRows, spotRows } from '../model/fishing'
 import { FISHING, SALE, SECTION_TEXT } from '../texts'
-import { named, namedInline } from './materials'
+import { chip, named, namedInline } from './materials'
 import { bullets, heading3, note, paper, seeAlso, table, wikiSection } from './section'
 import { starCells, starHead } from './starPrices'
 
@@ -43,6 +44,13 @@ export function fishingSection(): HTMLElement {
     SECTION_TEXT.pesca.title,
     SECTION_TEXT.pesca.icon,
     paper(
+      el(
+        'div',
+        { class: 'wk-chips' },
+        chip(SECTION_TEXT.pesca.icon, FISHING.fishTitle, PRICED_GROUP.fish),
+        chip('mapa', FISHING.spotsTitle),
+        chip('ferramenta-vara', FISHING.rodsTitle, ANCHOR.rods),
+      ),
       heading3(FISHING.howTitle, 'fisgada'),
       bullets([
         FISHING.how.cast,
@@ -67,7 +75,7 @@ export function fishingSection(): HTMLElement {
       heading3(FISHING.spotsTitle, 'mapa', 'mapa'),
       table(FISHING.spotsHead, spots, { stack: true }),
       note(FISHING.spotFriend),
-      heading3(FISHING.rodsTitle, 'ferramenta-vara'),
+      heading3(FISHING.rodsTitle, 'ferramenta-vara', ANCHOR.rods),
       note(FISHING.shop(facts.can, hourOf(VILLAGE_OPEN_MINUTE))),
       table(FISHING.rodsHead, rods, { about: rodRows().map((rod) => rod.itemId) }),
       heading3(FISHING.baitsTitle, 'lata-minhoca'),

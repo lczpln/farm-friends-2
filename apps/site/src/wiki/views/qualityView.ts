@@ -87,12 +87,15 @@ export function qualitySection(): HTMLElement {
     ),
     paper(
       heading3(QUALITY.how, 'broto'),
-      bullets([
-        QUALITY.care(percent(MIN_CARE_FOR_STARS)),
-        QUALITY.chance(percent(STAR_CHANCE_BASE + STAR_CHANCE_LEVEL_CAP)),
-        QUALITY.shares(MAX_QUALITY, percent(MIN_CARE_FOR_THREE_STARS)),
-        QUALITY.season(SEASON_STAR_CAP),
-      ]),
+      bullets(
+        [
+          QUALITY.care(percent(MIN_CARE_FOR_STARS)),
+          QUALITY.chance(percent(STAR_CHANCE_BASE + STAR_CHANCE_LEVEL_CAP)),
+          QUALITY.shares(MAX_QUALITY, percent(MIN_CARE_FOR_THREE_STARS)),
+          QUALITY.season(SEASON_STAR_CAP),
+        ],
+        'conseguir estrela estrelas',
+      ),
       heading3(NUMBERS_TITLE),
       el(
         'p',
@@ -101,6 +104,6 @@ export function qualitySection(): HTMLElement {
       ),
       el('div', { class: 'wk-estrelas' }, ...oddsBoxes),
     ),
-    paper(heading3(QUALITY.otherTitle, 'estrela'), table(QUALITY.otherHead, otherRows, { stack: true })),
+    paper(heading3(QUALITY.otherTitle, 'estrela'), table(QUALITY.otherHead, otherRows)),
   )
 }
