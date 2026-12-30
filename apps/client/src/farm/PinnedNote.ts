@@ -1,23 +1,39 @@
-import { DANILO_NOTE, type TheftLetter, type TheftLoss } from '@ff2/shared'
+import { DANILO_NOTE, type AwayNews, type TheftLetter } from '@ff2/shared'
 import Phaser from 'phaser'
 import { DANILO_NOTE_DEPTH, DANILO_NOTE_LOOK } from '../constants/danilo'
 import { BUTTON_FONT_KEY, ICONS_KEY } from '../constants/entry'
 import { DANILO_NOTE_SCENE } from '../constants/entryArt'
 import { BAG_SLOT, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
+import { LUCK_ICON, LUCK_NOTE_VERB } from '../constants/luck'
 import { THEFT_TEXT } from '../constants/theft'
 import { SaleSlip } from './SaleSlip'
 import type { SlipNote } from './slips'
 import { iconFrame } from '../ui/icons'
 import { wrapEvenly } from '../ui/wrapWords'
 
-/** Or what he saw while the owner was away: who took what from the plots (#191), one line each, in his own words. */
+/** Or what he saw while the owner was away, in his own words: who took what (#191), then who helped (#359), one line each. */
 export interface NoteLines {
   words: TheftLetter
-  lines: readonly TheftLoss[]
+  news: AwayNews
+}
+
+/** Who did what, with which thing and how many. */
+interface Doing {
+  name: string
+  verb: string
+  icon: string
+  qty: number
 }
 
 /** A part of one of the note's rows: a word or an icon. */
 type RowPart = Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText
+
+interface Row {
+  parts: readonly RowPart[]
+  height: number
+}
+
+const heightOf = (rows: readonly Row[]): number => rows.reduce((sum, { height }) => sum + height, 0)
 
 /** A letter pinned on the screen: Danilo's lines, or a sale's slip (his midnight payment, the stall's sales #765). */
 export class PinnedNote {
@@ -29,7 +45,7 @@ export class PinnedNote {
   private readonly trimmings: Phaser.GameObjects.Container
   private receipt: SaleSlip | undefined
   private readonly sale: Phaser.GameObjects.Container
-  /** The thefts' lines: the name in full ink, "levou" fainter, the crop's icon and its count. */
+  /** Who did what: the name in full ink, "levou" or "jogou" fainter, the thing's icon and its count. */
   private readonly lines: Phaser.GameObjects.Container
   private open = false
   /** The stamp is landing on a slip that is collected with this tap. */
@@ -86,7 +102,7 @@ export class PinnedNote {
     this.sale.removeAll(true)
     this.receipt = undefined
     this.letter.setVisible(!('slip' in content))
-    if ('lines' in content) this.fillThefts(content)
+    if ('news' in content) this.fillNews(content)
     else {
       this.receipt = new SaleSlip(this.scene, content.slip)
       const top = -this.receipt.halfHeight - 66
@@ -131,26 +147,39 @@ export class PinnedNote {
   }
 
   /**
-   * His words, then one row per theft, then his last word: the thief's name in full ink, "levou" in faded ink, the
-   * crop's icon and "x1" (critic r1). More than `maxLines` thefts end in "e mais N". The paper grows with what he wrote.
+   * His words, then one row per theft and one per friend who helped, then his last word. The paper grows with what he
+   * wrote.
    */
-  private fillThefts({ words, lines }: NoteLines): void {
-    const { maxLines, ink, titleHeight, scrawlHeight, letterGap, theftIcon, lineGap } = DANILO_NOTE_LOOK
-    const shown = lines.length > maxLines ? lines.slice(0, maxLines - 1) : lines
-    const rows = shown.map((note) => this.theftRow(note))
-    if (lines.length > shown.length) rows.push([this.inkText(THEFT_TEXT.noteMore(lines.length - shown.length), ink)])
+  private fillNews({ words, news }: NoteLines): void {
+    const { maxLines, maxFriends, titleHeight, scrawlHeight, letterGap } = DANILO_NOTE_LOOK
+    const thefts = news.losses.map(({ name, itemId, qty }) => ({ name, verb: THEFT_TEXT.noteVerb, icon: itemId, qty }))
+    const help = news.luck.map(({ name, qty }) => ({ name, verb: LUCK_NOTE_VERB, icon: LUCK_ICON, qty }))
+    const took = this.rowsOf(thefts, maxLines)
+    const helped = this.rowsOf(help, maxFriends)
+    const groupGap = took.length > 0 && helped.length > 0 ? DANILO_NOTE_LOOK.groupGap : 0
     const opening = this.paragraph(words.opening)
     const closing = this.paragraph(words.closing)
-    const list = rows.length * (theftIcon + lineGap)
+    const list = heightOf(took) + groupGap + heightOf(helped)
     const height = titleHeight + opening.height + list + closing.height + letterGap * 3 + scrawlHeight
     this.layPaper(height)
     this.lines.removeAll(true)
     let y = -Math.round(height / 2) + titleHeight + letterGap
     opening.setPosition(-Math.round(opening.width / 2), y)
     y += opening.height + letterGap
-    this.addRows(rows, y + Math.round(list / 2))
+    this.addRows(took, y)
+    this.addRows(helped, y + heightOf(took) + groupGap)
     closing.setPosition(-Math.round(closing.width / 2), y + list + letterGap)
     this.lines.add([opening, closing])
+  }
+
+  /** One row each; more than `most` of them end in "e mais N". */
+  private rowsOf(doings: readonly Doing[], most: number): Row[] {
+    const { theftIcon, lineGap, moreHeight, ink } = DANILO_NOTE_LOOK
+    const shown = doings.length > most ? doings.slice(0, most - 1) : doings
+    const rows: Row[] = shown.map((doing) => ({ parts: this.doingRow(doing), height: theftIcon + lineGap }))
+    const more = doings.length - shown.length
+    if (more > 0) rows.push({ parts: [this.inkText(THEFT_TEXT.noteMore(more), ink)], height: moreHeight })
+    return rows
   }
 
   /** What he says around the list, broken to the paper's width, its lines centred. */
@@ -159,21 +188,19 @@ export class PinnedNote {
     return words.setText(wrapEvenly(text, (line) => words.setText(line).width, DANILO_NOTE_LOOK.textWidth))
   }
 
-  /** Rows of parts centred one under another round `middle`. */
-  private addRows(rows: readonly (readonly RowPart[])[], middle: number): void {
-    const look = DANILO_NOTE_LOOK
-    const rowHeight = look.theftIcon + look.lineGap
-    let y = middle - Math.round(((rows.length - 1) * rowHeight) / 2)
-    for (const parts of rows) {
-      const gap = look.coinGap
+  /** Rows of parts centred one under another from `top` on. */
+  private addRows(rows: readonly Row[], top: number): void {
+    const gap = DANILO_NOTE_LOOK.coinGap
+    let y = top
+    for (const { parts, height } of rows) {
       const width = parts.reduce((sum, part) => sum + part.displayWidth, 0) + gap * (parts.length - 1)
       let x = -Math.round(width / 2)
       for (const part of parts) {
-        part.setOrigin(0, 0.5).setPosition(x, y)
+        part.setOrigin(0, 0.5).setPosition(x, y + Math.round(height / 2))
         x += Math.round(part.displayWidth) + gap
         this.lines.add(part)
       }
-      y += rowHeight
+      y += height
     }
   }
 
@@ -192,14 +219,14 @@ export class PinnedNote {
     this.trimmings.add([this.dogEar(halfW, halfH), this.pin(-halfH), title, this.scrawl(halfW, halfH)])
   }
 
-  /** A theft's row: the thief's name in full ink, "levou" in faded ink, the crop's icon and "x1" (critic r1). */
-  private theftRow(note: TheftLoss): RowPart[] {
+  /** The name in full ink, the verb in faded ink, the thing's icon and "x1" (critic r1). */
+  private doingRow(doing: Doing): RowPart[] {
     const look = DANILO_NOTE_LOOK
-    const name = this.inkText(note.name, look.ink)
-    const verb = this.inkText(THEFT_TEXT.noteVerb, look.fadedInk)
-    const icon = this.scene.add.image(0, 0, ICONS_KEY, iconFrame(this.scene, note.itemId))
+    const name = this.inkText(doing.name, look.ink)
+    const verb = this.inkText(doing.verb, look.fadedInk)
+    const icon = this.scene.add.image(0, 0, ICONS_KEY, iconFrame(this.scene, doing.icon))
     icon.setScale(look.theftIcon / icon.width)
-    const count = this.inkText(`x${note.qty}`, look.ink)
+    const count = this.inkText(`x${doing.qty}`, look.ink)
     const { textWidth, coinGap } = look
     const room = textWidth - icon.displayWidth - count.width - coinGap * 2
     if (name.width + coinGap + verb.width <= room) return [name, verb, icon, count]

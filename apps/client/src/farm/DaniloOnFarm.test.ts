@@ -58,3 +58,26 @@ it('keeps each line until it is tapped closed: the next line and the payout note
   danilo.update()
   expect(showNote).toHaveBeenCalledOnce()
 })
+
+it('tells on one note who took and who helped while the owner was away, and says when it was read', () => {
+  showNote.mockClear()
+  const readThefts = vi.fn()
+  const losses = [{ name: 'Bia', itemId: 'cenoura', qty: 2 }]
+  const luck = [{ name: 'Ana', qty: 3 }]
+  const parts = {
+    payout: () => null,
+    theftLines: () => losses,
+    luckLines: () => luck,
+    readThefts,
+  } as unknown as ConstructorParameters<typeof DaniloOnFarm>[2]
+  const danilo = new DaniloOnFarm({} as Phaser.Scene, { state: {} } as Room, parts)
+  danilo.allowNotes()
+  danilo.update()
+  expect(showNote).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ news: { losses, luck } }),
+    expect.any(Function),
+  )
+  expect(readThefts).not.toHaveBeenCalled()
+  showNote.mock.lastCall![1]()
+  expect(readThefts).toHaveBeenCalledOnce()
+})

@@ -76,7 +76,7 @@ export function createPlayerDoc({ id, look, farm, spawn, now }: NewPlayer): Play
       lostToday: { day: 0, count: 0 },
       robbed: [],
     },
-    luck: { thrown: {}, received: { day: 0, count: 0 } },
+    luck: { thrown: {}, received: { day: 0, count: 0 }, whileAway: [] },
     story: { chapter: START_STORY_CHAPTER, seen: [] },
     voiceMutes: [],
     mailbox: [],
