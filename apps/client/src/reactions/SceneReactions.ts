@@ -4,7 +4,12 @@ import Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { ACTION, FARMER_TARGET } from '../constants/interaction'
-import { FARMER_TAP_HALF_WIDTH, REACTION_ARC_OVER_HEAD_PX, REACTION_BUBBLES } from '../constants/reactions'
+import {
+  FARMER_TAP_HALF_WIDTH,
+  REACTION_ARC_OVER_HEAD_PX,
+  REACTION_BUBBLES,
+  REACTION_SOUND,
+} from '../constants/reactions'
 import type { Player } from '../entities/Player'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import type { ChosenAction, OwnFarmer } from '../interaction/Interactable'
@@ -39,6 +44,7 @@ export class SceneReactions {
     private readonly parts: SceneReactionsParts,
   ) {
     this.stickers = new Stickers(scene)
+    parts.audio().load(Object.values(REACTION_SOUND))
     const { interactions, others } = parts
     interactions.ownFarmer = (x, y) => this.under(x, y)
     others?.keepNamesOff(this.stickers)
@@ -101,7 +107,7 @@ export class SceneReactions {
     if (!sendIfOpen(room, FARM_MSG.react, { reaction } satisfies ReactRequest)) return
     const { sprite } = player
     this.stickers.show(OWN, reaction, () => ({ foot: sprite, head: player.headAboveFoot, isShown: sprite.visible }))
-    audio().play(SOUND.bubbles)
+    audio().play(REACTION_SOUND[reaction])
   }
 
   private showOther(others: RemoteFarmers, sessionId: string, reaction: ReactionId, loudness: number): void {
@@ -109,6 +115,6 @@ export class SceneReactions {
       const figure = others.figureOf(sessionId)
       return figure && !figure.gone ? { foot: figure.foot, head: figure.head, isShown: figure.isDressed } : undefined
     })
-    if (loudness > 0) this.parts.audio().play(SOUND.bubbles, undefined, loudness)
+    if (loudness > 0) this.parts.audio().play(REACTION_SOUND[reaction], undefined, loudness)
   }
 }

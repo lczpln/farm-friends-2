@@ -1,5 +1,6 @@
 import { atDensity, REACTION_MS, REACTIONS, type ReactionId } from '@ff2/shared'
 import type { BubbleOption } from '../interaction/Interactable'
+import { SOUND } from './audio'
 import { CHARACTER_KEY_PREFIX } from './character'
 import { BUBBLES_OVER_HEAD_PX } from './horses'
 import { ACTION } from './interaction'
@@ -7,6 +8,15 @@ import { ACTION } from './interaction'
 /** The animated stickers (tools/item-art/reacoes.ts): a tag for each reaction. */
 export const REACTION_SHEET = `${CHARACTER_KEY_PREFIX}reacoes`
 export const reactionTag = (id: ReactionId): string => `${id}-down`
+
+/** What each sticker is heard by, one's own and others'; it starts with the sticker and keeps its beat. */
+export const REACTION_SOUND: Readonly<Record<ReactionId, string>> = {
+  oi: SOUND.reactionOi,
+  valeu: SOUND.reactionValeu,
+  kkk: SOUND.reactionKkk,
+  eita: SOUND.reactionEita,
+  festa: SOUND.reactionFesta,
+}
 
 /** The arc over the player's own farmer. */
 export const REACTION_BUBBLES: readonly BubbleOption[] = REACTIONS.map(({ id, name }) => ({

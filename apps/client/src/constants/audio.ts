@@ -39,6 +39,11 @@ export const SOUND = {
   doorClose: 'porta_fechar',
   bobberSplash: 'boia_cai',
   bubbles: 'ui_bolha',
+  reactionOi: 'reacao_oi',
+  reactionValeu: 'reacao_valeu',
+  reactionKkk: 'reacao_kkk',
+  reactionEita: 'reacao_eita',
+  reactionFesta: 'reacao_festa',
   anaGreeting: 'ui_ana',
   tap: 'ui_toque',
   /** Clothes or their colour changed on the character screen: a muffled wooden tap. */

@@ -763,7 +763,8 @@ it was drawn by the same artist as that house.
   `BODY_DEED.react`, looks only; the server drops an unknown one or one sooner than `REACTION_MS`, the client's `ReactionPace` makes the next pick wait.
   Client `reactions/`: a new map makes a `SceneReactions` and asks its `choose` first of all. `Stickers` draws them over the light map, so
   never dark, and names keep off them. The arc and the rim follow a farmer who walks (`ActionBubbles.followFarmer`). The art is one sheet, `personagem_reacoes`, written by
-  `tools/item-art/reacoes.ts`, with an icon each: a new sticker is one more there and a line in `REACTIONS`.
+  `tools/item-art/reacoes.ts`, with an icon each: a new sticker is one more there, a line in `REACTIONS` and a sound of its
+  own that keeps its beat (`REACTION_SOUND`, `reacao_*`); everybody near hears it.
 - Eating (Lucas 2026-12-29): "Comer" closes the Bolsa at once and the farmer tosses the dish up, catches it, takes one bite and it is gone
   (`farm/MealTime` is the flow, `farm/EatenDish` the dish, cycle `comer`, numbers in `constants/meals.ts`); whoever is near sees it too
   (`BODY_DEED.eat`, `farm/othersMeals`). It works on every map, friends' farms and the mine too (Lucas: no restriction of place): where a
