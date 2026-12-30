@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.10.2" name="pecas" tilewidth="690" tileheight="732" tilecount="1098" columns="0" objectalignment="center">
+<tileset version="1.10" tiledversion="1.10.2" name="pecas" tilewidth="690" tileheight="732" tilecount="1099" columns="0" objectalignment="center">
  <grid orientation="orthogonal" width="1" height="1"/>
  <tile id="0">
   <properties>
@@ -9704,12 +9704,24 @@
  </tile>
  <tile id="1059">
   <properties>
+   <property name="piece" value="trofeu-de-pesca"/>
+   <property name="frame" value="trofeu-de-pesca"/>
+  </properties>
+  <image source="pecas/trofeu-de-pesca.png" width="70" height="106"/>
+  <objectgroup draworder="index">
+   <object id="1" name="pegada" x="35" y="53">
+    <polygon points="-0.29,-8.42 16.78,0.12 0,8.51 -17.07,-0.03"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="1060">
+  <properties>
    <property name="piece" value="tufo"/>
    <property name="frame" value="tufo"/>
   </properties>
   <image source="pecas/tufo.png" width="18" height="26"/>
  </tile>
- <tile id="1060">
+ <tile id="1061">
   <properties>
    <property name="piece" value="tufo"/>
    <property name="variant" value="P"/>
@@ -9717,7 +9729,7 @@
   </properties>
   <image source="pecas/tufo_p.png" width="10" height="18"/>
  </tile>
- <tile id="1061">
+ <tile id="1062">
   <properties>
    <property name="piece" value="tufo"/>
    <property name="variant" value="M"/>
@@ -9725,7 +9737,7 @@
   </properties>
   <image source="pecas/tufo.png" width="18" height="26"/>
  </tile>
- <tile id="1062">
+ <tile id="1063">
   <properties>
    <property name="piece" value="tufo"/>
    <property name="variant" value="G"/>
@@ -9733,7 +9745,7 @@
   </properties>
   <image source="pecas/tufo_g.png" width="24" height="34"/>
  </tile>
- <tile id="1063">
+ <tile id="1064">
   <properties>
    <property name="piece" value="tufo"/>
    <property name="variant" value="Capim"/>
@@ -9741,7 +9753,7 @@
   </properties>
   <image source="pecas/tufo_capim.png" width="14" height="28"/>
  </tile>
- <tile id="1064">
+ <tile id="1065">
   <properties>
    <property name="piece" value="tufo"/>
    <property name="variant" value="Flor"/>
@@ -9749,7 +9761,7 @@
   </properties>
   <image source="pecas/tufo_flor.png" width="18" height="26"/>
  </tile>
- <tile id="1065">
+ <tile id="1066">
   <properties>
    <property name="piece" value="tufo"/>
    <property name="variant" value="Ralo"/>
@@ -9757,14 +9769,14 @@
   </properties>
   <image source="pecas/tufo_ralo.png" width="14" height="18"/>
  </tile>
- <tile id="1066">
+ <tile id="1067">
   <properties>
    <property name="piece" value="vagem"/>
    <property name="frame" value="vagem"/>
   </properties>
   <image source="pecas/vagem.png" width="46" height="110"/>
  </tile>
- <tile id="1067">
+ <tile id="1068">
   <properties>
    <property name="piece" value="vagem"/>
    <property name="variant" value="Semente"/>
@@ -9772,7 +9784,7 @@
   </properties>
   <image source="pecas/abobora_semente.png" width="20" height="12"/>
  </tile>
- <tile id="1068">
+ <tile id="1069">
   <properties>
    <property name="piece" value="vagem"/>
    <property name="variant" value="Broto"/>
@@ -9780,7 +9792,7 @@
   </properties>
   <image source="pecas/abobrinha_broto.png" width="14" height="20"/>
  </tile>
- <tile id="1069">
+ <tile id="1070">
   <properties>
    <property name="piece" value="vagem"/>
    <property name="variant" value="Jovem"/>
@@ -9788,7 +9800,7 @@
   </properties>
   <image source="pecas/vagem_jovem.png" width="42" height="68"/>
  </tile>
- <tile id="1070">
+ <tile id="1071">
   <properties>
    <property name="piece" value="vagem"/>
    <property name="variant" value="Flor"/>
@@ -9796,7 +9808,7 @@
   </properties>
   <image source="pecas/vagem_flor.png" width="44" height="110"/>
  </tile>
- <tile id="1071">
+ <tile id="1072">
   <properties>
    <property name="piece" value="vagem"/>
    <property name="variant" value="Maduro"/>
@@ -9804,7 +9816,7 @@
   </properties>
   <image source="pecas/vagem.png" width="46" height="110"/>
  </tile>
- <tile id="1072">
+ <tile id="1073">
   <properties>
    <property name="piece" value="varal-de-roupas"/>
    <property name="frame" value="varal-de-roupas"/>
@@ -9816,7 +9828,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="1073">
+ <tile id="1074">
   <properties>
    <property name="piece" value="vaso-de-flor"/>
    <property name="frame" value="vaso-de-flor"/>
@@ -9828,7 +9840,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="1074">
+ <tile id="1075">
   <properties>
    <property name="piece" value="venda"/>
    <property name="frame" value="venda"/>
@@ -9840,7 +9852,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="1075">
+ <tile id="1076">
   <properties>
    <property name="piece" value="viola-caipira"/>
    <property name="frame" value="viola-caipira"/>
@@ -9852,28 +9864,28 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="1076">
+ <tile id="1077">
   <properties>
    <property name="piece" value="viveiro-passaro-bicando"/>
    <property name="frame" value="viveiro-passaro-bicando"/>
   </properties>
   <image source="pecas/viveiro-passaro-bicando.png" width="20" height="24"/>
  </tile>
- <tile id="1077">
+ <tile id="1078">
   <properties>
    <property name="piece" value="viveiro-passaro-pousado"/>
    <property name="frame" value="viveiro-passaro-pousado"/>
   </properties>
   <image source="pecas/viveiro-passaro-pousado.png" width="20" height="24"/>
  </tile>
- <tile id="1078">
+ <tile id="1079">
   <properties>
    <property name="piece" value="viveiro-passaro-saltando"/>
    <property name="frame" value="viveiro-passaro-saltando"/>
   </properties>
   <image source="pecas/viveiro-passaro-saltando.png" width="20" height="28"/>
  </tile>
- <tile id="1079">
+ <tile id="1080">
   <properties>
    <property name="piece" value="viveiro"/>
    <property name="frame" value="viveiro"/>
@@ -9885,7 +9897,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="1080">
+ <tile id="1081">
   <properties>
    <property name="piece" value="viveiro"/>
    <property name="variant" value="Quebrada"/>
@@ -9898,7 +9910,7 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="1081">
+ <tile id="1082">
   <properties>
    <property name="piece" value="viveiro"/>
    <property name="variant" value="Consertado"/>
@@ -9911,112 +9923,112 @@
    </object>
   </objectgroup>
  </tile>
- <tile id="1082">
+ <tile id="1083">
   <properties>
    <property name="piece" value="zona-mina-agulhas-baixas"/>
    <property name="frame" value="zona-mina-agulhas-baixas"/>
   </properties>
   <image source="pecas/zona-mina-agulhas-baixas.png" width="30" height="50"/>
  </tile>
- <tile id="1083">
+ <tile id="1084">
   <properties>
    <property name="piece" value="zona-mina-agulhas"/>
    <property name="frame" value="zona-mina-agulhas"/>
   </properties>
   <image source="pecas/zona-mina-agulhas.png" width="48" height="78"/>
  </tile>
- <tile id="1084">
+ <tile id="1085">
   <properties>
    <property name="piece" value="zona-mina-ametista-baixo"/>
    <property name="frame" value="zona-mina-ametista-baixo"/>
   </properties>
   <image source="pecas/zona-mina-ametista-baixo.png" width="32" height="46"/>
  </tile>
- <tile id="1085">
+ <tile id="1086">
   <properties>
    <property name="piece" value="zona-mina-ametista"/>
    <property name="frame" value="zona-mina-ametista"/>
   </properties>
   <image source="pecas/zona-mina-ametista.png" width="50" height="88"/>
  </tile>
- <tile id="1086">
+ <tile id="1087">
   <properties>
    <property name="piece" value="zona-mina-cacamba-frente"/>
    <property name="frame" value="zona-mina-cacamba-frente"/>
   </properties>
   <image source="pecas/zona-mina-cacamba-frente.png" width="78" height="82"/>
  </tile>
- <tile id="1087">
+ <tile id="1088">
   <properties>
    <property name="piece" value="zona-mina-crista"/>
    <property name="frame" value="zona-mina-crista"/>
   </properties>
   <image source="pecas/zona-mina-crista.png" width="118" height="250"/>
  </tile>
- <tile id="1088">
+ <tile id="1089">
   <properties>
    <property name="piece" value="zona-mina-diamante-baixo"/>
    <property name="frame" value="zona-mina-diamante-baixo"/>
   </properties>
   <image source="pecas/zona-mina-diamante-baixo.png" width="32" height="46"/>
  </tile>
- <tile id="1089">
+ <tile id="1090">
   <properties>
    <property name="piece" value="zona-mina-diamante"/>
    <property name="frame" value="zona-mina-diamante"/>
   </properties>
   <image source="pecas/zona-mina-diamante.png" width="50" height="88"/>
  </tile>
- <tile id="1090">
+ <tile id="1091">
   <properties>
    <property name="piece" value="zona-mina-lajes"/>
    <property name="frame" value="zona-mina-lajes"/>
   </properties>
   <image source="pecas/zona-mina-lajes.png" width="108" height="206"/>
  </tile>
- <tile id="1091">
+ <tile id="1092">
   <properties>
    <property name="piece" value="zona-mina-topazio-baixo"/>
    <property name="frame" value="zona-mina-topazio-baixo"/>
   </properties>
   <image source="pecas/zona-mina-topazio-baixo.png" width="32" height="46"/>
  </tile>
- <tile id="1092">
+ <tile id="1093">
   <properties>
    <property name="piece" value="zona-mina-topazio"/>
    <property name="frame" value="zona-mina-topazio"/>
   </properties>
   <image source="pecas/zona-mina-topazio.png" width="50" height="88"/>
  </tile>
- <tile id="1093">
+ <tile id="1094">
   <properties>
    <property name="piece" value="zona-mina-trilhos"/>
    <property name="frame" value="zona-mina-trilhos"/>
   </properties>
   <image source="pecas/zona-mina-trilhos.png" width="90" height="54"/>
  </tile>
- <tile id="1094">
+ <tile id="1095">
   <properties>
    <property name="piece" value="zona-sitio-argila"/>
    <property name="frame" value="zona-sitio-argila"/>
   </properties>
   <image source="pecas/zona-sitio-argila.png" width="28" height="42"/>
  </tile>
- <tile id="1095">
+ <tile id="1096">
   <properties>
    <property name="piece" value="zona-sitio-cogumelo"/>
    <property name="frame" value="zona-sitio-cogumelo"/>
   </properties>
   <image source="pecas/zona-sitio-cogumelo.png" width="28" height="40"/>
  </tile>
- <tile id="1096">
+ <tile id="1097">
   <properties>
    <property name="piece" value="zona-sitio-pequi"/>
    <property name="frame" value="zona-sitio-pequi"/>
   </properties>
   <image source="pecas/zona-sitio-pequi.png" width="24" height="40"/>
  </tile>
- <tile id="1097">
+ <tile id="1098">
   <properties>
    <property name="piece" value="zona-sitio-pinhao"/>
    <property name="frame" value="zona-sitio-pinhao"/>

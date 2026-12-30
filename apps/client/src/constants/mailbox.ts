@@ -58,6 +58,8 @@ export const LETTER_LOOK = {
     /** The one margin of the envelope: head, rows and planks all start and end this far from the paper's edge. */
     margin: atDensity(9),
     y: 50,
+    /** Under the one line a trophy's letter has past the fold, level with the text's left edge, off the seal (#930). */
+    underText: { x: -41, y: 67 },
     width: 154,
     height: 36,
     edge: 8,

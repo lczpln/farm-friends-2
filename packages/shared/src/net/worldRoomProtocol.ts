@@ -93,6 +93,10 @@ export const VILLAGE_MSG = {
   talk: 'npc-talk',
   /** server -> client: what they said, or why not. */
   said: 'npc-said',
+  /** client -> server: ask Ana, beside her, how the week's championship goes (#930). */
+  askChampionship: 'ask-championship',
+  /** server -> client: `ChampionshipReply`, or null when none is on. */
+  championship: 'championship',
   /** client -> server: sell stacks on the spot at Tia Lurdinha's stall (50% of Danilo's price). */
   stallSell: 'stall-sell',
   orderFishingGear: 'order-fishing-gear',

@@ -4,6 +4,8 @@ import {
   FOREST_RANKING_DOC_KEY,
   upgradeForestDoc,
   upgradeForestRankingDoc,
+  CHAMPIONSHIP_DOC_KEY,
+  upgradeChampionshipDoc,
   MINE_DOC_KEY,
   upgradeMineDoc,
   upgradeVillageDoc,
@@ -47,6 +49,7 @@ import { PushService } from './push/PushService'
 import { startFlushLoop } from './store/flushLoop'
 import { GameStore } from './store/GameStore'
 import { createPostgresPersistence } from './store/postgresPersistence'
+import { FishingChampionship } from './social/FishingChampionship'
 import { FriendService } from './social/FriendService'
 import { TrailService } from './social/TrailService'
 import { GiftService } from './social/GiftService'
@@ -85,6 +88,7 @@ export async function startGameServer(
       [FOREST_DOC_KEY]: upgradeForestDoc,
       [FOREST_RANKING_DOC_KEY]: upgradeForestRankingDoc,
       [MINE_DOC_KEY]: upgradeMineDoc,
+      [CHAMPIONSHIP_DOC_KEY]: upgradeChampionshipDoc,
     }),
   )
   await store.hydrate()
@@ -137,8 +141,11 @@ export async function startGameServer(
   // Now too: the server may have been down as somebody's horse should have gone home.
   const horsesGoHome = { check: async () => parkedHorsesOf(store).sendHome(clock.now()) }
   await horsesGoHome.check()
+  const championship = new FishingChampionship({ store, notices, now: clock.now, random: Math.random })
+  championship.turn()
   const awayTimer = startAwayChecks(
-    [horsesGoHome, mailPush, buildPush, harvestPush, cookingPush].filter((check) => check !== undefined),
+    // The championship before the mail: its letters come in the same round.
+    [horsesGoHome, championship, mailPush, buildPush, harvestPush, cookingPush].filter((check) => check !== undefined),
     onError,
   )
   const onGiftLeft = mailPush && ((id: string) => void mailPush.giftLeft(id))
@@ -161,6 +168,7 @@ export async function startGameServer(
     notices,
     weather,
     push,
+    championship,
     buildTrailMap: await loadTrailMapBuilder(),
   })
   registerFarmRoomRoute(http, {

@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { FISH, RIVER_NAME, RIVER_SPOT, spotOf } from '@ff2/shared'
-import { cameraSettled, goThroughGate, openGame, readyAfterWalk, sceneIs, startingAt, walkTo } from './game'
+import { cameraSettled, FISH_SIZE, goThroughGate, openGame, readyAfterWalk, sceneIs, startingAt, walkTo } from './game'
 import { signUp, test } from './online'
 
 /** The bridge at the farm's top edge (tools/make-farm-map.ts): a step before it and its door's end. */
@@ -43,7 +43,7 @@ test('online: over the repaired bridge to the Rio da estrada, where a catch show
     // The rod stays in hand for the next cast, as at home (Lucas 2026-12-30).
     await lu.waitForFunction(() => window.__ff2world!.riverFishing()!.rodHeld)
   }
-  expect(landed).toMatch(/, \d+ cm$/)
+  expect(landed).toMatch(FISH_SIZE)
   expect(FISH.some((fish) => fish.spots[RIVER_SPOT] && landed!.startsWith(`${fish.name},`))).toBe(true)
   await fightSeenByBia
   expect(await (await seenByBia).jsonValue()).toBe(landed)

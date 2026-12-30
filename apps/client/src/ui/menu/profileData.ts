@@ -1,4 +1,4 @@
-import { FISH, fishItemId, type PlayerDoc } from '@ff2/shared'
+import { cmWords, FISH, fishItemId, type PlayerDoc } from '@ff2/shared'
 import { FORGE_TEXT } from '../../constants/forge'
 import { toolTierIcon } from '../../constants/wilds'
 
@@ -33,7 +33,7 @@ export function albumLines(fishing: Pick<PlayerDoc['fishing'], 'album'>, witness
       {
         icon: fishItemId(fish),
         name: fish.name,
-        detail: caught ? caught + 'x  Maior ' + bestCm + ' cm' : 'Avistado',
+        detail: caught ? caught + 'x  Maior ' + cmWords(bestCm) : 'Avistado',
         stars: caught ? bestQuality : 0,
         ...(witnessed && caught >= 1 && fish.id === 'pintado' ? { paw: true } : {}),
       },

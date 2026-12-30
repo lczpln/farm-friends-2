@@ -71,15 +71,16 @@ export class BubbleCaptionTag {
     const rowWidth = symbolWidth + this.label.width
     const width = Math.max(rowWidth + stars * 10, caption.lead ? this.lead.width : 0) + padX * 2
     const height = leadHeight + lineHeight + padY * 2
-    const left = -Math.round(width / 2)
+    const shift = caption.shift ?? 0
+    const left = shift - Math.round(width / 2)
     const top = caption.above ? -BUBBLE_RADIUS - gap - height : BUBBLE_RADIUS + gap
     this.tag.place(left, top, width, height)
     const middle = top + padY + leadHeight + Math.round(lineHeight / 2)
     this.stars.forEach((star, index) =>
-      star.setVisible(index < stars).setPosition((index - (stars - 1) / 2) * 10, middle),
+      star.setVisible(index < stars).setPosition(shift + (index - (stars - 1) / 2) * 10, middle),
     )
-    const rowLeft = caption.lead ? -Math.round(rowWidth / 2) : left + padX
-    this.lead.setPosition(-Math.round(this.lead.width / 2), top + padY)
+    const rowLeft = caption.lead ? shift - Math.round(rowWidth / 2) : left + padX
+    this.lead.setPosition(shift - Math.round(this.lead.width / 2), top + padY)
     this.symbol.setPosition(rowLeft, middle)
     this.label.setPosition(rowLeft + symbolWidth, middle - Math.round(this.label.height / 2))
     return { width, rise: Math.max(0, -top) }

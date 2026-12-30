@@ -1,4 +1,5 @@
 import {
+  championshipNews,
   BRAZIL_UTC_OFFSET_MS,
   LETTER_NEWS,
   letterNews,
@@ -29,13 +30,18 @@ export function senderName(letter: Pick<Letter, 'from'>): string {
   return isVillageNpcId(letter.from) ? VILLAGE_NPCS[letter.from].name : letter.from
 }
 
+/** Whether its stamp says something was taken out of it, rather than that it was read. */
+export function isCollected(entry: MailEntry): boolean {
+  return entry.kind === 'gift' || !!entry.attachments
+}
+
 /** Opening a parcel does not collect it. Its final pickup has its own date, unlike a gift. */
 export function mailStamp(entry: MailEntry) {
-  const at = entry.kind === 'order' ? entry.claimedAt : entry.readAt
+  const at = 'attachments' in entry && entry.attachments ? entry.claimedAt : entry.readAt
   if (at == null) return undefined
   const date = letterDate(at)
-  if (entry.kind === 'unlock') return { short: LETTER_TEXT.read, full: LETTER_TEXT.readStamp(date) }
-  return entry.kind === 'order'
+  if (!isCollected(entry)) return { short: LETTER_TEXT.read, full: LETTER_TEXT.readStamp(date) }
+  return entry.kind !== 'gift'
     ? { short: LETTER_TEXT.taken, full: LETTER_TEXT.takenOn(date) }
     : { short: LETTER_TEXT.collected, full: LETTER_TEXT.stamp(date) }
 }
@@ -67,6 +73,11 @@ export function letterWords(letter: LetterNews, playerName: string | undefined, 
   if (letter.from === VILLAGE_NPC.patricia)
     return { lines: [LETTER_NEWS.sneeze, letterNews(letter)], signature: senderName(letter) }
   const greeting = playerName ? LETTER_TEXT.greeting.replace('{nome}', playerName) : LETTER_TEXT.greetingNoName
+  if (letter.championship)
+    return {
+      lines: [greeting, ...championshipNews(letter.championship, !!letter.attachments)],
+      signature: senderName(letter),
+    }
   const uncle = letter.from === VILLAGE_NPC.cedinho
   const lines = [
     uncle ? LETTER_TEXT.uncle.replace('{sobrinho}', NEPHEW_WORD[body]) : greeting,

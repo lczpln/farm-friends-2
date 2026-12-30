@@ -98,6 +98,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     this,
     () => this.map,
     () => this.deps.now(),
+    (client, caught) => this.countCatch(client, caught),
   )
 
   override onCreate(): void {

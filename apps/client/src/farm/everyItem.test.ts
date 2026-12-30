@@ -2,6 +2,7 @@ import {
   BAITS,
   baitItemId,
   CATCH_PRIZES,
+  CHAMPIONSHIP_TROPHY,
   catalogueItems,
   DECORATION,
   FORGE_CRAFTS,
@@ -17,6 +18,7 @@ const GIVEN = [
   ...FORGE_CRAFTS.map(({ itemId }) => itemId),
   ...FORGE_CRAFTS.flatMap(({ materials }) => materials.map(({ itemId }) => itemId)),
   ...CATCH_PRIZES.map(({ itemId }) => itemId),
+  CHAMPIONSHIP_TROPHY,
   ...BAITS.filter(({ price }) => price > 0).map(baitItemId),
   ...DECORATION.map(({ id }) => id),
 ]

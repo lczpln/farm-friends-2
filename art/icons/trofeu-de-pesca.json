@@ -1,0 +1,63 @@
+{
+ "id": "trofeu-de-pesca",
+ "label": "Troféu de pesca",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "H": "@milho+2",
+   "A": "@milho+1",
+   "B": "@milho",
+   "C": "@milho-1",
+   "D": "@milho-2",
+   "N": "@laranja+1",
+   "L": "@laranja",
+   "M": "@laranja-1",
+   "F": "@laranja-1",
+   "P": "@palha+1",
+   "E": "@contorno",
+   "w": "@agua",
+   "S": "@agua+2",
+   "V": "@madeira-escura+1",
+   "W": "@madeira-escura",
+   "X": "@madeira-escura-1"
+  },
+  "rows": [
+   "................................",
+   "....................NNNN........",
+   ".................NNNNLLLLF......",
+   ".F.............NNNLLLLLLLLF.....",
+   ".FF..FF......FNNLLLLEELLLLL.....",
+   ".FFF.FFF....FFNNLLLLEELLLEE.....",
+   "..FFFFF....FFNNLLLLMLLLLPP......",
+   "...FFFF...FFFNNLLLLMLLLPPP......",
+   "....FFFF...NNLLMLLMLLPPPP.......",
+   ".....FFF..NNLLMMMLLPPPPP........",
+   "......SwwNNLLLMMLLPPPPwwS.......",
+   ".....SwwwLLLLLPPPPPPwwwwH.......",
+   "..BBB.HSwwwwLPPPPPwwwwHH.BBB....",
+   ".B...BHAHHSwwwwwwwHHHACCB...C...",
+   ".B....BAAAAHHHHHHHAACCCC....C...",
+   ".B.....AAABBBBBBBBBCCCC.....C...",
+   "..B....AAABBBBBBBBBCCCD....C....",
+   "...BB..AAABBBBBBBBBCCCD..CC.....",
+   ".....BBBAABBBBBBBBBCCDCCC.......",
+   "........AAABBBBBBBCCCD..........",
+   "..........AABBBBCCCD............",
+   "............AABCCD..............",
+   "..............ABD...............",
+   "............AAABCCD.............",
+   "..........AAABBBBCCCD...........",
+   "........VVHAABBBBCCCDWX.........",
+   "......VVVVVVBBBBCCDWWWWXX.......",
+   ".....WVVVVVVVVVWWWWWWWWXXX......",
+   ".......WWDBWVVVWWWDDWXX.........",
+   ".........WWWWWVWWWXXX...........",
+   "...........WWWVWXX..............",
+   "................................"
+  ]
+ }
+}

@@ -276,6 +276,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this,
     () => this.map,
     () => this.deps.now(),
+    (client, caught) => this.countCatch(client, caught),
   )
   /** Visiting friends taking from ripe plots (#191). */
   private readonly thefts = new FarmThefts({
@@ -1501,6 +1502,8 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   /** Start a pending round once, whichever clock gets to midnight first. */
   private ensureRound(): boolean {
     if (this.danilo?.active) return true
+    // On a Monday Ana's championship letter must be there before he starts.
+    this.deps.championship?.turn()
     const stops = this.dueStops()
     if (this.danilo && stops.length > 0) {
       this.daniloBringsLetters = stops.some((stop) => stop.kind === 'mailbox')

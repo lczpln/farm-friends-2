@@ -118,7 +118,7 @@ export const STALL_TEXT = {
 
 /** Actions besides walking. Leave space between Ana's two captions. */
 export const NPC_ACTIONS: Partial<Record<VillageNpcId, readonly ActionId[]>> = {
-  ana: [ACTION.tip, ACTION.talk, ACTION.fishingShop],
+  ana: [ACTION.tip, ACTION.talk, ACTION.championship, ACTION.fishingShop],
   patricia: [ACTION.talk, ACTION.animalShop],
   lurdinha: [ACTION.talk, ACTION.stallSell, ACTION.stallSeeds],
   cida: [ACTION.talk, ACTION.forge],

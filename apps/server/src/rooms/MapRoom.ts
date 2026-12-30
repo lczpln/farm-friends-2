@@ -21,6 +21,7 @@ import {
   stableHorse,
   TRAVEL_MSG,
   vec2,
+  type CatchResult,
   type CorrectMessage,
   type Deed,
   type DeedNotice,
@@ -40,6 +41,7 @@ import {
   type TravelReply,
   type Vec2,
 } from '@ff2/shared'
+import type { FishingChampionship } from '../social/FishingChampionship'
 import type { PlayerNotices } from '../social/PlayerNotices'
 import type { GameStore } from '../store/GameStore'
 import type { VoicePairs } from '../voice/VoicePairs'
@@ -96,6 +98,8 @@ export interface MapRoomDeps {
   now: () => number
   /** Where the server tells a player something wherever they play (a friend request). */
   notices: PlayerNotices
+  /** Ana's weekly fishing championship (#930); tests of other things leave it out. */
+  championship?: FishingChampionship
 }
 
 /**
@@ -417,6 +421,11 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
   }
 
   // --- What farmers do ------------------------------------------------------------------------------------------------
+
+  /** A fish landed on any map counts for Ana's championship (#930). */
+  protected countCatch({ userData }: SeatClient, caught: CatchResult): void {
+    if (userData) this.deps.championship?.record(userData.auth, caught)
+  }
 
   /**
    * Everyone else in the same area sees what this player just did (Lucas 2026-12-26). A room calls it for every action

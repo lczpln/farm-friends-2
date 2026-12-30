@@ -1,8 +1,8 @@
 /** "Pesca": the fish, rods, spots and baits, from the fishing catalogue. */
-import { VILLAGE_OPEN_MINUTE } from '@ff2/shared'
+import { CHAMPIONSHIP, CHAMPIONSHIP_TROPHY, VILLAGE_OPEN_MINUTE } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { hourOf, number, percent, reis, unbroken } from '../format'
-import { GUIDE_SECTION, RARES } from '../guideTexts'
+import { CHAMPIONSHIP_GUIDE, GUIDE_SECTION, RARES } from '../guideTexts'
 import { ANCHOR, PRICED_GROUP, itemId } from '../itemLinks'
 import { baitRows, fishRows, fishingFacts, rodRows, spotRows } from '../model/fishing'
 import { FISHING, SALE, SECTION_TEXT } from '../texts'
@@ -47,6 +47,7 @@ export function fishingSection(): HTMLElement {
         chip(SECTION_TEXT.pesca.icon, FISHING.fishTitle, PRICED_GROUP.fish),
         chip('mapa', FISHING.spotsTitle),
         chip('ferramenta-vara', FISHING.rodsTitle, ANCHOR.rods),
+        chip(CHAMPIONSHIP_TROPHY, CHAMPIONSHIP_GUIDE.title, ANCHOR.championship),
       ),
       heading3(FISHING.howTitle, 'fisgada'),
       bullets([
@@ -79,6 +80,23 @@ export function fishingSection(): HTMLElement {
       note(FISHING.bait),
       table(FISHING.baitsHead, baits, { stack: true, about: baitRows().map((bait) => bait.icon) }),
       bullets([FISHING.larvae(facts.larvae, facts.gatherEnergy)], FISHING.larvaeSearch),
+    ),
+    paper(
+      heading3(CHAMPIONSHIP_GUIDE.title, CHAMPIONSHIP_TROPHY, ANCHOR.championship),
+      bullets(
+        [
+          CHAMPIONSHIP_GUIDE.week,
+          CHAMPIONSHIP_GUIDE.count,
+          CHAMPIONSHIP_GUIDE.after,
+          CHAMPIONSHIP_GUIDE.see(number(CHAMPIONSHIP.shownRows)),
+          CHAMPIONSHIP_GUIDE.lead,
+          CHAMPIONSHIP_GUIDE.prize,
+          CHAMPIONSHIP_GUIDE.trophy,
+          CHAMPIONSHIP_GUIDE.nobody,
+          CHAMPIONSHIP_GUIDE.start,
+        ],
+        CHAMPIONSHIP_GUIDE.search,
+      ),
     ),
     paper(
       heading3(FISHING.fishTitle, SECTION_TEXT.pesca.icon, PRICED_GROUP.fish),

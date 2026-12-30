@@ -2,6 +2,7 @@ import { ORCHARD } from '@ff2/shared'
 import { FENCE_TARGET } from './fence'
 import {
   atDensity,
+  CHAMPIONSHIP_TROPHY,
   FARM_PIECE,
   YARD_TOUCH_DECORATIONS,
   MINE_CART_PIECE,
@@ -58,6 +59,8 @@ export const ACTION = {
   acupuncture: 'acupuncture',
   tip: 'tip',
   forecast: 'forecast',
+  /** Ana's fishing championship (#930): her trophy bubble, with no caption (Lucas). */
+  championship: 'championship',
   fishingShop: 'fishing-shop',
   /** Sell harvests on the spot at Tia Lurdinha's stall. */
   stallSell: 'stall-sell',
@@ -269,6 +272,7 @@ export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   acupuncture: 'Acupuntura',
   tip: 'Dica',
   forecast: 'Como vai o tempo?',
+  championship: 'Campeonato',
   'fishing-shop': 'Loja',
   'stall-sell': 'Vender',
   'animal-shop': 'Comprar',
@@ -361,6 +365,7 @@ export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   acupuncture: 'acupuntura',
   tip: 'ferramenta-vara',
   forecast: 'nublado-dia',
+  championship: CHAMPIONSHIP_TROPHY,
   'fishing-shop': 'moeda',
   'stall-sell': 'moeda',
   'animal-shop': 'moeda',

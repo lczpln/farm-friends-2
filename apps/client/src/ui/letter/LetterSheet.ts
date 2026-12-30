@@ -1,4 +1,13 @@
-import { letterNews, type CharacterBody, type Letter, type MailEntry, type GiftMail, type ReadMail } from '@ff2/shared'
+import {
+  fishItemId,
+  fishOf,
+  letterNews,
+  type CharacterBody,
+  type Letter,
+  type MailEntry,
+  type GiftMail,
+  type ReadMail,
+} from '@ff2/shared'
 import Phaser from 'phaser'
 import {
   BUTTON_FONT_KEY,
@@ -30,7 +39,16 @@ import { FlyingIcons } from '../kit/FlyingIcons'
 import { parcelFlights, flyParcel, type ParcelFlight } from './parcelFlights'
 import { MailHistory } from './MailHistory'
 import { addIcon, iconFrame } from '../icons'
-import { cutToWidth, letterDate, letterPages, letterWords, mailStamp, parcelLook, senderName } from './letterText'
+import {
+  cutToWidth,
+  isCollected,
+  letterDate,
+  letterPages,
+  letterWords,
+  mailStamp,
+  parcelLook,
+  senderName,
+} from './letterText'
 import { npcHead } from './npcHead'
 import { fontMetrics } from '../atelierFont'
 import { centreInkOn, inkBox } from '../textInk'
@@ -87,7 +105,7 @@ export class LetterSheet {
   claimCentre() {
     if (this.collecting || !this.open || !this.claimButton?.active || this.sheet.scaleY !== 1) return null
     const { x, y } = this.sheet
-    return { x, y: y + this.claimButton.y }
+    return { x: x + this.claimButton.x, y: y + this.claimButton.y }
   }
   private open = false
   private onClosed: (() => void) | undefined
@@ -312,7 +330,7 @@ export class LetterSheet {
       .bitmapText(headX + Math.round(frame.width / 2) + look.gap, headY, LABEL_FONT_KEY, greeting)
       .setOrigin(0, 0.5)
     fitWidth(hello, left + width - margin - hello.x)
-    if (letter.kind === 'unlock') {
+    if (!isCollected(letter)) {
       const stamp = mailStamp(letter)
       if (stamp) {
         const { greetingY, x, y, scale } = look.list.readStamp
@@ -344,13 +362,14 @@ export class LetterSheet {
   }
 
   private addParcel(letter: Letter): void {
-    const { y, width, height } = LETTER_LOOK.parcel
+    const { underText, width, height } = LETTER_LOOK.parcel
+    const { x, y } = letter.championship ? underText : { x: 0, y: LETTER_LOOK.parcel.y }
     const stamp = mailStamp(letter)
     if (stamp) {
-      this.stamp(stamp.full, 0, y, 1)
+      this.stamp(stamp.full, x, y, 1)
       return
     }
-    this.addClaimButton(letter, 0, y, width, height, LETTER_TEXT.claim)
+    this.addClaimButton(letter, x, y, width, height, LETTER_TEXT.claim)
   }
 
   private fillOrder(
@@ -590,7 +609,7 @@ export class LetterSheet {
     return step
   }
 
-  /** The seal at (x, y) with one icon per unlock, side by side (none when the letter unlocks nothing). */
+  /** The seal at (x, y) with one icon per unlock, side by side, or the championship's fish of the week (#930). */
   private addSeal(letter: Letter, x: number, y: number): Phaser.GameObjects.Image {
     const icons = letter.unlocks.slice(0, LETTER_ART.maxSealIcons)
     const step = LETTER_LOOK.sealIconStep
@@ -598,6 +617,8 @@ export class LetterSheet {
     if (icons.length > 1) x -= ((icons.length - 1) * step) / 2
     const seal = this.scene.add.image(x, y, letterSealScene(Math.max(1, icons.length)))
     this.content.add(seal)
+    if (letter.championship && !letter.attachments)
+      this.content.add(addIcon(this.scene, x, y, fishItemId(fishOf(letter.championship.fishId)!)))
     const first = x - ((icons.length - 1) * step) / 2
     icons.forEach((unlock, i) => {
       const iconX = Math.round(first + i * step)
@@ -842,7 +863,7 @@ export class LetterSheet {
     const stamp = mailStamp(entry)
     if (!stamp) return 0
     const { readInset, inset: collectedInset, scale } = LETTER_LOOK.list.rowStamp
-    const inset = entry.kind === 'unlock' ? readInset : collectedInset
+    const inset = isCollected(entry) ? collectedInset : readInset
     this.stamp(stamp.short, this.box.width / 2 - LETTER_LOOK.padding - inset, y, scale)
     return 2 * inset
   }

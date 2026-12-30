@@ -26,6 +26,7 @@ import type { Vec2 } from '../iso/vector'
 import type { GrowthHour } from '../seasons/weatherGrowth'
 import type { InteriorId, MapId } from '../maps/mapIds'
 import type { TourStep } from '../tour/firstDayTour'
+import type { ChampionshipNews, PendingChampionshipLetter } from '../mail/championshipLetter'
 import type { LetterKind, UnlockId } from '../mail/letters'
 import type { TheftScene } from '../village/theftLetters'
 import type { VillageNpcId } from '../village/villageNpcs'
@@ -724,9 +725,11 @@ export interface Letter {
   /** The NPC who wrote it (their head and name come from the NPC table). */
   from: VillageNpcId
   kind: LetterKind
-  /** What was ordered from them on one day, including what was already claimed. */
+  /** What was ordered from them on one day (or the trophy won), including what was already claimed. */
   attachments?: Parcel[]
   claimedAt?: EpochMs
+  /** Ana's championship letter (#930): what it tells. */
+  championship?: ChampionshipNews
   /** What the seal shows, one icon per unlock (up to LETTER_SEAL_MAX_ICONS). */
   unlocks: UnlockId[]
   receivedAt: EpochMs
@@ -760,6 +763,8 @@ export interface FishingOrder {
 }
 
 export interface FishingState {
+  /** Ana's championship letters on their way (#930); absent when none is. */
+  championshipMail?: PendingChampionshipLetter[]
   orders: FishingOrder[]
   /** Equipped bait item. Older saves and fishing without bait omit this. */
   bait?: string

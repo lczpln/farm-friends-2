@@ -1,10 +1,13 @@
 import { HORSE_ID, type HorseId } from '../constants/horses'
 import type { ForgeTool } from '../constants/tools'
+import { fishOf } from '../fishing/catalogue'
+import { cmWords } from '../fishing/fishLength'
 import { horseSheet } from '../horses/horses'
 import { itemName } from '../items'
 import type { Letter, Parcel } from '../player/PlayerDoc'
 import { forgedToolName } from '../village/toolNames'
 import { VILLAGE_NPC } from '../village/villageNpcs'
+import type { ChampionshipNews } from './championshipLetter'
 import { TOOL_LETTERS, UNLOCK, type BuildingUnlock, type UnlockId } from './letters'
 
 /** The words of a letter's news (pt-BR), the same on its paper and in the phone's notification. */
@@ -23,6 +26,18 @@ export const LETTER_NEWS = {
   horses: 'Iiirrrí! Tem {lista} te esperando no estábulo, do lado do coreto, bicho!',
   /** Only a clue: neither the place nor its hours (Lucas 2026-12-29). */
   brejo: 'A água do rio baixou e apareceram umas pedras. Os sapos foram todos pra lá. Onde será que vai dar?',
+  championship: {
+    first: 'Toda segunda tem campeonato de pesca! O maior peixe ganha um troféu.',
+    youWon: (fish: string) => `${fish} ganhou o campeonato!`,
+    youTied: (fish: string) => `${fish} empatou em primeiro!`,
+    won: (name: string, fish: string) => `${name} ganhou o campeonato, com ${fish}.`,
+    tied: (names: string, fish: string) => `${names} empataram, com ${fish}.`,
+    more: (n: number) => `mais ${n}`,
+    nobody: (fish: string) => `Ninguém pegou ${fish} na semana passada.`,
+    nextOfFirst: (fish: string) => `Começa com ${fish}!`,
+    /** Beside the trophy there is room for one line. */
+    next: (fish: string) => `Agora é ${fish}!`,
+  },
   and: ' e ',
   plainLine: 'Uma carta pra você.',
 } as const
@@ -96,10 +111,37 @@ export function joinNews(parts: readonly string[]): string {
   return `${parts.slice(0, -1).join(', ')}${LETTER_NEWS.and}${parts.at(-1)}`
 }
 
-export type LetterNews = Pick<Letter, 'from' | 'unlocks' | 'attachments'>
+export type LetterNews = Pick<Letter, 'from' | 'unlocks' | 'attachments' | 'championship'>
+
+/**
+ * Ana's championship letter (#930), a paragraph each: how last week ended, and the new week's fish. The paper holds six
+ * lines, and three and one beside a trophy: a longer text runs over the seal (`championshipLetter.test.ts`).
+ */
+export function championshipNews({ fishId, last }: ChampionshipNews, won: boolean): [result: string, next: string] {
+  const text = LETTER_NEWS.championship
+  const { article, name } = fishOf(fishId)!
+  const newFish = name.toLowerCase()
+  if (!last) return [text.first, text.nextOfFirst(`${article === 'um' ? 'o' : 'a'} ${newFish}`)]
+  const next = text.next(newFish)
+  const lastFish = fishOf(last.fishId)!
+  const lastName = lastFish.name.toLowerCase()
+  if (last.cm === null) return [text.nobody(lastName), next]
+  const sized = `${lastName} de ${cmWords(last.cm)}`
+  const fish = `${lastFish.article} ${sized}`
+  const { winners } = last
+  if (won) {
+    const own = `${lastFish.article === 'um' ? 'Seu' : 'Sua'} ${sized}`
+    return [(winners.length > 0 ? text.youTied : text.youWon)(own), next]
+  }
+  const [first = '', ...others] = winners
+  if (others.length === 0) return [text.won(first, fish), next]
+  const second = others.length === 1 ? others[0]! : text.more(others.length)
+  return [text.tied(joinNews([first, second]), fish), next]
+}
 
 /** One list for the Cartas preview or the current page. */
 export function letterNews(letter: LetterNews): string {
+  if (letter.championship) return championshipNews(letter.championship, !!letter.attachments).join(' ')
   if (letter.attachments?.length) {
     const first = letter.attachments[0]!
     if (letter.attachments.length === 1) return parcelNews(first)

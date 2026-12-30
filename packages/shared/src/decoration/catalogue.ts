@@ -1,4 +1,5 @@
 import type { SeasonId } from '../calendar/gameCalendar'
+import { CHAMPIONSHIP_TROPHY } from '../constants/championship'
 import { FENCE_ITEM, type FenceItemId } from '../constants/fence'
 
 export type DecorationFamily = 'Pequenos' | 'Médios' | 'Grandes' | 'Sazonais' | 'Raras' | 'Feira'
@@ -88,6 +89,8 @@ export const DECORATION = [
   rare('porteira-lampiao', 'lampião de cristal', ['luz']),
   rare('porteira-ferradura', 'ferradura da sorte', ['mexe']),
   rare('porteira-ninho', 'ninho de joão-de-barro', ['mexe']),
+  // The prize of Ana's fishing championship (#930), one for each win: no limit, and it stands anywhere on the farm.
+  rare(CHAMPIONSHIP_TROPHY, 'troféu de pesca', []),
 
   // The order of the fair's eight-week rotation (#281).
   piece('galo-de-barro', 'galo de barro', 'Feira', 4, 350, ['som']),

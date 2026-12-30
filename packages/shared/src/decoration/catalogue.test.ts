@@ -15,7 +15,7 @@ const regular = DECORATION.filter((piece) => !piece.fairOnly && !piece.season &&
 
 describe('the decoration catalogue (#205)', () => {
   it('keeps every name, Nível and price, including the order of the eight fair pieces', () => {
-    expect(new Set(DECORATION.map((piece) => piece.id)).size).toBe(61)
+    expect(new Set(DECORATION.map((piece) => piece.id)).size).toBe(62)
     expect(DECORATION.map(({ name, nivel, reis }) => [name, nivel, reis])).toEqual([
       ['canteiro de margaridas', 2, 20],
       ['vaso de flor', 3, 40],
@@ -70,6 +70,7 @@ describe('the decoration catalogue (#205)', () => {
       ['lampião de cristal', 1, 0],
       ['ferradura da sorte', 1, 0],
       ['ninho de joão-de-barro', 1, 0],
+      ['troféu de pesca', 1, 0],
       ['galo de barro', 4, 350],
       ['fitas do Bonfim', 5, 450],
       ['boneca de pano', 6, 600],

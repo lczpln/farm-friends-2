@@ -145,11 +145,13 @@ import { OrderBoard } from '../village/OrderBoard'
 import { CidaForge } from '../village/CidaForge'
 import { TioCarpentry } from '../village/TioCarpentry'
 import { CARPENTRY_FEEL } from '../constants/carpentry'
+import { CHAMPIONSHIP_LOOK } from '../constants/championship'
 import { ForgeBeat } from '../village/ForgeBeat'
 import { SmeltWaiting } from '../village/SmeltWaiting'
 import { FORGE_FEEL, FORGE_PIECE } from '../constants/forge'
 import { addIcon } from '../ui/icons'
 import { ANA_SHOP } from '../constants/anaShop'
+import { AnaChampionship } from '../village/AnaChampionship'
 import { AnaShop } from '../village/AnaShop'
 import { FairStall } from '../village/FairStall'
 import { StallTrade } from '../village/StallTrade'
@@ -235,6 +237,7 @@ export class VillageScene extends Phaser.Scene {
   private patricia!: PatriciaShop
   private stall!: LurdinhaStall
   private fishingShop!: AnaShop
+  private championship!: AnaChampionship
   private dance?: BandstandDance
   private restoration!: VillageRestoration
   private donation!: DonationBox
@@ -452,6 +455,7 @@ export class VillageScene extends Phaser.Scene {
           this.bag.isOpen ||
           this.restoration.showing ||
           this.orderBoard.isOpen ||
+          this.championship.sheet.isOpen ||
           this.donation.isOpen,
       },
       playerName: () => ownFarmerName(this.room),
@@ -545,6 +549,14 @@ export class VillageScene extends Phaser.Scene {
       cheer: () => this.npcs.cheerAna(),
       frame: (order) => (order ? this.frameBoard(this.fishingBoard) : this.frameNpc('ana', ANA_SHOP.fromTop)),
       unframe: () => this.walker?.recentre(),
+    })
+    this.championship = new AnaChampionship({
+      scene: this,
+      room,
+      toast: this.toast,
+      play: (id) => this.audio.play(id),
+      now: () => this.store.now(),
+      corner: () => this.bag.buttonCorner,
     })
     const forgePiece = pieceImages.find((image) => pieceNameOf(image) === FORGE_PIECE)
     const forgeBeat = forgePiece ? new ForgeBeat(this, forgePiece) : undefined
@@ -645,6 +657,7 @@ export class VillageScene extends Phaser.Scene {
                 this.hud.isMenuOpen ||
                 this.bag.isOpen ||
                 this.orderBoard.isOpen ||
+                this.championship.sheet.isOpen ||
                 this.donation.isOpen ||
                 this.talk.isOpen ||
                 this.gifts.giftPaper.isOpen ||
@@ -731,6 +744,7 @@ export class VillageScene extends Phaser.Scene {
         !this.startsOnUi(over) &&
         !this.talk.isOpen &&
         !this.donation.isOpen &&
+        !this.championship.sheet.isOpen &&
         !this.orderBoard.isOpen,
     )
     const onResize = (size: Phaser.Structs.Size) => {
@@ -859,6 +873,7 @@ export class VillageScene extends Phaser.Scene {
         this.talk.owns(o) ||
         this.donation.owns(o) ||
         this.orderBoard.owns(o) ||
+        this.championship.sheet.owns(o) ||
         this.levelUp.owns(o),
     )
   }
@@ -880,6 +895,10 @@ export class VillageScene extends Phaser.Scene {
     }
     if (this.donation.isOpen) {
       this.donation.close()
+      return
+    }
+    if (this.championship.sheet.isOpen) {
+      this.championship.sheet.close()
       return
     }
     if (this.orderBoard.isOpen) {
@@ -904,7 +923,9 @@ export class VillageScene extends Phaser.Scene {
         {},
         {
           [ACTION.forecast]: { caption: { text: ACTION_LABELS.forecast, above: true } },
-          [ACTION.tip]: { caption: { text: ACTION_LABELS.tip } },
+          [ACTION.tip]: {
+            caption: { text: ACTION_LABELS.tip, ...(this.championship.isOn ? CHAMPIONSHIP_LOOK.tipCaption : {}) },
+          },
           [ACTION.fishingShop]: { caption: { text: ACTION_LABELS[ACTION.fishingShop] } },
         },
       )
@@ -930,7 +951,9 @@ export class VillageScene extends Phaser.Scene {
   /** An NPC's bubbles: walk there, talk and any actions specific to that villager. */
   private npcTarget(npc: VillageNpcId, tile: { x: number; y: number }): Interactable {
     const top = this.npcs.figureOf(npc)!.sprite.getTopCenter()
-    const actions = [ACTION.walk, ...(NPC_ACTIONS[npc] ?? [ACTION.talk])]
+    const actions = [ACTION.walk, ...(NPC_ACTIONS[npc] ?? [ACTION.talk])].filter(
+      (action) => action !== ACTION.championship || this.championship.isOn,
+    )
     return {
       target: `${NPC_TARGET_PREFIX}${npc}`,
       anchor: vec2(top.x, top.y + BUBBLE_ARC_RADIUS),
@@ -1037,6 +1060,7 @@ export class VillageScene extends Phaser.Scene {
       else if (action === ACTION.forecast) this.talk.ask({ npc, forecast: true })
       else if (action === ACTION.tip) this.talk.ask({ npc, tip: true })
       else if (action === ACTION.fishingShop) this.fishingShop.open()
+      else if (action === ACTION.championship) this.championship.ask()
       else if (action === ACTION.animalShop) this.patricia.open()
       else if (action === ACTION.stallSell) this.stall.openSell()
       else if (action === ACTION.stallSeeds) this.stall.openSeeds()

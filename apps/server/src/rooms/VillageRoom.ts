@@ -89,6 +89,7 @@ import {
   sellAtStall,
   type ItemStack,
   type NpcSaidReply,
+  type ChampionshipReply,
   type AnimalKind,
   type AnimalResultReply,
   type StallResultReply,
@@ -175,6 +176,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       this.sawLandmarks.add(client.sessionId)
       this.sendRestorations(client)
     })
+    this.state.championshipFish = this.deps.championship?.fishId ?? ''
     this.voice = openRoomVoice(this, this.state.farmers, this.deps)
     this.openHorses(MAP_ID.village, this.state.horses)
     this.onMessage(STABLE_MSG.ask, (client, message) => this.onStable(client, message))
@@ -244,6 +246,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       this.sendDoc(client, doc)
     })
     this.onMessage(VILLAGE_MSG.talk, (client, message) => this.onTalk(client, message))
+    this.onMessage(VILLAGE_MSG.askChampionship, (client) => this.onAskChampionship(client))
     this.onMessage(VILLAGE_MSG.orderFishingGear, (client, message) => this.onFishingGear(client, message, 'order'))
     this.onMessage(VILLAGE_MSG.buyFishingGear, (client, message) => this.onFishingGear(client, message, 'buy'))
     this.onMessage(VILLAGE_MSG.stallSell, (client, message) => this.onStallSell(client, message))
@@ -345,6 +348,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
    */
   private tickNpcs(): void {
     this.state.donated = villageDocOf(this.deps.store).donated
+    this.state.championshipFish = this.deps.championship?.fishId ?? ''
     const players = [...this.state.farmers.values()].map((farmer) => ({ x: farmer.x, y: farmer.y }))
     const now = this.deps.now()
     if (this.bell.rings(now, this.state.donated)) this.broadcast(VILLAGE_MSG.bell)
@@ -393,6 +397,14 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
   private momentsOf(doc: PlayerDoc, now: number): VillagerMoment[] {
     const farmFrost = this.deps.weather?.skyAt(doc.farm.world).frost ?? 0
     return villagerMoments(doc, now, { raining: this.sky.isRaining(), frost: farmFrost >= FROST_SHARE })
+  }
+
+  private onAskChampionship(client: SeatClient): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const doc = this.ownDoc(client)
+    if (!farmer || !doc || !this.npcs.isAtPost('ana', { x: farmer.x, y: farmer.y }, this.deps.now())) return
+    const reply: ChampionshipReply | null = this.deps.championship?.standingsFor(doc.id) ?? null
+    client.send(VILLAGE_MSG.championship, reply)
   }
 
   private onFishingGear(client: SeatClient, message: unknown, action: 'buy' | 'order'): void {
