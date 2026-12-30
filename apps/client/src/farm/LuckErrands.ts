@@ -69,7 +69,14 @@ const LIMITS: ReadonlySet<string> = new Set([LUCK_REFUSAL.friendLimit, LUCK_REFU
  */
 export class LuckErrands {
   /** The throw he is at: the powder still in his hands, or on its way. */
-  private throwing: { leaves: Phaser.Time.TimerEvent; ends: Phaser.Time.TimerEvent; isThrown: boolean } | undefined
+  private throwing:
+    | {
+        swishes: Phaser.Time.TimerEvent
+        leaves: Phaser.Time.TimerEvent
+        ends: Phaser.Time.TimerEvent
+        isThrown: boolean
+      }
+    | undefined
 
   constructor(private readonly parts: LuckErrandParts) {
     const { room, scene } = parts
@@ -133,7 +140,7 @@ export class LuckErrands {
   }
 
   private throwOn({ u, v }: LuckRequest): void {
-    const { scene, player, session, effects } = this.parts
+    const { scene, player, session, effects, audio } = this.parts
     const at = vec2(u + CELL_CENTRE, v + CELL_CENTRE)
     player.face(at.x, at.y)
     // The room judges his reach by where he stands.
@@ -145,7 +152,9 @@ export class LuckErrands {
       () => player.sprite.depth,
       LUCK_THROW.impactMs,
     )
+    const { impactMs, swish } = LUCK_THROW
     this.throwing = {
+      swishes: scene.time.delayedCall(impactMs - swish.leadMs, () => audio.play(swish.sound)),
       leaves: scene.time.delayedCall(LUCK_THROW.impactMs, () => this.leavesHands({ u, v })),
       ends: scene.time.delayedCall(LUCK_THROW.ms, () => this.stop()),
       isThrown: false,
@@ -162,6 +171,7 @@ export class LuckErrands {
 
   private stop(): void {
     if (!this.throwing) return
+    this.throwing.swishes.remove()
     this.throwing.leaves.remove()
     this.throwing.ends.remove()
     this.throwing = undefined

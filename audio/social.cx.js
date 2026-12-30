@@ -34,6 +34,33 @@ sfx("emote", { norm: -12 }, bolha(700, { up: 1.8, dur: 0.05, vol: 0.6 }), at(0.0
 sfx("mutirao", { norm: -9, fx: [QUINTAL()] }, play("martelo_1"), at(0.15, play("martelo_2", { pitch: 2 })),
   at(0.35, [["C5", 0], ["E5", 0.08], ["G5", 0.16], ["C6", 0.24]].map(([n, t]) => at(t, corda(n, 0.15, { ring: 0.8, vol: 0.4 })))))
 
+// ---- good luck powder (#359) ----------------------------------------------------------------
+// Fairy dust thrown on a friend's plant (Lucas 2026-12-29: "varinha"): a quick celesta run up to a bright chord, then a
+// light dust of glass falling off it. High, quick and many notes, where the wind chime is a few low slow bells.
+{
+  const AIR = () => [reverb({ size: 0.7, damp: 0.25, mix: 0.3 })]
+  const RUN = ["G5", "B5", "D6", "E6", "G6", "B6", "D7", "E7", "G7"]
+  const CHORD = ["G6", "B6", "D7", "G7"]
+  const DUST = ["B8", "G8", "E8", "D8", "B7", "A7", "G7", "E7", "D7"]
+  const celesta = (freq, vol, pan, ring) => [
+    tone({ wave: "sine", freq, dur: 0.01, env: [0.001, ring, 0, ring * 0.6], vol, pan }),
+    tone({ wave: "fm", freq, fm: { ratio: 4, index: 1.1, decay: 0.08 }, dur: 0.01, env: [0.001, ring * 0.4, 0, 0.1], vol: vol * 0.45, pan }),
+  ]
+  const glass = (freq, vol, pan, ring) => [
+    tone({ wave: "sine", freq, dur: 0.004, env: [0.001, ring, 0, ring * 0.6], vol, pan }),
+    tone({ wave: "fm", freq, fm: { ratio: 1.5, index: 0.9, decay: 0.05 }, dur: 0.004, env: [0.0005, ring * 0.35, 0, 0.05], vol: vol * 0.5, pan: -pan }),
+  ]
+  const r = rng(701)
+  sfx("pozinho_sorte", { norm: -11, fx: AIR() },
+    RUN.map((note, i) => at(i * 0.032, celesta(note, 0.2 + i * 0.02, i * 0.1 - 0.4, 0.22))),
+    CHORD.map((note) => at(0.3, celesta(note, 0.24, 0, 0.6))),
+    DUST.map((note, i) => at(0.4 + i * 0.065 + r() * 0.02, glass(note, 0.2 - i * 0.013, r() * 1.2 - 0.6, 0.22))))
+  // The hand's soft swish, a sound of its own: it starts 170 ms before the powder leaves (client LUCK_THROW.swish).
+  sfx("pozinho_vento", { norm: -14, fx: AIR() },
+    noise({ color: "pink", dur: 0.13, env: [0.12, 0.02, 0.9, 0.12], filter: { type: "bp", from: 450, to: 2100, q: 0.9 }, vol: 0.6, pan: -0.2, seed: 710 }),
+    at(0.1, noise({ color: "pink", dur: 0.05, env: [0.05, 0.05, 0.7, 0.2], filter: { type: "bp", from: 2100, to: 900, q: 0.8 }, vol: 0.42, pan: 0.2, seed: 711 })))
+}
+
 // ---- animals -------------------------------------------------------------------------------
 sfx("galinha_1", { norm: -11, fx: [QUINTAL()] },
   [0, 0.12, 0.22].map((t, i) => at(t, voz(560 + i * 20, 520, 0.06, { formant: 1500, env: [0.005, 0.03, 0.6, 0.02], vol: 0.6, seed: 520 + i }))),

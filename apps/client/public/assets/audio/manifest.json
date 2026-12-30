@@ -2087,6 +2087,24 @@
         "audio/sfx/porteira.m4a"
       ]
     },
+    "pozinho_sorte": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/pozinho_sorte.ogg",
+        "audio/sfx/pozinho_sorte.m4a"
+      ]
+    },
+    "pozinho_vento": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/pozinho_vento.ogg",
+        "audio/sfx/pozinho_vento.m4a"
+      ]
+    },
     "praga_catar": {
       "kind": "sfx",
       "loop": false,
