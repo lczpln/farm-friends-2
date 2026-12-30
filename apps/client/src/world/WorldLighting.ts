@@ -40,7 +40,8 @@ import {
   type Daylight,
   type SkyLight,
 } from './daylight'
-import { glowAtlas } from './glowTexture'
+import { glowAtlas, smoothGlowAt } from './glowTexture'
+import { addLightTo, type LightShare } from './lightShare'
 import { lightBlendMode } from './lightBlend'
 import { loopOnPiece } from './pieceEffects'
 import { PieceLighting } from './PieceLighting'
@@ -141,6 +142,8 @@ export class WorldLighting {
     scrollY: NaN,
     carried: NaN,
   }
+  /** The fill of the light map and how strongly its pools shine, as last worked out (`lightAt`). */
+  private readonly shining = { fill: lightMapColour(DAYLIGHT_NEUTRAL), lights: 0 }
   private drawn = 0
   /** Only a flickering pool in the last draw needs a timed redraw. */
   private flameDrawn = false
@@ -401,6 +404,9 @@ export class WorldLighting {
     const plainSky = this.skyLight.top === DAYLIGHT_NEUTRAL && this.skyLight.horizon === DAYLIGHT_NEUTRAL
     const plainDay = colour === DAYLIGHT_NEUTRAL && glow === 0 && lights === 0 && plainSky
     this.map.setVisible(!plainDay)
+    const fill = stormyColour(lightMapColour(clouded, glow), lightMapColour(STORM_LIGHT.colour), storm)
+    this.shining.fill = fill
+    this.shining.lights = lights
     if (plainDay) {
       this.drawn = 0
       this.flameDrawn = false
@@ -411,10 +417,35 @@ export class WorldLighting {
     // light or the view changed.
     const flickerStep = Math.floor(this.scene.time.now / FLICKER_STEP_MS)
     const flickers = lights > 0 && this.flameDrawn && flickerStep !== this.lastFlickerStep
-    const fill = stormyColour(lightMapColour(clouded, glow), lightMapColour(STORM_LIGHT.colour), storm)
     if (!this.changed(fill, lights, camera) && !flickers) return
     this.lastFlickerStep = flickerStep
     this.redraw(fill, lights, camera, flickerStep * FLICKER_STEP_MS)
+  }
+
+  /**
+   * The light falling on a world point, channel by channel (1 = the art's own brightness), without the pools' bands or
+   * the flames' flicker: for what is drawn over the light map and takes the light its own way (the mine's bats).
+   */
+  lightAt(x: number, y: number, out: LightShare): LightShare {
+    out.r = out.g = out.b = 0
+    addLightTo(out, this.shining.fill, 1 / LIGHT_MAP_SHARE)
+    if (this.shining.lights === 0) return out
+    this.addPoolsAt(this.lights, x, y, out)
+    this.addPoolsAt(this.carried, x, y, out)
+    return out
+  }
+
+  private addPoolsAt(sources: readonly (PlacedLight | CarriedLight)[], x: number, y: number, out: LightShare): void {
+    for (const light of sources) {
+      if (!this.inArea(light)) continue
+      const look = LIGHT_LOOK[light.kind]
+      const target = 'target' in light ? light.target : undefined
+      const size = 'size' in light ? light.size : 1
+      const dx = x - light.x - (target?.x ?? 0)
+      const dy = y - light.y - (target?.y ?? 0)
+      const glow = smoothGlowAt(dx, dy, look.radiusX * size, look.radiusY * size)
+      if (glow > 0) addLightTo(out, look.colour, glow * look.strength * this.shining.lights)
+    }
   }
 
   /** Halos on lit glass and flames, as strong as the night's lights (and a flame's flicker) at each frame. */

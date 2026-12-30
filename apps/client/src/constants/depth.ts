@@ -31,8 +31,6 @@ export const DEPTH = {
   farmerGhost: 700_000,
   /** What goes between somebody's hands and a thing: over all that stands there, under the light map. */
   handedItems: 745_000,
-  /** What flies over everything standing (the mine's bats), under the light map: the dark and the torches fall on it. */
-  flyers: 746_000,
   /** Other players' names, over everything on the ground. */
   names: 800_000,
   /** The mask over a thief, but on the owner's screen, where it is a button (farm/TheftChase). */

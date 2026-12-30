@@ -10,9 +10,13 @@ const FALLOFF_POWER = 1.6
  * pool reads as drawn pixel art rather than a smooth airbrush.
  */
 export function glowAt(dx: number, dy: number, radiusX: number, radiusY: number): number {
+  return bandedShare(smoothGlowAt(dx, dy, radiusX, radiusY), dx, dy, LIGHT_BANDS, LIGHT_DITHER_SHARE)
+}
+
+/** The same pool before its bands: for what moves through it and must not blink at each step. */
+export function smoothGlowAt(dx: number, dy: number, radiusX: number, radiusY: number): number {
   const distance = Math.hypot(dx / radiusX, dy / radiusY)
-  if (distance >= 1) return 0
-  return bandedShare(Math.pow(1 - distance, FALLOFF_POWER), dx, dy, LIGHT_BANDS, LIGHT_DITHER_SHARE)
+  return distance >= 1 ? 0 : Math.pow(1 - distance, FALLOFF_POWER)
 }
 
 /** Space between two pools in the atlas, so sampling one never bleeds into the next. */

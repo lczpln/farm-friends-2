@@ -380,7 +380,7 @@ export class MineScene extends Phaser.Scene {
     this.audio = new GameAudio(this)
     this.audio.load(MINE_UI_SOUNDS)
     this.audio.playMusic(mineMusicAt(this.floor))
-    this.bats = new MineBats(this, this.floor, (id) => this.audio.play(id))
+    this.bats = new MineBats(this, this.floor, this.lighting, (id) => this.audio.play(id))
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
     this.crystals = new MineCrystals(this, this.map, pieceImages, {
       play: (id, semitones, gain) => this.audio.play(id, semitones, gain),
@@ -672,7 +672,6 @@ export class MineScene extends Phaser.Scene {
       this.walker!.update(deltaMs, isEating)
       this.reporter.report(this.player.position, this.player.facing, this.player.isMoving)
     }
-    this.bats.update(deltaMs, this.player.position)
     this.farmerPin.update(this.time.now)
     this.wayBackPin?.update(this.time.now, this.riding)
     this.remote.update()
@@ -683,6 +682,7 @@ export class MineScene extends Phaser.Scene {
     this.occlusion.update(deltaMs, this.player.sprite.x, this.player.sprite.y)
     this.farmerGhost.update(!this.riding && this.occlusion.hidingFarmer)
     this.lighting.update(this.store.now())
+    this.bats.update(deltaMs, this.player.position)
     this.shadows.update(MINE_LIGHT_MINUTE)
   }
 

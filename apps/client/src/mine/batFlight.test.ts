@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { LIGHT_MAP_DEPTH } from '../constants/lighting'
 import { BAT_PATHS, ROOST } from '../constants/mineBats'
 import { batCount, batPose, stirsRoost } from './batFlight'
 
@@ -11,10 +10,6 @@ describe('the deep mine roost', () => {
     expect(floors(21)).toEqual([2, 3, 2, 3, 2])
     expect(floors(26)).toEqual([4, 5, 6, 4, 5])
     expect(Math.max(...floors(26))).toBe(BAT_PATHS.length)
-  })
-
-  it('stays under the light map, so the dark and the torches fall on the bats', () => {
-    expect(ROOST.depth).toBeLessThan(LIGHT_MAP_DEPTH)
   })
 
   it('can wake from a broken rock beyond footstep range', () => {
