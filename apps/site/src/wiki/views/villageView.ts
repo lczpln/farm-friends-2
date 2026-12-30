@@ -16,7 +16,7 @@ export function villageSection(): HTMLElement {
     SECTION_TEXT.vila.icon,
     paper(
       heading3(VILLAGE.sellTitle, 'caixote'),
-      bullets([VILLAGE.sell(percent(facts.stallRatio))], VILLAGE.sellSearch),
+      bullets([VILLAGE.sellCrate, VILLAGE.sellStall(percent(facts.stallRatio))], VILLAGE.sellSearch),
       bullets([VILLAGE.hours(facts.openHour, facts.closeHour)]),
       heading3(VILLAGE.ordersTitle, 'cesta'),
       bullets([
