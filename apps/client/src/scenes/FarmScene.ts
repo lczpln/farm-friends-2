@@ -179,9 +179,9 @@ import { NPC_TALK_OVER_BAG } from '../constants/village'
 import { OthersFishing } from '../fishing/OthersFishing'
 import { FishingLesson } from '../fishing/FishingLesson'
 import { FishingSpot } from '../fishing/FishingSpot'
+import { equipAtWater } from '../fishing/GearSwitch'
 import { RodInHand } from '../fishing/RodInHand'
 import { CHEST } from '../constants/chest'
-import { ROD } from '../constants/fishing'
 import { StepDust } from '../farm/StepDust'
 import { EFFECT } from '../constants/effects'
 import { ACTION, GARDEN_SIGN_TARGET } from '../constants/interaction'
@@ -659,7 +659,7 @@ export class FarmScene extends Phaser.Scene {
           },
         }
       },
-      holdRod: () => this.touch.takeRod(),
+      equip: (itemId) => equipAtWater(session, this.rod, itemId, { store: this.store, ...this.ui }),
       restart: () => this.onConnectionLost(),
       garden: () => this.gardenGate,
     })
@@ -959,6 +959,9 @@ export class FarmScene extends Phaser.Scene {
       doc: () => this.store.doc,
       player: this.player,
       chip: this.ui.chip,
+      cast: (water) => this.sites.goFishing(water),
+      putAway: () => this.touch.putToolAway(),
+      makeRoom: () => this.touch.makeRoomForRod(),
     })
     this.fishing = new FishingSpot(this, session, this.ui.toast, {
       lesson,
@@ -968,7 +971,6 @@ export class FarmScene extends Phaser.Scene {
       },
       spent: (energy, at) => this.feedback.emit('worked', { energy, screenX: at.x, screenY: at.y }),
       hooked: () => this.room && sendIfOpen(this.room, FARM_MSG.hooked),
-      rodReady: () => this.rod.hold(),
       landed: (itemId, from) => {
         this.feedback.emit('harvested', { itemId, qty: 1, screenX: from.x, screenY: from.y })
       },
@@ -980,10 +982,7 @@ export class FarmScene extends Phaser.Scene {
         this.feedback.emit('bagFull', { screenX: farmer.x, screenY: farmer.headTop })
       },
       xp: new XpTally(this.feedback),
-      angler: {
-        pose: (state) => this.rod.pose(state),
-        rodTip: () => this.player.pointOf(ROD.tipPoint),
-      },
+      rod: this.rod,
     })
     if (this.room && this.remoteFarmers && this.hasWater) {
       this.othersFishing = new OthersFishing({

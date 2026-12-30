@@ -1,4 +1,4 @@
-import { FARM_COMMAND, isRodItem, type DishId } from '@ff2/shared'
+import { type DishId } from '@ff2/shared'
 import { SHOP_TEXT } from '../constants/shop'
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
@@ -28,7 +28,6 @@ import { Veil } from '../ui/kit/Veil'
 import { LevelUpCelebration, type LevelUpGarden } from '../ui/levelUp/LevelUpCelebration'
 import { StarReveal } from '../ui/StarReveal'
 import { TakenOverPanel } from '../ui/TakenOverPanel'
-import { tellGear } from '../fishing/GearSwitch'
 import { createFarmBagViews, type BagWhistle, type PlaceAction, type FarmBagViews } from './bagViews'
 import { FarmFeel } from './FarmFeel'
 import type { FarmSession } from './FarmSession'
@@ -50,7 +49,7 @@ export interface FarmUiParts {
   putToolAway: () => void
   /** Plantar takes the selected seed into the hand. */
   holdSeed: (id: string) => void
-  holdRod: () => void
+  equip: (itemId: string) => void
   placeAction: PlaceAction
   /** The tool chip's area slot (#401): a tap steps the shape, a long press opens the fan. */
   areaTap: () => void
@@ -117,11 +116,7 @@ export class FarmUi {
       () => this.toast.show(BAG_FULL_NOTE.text, BAG_TAB_ICON.bag),
       {
         holdSeed: (id) => parts.holdSeed(id),
-        equip: (itemId) => {
-          const { refusal } = session.run({ type: FARM_COMMAND.equipFishingGear, itemId })
-          if (!refusal && isRodItem(itemId)) parts.holdRod()
-          tellGear({ store, bag: this.bag, toast: this.toast, audio: this.audio }, itemId, !!refusal)
-        },
+        equip: (itemId) => parts.equip(itemId),
         place: parts.placeAction,
         onLockedSeed: (level, seedId) => this.toast.show(SHOP_TEXT.plantLocked(level), seedId),
         whistle: parts.whistle,

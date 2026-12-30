@@ -392,9 +392,10 @@ it was drawn by the same artist as that house.
   the fish and its size (none = got away). `FARM_MSG.hooked` is looks only, believed around the bite; the `reel` still decides. Client
   `fishing/OthersFishing` (cast, hold and haul with their own rod, `OthersCatch` for the fish); the ring and bar are only for who plays.
   A line's drawing is `fishing/FishingLine`, one's own and others'. A new map with fishing needs both, and its figures the fishing cycles.
-- The rod between casts (Lucas 2026-12-30: "o mesmo sistema" wherever one fishes): `fishing/RodInHand` with the scene's `ToolChip`. It stays in
-  hand after a fish, a tap on the water casts again with no bubbles, one elsewhere puts it away; taking a rod from the Bolsa holds it. A
-  new map with fishing makes one and never its own way.
+- The rod between casts (Lucas 2026-12-30: one system wherever one fishes, "centralizada, para não ser esquecida"): `fishing/RodInHand`. It
+  stays in hand after a fish, a tap on the water casts again with no bubbles, one elsewhere puts it away; a rod taken from the Bolsa goes to
+  the hand. A new map can't leave it out: `FishingSpot` asks for a rod and drives it, `listenForFishingTaps` is the only way for taps to reach
+  either, and `everyFishingMap.test.ts` fails on a map that wires taps or the Bolsa (`equipAtWater`) its own way.
 - Rod and bait (Lucas 2026-12-27): changed from the Bolsa on every map, one's own or not; never lock them to a place. Where a
   `FarmSession` plays (any farm, the river) it is the command `equipFishingGear`; elsewhere `MapRoom` answers
   `FARM_MSG.equipFishingGear` and the scene gives its Bolsa `fishing/GearSwitch`.

@@ -62,12 +62,11 @@ function setup() {
     spent,
     hooked: vi.fn(),
     closePanels: vi.fn(),
-    rodReady: ready,
     toScreen: () => ({ x: 10, y: 20 }),
     noEnergy: vi.fn(),
     xp: { add: vi.fn(), flush: vi.fn() },
     play: vi.fn(),
-    angler: { pose: vi.fn(), rodTip: vi.fn() },
+    rod: { hold: ready, pose: vi.fn() },
     landed: vi.fn(),
   } as unknown as FishingHooks
   const spot = new FishingSpot(

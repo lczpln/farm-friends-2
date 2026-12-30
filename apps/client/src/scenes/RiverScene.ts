@@ -19,8 +19,6 @@ import {
   needsFishingLesson,
   doorAt,
   doorCentre,
-  isRodItem,
-  FARM_COMMAND,
   FARM_MSG,
   tileToWorld,
   vec2,
@@ -61,11 +59,11 @@ import { createBagView } from '../farm/bagViews'
 import { mapMeals } from '../farm/mapMeals'
 import type { MealTime } from '../farm/MealTime'
 import { swallowInSession } from '../farm/swallow'
-import { tellGear } from '../fishing/GearSwitch'
+import { equipAtWater } from '../fishing/GearSwitch'
 import { SceneHorses, whistleOf } from '../horses/SceneHorses'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
-import { listenForTaps } from '../input/TapToWalk'
+import { listenForFishingTaps } from '../fishing/fishingTaps'
 import { ActionBubbles } from '../interaction/ActionBubbles'
 import type { ChosenAction, Interactable } from '../interaction/Interactable'
 import { Interactions } from '../interaction/Interactions'
@@ -86,7 +84,6 @@ import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
 import { clinicCyclesOf, RemoteFarmers, riverCyclesOf } from '../net/RemoteFarmers'
 import { showPlaceSign } from '../ui/PlaceSign'
-import { ROD } from '../constants/fishing'
 import { XpTally } from '../farm/XpTally'
 import { FishingLesson } from '../fishing/FishingLesson'
 import { FishingSpot } from '../fishing/FishingSpot'
@@ -451,7 +448,15 @@ export class RiverScene extends Phaser.Scene {
       this,
       [
         createBagView(this.store.doc, {
-          ...(!clinic && { equip: (id) => this.equipGear(id) }),
+          ...(!clinic && {
+            equip: (id) =>
+              equipAtWater(this.session, this.rod, id, {
+                store: this.store,
+                bag: this.bag,
+                toast: this.toast,
+                audio: this.audio,
+              }),
+          }),
           eat: (dish, quality) => this.meals?.eat(dish, quality),
           now: () => this.store.now(),
           whistle: whistleOf(() => this.horses),
@@ -547,7 +552,18 @@ export class RiverScene extends Phaser.Scene {
     })
     this.feedback = feedback
     this.chip = new ToolChip(this, () => this.putRodAway())
-    this.rod = new RodInHand({ map: this.map, doc: () => this.store.doc, player: this.player, chip: this.chip })
+    this.rod = new RodInHand({
+      map: this.map,
+      doc: () => this.store.doc,
+      player: this.player,
+      chip: this.chip,
+      cast: (water) => this.goFish(water),
+      putAway: () => this.putRodAway(),
+      makeRoom: () => {
+        this.bag.close()
+        this.bubbles.close()
+      },
+    })
     const lesson =
       needsFishingLesson(this.store.doc) && this.map.zones.some((zone) => zone.kind === ZONE_KIND.water)
         ? new FishingLesson(
@@ -565,7 +581,6 @@ export class RiverScene extends Phaser.Scene {
       },
       spent: (energy, at) => feedback.emit('worked', { energy, screenX: at.x, screenY: at.y }),
       hooked: () => sendIfOpen(room, FARM_MSG.hooked),
-      rodReady: () => this.rod.hold(),
       landed: (itemId, from) => {
         feedback.emit('harvested', { itemId, qty: 1, screenX: from.x, screenY: from.y })
       },
@@ -577,10 +592,7 @@ export class RiverScene extends Phaser.Scene {
         feedback.emit('bagFull', { screenX: farmer.x, screenY: farmer.headTop })
       },
       xp: new XpTally(feedback),
-      angler: {
-        pose: (state) => this.rod.pose(state),
-        rodTip: () => this.player.pointOf(ROD.tipPoint),
-      },
+      rod: this.rod,
     })
     this.othersFishing = new OthersFishing({
       scene: this,
@@ -658,23 +670,15 @@ export class RiverScene extends Phaser.Scene {
           .addKey(name)
           .on('down', () => (this.fishing.ownsTap ? this.fishing.tap() : this.openNearest()))
     }
-    // A fishing tap starts on pointer-down (the fight's beats); its release still belongs to that beat.
-    const fishingTaps = new WeakSet<Phaser.Input.Pointer>()
-    this.input.on(
-      Phaser.Input.Events.POINTER_DOWN,
-      (pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
-        fishingTaps.delete(pointer)
-        if (this.blocked) {
-          fishingTaps.add(pointer)
-          return
-        }
-        if (!this.fishing.ownsTap) return
-        fishingTaps.add(pointer)
-        this.fishing.pointerDown(pointer, over, this.startsOnUi(over))
-      },
-    )
-    listenForTaps(this, (worldX, worldY, over, pointer) => {
-      if (!fishingTaps.has(pointer)) this.onTap(worldX, worldY, over)
+    listenForFishingTaps({
+      scene: this,
+      fishing: () => this.fishing,
+      blocked: () => this.blocked,
+      startsOnUi: (over) => this.startsOnUi(over),
+      groundOf: (worldX, worldY, over) => this.groundOf(worldX, worldY, over),
+      // The stones and planks over the water are for walking, not for the line.
+      isFooting: (tile, worldX, worldY) => !!this.approach?.at(tile, worldX, worldY),
+      onGroundTap: (tile, worldX, worldY, over) => this.onGroundTap(tile, worldX, worldY, over),
     })
 
     new DebugOverlay(this, this.map)
@@ -778,41 +782,39 @@ export class RiverScene extends Phaser.Scene {
     )
   }
 
-  /** A tap opens bubbles where it landed, "walk" first; a drag that panned is not a tap. */
-  private onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
-    if (
-      this.blocked ||
-      this.meals?.isEating ||
-      this.pan.consumedGesture ||
-      this.startsOnUi(over) ||
-      this.fishing.ownsTap
-    )
-      return
+  /** The ground point (tiles) a tap is for, or undefined when the interface took it or it was a drag. */
+  private groundOf(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): Vec2 | undefined {
+    if (this.blocked || this.meals?.isEating || this.pan.consumedGesture || this.startsOnUi(over)) return undefined
     if (this.bag.isOpen) {
       this.bag.close()
-      return
+      return undefined
     }
     if (this.hud.isMenuOpen) {
       this.hud.closeMenu()
-      return
+      return undefined
     }
     if (this.bubbles.isOpen) {
       this.bubbles.close()
-      return
+      return undefined
     }
     const tile = worldToTile(worldX, worldY, vec2())
-    if (this.place === 'rio' && (tile.x < 1 || tile.y < 1) && !doorAt(this.map, tile)) return
-    const onPath = this.approach?.at(tile, worldX, worldY)
-    if (this.rod.isHeld) {
-      // The stones and planks over the water are for walking, not for the line.
-      if (!onPath && this.rod.tapAt(tile) === 'cast') this.goFish(tile)
-      else this.putRodAway()
-      return
-    }
+    if (this.place === 'rio' && (tile.x < 1 || tile.y < 1) && !doorAt(this.map, tile)) return undefined
+    return tile
+  }
+
+  /** A tap on the ground with no rod in hand opens bubbles where it landed, "walk" first. */
+  private onGroundTap(
+    tile: Vec2,
+    worldX: number,
+    worldY: number,
+    over: readonly Phaser.GameObjects.GameObject[],
+  ): void {
     const target =
       this.clinic && doorAt(this.map, tile)
         ? this.clinic.exit()
-        : (this.clinic?.care?.among(over) ?? onPath ?? this.interactions.at(tile, over))
+        : (this.clinic?.care?.among(over) ??
+          this.approach?.at(tile, worldX, worldY) ??
+          this.interactions.at(tile, over))
     if (!target) return
     this.showBubbles(target)
   }
@@ -875,17 +877,6 @@ export class RiverScene extends Phaser.Scene {
   /** Where the interface at the bottom of the screen begins: what floats over the world keeps above it. */
   private get bottomTop(): number {
     return Math.min(this.voice.top, this.chip.top ?? Infinity)
-  }
-
-  /** Changes the rod or the bait on the bank: the prediction shows it at once and the room confirms. */
-  private equipGear(itemId: string): void {
-    const { refusal } = this.session.run({ type: FARM_COMMAND.equipFishingGear, itemId })
-    if (!refusal && isRodItem(itemId)) {
-      this.bag.close()
-      this.bubbles.close()
-      this.rod.hold()
-    }
-    tellGear({ store: this.store, bag: this.bag, toast: this.toast, audio: this.audio }, itemId, !!refusal)
   }
 
   /** What is asked next is judged where the farmer stands now. */
