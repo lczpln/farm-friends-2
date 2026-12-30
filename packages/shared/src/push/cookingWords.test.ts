@@ -21,5 +21,7 @@ it('tells the oven and the stove in one notification', () => {
   expect(said({ ready: [moqueca], soon: [broa] })[1]).toBe(
     'Já pode tirar do fogão. Daqui a pouco tem broa de milho no forno também.',
   )
-  expect(said({ ready: [moqueca], waiting: [broa] })[1]).toBe('Já pode tirar do fogão. Ainda tem broa de milho no forno.')
+  expect(said({ ready: [moqueca], waiting: [broa] })[1]).toBe(
+    'Já pode tirar do fogão. Ainda tem broa de milho no forno.',
+  )
 })
