@@ -21,6 +21,8 @@ export interface ToolLook {
   count?: number
   /** The hoe or the can from bronze (#401): the work area picked, shown in its slot by the check. */
   area?: WorkAreaShape
+  /** The fishing rod (`fishing/RodInHand`). */
+  isRod?: boolean
 }
 
 /** What the chip's area slot does when touched (#401). */
@@ -91,6 +93,11 @@ export class ToolChip {
   /** Shown with a tool in hand (a chip sliding away no longer counts). */
   get isShown(): boolean {
     return this.chip.visible && !this.leaving
+  }
+
+  /** Whether the tool in hand is the fishing rod. */
+  get holdsRod(): boolean {
+    return this.isShown && !!this.look?.isRod
   }
 
   /** Whether a game object is part of the chip (taps on it are not taps on the ground). */

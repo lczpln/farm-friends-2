@@ -14,7 +14,6 @@ import {
   cropOfSeed,
   tileToWorld,
   WORKBENCH_FRAME,
-  rodOfDoc,
   isPointInPolygon,
   isRiverOpen,
   doorCentre,
@@ -67,6 +66,7 @@ import { isLockedOnVisit, lockedLineIsFishing, takesLuck, visitorPlotAction } fr
 import { FENCE_TARGET } from '../constants/fence'
 import type { Player } from '../entities/Player'
 import type { FishingSpot } from '../fishing/FishingSpot'
+import { rodLook, type RodInHand } from '../fishing/RodInHand'
 import type { CameraPan } from '../input/CameraPan'
 import type { ActionBubbles, ActionCounts, ActionExtras } from '../interaction/ActionBubbles'
 import { DoubleTap } from '../interaction/DoubleTap'
@@ -165,6 +165,8 @@ export interface FarmTouchParts {
   chores: FarmerChores
   choreTaps: ChoreTaps
   fishing: FishingSpot | undefined
+  /** The rod between casts. */
+  rod: RodInHand
   sites: FarmSites
   workFlow: FarmWorkFlow
   chip: ToolChip
@@ -268,32 +270,31 @@ export class FarmTouch {
   }
 
   /**
-   * A tap never walks by itself: it opens bubbles where it landed, "walk" first (Lucas, 2026-12-05). A tap on a
-   * bubble or the HUD is theirs; a drag that panned is not a tap. Two taps on a ripe plot harvest it.
+   * The ground point (tiles) a tap is for, or undefined when something else took it: a tap on a bubble or the HUD is
+   * theirs, and a drag that panned is not a tap.
    */
-  onTap(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
+  groundOf(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): Vec2 | undefined {
     const p = this.parts
-    if (p.fishing?.ownsTap) return
     if (!p.pan.consumedGesture && !p.playBlocked() && p.thefts()?.chase.tap(over)) {
       p.bubbles.close()
-      return
+      return undefined
     }
-    if (p.pan.consumedGesture || this.startsOnUi(over)) return
+    if (p.pan.consumedGesture || this.startsOnUi(over)) return undefined
     p.thefts()?.chase.cancel()
-    if (p.finishLookout()) return
-    if (p.playBlocked()) return
+    if (p.finishLookout()) return undefined
+    if (p.playBlocked()) return undefined
     // A tap beside the open fan of work areas only closes it (#401).
     if (p.area()?.fanOpen) {
       p.area()!.closeFan()
-      return
+      return undefined
     }
     if (p.bag.isOpen) {
       p.bag.close()
-      return
+      return undefined
     }
     if (p.hud.isMenuOpen) {
       p.hud.closeMenu()
-      return
+      return undefined
     }
     const tile = worldToTile(worldX, worldY, this.scratch)
     const inside = p.interior?.estufa
@@ -303,27 +304,31 @@ export class FarmTouch {
       !inside.map.zones.some((zone) => isPointInPolygon(tile.x / inside.scale, tile.y / inside.scale, zone.area))
     ) {
       this.putToolAway()
-      return
+      return undefined
     }
     // In a building every tap is the room's, so the numbers over what is there come first.
     const isInside = p.interior?.inside ?? false
-    if (isInside && this.tapNumber(worldX, worldY, tile, over)) return
-    if (!p.jar()?.isUnder(over) && p.interior?.tap(tile, worldX, worldY)) return
+    if (isInside && this.tapNumber(worldX, worldY, tile, over)) return undefined
+    if (!p.jar()?.isUnder(over) && p.interior?.tap(tile, worldX, worldY)) return undefined
     const estufa = p.interior?.estufa
     if (estufa) {
       tile.x /= estufa.scale
       tile.y /= estufa.scale
     }
     // With the fence in hand the finger lays it; its lines were drawn from the moment it went down.
-    if (this.laysFence) return
+    if (this.laysFence) return undefined
+    if (!isInside && this.tapNumber(worldX, worldY, tile, over)) return undefined
+    return tile
+  }
+
+  /**
+   * A tap on the ground with no rod in hand (`fishing/fishingTaps`). It never walks by itself: it opens bubbles where it
+   * landed, "walk" first (Lucas, 2026-12-05). Two taps on a ripe plot harvest it.
+   */
+  onGroundTap(tile: Vec2, worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
+    const p = this.parts
+    const estufa = p.interior?.estufa
     const cell = cellOf(tile.x, tile.y)
-    if (!isInside && this.tapNumber(worldX, worldY, tile, over)) return
-    if (this.rodHeld) {
-      if (p.map.zones.some((zone) => zone.kind === ZONE_KIND.water && isPointInPolygon(tile.x, tile.y, zone.area))) {
-        p.sites.goFishing(vec2(tile.x, tile.y))
-      } else this.putToolAway()
-      return
-    }
     const painted = p.painter.tap(cell)
     if (painted === 'putDown') this.putToolAway()
     if (painted !== 'none') return
@@ -398,7 +403,7 @@ export class FarmTouch {
     if (isHolding && action && p.workFlow.worksCell(cellOf(tile.x, tile.y), action)) return false
     const numbered = p.choreTaps.numberAt(x, y, over)
     if (!numbered) return false
-    if (isHolding || this.rodHeld) this.putToolAway()
+    if (isHolding || p.rod.isHeld) this.putToolAway()
     this.openBubbles(numbered, cellOf(numbered.tile.x, numbered.tile.y))
     return true
   }
@@ -409,7 +414,7 @@ export class FarmTouch {
     if (p.playBlocked()) return
     if (p.fishing?.ownsTap) p.fishing.tap()
     else if (p.interior?.inside) p.interior.showDoor()
-    else if (!this.rodHeld) this.openNearest()
+    else if (!p.rod.isHeld) this.openNearest()
   }
 
   /**
@@ -675,8 +680,8 @@ export class FarmTouch {
     return this.parts.fence()?.laying.isHolding ?? false
   }
 
-  /** Select fishing from the Bolsa without starting a cast or a soil gesture. */
-  takeRod(): void {
+  /** The rod comes out of the Bolsa, without starting a cast or a soil gesture. */
+  makeRoomForRod(): void {
     const p = this.parts
     p.bag.close()
     p.bubbles.close()
@@ -684,16 +689,6 @@ export class FarmTouch {
     p.walker.stopFollowing()
     p.painter.done()
     this.lastAction = { target: BAG_TARGET, action: ACTION.fish, tile: vec2(p.player.position.x, p.player.position.y) }
-    this.holdRod()
-  }
-
-  get rodHeld(): boolean {
-    return this.lastAction?.action === ACTION.fish && this.parts.chip.isShown
-  }
-
-  /** After a catch or an escape the rod stays ready, without entering soil painting mode. */
-  holdRod(): void {
-    if (this.lastAction?.action === ACTION.fish) this.parts.chip.show(this.toolLook(this.lastAction))
   }
 
   /** The chip for the tool in hand changed under the farmer (water used, seeds left): show it again. */
@@ -725,7 +720,7 @@ export class FarmTouch {
     const p = this.parts
     p.painter.done()
     p.fence()?.laying.drop()
-    if (this.rodHeld) p.walker.cancelArrival()
+    if (p.rod.isHeld) p.walker.cancelArrival()
     const tool = p.chip.putAway()
     p.area()?.hide()
     p.area()?.closeFan()
@@ -1153,10 +1148,7 @@ export class FarmTouch {
   /** The chip for the tool in hand: the can and its water, a seed and how many are left, or the hoe. */
   private toolLook(choice: ChosenAction): ToolLook {
     const doc = this.parts.store.doc
-    if (choice.action === ACTION.fish) {
-      const rod = rodOfDoc(doc)
-      return { iconId: rod.id === 'bambu' ? ACTION_ICONS.fish : `ferramenta-vara-${rod.id}` }
-    }
+    if (choice.action === ACTION.fish) return rodLook(doc)
     if (choice.action === ACTION.water) {
       const max = WATERING_CAN_CHARGES[doc.tools.tiers.regador] ?? WATERING_CAN_CHARGES[0]!
       return {

@@ -3,7 +3,7 @@ import { ACTION_KEYS } from '../constants/input'
 import type { Player } from '../entities/Player'
 import { CameraPan } from '../input/CameraPan'
 import { KeyboardDirection } from '../input/KeyboardDirection'
-import { listenForTaps } from '../input/TapToWalk'
+import { listenForFishingTaps } from '../fishing/fishingTaps'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import type { SoilPainter } from '../interaction/SoilPainter'
 import type { FishingSpot } from '../fishing/FishingSpot'
@@ -65,21 +65,14 @@ export class FarmInput {
     if (scene.input.keyboard) {
       for (const name of ACTION_KEYS) scene.input.keyboard.addKey(name).on('down', () => parts.touch().onActionKey())
     }
-    // A fishing tap starts on pointer-down. Its release still belongs to that beat even after a long press.
-    const fishingTaps = new WeakSet<Phaser.Input.Pointer>()
-    scene.input.on(
-      Phaser.Input.Events.POINTER_DOWN,
-      (pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
-        const fishing = parts.fishing()
-        fishingTaps.delete(pointer)
-        if (fishing?.ownsTap) {
-          fishingTaps.add(pointer)
-          if (!parts.blocked()) fishing.pointerDown(pointer, over, parts.touch().startsOnUi(over))
-        } else parts.touch().onPointerDown(pointer, over)
-      },
-    )
-    listenForTaps(scene, (worldX, worldY, over, pointer) => {
-      if (!fishingTaps.has(pointer)) parts.touch().onTap(worldX, worldY, over)
+    listenForFishingTaps({
+      scene,
+      fishing: parts.fishing,
+      blocked: parts.blocked,
+      startsOnUi: (over) => parts.touch().startsOnUi(over),
+      onPointerDown: (pointer, over) => parts.touch().onPointerDown(pointer, over),
+      groundOf: (worldX, worldY, over) => parts.touch().groundOf(worldX, worldY, over),
+      onGroundTap: (tile, worldX, worldY, over) => parts.touch().onGroundTap(tile, worldX, worldY, over),
     })
     scene.input.on(Phaser.Input.Events.POINTER_MOVE, (pointer: Phaser.Input.Pointer) =>
       parts.touch().onPointerMove(pointer),
