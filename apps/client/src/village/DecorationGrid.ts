@@ -1,7 +1,7 @@
 import {
-  decorationName,
   DECORATION,
   decorationById,
+  decorationName,
   isDecorationAtCarpentry,
   shopPriceFor,
   type DecorationId,

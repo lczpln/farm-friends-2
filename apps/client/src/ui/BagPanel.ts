@@ -2,16 +2,7 @@ import type { PlayerStore } from '../state/PlayerStore'
 import { isDesktopLayout } from '../constants/render'
 import { THEFT_ICON } from '../constants/theft'
 import Phaser from 'phaser'
-import {
-  decorationName,
-  type PlayerDoc,
-  type ItemStack,
-  pendingLoot,
-  type CropSheet,
-  itemInfo,
-  decorationById,
-  isDecorationId,
-} from '@ff2/shared'
+import { type PlayerDoc, type ItemStack, pendingLoot, type CropSheet, itemName } from '@ff2/shared'
 import { MYSTERY_COLOUR, MYSTERY_NAME, TRADE_FEEL } from '../constants/shop'
 import { SOUND } from '../constants/audio'
 import { COUNT_FONT_KEY, ICONS_KEY } from '../constants/entry'
@@ -1015,12 +1006,7 @@ export class BagPanel {
       this.sheet.setFooter(undefined)
       return
     }
-    const name = entry.mystery
-      ? MYSTERY_NAME
-      : (view.nameOf?.(entry) ??
-        (isDecorationId(entry.itemId)
-          ? decorationName(decorationById(entry.itemId))
-          : (itemInfo(entry.itemId)?.name ?? entry.itemId)))
+    const name = entry.mystery ? MYSTERY_NAME : (view.nameOf?.(entry) ?? itemName(entry.itemId))
     const dealFor = (qty?: number): Deal =>
       entry.mystery ? { kind: 'note', words: entry.mystery } : view.dealOf(entry, qty)
     if (view.shop) {

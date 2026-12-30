@@ -4,6 +4,7 @@ import { STOVE } from '../constants/stove'
 import { MONJOLO } from '../constants/monjolo'
 import { MACHINES, MACHINE_IDS } from '../constants/machines'
 import { AVAILABLE_BAITS, baitItemId, FISHING_SHOP, FISH, fishItemId, RODS, rodItemId } from '../fishing/catalogue'
+import { DECORATION, decorationName } from '../decoration/catalogue'
 import { CROPS } from './crops'
 import { ORE_ITEM_IDS, ORE_ITEM_NAMES, ORE_SELL_PRICE } from '../mine/ores'
 import { MATERIALS } from './materials'
@@ -85,6 +86,9 @@ items.set(HORSE_WHISTLE.itemId, {
   sellPrice: 0,
 })
 
+for (const piece of DECORATION)
+  items.set(piece.id, { id: piece.id, kind: ITEM_KIND.decoration, name: decorationName(piece), sellPrice: 0 })
+
 /** Shown names of each kind's milk and cheese (#241). */
 const BARN_ITEM_NAMES: Readonly<Record<BarnAnimalKind, { milk: string; cheese: string }>> = {
   vaca: { milk: 'Leite de vaca', cheese: 'Queijo' },
@@ -114,6 +118,14 @@ export function catalogueItems(): readonly ItemInfo[] {
 
 export function itemInfo(id: string): ItemInfo | undefined {
   return items.get(id)
+}
+
+/**
+ * The name of anything a player can hold, decorations too: every screen, letter and notification asks here. An item
+ * left out of the catalogue shows its id, never a crash (`everyItem.test.ts` fails first).
+ */
+export function itemName(id: string): string {
+  return items.get(id)?.name ?? id
 }
 
 /** Whether the shipping box takes this item. */

@@ -1,9 +1,7 @@
 import {
-  decorationName,
   BITE_WINDOW_MS,
   CAST_ENERGY,
   checkCast,
-  decorationById,
   ESCAPE,
   fishItemId,
   rodRank,
@@ -11,6 +9,7 @@ import {
   FARM_REFUSAL,
   FIGHT_STATE,
   isDecorationId,
+  itemName,
   isTiedToGate,
   needsFishingLesson,
   fishOf,
@@ -406,7 +405,7 @@ export class FishingSpot {
 
   /** What came with the fish (`CATCH_PRIZES`) comes out of the water after it, on its own. */
   private showPrize(itemId: string, fishFrom: ScreenPoint): void {
-    const name = isDecorationId(itemId) ? decorationName(decorationById(itemId)) : itemId
+    const name = itemName(itemId)
     this.hooks.play(SOUND.confirm, STAR_TICK_STEPS.at(-1))
     this.view.popCatch(
       itemId,

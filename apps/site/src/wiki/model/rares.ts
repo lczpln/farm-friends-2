@@ -4,7 +4,7 @@ import {
   decorationById,
   FORGE_CRAFTS,
   HORSESHOE_SWAP,
-  itemInfo,
+  itemName,
   NEST,
   RARE_ID,
   RARE_MOST,
@@ -22,7 +22,7 @@ export interface RareRow {
 }
 
 const material = ({ itemId, qty }: { itemId: string; qty: number }): string =>
-  BUILDINGS.material(qty, number(qty), itemInfo(itemId)!.name)
+  BUILDINGS.material(qty, number(qty), itemName(itemId))
 
 /** Every way one comes, by the rare it brings. */
 const ways: Partial<Record<string, string>> = {

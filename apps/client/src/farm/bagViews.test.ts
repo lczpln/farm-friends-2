@@ -1,5 +1,4 @@
 import {
-  decorationName,
   addItem,
   canGoOnStall,
   catalogueItems,
@@ -10,6 +9,7 @@ import {
   giveStarterKit,
   HORSE_REFUSAL,
   HORSE_WHISTLE,
+  decorationName,
 } from '@ff2/shared'
 import { describe, expect, it, vi } from 'vitest'
 import type { FarmSession } from './FarmSession'
@@ -265,7 +265,7 @@ it('shows everything in the Bolsa where things are sold, fading with a reason ju
     spawn: { mapId: 'farm', x: 1, y: 1 },
     now: 0,
   })
-  const ids = [...catalogueItems(), ...DECORATION].map(({ id }) => id)
+  const ids = catalogueItems().map(({ id }) => id)
   doc.inventory = ids.map((itemId) => ({ itemId, quality: 0, qty: 2 }))
   const list = saleList(doc, () => ({ kind: 'note', words: '' }))
   const entries = list.entries()

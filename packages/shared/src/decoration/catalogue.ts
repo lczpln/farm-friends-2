@@ -154,7 +154,7 @@ export function decorationById(id: DecorationId): Decoration {
   return byId.get(id)!
 }
 
-/** Its name as a title: "Lampião de cristal". */
-export function decorationName({ name }: Decoration): string {
-  return name.charAt(0).toUpperCase() + name.slice(1)
+/** Its name with a capital, as a title or a list shows it. */
+export function decorationName(piece: Decoration): string {
+  return piece.name.charAt(0).toUpperCase() + piece.name.slice(1)
 }

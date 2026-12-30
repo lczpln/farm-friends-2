@@ -1,6 +1,6 @@
 import {
   INVENTORY,
-  itemInfo,
+  itemName,
   roomFor,
   STALL,
   slotEarnings,
@@ -13,7 +13,7 @@ import {
 import { GATE_STALL, GATE_STALL_TEXT } from '../constants/gateStall'
 import { SHOP_TEXT } from '../constants/shop'
 import { BAG_TAB_ICON, COIN_ICON } from '../constants/ui'
-import { lockedAction, saleList, stackName } from '../farm/bagViews'
+import { lockedAction, saleList } from '../farm/bagViews'
 import type { BagAction, BagEntry, BagLine, BagPoint, BagView } from '../ui/BagPanel'
 import { formatReis } from '../ui/formatReis'
 import { stallPriceChoice } from './stallPrice'
@@ -34,7 +34,6 @@ export const OWN_STALL_TAB = { stall: 0, bag: 1 } as const
 /** The entry of the stall as a whole: no slot is picked. */
 const WHOLE = -1
 
-const itemName = (entry: BagEntry): string => stackName(entry) ?? itemInfo(entry.itemId)?.name ?? entry.itemId
 const coin = { icon: COIN_ICON }
 const small = (text: string): BagLine => [{ text, small: true }]
 
@@ -71,7 +70,8 @@ function slotsView(
     whole: () => wholeEntry(doc),
     nameOf: (entry) => {
       const slot = slotOf(entry)
-      if (slot) return slot.qty > 0 && slot.sold > 0 ? GATE_STALL_TEXT.withSold(itemName(entry), slot.sold) : undefined
+      if (slot)
+        return slot.qty > 0 && slot.sold > 0 ? GATE_STALL_TEXT.withSold(itemName(entry.itemId), slot.sold) : undefined
       if (entry.itemId === COIN_ICON) return GATE_STALL_TEXT.toCollect
       return doc.stall.slots.some(Boolean) ? GATE_STALL_TEXT.nothingToCollect : GATE_STALL_TEXT.empty
     },

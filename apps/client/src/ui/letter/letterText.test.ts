@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { letterNews } from '@ff2/shared'
+import { letterNews, RARE_ID } from '@ff2/shared'
 import { cutToWidth, letterDate, letterPages, letterWords, mailStamp, parcelLook } from './letterText'
 
 describe('letter words', () => {
@@ -64,6 +64,13 @@ describe('letter words', () => {
       lines: ['Oi, Lu!', 'Sua encomenda chegou!\nIsca boa ×2'],
       signature: 'Ana',
     })
+  })
+  it('names a decoration made to order', () => {
+    const lantern = { day: 1, itemId: RARE_ID.lantern, qty: 1 }
+    expect(parcelLook(lantern)).toEqual({ icon: RARE_ID.lantern, name: 'Lampião de cristal', count: 1 })
+    expect(letterWords({ from: 'cida', unlocks: [], attachments: [lantern] }, 'Lu', 'mulher').lines[1]).toBe(
+      'Sua encomenda chegou!\nLampião de cristal ×1',
+    )
   })
   it('names a forged tool by its tier, without a count, beside the bars', () => {
     const tool = { day: 1, itemId: 'regador', qty: 1, tier: 1 }

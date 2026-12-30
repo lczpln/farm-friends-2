@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { decorationName, ART_DENSITY, BAITS, CROPS, DECORATION, RODS, catalogueItems } from '@ff2/shared'
+import { ART_DENSITY, BAITS, CROPS, DECORATION, RODS, catalogueItems, decorationName } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { decorationWords } from '../../constants/decoration'
 import { CARPENTRY_LOOK } from '../../constants/carpentry'

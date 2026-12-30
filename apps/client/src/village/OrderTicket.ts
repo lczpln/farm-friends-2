@@ -1,4 +1,4 @@
-import { itemInfo, ORDER_CUSTOMERS, type OrderNpc, type VillageOrder } from '@ff2/shared'
+import { itemName, ORDER_CUSTOMERS, type OrderNpc, type VillageOrder } from '@ff2/shared'
 import Phaser from 'phaser'
 import type { DialogVoice } from '../audio/dialogVoice'
 import { TypingPace } from '../audio/speechSounds'
@@ -68,7 +68,7 @@ export class OrderTicket {
     ensurePressedSlotTexture(scene, slot.key, slot.size)
     const item = scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, order.itemId))
     this.slot = scene.add.container(slot.x, slot.y, [scene.add.image(0, 0, slot.key), item])
-    this.itemName = this.writeName(itemInfo(order.itemId)?.name ?? order.itemId)
+    this.itemName = this.writeName(itemName(order.itemId))
     this.bar = new FramedProgressBar(scene, 0, ask.barY, HUD_SCENE.progress, HUD_SCENE.progressFill)
     this.bar.setX(ask.x + this.bar.width / 2)
     this.count = addScreenText(scene, LABEL_FONT_KEY).setPosition(ask.x + this.bar.width + ask.countGap, ask.countY)

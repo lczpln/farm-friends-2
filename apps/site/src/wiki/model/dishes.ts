@@ -3,7 +3,7 @@ import {
   COOKING_STEPS,
   COMMON_FISH,
   cookingXp,
-  itemInfo,
+  itemName,
   itemsServingAs,
   OVEN,
   STOVE,
@@ -24,7 +24,7 @@ export interface DishRow extends Recipe {
 
 /** Any common fish is drawn as the first of them, as in the game's book. */
 function materialOf({ itemId, units }: Ingredient): Material {
-  const name = itemId === COMMON_FISH ? COOKING.commonFish(units) : COOKING.ingredient(itemInfo(itemId)!.name, units)
+  const name = itemId === COMMON_FISH ? COOKING.commonFish(units) : COOKING.ingredient(itemName(itemId), units)
   const key = itemId === COMMON_FISH ? COMMON_FISH_KEY : undefined
   return { icon: itemsServingAs(itemId)[0]!, key, name, qty: units }
 }
