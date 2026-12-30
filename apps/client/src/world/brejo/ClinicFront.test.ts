@@ -52,6 +52,17 @@ it('lets a farmer walk on the grass all round the clinic, to the edge of the map
   }
 })
 
+it("lets a farmer walk on the grass round the village's sign, to the edge of the map", () => {
+  const map = village()
+  const road = vec2(39, 46)
+  const beforeTheSign = vec2(36.6, 47)
+  const behindIt = vec2(36, 44.3)
+  const frontEdge = vec2(30, 53)
+  for (const spot of [beforeTheSign, behindIt, frontEdge]) {
+    expect(findPath(map.collision, road, spot).at(-1)).toEqual(spot)
+  }
+})
+
 it('leaves every NPC spawn and its routes to work and to the market clear', () => {
   const map = village()
   placeClinic(map)

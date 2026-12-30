@@ -495,14 +495,12 @@ function edgeDistance(u: number, v: number): number {
 }
 
 /**
- * The closed ground of the border. The corner between the gate road and the road to the Morro, where Wilso's clinic
- * stands, stays open to the map's edge: a farmer walks on all the grass seen there, and only trees and bushes block it.
+ * The closed ground of the border. Both sides of the gate road (the village's sign, Wilso's clinic) stay open to the
+ * map's edge, up to the road to the Morro: a farmer walks on all the grass seen there, and only what stands on it blocks.
  */
-const road = shiftRect(ROAD_OUT)
 const gate = shiftRect(GATE)
 const BORDER_BANDS: readonly CellRect[] = [
   { u0: 0, v0: 0, u1: WORLD_SIZE_TILES - 1, v1: BORDER_TILES - 1 },
-  { u0: 0, v0: road.v0, u1: road.u0 - 1, v1: gate.v1 },
   { u0: 0, v0: BORDER_TILES, u1: BORDER_TILES - 1, v1: BORDER_TILES + MAP_SIZE_TILES - 1 },
   { u0: eastRoad.u0, u1: forestDoor.u1, v0: BORDER_TILES, v1: forestDoor.v0 - 1 },
 ]
