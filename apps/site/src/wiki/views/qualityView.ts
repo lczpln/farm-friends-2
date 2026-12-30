@@ -15,11 +15,11 @@ import {
 import { SEARCH_ATTR, SECTION } from '../constants'
 import { el, icon } from '../dom'
 import { multiplier, percent } from '../format'
-import { GUIDE_SECTION } from '../guideTexts'
-import { PRICED_GROUP } from '../itemLinks'
+import { FRIENDS, GUIDE_SECTION } from '../guideTexts'
+import { ANCHOR, PRICED_GROUP, itemId } from '../itemLinks'
 import { NUMBERS_TITLE, QUALITY, SECTION_TEXT } from '../texts'
 import { chip } from './materials'
-import { bullets, heading3, paper, wikiSection } from './section'
+import { bullets, heading3, paper, seeAlso, wikiSection } from './section'
 
 /** Where to see the price of each thing with every number of stars. */
 const PRICED = [
@@ -71,6 +71,14 @@ export function qualitySection(): HTMLElement {
           MAX_QUALITY - 1,
           percent(TWO_STAR_SHARE),
         ),
+      ]),
+      heading3(QUALITY.otherTitle, 'estrela'),
+      bullets([
+        seeAlso(QUALITY.other.luck, itemId(ANCHOR.luck), FRIENDS.luckTitle),
+        seeAlso(QUALITY.other.fruits(SEASON_STAR_CAP), SECTION.orchard, GUIDE_SECTION.frutiferas.title),
+        seeAlso(QUALITY.other.fish, SECTION.fishing, SECTION_TEXT.pesca.title),
+        seeAlso(QUALITY.other.animals, SECTION.animals, SECTION_TEXT.bichos.title),
+        seeAlso(QUALITY.other.dishes, SECTION.cooking, GUIDE_SECTION.cozinha.title),
       ]),
     ),
   )

@@ -5,7 +5,6 @@ import { GUIDE_SECTION } from './guideTexts'
 import { linkItems } from './itemLinks'
 import { PAGE, SECTION_TEXT } from './texts'
 import { animalsSection } from './views/animalsView'
-import { buildingsSection } from './views/buildingsView'
 import { cookingSection } from './views/cookingView'
 import { cropsSection } from './views/cropsView'
 import { decorationsSection } from './views/decorationsView'
@@ -14,6 +13,7 @@ import { fishingSection } from './views/fishingView'
 import { friendsSection } from './views/friendsView'
 import { horsesSection } from './views/horsesView'
 import { mineSection } from './views/mineView'
+import { orchardSection } from './views/orchardView'
 import { placesSection } from './views/placesView'
 import { repairsSection } from './views/repairsView'
 import { qualitySection } from './views/qualityView'
@@ -31,27 +31,27 @@ const TITLES = { ...SECTION_TEXT, ...GUIDE_SECTION }
 /** Every section builder, in the order the page shows them. */
 const SECTIONS: readonly (() => HTMLElement)[] = [
   startSection,
+  bagSection,
   timelineSection,
-  cropsSection,
-  qualitySection,
   xpSection,
+  cropsSection,
+  orchardSection,
+  qualitySection,
   toolsSection,
   farmsSection,
   weatherSection,
-  repairsSection,
-  cookingSection,
-  buildingsSection,
-  decorationsSection,
-  mineSection,
   wildsSection,
-  fishingSection,
+  repairsSection,
   animalsSection,
-  villageSection,
+  cookingSection,
+  decorationsSection,
+  fishingSection,
+  mineSection,
   horsesSection,
+  villageSection,
+  placesSection,
   friendsSection,
   theftSection,
-  placesSection,
-  bagSection,
 ]
 
 export function buildSections(): HTMLElement[] {

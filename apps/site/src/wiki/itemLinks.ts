@@ -27,6 +27,21 @@ export const PRICED_GROUP = {
   animalProducts: 'ovo-leite-queijo',
 } as const
 
+/** Subheadings other sections link to directly, scrolling straight to that block with a highlight. */
+export const ANCHOR = {
+  notifications: 'notificacoes',
+  workAreas: 'ferramentas-area',
+  builds: 'construcoes',
+  machines: 'maquinas',
+  farmPace: 'o-que-nasce',
+  rares: 'enfeites-raros',
+  clinic: 'clinica-wilso',
+  stall: 'banca-porteira',
+  hill: 'morro-de-todos',
+  reputation: 'reputacao',
+  luck: 'pozinho-sorte',
+} as const
+
 /** Things told about under another name: flour where it is ground. */
 const TOLD_AS: Readonly<Record<string, string>> = { fuba: jobKey('monjolo', 1) }
 

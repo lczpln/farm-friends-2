@@ -3,6 +3,7 @@ import { SECTION } from '../constants'
 import { el, icon } from '../dom'
 import { duration, number, reis } from '../format'
 import { FARMS, GUIDE_SECTION } from '../guideTexts'
+import { ANCHOR } from '../itemLinks'
 import { farmRows } from '../model/farms'
 import { named } from './materials'
 import { bullets, heading3, note, paper, table, wikiSection } from './section'
@@ -32,7 +33,7 @@ export function farmsSection(): HTMLElement {
       note(FARMS.forage(reis(rows[0]!.forage.sellPrice))),
     ),
     paper(
-      heading3(FARMS.paceTitle, 'pedra'),
+      heading3(FARMS.paceTitle, 'pedra', ANCHOR.farmPace),
       note(FARMS.paceIntro),
       table(
         FARMS.paceHead,

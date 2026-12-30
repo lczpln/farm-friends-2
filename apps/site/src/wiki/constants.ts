@@ -6,13 +6,14 @@
 
 /** The Níveis the timeline shows (the range the pages cover). */
 export const FIRST_LEVEL = 1
-export const LAST_LEVEL = 60
+export const LAST_LEVEL = 70
 /** Níveis shown together by the timeline's range buttons, and the first range shown. */
 export const LEVEL_RANGE_SIZE = 20
 export const LEVEL_RANGES = [
   { from: FIRST_LEVEL, to: LEVEL_RANGE_SIZE },
   { from: LEVEL_RANGE_SIZE + 1, to: LEVEL_RANGE_SIZE * 2 },
-  { from: LEVEL_RANGE_SIZE * 2 + 1, to: LAST_LEVEL },
+  { from: LEVEL_RANGE_SIZE * 2 + 1, to: LEVEL_RANGE_SIZE * 3 },
+  { from: LEVEL_RANGE_SIZE * 3 + 1, to: LAST_LEVEL },
   { from: FIRST_LEVEL, to: LAST_LEVEL },
 ] as const
 export const DEFAULT_LEVEL_RANGE = 0
@@ -92,27 +93,27 @@ export const STICKY_INDEX_FROM_PX = 900
 /** Section ids, in page order (also the index chips' anchors). */
 export const SECTION = {
   start: 'comeco',
+  bag: 'bolsa',
   levels: 'niveis',
-  crops: 'culturas',
-  quality: 'estrelas',
   xp: 'xp',
+  crops: 'culturas',
+  orchard: 'frutiferas',
+  quality: 'estrelas',
   tools: 'ferramentas',
   farms: 'fazendas',
   weather: 'clima',
-  repairs: 'carpintaria',
-  cooking: 'cozinha',
-  buildings: 'construcoes',
-  decorations: 'decoracao',
-  mine: 'mina',
   wilds: 'mato',
-  fishing: 'pesca',
+  repairs: 'carpintaria',
   animals: 'bichos',
-  village: 'vila',
+  cooking: 'cozinha',
+  decorations: 'decoracao',
+  fishing: 'pesca',
+  mine: 'mina',
   horses: 'cavalos',
+  village: 'vila',
+  places: 'lugares',
   friends: 'amigos',
   theft: 'roubo',
-  places: 'lugares',
-  bag: 'bolsa',
 } as const
 export type SectionId = (typeof SECTION)[keyof typeof SECTION]
 

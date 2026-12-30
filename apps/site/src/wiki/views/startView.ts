@@ -1,8 +1,9 @@
-/** "Como começar": the first day, the controls and what each hour of the day turns. */
-import { MAX_WAITING_CHORES, STARTING_REIS } from '@ff2/shared'
+/** "Como começar": the first day, the controls, daily routine and mobile notifications. */
+import { HARVEST_ALERT, MAX_WAITING_CHORES, STARTING_REIS } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { duration, listed, number, reis } from '../format'
 import { GUIDE_SECTION, START } from '../guideTexts'
+import { ANCHOR } from '../itemLinks'
 import { DAY_HOURS, firstCrop, starterSeeds, type RoutineTime } from '../model/routine'
 import { bullets, heading3, note, pair, paper, steps, table, wikiSection } from './section'
 
@@ -10,7 +11,7 @@ const ROUTINE = Object.keys(DAY_HOURS) as RoutineTime[]
 
 export function startSection(): HTMLElement {
   const { title, icon } = GUIDE_SECTION.comeco
-  const { day, meanwhile, controls, desktop } = START
+  const { day, meanwhile, controls, desktop, alerts } = START
   const { tap, paint, queue, queueOrder, ...looking } = controls
   const byTouch = [tap, paint, queue(number(MAX_WAITING_CHORES)), queueOrder, ...Object.values(looking)]
   const seeds = listed(starterSeeds().map((seed) => `${number(seed.qty)} sementes de ${seed.name.toLowerCase()}`))
@@ -43,6 +44,21 @@ export function startSection(): HTMLElement {
       ),
       note(START.routineNote),
       bullets([START.back]),
+    ),
+    paper(
+      heading3(START.alertsTitle, 'sino', ANCHOR.notifications),
+      bullets(
+        [
+          alerts.enable,
+          alerts.what,
+          alerts.harvestPace(
+            duration(HARVEST_ALERT.afterLeavingMs),
+            duration(HARVEST_ALERT.betweenMs),
+            HARVEST_ALERT.unanswered,
+          ),
+        ],
+        alerts.search,
+      ),
     ),
   )
 }

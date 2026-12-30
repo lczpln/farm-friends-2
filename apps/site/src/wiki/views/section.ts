@@ -59,12 +59,12 @@ export const steps = (items: readonly Child[], search?: string): HTMLOListElemen
     ...items.map((item) => el('li', { [SEARCH_ATTR.item]: '', [SEARCH_ATTR.extra]: search }, item)),
   )
 
-/** A link to another subject of the wiki. */
-export const sectionLink = (id: SectionId, title: string): HTMLAnchorElement => el('a', { href: `#${id}` }, title)
+/** A link to another subject or subheading anchor of the wiki. */
+export const sectionLink = (target: string, title: string): HTMLAnchorElement => el('a', { href: `#${target}` }, title)
 
-/** "Veja mais em Clima.": a sentence that ends in a link to another subject. */
-export const seeAlso = (lead: string, id: SectionId, title: string): HTMLSpanElement =>
-  el('span', {}, lead, sectionLink(id, title), '.')
+/** "Veja mais em Clima.": a sentence that ends in a link to another subject or subheading. */
+export const seeAlso = (lead: string, target: string, title: string): HTMLSpanElement =>
+  el('span', {}, lead, sectionLink(target, title), '.')
 
 export const note = (text: string): HTMLParagraphElement => el('p', { class: 'wk-nota' }, text)
 

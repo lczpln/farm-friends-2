@@ -2,7 +2,8 @@
 import { JOB_HELP_MINUTES, LUCK, PLAYER_GROUP_MAX, VOICE_DISTANCE } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { percent } from '../format'
-import { FRIENDS, GUIDE_SECTION } from '../guideTexts'
+import { FRIENDS, GUIDE_SECTION, START } from '../guideTexts'
+import { ANCHOR, itemId } from '../itemLinks'
 import { theftFacts } from '../model/theft'
 import { villageFacts } from '../model/village'
 import { SECTION_TEXT } from '../texts'
@@ -28,12 +29,12 @@ export function friendsSection(): HTMLElement {
       heading3(FRIENDS.visitTitle, 'porta'),
       bullets([
         FRIENDS.visit,
-        FRIENDS.knock,
+        seeAlso(FRIENDS.knock, itemId(ANCHOR.notifications), START.alertsTitle),
         FRIENDS.fish,
         FRIENDS.help(JOB_HELP_MINUTES),
         seeAlso(FRIENDS.theftLead, SECTION.theft, SECTION_TEXT.roubo.title),
       ]),
-      heading3(FRIENDS.luckTitle, 'trevo-sorte'),
+      heading3(FRIENDS.luckTitle, 'trevo-sorte', ANCHOR.luck),
       bullets(
         [
           FRIENDS.luck.how,
@@ -57,7 +58,7 @@ export function friendsSection(): HTMLElement {
       ),
     ),
     paper(
-      heading3(FRIENDS.reputationTitle, 'estrela'),
+      heading3(FRIENDS.reputationTitle, 'estrela', ANCHOR.reputation),
       bullets([
         FRIENDS.reputation(reputation.max),
         FRIENDS.titles(reputation.title.side, reputation.title.top),

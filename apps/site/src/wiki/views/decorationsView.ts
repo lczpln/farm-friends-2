@@ -5,7 +5,7 @@ import { SEARCH_ATTR, SECTION } from '../constants'
 import { el, icon } from '../dom'
 import { capitalized, listed, number, reis } from '../format'
 import { DECORATE, RARES } from '../guideTexts'
-import { itemId } from '../itemLinks'
+import { ANCHOR, itemId } from '../itemLinks'
 import { carpentryPieces, decorationIcon, fairPieces, fitsIndoors, gatePieces, touchPieces } from '../model/decorations'
 import { mostOfEach, rareRows } from '../model/rares'
 import { CROP_STAT, DECORATION_TEXT, SECTION_TEXT, levelLabel } from '../texts'
@@ -94,7 +94,7 @@ export function decorationsSection(): HTMLElement {
       ]),
     ),
     paper(
-      heading3(RARES.title, RARE_ID.chime),
+      heading3(RARES.title, RARE_ID.chime, ANCHOR.rares),
       note(RARES.intro(mostOfEach)),
       table(
         RARES.head,
@@ -104,21 +104,18 @@ export function decorationsSection(): HTMLElement {
       note(RARES.keep),
     ),
     paper(
-      heading3(DECORATE.catalogue, text.icon),
-      el('div', { class: 'wk-filtros', role: 'group', 'aria-label': DECORATION_TEXT.group }, ...buttons),
-      el('ul', { class: 'wk-enfeites' }, ...cards),
-    ),
-    paper(
       heading3(DECORATE.fairTitle, 'galo-de-barro'),
       note(DECORATE.fair(fairPieces.length)),
       table(
         DECORATE.fairHead,
-        fairPieces.map((piece) => [
-          el('span', { class: 'wk-nome' }, icon(piece.id), capitalized(piece.name)),
-          number(piece.nivel),
-          reis(piece.reis),
-        ]),
+        fairPieces.map((piece) => [named(piece.id, capitalized(piece.name)), number(piece.nivel), reis(piece.reis)]),
+        { about: fairPieces.map((piece) => piece.id) },
       ),
+    ),
+    paper(
+      heading3(DECORATE.catalogue, text.icon),
+      el('div', { class: 'wk-filtros', role: 'group', 'aria-label': DECORATION_TEXT.group }, ...buttons),
+      el('ul', { class: 'wk-enfeites' }, ...cards),
     ),
   )
 }

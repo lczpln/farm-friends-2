@@ -2,7 +2,8 @@
 import { BIOME_TEXT, type WildTool } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { capitalized, duration, listed, number, percent, reis } from '../format'
-import { GUIDE_SECTION } from '../guideTexts'
+import { FARMS } from '../guideTexts'
+import { ANCHOR, itemId } from '../itemLinks'
 import { materialRows, treeSeedRows, wildFacts, wildRows } from '../model/wilds'
 import { SECTION_TEXT, TIER_NAME, WILDS, toolIcon } from '../texts'
 import { named } from './materials'
@@ -41,7 +42,7 @@ export function wildsSection(): HTMLElement {
       bullets([
         WILDS.axe,
         WILDS.regrow(duration(facts.twigsRegrowMs)),
-        seeAlso(WILDS.pace, SECTION.farms, GUIDE_SECTION.fazendas.title),
+        seeAlso(WILDS.pace, itemId(ANCHOR.farmPace), FARMS.paceTitle),
         WILDS.weedsSeed(percent(facts.weedsSeedOdds)),
         WILDS.storm(facts.stormTwigsMin, facts.stormTwigsMax, percent(facts.stormTreeOdds)),
       ]),

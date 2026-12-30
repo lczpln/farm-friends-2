@@ -3,7 +3,7 @@ import { VILLAGE_OPEN_MINUTE } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { hourOf, number, percent, reis, unbroken } from '../format'
 import { GUIDE_SECTION, RARES } from '../guideTexts'
-import { PRICED_GROUP } from '../itemLinks'
+import { ANCHOR, PRICED_GROUP, itemId } from '../itemLinks'
 import { baitRows, fishRows, fishingFacts, rodRows, spotRows } from '../model/fishing'
 import { FISHING, SALE, SECTION_TEXT } from '../texts'
 import { named, namedInline } from './materials'
@@ -59,17 +59,9 @@ export function fishingSection(): HTMLElement {
         FISHING.rain(percent(1 - facts.rainBiteShare)),
         FISHING.facts.piracema(FISHING.month(startDay, startMonth), FISHING.month(endDay, endMonth)),
         FISHING.how.album,
-        seeAlso(RARES.fishing, SECTION.decorations, RARES.title),
+        seeAlso(RARES.fishing, itemId(ANCHOR.rares), RARES.title),
         seeAlso(FISHING.how.cook, SECTION.cooking, GUIDE_SECTION.cozinha.title),
       ]),
-      heading3(FISHING.fishTitle, SECTION_TEXT.pesca.icon, PRICED_GROUP.fish),
-      note(SECTION_TEXT.pesca.intro),
-      table(starHead(FISHING.fishHead, SALE.label), fish, {
-        compact: true,
-        wrapHead: true,
-        about: fishRows().map((row) => row.icon),
-        rowSearch: FISHING.fishSearch,
-      }),
     ),
     paper(
       heading3(FISHING.spotsTitle, 'mapa', 'mapa'),
@@ -82,6 +74,16 @@ export function fishingSection(): HTMLElement {
       note(FISHING.bait),
       table(FISHING.baitsHead, baits, { stack: true, about: baitRows().map((bait) => bait.icon) }),
       bullets([FISHING.larvae(facts.larvae, facts.gatherEnergy)], FISHING.larvaeSearch),
+    ),
+    paper(
+      heading3(FISHING.fishTitle, SECTION_TEXT.pesca.icon, PRICED_GROUP.fish),
+      note(SECTION_TEXT.pesca.intro),
+      table(starHead(FISHING.fishHead, SALE.label), fish, {
+        compact: true,
+        wrapHead: true,
+        about: fishRows().map((row) => row.icon),
+        rowSearch: FISHING.fishSearch,
+      }),
     ),
   )
 }

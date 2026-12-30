@@ -142,7 +142,6 @@ export function cropsSection(): HTMLElement {
       ),
       el('p', {}, CROP_ROLES.bars),
     ),
-    list,
     pair(
       paper(
         heading3(WATERING.title, 'gota-cheia'),
@@ -158,5 +157,6 @@ export function cropsSection(): HTMLElement {
         ]),
       ),
     ),
+    list,
   )
 }

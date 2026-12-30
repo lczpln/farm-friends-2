@@ -2,7 +2,8 @@
 import { SECTION } from '../constants'
 import { el, icon } from '../dom'
 import { duration, hours, listed, number, percent } from '../format'
-import { GUIDE_SECTION, WEATHER } from '../guideTexts'
+import { GUIDE_SECTION, PLACES, WEATHER } from '../guideTexts'
+import { ANCHOR, itemId } from '../itemLinks'
 import { wateringFacts } from '../model/crops'
 import { instrumentRows, weatherFacts } from '../model/weather'
 import { bullets, heading3, paper, seeAlso, table, wikiSection } from './section'
@@ -31,7 +32,7 @@ export function weatherSection(): HTMLElement {
         WEATHER.storm,
         WEATHER.fish,
         WEATHER.moon,
-        seeAlso(WEATHER.forest, SECTION.places, GUIDE_SECTION.lugares.title),
+        seeAlso(WEATHER.forest, itemId(ANCHOR.hill), PLACES.hillTitle),
       ]),
     ),
     paper(
