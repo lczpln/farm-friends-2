@@ -46,7 +46,7 @@ import { carpentryPieces, fairPieces } from './model/decorations'
 import { rareRows } from './model/rares'
 import { repairRows } from './model/repairs'
 import { CARPENTRY, AREA_SHAPE, AREA_TOOL_LABEL, TIER_NAME, UNLOCK, toolIcon, toolWithTier } from './texts'
-import { FIRST_LEVEL, LAST_LEVEL, XP_LAST_LEVEL } from './constants'
+import { FIRST_LEVEL, LAST_LEVEL, QUESTION_ANSWERS, XP_LAST_LEVEL } from './constants'
 import { OPEN_FISH, OPEN_SPOTS, baitRows, fishRows, rodRows } from './model/fishing'
 import { farmRows } from './model/farms'
 import { materialRows } from './model/wilds'
@@ -57,7 +57,7 @@ import { levelRows } from './model/levels'
 import { timeline, unlocksAt } from './model/timeline'
 import { itemId, placesOf } from './itemLinks'
 import { versionedArt } from '../versionedArt'
-import { askedWords, buildIndex, searchIndex } from './searchIndex'
+import { askedWords, buildIndex, searchIndex, type SearchIndex } from './searchIndex'
 import { SYNONYMS } from './searchWords'
 import { buildRows, machineRows } from './model/buildings'
 import { MONTHS } from './guideTexts'
@@ -442,6 +442,51 @@ describe('smart search', () => {
     expect(askedWords('árvores frutíferas')).toEqual(['frutifera'])
     expect(askedWords('horta 2')).toEqual(['segunda', 'horta'])
     expect(askedWords('como está o tempo')).toContain('tempo')
+  })
+
+  /** The entry a question finds first, by its place in the page. */
+  const firstOf = (page: SearchIndex, query: string): number | undefined =>
+    [...searchIndex(page, query).scores].sort((a, b) => b[1] - a[1])[0]?.[0]
+
+  it.each([
+    ['onde fica a feira?', 0],
+    ['que horas abre a feira', 1],
+    ['qnto custa a muda na feira', 2],
+    ['como compro na feira', 3],
+    ['pq a feira ta vazia', 4],
+  ])('tells what kind of answer "%s" wants, among lines about the same thing', (query, answer) => {
+    const page = buildIndex(
+      [
+        'A feira fica ao lado da capela',
+        'A feira abre das 5h às 19h',
+        'Muda na feira 300 réis',
+        'Toque na feira e escolha Comprar',
+        'A feira só funciona se for dia de feira',
+      ].map((text) => ({ title: 'Vila', text, isSentence: true })),
+    )
+    expect(firstOf(page, query)).toBe(answer)
+  })
+
+  it('finds an answer that shares no word with the question by the questions it is known to answer', () => {
+    const page = buildIndex([
+      { title: '', text: 'A planta cresce em qualquer estação' },
+      { title: '', text: 'Sem água ela só espera', asks: ['minha planta morreu', 'quantas vezes rego'] },
+    ])
+    expect(firstOf(page, 'por que minhas plantas morreram?')).toBe(1)
+    expect(firstOf(page, 'planta')).toBe(0)
+  })
+
+  it('answers a question with the best lines only, and a name or a "quais" with all of them', () => {
+    const page = buildIndex(CROPS.map(({ id }) => ({ title: 'Culturas', text: `Semente ${id}` })))
+    expect(searchIndex(page, 'onde compro semente').scores.size).toBe(QUESTION_ANSWERS)
+    expect(searchIndex(page, 'semente').scores.size).toBe(CROPS.length)
+    expect(searchIndex(page, 'quais sementes existem').scores.size).toBe(CROPS.length)
+  })
+
+  it('never takes a word for another that starts with a different sound', () => {
+    const page = buildIndex([{ title: '', text: 'O telhado tem uma telha solta' }])
+    expect(searchIndex(page, 'velha').scores.size).toBe(0)
+    expect(searchIndex(page, 'telia').corrected).toBe('telha')
   })
 
   it('writes the synonyms the way words are compared', () => {

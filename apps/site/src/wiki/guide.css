@@ -647,8 +647,7 @@ tbody tr:nth-child(even) {
 }
 
 /* While searching only the answers show: no introduction or sorting before them. */
-body.buscando .wk-papel:not([data-grupo]):not([data-item]),
-body.buscando .wk-papel > p {
+body.buscando .wk-papel:not([data-grupo]):not([data-item]) {
   display: none;
 }
 

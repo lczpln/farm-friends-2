@@ -15,7 +15,10 @@ export function wikiSection(id: SectionId, title: string, iconId: string, ...bod
   return el('section', { class: 'wk-secao', id, 'data-secao': id, 'data-titulo': title }, heading, ...body)
 }
 
-/** Keep each heading with its results, so a filtered table or list leaves no orphan title. */
+/**
+ * Keep each heading with its results, so a filtered table or list leaves no orphan title. A paragraph is an answer like
+ * any line of a list: left out of the search, what it says could not be found.
+ */
 export function paper(...children: Child[]): HTMLDivElement {
   const panel = el('div', { class: 'papel wk-papel' })
   let block = panel
@@ -24,6 +27,7 @@ export function paper(...children: Child[]): HTMLDivElement {
       block = el('div', { [SEARCH_ATTR.group]: '' })
       panel.append(block)
     }
+    if (child instanceof HTMLParagraphElement) child.setAttribute(SEARCH_ATTR.item, '')
     append(block, [child])
   }
   for (const group of panel.querySelectorAll(`:scope > div[${SEARCH_ATTR.group}]`)) {
