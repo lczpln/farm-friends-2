@@ -115,7 +115,6 @@ import { SeedCrate } from '../farm/SeedCrate'
 import { GardenGate, type GardenSource } from '../farm/GardenGate'
 import { FarmThefts } from '../farm/FarmThefts'
 import { LuckErrands } from '../farm/LuckErrands'
-import { watchLuckIndoors } from '../farm/luckNews'
 import { PowderThrow } from '../farm/PowderThrow'
 import { luckCounts } from '../ui/luck/luckCounts'
 import { TheftErrands } from '../farm/TheftErrands'
@@ -143,7 +142,6 @@ import { CedinhoTour, SKIP_TOUR_COMMAND } from '../farm/CedinhoTour'
 import { MapLoading } from '../ui/MapLoading'
 import { playButtonSounds } from '../ui/kit/buttonSounds'
 import { ENTRY_MUSIC, FARM_MUSIC, SOUND } from '../constants/audio'
-import { LUCK_ICON } from '../constants/luck'
 import { farmMapKey, GROUND_TILESET_INFO_KEY, GROUND_TILESET_TEXTURE_KEY } from '../constants/assets'
 import { NEST_NOTICE } from '../constants/edit'
 import { FARM_REFRESH_MS } from '../constants/farm'
@@ -566,11 +564,6 @@ export class FarmScene extends Phaser.Scene {
       this.clearing?.sync()
     })
     session.on('paid', (reis) => this.danilo?.paid(reis))
-    if (session.canWork)
-      watchLuckIndoors(session.store, (text) => {
-        this.ui.hud.notify(this.ui.toast, text, LUCK_ICON)
-        this.ui.audio.play(SOUND.notification)
-      })
     session.on('nested', () => this.ui.toast.show(NEST_NOTICE, RARE_ID.nest))
     session.on('answered', (command, outcome) => this.workFlow.answered(command, outcome))
     session.on('corrected', (position) => {

@@ -646,6 +646,8 @@ export interface TheftVisit {
   thefts: number
   /** The farm's owner was already told on their phone of this visit's good luck powder; absent until then. */
   luckTold?: true
+  /** The same, by the notice in the game while the owner was out on the farm. */
+  luckNoticed?: true
   /** Earlier units stay out of inventory until the server ends this visit. */
   earlier?: ItemStack[]
   /** Only this unit is still recoverable by the owner. */
