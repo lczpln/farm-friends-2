@@ -13,8 +13,8 @@ export const DANILO_NOTE_LOOK = {
   /** The title's top, clear of the pin. */
   titleTop: atDensity(8),
   ink: PAPER_INK,
-  /** Space between parts of a line in the theft and forge letters. */
-  coinGap: atDensity(3),
+  /** Space between the parts of a row. */
+  coinGap: atDensity(2),
   /** The pin at the top middle: a red head with a light spot and its shadow on the paper. */
   pin: { radius: atDensity(3.5), head: 0xc0473a, rim: 0x30140f, spot: 0xf2b7a0, shadow: 0x000000, shadowAlpha: 0.25 },
   /** The folded corner at the bottom right: the back of the paper, in shadow. */
@@ -40,10 +40,10 @@ export const DANILO_NOTE_LOOK = {
   /** A long letter shrinks before it comes nearer than this to the screen's edge. */
   screenMargin: atDensity(8),
   /** Who did what, one row each: how wide it may run and its thing's icon (art px of the screen). */
-  rowWidth: atDensity(138),
+  rowWidth: atDensity(142),
   theftIcon: atDensity(16),
-  /** A name in the small capitals stands this much higher, on the same foot as the words beside it. */
-  smallCapitalsRise: atDensity(2),
+  /** A name in the small capitals stands this much lower, on the same foot as the words beside it. */
+  smallCapitalsDrop: atDensity(1),
   /**
    * "levou" on a red tag, "ajudou" on a green one: what happened is seen before it is read (Lucas 2026-12-29). The tag
    * reaches `above` and `below` the letters' middle, clear of the j's tail; its corners are cut by `corner`.
@@ -52,7 +52,7 @@ export const DANILO_NOTE_LOOK = {
     took: PAPER_BAD_INK,
     helped: PAPER_GOOD_INK,
     letters: 0xfff3d6,
-    paddingX: atDensity(3),
+    paddingX: atDensity(2.5),
     above: atDensity(6),
     below: atDensity(7),
     corner: atDensity(1),

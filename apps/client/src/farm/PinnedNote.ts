@@ -9,6 +9,7 @@ import { THEFT_TEXT } from '../constants/theft'
 import { SaleSlip } from './SaleSlip'
 import type { SlipNote } from './slips'
 import { iconFrame } from '../ui/icons'
+import { cutToWidth } from '../ui/letter/letterText'
 import { wrapEvenly } from '../ui/wrapWords'
 
 /** Or what he saw while the owner was away, in his own words: who took what (#191), then who helped (#359), one line each. */
@@ -31,8 +32,8 @@ interface Doing {
 interface RowPart {
   drawn: Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText
   tag?: number
-  /** How much higher than the row's middle it stands. */
-  rise?: number
+  /** How much lower than the row's middle it stands. */
+  drop?: number
 }
 
 interface Row {
@@ -211,7 +212,7 @@ export class PinnedNote {
         const middle = y + Math.round(height / 2)
         const inset = part.tag === undefined ? 0 : DANILO_NOTE_LOOK.verbTag.paddingX
         if (part.tag !== undefined) this.lines.add(this.tagBehind(x, middle, widthOf(part), part.tag))
-        this.lines.add(part.drawn.setOrigin(0, 0.5).setPosition(x + inset, middle - (part.rise ?? 0)))
+        this.lines.add(part.drawn.setOrigin(0, 0.5).setPosition(x + inset, middle + (part.drop ?? 0)))
         x += widthOf(part) + gap
       }
       y += height
@@ -256,22 +257,19 @@ export class PinnedNote {
     return [this.nameWithin(doing.name, room), ...rest]
   }
 
-  /**
-   * A name too long for its room goes in the small capitals, then with its letters 1 px closer; only one still too
-   * wide is squeezed.
-   */
+  /** A name too long for its room goes in the small capitals; one too wide even there is cut, never squeezed (critic). */
   private nameWithin(name: string, room: number): RowPart {
-    const { ink, smallCapitalsRise } = DANILO_NOTE_LOOK
-    const drawn = this.inkText(name, ink)
-    if (drawn.width <= room) return { drawn }
-    drawn.setFont(NAME_FONT_KEY).setText(name.toLocaleUpperCase('pt-BR'))
-    if (drawn.width > room) drawn.setLetterSpacing(-1)
-    if (drawn.width > room) drawn.setScale(room / drawn.width, 1)
-    return { drawn, rise: smallCapitalsRise }
+    const { ink, smallCapitalsDrop } = DANILO_NOTE_LOOK
+    const words = this.inkText(name, ink)
+    if (words.width <= room) return { drawn: words }
+    words.destroy()
+    const capitals = this.inkText('', ink, NAME_FONT_KEY)
+    capitals.setText(cutToWidth(name.toLocaleUpperCase('pt-BR'), room, (line) => capitals.setText(line).width))
+    return { drawn: capitals, drop: smallCapitalsDrop }
   }
 
-  private inkText(text: string, ink: number): Phaser.GameObjects.BitmapText {
-    return this.scene.add.bitmapText(0, 0, LABEL_FONT_KEY, text).setTintMode(Phaser.TintModes.FILL).setTint(ink)
+  private inkText(text: string, ink: number, font: string = LABEL_FONT_KEY): Phaser.GameObjects.BitmapText {
+    return this.scene.add.bitmapText(0, 0, font, text).setTintMode(Phaser.TintModes.FILL).setTint(ink)
   }
 
   private close(): void {
