@@ -1,4 +1,4 @@
-import type { MachineId, Vec2 } from '@ff2/shared'
+import type { MachineId, ReactionId, Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { ActionId } from '../constants/interaction'
 
@@ -10,6 +10,13 @@ export interface OutlineTarget {
   cell?: Vec2
   /** Raised walking surfaces, in world pixels above their ground cell. */
   cellLift?: number
+}
+
+/** The player's own farmer under the finger: the stickers to show over them. */
+export interface OwnFarmer {
+  anchor: Vec2
+  outline: OutlineTarget
+  options: readonly BubbleOption[]
 }
 
 /** Something on the map the player tapped and can act on (at least: walk there). */
@@ -30,6 +37,11 @@ export interface Interactable {
   pieceId?: number
   /** The farmer was told to do it (`chores/FarmerChores`): which of his chores it is. */
   choreId?: number
+  /**
+   * The finger was on the player's own farmer too: with nothing else to do there the bubbles are the stickers, else one
+   * more bubble ("Reagir") opens them.
+   */
+  farmer?: OwnFarmer
 }
 
 /** One bubble: an action, or a seed of the planting arc (with how many the bag holds). */
@@ -50,6 +62,8 @@ export interface BubbleOption {
   caption?: BubbleCaption
   /** A risky action (Pegar, #191): its paper blushes brick red. */
   risky?: boolean
+  /** The sticker it shows over the farmer. */
+  reaction?: ReactionId
   /** The floor a cart bubble rides to (#184). */
   stop?: number
   /** Drawn as a wide row of a list, its icon beside this text, instead of a disc (#649). */
@@ -91,6 +105,7 @@ export interface ChosenAction {
   /** The seed picked in the planting arc. */
   machine?: MachineId
   seedId?: string
+  reaction?: ReactionId
   /** The floor picked in the cart's arc (#184). */
   stop?: number
   /** The chore the bubbles opened on, if any. */

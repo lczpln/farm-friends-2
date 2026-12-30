@@ -74,6 +74,7 @@ import type { BubbleOption, ChosenAction, Interactable } from '../interaction/In
 import type { Interactions } from '../interaction/Interactions'
 import type { Cell, SoilPainter } from '../interaction/SoilPainter'
 import { requestTravel } from '../net/requestTravel'
+import type { SceneReactions } from '../reactions/SceneReactions'
 import type { SceneHorses } from '../horses/SceneHorses'
 import type { PorchJar } from '../jar/PorchJar'
 import type { GameFeedback } from '../state/GameFeedback'
@@ -221,6 +222,7 @@ export interface FarmTouchParts {
   walkBeside: (place: UsePlace, use: () => void) => boolean
   /** The horses in the yard, and the player's own ride (#888). */
   horses: SceneHorses
+  reactions: SceneReactions
 }
 
 /**
@@ -355,7 +357,7 @@ export class FarmTouch {
       return
     }
     if (estufa) {
-      this.openBubbles(this.plotAt(cell), cell)
+      this.openBubbles({ ...this.plotAt(cell), farmer: p.interactions.ownFarmer?.(worldX, worldY) }, cell)
       return
     }
     if (p.jar()?.tap(over)) return
@@ -533,6 +535,7 @@ export class FarmTouch {
   onAction(choice: ChosenAction): void {
     const p = this.parts
     const { interior } = p
+    if (p.reactions.choose(choice)) return p.audio.play(SOUND.tap)
     if (interior?.press.choose(choice) || interior?.coop.choose(choice) || interior?.stove.choose(choice)) {
       this.lastAction = undefined
       return
@@ -765,7 +768,7 @@ export class FarmTouch {
   private openBubbles(target: Interactable, cell: Cell): void {
     // Keyboard proximity and pointer taps must use the same private-door action and outline.
     if (target.actions.includes(ACTION.enter) && this.parts.interior) return this.parts.interior.showDoor()
-    const visible = this.shownTarget(target, cell)
+    const visible = { ...this.shownTarget(target, cell), farmer: target.farmer }
     // Move only this presentation. The original anchor remains available for a second tap.
     const repair = RepairPieces.repairOfTarget(visible.target)
     const shown = repair ? { ...visible, anchor: this.repairAnchor(repair, visible.anchor, cell) } : visible

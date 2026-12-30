@@ -79,6 +79,8 @@ async function tapMic(page: Page, open: boolean) {
 const SHIPPING_BOX_TAP = { u: 9.7, v: 31.0 }
 const FARM_GATE = [12, 35.5] as const
 const FARM_GATE_INSIDE = [12, 33.5] as const
+/** From a farmer's feet up to their body, on the page. */
+const FARMER_CHEST_PX = 15
 
 const answered = (page: Page) => page.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
 
@@ -165,6 +167,24 @@ test('online: the server keeps the farm, and a friend visits from the trail, bot
   const wishLuck = await bubbleOf(visitor, 'wish-luck')
   await visitor.mouse.click(wishLuck.x, wishLuck.y)
   for (const page of [visitor, owner]) await page.waitForFunction(() => window.__ff2!.isLucky(19, 18))
+
+  // A tap on one's own farmer beside the field adds "Reagir" to what the ground offers; it opens the stickers, and the
+  // one picked shows over them to both.
+  const farmer = await api(visitor, () => {
+    const { u, v } = window.__ff2world!.position()
+    return window.__ff2world!.tileToPage(u, v)
+  })
+  const [seen] = await Promise.all([
+    owner.waitForFunction(() => window.__ff2world!.stickers()[0]),
+    (async () => {
+      await visitor.mouse.click(farmer.x, farmer.y - FARMER_CHEST_PX)
+      const react = await bubbleOf(visitor, 'react')
+      await visitor.mouse.click(react.x, react.y)
+      const sticker = await bubbleOf(visitor, 'send-reaction')
+      await visitor.mouse.click(sticker.x, sticker.y)
+    })(),
+  ])
+  expect(await seen.jsonValue()).toBe('oi-down')
 
   // The visitor cannot tend the owner's crops: once it has its luck, the friend's own plot (the radish the owner planted, still dry) shows its
   // one bubble locked, from the room's view of it and not the visitor's own doc (#439); the same scene restarted from

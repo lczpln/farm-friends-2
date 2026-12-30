@@ -30,8 +30,8 @@ const RIM_DIRECTIONS: readonly (readonly [number, number])[] = [
 export class TapOutline {
   private readonly cell: Phaser.GameObjects.Image
   private readonly rim: Phaser.GameObjects.Image[] = []
-  /** What each rim copy on show is a copy of. */
-  private readonly sources: Phaser.GameObjects.Image[] = []
+  /** What each rim copy on show is a copy of, and how far under it the copy lies. */
+  private readonly sources: { image: Phaser.GameObjects.Image; below: number }[] = []
   private readonly at = vec2()
 
   constructor(private readonly scene: Phaser.Scene) {
@@ -42,7 +42,7 @@ export class TapOutline {
       TAP_OUTLINE,
     )
     this.cell = scene.add.image(0, 0, TAP_OUTLINE.cellKey).setDepth(DEPTH.groundMarkers).setVisible(false)
-    // After the scene moved everything: what sways keeps its rim around it.
+    // After the scene moved everything: what sways or walks keeps its rim around it.
     scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.followFrames, this)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
       scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.followFrames, this),
@@ -74,9 +74,15 @@ export class TapOutline {
   }
 
   private followFrames(): void {
-    this.sources.forEach((image, index) => {
+    this.sources.forEach(({ image, below }, index) => {
+      if (!image.active) return
       const copy = this.rim[index]!
-      if (image.active && copy.frame !== image.frame) copy.setTexture(image.texture.key, image.frame.name)
+      const [dx, dy] = RIM_DIRECTIONS[index % RIM_DIRECTIONS.length]!
+      if (copy.frame !== image.frame) copy.setTexture(image.texture.key, image.frame.name)
+      copy
+        .setFlip(image.flipX, image.flipY)
+        .setPosition(image.x + dx * TAP_OUTLINE.rim, image.y + dy * TAP_OUTLINE.rim)
+        .setDepth(image.depth - below)
     })
   }
 
@@ -93,7 +99,7 @@ export class TapOutline {
       .setTint(TAP_OUTLINE.rimColour)
       // A flat rim colour: never shaded by the pieces lighting (world/PieceLighting lights pieces-atlas images).
       .setLighting(false))
-    this.sources[index] = image
+    this.sources[index] = { image, below: image.depth - baseDepth + RIM_DEPTH_BELOW }
     copy
       .setTexture(image.texture.key, image.frame.name)
       .setOrigin(image.originX, image.originY)

@@ -71,6 +71,7 @@ import {
   ROOM_LAYER,
 } from '../constants/interiors'
 import type { Player } from '../entities/Player'
+import type { OwnFarmer } from '../interaction/Interactable'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
@@ -169,6 +170,9 @@ export class FarmInterior {
   get guidesView(): boolean {
     return this.showsNewPart && this.walker.viewFollows
   }
+
+  /** The player's own farmer where a world point is on them. */
+  ownFarmer: ((x: number, y: number) => OwnFarmer | undefined) | undefined
 
   constructor(
     private scene: Phaser.Scene,
@@ -455,6 +459,7 @@ export class FarmInterior {
         anchor: tileToWorld(tile.x * this.scale, tile.y * this.scale, vec2()),
         tile,
         actions: [ACTION.walk],
+        farmer: this.ownFarmer?.(worldX, worldY),
       })
     return true
   }

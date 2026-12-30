@@ -129,6 +129,8 @@ export const DEED_LOOK: Readonly<Record<DeedAction, DeedLook>> = {
     holdMs: () => MEAL_SHOW.biteHoldMs,
     waitsForDrawings: true,
   },
+  /** The sticker alone (`reactions/SceneReactions`): whatever they are at goes on. */
+  [BODY_DEED.react]: { isFromAfar: true },
 }
 
 /** How others are seen at work, whatever they do. */

@@ -1,7 +1,7 @@
 /**
  * Writes icon files (art/icons/<id>.json) from painter canvases.
  * Usage: pnpm exec tsx tools/item-art/icons-build.ts icones-colheita icones-semente icones-peixe icones-receita icones-extra
- *   icones-interface
+ *   icones-interface reacoes
  */
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -66,6 +66,7 @@ const MODULES: Readonly<Record<string, () => Promise<IconModule>>> = {
   'icones-receita': () => import('./icones-receita'),
   'icones-extra': () => import('./icones-extra'),
   'icones-interface': () => import('./icones-interface'),
+  reacoes: () => import('./reacoes'),
 }
 
 if (isMain(import.meta.url)) {

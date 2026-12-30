@@ -98,3 +98,61 @@ sfx("espirro", { norm: -11 },
   at(0.506, noise({ dur: 0.11, env: [0.002, 0.07, 0.32, 0.105], filter: { type: "bp", from: 5200, to: 1450, q: 1.1 }, vol: 0.42, seed: 821 })),
   at(0.565, patricia(4, 0.94)),
   at(0.64, voz(210, 148, 0.087, { formant: 410, env: [0.014, 0.05, 0.6, 0.075], vol: 0.28, seed: 822 })))
+
+// ---- reactions (#933) ----------------------------------------------------------------------
+// One per sticker, on the beat of its drawing (tools/item-art/reacoes.ts); time 0 is the sticker showing up. Everybody
+// near hears them, as often as every 2 s from each player: soft, short, and each a shape of its own.
+{
+  // Oi: a warm two-note call, "o-i", on the two ends of the hand's wave (0.15 and 0.45 s), with the air it moves.
+  const aceno = (from, to, seed) => noise({ color: "pink", dur: 0.09, env: [0.06, 0.04, 0.5, 0.07], filter: { type: "bp", from, to, q: 1 }, vol: 0.16, seed })
+  const chama = (note, vol, ring) => [
+    corda(note, 0.12, { bright: 0.45, damp: 0.55, ring, vol }),
+    tone({ wave: "sine", freq: note, dur: 0.05, env: [0.004, ring * 0.35, 0, 0.1], vol: vol * 0.55 }),
+  ]
+  sfx("reacao_oi", { norm: -13, fx: [QUINTAL()] },
+    at(0.08, aceno(900, 1700, 933)), at(0.15, chama("G5", 0.5, 0.5)),
+    at(0.38, aceno(1700, 1000, 934)), at(0.45, chama("C6", 0.5, 0.8)))
+
+  // Valeu: a heart's "tum-TUM" (0.16 and 0.33 s) under a tender chord on the violao; its next beat, 1 s later, is only
+  // the heart. The thump sits above 150 Hz, or a phone would not play it.
+  const bate = (vol) => [
+    tone({ wave: "triangle", freq: 270, to: 155, slide: 0.06, dur: 0.02, env: [0.004, 0.09, 0, 0.05], vol }),
+    tone({ wave: "sine", freq: 135, to: 85, slide: 0.06, dur: 0.02, env: [0.004, 0.09, 0, 0.05], vol: vol * 0.5 }),
+  ]
+  const dedilha = (note, vol) => [
+    corda(note, 0.3, { bright: 0.35, damp: 0.6, ring: 1.1, vol }),
+    tone({ wave: "sine", freq: note, dur: 0.06, env: [0.006, 0.3, 0, 0.15], vol: vol * 0.4 }),
+  ]
+  sfx("reacao_valeu", { norm: -11, fx: [QUINTAL()] },
+    at(0.16, bate(0.3), dedilha("E5", 0.45)),
+    at(0.33, bate(0.4), ["G5", "C6"].map((note, i) => at(i * 0.035, dedilha(note, 0.45)))),
+    at(1.16, bate(0.12)), at(1.33, bate(0.15)))
+
+  // Kkk: "ha-ha-ha", the recorded "a" of the village's voices (ui.cx.js) sped up into a small giggle, each with its breath.
+  // The loud ones are the sunflower's hops (0.09, 0.36, 0.63 s); it falls as the breath runs out.
+  const ha = (freq, vol, i) => [
+    noise({ color: "pink", dur: 0.03, env: [0.012, 0.015, 0.4, 0.02], filter: { type: "bp", cutoff: 1700, q: 0.9 }, vol: vol * 0.3, seed: 940 + i }),
+    at(0.025, sample(VOZ, { root: VOZ_ROOT, freq, start: 1.95 + i * 0.03, dur: 0.05, env: [0.01, 0.03, 0.7, 0.04], filter: { type: "hp", cutoff: 120, q: 0.7 }, vol })),
+  ]
+  sfx("reacao_kkk", { norm: -13, fx: [QUINTAL()] },
+    [[0.09, 180, 1], [0.225, 165, 0.65], [0.36, 175, 0.95], [0.495, 158, 0.6], [0.63, 162, 0.75], [0.765, 142, 0.4]]
+      .map(([t, freq, vol], i) => at(t - 0.025, ha(freq, vol, i))))
+
+  // Eita: a jump, a spring thrown up with a knock, and its smaller echo at the second jolt (0.77 s).
+  const susto = (from, to, vol) => [
+    toc(from * 1.6, { vol: vol * 0.6 }),
+    tone({ wave: "triangle", freq: from, to, slide: 0.09, dur: 0.1, env: [0.003, 0.05, 0.6, 0.1], vibrato: { rate: 17, depth: 0.7, delay: 0.09 }, vol }),
+  ]
+  sfx("reacao_eita", { norm: -13, fx: [QUINTAL()] }, at(0.05, susto(392, 880, 0.55)), at(0.77, susto(440, 700, 0.24)))
+
+  // Festa: the string is drawn, the popper goes off (0.39 s) and again, smaller (0.86 s), and the paper bits tinkle down.
+  const estouro = (vol, seed) => [
+    baque(330, { drop: 0.4, body: 0.015, decay: 0.07, crack: 0.02, cutoff: 1500, q: 0.8, vol, noise: 0.9, seed }),
+    noise({ color: "pink", dur: 0.05, env: [0.002, 0.12, 0.15, 0.12], filter: { type: "bp", from: 3000, to: 1300, q: 0.8 }, vol: vol * 0.45, seed: seed + 1 }),
+  ]
+  const papelada = (notes, vol) => notes.map((note, i) => at(0.05 + i * 0.065, sino(note, { index: 1.1, decay: 0.16, release: 0.16, vol: vol * (1 - i * 0.12), pan: i % 2 ? 0.3 : -0.3 })))
+  sfx("reacao_festa", { norm: -12, fx: [QUINTAL()] },
+    at(0.17, noise({ color: "pink", dur: 0.16, env: [0.1, 0.03, 0.7, 0.03], filter: { type: "bp", from: 700, to: 1900, q: 1.4 }, vol: 0.1, seed: 950 })),
+    at(0.39, estouro(0.7, 951), papelada(["C6", "E6", "G6", "C7", "E7"], 0.2)),
+    at(0.86, estouro(0.38, 953), papelada(["G6", "C7", "E7"], 0.13)))
+}

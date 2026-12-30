@@ -1,5 +1,6 @@
 import type { ToolId } from '../player/PlayerDoc'
 import type { HorseId } from '../constants/horses'
+import type { ReactionId } from '../constants/reactions'
 import type { RepairId } from '../constants/repairs'
 import { isFarmMapFile, type FarmMapFile } from '../maps/mapIds'
 import type { AppliedCommand } from '../commands/applied'
@@ -52,6 +53,8 @@ export const FARM_MSG = {
   eat: 'eat',
   /** server -> client: the doc after eating, or why not (`EatReply`). */
   eaten: 'eaten',
+  /** client -> server: a sticker over my farmer (`ReactRequest`), on every map; the others see it as a deed. */
+  react: 'react',
   sawWerewolf: 'saw-werewolf',
   readInvitation: 'read-rehearsal-invitation',
   /** client -> server: where my character is. */
@@ -103,6 +106,11 @@ export const FARM_MSG = {
   /** server -> the others on the map: how somebody's line came in (`LineEnd`). */
   lineEnd: 'line-end',
 } as const
+
+/** What `FARM_MSG.react` carries. */
+export interface ReactRequest {
+  reaction: ReactionId
+}
 
 /**
  * How a theft goes (#191): `started` (the bar starts filling), `done` (the harvest is taken), `stopped` (the thief moved,

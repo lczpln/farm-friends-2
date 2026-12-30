@@ -1,0 +1,53 @@
+{
+ "id": "reacao-valeu",
+ "label": "Valeu",
+ "outline": {
+  "place": "outside"
+ },
+ "size": 32,
+ "pixels": {
+  "shade": false,
+  "legend": {
+   "A": "@fruta+1",
+   "B": "@fruta",
+   "C": "@fruta+2",
+   "D": "@fruta-1",
+   "E": "@fruta-2",
+   "F": "@algodao+3"
+  },
+  "rows": [
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "..........A..........B..........",
+   ".......CAAAAAA....BBBBDDD.......",
+   ".....CCAAAAAAAA..AABBBDDDDD.....",
+   ".....CAAAAAAAAAAAAABBBDDDDE.....",
+   "....AAAAACCAAAAAAAABBBBDDEEE....",
+   "....AAAACCAAAAAAAAABBBBDDEEE....",
+   "....AAAACAAFFAAAAABBBBBDDDEE....",
+   "....AAAAAAFFAAAAAABBBBBDDDEE....",
+   "....AAAAAAFAAAAAABBBBBDDDDEE....",
+   "....AAAAAAAAAAAABBBBBBDDDEEE....",
+   ".....AAAAAAAAAABBBBBBDDDDEE.....",
+   ".....AAAAAAAAABBBBBBDDDDDEE.....",
+   "......AAAAAAABBBBBBDDDDDEE......",
+   "......AAAAABBBBBBBBDDDDEEE......",
+   ".......BBBBBBBBBBDDDDDDEE.......",
+   "........BBBBBBBBDDDDDDEE........",
+   ".........BBBBBBDDDDDDEE.........",
+   "..........BBBDDDDDDDEE..........",
+   "...........DDDDDDDEEE...........",
+   "............DDDDDEEE............",
+   ".............DDEEEE.............",
+   "..............EEEE..............",
+   "...............EE...............",
+   "................................",
+   "................................",
+   "................................",
+   "................................",
+   "................................"
+  ]
+ }
+}

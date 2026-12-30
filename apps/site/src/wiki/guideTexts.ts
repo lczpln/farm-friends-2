@@ -430,6 +430,14 @@ export const FRIENDS = {
     mute: 'O nome de quem está falando fica verde. Não quer ouvir alguém? Toque no nome da pessoa para silenciá-la — ela não recebe nenhum aviso.',
     off: 'Se preferir desativar a voz por completo, toque na medalha do seu nível, abra Configurações e desligue a opção Voz. A escolha fica salva no seu aparelho.',
   },
+  reactionsTitle: 'Reações',
+  reactions: {
+    how: 'Toque no seu personagem e escolha um sticker. Ele aparece em cima da sua cabeça e todo mundo por perto vê.',
+    which: (names: readonly string[]): string =>
+      `São ${names.length} reações: ${names.slice(0, -1).join(', ')} e ${names.at(-1)}.`,
+    free: 'É de graça, não gasta energia e funciona em qualquer mapa, até andando ou trabalhando.',
+    bubble: 'Em cima de um canteiro ou no cavalo, toque no personagem e depois em Reagir.',
+  },
   reputationTitle: 'Reputação',
   reputation: (max: number): string =>
     `Suas ações movem a barra de reputação no perfil, que vai de Malandro (-${max}) a Gente Boa (+${max}). Todo mundo começa no zero e só você vê a sua barra — toque nela para conferir os bônus ativos e como pontuar.`,

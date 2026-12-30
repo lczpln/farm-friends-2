@@ -26,7 +26,8 @@ be made in the JSON by hand, but a redraw is easier here and keeps every file in
   `icones-peixe` (one fish builder, baits), `icones-receita` (every dish: its first ones, and
   those of `pratos-tigelas`, `pratos-mesa` and `pratos-forno`, served in the bowls, plates, tins and jars of `louca.ts`;
   `<dish>-na-mao` is the same dish with nothing beside it, held at half the size while it is eaten),
-  `icones-extra` (goods, materials, tools), `icones-interface` (actions, menus, biomes).
+  `icones-extra` (goods, materials, tools), `icones-interface` (actions, menus, biomes),
+  `reacoes` (the animated stickers of the reactions and their icons).
 - `icon-kit.ts`: the shapes every icon is drawn with, one canvas px = one art px: `ball`/`tiltedBall` (lumps lit as
   domes), `tube` (roots, handles, stalks lit as cylinders), `leaf`, `box`, `polygonRows`, `emboss`, `castShadow`,
   `half` (a drawing at half size). The light (upper left) and the dithered tone bands live in `toneOf`.
@@ -37,5 +38,5 @@ be made in the JSON by hand, but a redraw is easier here and keeps every file in
   (a 4th argument `crop,crop` picks them).
 
 Run from the repository root: `pnpm exec tsx tools/item-art/build.ts fases`,
-`pnpm exec tsx tools/item-art/icons-build.ts icones-colheita icones-semente icones-peixe icones-receita icones-extra icones-interface`
+`pnpm exec tsx tools/item-art/icons-build.ts icones-colheita icones-semente icones-peixe icones-receita icones-extra icones-interface reacoes`
 and `pnpm exec tsx tools/item-art/arvores.ts`, then `mlab check art`.
