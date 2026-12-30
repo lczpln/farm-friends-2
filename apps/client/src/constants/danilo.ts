@@ -1,6 +1,6 @@
 import { atDensity } from '@ff2/shared'
 import type { LightKind } from './lighting'
-import { FEEL, PAPER_INK } from './ui'
+import { FEEL, PAPER_BAD_INK, PAPER_GOOD_INK, PAPER_INK } from './ui'
 
 /** Danilo speaks with the market voice (fala_feirante: the fair is Tia Lurdinha's now, so it was free). */
 export const DANILO_VOICE = { id: 'fala_feirante', semitones: 0 } as const
@@ -39,8 +39,25 @@ export const DANILO_NOTE_LOOK = {
   letterGap: atDensity(5),
   /** A long letter shrinks before it comes nearer than this to the screen's edge. */
   screenMargin: atDensity(8),
-  /** The crop's icon on a theft line (art px of the screen) and the faded ink of "levou". */
+  /** Who did what, one row each: how wide it may run and its thing's icon (art px of the screen). */
+  rowWidth: atDensity(138),
   theftIcon: atDensity(16),
+  /** A name in the small capitals stands this much higher, on the same foot as the words beside it. */
+  smallCapitalsRise: atDensity(2),
+  /**
+   * "levou" on a red tag, "ajudou" on a green one: what happened is seen before it is read (Lucas 2026-12-29). The tag
+   * reaches `above` and `below` the letters' middle, clear of the j's tail; its corners are cut by `corner`.
+   */
+  verbTag: {
+    took: PAPER_BAD_INK,
+    helped: PAPER_GOOD_INK,
+    letters: 0xfff3d6,
+    paddingX: atDensity(3),
+    above: atDensity(6),
+    below: atDensity(7),
+    corner: atDensity(1),
+  },
+  /** The sale letters' second line. */
   fadedInk: 0x7a5a44,
 } as const
 

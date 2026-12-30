@@ -321,6 +321,9 @@ export const VEIL = {
 /** The take-over modal: the hint under the title, one step dimmer and set apart (title, explanation, action). */
 /** Dark text on the parchment (its outline tone): titles drawn in a face filled with it. */
 export const PAPER_INK = BUBBLE_PAPER_COLOURS.outline
+/** Ink for what went well and for what was lost or is missing, on the same paper. */
+export const PAPER_GOOD_INK = 0x3f6b2a
+export const PAPER_BAD_INK = 0xb3412f
 
 export const TAKE_OVER = {
   border: atDensity(NOTICE_ART.border),

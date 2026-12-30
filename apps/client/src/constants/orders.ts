@@ -1,6 +1,6 @@
 import { atDensity } from '@ff2/shared'
 import { formatReis } from '../ui/formatReis'
-import { PAPER_INK } from './ui'
+import { PAPER_BAD_INK, PAPER_GOOD_INK, PAPER_INK } from './ui'
 
 /** The village order board (#194): what its tickets say. */
 export const ORDERS_TEXT = {
@@ -130,7 +130,7 @@ export const ORDERS_LOOK = {
     seed: { x: atDensity(4), y: atDensity(51.5) },
   },
   bar: { short: { top: 0xe08a3c, bottom: 0xc4682a }, ready: { top: 0x86b04e, bottom: 0x5f8f38 } },
-  ink: { text: PAPER_INK, short: 0xb3412f, ready: 0x3f6b2a },
+  ink: { text: PAPER_INK, short: PAPER_BAD_INK, ready: PAPER_GOOD_INK },
   stamp: {
     key: 'encomenda-feito',
     colour: 0xb3412f,

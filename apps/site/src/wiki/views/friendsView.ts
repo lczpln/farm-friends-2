@@ -41,6 +41,7 @@ export function friendsSection(): HTMLElement {
           FRIENDS.luck.limits(LUCK.perFriendFarmDay, LUCK.perFarmDay),
           FRIENDS.luck.once,
           FRIENDS.luck.name(points.luck),
+          FRIENDS.luck.note,
         ],
         'ajudar ajuda sorte trevo pó planta amigo horta estrela',
       ),

@@ -23,7 +23,7 @@ export const LUCK_THROW = {
 } as const
 
 /** Danilo's note line for a friend's powder while the owner was away: the name, this, the powder's icon and its plants. */
-export const LUCK_NOTE_VERB = 'jogou'
+export const LUCK_NOTE_VERB = 'ajudou'
 
 /** The powder in the air (world px and ms): the first grains rest on the leaves before the last leave the hands. */
 export const LUCK_POWDER = {
