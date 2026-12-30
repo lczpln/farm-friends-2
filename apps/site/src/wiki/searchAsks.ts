@@ -110,6 +110,7 @@ const START: readonly Asked[] = [
     'não recebo aviso no celular',
     'como recebo alerta no iphone',
     'quero que o jogo me avise',
+    'quero aviso quando a colheita ficar pronta',
   ),
   answer(
     'Colheita, ovo ou leite pronto para pegar',
