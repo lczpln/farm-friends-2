@@ -215,27 +215,19 @@ export const QUALITY = {
     `Seu nível também ajuda: quanto mais acima do nível da cultura você estiver, maior a chance de virem estrelas (até ${top} no total).`,
   shares: (best: number, minCare: string): string =>
     `Colheitas de ${best} estrelas são raras — para ter chance, mantenha a terra molhada durante pelo menos ${minCare} do crescimento.`,
-  numbers: (
-    base: string,
-    perLevel: string,
-    cap: string,
-    best: number,
-    bestShare: string,
-    second: number,
-    secondShare: string,
-  ): string =>
-    `Com a terra sempre molhada, a chance de sair estrela começa em ${base} e sobe ${perLevel} para cada nível seu acima do nível da cultura (até +${cap} de bônus). Quando vem estrela, ${bestShare} das colheitas saem com ${best} estrelas, ${secondShare} com ${second} estrelas e o restante com uma estrela.`,
+  numbers: (base: string, perLevel: string, cap: string): string =>
+    `Com a terra sempre molhada, a chance de sair estrela começa em ${base} e sobe ${perLevel} para cada nível seu acima do nível da cultura (até +${cap} de bônus). Quando vem estrela, a chance de cada qualidade é:`,
   season: (cap: number): string =>
     `Se a planta crescer a maior parte do tempo fora da temperatura ideal, a colheita chega no máximo a ${cap} estrelas.`,
   otherTitle: 'Estrelas em outras atividades',
+  otherHead: ['Atividade', 'Como conseguir estrelas'],
   other: {
-    luck: 'Pozinho de boa sorte: garante pelo menos uma estrela na colheita de um amigo. Veja em ',
+    luck: 'Garante pelo menos uma estrela na colheita de um amigo. Veja em ',
     fruits: (cap: number): string =>
-      `Frutas: a chance sobe com o seu nível acima do da árvore; fora da safra, chegam no máximo a ${cap} estrelas. Veja em `,
-    fish: 'Peixes: depende de acertar os toques sem cair nas fintas e do seu nível. Veja em ',
-    animals:
-      'Ovo, leite e queijo: alimentando os animais toda noite, as estrelas sobem aos poucos (o queijo herda as do leite). Veja em ',
-    dishes: 'Pratos: a qualidade acompanha o ingrediente com menos estrelas. Veja em ',
+      `A chance sobe com o seu nível acima do da árvore; fora da safra, chegam no máximo a ${cap} estrelas. Veja em `,
+    fish: 'Depende de acertar os toques sem cair nas fintas e do seu nível. Veja em ',
+    animals: 'Alimentando os animais toda noite, as estrelas sobem aos poucos (o queijo herda as do leite). Veja em ',
+    dishes: 'A qualidade acompanha o ingrediente com menos estrelas. Veja em ',
   },
 } as const
 
