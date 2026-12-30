@@ -1,5 +1,6 @@
 import type { Biome } from '../account/biomes'
 import { ROD_GROUP_WEIGHT, SIZE_BANDS, FISH, NO_BAIT, type Bait, type Fish, type RodId, type SpotId } from './catalogue'
+import { roundCm } from './fishLength'
 
 /** Only Rio has a fishable river. Everybody can fish on visits and at the public river. */
 export const HOME_SPOT_BY_BIOME: Readonly<Record<Biome, SpotId | null>> = {
@@ -52,7 +53,7 @@ export function sizeShare(roll: number, quality: number): number {
   return low + roll * (SIZE_BANDS[quality + 1]! - low)
 }
 
-/** A fish's length in whole centimetres at a share of its range. */
+/** A fish's length at a share of its range. */
 export function sizeCm(f: Fish, share: number): number {
-  return Math.round(f.size[0] + (f.size[1] - f.size[0]) * share)
+  return roundCm(f.size[0] + (f.size[1] - f.size[0]) * share)
 }

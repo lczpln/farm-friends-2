@@ -22,5 +22,8 @@ export const DEBUG_HOUR = { minute: DEBUG_LIGHT_MINUTE, moon: DEBUG_MOON } as co
 /** Debug builds only: the sky drawn instead of the server's (`?tempo=limpo|nublado|chuva|tempestade|neblina|geada`, #304). */
 export const DEBUG_SKY = DEBUG_ENABLED ? (query.get(WEATHER_QUERY) ?? undefined) : undefined
 
+/** Ana says the championship's standings instead of showing them, until Lucas picks one of the two (#930). */
+export const DEBUG_CHAMPIONSHIP_TALK = DEBUG_ENABLED && query.get('campeonato') === 'fala'
+
 /** Local preview of Danilo's sale. No server payout or wallet changes. */
 export const RECEIPT_PREVIEW = import.meta.env.DEV ? query.get('recibo') : null

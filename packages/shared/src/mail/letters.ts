@@ -2,6 +2,7 @@ import { FORGE_TOOLS, FORGE_UPGRADES } from '../constants/tools'
 import type { EpochMs, Letter, PlayerDoc } from '../player/PlayerDoc'
 import { brazilDay } from '../time/brazilTime'
 import type { VillageNpcId } from '../village/villageNpcs'
+import { deliverChampionshipLetters, isChampionshipLetterDue } from './championshipLetter'
 
 /**
  * The farm mailbox (#289, owner 2026-12-16, #198): when something opens in the village, the NPC who offers it writes
@@ -65,7 +66,7 @@ export function isUnlockId(value: unknown): value is UnlockId {
   return typeof value === 'string' && (UNLOCK_IDS as readonly string[]).includes(value)
 }
 
-export const LETTER_KIND = { unlock: 'unlock', order: 'order' } as const
+export const LETTER_KIND = { unlock: 'unlock', order: 'order', championship: 'championship' } as const
 export type LetterKind = (typeof LETTER_KIND)[keyof typeof LETTER_KIND]
 
 /** A seal shows at most this many unlock icons side by side (#291 draws seals for 1 to 4). */
@@ -77,20 +78,21 @@ export function queueLetter(doc: PlayerDoc, from: VillageNpcId, unlock: UnlockId
   if (!queued) doc.pendingLetters.push({ from, unlock, queuedAt: now })
 }
 
-/** A midnight has passed since a letter was queued: Danilo has one to bring. */
+/** A midnight has passed since a letter was queued, or Ana's of this Monday waits: Danilo has one to bring. */
 export function areLettersDue(doc: PlayerDoc, now: EpochMs): boolean {
   const today = brazilDay(now)
-  return doc.pendingLetters.some((pending) => brazilDay(pending.queuedAt) < today)
+  return doc.pendingLetters.some((pending) => brazilDay(pending.queuedAt) < today) || isChampionshipLetterDue(doc, now)
 }
 
 /**
  * Danilo's round puts in the mailbox every letter queued before the last midnight: one letter per NPC, with all they
- * opened since the last round. Returns the letters delivered now (none when nothing was due).
+ * opened since the last round, and Ana's of the championship on its own paper. Returns the letters delivered now (none when nothing was due).
  */
 export function deliverLetters(doc: PlayerDoc, now: EpochMs): Letter[] {
+  const championship = deliverChampionshipLetters(doc, now, LETTER_KIND.championship)
   const today = brazilDay(now)
   const due = doc.pendingLetters.filter((pending) => brazilDay(pending.queuedAt) < today)
-  if (due.length === 0) return []
+  if (due.length === 0) return championship
   doc.pendingLetters = doc.pendingLetters.filter((pending) => !due.includes(pending))
   const byNpc = new Map<VillageNpcId, UnlockId[]>()
   for (const pending of due) byNpc.set(pending.from, [...(byNpc.get(pending.from) ?? []), pending.unlock])
@@ -103,7 +105,7 @@ export function deliverLetters(doc: PlayerDoc, now: EpochMs): Letter[] {
     readAt: null,
   }))
   doc.mailbox.push(...letters)
-  return letters
+  return [...championship, ...letters]
 }
 
 /** Whether a letter announces this unlock. */

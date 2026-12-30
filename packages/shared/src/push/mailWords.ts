@@ -66,6 +66,7 @@ function giftsWords(gifts: readonly WaitingGift[]): PushWords {
 }
 
 function letterLine(letter: Letter): string {
+  if (letter.championship) return letterNews(letter)
   if (letter.attachments) {
     const parcels = letter.attachments.filter((parcel) => parcel.claimedAt === undefined).map(parcelPhrase)
     if (parcels.length > NAMED_PARCELS) return TEXT.manyOrders(parcels.length)

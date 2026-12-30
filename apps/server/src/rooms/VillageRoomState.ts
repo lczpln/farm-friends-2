@@ -33,6 +33,8 @@ export const VillageRoomState = schema(
     cat: VillageCatState,
     /** Réis the whole village gave at the chapel's box, all time (#174): every copy shows the same goal bar. */
     donated: t.number(),
+    /** The fish of Ana's championship (#930), '' while none is on: her trophy bubble shows with it. */
+    championshipFish: t.string(),
   },
   'VillageRoom',
 )

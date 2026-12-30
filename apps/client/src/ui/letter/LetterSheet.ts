@@ -30,7 +30,16 @@ import { FlyingIcons } from '../kit/FlyingIcons'
 import { parcelFlights, flyParcel, type ParcelFlight } from './parcelFlights'
 import { MailHistory } from './MailHistory'
 import { addIcon, iconFrame } from '../icons'
-import { cutToWidth, letterDate, letterPages, letterWords, mailStamp, parcelLook, senderName } from './letterText'
+import {
+  cutToWidth,
+  isCollected,
+  letterDate,
+  letterPages,
+  letterWords,
+  mailStamp,
+  parcelLook,
+  senderName,
+} from './letterText'
 import { npcHead } from './npcHead'
 import { fontMetrics } from '../atelierFont'
 import { centreInkOn, inkBox } from '../textInk'
@@ -312,7 +321,7 @@ export class LetterSheet {
       .bitmapText(headX + Math.round(frame.width / 2) + look.gap, headY, LABEL_FONT_KEY, greeting)
       .setOrigin(0, 0.5)
     fitWidth(hello, left + width - margin - hello.x)
-    if (letter.kind === 'unlock') {
+    if (!isCollected(letter)) {
       const stamp = mailStamp(letter)
       if (stamp) {
         const { greetingY, x, y, scale } = look.list.readStamp
@@ -842,7 +851,7 @@ export class LetterSheet {
     const stamp = mailStamp(entry)
     if (!stamp) return 0
     const { readInset, inset: collectedInset, scale } = LETTER_LOOK.list.rowStamp
-    const inset = entry.kind === 'unlock' ? readInset : collectedInset
+    const inset = isCollected(entry) ? collectedInset : readInset
     this.stamp(stamp.short, this.box.width / 2 - LETTER_LOOK.padding - inset, y, scale)
     return 2 * inset
   }

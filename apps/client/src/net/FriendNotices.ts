@@ -1,6 +1,14 @@
-import { luckWords, SOCIAL_MSG, type FriendNotice, type GiftNotice, type GiftsWaitingNotice } from '@ff2/shared'
+import {
+  luckWords,
+  SOCIAL_MSG,
+  type ChampionshipLeadNotice,
+  type FriendNotice,
+  type GiftNotice,
+  type GiftsWaitingNotice,
+} from '@ff2/shared'
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
+import { CHAMPIONSHIP_ICON, leadWords } from '../constants/championship'
 import { HUD_ARRIVED } from '../constants/hud'
 import { FRIENDS_ICON, FRIENDS_TEXT } from '../constants/friends'
 import { LUCK_ICON } from '../constants/luck'
@@ -11,7 +19,7 @@ import { onRoomMessage, type ListenableRoom } from './onRoomMessage'
 /**
  * What the server tells the player about friends wherever they play (#165): a request ("Rosa quer ser seu amigo") or
  * an answer, each a notice with its sound (a friend's gift too, #195); the book asks for the list again, so the medal's red dot and the menu's
- * count follow. A visitor's knock on their farmhouse door and a friend's good luck powder are told the same way. Entering a map asks for the list too (requests that came while the player was away).
+ * count follow. A visitor's knock on their farmhouse door and a friend's good luck powder are told the same way, and so is the first place of Ana's championship (#930). Entering a map asks for the list too (requests that came while the player was away).
  */
 export function listenForFriends(
   scene: Phaser.Scene,
@@ -37,6 +45,10 @@ export function listenForFriends(
   onRoomMessage<FriendNotice>(room, SOCIAL_MSG.luckThrown, ({ name }) => {
     notify(luckWords(name).body, LUCK_ICON)
     play(SOUND.notification)
+  })
+  onRoomMessage<ChampionshipLeadNotice>(room, SOCIAL_MSG.championshipLead, (notice) => {
+    notify(leadWords(notice), CHAMPIONSHIP_ICON)
+    play(notice.change === 'lost' ? SOUND.notification : SOUND.confirm)
   })
   const gifts = giftNotices.get(room)
   if (!gifts) return

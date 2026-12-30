@@ -21,7 +21,7 @@ export function claimDelivery(
     if (mail) {
       const claimed = itemId && mail.attachments?.some((row) => row.itemId === itemId && row.claimedAt !== undefined)
       done(claimed ? mail : undefined)
-    } else done(readMail?.kind === 'order' ? readMail : undefined)
+    } else done(readMail && readMail.kind !== 'gift' ? readMail : undefined)
   })
   return stop
 }

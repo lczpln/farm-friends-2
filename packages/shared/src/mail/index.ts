@@ -1,4 +1,5 @@
 export * from './letters'
+export * from './championshipLetter'
 export * from './parcelDay'
 export * from './parcels'
 export * from './unlockLetters'

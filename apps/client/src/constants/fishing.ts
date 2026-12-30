@@ -1,4 +1,4 @@
-import { atDensity, ESCAPE, FARM_REFUSAL, type Escape } from '@ff2/shared'
+import { atDensity, cmWords, ESCAPE, FARM_REFUSAL, type Escape } from '@ff2/shared'
 
 /**
  * Fishing on the farm (M6, minigame C "Ritmo"). Sizes designed at density 1 (atDensity), times in ms.
@@ -136,7 +136,7 @@ export const FISHING_TEXT = {
   miss: 'Errou',
   feint: 'Era finta!',
   perfectCatch: 'Captura perfeita!',
-  caught: (name: string, cm: number) => `${name}, ${cm} cm`,
+  caught: (name: string, cm: number) => `${name}, ${cmWords(cm)}`,
   firstCatch: 'Primeiro do álbum!',
   /** What came with the fish. */
   prize: (name: string) => `${name}!`,

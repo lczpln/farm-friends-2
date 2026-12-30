@@ -36,6 +36,8 @@ export class CastLines {
     private readonly room: AnglersRoom,
     private readonly mapOf: () => GameMap,
     private readonly now: () => number,
+    /** A fish came in: a map with fishing water has to say what it does with that (`MapRoom.countCatch`). */
+    private readonly onLanded: (client: SeatClient, caught: CatchResult) => void,
   ) {}
 
   /** The server took the cast. */
@@ -65,7 +67,9 @@ export class CastLines {
   }
 
   /** The angler reeled in. */
-  ended(client: SeatClient, { fishId, landed, sizeCm, escape }: CatchResult): void {
+  ended(client: SeatClient, caught: CatchResult): void {
+    const { fishId, landed, sizeCm, escape } = caught
+    if (landed) this.onLanded(client, caught)
     const { farmers } = this.room.state
     const area = farmers.get(client.sessionId)?.area
     this.pulledIn(client)

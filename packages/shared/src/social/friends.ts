@@ -110,6 +110,8 @@ export const SOCIAL_MSG = {
   doorKnock: 'doorKnock',
   /** A friend threw good luck powder while the owner is out on their farm (#359). */
   luckThrown: 'luckThrown',
+  /** The first place of Ana's fishing championship changed (`ChampionshipLeadNotice`, #930). */
+  championshipLead: 'championshipLead',
 } as const
 
 export interface FriendNotice {
