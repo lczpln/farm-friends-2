@@ -1981,8 +1981,16 @@ describe('farm room', () => {
       throwIt()
       expect((await friendDocs.next()).doc.luck.thrown[owner.id]?.count).toBe(2)
       expect(doc.luck.received.count).toBe(2)
-      await visit.leave()
+      expect(doc.luck.whileAway).toEqual([])
+
+      // With the owner away, Danilo's note keeps who it was.
       await home.leave()
+      await until(() => stateOf(visit).farmers.size === 1)
+      delete doc.tiles[key]!.crop!.lucky
+      throwIt()
+      expect((await friendDocs.next()).doc.luck.thrown[owner.id]?.count).toBe(3)
+      expect(doc.luck.whileAway).toMatchObject([{ name: 'Tomé', qty: 1 }])
+      await visit.leave()
     },
     TIMEOUT_MS,
   )

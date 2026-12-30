@@ -4,7 +4,7 @@ import type { TheftNote } from '../player/PlayerDoc'
 import { FOG_SHARE, FROST_SHARE, type SkyReading } from '../weather/weatherAt'
 import { RAIN_WETS_FROM_MM } from '../farming/soilConstants'
 
-/** What Danilo may have seen of the farm as somebody took from it, kept with the theft for his letter. */
+/** What Danilo may have seen of the farm as somebody took from it or helped, kept with it for his letter. */
 export const THEFT_SCENE = {
   night: 'noite',
   rain: 'chuva',
@@ -23,15 +23,15 @@ export interface TheftLetter {
   closing: string
 }
 
-/** A letter only for thefts it tells the truth about. */
-interface ThemedLetter extends TheftLetter {
-  fits: (losses: readonly TheftLoss[]) => boolean
+/** A letter only for what it tells the truth about: thefts, or help (`goodLetters.ts`). */
+export interface ThemedLetter<Line = TheftLoss> extends TheftLetter {
+  fits: (lines: readonly Line[]) => boolean
 }
 
-const happenedIn =
+export const happenedIn =
   (scene: TheftScene) =>
-  (losses: readonly TheftLoss[]): boolean =>
-    losses.some(({ scenes }) => scenes?.includes(scene))
+  (lines: readonly { scenes?: TheftScene[] }[]): boolean =>
+    lines.some(({ scenes }) => scenes?.includes(scene))
 
 const wereTaken =
   (...items: readonly string[]) =>
@@ -125,12 +125,24 @@ export const THEMED_THEFT_LETTERS: readonly ThemedLetter[] = [
   },
 ]
 
-/** How often a letter about these very thefts comes instead of a general one, when there is one. */
+/** How often a letter about these very thefts, or this very help, comes instead of a general one, when there is one. */
 export const THEMED_LETTER_SHARE = 0.5
 
-/** Draws the letter for these thefts; `random` gives numbers from 0 to under 1. */
-export function drawTheftLetter(losses: readonly TheftLoss[], random: () => number): TheftLetter {
-  const themed = THEMED_THEFT_LETTERS.filter(({ fits }) => fits(losses))
-  const letters = themed.length > 0 && random() < THEMED_LETTER_SHARE ? themed : THEFT_LETTERS
+/** Draws one of the general letters or of the themed ones that are true; `random` gives numbers from 0 to under 1. */
+export function drawLetter(
+  general: readonly TheftLetter[],
+  themed: readonly TheftLetter[],
+  random: () => number,
+): TheftLetter {
+  const letters = themed.length > 0 && random() < THEMED_LETTER_SHARE ? themed : general
   return letters[Math.floor(random() * letters.length)]!
+}
+
+/** Draws the letter for these thefts. */
+export function drawTheftLetter(losses: readonly TheftLoss[], random: () => number): TheftLetter {
+  return drawLetter(
+    THEFT_LETTERS,
+    THEMED_THEFT_LETTERS.filter(({ fits }) => fits(losses)),
+    random,
+  )
 }

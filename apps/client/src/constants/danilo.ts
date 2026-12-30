@@ -25,6 +25,11 @@ export const DANILO_NOTE_LOOK = {
   motion: { inMs: 320, dropFrom: atDensity(40), swingDegrees: 4, outMs: 220, dimAlpha: 0.35 },
   /** The thefts note (#191): at most this many lines (the last says how many more), spaced, centred a little under the middle. */
   maxLines: 3,
+  /** The friends who helped with good luck powder (#359): a day's 15 plants take five friends, all told by name. */
+  maxFriends: 5,
+  /** "e mais N" keeps close to the rows it goes on with, and who helped stands apart from who took (critic). */
+  moreHeight: atDensity(12),
+  groupGap: atDensity(4),
   lineGap: atDensity(2),
   linesDrop: atDensity(4),
   /** His words round the thefts: how wide a line runs, the title's room over them, his scrawl's under them, the space between. */

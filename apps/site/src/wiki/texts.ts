@@ -676,7 +676,7 @@ export const THEFT_GUIDE = {
     bagFull:
       'Você precisa de espaço livre na Bolsa para recuperar os itens. Se estiver cheia, abra espaço e toque na máscara de novo.',
     caught: 'Quem é pego fica impedido de roubar na sua fazenda até a meia-noite.',
-    note: 'Se você for roubado enquanto estiver fora, o bilhete do Danilo avisa quem passou, o que levou e em qual quantidade. Tentativas interrompidas e itens recuperados não aparecem no bilhete.',
+    note: 'Se você for roubado enquanto estiver fora, o bilhete do Danilo avisa quem passou, o que levou e em qual quantidade. Tentativas interrompidas e itens recuperados não aparecem no bilhete. Ele também conta quem jogou pozinho de boa sorte nas suas plantas.',
   },
   dog: {
     title: 'O cachorro de guarda',

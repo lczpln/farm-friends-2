@@ -169,6 +169,8 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
   45: (doc) => ({ ...doc, forge: { ...(doc.forge as object), crafts: [] } }),
   /** 46 -> 47: the good luck powder (#359): none thrown, none received. */
   46: (doc) => ({ ...doc, luck: { thrown: {}, received: { day: 0, count: 0 } } }),
+  /** 47 -> 48: who threw it while the player was away, for Danilo's note: nobody yet. */
+  47: (doc) => ({ ...doc, luck: { ...(doc.luck as object), whileAway: [] } }),
 }
 
 /**

@@ -30,7 +30,7 @@ import type { LetterKind, UnlockId } from '../mail/letters'
 import type { TheftScene } from '../village/theftLetters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 47
+export const PLAYER_DOC_VERSION = 48
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -679,6 +679,15 @@ export interface LuckLedger {
   thrown: Record<PlayerId, DailyCount>
   /** Plants of this farm that took it today, from everyone together. */
   received: DailyCount
+  /** Who threw it while the player was away, for Danilo's note on their next entry (version 48); emptied once read. */
+  whileAway: LuckNote[]
+}
+
+/** One friend's powder while the owner was away: how many plants, and what Danilo saw of it. */
+export interface LuckNote {
+  name: string
+  qty: number
+  scenes?: TheftScene[]
 }
 
 export interface DailyCount {
