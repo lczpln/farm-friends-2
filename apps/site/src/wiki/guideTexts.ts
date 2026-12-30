@@ -374,11 +374,12 @@ export const FRIENDS = {
   luck: {
     how: 'Na fazenda de um amigo, toque em uma planta que ainda está crescendo e jogue o pozinho. É de graça e não gasta energia.',
     gives: (stars: number): string =>
-      `A planta que recebe sai com pelo menos ${stars} ${stars === 1 ? 'estrela' : 'estrelas'} na colheita. Ela brilha até lá.`,
+      `A planta que recebe sai com pelo menos ${stars} ${stars === 1 ? 'estrela' : 'estrelas'} na colheita. Ela brilha até lá, mas não cresce mais rápido.`,
     limits: (friend: number, farm: number): string =>
-      `Cada amigo joga até ${friend} por dia em cada fazenda, e cada fazenda recebe até ${farm} por dia. O disco do trevo, abaixo da energia, mostra quantos você ainda pode jogar ali.`,
+      `Cada amigo joga até ${friend} por dia em cada fazenda, e cada fazenda recebe até ${farm} por dia. O disco do trevo, abaixo da energia, mostra quantos você já jogou ali hoje.`,
     once: 'Cada planta recebe uma vez só. Depois da colheita, a próxima que nascer no canteiro pode receber de novo.',
     name: (points: number): string => `O primeiro pozinho do seu dia vale +${points} de Gente Boa.`,
+    note: 'Se alguém jogar pozinho nas suas plantas enquanto você estiver fora, o bilhete do Danilo conta quem ajudou.',
   },
   voiceTitle: 'Conversar por voz',
   voice: {

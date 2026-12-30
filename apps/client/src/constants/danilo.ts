@@ -1,6 +1,6 @@
 import { atDensity } from '@ff2/shared'
 import type { LightKind } from './lighting'
-import { FEEL, PAPER_INK } from './ui'
+import { FEEL, PAPER_BAD_INK, PAPER_GOOD_INK, PAPER_INK } from './ui'
 
 /** Danilo speaks with the market voice (fala_feirante: the fair is Tia Lurdinha's now, so it was free). */
 export const DANILO_VOICE = { id: 'fala_feirante', semitones: 0 } as const
@@ -13,8 +13,8 @@ export const DANILO_NOTE_LOOK = {
   /** The title's top, clear of the pin. */
   titleTop: atDensity(8),
   ink: PAPER_INK,
-  /** Space between parts of a line in the theft and forge letters. */
-  coinGap: atDensity(3),
+  /** Space between the parts of a row. */
+  coinGap: atDensity(2),
   /** The pin at the top middle: a red head with a light spot and its shadow on the paper. */
   pin: { radius: atDensity(3.5), head: 0xc0473a, rim: 0x30140f, spot: 0xf2b7a0, shadow: 0x000000, shadowAlpha: 0.25 },
   /** The folded corner at the bottom right: the back of the paper, in shadow. */
@@ -39,8 +39,25 @@ export const DANILO_NOTE_LOOK = {
   letterGap: atDensity(5),
   /** A long letter shrinks before it comes nearer than this to the screen's edge. */
   screenMargin: atDensity(8),
-  /** The crop's icon on a theft line (art px of the screen) and the faded ink of "levou". */
+  /** Who did what, one row each: how wide it may run and its thing's icon (art px of the screen). */
+  rowWidth: atDensity(142),
   theftIcon: atDensity(16),
+  /** A name in the small capitals stands this much lower, on the same foot as the words beside it. */
+  smallCapitalsDrop: atDensity(1),
+  /**
+   * "levou" on a red tag, "ajudou" on a green one: what happened is seen before it is read (Lucas 2026-12-29). The tag
+   * reaches `above` and `below` the letters' middle, clear of the j's tail; its corners are cut by `corner`.
+   */
+  verbTag: {
+    took: PAPER_BAD_INK,
+    helped: PAPER_GOOD_INK,
+    letters: 0xfff3d6,
+    paddingX: atDensity(2.5),
+    above: atDensity(6),
+    below: atDensity(7),
+    corner: atDensity(1),
+  },
+  /** The sale letters' second line. */
   fadedInk: 0x7a5a44,
 } as const
 

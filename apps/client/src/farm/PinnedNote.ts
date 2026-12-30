@@ -1,7 +1,7 @@
 import { DANILO_NOTE, type AwayNews, type TheftLetter } from '@ff2/shared'
 import Phaser from 'phaser'
 import { DANILO_NOTE_DEPTH, DANILO_NOTE_LOOK } from '../constants/danilo'
-import { BUTTON_FONT_KEY, ICONS_KEY } from '../constants/entry'
+import { BUTTON_FONT_KEY, ICONS_KEY, NAME_FONT_KEY } from '../constants/entry'
 import { DANILO_NOTE_SCENE } from '../constants/entryArt'
 import { BAG_SLOT, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
 import { LUCK_ICON, LUCK_NOTE_VERB } from '../constants/luck'
@@ -9,6 +9,7 @@ import { THEFT_TEXT } from '../constants/theft'
 import { SaleSlip } from './SaleSlip'
 import type { SlipNote } from './slips'
 import { iconFrame } from '../ui/icons'
+import { cutToWidth } from '../ui/letter/letterText'
 import { wrapEvenly } from '../ui/wrapWords'
 
 /** Or what he saw while the owner was away, in his own words: who took what (#191), then who helped (#359), one line each. */
@@ -21,17 +22,27 @@ export interface NoteLines {
 interface Doing {
   name: string
   verb: string
+  /** The colour of the tag the verb stands on. */
+  tag: number
   icon: string
   qty: number
 }
 
-/** A part of one of the note's rows: a word or an icon. */
-type RowPart = Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText
+/** A part of one of the note's rows: a word or an icon, on a coloured tag or not. */
+interface RowPart {
+  drawn: Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText
+  tag?: number
+  /** How much lower than the row's middle it stands. */
+  drop?: number
+}
 
 interface Row {
   parts: readonly RowPart[]
   height: number
 }
+
+const widthOf = ({ drawn, tag }: RowPart): number =>
+  Math.round(drawn.displayWidth) + (tag === undefined ? 0 : DANILO_NOTE_LOOK.verbTag.paddingX * 2)
 
 const heightOf = (rows: readonly Row[]): number => rows.reduce((sum, { height }) => sum + height, 0)
 
@@ -45,7 +56,7 @@ export class PinnedNote {
   private readonly trimmings: Phaser.GameObjects.Container
   private receipt: SaleSlip | undefined
   private readonly sale: Phaser.GameObjects.Container
-  /** Who did what: the name in full ink, "levou" or "jogou" fainter, the thing's icon and its count. */
+  /** Who did what: the name, "levou" on red or "ajudou" on green, the thing's icon and its count. */
   private readonly lines: Phaser.GameObjects.Container
   private open = false
   /** The stamp is landing on a slip that is collected with this tap. */
@@ -151,9 +162,11 @@ export class PinnedNote {
    * wrote.
    */
   private fillNews({ words, news }: NoteLines): void {
-    const { maxLines, maxFriends, titleHeight, scrawlHeight, letterGap } = DANILO_NOTE_LOOK
-    const thefts = news.losses.map(({ name, itemId, qty }) => ({ name, verb: THEFT_TEXT.noteVerb, icon: itemId, qty }))
-    const help = news.luck.map(({ name, qty }) => ({ name, verb: LUCK_NOTE_VERB, icon: LUCK_ICON, qty }))
+    const { maxLines, maxFriends, titleHeight, scrawlHeight, letterGap, verbTag } = DANILO_NOTE_LOOK
+    const theft = { verb: THEFT_TEXT.noteVerb, tag: verbTag.took }
+    const luck = { verb: LUCK_NOTE_VERB, tag: verbTag.helped, icon: LUCK_ICON }
+    const thefts = news.losses.map(({ name, itemId, qty }) => ({ ...theft, name, icon: itemId, qty }))
+    const help = news.luck.map(({ name, qty }) => ({ ...luck, name, qty }))
     const took = this.rowsOf(thefts, maxLines)
     const helped = this.rowsOf(help, maxFriends)
     const groupGap = took.length > 0 && helped.length > 0 ? DANILO_NOTE_LOOK.groupGap : 0
@@ -178,7 +191,7 @@ export class PinnedNote {
     const shown = doings.length > most ? doings.slice(0, most - 1) : doings
     const rows: Row[] = shown.map((doing) => ({ parts: this.doingRow(doing), height: theftIcon + lineGap }))
     const more = doings.length - shown.length
-    if (more > 0) rows.push({ parts: [this.inkText(THEFT_TEXT.noteMore(more), ink)], height: moreHeight })
+    if (more > 0) rows.push({ parts: [{ drawn: this.inkText(THEFT_TEXT.noteMore(more), ink) }], height: moreHeight })
     return rows
   }
 
@@ -193,15 +206,29 @@ export class PinnedNote {
     const gap = DANILO_NOTE_LOOK.coinGap
     let y = top
     for (const { parts, height } of rows) {
-      const width = parts.reduce((sum, part) => sum + part.displayWidth, 0) + gap * (parts.length - 1)
+      const width = parts.reduce((sum, part) => sum + widthOf(part), 0) + gap * (parts.length - 1)
       let x = -Math.round(width / 2)
       for (const part of parts) {
-        part.setOrigin(0, 0.5).setPosition(x, y + Math.round(height / 2))
-        x += Math.round(part.displayWidth) + gap
-        this.lines.add(part)
+        const middle = y + Math.round(height / 2)
+        const inset = part.tag === undefined ? 0 : DANILO_NOTE_LOOK.verbTag.paddingX
+        if (part.tag !== undefined) this.lines.add(this.tagBehind(x, middle, widthOf(part), part.tag))
+        this.lines.add(part.drawn.setOrigin(0, 0.5).setPosition(x + inset, middle + (part.drop ?? 0)))
+        x += widthOf(part) + gap
       }
       y += height
     }
+  }
+
+  /** The coloured tag a verb stands on. */
+  private tagBehind(left: number, middle: number, width: number, colour: number): Phaser.GameObjects.Graphics {
+    const { above, below, corner } = DANILO_NOTE_LOOK.verbTag
+    const top = middle - above
+    const height = above + below
+    return this.scene.add
+      .graphics()
+      .fillStyle(colour)
+      .fillRect(left, top + corner, width, height - corner * 2)
+      .fillRect(left + corner, top, width - corner * 2, height)
   }
 
   /** The paper at a letter's height, with what hangs on its edges. */
@@ -219,25 +246,30 @@ export class PinnedNote {
     this.trimmings.add([this.dogEar(halfW, halfH), this.pin(-halfH), title, this.scrawl(halfW, halfH)])
   }
 
-  /** The name in full ink, the verb in faded ink, the thing's icon and "x1" (critic r1). */
+  /** The name, the verb on its tag, always there, the thing's icon and "x1". */
   private doingRow(doing: Doing): RowPart[] {
     const look = DANILO_NOTE_LOOK
-    const name = this.inkText(doing.name, look.ink)
-    const verb = this.inkText(doing.verb, look.fadedInk)
+    const verb: RowPart = { drawn: this.inkText(doing.verb, look.verbTag.letters), tag: doing.tag }
     const icon = this.scene.add.image(0, 0, ICONS_KEY, iconFrame(this.scene, doing.icon))
     icon.setScale(look.theftIcon / icon.width)
-    const count = this.inkText(`x${doing.qty}`, look.ink)
-    const { textWidth, coinGap } = look
-    const room = textWidth - icon.displayWidth - count.width - coinGap * 2
-    if (name.width + coinGap + verb.width <= room) return [name, verb, icon, count]
-    // A long name takes the verb's place: who it was matters more, and the icon still says what went.
-    verb.destroy()
-    if (name.width > room) name.setScale(room / name.width, 1)
-    return [name, icon, count]
+    const rest: RowPart[] = [verb, { drawn: icon }, { drawn: this.inkText(`x${doing.qty}`, look.ink) }]
+    const room = rest.reduce((left, part) => left - widthOf(part) - look.coinGap, look.rowWidth)
+    return [this.nameWithin(doing.name, room), ...rest]
   }
 
-  private inkText(text: string, ink: number): Phaser.GameObjects.BitmapText {
-    return this.scene.add.bitmapText(0, 0, LABEL_FONT_KEY, text).setTintMode(Phaser.TintModes.FILL).setTint(ink)
+  /** A name too long for its room goes in the small capitals; one too wide even there is cut, never squeezed (critic). */
+  private nameWithin(name: string, room: number): RowPart {
+    const { ink, smallCapitalsDrop } = DANILO_NOTE_LOOK
+    const words = this.inkText(name, ink)
+    if (words.width <= room) return { drawn: words }
+    words.destroy()
+    const capitals = this.inkText('', ink, NAME_FONT_KEY)
+    capitals.setText(cutToWidth(name.toLocaleUpperCase('pt-BR'), room, (line) => capitals.setText(line).width))
+    return { drawn: capitals, drop: smallCapitalsDrop }
+  }
+
+  private inkText(text: string, ink: number, font: string = LABEL_FONT_KEY): Phaser.GameObjects.BitmapText {
+    return this.scene.add.bitmapText(0, 0, font, text).setTintMode(Phaser.TintModes.FILL).setTint(ink)
   }
 
   private close(): void {
