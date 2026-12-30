@@ -92,6 +92,7 @@ export class FarmUi {
       bag: () => this.bag,
       doc: () => store.doc,
       now: () => store.now(),
+      hud: () => this.hud,
       toast: () => this.toast,
       play: (id) => this.audio.play(id),
     })

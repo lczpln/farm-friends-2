@@ -188,11 +188,21 @@ export class FriendsSheet {
 
   /** Slides in from the right in the menu's place, and asks the server for the list again. */
   open(anchor: FriendsSheetAnchor): void {
-    this.anchor = anchor
     this.scroll = 0
+    this.slideIn(anchor)
+    this.popLinesIn()
+    this.play(SOUND.open)
+  }
+
+  /** Back from the Bolsa after a gift: the list stands where it was scrolled to, and the gift's own sound is enough. */
+  comeBack(anchor: FriendsSheetAnchor): void {
+    this.slideIn(anchor)
+  }
+
+  private slideIn(anchor: FriendsSheetAnchor): void {
+    this.anchor = anchor
     this.showQuota()
     this.showList(this.book.list, false)
-    this.popLinesIn()
     this.field = new TextField(
       this.scene,
       0,
@@ -206,7 +216,6 @@ export class FriendsSheet {
     this.stopWatching = this.book.watch((list) => this.showList(list, true))
     this.setContentVisible(true)
     this.sheet.slideIn({ x: anchor.left, y: anchor.top }, 1)
-    this.play(SOUND.open)
     void this.book.refresh()
     this.refresher?.remove()
     this.refresher = this.scene.time.addEvent({
