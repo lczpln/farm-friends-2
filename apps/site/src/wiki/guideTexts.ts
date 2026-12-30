@@ -72,10 +72,11 @@ export const START = {
     midnight:
       'O Danilo paga o que está no caixote e entrega as cartas dos moradores. Os animais comem, chegam as sementes do dia, a reputação recua um pouco para o zero e os limites diários (presentes, roubos, pozinho, bancas e acupuntura) zeram.',
     morning:
-      'As lojas da vila abrem, o mural traz pedidos novos, as pedras da mina reaparecem, as encomendas da Ana e da Dona Cida chegam pelo correio e a bica rega a horta.',
+      'As lojas da vila abrem, o mural traz pedidos novos, as pedras da mina reaparecem, as encomendas da Ana e da Dona Cida chegam pelo correio e a ',
     evening:
       'As lojas da vila fecham e o Tio Cedinho para de trabalhar até a manhã seguinte. Os murais continuam funcionando.',
   } satisfies Record<RoutineTime, string>,
+  routineSpout: { label: 'bica', after: ' rega a horta.' },
   back: 'Ao fechar o jogo, seu fazendeiro permanece no mapa por alguns segundos. Quando voltar, você continua de onde parou.',
   alertsTitle: 'Notificações no celular',
   alerts: {

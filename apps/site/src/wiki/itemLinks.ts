@@ -40,6 +40,7 @@ export const ANCHOR = {
   hill: 'morro-de-todos',
   reputation: 'reputacao',
   luck: 'pozinho-sorte',
+  spout: 'bica',
 } as const
 
 /** Things told about under another name: flour where it is ground. */

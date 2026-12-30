@@ -62,7 +62,17 @@ export function repairsSection(): HTMLElement {
       : id === 'viveiro'
         ? seeAlso(REPAIR_USE_TEXT.orchard, SECTION.orchard, GUIDE_SECTION.frutiferas.title)
         : null
-    return use ? [el('span', {}, el('b', {}, `${repairName(id)}. `), use, link)] : []
+    return use
+      ? [
+          el(
+            'span',
+            { id: id === 'bica' ? itemId(ANCHOR.spout) : undefined },
+            el('b', {}, `${repairName(id)}. `),
+            use,
+            link,
+          ),
+        ]
+      : []
   })
   const { recipe, craft, place } = BUILDINGS.machinesHow
   return wikiSection(
