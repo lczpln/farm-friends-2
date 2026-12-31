@@ -21,6 +21,9 @@ export const RARE_MOST: Readonly<Record<RareId, number>> = {
   [RARE_ID.nest]: 1,
 }
 
+/** What Dona Cida asks in réis for the crystal lantern, besides its materials. */
+export const LANTERN_REIS = 20_000
+
 /** Guilherme swaps a horseshoe for these, with whoever already has a horse of his. */
 export const HORSESHOE_SWAP = { itemId: 'cenoura', quality: 3, qty: 40 } as const
 

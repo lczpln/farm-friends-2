@@ -180,9 +180,9 @@ it was drawn by the same artist as that house.
   Each lit bulb needs its own pool in `PIECE_LIGHTS`, or the night darkens it. `farm/GateConfetti` greets who comes by the Carnaval mask.
   What stands on the gate's outer post (`GateLook.onPost`) has drawings of its own for the right side (`direita...`): ask `gateFrame`, never build the name.
   Its icon is drawn from the front, never the leaning piece shrunk, so the ten read as one set (critic).
-- Rare gate decorations (Lucas 2026-12-29, shared `constants/rares.ts`, PlayerDoc v46): nobody sells them (`Decoration.isRare`, so Tio's shop, his level-up
+- Rare gate decorations (Lucas 2026-12-29, shared `constants/rares.ts`, PlayerDoc v46): no shop has them (`Decoration.isRare`, so Tio's shop, his level-up
   badge and the wiki's catalogue leave them out: `isMadeByCedinho`). At most `RARE_MOST` of each, wherever they are: every way of getting one
-  asks `mayHaveAnother`, which counts the Bolsa, the Baú, the gate, what is on order and the mailbox. How each comes:
+  asks `mayHaveAnother`, which counts the Bolsa, the Baú, the gate, Danilo's box, what is on order and the mailbox. How each comes:
   - Fishing (sino, carranca): everything a landed fish brings besides itself is one line in `CATCH_PRIZES` (`fishing/catchPrizes.ts`), for
     any prize, never a rule of its own (Lucas: one system). The server's last roll of the cast draws it (`CastLine.prize`), it is lost
     with the fish, goes over the Bolsa's limit when the fish took the last slot, and shows after the fish (`FishingSpot.showPrize`).
@@ -401,7 +401,7 @@ it was drawn by the same artist as that house.
 - Ana's weekly championship (#930, Lucas 2026-12-30): rules in shared `fishing/championship.ts`, one world doc (`campeonato-pesca`) that only the server's
   `social/FishingChampionship` writes. Every Monday 0h Brasília it ends the week and draws a fish among all that bite today (`CHAMPIONSHIP_FISH`); it waits
   for the first bridge mended on the server. A landed fish counts by itself, on every map: a new place to fish calls `countCatch` as the others do. Ties all
-  win; a week may have no winner. The prize is one decoration, `CHAMPIONSHIP_TROPHY`, never sold nor given, one per win and no most, only in the winner's
+  win; a week may have no winner. The prize is one decoration, `CHAMPIONSHIP_TROPHY`, sold only to Danilo (Selling decorations), never given, one per win and no most, only in the winner's
   letter; never a number or words on it (Lucas). Ana's bubble for it wears no caption and opens `village/ChampionshipSheet` (Lucas).
   A fish's size is said with one decimal everywhere (`cmWords`: 14,7 cm; a whole one shows none, 15 cm): never format a size by hand.
 - The rod between casts (Lucas 2026-12-30: one system wherever one fishes, "centralizada, para não ser esquecida"): `fishing/RodInHand`. It
@@ -734,7 +734,10 @@ it was drawn by the same artist as that house.
   season, Nível, whole price and space via `decoration/purchase.ts` and sends `decorationResult`. A purchase takes
   no work slot. Each decoration id uses at most one stack per container, including transfers. Owned pieces stay
   in the mixed Bolsa outside their season. They are placed (#282), never
-  sold nor gifted (Lucas 2026-12-26): the gift tab shows them faded and says why (`giftLock`).
+  gifted (Lucas 2026-12-26): the gift tab shows them faded and says why (`giftLock`).
+- Selling decorations (Lucas 2026-12-31, `constants/decorationSale.ts`, `decorationSellPrice`): only Danilo buys them, in the shipping box, for half of
+  the réis they cost (the fence and the crystal lantern too); what was won or found, the trophy too, is a small fixed price. Never on the
+  gate's stall (`canGoOnStall`, client `stallLock`): a trophy on a farm means a win.
   Dev-login `?bolsa=lenha:30,pedra:10` starts the Bolsa with those (`startAs.items`). Map pieces (#272) and the work site (#274) come later. tools/crops reads the same table (`REPAIR_STEPS`), never its own numbers.
 - Farmhouse renovations (#201, Lucas 2026-12-27; docs/design/cozinha.md): the house's tier is `doc.repairs.casa` (`houseTierOf`,
   shared `repairs/houseWork.ts`), so price, order, clock and dev `?consertos=casa:1` are the repairs' own. The carpentry's tab Casa

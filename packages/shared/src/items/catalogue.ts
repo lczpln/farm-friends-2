@@ -5,6 +5,7 @@ import { MONJOLO } from '../constants/monjolo'
 import { MACHINES, MACHINE_IDS } from '../constants/machines'
 import { AVAILABLE_BAITS, baitItemId, FISHING_SHOP, FISH, fishItemId, RODS, rodItemId } from '../fishing/catalogue'
 import { DECORATION, decorationName } from '../decoration/catalogue'
+import { decorationSellPrice } from '../decoration/sale'
 import { CROPS } from './crops'
 import { ORE_ITEM_IDS, ORE_ITEM_NAMES, ORE_SELL_PRICE } from '../mine/ores'
 import { MATERIALS } from './materials'
@@ -87,7 +88,12 @@ items.set(HORSE_WHISTLE.itemId, {
 })
 
 for (const piece of DECORATION)
-  items.set(piece.id, { id: piece.id, kind: ITEM_KIND.decoration, name: decorationName(piece), sellPrice: 0 })
+  items.set(piece.id, {
+    id: piece.id,
+    kind: ITEM_KIND.decoration,
+    name: decorationName(piece),
+    sellPrice: decorationSellPrice(piece),
+  })
 
 /** Shown names of each kind's milk and cheese (#241). */
 const BARN_ITEM_NAMES: Readonly<Record<BarnAnimalKind, { milk: string; cheese: string }>> = {

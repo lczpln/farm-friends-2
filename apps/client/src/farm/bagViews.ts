@@ -19,6 +19,7 @@ import {
   FARM_COMMAND,
   FARM_REFUSAL,
   isSellableItem,
+  canGoOnStall,
   lurdinhaBuys,
   itemInfo,
   itemName,
@@ -99,23 +100,30 @@ export function gearLock(doc: PlayerDoc, itemId: string) {
   if (isBaitItem(itemId)) return ANA_SHOP.hooked
   return itemInfo(itemId)?.sellPrice ? ANA_SHOP.hand : ANA_SHOP.tool
 }
-export function lockedAction(doc: PlayerDoc, itemId: string, lockOf: SaleLock = saleLock) {
+export function lockedAction(
+  doc: PlayerDoc,
+  itemId: string,
+  lockOf: SaleLock = saleLock,
+  notHere: string = SALE_LOCK.notHere,
+) {
   if (!lockOf(doc, itemId)) return undefined
   // What sells elsewhere is not "Não se vende": only this buyer does not take it.
-  return { disabled: true, locked: true, label: saleLock(doc, itemId) ? SALE_LOCK.label : SALE_LOCK.notHere }
+  return { disabled: true, locked: true, label: saleLock(doc, itemId) ? SALE_LOCK.label : notHere }
 }
 /** Why a buyer does not take an item, in the receipt's rows, or nothing when they do. */
 export type SaleLock = (doc: PlayerDoc, itemId: string) => ReceiptRows | undefined
 /** What Tia Lurdinha does not take: what nobody buys, and what was neither planted nor picked. */
 export const lurdinhaLock: SaleLock = (doc, itemId) =>
-  saleLock(doc, itemId) ?? (lurdinhaBuys(itemId) ? undefined : SALE_LOCK.notToLurdinha)
+  saleLock(doc, itemId) ?? (lurdinhaBuys(itemId) ? undefined : SALE_LOCK.onlyToDanilo)
+/** What does not go on the gate's stall: what nobody buys, and decorations. */
+export const stallLock: SaleLock = (doc, itemId) =>
+  saleLock(doc, itemId) ?? (canGoOnStall(doc, itemId) ? undefined : SALE_LOCK.onlyToDanilo)
 /** Why this item cannot be sold, in the receipt's rows, or nothing when it can. */
 export function saleLock(doc: PlayerDoc, itemId: string): ReceiptRows | undefined {
   const gear = gearLock(doc, itemId)
   // The tool's own sentence is a toast's: too long for the receipt.
   if (gear && gear !== ANA_SHOP.tool) return [gear]
   if (!gear && isSellableItem(itemId)) return
-  if (isDecorationId(itemId)) return SALE_LOCK.decoration
   const kind = itemInfo(itemId)?.kind
   return (kind && SALE_LOCK_USE[kind]) ?? [SALE_LOCK.label]
 }
@@ -136,7 +144,6 @@ export function equipMessage(doc: PlayerDoc, itemId: string) {
   const name = itemName(itemId)
   return isRodItem(itemId) ? ANA_SHOP.using(name) : doc.fishing.bait === itemId ? name + ' no anzol' : ANA_SHOP.removed
 }
-export const isSellable = (stack: ItemStack) => isSellableItem(stack.itemId)
 /** What one unit of a stack sells for in the box, or nothing for what the box does not take. */
 const sellPrice = (stack: ItemStack): number | undefined => {
   const info = itemInfo(stack.itemId)
@@ -156,7 +163,7 @@ export interface FarmBagViews {
 /** What comes out of the Bolsa to stand somewhere: a decoration, a machine or the fence. */
 const isLaid = (itemId: string): itemId is PlaceableId | FenceItemId => isPlaceableId(itemId) || isFenceItem(itemId)
 
-/** The same Bolsa in every scene. Decorations stay visible outside their season and never quote a sale price. */
+/** The same Bolsa in every scene. Decorations stay visible outside their season and say where they go. */
 export type PlaceAction = (id: PlaceableId | FenceItemId) => BagAction
 /** The horse's whistle on this map (#888): why blowing it would bring no horse, and blowing it. */
 export interface BagWhistle {
