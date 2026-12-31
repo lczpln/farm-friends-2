@@ -141,7 +141,7 @@ describe('reputation (#646)', () => {
     const sold = (score: number, itemId: string, qty: number) => {
       const doc = player(score)
       addItem(doc.inventory, itemId, qty)
-      const { reis, refusal } = sellAtStall(doc, [{ itemId, qty, quality: 0 }], NOW)
+      const { reis, refusal } = sellAtStall(doc, 'lurdinha', [{ itemId, qty, quality: 0 }], NOW)
       expect(refusal).toBeNull()
       return reis
     }

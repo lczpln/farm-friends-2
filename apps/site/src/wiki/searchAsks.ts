@@ -744,12 +744,13 @@ const VILLAGE: readonly Asked[] = [
     'como vendo minhas coisas',
     'coloquei no caixote sem querer',
   ),
+  answer('paga na hora, mas', 'como ganho dinheiro rápido', 'quem compra na hora', 'o que a tia lurdinha compra'),
   answer(
-    'paga na hora, mas',
-    'como ganho dinheiro rápido',
-    'quem compra na hora',
-    'o que a tia lurdinha compra',
+    'ela compra os seus peixes na aba Vender',
     'quem compra peixe',
+    'onde vendo peixe',
+    'a ana compra peixe',
+    'quanto a ana paga no peixe',
   ),
   answer('anuncie itens da Bolsa na Trilha', 'como vendo para outros jogadores', 'como ganho mais dinheiro'),
   answer(

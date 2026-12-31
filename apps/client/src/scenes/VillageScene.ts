@@ -306,6 +306,7 @@ export class VillageScene extends MapScene {
     this.fair = fair && new FairStall(shop, fair.image, fair.piece)
     this.fishingShop = new AnaShop({
       ...shop,
+      trade,
       cheer: () => this.npcs.cheerAna(),
       frame: (order) => (order ? view.frameBoard(this.fishingBoard?.image) : view.frameNpc('ana', ANA_SHOP.fromTop)),
       unframe: view.unframe,

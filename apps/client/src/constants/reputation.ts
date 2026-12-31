@@ -105,7 +105,7 @@ export const REPUTATION_ICONS = {
 export const REPUTATION_WORDS = {
   bonuses: {
     theft: 'mais rápido\nao roubar',
-    sale: 'a mais na\nbanca',
+    sale: 'a mais na\ntia e na Ana',
     shop: 'de desconto\nnas lojas',
     orders: 'a mais nas\nencomendas',
   },

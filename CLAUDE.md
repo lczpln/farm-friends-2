@@ -516,7 +516,7 @@ it was drawn by the same artist as that house.
   "walk". The coin balloon over one's own stall opens the sales slip and pays as Danilo's note does, when it closes. The
   balloon is the only news of a sale: no toast while playing, no paper on coming back (Lucas 2026-12-25). By night a lamp hangs lit on a
   stall with something for sale, and only there (`lampiao-banca`, light pools only).
-  Where things are sold (the stall, Danilo's box, Tia Lurdinha) the whole Bolsa shows (Lucas 2026-12-27): what nobody buys is faded,
+  Where things are sold (the stall, Danilo's box, Tia Lurdinha, Ana) the whole Bolsa shows (Lucas 2026-12-27): what nobody buys is faded,
   after the rest, its plank locked and its receipt saying what it is for (`farm/bagViews` `saleList`, `constants/saleLock.ts`).
   Papers share `farm/PinnedNote` + `farm/SaleSlip`, their words in `farm/slips.ts`. The gates' plaques keep off the stalls (`GateTags`).
   The shop sheet's parts made for it: `BagView.whole` (the receipt while no cell is picked), `BagAction.price` (a second stepper for the
@@ -952,7 +952,9 @@ it was drawn by the same artist as that house.
 - `farm/SeedCrate` and `village/LurdinhaStall` share `farm/shopActions.buyAction` with the carpenter. The selector
   respects stock, stack limit, balance and free room. Tia's Sementes and Vender tabs send `stallBuy` and `stallSell`.
   Her seeds go from the newest one may buy to the oldest, then the silhouettes, the next to unlock first (`village/stallSeeds`, Lucas 2026-12-27).
-  She buys only what is planted or picked (Lucas 2026-12-27, `lurdinhaBuys`); all the rest that sells goes to Danilo or the gate's stall.
+  She buys only what is planted or picked (Lucas 2026-12-27) and Ana only fish (Lucas 2026-12-31, the third tab of her shop); all the rest that sells goes to Danilo or
+  the gate's stall. Who buys on the spot is one line in shared `SPOT_BUYERS` (`village/stall.ts`): price, Malandro's bonus, hours, the sale itself
+  (`stallSell {to}`) and the tab (`StallTrade.saleView`) are one for all, never a buyer's own.
   `stallUnitPrice` is everyone's price of one, rounded at the selected quality; `stallQuote` pays the sale.
 - Trades (Lucas 2026-12-25, "na hora e somando"): one show for every place that sells or buys, future ones too; never a second one
   or a sheet held while things fly. The press calls `bag.awaitTrade()` (the plank stays held down), a refusal `bag.tradeRefused()`,

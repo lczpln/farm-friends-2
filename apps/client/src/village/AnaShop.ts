@@ -31,21 +31,27 @@ import { FlyingIcons } from '../ui/kit/FlyingIcons'
 import { formatReis } from '../ui/formatReis'
 import type { LurdinhaStallParts } from './LurdinhaStall'
 import { npcLine } from '../npcs/npcLine'
+import type { StallTrade } from './StallTrade'
 
 const offer = (id: string) => FISHING_SHOP.find((row) => row.itemId === id)!
 
 /** The room checks Ana's position and opening hours. Changing gear from the Bolsa is `fishing/GearSwitch`'s. */
 export class AnaShop {
   private readonly flying: FlyingIcons
-  private readonly views: readonly [BagView, BagView]
+  private readonly views: readonly [BagView, BagView, BagView]
   private readonly board: readonly [BagView, BagView]
   private pending?: BagPoint
   private framed = false
   constructor(
-    private readonly parts: LurdinhaStallParts & { frame(order: boolean): void; unframe(): void; cheer(): void },
+    private readonly parts: LurdinhaStallParts & {
+      trade: StallTrade
+      frame(order: boolean): void
+      unframe(): void
+      cheer(): void
+    },
   ) {
     this.flying = new FlyingIcons(parts.scene)
-    this.views = [this.view('rod'), this.view('bait')]
+    this.views = [this.view('rod'), this.view('bait'), parts.trade.saleView('ana', ANA_SHOP.title)]
     this.board = [this.view('rod', true), this.view('bait', true)]
     const { scene } = parts
     const watch = () => {

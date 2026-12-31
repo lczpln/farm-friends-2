@@ -85,6 +85,7 @@ import {
   readGoldenBook,
   writeGoldenBook,
   sellAtStall,
+  isSpotBuyer,
   type ItemStack,
   type NpcSaidReply,
   type ChampionshipReply,
@@ -413,13 +414,15 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (!farmer || !session || !isRecord(message) || !Array.isArray(message.items)) return
+    const { to } = message
+    if (!isSpotBuyer(to)) return
     const doc = this.deps.store.getPlayer(session.auth.playerId)
     if (!doc) return
     const items = parseStacks(message.items)
     if (!items) return
     const now = this.deps.now()
-    const atPost = this.npcs.isAtPost('lurdinha', { x: farmer.x, y: farmer.y }, now)
-    const outcome = sellAtStall(doc, items, now, atPost)
+    const atPost = this.npcs.isAtPost(to, { x: farmer.x, y: farmer.y }, now)
+    const outcome = sellAtStall(doc, to, items, now, atPost)
     if (!outcome.refusal) this.deps.store.markPlayerDirty(session.auth.playerId)
     client.send(VILLAGE_MSG.stallResult, {
       action: 'sell',
