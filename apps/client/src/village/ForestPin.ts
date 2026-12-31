@@ -1,8 +1,7 @@
 import type Phaser from 'phaser'
 import { FOREST_PIN } from '../constants/village'
 import { PlacePin } from '../trail/PlacePin'
-import type { FreeBand } from '../ui/EdgePin'
-import type { FarmerPin } from '../ui/FarmerPin'
+import type { EdgePin, FreeBand } from '../ui/EdgePin'
 
 /**
  * The way to the Morro in Vila do Sino (Lucas 2026-12-25) and on the mine's first floor (Lucas 2026-12-27): while the end
@@ -13,10 +12,10 @@ export class ForestPin extends PlacePin {
   constructor(
     scene: Phaser.Scene,
     roadEnd: { x: number; y: number },
-    farmerPin: FarmerPin,
+    others: readonly (EdgePin | undefined)[],
     freeBand: FreeBand,
     onTap: () => void,
   ) {
-    super(scene, FOREST_PIN, roadEnd, [farmerPin], freeBand, onTap)
+    super(scene, FOREST_PIN, roadEnd, others, freeBand, onTap)
   }
 }

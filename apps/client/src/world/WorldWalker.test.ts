@@ -21,7 +21,11 @@ class FakePlayer {
   readonly sprite = {}
   readonly areaScale = 1
   isWalkingPath = false
-  walkPath = () => (this.isWalkingPath = true)
+  pathDestination: Vec2 | undefined
+  walkPath = (path: readonly Vec2[]) => {
+    this.isWalkingPath = true
+    this.pathDestination = path.at(-1)
+  }
   stopPath = () => (this.isWalkingPath = false)
   face = vi.fn()
   update = () => undefined
@@ -52,6 +56,22 @@ it('drops what waited for the end of a walk when the server puts the farmer back
   walker.update(FRAME_MS)
   expect(player.position).toMatchObject({ x: 2.5, y: 2.5 })
   expect(steal).not.toHaveBeenCalled()
+})
+
+it('breaks a walk off and goes on with it later, to do then what waited for its end', () => {
+  const player = new FakePlayer()
+  const walker = walkerOn(player)
+  const enter = vi.fn()
+  walker.walkTo(8.5, 8.5, enter)
+  const goOn = walker.breakOff()
+  walker.update(FRAME_MS)
+  expect(player.isWalkingPath).toBe(false)
+  expect(enter).not.toHaveBeenCalled()
+  goOn()
+  expect(player.isWalkingPath).toBe(true)
+  player.stopPath()
+  walker.update(FRAME_MS)
+  expect(enter).toHaveBeenCalledTimes(1)
 })
 
 it('uses a thing at once when already beside it, else at the end of the walk, facing it', () => {

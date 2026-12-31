@@ -5,7 +5,6 @@ import { fitsInBag, putInChest, takeFromChest } from '../inventory/bag'
 import { addItem, countOf } from '../inventory/inventory'
 import { fillBag } from '../inventory/testBag'
 import { isSellableItem } from '../items/catalogue'
-import { FARM_REFUSAL, sellItem } from '../farming/plots'
 import { GIFT_REFUSAL, sendGift } from '../social/gifts'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { DECORATION, decorationById, isDecorationId } from './catalogue'
@@ -33,11 +32,11 @@ function farm(level = 60, reis = 1_000_000) {
 }
 
 describe('buying decorations from Tio Cedinho (#280)', () => {
-  it('recognises exactly the decoration catalogue and keeps it out of the shipping box', () => {
+  it('recognises exactly the decoration catalogue and gives each piece a price only Danilo pays', () => {
     for (const piece of DECORATION) {
       expect(isDecorationId(piece.id)).toBe(true)
       expect(decorationById(piece.id)).toBe(piece)
-      expect(isSellableItem(piece.id)).toBe(false)
+      expect(isSellableItem(piece.id)).toBe(true)
     }
     for (const invalid of [[], null, 1, 'milho', 'constructor']) expect(isDecorationId(invalid)).toBe(false)
   })
@@ -63,10 +62,9 @@ describe('buying decorations from Tio Cedinho (#280)', () => {
     expect(doc.inventory).toEqual([BAMBOO, { itemId: DAISIES, quality: 0, qty: 99 }])
   })
 
-  it('keeps the purchased piece when a sale or gift is attempted', () => {
+  it('never gives a purchased piece away as a gift', () => {
     const doc = farm(2, 20)
     expect(buyDecoration(doc, DAISIES, JUNE, true)).toBeNull()
-    expect(sellItem(doc, DAISIES, 1, 0)).toBe(FARM_REFUSAL.notSellable)
     expect(sendGift(doc, { itemId: DAISIES, qty: 1, quality: 0 }, JUNE)).toBe(GIFT_REFUSAL.decoration)
     expect(doc.wallet.reis).toBe(0)
     expect(countOf(doc.inventory, DAISIES)).toBe(1)

@@ -51,7 +51,7 @@ export interface FarmDebugParts {
   painter: SoilPainter
   farmerPin: FarmerPin
   chip: ToolChip
-  takenOver: TakenOverPanel
+  takenOver: TakenOverPanel | undefined
   toast: Toast
   bag: BagPanel
   hud: FarmHud
@@ -140,7 +140,7 @@ export class FarmDebugView {
   }
 
   takeOverButtonCentre(): { x: number; y: number } | null {
-    return this.parts().takenOver.buttonCentre()
+    return this.parts().takenOver?.buttonCentre() ?? null
   }
 
   /** The Nível medal or the menu's Amigos row (the way to a friend's farm), or the clock (the weather panel). */

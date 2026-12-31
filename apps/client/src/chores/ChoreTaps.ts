@@ -5,16 +5,25 @@ import { SOUND } from '../constants/audio'
 import { ACTION, CHORE_TARGET } from '../constants/interaction'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import type { Interactable } from '../interaction/Interactable'
-import type { Interactions } from '../interaction/Interactions'
 import type { ChorePins } from './ChorePins'
 import type { FarmerChores } from './FarmerChores'
 
 const CELL_CENTRE = 0.5
 
+/** The things of a map he may be told to clear, by piece id: its `Interactions`, or what draws them (the Brejo). */
+export interface ChoreThings {
+  /** What a tap on one offers, wherever the finger was; undefined when it is gone. */
+  onPiece(pieceId: number): Interactable | undefined
+  /** Its picture as it stands now; undefined when it is gone. */
+  imageOf(pieceId: number): Phaser.GameObjects.Image | undefined
+  /** The pictures of all that take taps. */
+  readonly images: readonly Phaser.GameObjects.Image[]
+}
+
 export interface ChoreTapParts {
   chores: FarmerChores
   pins: ChorePins
-  interactions: Interactions
+  things: ChoreThings
   bubbles: ActionBubbles
   audio: GameAudio
 }
@@ -32,11 +41,11 @@ export class ChoreTaps {
    * near miss counts too, unless the finger is on something else (`over`).
    */
   numberAt(x: number, y: number, over: readonly Phaser.GameObjects.GameObject[]): Interactable | undefined {
-    const { chores, pins, interactions } = this.parts
+    const { chores, pins, things } = this.parts
     const chore = chores.find(pins.choreAt(x, y, over.length === 0))
     if (!chore) return undefined
     const { work } = chore
-    if (work.kind === 'wild') return interactions.onPiece(work.pieceId)
+    if (work.kind === 'wild') return things.onPiece(work.pieceId)
     if (work.kind === 'errand') {
       const tapped = work.errand.tapped()
       return tapped && { ...tapped, choreId: chore.id }

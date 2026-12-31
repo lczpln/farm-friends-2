@@ -21,8 +21,13 @@ export async function openGame(page: Page, query = 'debug'): Promise<string[]> {
 export async function openVillage(page: Page, query = 'debug'): Promise<string[]> {
   const seed = await page.request.post('/api/e2e/village')
   expect(seed.status()).toBe(204)
+  return openMap(page, 'village', query)
+}
+
+/** Opens the game on whatever map the farmer's saved place is on. */
+export async function openMap(page: Page, scene: string, query = 'debug'): Promise<string[]> {
   const errors = await loadGame(page, query)
-  await sceneIs(page, 'village')
+  await sceneIs(page, scene)
   return errors
 }
 
@@ -299,3 +304,34 @@ export async function expectArrival(page: Page, label: string, style: string): P
   })
   expect(await signs.jsonValue()).toEqual([{ label, style, weather: undefined }])
 }
+
+/**
+ * Taps each thing on the map and chooses the action in its bubbles, as fast as a finger goes: the farmer is still at the
+ * first when the last is told, and the view stays where it was.
+ */
+export async function chooseOnEach(
+  page: Page,
+  things: readonly (readonly [number, number])[],
+  action: string,
+): Promise<void> {
+  const points = []
+  for (const thing of things)
+    points.push(await stillOnPage(page, () => page.evaluate(([u, v]) => window.__ff2world!.tileToPage(u, v), thing)))
+  for (const point of points) {
+    await page.mouse.click(point.x, point.y)
+    await chooseAction(page, action)
+  }
+}
+
+/** Taps an action among the bubbles, once it shows there. */
+export async function chooseAction(page: Page, action: string): Promise<void> {
+  await page.waitForFunction((key) => window.__ff2world!.bubbleActions().includes(key), action)
+  const bubble = await page.evaluate((key) => {
+    const world = window.__ff2world!
+    return world.bubblesOnPage()[world.bubbleActions().indexOf(key)]!
+  }, action)
+  await page.mouse.click(bubble.x, bubble.y)
+}
+
+/** The farmer is done with everything he was told. */
+export const choresDone = (page: Page) => page.waitForFunction(() => window.__ff2world!.chores().length === 0)

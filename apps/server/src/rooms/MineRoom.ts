@@ -43,7 +43,6 @@ import {
   type PlayerDoc,
   type RefusedMessage,
   type RockCell,
-  type TimeReply,
   type Vec2,
   type TravelReply,
 } from '@ff2/shared'
@@ -51,10 +50,8 @@ import { MINE_DRAW_CHECK_MS, PASSAGE_SYNC_MS } from './constants'
 import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoom'
 import { mineDocOf } from './mineDoc'
 import { MineRockState, MineRoomState } from './MineRoomState'
-import { answerTravel } from './travel'
-import { isRecord } from './walking'
+import { isRecord, isSeq } from './walking'
 import type { WorldMaps } from './worldMaps'
-import { openRoomVoice } from '../voice/roomVoice'
 
 export interface MineRoomDeps extends MapRoomDeps {
   maps: WorldMaps
@@ -78,10 +75,11 @@ export interface MineRoomOptions {
 export abstract class MineRoom extends MapRoom<MineRoomState> {
   protected abstract override readonly deps: MineRoomDeps
   override maxClients = MINE_FLOOR_PLAYERS
+  protected override readonly area = MAP_ID.mine
   override state = new MineRoomState()
   private floor = 0
   /** The map of this floor's band. */
-  private map!: GameMap
+  protected override map!: GameMap
   private rocks = new Map<number, MineRock>()
   /** The cells of the floor map's rock zones, where the day's rocks are drawn. */
   private rockCells: RockCell[] = []
@@ -95,7 +93,7 @@ export abstract class MineRoom extends MapRoom<MineRoomState> {
   private readonly passageHitAt = new Map<string, number>()
   private readonly rhythms = new WeakMap<SeatClient, ForgeRhythm>()
 
-  override onCreate(options: MineRoomOptions): void {
+  protected override prepare(options: MineRoomOptions): void {
     this.floor = options.floor
     this.map = this.deps.maps.mineFloor(this.floor)
     this.state.floor = this.floor
@@ -105,15 +103,11 @@ export abstract class MineRoom extends MapRoom<MineRoomState> {
     this.clock.setInterval(() => this.drawRocks(), MINE_DRAW_CHECK_MS)
     // Other copies of the floor hit the same passage rock: its blows are read from the shared mine doc.
     this.clock.setInterval(() => this.showPassage(), PASSAGE_SYNC_MS)
-    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
-    this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(MINE_MSG.hit, (client, message) => this.onHit(client, message))
     this.onMessage(MINE_MSG.passageHit, (client, message) => this.onPassageHit(client, message))
     this.onMessage(MINE_MSG.descend, (client) => this.onDescend(client))
     this.onMessage(MINE_MSG.cart, (client, message) => this.onCart(client, message))
     this.onMessage(MINE_MSG.ring, (client, message) => this.onRing(client, message))
-    this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
-    this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
   }
 
   /** Where the doc left them on this floor, else at the foot of the way in. */
@@ -127,11 +121,6 @@ export abstract class MineRoom extends MapRoom<MineRoomState> {
 
   protected override entranceOf(): Vec2 {
     return this.map.spawns.get(MAP_SPAWN.mineFromMouth)!
-  }
-
-  private onMove(client: SeatClient, message: unknown): void {
-    const farmer = this.state.farmers.get(client.sessionId)
-    if (farmer) this.takeStep(client, farmer, message)
   }
 
   private onHit(client: SeatClient, message: unknown): void {
@@ -316,17 +305,6 @@ export abstract class MineRoom extends MapRoom<MineRoomState> {
     view.hitters = this.passageHitAt.size
   }
 
-  private onTravel(client: SeatClient, message: unknown): void {
-    const farmer = this.state.farmers.get(client.sessionId)
-    const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message)
-    this.answerDoor(client, reply)
-  }
-
-  private onTime(client: SeatClient, message: unknown): void {
-    if (!isRecord(message) || typeof message.clientTime !== 'number') return
-    client.send(FARM_MSG.time, { clientTime: message.clientTime, serverTime: this.deps.now() } satisfies TimeReply)
-  }
-
   private refuse(client: SeatClient, doc: PlayerDoc, seq: number, refusal: string): void {
     client.send(FARM_MSG.refused, { seq, refusal, doc, serverTime: this.deps.now() } satisfies RefusedMessage)
   }
@@ -337,8 +315,4 @@ export function mineRoomWith(deps: MineRoomDeps): new () => MineRoom {
   return class BoundMineRoom extends MineRoom {
     protected readonly deps = deps
   }
-}
-
-function isSeq(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value) && value > 0
 }

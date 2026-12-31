@@ -31,7 +31,7 @@ export const ITEM_KIND = {
   baked: 'baked',
   /** What calls the player's horse (#888): theirs for good, as the bamboo rod. */
   whistle: 'whistle',
-  /** What stands on the farm for its looks (#280): placed, never sold nor given. */
+  /** What stands on the farm for its looks (#280): placed, or sold to Danilo, never on a stall nor given. */
   decoration: 'decoration',
 } as const
 /** Kinds the shipping box takes. */
@@ -48,6 +48,7 @@ export const SELLABLE_KINDS: readonly ItemKind[] = [
   ITEM_KIND.cheese,
   ITEM_KIND.ore,
   ITEM_KIND.bar,
+  ITEM_KIND.decoration,
 ]
 export type ItemKind = (typeof ITEM_KIND)[keyof typeof ITEM_KIND]
 

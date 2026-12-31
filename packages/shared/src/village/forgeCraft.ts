@@ -1,4 +1,4 @@
-import { RARE_ID, type RareId } from '../constants/rares'
+import { LANTERN_REIS, RARE_ID, type RareId } from '../constants/rares'
 import { mayHaveAnother } from '../decoration/rares'
 import { countOf, removeItem } from '../inventory/inventory'
 import { BAR_ITEM_ID } from '../items/bars'
@@ -21,7 +21,7 @@ export const FORGE_CRAFTS: readonly ForgeCraft[] = [
   {
     itemId: RARE_ID.lantern,
     level: 24,
-    reis: 20_000,
+    reis: LANTERN_REIS,
     materials: [
       { itemId: ORE_ITEM_ID.amethyst, qty: 5 },
       { itemId: BAR_ITEM_ID.silver, qty: 2 },

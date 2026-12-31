@@ -4,6 +4,7 @@ import { fishingGearLocked, ownsRod } from '../fishing/gear'
 import { fitsInBag } from '../inventory/bag'
 import { addItem, removeItem } from '../inventory/inventory'
 import { isSellableItem, itemInfo } from '../items/catalogue'
+import { ITEM_KIND } from '../items/types'
 import type { EpochMs, PlayerDoc, StallSlot } from '../player/PlayerDoc'
 import { dayIncomeAt } from '../progress/dayIncome'
 import { priceAtQuality } from '../quality/quality'
@@ -71,8 +72,12 @@ export function stallPriceBand(itemId: string, quality: number): PriceBand {
   return { min: Math.ceil(reference * STALL.priceBand.min), max: Math.floor(reference * STALL.priceBand.max) }
 }
 
-/** Whether this player may ever put the item on their stall: it has a price and is not a tool that stays with them. */
+/**
+ * Whether this player may ever put the item on their stall: it has a price, is not a tool
+ * that stays with them nor a decoration, which only Danilo buys (Lucas 2026-12-31).
+ */
 export function canGoOnStall(doc: PlayerDoc, itemId: string): boolean {
+  if (itemInfo(itemId)?.kind === ITEM_KIND.decoration) return false
   return isSellableItem(itemId) && !fishingGearLocked(doc, itemId) && stallReferencePrice(itemId, 0) > 0
 }
 

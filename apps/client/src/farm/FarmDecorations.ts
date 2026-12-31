@@ -23,7 +23,7 @@ import type { Player } from '../entities/Player'
 import { onRoomMessage } from '../net/onRoomMessage'
 import type { RemoteFarmers } from '../net/RemoteFarmers'
 import { sendIfOpen } from '../net/sendIfOpen'
-import type { SkyWatch } from '../world/SkyWatch'
+import type { DrawnSky } from '../world/SkyWatch'
 import { windKmh } from '../world/weatherLook'
 import type { WorldLighting } from '../world/WorldLighting'
 import { DecorationMotion } from './DecorationMotion'
@@ -53,7 +53,7 @@ export class FarmDecorations {
     private readonly lighting: WorldLighting,
     private readonly player: Player,
     private readonly others: RemoteFarmers | undefined,
-    private readonly sky: SkyWatch,
+    private readonly sky: DrawnSky,
     private readonly observer: PlayerDoc,
     /** What stands in the room on screen; empty in the yard. */
     private readonly roomPieces: () => Iterable<{ piece: MapPiece; image: Phaser.GameObjects.Image }> = () => [],

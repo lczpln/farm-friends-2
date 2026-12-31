@@ -28,6 +28,8 @@ const namesOf = (entries: FriendList['sent']): ReadonlySet<string> => new Set(en
 export class TrailGateWatch {
   private readonly closed = new Set<string>()
   private revision = 0
+  /** The trail these gates stand on is gone from the screen. */
+  isOver = false
   private checkedAt = -Infinity
   private pending?: Promise<boolean>
   private friendsFull: boolean
@@ -98,6 +100,7 @@ export class TrailGateWatch {
   }
 
   destroy(): void {
+    this.isOver = true
     this.revision++
   }
 
