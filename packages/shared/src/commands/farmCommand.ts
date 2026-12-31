@@ -10,7 +10,6 @@ import { isMachineId, type MachineId } from '../constants/machines'
 import { FENCE_BATCH_MAX, type FenceItemId } from '../constants/fence'
 import { isFenceItem } from '../layout/fences'
 import { isPlaceableId, type PlaceableId } from '../layout/decoration'
-import { isPlannedBuildId, type PlannedBuildId } from '../constants/construction'
 import { MAX_FIGHT_MS } from '../fishing/rhythm'
 import type { EpochMs, FenceRun, GardenId, WildPlace } from '../player/PlayerDoc'
 import type { AnimalTarget } from '../animals/animals'
@@ -95,7 +94,6 @@ export const FARM_COMMAND = {
   pegarFuba: 'pegarFuba',
   construirMaquina: 'construirMaquina',
   pegarMaquina: 'pegarMaquina',
-  construir: 'construir',
   colocar: 'colocar',
   /** Lays runs of the decoration fence, or its gate, all at once. */
   cercar: 'cercar',
@@ -359,7 +357,6 @@ export type PlayerCommand =
   | { type: typeof FARM_COMMAND.construirMaquina; machine: MachineId }
   | { type: typeof FARM_COMMAND.pegarMaquina }
   | { type: typeof FARM_COMMAND.bica; garden: GardenId; level: number }
-  | { type: typeof FARM_COMMAND.construir; what: PlannedBuildId; position: MoveCommand['position'] | null }
   | { type: typeof FARM_COMMAND.colocar; decoration: PlaceableId; position: MoveCommand['position'] }
   | { type: typeof FARM_COMMAND.guardar; placed: number }
   | { type: typeof FARM_COMMAND.cercar; item: FenceItemId; runs: FenceRun[] }
@@ -542,12 +539,6 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
         (raw.level === 1 || raw.level === 2 || raw.level === 3)
         ? { type: FARM_COMMAND.bica, garden: raw.garden, level: raw.level }
         : null
-    case FARM_COMMAND.construir: {
-      if (!isPlannedBuildId(raw.what)) return null
-      if (raw.position === null) return { type: raw.type, what: raw.what, position: null }
-      const position = parsePosition(raw.position)
-      return position ? { type: raw.type, what: raw.what, position } : null
-    }
     case FARM_COMMAND.colocar: {
       const position = parsePosition(raw.position)
       return isPlaceableId(raw.decoration) && position ? { type: raw.type, decoration: raw.decoration, position } : null
@@ -629,7 +620,7 @@ const MAX_POSITION_TILES = 1000
 const isTileCoordinate = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= MAX_POSITION_TILES
 
-function parsePosition(raw: unknown): { x: number; y: number } | null {
+export function parsePosition(raw: unknown): { x: number; y: number } | null {
   if (!isRecord(raw) || !isTileCoordinate(raw.x) || !isTileCoordinate(raw.y)) return null
   return { x: raw.x, y: raw.y }
 }
@@ -683,7 +674,6 @@ export function isFenceCommand(command: FarmCommand): boolean {
 export function isLayoutCommand(command: FarmCommand): boolean {
   return (
     command.type === FARM_COMMAND.mover ||
-    command.type === FARM_COMMAND.construir ||
     command.type === FARM_COMMAND.colocar ||
     command.type === FARM_COMMAND.guardar ||
     isFenceCommand(command)

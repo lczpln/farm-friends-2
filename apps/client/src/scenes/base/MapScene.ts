@@ -22,7 +22,6 @@ import Phaser from 'phaser'
 import { GameAudio } from '../../audio/GameAudio'
 import { MAP_SOUNDS } from '../../audio/sceneSounds'
 import { SceneChores } from '../../chores/SceneChores'
-import { GROUND_TILESET_TEXTURE_KEY } from '../../constants/assets'
 import { SOUND } from '../../constants/audio'
 import type { CharacterCycle } from '../../constants/character'
 import { FARM_REFRESH_MS } from '../../constants/farm'
@@ -77,20 +76,21 @@ import { showPlaceSign } from '../../ui/PlaceSign'
 import { SceneVoice } from '../../voice/SceneVoice'
 import { bridgeRise, type GroundRise } from '../../world/bridgeDeck'
 import { FarmerGhost } from '../../world/FarmerGhost'
-import { GroundLayer } from '../../world/GroundLayer'
+import type { GroundLayer } from '../../world/GroundLayer'
 import type { GroundShadows } from '../../world/GroundShadows'
 import { OcclusionCutout } from '../../world/OcclusionCutout'
 import { OcclusionFade } from '../../world/OcclusionFade'
-import { createPieceLayer, type PieceArtFrame } from '../../world/PieceLayer'
+import type { PieceArtFrame } from '../../world/PieceLayer'
 import { pieceCoversPoint } from '../../world/pieceOpacity'
 import { SkyWatch } from '../../world/SkyWatch'
 import { doorOfTarget, fadeToMap, sceneOfMap } from '../../world/travel'
 import type { WaterRing } from '../../world/water/waterRings'
-import { litGroundOfMap, worldBoundsOf } from '../../world/worldBounds'
+import { litGroundOfMap } from '../../world/worldBounds'
 import { WorldLighting } from '../../world/WorldLighting'
 import { WorldWalker } from '../../world/WorldWalker'
 import { exposeMapDebug } from './exposeMapDebug'
 import type { LaidMap } from './layTiledMap'
+import { standMap } from './standMap'
 import { MapPins } from './MapPins'
 import type { Interruption, MapChores, MapSceneData, MapSky, MapUi, Over, PlaceName } from './mapTypes'
 import type { MapAir } from './OpenAir'
@@ -565,7 +565,8 @@ export abstract class MapScene extends Phaser.Scene {
   /** The ground, what stands on it, its light and its air. */
   private standTheMap(seat: Seat): void {
     this.reporter = new PositionReporter(seat.room)
-    const { key, map, ground, threshold, sideDoor } = this.lay(seat)
+    const laid = this.lay(seat)
+    const { map, ground } = laid
     this.map = map
     this.ground = ground
     this.session = this.openSession(seat)
@@ -574,8 +575,8 @@ export abstract class MapScene extends Phaser.Scene {
     this.audio.load([...MAP_SOUNDS, ...this.ownSounds()])
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
     playButtonSounds(this, this.audio)
-    this.groundLayer = new GroundLayer(this, key, ground, GROUND_TILESET_TEXTURE_KEY, threshold, sideDoor)
-    const { images, shadows } = createPieceLayer(this, map, worldBoundsOf(map), this.artFrame())
+    const { groundLayer, images, shadows } = standMap(this, laid, this.artFrame())
+    this.groundLayer = groundLayer
     this.pieceImages = images
     this.shadows = shadows
     this.effects = new WorkEffects(this)

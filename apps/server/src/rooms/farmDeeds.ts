@@ -62,7 +62,6 @@ type NothingToSee = (typeof FARM_COMMAND)[
   | 'construirMaquina'
   | 'pegarMaquina'
   | 'bica'
-  | 'construir'
   | 'colocar'
   | 'guardar'
   | 'cercar'

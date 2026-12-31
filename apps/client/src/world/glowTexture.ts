@@ -49,7 +49,8 @@ export function glowAtlas(scene: Phaser.Scene, key: string, looks: Readonly<Reco
 
 /**
  * A white texture (or a frame added to one) whose alpha is `shareAt(x, y)` (0..1) over a `width` x `height` box: the
- * vignette and the cloud shadows are drawn this way once, then tinted and multiplied over the world.
+ * vignette and the cloud shadows are drawn this way once, then tinted and multiplied over the world. The key and the size
+ * say the whole shape, so one already drawn is used again: another map on show may be wearing it (`mapViewer`).
  */
 export function shapeTexture(
   scene: Phaser.Scene,
@@ -58,7 +59,11 @@ export function shapeTexture(
   height: number,
   shareAt: (x: number, y: number) => number,
 ): string {
-  if (scene.textures.exists(key)) scene.textures.remove(key)
+  if (scene.textures.exists(key)) {
+    const drawn = scene.textures.get(key).source[0]
+    if (drawn?.width === width && drawn.height === height) return key
+    scene.textures.remove(key)
+  }
   const canvas = scene.textures.createCanvas(key, width, height)!
   const pixels = canvas.context.createImageData(width, height)
   for (let y = 0; y < height; y++) {

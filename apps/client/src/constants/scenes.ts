@@ -12,4 +12,5 @@ export const SCENE_KEY = {
   brejo: 'brejo',
   clinic: 'clinica-wilso',
   trail: 'trail',
+  mapViewer: 'map-viewer',
 } as const

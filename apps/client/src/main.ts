@@ -13,6 +13,7 @@ import { ClinicScene } from './scenes/ClinicScene'
 import { RiverScene } from './scenes/RiverScene'
 import { MineScene } from './scenes/MineScene'
 import { TrailScene } from './scenes/TrailScene'
+import { MapViewerScene } from './mapViewer/MapViewerScene'
 import { CharacterScene } from './scenes/entry/CharacterScene'
 import { FarmCreationScene } from './scenes/entry/FarmCreationScene'
 import { LoginScene } from './scenes/entry/LoginScene'
@@ -69,6 +70,7 @@ const game = new Phaser.Game({
     BrejoScene,
     ClinicScene,
     TrailScene,
+    MapViewerScene,
   ],
 })
 

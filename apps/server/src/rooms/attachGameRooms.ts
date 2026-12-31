@@ -17,7 +17,7 @@ import {
 import { MAX_MESSAGE_BYTES } from './constants'
 import { farmRoomWith, type FarmRoomDeps, type FarmRoomOptions } from './FarmRoom'
 import { forestRoomWith } from './ForestRoom'
-import { GateNews } from './GateNews'
+import { FarmNews } from './FarmNews'
 import type { SeatAuth } from './MapRoom'
 import { mineRoomWith, type MineRoomOptions } from './MineRoom'
 import { riverRoomWith } from './RiverRoom'
@@ -69,9 +69,9 @@ export interface GameRooms {
  */
 export async function attachGameRooms(
   server: HttpServer,
-  serverDeps: Omit<FarmRoomDeps, 'gateNews'> & { buildTrailMap: TrailMapBuilder },
+  serverDeps: Omit<FarmRoomDeps, 'gateNews' | 'layoutNews'> & { buildTrailMap: TrailMapBuilder },
 ): Promise<GameRooms> {
-  const deps = { ...serverDeps, gateNews: new GateNews() }
+  const deps = { ...serverDeps, gateNews: new FarmNews(), layoutNews: new FarmNews() }
   await matchMaker.setup()
   matchMaker.defineRoomType(FARM_ROOM_NAME, farmRoomWith(deps)).filterBy(['ownerId'])
   matchMaker.defineRoomType(FOREST_ROOM_NAME, forestRoomWith(deps))

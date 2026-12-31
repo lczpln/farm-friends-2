@@ -196,7 +196,7 @@ export const BUILDINGS = {
   title: 'Construções',
   garden: (cols: number, rows: number): string =>
     `A segunda horta começa com ${cols} × ${rows} canteiros e uma bica quebrada. Toque na placa ao lado de cada horta para ampliá-la.`,
-  how: 'Escolha a construção na aba Obras do Tio Cedinho e posicione na fazenda. O pagamento e os materiais são entregues na hora do pedido.',
+  how: 'Escolha a construção na aba Obras do Tio Cedinho. A câmera vai até a sua fazenda: arraste a obra até o lugar que você quer e confirme, sem sair da vila. Os réis e os materiais só saem quando você confirma.',
   help: (minutes: number): string =>
     `Amigos que visitarem sua fazenda podem ajudar: ao tocar na obra, o tempo cai ${minutes} minutos (cada amigo ajuda uma vez por obra).`,
   alerts:

@@ -75,7 +75,7 @@ describe.each(FARM_MAP_FILES)('the place kept for the weather station on %s', (f
     expect(checkFence(fenceSite(farm)!, [run])).toBe(FARM_REFUSAL.spotTaken)
   })
 
-  /** A farm where Tio has accepted the station: its owner shows where it goes. */
+  /** A farm whose owner has all it costs. */
   const planned = () => {
     const site = farmWithSapling()
     const { doc } = site.farm
@@ -84,7 +84,6 @@ describe.each(FARM_MAP_FILES)('the place kept for the weather station on %s', (f
     doc.wallet.reis = first.reis
     addItem(doc.inventory, 'lenha', first.wood)
     addItem(doc.inventory, 'pedra', first.stone)
-    doc.buildPlan = REPAIR_ID.estacao
     return site
   }
 
@@ -99,18 +98,15 @@ describe.each(FARM_MAP_FILES)('the place kept for the weather station on %s', (f
     expect(doc.builds[0]?.what).toEqual({ repair: REPAIR_ID.estacao, level: 1 })
     expect(doc.wallet.reis).toBe(0)
     expect(countOf(doc.inventory, 'lenha')).toBe(0)
-    expect(doc.buildPlan).toBeNull()
     const moved = doc.layout.moved[station.id]!
     expect(cellOf(moved.x, moved.y)).toEqual(cellOf(wanted.x, wanted.y))
     expect(groundOf(farm).isBlockedAt(moved.x, moved.y)).toBe(true)
   })
 
-  it('needs the plan made beside Tio, and what it costs still in hand', () => {
+  it('needs a place, and what it costs in hand', () => {
     const { farm } = planned()
     const { doc } = farm
-    doc.buildPlan = null
-    expect(confirmBuild(farm, REPAIR_ID.estacao, OPEN_SPOT)).toBe(FARM_REFUSAL.locked)
-    doc.buildPlan = REPAIR_ID.estacao
+    expect(confirmBuild(farm, REPAIR_ID.estacao, null)).toBe(FARM_REFUSAL.notMovable)
     doc.wallet.reis--
     expect(confirmBuild(farm, REPAIR_ID.estacao, OPEN_SPOT)).toBe(FARM_REFUSAL.notEnoughMoney)
     doc.wallet.reis++
@@ -118,7 +114,5 @@ describe.each(FARM_MAP_FILES)('the place kept for the weather station on %s', (f
     expect(confirmBuild(farm, REPAIR_ID.estacao, OPEN_SPOT)).toBe(FARM_REFUSAL.notEnoughItems)
     expect(doc.builds).toEqual([])
     expect(doc.layout.moved).not.toHaveProperty(String(pieceNamed(farm, 'estacao').id))
-    expect(confirmBuild(farm, REPAIR_ID.estacao, null)).toBeNull()
-    expect(doc.buildPlan).toBeNull()
   })
 })

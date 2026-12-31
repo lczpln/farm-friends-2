@@ -67,7 +67,6 @@ export class MoveView {
   private readonly rest: Vec2
   private readonly lift = { y: 0 }
   private readonly shake = { x: 0 }
-  width = 0
   private readonly roomScale?: number
   private readonly attachment?: MapPiece
   /** What the marks on the ground are of. */
@@ -161,11 +160,18 @@ export class MoveView {
     return { ok: vec2(this.ok.x, this.ok.y), cancel: vec2(this.cancel.x, this.cancel.y) }
   }
 
-  hit(x: number, y: number) {
-    for (const [name, pt] of Object.entries(this.buttons)) {
-      if (Math.hypot(x - pt.x, y - pt.y) <= this.ok.width / 2) return name
-    }
-    return null
+  /** The button at a point of the screen. */
+  hit(x: number, y: number): 'ok' | 'cancel' | null {
+    const { ok, cancel } = this.buttons
+    const isOn = (at: Vec2) => Math.hypot(x - at.x, y - at.y) <= this.ok.width / 2
+    if (isOn(ok)) return 'ok'
+    return isOn(cancel) ? 'cancel' : null
+  }
+
+  /** The button a tap began and ended on. */
+  pressed({ x, y, downX, downY }: Phaser.Input.Pointer): 'ok' | 'cancel' | null {
+    const button = this.hit(x, y)
+    return button === this.hit(downX, downY) ? button : null
   }
 
   update() {
@@ -222,9 +228,14 @@ export class MoveView {
       bottom = Math.max(bottom, center.y)
     })
     for (let i = cells.length; i < this.marks.length; i++) this.marks[i]!.setVisible(false)
-    this.width = (right - left + TILE_WIDTH) / TILE_WIDTH
     this.offset.x = (left + right) / 2 - pt.x
     this.offset.y = bottom + (TILE_HEIGHT * (this.roomScale ?? 1)) / 2 - pt.y
+  }
+
+  /** Gone from the tap on until the answer: the press is seen at once, however slow the server. */
+  showButtons(areShown: boolean): void {
+    this.ok.setVisible(areShown)
+    this.cancel.setVisible(areShown)
   }
 
   refuse() {
@@ -271,8 +282,7 @@ export class MoveView {
 
   settle(returning: boolean, onLand: () => void, onDone: () => void) {
     const { tweens } = this.scene
-    this.ok.setVisible(false)
-    this.cancel.setVisible(false)
+    this.showButtons(false)
     this.pulse.stop()
     this.marks.forEach((mark) => mark.setVisible(false))
     tweens.killTweensOf(this.shake)

@@ -10,6 +10,7 @@ const scenesOfTheirOwn = readdirSync(SOURCE, { recursive: true, encoding: 'utf8'
 
 /** Screens with no farmer walking on them. */
 const NOT_MAPS = [
+  'mapViewer/MapViewerScene.ts',
   'scenes/BootScene.ts',
   'scenes/entry/CharacterScene.ts',
   'scenes/entry/FarmCreationScene.ts',
