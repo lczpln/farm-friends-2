@@ -9,15 +9,14 @@ import { tapsOnly } from '../input/tapsOnly'
 import { keepScreensFixed } from '../view/keepScreensFixed'
 import { prefersReducedMotion } from '../ui/kit/feel'
 import { MapCamera } from '../view/MapCamera'
-import type { RoomFloor } from '../view/roomView'
 
 export function createWalkTarget(scene: Phaser.Scene, depth: number = DEPTH.groundMarkers) {
   return scene.add.image(0, 0, WALK_TARGET_KEY).setDepth(depth).setVisible(false)
 }
 
-export function showWalkTarget(image: Phaser.GameObjects.Image, destination: Vec2, scale = 1, lift = 0) {
+export function showWalkTarget(image: Phaser.GameObjects.Image, destination: Vec2, lift = 0) {
   const at = tileToWorld(destination.x, destination.y, vec2())
-  image.setPosition(at.x * scale, (at.y - lift) * scale).setVisible(true)
+  image.setPosition(at.x, at.y - lift).setVisible(true)
 }
 
 /** Something to walk up to and use, and how its marker shows meanwhile. */
@@ -36,7 +35,6 @@ export class WorldWalker {
   private readonly view: MapCamera
   private onArrival: (() => void) | undefined
   private readonly keyDirection = vec2()
-  private room: RoomFloor | undefined
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -48,15 +46,8 @@ export class WorldWalker {
   ) {
     keepScreensFixed(scene)
     tapsOnly(scene)
-    this.view = new MapCamera(scene, { grid: () => this.collision, scale: () => player.areaScale })
+    this.view = new MapCamera(scene, () => this.collision)
     this.walkTarget = createWalkTarget(scene)
-  }
-
-  setAreaScale(scale: number) {
-    this.player.areaScale = scale
-    this.player.sprite.setScale(scale)
-    this.walkTarget.setScale(scale)
-    this.view.fitZoom()
   }
 
   /** The farthest the view may go from the map on show. */
@@ -118,12 +109,7 @@ export class WorldWalker {
     this.player.walkPath(path)
     if (viewFollows) this.follow()
     const destination = marked ?? path[path.length - 1]!
-    showWalkTarget(
-      this.walkTarget,
-      destination,
-      this.player.areaScale,
-      this.player.groundRise?.(destination.x, destination.y),
-    )
+    showWalkTarget(this.walkTarget, destination, this.player.groundRise?.(destination.x, destination.y))
     return true
   }
 
@@ -226,7 +212,6 @@ export class WorldWalker {
   /** The view comes close to a world point, for a small scene worth seeing well, until `stepBack`. */
   closeUp(at: Vec2, zoom: number, ms: number): void {
     const camera = this.scene.cameras.main
-    this.view.frameRoom(undefined)
     if (prefersReducedMotion()) {
       camera.setZoom(zoom)
       return this.cutTo(at.x, at.y)
@@ -237,7 +222,6 @@ export class WorldWalker {
 
   /** Back on the player from as far as they had chosen, at once (behind a dark screen). */
   stepBack(): void {
-    this.view.frameRoom(this.room)
     this.view.fitZoom()
     this.snapCamera()
   }
@@ -258,12 +242,6 @@ export class WorldWalker {
   /** A drag of this many art pixels moves the view (the world slides with the finger). */
   panBy(dx: number, dy: number): void {
     this.view.dragBy(dx, dy)
-  }
-
-  /** The room on show, which the view keeps well framed while it follows the player (`view/roomView`); none outdoors. */
-  frameRoom(room: RoomFloor | undefined): void {
-    this.room = room
-    this.view.frameRoom(room)
   }
 
   /** Move from one screen-space pivot to another, accounting for zoom before and after the gesture. */

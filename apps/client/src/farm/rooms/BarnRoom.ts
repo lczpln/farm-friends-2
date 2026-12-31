@@ -102,32 +102,30 @@ export class BarnRoom extends FarmRoom {
     addSheetAnimations(stall.animal, key, sheet)
     const { animal, milk } = STALL_LOOK
     const foot = tileToWorld(stall.position.x, stall.position.y, vec2())
-    this.pictures.add(
-      stall.animal,
-      { x: foot.x + (stall.side ? animal.x : -animal.x), y: foot.y + animal.y },
-      animal.size,
-    )
-    stall.animal.setDepth(stall.image.depth + 1)
+    this.add(stall.animal)
+      .setPosition(foot.x + (stall.side ? animal.x : -animal.x), foot.y + animal.y)
+      .setScale(animal.size)
+      .setDepth(stall.image.depth + 1)
     const over = { x: foot.x, y: foot.y + milk.y }
-    const badge = this.scene.add.circle(0, 0, milk.badgeRadius, milk.badgeColour)
+    const badge = this.scene.add.circle(over.x, over.y, milk.badgeRadius, milk.badgeColour)
     badge.setStrokeStyle(milk.rimPx, milk.rimColour).setDepth(this.depth + milk.layer)
-    stall.badge = this.pictures.add(badge, over)
-    const bucket = this.scene.add.image(0, 0, ICONS_KEY, iconFrame(this.scene, MILK_ITEM_OF[kind]))
-    bucket.setDepth(badge.depth + 1)
-    stall.bucket = this.pictures.add(bucket, over, milk.iconPx / bucket.width)
+    stall.badge = this.add(badge)
+    const bucket = this.scene.add.image(over.x, over.y, ICONS_KEY, iconFrame(this.scene, MILK_ITEM_OF[kind]))
+    bucket.setDepth(badge.depth + 1).setScale(milk.iconPx / bucket.width)
+    stall.bucket = this.add(bucket)
   }
   /** Stands a picture on a tile point, people passing before and behind it. */
   private stand(image: Image, tile: Vec2): Image {
     const foot = tileToWorld(tile.x, tile.y, vec2())
-    return this.pictures.add(image.setDepth(this.depth + ROOM_LAYER.people + foot.y), foot)
+    return this.add(image.setPosition(foot.x, foot.y).setDepth(this.depth + ROOM_LAYER.people + foot.y))
   }
-  hit(x: number, y: number, scale: number) {
+  hit(x: number, y: number) {
     const { trough } = STALL_LOOK
     let best: Station | undefined,
       d = Infinity
     const test = (image: Image, kind: Station['kind'], index: number, tile: Vec2, dx: number, dy: number) => {
-      const r = Math.hypot(x - image.x - dx * scale, y - image.y - dy * scale)
-      if (r < d && r < Math.max(14, 20 * scale)) {
+      const r = Math.hypot(x - image.x - dx, y - image.y - dy)
+      if (r < d && r < 20) {
         d = r
         best = { image, kind, index, tile }
       }
@@ -142,7 +140,7 @@ export class BarnRoom extends FarmRoom {
   trough(index: number) {
     const s = this.stalls[index]!
     const { x, y } = STALL_LOOK.trough
-    return { x: s.image.x + (s.side ? -x : x) * this.scale, y: s.image.y + y * this.scale }
+    return { x: s.image.x + (s.side ? -x : x), y: s.image.y + y }
   }
   feed(index: number) {
     this.stalls[index]!.eat = 1800

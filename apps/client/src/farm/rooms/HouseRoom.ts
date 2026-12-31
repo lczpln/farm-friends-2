@@ -22,9 +22,4 @@ export class HouseRoom extends FarmRoom {
   get images(): Phaser.GameObjects.Image[] {
     return this.pieces.map(({ image }) => image)
   }
-
-  /** The bedroom alone shrinks to fit a narrow phone; from the kitchen on the view follows the farmer at full size. */
-  override scaleFor(viewWidth: number): number {
-    return this.tier === 0 ? super.scaleFor(viewWidth) : 1
-  }
 }

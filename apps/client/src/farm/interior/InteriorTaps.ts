@@ -19,7 +19,6 @@ export interface InteriorTapsParts {
   press: CheesePress
   stove: Stove
   showDoor: () => void
-  scale: () => number
   /** The player's own farmer where a world point is on them. */
   ownFarmer: (x: number, y: number) => OwnFarmer | undefined
 }
@@ -29,10 +28,8 @@ export class InteriorTaps {
   constructor(private readonly parts: InteriorTapsParts) {}
 
   /** False leaves the tap to the yard or to the greenhouse's beds. */
-  tap(at: Vec2, worldX: number, worldY: number): boolean {
+  tap(tile: Vec2, worldX: number, worldY: number): boolean {
     const { farm, shown, coop, doors, placed } = this.parts
-    const scale = this.parts.scale()
-    const tile = vec2(at.x / scale, at.y / scale)
     const isInside = !!shown.map
     const isOnDoor = !!doorAt(shown.map ?? farm.yard, tile)?.interior
     if (!isInside) {
@@ -40,7 +37,7 @@ export class InteriorTaps {
       if (taken !== undefined) return taken
     }
     if (!isOnDoor && shown.isOnBeds(tile)) return false
-    const station = coop.room?.hit(worldX, worldY, scale)
+    const station = coop.room?.hit(worldX, worldY)
     if (station) {
       coop.station(station)
       return true
@@ -100,10 +97,9 @@ export class InteriorTaps {
   }
 
   private showFloor(tile: Vec2, worldX: number, worldY: number): void {
-    const scale = this.parts.scale()
     this.parts.farm.bubbles.show({
       target: 'ground',
-      anchor: tileToWorld(tile.x * scale, tile.y * scale, vec2()),
+      anchor: tileToWorld(tile.x, tile.y, vec2()),
       tile,
       actions: [ACTION.walk],
       farmer: this.parts.ownFarmer(worldX, worldY),

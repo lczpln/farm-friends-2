@@ -49,10 +49,9 @@ export class WorkEffects {
     if (!sprite) return
     tileToWorld(u, v, this.foot)
     const room = plot ? estufaOf(this.scene) : undefined
-    const factor = room?.scale ?? 1
     turn(sprite, effect, false)
-      .setPosition(this.foot.x * factor, this.foot.y * factor)
-      .setScale(scale * factor)
+      .setPosition(this.foot.x, this.foot.y)
+      .setScale(scale)
       .setDepth(glowingDepth(effect, room ? room.depth + 11 + this.foot.y : depthOfFoot(this.foot.y) + ABOVE_FOOT))
       .setVisible(true)
       .play({ key: effect.key, repeat: 0 })
@@ -141,12 +140,11 @@ export class WorkEffects {
       return
     }
     tileToWorld(u + CELL_CENTRE, v + CELL_CENTRE, this.foot)
-    const scale = destination ? 1 : (estufaOf(this.scene)?.scale ?? 1)
-    const to = destination ?? { x: this.foot.x * scale, y: this.foot.y * scale }
+    const to = destination ?? { x: this.foot.x, y: this.foot.y }
     const depth = bodyDepth + (from.front ? FRONT_OF_BODY : -FRONT_OF_BODY)
     for (let i = 0; i < arc.count; i++) {
       const flyer = this.takeFlyer(arc.art)
-      flyer.setPosition(from.x, from.y).setScale(scale).setDepth(depth).setVisible(false)
+      flyer.setPosition(from.x, from.y).setScale(1).setDepth(depth).setVisible(false)
       this.scene.tweens.addCounter({
         from: 0,
         to: 1,

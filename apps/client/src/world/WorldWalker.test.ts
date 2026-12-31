@@ -19,7 +19,6 @@ const FRAME_MS = 16
 class FakePlayer {
   readonly position = vec2(1.5, 1.5)
   readonly sprite = {}
-  readonly areaScale = 1
   isWalkingPath = false
   pathDestination: Vec2 | undefined
   walkPath = (path: readonly Vec2[]) => {

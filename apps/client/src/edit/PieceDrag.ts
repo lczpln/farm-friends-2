@@ -23,8 +23,6 @@ export interface PieceDragParts {
   pan: Pick<CameraPan, 'consumedGesture'>
   /** Slides the world by this many art px: the piece reached an edge of the screen. */
   slide: (dx: number, dy: number) => void
-  /** The size the ground is drawn at (a room shrinks to fit a phone). */
-  scale?: () => number
   /** What is in hand and may be dragged now; none while nothing is, or while it waits or lands. */
   held: () => DraggedPiece | undefined
 }
@@ -93,8 +91,7 @@ export class PieceDrag {
     )
     // The saved pivot can fall exactly between two valid anchors. Quantise travel first so
     // a subpixel of screen rounding cannot move the item a row on a horizontal drag.
-    const scale = this.p.scale?.() ?? 1
-    const position = held.snap(vec2(start.x + Math.round(delta.x / scale), start.y + Math.round(delta.y / scale)))
+    const position = held.snap(vec2(start.x + Math.round(delta.x), start.y + Math.round(delta.y)))
     if (!same(position, held.position)) held.moved(position)
   }
 

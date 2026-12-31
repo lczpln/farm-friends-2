@@ -99,9 +99,7 @@ export class FarmEditing {
     const { refusal } = session.run({ type: 'guardar', placed })
     if (refusal === FARM_REFUSAL.bagFull) toast.show(BAG_FULL_NOTE.text)
     if (!refusal && entry && isMachineId(entry.frame)) {
-      const scale = this.farm.interior?.roomScale ?? 1
-      const { x, y } = tileToWorld(entry.position.x, entry.position.y, vec2())
-      this.returning.set(placed, { frame: entry.frame, point: vec2(x * scale, y * scale) })
+      this.returning.set(placed, { frame: entry.frame, point: tileToWorld(entry.position.x, entry.position.y, vec2()) })
     } else audio.play(refusal ? SOUND.denied : SOUND.toolStowed)
   }
 

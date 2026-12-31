@@ -2,9 +2,7 @@ import { loadTiledMap, type GameMap, type MapPiece, type TiledMap } from '@ff2/s
 import type Phaser from 'phaser'
 import { farmMapKey } from '../../constants/assets'
 import { ROOM_LAYER, type RoomLook } from '../../constants/interiors'
-import { roomFloorOf, roomWidth, type RoomFloor } from '../../view/roomView'
 import { addPieceImage } from '../../world/PieceLayer'
-import { RoomPictures } from './RoomPictures'
 import { addRoomShadow } from './roomShadow'
 
 type Image = Phaser.GameObjects.Image
@@ -16,19 +14,16 @@ export interface RoomPiece {
 }
 
 /**
- * The base of every room of the farm's buildings: its map, the map's pieces on their layers, its size on the screen and
- * where the view rests in it. A room of its own says only its map, its look and what lives in it.
+ * The base of every room of the farm's buildings: its map and the map's pieces on their layers. It is a map
+ * like any other: no size, framing or view of its own. A room says only its map, its look and what lives in it.
  */
 export abstract class FarmRoom {
   readonly map: GameMap
-  /** Its boards: what the view frames it by. */
-  readonly floor: RoomFloor
   /** The picture of its own door's sill, where it has one. */
   readonly sill: Image | undefined
-  /** The size it is drawn at. */
-  scale = 1
   protected readonly pieces: readonly RoomPiece[]
-  protected readonly pictures = new RoomPictures()
+  /** All that is drawn in it, gone with it. */
+  private readonly pictures: Phaser.GameObjects.GameObject[] = []
 
   protected constructor(
     protected readonly scene: Phaser.Scene,
@@ -37,34 +32,31 @@ export abstract class FarmRoom {
     private readonly look: RoomLook,
   ) {
     this.map = loadTiledMap(scene.cache.tilemap.get(farmMapKey(file)).data as TiledMap)
-    this.floor = roomFloorOf(this.map)
     this.pieces = this.map.pieces.map((piece) => ({ piece, image: this.lay(piece) }))
     this.sill = this.pieces.find(({ piece }) => piece.piece === look.sill)?.image
-  }
-
-  /** The size it is drawn at in a view this wide: it shrinks to be seen whole on a narrow phone. */
-  scaleFor(viewWidth: number): number {
-    return Math.min(1, viewWidth / roomWidth(this.floor))
-  }
-
-  fit(scale: number): void {
-    this.scale = scale
-    this.pictures.fit(scale)
   }
 
   /** Once a frame while it is on show; `minute` is the day's. */
   update(_minute: number): void {}
 
   destroy(): void {
-    this.pictures.clear()
+    for (const picture of this.pictures) picture.destroy()
+    this.pictures.length = 0
+  }
+
+  /** A picture of the room, which goes with it. */
+  protected add<P extends Phaser.GameObjects.GameObject>(picture: P): P {
+    this.pictures.push(picture)
+    return picture
   }
 
   private lay(piece: MapPiece): Image {
     const name = piece.piece
     const image = addPieceImage(this.scene, piece)
-    if (this.look.castsShadow?.has(name)) this.pictures.add(addRoomShadow(image, this.depth), image)
+    if (this.look.castsShadow?.has(name)) this.add(addRoomShadow(image, this.depth))
     image.setDepth(this.depth + this.layerOf(name, image.y))
-    return this.pictures.add(image, { x: image.x, y: image.y - (this.look.hung?.[name] ?? 0) })
+    image.y -= this.look.hung?.[name] ?? 0
+    return this.add(image)
   }
 
   private layerOf(name: string, y: number): number {

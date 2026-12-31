@@ -1,4 +1,3 @@
-import { estufaOf } from './plotSpace'
 import { FARM_PIECE, tileToWorld, vec2, type GameMap } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
@@ -48,8 +47,7 @@ export class ScreenSpace {
 
   /** A cell's middle on the screen. */
   cellOnScreen(u: number, v: number): ScreenPoint {
-    const scale = estufaOf(this.scene)?.scale ?? 1
-    return this.toScreen(tileToWorld((u + CELL_CENTRE) * scale, (v + CELL_CENTRE) * scale, this.scratch))
+    return this.toScreen(tileToWorld(u + CELL_CENTRE, v + CELL_CENTRE, this.scratch))
   }
 
   /** Payout coins rise from the shipping box when it is on screen, else from the top middle of the screen. */

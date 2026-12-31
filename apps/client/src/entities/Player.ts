@@ -184,7 +184,7 @@ export class Player implements NameNeighbour {
   standOn({ x, y }: Vec2): Stand {
     const foot = tileToWorld(x, y, vec2())
     const rise = Math.round(this.groundRise?.(x, y) ?? 0)
-    return { x: foot.x * this.areaScale, y: foot.y * this.areaScale - rise, depth: depthOfFoot(foot.y) }
+    return { x: foot.x, y: foot.y - rise, depth: depthOfFoot(foot.y) }
   }
 
   /** The other players' names keep off the local player's face. */
@@ -343,7 +343,6 @@ export class Player implements NameNeighbour {
     return this.working === cycle
   }
 
-  areaScale = 1
   setCollision(grid: CollisionGrid) {
     this.grid = grid
   }
@@ -468,8 +467,8 @@ export class Player implements NameNeighbour {
 
   private placeSprite(): void {
     const rise = Math.round(this.groundRise?.(this.position.x, this.position.y) ?? 0)
-    const x = this.world.x * this.areaScale
-    const y = this.world.y * this.areaScale - rise
+    const x = this.world.x
+    const y = this.world.y - rise
     const lift = Math.round(this.lift)
     this.sprite.setPosition(x, y - lift)
     const depth = this.saddle.place({ x, y, depth: this.raisedDepth ?? depthOfFoot(this.world.y) }, lift)
@@ -481,7 +480,6 @@ export class Player implements NameNeighbour {
   /** Lays his shadow under his picture, wherever something moved it to; `touchesGround` false takes the round one away. */
   layShadow(touchesGround: boolean, groundY = this.sprite.y + Math.round(this.lift)): void {
     const { shadow } = this
-    shadow.scaleFoot(this.areaScale)
     shadow.setTouchesGround(touchesGround)
     shadow.follow(groundY, this.floorDepth)
   }

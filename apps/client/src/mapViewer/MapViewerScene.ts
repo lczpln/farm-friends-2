@@ -60,7 +60,7 @@ export class MapViewerScene extends Phaser.Scene {
     this.lighting = new WorldLighting(this, litGroundOfMap(map, ground), DEBUG_HOUR)
     this.lighting.addPieceLights(stood.images)
     this.water = PaintedWater.over(this, stood.groundLayer, this.lighting)
-    const camera = new MapCamera(this, { grid: () => map.collision, scale: () => 1 })
+    const camera = new MapCamera(this, () => map.collision)
     const pan = new CameraPan(
       this,
       () => this.choice.pansWithOneFinger,

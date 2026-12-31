@@ -55,9 +55,9 @@ export class TapOutline {
     if (target.cell) {
       tileToWorld(target.cell.x + CELL_CENTRE, target.cell.y + CELL_CENTRE, this.at)
       this.at.y -= target.cellLift ?? 0
-      const scale = placePlotMark(this.scene, this.cell, this.at, DEPTH.groundMarkers)
-      this.cell.setVisible(true).setScale(scale * TAP_OUTLINE.fromScale)
-      this.scene.tweens.add({ targets: this.cell, scale, duration: TAP_OUTLINE.inMs, ease: 'Quad.easeOut' })
+      placePlotMark(this.scene, this.cell, this.at, DEPTH.groundMarkers)
+      this.cell.setVisible(true).setScale(TAP_OUTLINE.fromScale)
+      this.scene.tweens.add({ targets: this.cell, scale: 1, duration: TAP_OUTLINE.inMs, ease: 'Quad.easeOut' })
     }
     let used = 0
     for (const image of target.images ?? []) {

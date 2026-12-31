@@ -3,7 +3,7 @@ import type { AsepriteFrame, AsepriteSheet } from './asepriteSheet'
 const MAX_BAKED_WIDTH = 2048
 const PACK_ASPECT_SLACK = 1.15
 /**
- * Empty art px round every frame. A sprite drawn at a broken scale (a room shrunk to fit a phone) samples just past its
+ * Empty art px round every frame. A sprite drawn at a broken scale (the camera away) samples just past its
  * frame's edge: with the frames side by side it showed its neighbour's outline as a loose line beside the character.
  */
 export const BAKED_FRAME_GAP_PX = 1

@@ -33,9 +33,10 @@ export class CoopRoom extends FarmRoom {
         const tile = kind === 'nest' ? nest : feeder
         const foot = tileToWorld(tile.x, tile.y, vec2())
         const image = scene.add
-          .image(0, 0, PIECES_ATLAS_KEY, kind === 'nest' ? 'ninho_empty' : 'comedouro_empty')
+          .image(foot.x, foot.y, PIECES_ATLAS_KEY, kind === 'nest' ? 'ninho_empty' : 'comedouro_empty')
+          .setScale(STATION_SIZE[size][kind])
           .setDepth(people + foot.y)
-        this.pictures.add(image, foot, STATION_SIZE[size][kind])
+        this.add(image)
         this.stations.push({ kind, tile, index, image })
       }
       if (state(index)) this.hens.push(new CoopHen(scene, nest, feeder, this.map, people, sound))
@@ -44,12 +45,12 @@ export class CoopRoom extends FarmRoom {
   hasEgg(index: number) {
     return (this.state(index)?.egg ?? -1) >= 0
   }
-  hit(x: number, y: number, scale: number) {
+  hit(x: number, y: number) {
     let best: Station | undefined,
       d = Infinity
     for (const s of this.stations) {
-      const delta = Math.hypot(s.image.x - x, s.image.y - y - 5 * scale)
-      if (delta < d && delta < Math.max(14, 19 * scale)) {
+      const delta = Math.hypot(s.image.x - x, s.image.y - y - 5)
+      if (delta < d && delta < 19) {
         d = delta
         best = s
       }
@@ -65,7 +66,7 @@ export class CoopRoom extends FarmRoom {
   }
   override update(minute: number) {
     const day = minute >= 60 * HEN_DAY_START_HOUR && minute < 60 * HEN_DAY_END_HOUR
-    for (const hen of this.hens) hen.update(this.scene.game.loop.delta, day, this.scale)
+    for (const hen of this.hens) hen.update(this.scene.game.loop.delta, day)
     for (const { kind, index, image } of this.stations) {
       const state = this.state(index)
       const frame =

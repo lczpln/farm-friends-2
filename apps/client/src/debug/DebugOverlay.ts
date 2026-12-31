@@ -28,8 +28,8 @@ export class DebugOverlay {
     }
   }
 
-  draw(map: GameMap, scale = 1): void {
-    this.graphics.clear().setScale(scale)
+  draw(map: GameMap): void {
+    this.graphics.clear()
     const grid = map.collision
     const cell = 1 / COLLISION_CELLS_PER_TILE
     const corners = [

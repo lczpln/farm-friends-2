@@ -13,17 +13,17 @@ export class RoomLights {
 
   constructor(
     private readonly lighting: WorldLighting,
-    /** The pictures of the room on show, the size they are drawn at, and whether the player is in a room. */
-    private readonly shown: () => { pictures: readonly Image[]; scale: number; isInside: boolean },
+    /** The pictures of the room on show, and whether the player is in a room. */
+    private readonly shown: () => { pictures: readonly Image[]; isInside: boolean },
   ) {}
 
   /** Hangs them again on what stands in the room now. */
   refresh(): void {
     for (const light of this.lights) this.lighting.removeLight(light)
-    const { pictures, scale, isInside } = this.shown()
+    const { pictures, isInside } = this.shown()
     this.lights = pictures.flatMap((image) =>
       [...(PIECE_LIGHTS[pieceNameOf(image)] ?? []), ...(this.glows.get(image) ?? [])].map(({ x, y, kind }) =>
-        this.lighting.addLight(image.x + x * scale, image.y + y * scale, kind),
+        this.lighting.addLight(image.x + x, image.y + y, kind),
       ),
     )
     this.lighting.setInterior(isInside ? this.lights : undefined)

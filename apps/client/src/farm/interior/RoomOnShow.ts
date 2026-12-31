@@ -1,6 +1,5 @@
 import { type EnterReply, type GameMap, INTERIOR_MAP, type InteriorId, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
-import type { RoomFloor } from '../../view/roomView'
 import { BarnRoom } from '../rooms/BarnRoom'
 import type { CoopActions } from '../CoopActions'
 import type { EstufaRoom } from '../rooms/EstufaRoom'
@@ -10,7 +9,7 @@ import type { HouseStay } from './HouseStay'
 import type { InteriorParts } from './InteriorParts'
 import { RoomMaker } from './RoomMaker'
 
-/** The room he is in: the farmhouse's, the greenhouse's or the animals', none in the yard. Which it is, and its size on the screen. */
+/** The room he is in: the farmhouse's, the greenhouse's or the animals', none in the yard. */
 export class RoomOnShow {
   greenhouse?: EstufaRoom
   private readonly maker: RoomMaker
@@ -65,20 +64,6 @@ export class RoomOnShow {
   isOnBeds({ x, y }: Vec2): boolean {
     const { greenhouse } = this
     return !!greenhouse && x >= 1 && y >= 1 && x < greenhouse.side + 1 && y < greenhouse.side + 1
-  }
-
-  /** The size it is drawn at in a view this wide; the yard's is 1. */
-  scaleFor(viewWidth: number): number {
-    return this.room?.scaleFor(viewWidth) ?? 1
-  }
-
-  /** Its boards, which the view frames it by; undefined in the yard. */
-  get floor(): RoomFloor | undefined {
-    return this.room?.floor
-  }
-
-  fit(scale: number): void {
-    this.room?.fit(scale)
   }
 
   update(): void {

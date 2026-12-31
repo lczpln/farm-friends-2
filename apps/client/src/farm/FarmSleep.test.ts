@@ -5,7 +5,7 @@ import { FarmSleep } from './FarmSleep'
 /** Minimal Phaser display list for a room entered with sleep already saved. */
 function bedroom() {
   const marks: Mark[] = []
-  const mat = { name: 'esteira', x: 80, y: 70, depth: 1, scaleX: 1, setDepth() {} }
+  const mat = { name: 'esteira', x: 80, y: 70, depth: 1, setDepth() {} }
   const blanket = {
     name: 'esteira-cobertor_recolhido',
     frame: { name: 'esteira-cobertor_recolhido' },
@@ -91,12 +91,11 @@ describe('sleep marks', () => {
     expect(marks.at(-1)!.alpha).toBeLessThan(start.at(-1)!.alpha)
     expect(blanket.frame.name).not.toBe(cover)
     scene.time.now = BLANKET_BREATH_MS
-    mat.scaleX = 0.5
     mat.x += 10
     bed.update()
     expect(marks).toHaveLength(start.length)
-    expect(marks[0]!.x).toBeCloseTo(mat.x + SLEEP_MARK.pillowX * mat.scaleX)
-    expect(marks[0]!.scale).toBeCloseTo(start[0]!.scale * mat.scaleX)
+    expect(marks[0]!.x).toBeCloseTo(mat.x + SLEEP_MARK.pillowX)
+    expect(marks[0]!.scale).toBeCloseTo(start[0]!.scale)
   })
 
   it('hides behind the wake action and clears on a server wake correction', () => {

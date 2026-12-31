@@ -83,7 +83,6 @@ export class FarmVisits {
     const doghouse = farm.works?.repairs.imageOf(REPAIR_ID.casinha)
     return new FarmThefts({
       area: () => farm.currentArea,
-      roomScale: () => farm.interior?.visitorView?.scale ?? 1,
       keepNamesOffBar: (bounds, id) => remote.keepNamesOffBar(bounds, id),
       localGesture: (gesture) => player.setTheft(gesture),
       doghouse,
@@ -102,7 +101,8 @@ export class FarmVisits {
         scene.walker.cancelArrival()
         player.stopPath()
       },
-      blocked: () => farm.isStopped || (!farm.isOutdoors && !farm.interior?.visitorView) || !!scene.fishing?.ownsTap,
+      blocked: () =>
+        farm.isStopped || (!farm.isOutdoors && farm.interior?.friendsDepth === undefined) || !!scene.fishing?.ownsTap,
       scene,
       room: scene.room!,
       owner: session.canWork,
