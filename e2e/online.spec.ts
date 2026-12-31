@@ -1,4 +1,4 @@
-import { FARM_ROOM_JOIN_PATH, FRIEND_ROUTES, gateDoorOf } from '@ff2/shared'
+import { FARM_ROOM_JOIN_PATH, FRIEND_ROUTES, gateDoorOf, PROTOCOL_HEADER, PROTOCOL_VERSION } from '@ff2/shared'
 import { expect, type Page, type WebSocketRoute } from '@playwright/test'
 import {
   api,
@@ -35,6 +35,10 @@ const OWNER_VIEWPORT = { width: 1200, height: 960 }
 const VISITOR_VIEWPORT = { width: 360, height: 640 }
 /** A close code Colyseus reads as a drop worth reconnecting (CloseCode.MAY_TRY_RECONNECT). */
 const MAY_TRY_RECONNECT = 4010
+/** A close code Colyseus never reconnects from: the seat is gone. */
+const SEAT_LOST = 4005
+/** What the server answers a page built for another protocol version. */
+const UPGRADE_REQUIRED = 426
 const stateIs = (page: Page, state: string) =>
   page.waitForFunction((want) => window.__ff2!.connectionState() === want, state)
 const unique = () => Math.random().toString(36).slice(2, 6)
@@ -402,11 +406,14 @@ test('online: a dropped connection comes back on the same seat, without loading 
   expect(otherErrors).toEqual([])
 })
 
-test('online: a refused reconnect cannot expose the old farm before a single fresh join', async ({ newFarmer }) => {
+test('online: a refused reconnect cannot expose the old farm before a single fresh join, and a page older than the server loads itself again', async ({
+  newFarmer,
+}) => {
   const tag = unique()
   const owner = await newFarmer('Queda' + tag, 'Sitio ' + tag)
   let first: WebSocketRoute | undefined
   let reconnect: WebSocketRoute | undefined
+  let latest: WebSocketRoute | undefined
   let joins = 0
   owner.on('request', (request) => {
     if (request.method() === 'POST' && new URL(request.url()).pathname === FARM_ROOM_JOIN_PATH) joins++
@@ -417,6 +424,7 @@ test('online: a refused reconnect cannot expose the old farm before a single fre
       reconnect = socket
       return
     }
+    latest = socket
     socket.connectToServer()
   })
   await openGame(owner)
@@ -448,12 +456,30 @@ test('online: a refused reconnect cannot expose the old farm before a single fre
     },
     { times: 3 },
   )
-  await reconnect!.close({ code: 4005 })
+  await reconnect!.close({ code: SEAT_LOST })
   expect(await staleFrame).toBe(false)
   await owner.waitForFunction(() => window.__ff2?.connectionState() === 'up')
   expect(interrupted).toBe(true)
   expect(await owner.evaluate(() => window.__ff2!.animation())).not.toBeNull()
   expect(joins).toBe(2)
+
+  // A deploy while the tab stays open: its seat is lost and it asks for another with the version it was built for.
+  // The server refuses it, and the page loads itself again (the new files) and comes back to the farm.
+  await owner.route(
+    `**${FARM_ROOM_JOIN_PATH}`,
+    (route) =>
+      route.continue({
+        headers: { ...route.request().headers(), [PROTOCOL_HEADER]: String(PROTOCOL_VERSION - 1) },
+      }),
+    { times: 1 },
+  )
+  const refused = owner.waitForResponse((response) => response.url().endsWith(FARM_ROOM_JOIN_PATH))
+  const loadedAgain = owner.waitForEvent('load')
+  await latest!.close({ code: SEAT_LOST })
+  expect((await refused).status()).toBe(UPGRADE_REQUIRED)
+  await loadedAgain
+  await owner.waitForFunction(() => window.__ff2?.connectionState() === 'up')
+  expect(joins).toBe(4)
 })
 
 test('online: a visitor (dev) sees their own HUD and can knock at the private door', async ({ newFarmer }) => {
