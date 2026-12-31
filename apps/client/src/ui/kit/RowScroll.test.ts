@@ -14,9 +14,9 @@ const ROW = 44
 const VISIBLE = 4
 const TRACK = 160
 
-function list(total: number) {
+function list(total?: number) {
   const input = new EventEmitter()
-  const thumb = { visible: false, y: 0, height: 0 }
+  const thumb = { visible: true, y: 0, height: 0 }
   const rectangle = {
     setVisible: (visible: boolean) => Object.assign(thumb, { visible }) && rectangle,
     setY: (y: number) => Object.assign(thumb, { y }) && rectangle,
@@ -31,7 +31,7 @@ function list(total: number) {
     { top: 50, height: TRACK },
     () => {},
   )
-  scroll.show(total)
+  if (total !== undefined) scroll.show(total)
   const drag = (fromY: number, toY: number) => {
     const pointer = { x: 50, y: fromY, downY: fromY, isDown: true }
     input.emit('pointerdown', pointer)
@@ -42,6 +42,10 @@ function list(total: number) {
 }
 
 describe('RowScroll', () => {
+  it('keeps the thumb hidden until the list first shows', () => {
+    expect(list().thumb.visible).toBe(false)
+  })
+
   it('drags by whole rows, stops at the last one and takes the thumb to the foot of its track', () => {
     const { scroll, thumb, drag } = list(VISIBLE + 1)
     expect(thumb).toMatchObject({ visible: true, y: 50 })
