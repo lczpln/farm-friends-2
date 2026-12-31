@@ -17,8 +17,16 @@ import { FlyingIcons } from '../ui/kit/FlyingIcons'
 import { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
 import { StarReveal } from '../ui/StarReveal'
 
-/** The river and the marsh share the farm's feedback. Only the map and the HUD being addressed change. */
-export function createRiverFeedback(
+/** What a map answers a touch with, and the screen it answers on. */
+export interface MapFeedback {
+  feedback: GameFeedback
+  space: ScreenSpace
+  levelUp: LevelUpCelebration
+  labels: FloatingLabels
+}
+
+/** The farm's own feedback on any other map. Only the map and the HUD being addressed change. */
+export function createMapFeedback(
   scene: Phaser.Scene,
   {
     map,
@@ -29,6 +37,7 @@ export function createRiverFeedback(
     toast,
     audio,
     targets,
+    isFarmerCovered,
   }: {
     map: GameMap
     player: Player
@@ -39,25 +48,29 @@ export function createRiverFeedback(
     audio: GameAudio
     /** What hangs over the ground for a finger (world px): what rises from a touch starts clear of it. */
     targets: () => readonly Box[]
+    /** A sheet of the map's own lies over the farmer. */
+    isFarmerCovered: () => boolean
   },
-) {
+): MapFeedback {
   const feedback = new GameFeedback()
   const space = new ScreenSpace(scene, map, () => player.sprite)
   const labels = new FloatingLabels(scene)
+  const levelUp = new LevelUpCelebration(scene, {
+    now: () => store.now(),
+    hud,
+    bag,
+    audio,
+    farmerFeet: () => space.toScreen(player.sprite),
+    hopFarmer: (look) => player.hop(look),
+    raiseFarmer: (depth) => player.setRaised(depth),
+    garden: () => undefined,
+    isFarmerCovered,
+  })
   new FarmFeel(feedback, {
     flying: new FlyingIcons(scene),
     labels,
     stars: new StarReveal(scene),
-    levelUp: new LevelUpCelebration(scene, {
-      now: () => store.now(),
-      hud,
-      bag,
-      audio,
-      farmerFeet: () => space.toScreen(player.sprite),
-      hopFarmer: (look) => player.hop(look),
-      raiseFarmer: (depth) => player.setRaised(depth),
-      garden: () => undefined,
-    }),
+    levelUp,
     toast,
     hud,
     bag,
@@ -69,5 +82,5 @@ export function createRiverFeedback(
     payoutFrom: () => space.payoutFrom(),
     targets: () => space.boxesToScreen(targets()),
   })
-  return { feedback, space }
+  return { feedback, space, levelUp, labels }
 }

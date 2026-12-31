@@ -11,6 +11,10 @@ import type { PlayerDoc } from '../player/PlayerDoc'
 import { BREJO_PAD, covered } from './maps'
 import { brejoTideAt } from './tide'
 import { BREJO_GATHER_ENERGY, BREJO_LARVAE_QTY } from './protocol'
+import type { Vec2 } from '../iso/vector'
+
+/** A find grows in the middle of its cell. */
+const CELL_MIDDLE = 0.5
 
 /** Stable keys in the save. The standing tile, not the decorative sprite, sets reach. */
 export const BREJO_NODES = [
@@ -44,13 +48,19 @@ export function checkBrejoGather(doc: PlayerDoc, id: number, now: number, rain: 
   return hasEnergy(doc.energy, BREJO_GATHER_ENERGY, now) ? null : FARM_REFUSAL.noEnergy
 }
 
+/** Where a find stands on the marsh's map (tiles). */
+export function brejoFindAt(id: number): Vec2 {
+  const { u, v } = BREJO_NODES[id]!
+  return { x: BREJO_PAD + u + CELL_MIDDLE, y: BREJO_PAD + v + CELL_MIDDLE }
+}
+
 export function gatherBrejo(doc: PlayerDoc, id: number, now: number, rain: boolean) {
   const { mapId, x, y } = doc.location
   const refusal = checkBrejoGather(doc, id, now, rain)
   if (mapId !== MAP_ID.brejo || refusal === FARM_REFUSAL.nothingToHarvest) return FARM_REFUSAL.nothingToHarvest
-  const { u, v, itemId } = BREJO_NODES[id]!
-  if (Math.hypot(x - BREJO_PAD - u - 0.5, y - BREJO_PAD - v - 0.5) > WORK_REACH_TILES + POSITION_SLACK_TILES)
-    return 'too-far'
+  const { itemId } = BREJO_NODES[id]!
+  const at = brejoFindAt(id)
+  if (Math.hypot(x - at.x, y - at.y) > WORK_REACH_TILES + POSITION_SLACK_TILES) return 'too-far'
   if (refusal) return refusal
   spendEnergy(doc.energy, BREJO_GATHER_ENERGY, now)
   addItem(doc.inventory, itemId, brejoFindQty(itemId))

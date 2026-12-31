@@ -21,7 +21,7 @@ import { SOUND } from '../../constants/audio'
 import { ACTION } from '../../constants/interaction'
 import type { WildAction } from '../../constants/wilds'
 import type { Player } from '../../entities/Player'
-import type { createRiverFeedback } from '../../farm/riverFeedback'
+import type { MapFeedback } from '../../farm/mapFeedback'
 import { WildWork, type BlowResult, type WildJob } from '../../farm/WildWork'
 import { XpTally } from '../../farm/XpTally'
 import type { Interactable } from '../../interaction/Interactable'
@@ -39,7 +39,7 @@ const KEYBOARD_REACH_TILES = 1.3
 /** Where a find's bubbles open: beside it, on the side away from the farmer, this far up its picture. */
 const BUBBLES = { asidePx: 34, heightShare: 0.64 } as const
 
-export interface MarshFindsParts extends ReturnType<typeof createRiverFeedback> {
+export interface MarshFindsParts extends Pick<MapFeedback, 'feedback' | 'space'> {
   scene: Phaser.Scene
   nodes: readonly Gatherable[]
   store: PlayerStore

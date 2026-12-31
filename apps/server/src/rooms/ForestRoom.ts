@@ -4,7 +4,6 @@ import {
   cellDeed,
   DEED,
   REPUTATION_POINTS,
-  FARM_MSG,
   HORSE_REFUSAL,
   MAP_ID,
   MAP_SPAWN,
@@ -23,10 +22,8 @@ import {
   FOREST_TALLY,
   isTreeFrame,
   isTreeSeedId,
-  TRAVEL_MSG,
   type CollisionGrid,
   type PlayerDoc,
-  type TimeReply,
   type Vec2,
   type ForestEffect,
   type ForestResult,
@@ -41,9 +38,7 @@ import { FarmerState } from './FarmRoomState'
 import { HorseState } from './HorseState'
 import { MapRoom, type Place, type SeatClient } from './MapRoom'
 import { SkyFeed } from './skyFeed'
-import { answerTravel } from './travel'
-import { isRecord } from './walking'
-import { openRoomVoice } from '../voice/roomVoice'
+import { isRecord, isSeq } from './walking'
 
 type ForestRoomDeps = Pick<FarmRoomDeps, 'store' | 'maps' | 'now' | 'random' | 'notices' | 'weather'>
 const ForestRoot = schema({ stage: t.string(), hits: t.uint8(), u: t.float32(), v: t.float32() }, 'ForestRoot')
@@ -64,28 +59,29 @@ const ForestRoomState = schema(
 /** One room for the hill. Only the server rolls drops and only the worker receives them. */
 export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomState>> {
   protected abstract override readonly deps: ForestRoomDeps
+  protected override readonly area = MAP_ID.morro
   override state = new ForestRoomState()
   private hill!: ForestHill
-  /** The sky over the hill, told to everyone on it. */
-  private sky!: SkyFeed
 
-  override onCreate(): void {
+  protected override prepare(): void {
     this.hill = forestOf(this.deps)
     this.sync()
     this.clock.setInterval(() => this.sync(), 1000)
-    this.sky = new SkyFeed(this.deps.weather, MORRO_POINT)
-    this.watchSky(this.sky, () => this.sky.tick((type, message) => this.broadcast(type, message)))
-    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
-    this.openHorses(MAP_ID.morro, this.state.horses)
-    this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FOREST_MSG.work, (client, message) => this.work(client, message))
     this.onMessage(FOREST_MSG.plant, (client, message) => this.plant(client, message))
-    this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
-    this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
     this.onMessage(FOREST_MSG.readRanking, (client) => this.onReadRanking(client))
     this.onMessage(FOREST_MSG.sawVisitor, (client, message) => this.sawVisitor(client, message))
     this.onMessage(FOREST_MSG.finishSketch, (client) => this.finishSketch(client))
   }
+
+  protected override get map() {
+    return this.hill.map
+  }
+
+  protected override skyFeed(): SkyFeed {
+    return new SkyFeed(this.deps.weather, MORRO_POINT)
+  }
+
   private sync() {
     const now = this.deps.now()
     this.hill.advance(now)
@@ -127,17 +123,13 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
     return this.hill.map.spawns.get(MAP_SPAWN.morroFromVillage)!
   }
 
-  /** The sky comes with the doc. */
   protected override sendDoc(client: SeatClient, doc: PlayerDoc): void {
     this.updateVisitor()
     super.sendDoc(client, doc)
-    this.sky.join(client)
   }
 
-  private onMove(client: SeatClient, message: unknown): void {
-    const farmer = this.state.farmers.get(client.sessionId)
-    if (!farmer) return
-    this.takeStep(client, farmer, message)
+  protected override onMove(client: SeatClient, message: unknown): void {
+    super.onMove(client, message)
     if (this.state.visitorTree) this.updateVisitor()
   }
 
@@ -264,25 +256,10 @@ export abstract class ForestRoom extends MapRoom<InstanceType<typeof ForestRoomS
     this.deps.store.markPlayerDirty(doc.id)
     this.sendDoc(client, doc)
   }
-
-  private onTravel(client: SeatClient, message: unknown): void {
-    const farmer = this.state.farmers.get(client.sessionId)
-    const reply = answerTravel(this.deps.store, this.deps.maps, this.hill.map, client.userData, farmer, message)
-    this.answerDoor(client, reply)
-  }
-
-  private onTime(client: SeatClient, message: unknown): void {
-    if (!isRecord(message) || typeof message.clientTime !== 'number') return
-    client.send(FARM_MSG.time, { clientTime: message.clientTime, serverTime: this.deps.now() } satisfies TimeReply)
-  }
 }
 /** Binds the room to the server's store, maps and clock (Colyseus builds rooms with no arguments). */
 export function forestRoomWith(deps: ForestRoomDeps): new () => ForestRoom {
   return class BoundForestRoom extends ForestRoom {
     protected readonly deps = deps
   }
-}
-
-function isSeq(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value) && value > 0
 }

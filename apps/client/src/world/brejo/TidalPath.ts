@@ -18,7 +18,7 @@ import { nextCallGapMs, pickCall } from '../../audio/ambientCalls'
 import { farmSounds, SOUND } from '../../constants/audio'
 import { ACTION, ACTION_LABELS } from '../../constants/interaction'
 import type { Player } from '../../entities/Player'
-import type { createRiverFeedback } from '../../farm/riverFeedback'
+import type { MapFeedback } from '../../farm/mapFeedback'
 import type { ActionBubbles } from '../../interaction/ActionBubbles'
 import type { Interactable } from '../../interaction/Interactable'
 import { groundTarget } from '../../interaction/Interactions'
@@ -36,7 +36,7 @@ import { RiverCrossing } from './RiverCrossing'
 import { plankClearedMs } from './floodFinish'
 import { Submersion, prepareFocus } from './Submersion'
 
-interface PathParts extends ReturnType<typeof createRiverFeedback> {
+interface PathParts extends Pick<MapFeedback, 'feedback' | 'space'> {
   scene: Phaser.Scene
   marsh: boolean
   store: PlayerStore
@@ -101,7 +101,7 @@ export class TidalPath {
         delay: 4200,
         loop: true,
         callback: () => {
-          if (!this.sinking && this.frogsCalling) audio.play('canto_sapo')
+          if (!this.sinking && this.frogsCalling) audio.play(SOUND.frog)
         },
       })
     }

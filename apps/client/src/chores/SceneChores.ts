@@ -13,7 +13,14 @@ import type { PlayerStore } from '../state/PlayerStore'
 import type { WorldWalker } from '../world/WorldWalker'
 import { ChorePins } from './ChorePins'
 import { ChoreTaps, type ChoreThings } from './ChoreTaps'
-import { FarmerChores, NO_PLOTS, type ChoreClearing, type ChorePlots, type ChoreRide } from './FarmerChores'
+import {
+  FarmerChores,
+  NO_CLEARING,
+  NO_PLOTS,
+  type ChoreClearing,
+  type ChorePlots,
+  type ChoreRide,
+} from './FarmerChores'
 import { NOTHING_OVERHEAD, type Overhead } from './pinPose'
 
 /** The ground he works on a map: the plots marked there. */
@@ -26,7 +33,8 @@ export interface WorkedGround {
 }
 
 export interface SceneChoresParts {
-  clearing: ChoreClearing
+  /** None where nothing stands to be cleared. */
+  clearing?: ChoreClearing
   /** None where there is only stone (the mine). */
   ground?: WorkedGround
   things: ChoreThings
@@ -74,7 +82,7 @@ export class SceneChores {
     })
     parts.others?.keepNamesOff(this.pins)
     this.chores = new FarmerChores({
-      clearing,
+      clearing: clearing ?? NO_CLEARING,
       plots: ground?.plots ?? NO_PLOTS,
       numbers: this.pins,
       feedback,
@@ -104,6 +112,11 @@ export class SceneChores {
       this.chores.addWild(pieceId, action)
     } else return false
     return true
+  }
+
+  /** Whether anything on this map can be cleared at all. */
+  get clearsThings(): boolean {
+    return this.parts.clearing !== undefined
   }
 
   /** What hangs over the ground for a finger now: the numbers and the open bubbles (world px). */

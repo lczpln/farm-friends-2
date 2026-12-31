@@ -7,7 +7,7 @@ import type { Box } from '../names/nameBox'
 /** A cell's middle, as a share of the cell. */
 const CELL_CENTRE = 0.5
 
-type ScreenPoint = { x: number; y: number }
+export type ScreenPoint = { x: number; y: number }
 
 /** Where things on the farm are on the screen (screen-fixed UI coordinates), for effects and feedback that start there. */
 export class ScreenSpace {

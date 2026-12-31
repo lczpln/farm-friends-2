@@ -29,6 +29,7 @@ import {
   type EnterReply,
   FARM_COMMAND,
   type SkyMessage,
+  type TrailSkiesMessage,
   isFenceCommand,
   isLayoutCommand,
   MALFORMED_COMMAND_REFUSAL,
@@ -129,7 +130,6 @@ import {
   type WildPlace,
   type PlayerId,
   type RefusedMessage,
-  type TimeReply,
   blockLaidOutGround,
   withLayout,
   type GameMap,
@@ -177,11 +177,9 @@ import { FarmThefts } from './farmThefts'
 import { DaniloVisit, standBeside, type DaniloStop } from './daniloVisit'
 import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoom'
 import { seatHeld } from './presence'
-import { answerTravel } from './travel'
 import { CastLines } from './castLines'
-import { isRecord } from './walking'
+import { isRecord, isSeq } from './walking'
 import type { PlayerPush } from '../push/PushService'
-import { openRoomVoice } from '../voice/roomVoice'
 import type { WorldMaps } from './worldMaps'
 import { beginningOf, deedOf, mealDeed, type DeedScene } from './farmDeeds'
 import { NPC_TICK_MS, OWNER_TICK_MS, PLOT_VIEW_REFRESH_MS } from './constants'
@@ -219,6 +217,7 @@ export interface FarmRoomOptions {
  */
 export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   protected abstract override readonly deps: FarmRoomDeps
+  protected override readonly area = MAP_ID.farm
   override state = new FarmRoomState()
 
   private ownerId = ''
@@ -264,11 +263,11 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     return area === INTERIOR_MAP.house ? this.houseCollision : this.collision
   }
   /** The farm map as its owner laid it out (#257): every check of where a piece stands reads this one. */
-  private map!: GameMap
+  protected override map!: GameMap
   /** Danilo's midnight round; none on a map without a gate. */
   private danilo: DaniloVisit | undefined
   /** The sky at this farm's point, told to everyone on it. */
-  private sky!: SkyFeed
+  declare protected sky: SkyFeed
   /** The weather this farm's soil has not felt yet (#302). */
   private soil!: SoilFeed
   /** The lines in the water, as the others in the yard see them. */
@@ -305,7 +304,16 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   /** The repair levels last shown (JSON), to know when a finished repair must open or change the ground. */
   private repairLevels: string | undefined
 
-  override async onCreate(options: FarmRoomOptions): Promise<void> {
+  protected override skyFeed(): SkyFeed {
+    return new SkyFeed(this.deps.weather, this.farm.doc.farm.world)
+  }
+
+  /** Only the owner's horse waits here. */
+  protected override horsesOwner(): PlayerId {
+    return this.ownerId
+  }
+
+  protected override async prepare(options: FarmRoomOptions): Promise<void> {
     const doc = this.deps.store.getPlayer(options.ownerId)
     if (!doc) throw new Error(`no farm for player ${options.ownerId}`)
     this.ownerId = options.ownerId
@@ -338,8 +346,6 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.refreshCollision()
     this.refreshPlots()
 
-    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
-    this.openHorses(MAP_ID.farm, this.state.horses, this.ownerId)
     this.onMessage(FARM_MSG.petDog, (client) => {
       if (!this.isCurrentOwner(client) || this.state.arrumando) return
       const farmer = this.state.farmers.get(client.sessionId)
@@ -428,11 +434,9 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       this.sendDoc(client, doc)
     })
     this.onMessage(FARM_MSG.cancelEdit, (client) => this.endEdit(client))
-    this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FARM_MSG.hooked, (client) => this.lines.hooked(client))
     this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))
     this.onMessage(FARM_MSG.setsAbout, (client, message) => this.onSetsAbout(client, message))
-    this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
     this.onMessage(FARM_MSG.sawCap, (client, id: unknown) => {
       const seat = client.userData
       const farmer = this.state.farmers.get(client.sessionId)
@@ -472,9 +476,6 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     })
     this.onMessage(TRAVEL_MSG.knock, (client, message) => this.knock(client, message))
     this.onMessage(TRAVEL_MSG.enter, (client, message) => this.enterArea(client, message))
-    this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
-    this.sky = new SkyFeed(this.deps.weather, doc.farm.world)
-    this.watchSky(this.sky, () => this.sky.tick(this.broadcastSky))
     this.onMessage(FARM_MSG.helpBuild, (client, message) => this.onHelpBuild(client, message))
     this.onMessage(FARM_MSG.throwLuck, (client, message) => this.onThrowLuck(client, message))
     this.onMessage(FARM_MSG.steal, (client, message) => this.onSteal(client, message))
@@ -592,7 +593,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     if (this.isCurrentOwner(client)) this.state.arrumando = false
   }
 
-  private onMove(client: SeatClient, message: unknown): void {
+  protected override onMove(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (!farmer || client.userData?.replaced || client.userData?.traveled) return
     // The normal StepBudget still applies inside the two-tile waiting area.
@@ -753,14 +754,12 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   }
 
   /** The gate takes owners and visitors to different positions on the trail (#337). */
-  private onTravel(client: SeatClient, message: unknown): void {
+  protected override onTravel(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (isInteriorMap(farmer?.area) || client.userData?.replaced) return
     const visiting =
       farmer !== undefined && !farmer.owner ? { farm: this.state.farmName, now: this.deps.now() } : undefined
-    const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message, {
-      visiting,
-    })
+    const reply = this.askDoor(client, message, { visiting })
     if (farmer?.owner && !client.userData?.replaced && client.userData?.traveled) this.state.arrumando = false
     if (reply?.mapId && farmer && !farmer.owner) {
       this.thefts.left(client.sessionId)
@@ -1090,11 +1089,6 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     const { cols, rows } = gardenSizeFor(this.farm.doc)
     this.state.gardenCols = cols
     this.state.gardenRows = rows
-  }
-
-  private onTime(client: SeatClient, message: unknown): void {
-    if (!isRecord(message) || typeof message.clientTime !== 'number') return
-    client.send(FARM_MSG.time, { clientTime: message.clientTime, serverTime: this.deps.now() } satisfies TimeReply)
   }
 
   // --- Thefts between friends (#191) --------------------------------------------------------------------------------
@@ -1440,7 +1434,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     if (owner) this.sendGauges(client)
   }
 
-  private readonly broadcastSky = (type: string, message: SkyMessage) => {
+  protected override readonly broadcastSky = (type: string, message: SkyMessage | TrailSkiesMessage) => {
     this.broadcast(type, message)
     this.sendGauges(this.ownerClient())
   }
@@ -1793,10 +1787,6 @@ export function farmRoomWith(deps: FarmRoomDeps): new () => FarmRoom {
   return class BoundFarmRoom extends FarmRoom {
     protected readonly deps = deps
   }
-}
-
-function isSeq(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value) && value > 0
 }
 
 function isStealRequest(value: unknown): value is StealRequest {

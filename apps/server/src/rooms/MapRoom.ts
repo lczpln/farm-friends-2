@@ -30,6 +30,7 @@ import {
   type DocMessage,
   type EatReply,
   type FishingGearReply,
+  type GameMap,
   type HorseAction,
   type HorseGround,
   type HorseRefusal,
@@ -38,6 +39,9 @@ import {
   type MapId,
   type PlayerDoc,
   type PlayerId,
+  type SkyMessage,
+  type TimeReply,
+  type TrailSkiesMessage,
   type TravelReply,
   type Vec2,
 } from '@ff2/shared'
@@ -54,6 +58,9 @@ import type { HorseState } from './HorseState'
 import { parkedHorsesOf } from './parkedHorses'
 import { seatClosed, seatOpened } from './presence'
 import { aheadOf, RoomHorses } from './RoomHorses'
+import { answerTravel, type TravelOptions } from './travel'
+import type { WorldMaps } from './worldMaps'
+import { openRoomVoice } from '../voice/roomVoice'
 import { applyMove, isFreeSpot, isRecord, nearestFreeSpot, type StepResult } from './walking'
 
 /** Who holds a seat, decided by the HTTP route from the session (never by the client). */
@@ -92,9 +99,17 @@ export interface Place extends Vec2 {
   area: string
 }
 
+/** What every map shows of itself: who is on it and, where one may come, the horses that wait. */
+export interface MapState {
+  farmers: MapSchema<FarmerState>
+  horses?: MapSchema<HorseState>
+}
+
 export interface MapRoomDeps {
   random?: () => number
   store: GameStore
+  /** Every map, for the doors between them. */
+  maps: WorldMaps
   now: () => number
   /** Where the server tells a player something wherever they play (a friend request). */
   notices: PlayerNotices
@@ -113,12 +128,15 @@ export interface MapRoomDeps {
  *
  * A room says where its farmers stand on arriving, what blocks its ground and where that place is kept in the doc.
  */
-export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }> extends Room<{
+export abstract class MapRoom<State extends MapState> extends Room<{
   state: State
   client: SeatClient
 }> {
   constructor() {
     super()
+    this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
+    this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
+    this.onMessage(TRAVEL_MSG.travel, (client, message) => void this.onTravel(client, message))
     this.onMessage(FARM_MSG.readCauso, (client, id: unknown) => {
       const seat = client.userData
       if (!seat || seat.replaced || seat.traveled || !this.canAct(client)) return
@@ -145,15 +163,59 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
     )
   }
 
+  /** Every map opens here, so none can forget its voices, horses or sky; what is its own goes in `prepare`. */
+  override async onCreate(options: unknown): Promise<void> {
+    await this.prepare(options)
+    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
+    this.openHorses()
+    this.sky = this.skyFeed()
+    if (this.sky) this.watchSky(this.sky)
+  }
+
+  /** What this map has of its own, set up before anyone comes in. */
+  protected prepare(_options: unknown): void | Promise<void> {}
+
+  /** The sky over this map, told to everyone on it; none indoors and underground. */
+  protected skyFeed(): SkyFeed | TrailSkyFeed | undefined {
+    return undefined
+  }
+
+  /** How a new sky hour reaches the players here. */
+  protected readonly broadcastSky = (type: string, message: SkyMessage | TrailSkiesMessage): void => {
+    this.broadcast(type, message)
+  }
+
+  /** The clock of the game, for the client to set its own by. */
+  private onTime(client: SeatClient, message: unknown): void {
+    if (!isRecord(message) || typeof message.clientTime !== 'number') return
+    client.send(FARM_MSG.time, { clientTime: message.clientTime, serverTime: this.deps.now() } satisfies TimeReply)
+  }
+
+  protected onMove(client: SeatClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    if (farmer && this.canAct(client)) this.takeStep(client, farmer, message)
+  }
+
+  /** Through one of this map's doors. */
+  protected onTravel(client: SeatClient, message: unknown): void | Promise<void> {
+    if (this.canAct(client)) this.answerDoor(client, this.askDoor(client, message))
+  }
+
+  protected askDoor(client: SeatClient, message: unknown, options: TravelOptions = {}): TravelReply | undefined {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const { store, maps, now } = this.deps
+    return answerTravel(store, maps, this.map, client.userData, farmer, message, { now: now(), ...options })
+  }
+
   /** A timed event can lock the seat before a command. */
   protected canAct(_client: SeatClient): boolean {
     return true
   }
 
   /** Only outdoor rooms have a sky feed. Joining or requesting a new doc never triggers a roll. */
-  protected watchSky(feed: SkyFeed | TrailSkyFeed, publish: () => void): void {
+  private watchSky(feed: SkyFeed | TrailSkyFeed): void {
     this.clock.setInterval(() => {
-      publish()
+      feed.tick(this.broadcastSky)
       const now = this.deps.now()
       for (const client of this.clients) {
         const seat = client.userData
@@ -222,10 +284,16 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
   }
 
   protected abstract readonly deps: MapRoomDeps
-  /** Proximity voice (#660), opened in `onCreate` by the rooms where players meet. */
+  /** Which map this is. */
+  protected abstract readonly area: MapId
+  /** Its ground, pieces and doors. */
+  protected abstract readonly map: GameMap
+  /** Proximity voice (#660). */
   protected voice: VoicePairs | undefined
-  /** The horses waiting here (#888), opened in `onCreate` by the maps a horse may come into. */
+  /** The horses waiting here (#888), on the maps a horse may come into. */
   protected horses: RoomHorses | undefined
+  /** The sky over this map (`skyFeed`). */
+  protected sky: SkyFeed | TrailSkyFeed | undefined
   override maxMessagesPerSecond = MAX_MESSAGES_PER_SECOND
   override seatReservationTimeout = SEAT_RESERVATION_SECONDS
 
@@ -265,10 +333,16 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
     return { grid: this.collisionOf(area) }
   }
 
-  /** The player's own doc, for the HUD and the bag. */
+  /** Whose horse alone waits here: a farm's owner's. Anywhere else, everyone's. */
+  protected horsesOwner(): PlayerId | undefined {
+    return undefined
+  }
+
+  /** The player's own doc, for the HUD and the bag; the sky comes with it. */
   protected sendDoc(client: SeatClient, doc: PlayerDoc, _entering = false): void {
     const { lastSeq } = client.userData!
     client.send(FARM_MSG.doc, { doc, serverTime: this.deps.now(), answeredSeq: lastSeq } satisfies DocMessage)
+    this.sky?.join(client)
   }
 
   /** The farmer stands on the map (`before`: the one they took over in this room, if any): the player gets their doc. */
@@ -468,17 +542,18 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
 
   // --- Horses (#888) ----------------------------------------------------------------------------------------------------
 
-  /** `ownerId`: a farm, where only its owner's horse waits. */
-  protected openHorses(map: MapId, shown: MapSchema<HorseState>, ownerId?: PlayerId): void {
+  private openHorses(): void {
+    const shown = this.state.horses
+    if (!shown || !canHorseEnter(this.area)) return
     this.horses = new RoomHorses({
       store: this.deps.store,
-      map,
-      ownerId,
+      map: this.area,
+      ownerId: this.horsesOwner(),
       farmers: this.state.farmers,
       shown,
-      ground: () => this.horseGround(map),
-      keep: ({ x, y }) => this.keptPlace({ area: map, x, y }),
-      find: (kept) => this.freePlace({ area: map, ...(this.foundPlace(kept) ?? this.entranceOf(map)) }),
+      ground: () => this.horseGround(this.area),
+      keep: ({ x, y }) => this.keptPlace({ area: this.area, x, y }),
+      find: (kept) => this.freePlace({ area: this.area, ...(this.foundPlace(kept) ?? this.entranceOf(this.area)) }),
     })
   }
 

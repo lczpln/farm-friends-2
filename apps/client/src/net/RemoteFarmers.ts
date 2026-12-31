@@ -49,7 +49,11 @@ const FARM_CYCLES: readonly CharacterCycle[] = [
   CHARACTER_CYCLE.swing,
   CHARACTER_CYCLE.talk,
 ]
-const FISHING_CYCLES: readonly CharacterCycle[] = [CHARACTER_CYCLE.cast, CHARACTER_CYCLE.fish, CHARACTER_CYCLE.reel]
+export const FISHING_CYCLES: readonly CharacterCycle[] = [
+  CHARACTER_CYCLE.cast,
+  CHARACTER_CYCLE.fish,
+  CHARACTER_CYCLE.reel,
+]
 /** Only the owner works a farm; on the Morro everyone does. */
 const FARM_WORK_CYCLES: readonly CharacterCycle[] = [
   CHARACTER_CYCLE.till,
@@ -71,8 +75,6 @@ export const farmCyclesOf =
   ]
 export const forestCyclesOf = (): readonly CharacterCycle[] => [CHARACTER_CYCLE.chop, CHARACTER_CYCLE.plant]
 export const mineCyclesOf = (): readonly CharacterCycle[] => [CHARACTER_CYCLE.mine]
-export const riverCyclesOf = (): readonly CharacterCycle[] => FISHING_CYCLES
-export const clinicCyclesOf = (): readonly CharacterCycle[] => [CHARACTER_CYCLE.lieDown, CHARACTER_CYCLE.wake]
 
 /** A cycle that loops turned to a point of the ground (tiles). */
 export interface AimedCycle {

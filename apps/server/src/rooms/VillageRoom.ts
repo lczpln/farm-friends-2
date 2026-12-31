@@ -25,7 +25,6 @@ import {
   danceUnlocked,
   danceSpot,
   POSITION_SLACK_TILES,
-  TRAVEL_MSG,
   VILLAGE_DOC_KEY,
   VILLAGE_MSG,
   VILLAGE_NPCS,
@@ -102,7 +101,6 @@ import {
   villagerMoments,
   type VillagerMoment,
   type PlayerDoc,
-  type TimeReply,
   type Vec2,
   VILLAGE_POINT,
   checkPlannedBuild,
@@ -112,7 +110,6 @@ import {
 import { NPC_TICK_MS } from './constants'
 import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoom'
 import { SkyFeed, type SkySource } from './skyFeed'
-import { answerTravel } from './travel'
 import { VillageCat } from './villageCat'
 import { NpcState, VillageRoomState } from './VillageRoomState'
 import { VillageNpcs } from './villageNpcs'
@@ -120,7 +117,6 @@ import { villageDocOf } from './villageDoc'
 import { isRecord } from './walking'
 import type { FarmWorlds } from './farmWorld'
 import type { WorldMaps } from './worldMaps'
-import { openRoomVoice } from '../voice/roomVoice'
 
 export interface VillageRoomDeps extends MapRoomDeps {
   worlds: FarmWorlds
@@ -139,16 +135,24 @@ export interface VillageRoomDeps extends MapRoomDeps {
 export abstract class VillageRoom extends MapRoom<VillageRoomState> {
   protected abstract override readonly deps: VillageRoomDeps
   override maxClients = PLAYER_GROUP_MAX
+  protected override readonly area = MAP_ID.village
+  declare protected sky: SkyFeed
   override state = new VillageRoomState()
   private npcs!: VillageNpcs
   private cat!: VillageCat
   private bell!: VillageBell
   /** The seats whose village is on screen: a building restored while they were away was shown to them once. */
   private readonly sawLandmarks = new Set<string>()
-  /** The sky at the village's point, told to everyone in it. */
-  private sky!: SkyFeed
 
-  override onCreate(): void {
+  protected override get map() {
+    return this.deps.maps.village
+  }
+
+  protected override skyFeed(): SkyFeed {
+    return new SkyFeed(this.deps.weather, VILLAGE_POINT)
+  }
+
+  protected override prepare(): void {
     this.npcs = new VillageNpcs(this.deps.maps.village, this.deps.now(), (npc) => {
       const info = VILLAGE_NPCS[npc]
       // The actor places them at once (post by day, home at night).
@@ -166,8 +170,6 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       return state
     })
     this.cat = new VillageCat(this.deps.maps.village, this.state.cat, this.deps.now())
-    this.sky = new SkyFeed(this.deps.weather, VILLAGE_POINT)
-    this.watchSky(this.sky, () => this.sky.tick((type, message) => this.broadcast(type, message)))
     this.state.donated = villageDocOf(this.deps.store).donated
     this.bell = new VillageBell(this.deps.now())
     this.onMessage(VILLAGE_MSG.landmarksReady, (client) => {
@@ -177,8 +179,6 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       this.sendRestorations(client)
     })
     this.state.championshipFish = this.deps.championship?.fishId ?? ''
-    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
-    this.openHorses(MAP_ID.village, this.state.horses)
     this.onMessage(STABLE_MSG.ask, (client, message) => this.onStable(client, message))
     this.setSimulationInterval(() => this.tickNpcs(), NPC_TICK_MS)
     const rehearsal = danceSpot(this.deps.maps.village)
@@ -309,9 +309,6 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       client.send(VILLAGE_MSG.buildPlan, { doc, accepted } satisfies BuildPlanReply)
     })
     this.onMessage(VILLAGE_MSG.orderRepair, (client, message) => this.onOrderRepair(client, message))
-    this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
-    this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
-    this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
   }
 
   /** Where the doc left them in the village, else inside its gate. */
@@ -329,17 +326,6 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
 
   protected override left(client: SeatClient): void {
     this.sawLandmarks.delete(client.sessionId)
-  }
-
-  /** The village takes no commands, so none was ever answered; the sky comes with the doc. */
-  protected override sendDoc(client: SeatClient, doc: PlayerDoc): void {
-    super.sendDoc(client, doc)
-    this.sky.join(client)
-  }
-
-  private onMove(client: SeatClient, message: unknown): void {
-    const farmer = this.state.farmers.get(client.sessionId)
-    if (farmer) this.takeStep(client, farmer, message)
   }
 
   /**
@@ -769,25 +755,6 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       reply.line = Math.floor(this.deps.random() * CARPENTRY_LINES.taken.length)
     }
     client.send(VILLAGE_MSG.repairResult, reply)
-  }
-
-  private onTravel(client: SeatClient, message: unknown): void {
-    const farmer = this.state.farmers.get(client.sessionId)
-    const reply = answerTravel(
-      this.deps.store,
-      this.deps.maps,
-      this.deps.maps.village,
-      client.userData,
-      farmer,
-      message,
-      { now: this.deps.now() },
-    )
-    this.answerDoor(client, reply)
-  }
-
-  private onTime(client: SeatClient, message: unknown): void {
-    if (!isRecord(message) || typeof message.clientTime !== 'number') return
-    client.send(FARM_MSG.time, { clientTime: message.clientTime, serverTime: this.deps.now() } satisfies TimeReply)
   }
 }
 

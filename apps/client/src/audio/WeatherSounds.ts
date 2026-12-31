@@ -20,7 +20,13 @@ export class WeatherSounds {
   private readonly loops = new Map<WeatherLoopId, LevelLoop>()
   private readonly levels = quietWeather()
   private readonly target = quietWeather()
-  private readonly hearing: WeatherHearing = { rainMm: 0, windKmh: 0, night: false, sinceRainMs: undefined, roofTiles: undefined }
+  private readonly hearing: WeatherHearing = {
+    rainMm: 0,
+    windKmh: 0,
+    night: false,
+    sinceRainMs: undefined,
+    roofTiles: undefined,
+  }
   private lastRainAt: number | undefined
   private sinceThunderMs = Infinity
 
