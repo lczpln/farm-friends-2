@@ -14,7 +14,6 @@ import {
 import Phaser from 'phaser'
 import { CHARACTER_CYCLE, WALK_CYCLE_FRAMES, type CharacterCycle, type CharacterLook } from '../constants/character'
 import type { TheftGesture } from '../constants/theft'
-import { RECONNECT_AFTER_MS } from '../constants/net'
 import { headAboveFootOfLook } from '../constants/village'
 import type { HorseFigure } from '../horses/HorseFigure'
 import { ridePace } from '../horses/ridePace'
@@ -28,6 +27,7 @@ import { FigureShadow } from './FigureShadow'
 import { heldToolsKey, withHeldTools } from './heldTools'
 import { Paperdoll, type DollPoint } from './Paperdoll'
 import { WalkSteps } from './WalkSteps'
+import { waitForDressed, type Dressed } from './waitForDressed'
 
 const MS_PER_SECOND = 1000
 
@@ -38,7 +38,7 @@ const LOCAL_PLAYER = 'eu'
  * The local player's character: a ground position in tiles (the truth) and the paperdoll that shows it.
  * Moves by keyboard direction or along a tapped path; keyboard input cancels the path.
  */
-export class Player implements NameNeighbour {
+export class Player implements NameNeighbour, Dressed {
   /** Ground position of the foot, in tiles. */
   readonly position: Vec2
   facing: Facing = 'down'
@@ -103,26 +103,17 @@ export class Player implements NameNeighbour {
     this.doll.setLook(this.outfit)
   }
 
-  /**
-   * Rejoining after suspension can succeed before the layer requests recover. Keep the map covered
-   * and retry the same outfit on the scene clock (cancelled on shutdown), without rejoining the room.
-   */
-  async waitForLook(loading: { offline(): void; retrying(): void }): Promise<void> {
-    while (this.sprite.active) {
-      const attempt = this.doll.ready
-      try {
-        await Promise.all([attempt, this.saddle.mount?.ready])
-        if (this.doll.ready === attempt) return
-      } catch (error) {
-        if (!this.sprite.active || this.doll.ready !== attempt) continue
-        console.error('[player] retrying farmer layers', error)
-        loading.offline()
-        await new Promise<void>((resolve) => this.scene.time.delayedCall(RECONNECT_AFTER_MS, resolve))
-        if (!this.sprite.active || this.doll.ready !== attempt) continue
-        loading.retrying()
-        this.doll.setLook(this.outfit)
-      }
-    }
+  /** Keeps the map covered until the farmer, and the horse under them, are dressed. */
+  waitForLook(loading: { offline(): void; retrying(): void }): Promise<void> {
+    return waitForDressed(this, loading, () => this.saddle.mount?.ready)
+  }
+
+  get ready(): Promise<void> {
+    return this.doll.ready
+  }
+
+  dressAgain(): void {
+    this.doll.setLook(this.outfit)
   }
 
   get headAboveFoot(): number {

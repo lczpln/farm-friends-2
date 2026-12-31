@@ -1,4 +1,4 @@
-import { itemName, ORDER_CUSTOMERS, type OrderNpc, type VillageOrder } from '@ff2/shared'
+import { itemName, NPCS, type OrderNpc, type VillageOrder } from '@ff2/shared'
 import Phaser from 'phaser'
 import type { DialogVoice } from '../audio/dialogVoice'
 import { TypingPace } from '../audio/speechSounds'
@@ -57,7 +57,7 @@ export class OrderTicket {
   ) {
     const { ticket, head, asks, pin, slot, ask, action, stamp } = ORDERS_LOOK
     this.home = { ...at }
-    const { look, name } = ORDER_CUSTOMERS[order.npc as OrderNpc]
+    const { look, name } = NPCS[order.npc as OrderNpc]
 
     this.paper = scene.add.image(0, 0, ensureTicketHalf(scene, 'body', index, false)).setOrigin(0, 0)
     const face = scene.add.image(0, 0, FRIEND_PORTRAIT.backdropKey)
@@ -369,7 +369,7 @@ export class OrderTicket {
 
   /** Once delivered they no longer ask: only their name stays over the ticket. */
   private sayName(): void {
-    this.who.setText(ORDERS_TEXT.says(ORDER_CUSTOMERS[this.order.npc as OrderNpc].name))
+    this.who.setText(ORDERS_TEXT.says(NPCS[this.order.npc as OrderNpc].name))
   }
 
   private jolt(px: number, ms: number, ease: string): void {

@@ -18,7 +18,8 @@ import {
   STALL_PRICE_RATIO,
   VILLAGE_CLOSE_MINUTE,
   VILLAGE_GOALS,
-  VILLAGE_NPCS,
+  NPCS,
+  VILLAGE_NPC_IDS,
   VILLAGE_OPEN_MINUTE,
   rareSeedCrops,
   HOUR_MS,
@@ -76,4 +77,4 @@ export function rareSeedLevel(): number {
 }
 
 export const npcRows = (): { id: VillageNpcId; name: string }[] =>
-  (Object.keys(VILLAGE_NPCS) as VillageNpcId[]).map((id) => ({ id, name: VILLAGE_NPCS[id].name }))
+  VILLAGE_NPC_IDS.map((id) => ({ id, name: NPCS[id].name }))

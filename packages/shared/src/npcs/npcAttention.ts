@@ -1,6 +1,6 @@
 import { facingOfTileDelta, type Facing } from '../iso/facing'
 import type { Vec2 } from '../iso/vector'
-import { NPC_NOTICE_TILES, NPC_TALK_HOLD_MS } from './villageNpcs'
+import { NPC_NOTICE_TILES, NPC_TALK_HOLD_MS } from './npcTalk'
 
 /** Between two looks nobody gets further than this: whoever stands there now is who they were talking to (tiles). */
 const SAME_PLAYER_TILES = 1

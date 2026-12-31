@@ -5,8 +5,8 @@ import {
   letterNews,
   parcelName,
   type ForgeTool,
-  VILLAGE_NPCS,
-  isVillageNpcId,
+  NPCS,
+  isNpcId,
   UNLOCK,
   VILLAGE_NPC,
   type CharacterBody,
@@ -27,7 +27,7 @@ export interface LetterWords {
 
 /** The sender's name, from the NPC table (a sender no longer in it signs with their id). */
 export function senderName(letter: Pick<Letter, 'from'>): string {
-  return isVillageNpcId(letter.from) ? VILLAGE_NPCS[letter.from].name : letter.from
+  return isNpcId(letter.from) ? NPCS[letter.from].name : letter.from
 }
 
 /** Whether its stamp says something was taken out of it, rather than that it was read. */

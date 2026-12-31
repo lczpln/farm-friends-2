@@ -618,7 +618,6 @@ export const VILLAGE = {
   clinicHead: ['A partir do nível', 'Sessão'],
   whoTitle: 'Quem é quem',
   whoHead: ['Quem', 'O que faz'],
-  daniloName: 'Danilo',
   who: {
     patricia: 'Filha da Tia Lurdinha. Na banca dela você compra galinhas, vacas, cabras e ração.',
     lurdinha:
@@ -630,7 +629,6 @@ export const VILLAGE = {
     cedinho:
       'Marido da Tia Lurdinha. Aposentou, mas não para quieto: vive de café e faz a própria cerveja. Na carpintaria, faz obras, reforma a sua casa, vende enfeites e prevê o tempo de amanhã na sua fazenda.',
   } satisfies Record<VillageNpcId, string>,
-  wilsoName: 'Wilso',
   wilso:
     'É o doutor da vila, apaixonado por medicina chinesa. Faz acupuntura na clínica e busca quem fica preso na maré do Brejo do Sapo.',
   danilo: 'É o entregador. À meia-noite, paga o que está no caixote e deixa as cartas no correio.',

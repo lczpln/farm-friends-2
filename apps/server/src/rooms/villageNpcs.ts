@@ -1,46 +1,25 @@
 import {
+  NPCS,
   NPC_TALK_REACH_TILES,
-  NPC_WALK_SPEED_TILES_PER_SECOND,
-  VILLAGE_NPCS,
+  NpcBody,
+  VILLAGE_DAYS,
   VILLAGE_NPC_IDS,
   brazilDay,
   brazilMinuteOfDay,
-  facingTowards,
-  isFacing,
   isVillageOpen,
-  nextAnaLine,
-  NpcAttention,
-  nextGuilhermeLine,
+  nextNpcLine,
   npcPlanAt,
   npcSpawn,
   strollSpawn,
   type CollisionGrid,
-  type Facing,
   type GameMap,
   type NpcSaidReply,
   type Vec2,
   type VillageNpcId,
-  NPC_LINES,
-  CEDINHO,
-  LURDINHA,
-  type Storyteller,
   type VillagerMoment,
 } from '@ff2/shared'
-import { NpcWalker } from './npcWalker'
-
-/** The villagers whose lines go on from where each player left them. */
-const STORYTELLERS: Partial<Record<VillageNpcId, Storyteller>> = { cedinho: CEDINHO, lurdinha: LURDINHA }
-
-/** The fields of an NPC the room shares with its players (NpcView); the schema object or a plain one in tests. */
-export interface NpcFields {
-  name: string
-  look: string
-  x: number
-  y: number
-  facing: string
-  moving: boolean
-  outside: boolean
-}
+import { introduceNpc, type NpcFields } from './npcState'
+import type { NpcWalker } from './npcWalker'
 
 /** Where an NPC goes: their post and home door, and the fair square loop they walk once a day. */
 interface NpcSpots {
@@ -74,9 +53,8 @@ export function npcSpotsOf(map: GameMap): Map<VillageNpcId, NpcSpots> {
  * stroll minute, back in at 19h. They stop and turn to a player who comes close, and hold still after a talk.
  */
 class NpcActor {
-  private readonly walker: NpcWalker
+  private readonly body: NpcBody<NpcFields>
   private errand: Errand = 'post'
-  private readonly attention = new NpcAttention()
   /** A temporary detour leaves the ordinary walk and its goals intact. */
   private retreat: { origin: Vec2; walker: NpcWalker; stepAt: number; returnAt: number; returning: boolean } | undefined
   private strolledOnDay = -1
@@ -88,17 +66,16 @@ class NpcActor {
     grid: CollisionGrid,
     now: number,
   ) {
-    this.walker = new NpcWalker(grid, NPC_WALK_SPEED_TILES_PER_SECOND)
+    const { postFacing, strollMinute } = VILLAGE_DAYS[id]
+    introduceNpc(state, id)
+    this.body = new NpcBody(state, grid, NPCS[id].walkSpeed, postFacing)
     // A room opening mid-day finds them already at their post (or already in, at night).
     const open = isVillageOpen(brazilMinuteOfDay(now))
-    const at = open ? spots.post : spots.home
-    state.x = at.x
-    state.y = at.y
+    this.body.placeAt(open ? spots.post : spots.home)
+    this.body.turnTo(postFacing)
     state.outside = open
-    state.facing = VILLAGE_NPCS[id].postFacing
-    state.moving = false
     // A walk already past today is not made up for.
-    if (brazilMinuteOfDay(now) > VILLAGE_NPCS[id].strollMinute) this.strolledOnDay = brazilDay(now)
+    if (brazilMinuteOfDay(now) > strollMinute) this.strolledOnDay = brazilDay(now)
   }
 
   update(deltaMs: number, now: number, players: readonly Vec2[]): void {
@@ -110,35 +87,23 @@ class NpcActor {
       }
       this.state.moving = now >= retreat.stepAt && retreat.walker.walking
       if (this.state.moving) {
-        const facing = this.facing
+        const { facing } = this.body
         const arrived = retreat.walker.step(this.state, deltaMs, facing)
-        if (!retreat.returning) this.state.facing = facing
+        if (!retreat.returning) this.body.turnTo(facing)
         else if (arrived) this.retreat = undefined
       }
       return
     }
     this.followTheClock(now)
-    const near = this.attention.lookFrom(this.state, players, now)
-    const walking = this.walker.walking && this.state.outside
-    if (!walking) {
-      this.state.moving = false
-      this.state.facing = near ? this.facingTo(near) : VILLAGE_NPCS[this.id].postFacing
-      return
-    }
-    // Easy to tap: a walker waits while a player is close or just talked to them.
-    if (near || this.attention.isHeld(now)) {
-      this.state.moving = false
-      if (near) this.state.facing = this.facingTo(near)
-      return
-    }
-    this.walk(deltaMs)
+    if (!this.body.isOnTheWay || !this.state.outside) this.body.lookAtPeople(players, now)
+    else if (!this.body.waitForPeople(players, now) && this.body.walk(deltaMs)) this.arrive()
   }
 
   backOff(walker: NpcWalker, cat: Vec2, stepAt: number, returnAt: number): void {
     const { x, y } = this.state
     this.retreat = { origin: { x, y }, walker, stepAt, returnAt, returning: false }
-    this.state.moving = false
-    this.state.facing = this.facingTo(cat)
+    this.body.stand()
+    this.body.face(cat)
   }
 
   /** A player asks to talk: in reach and out of doors, they turn to the player and answer with a line. */
@@ -151,15 +116,10 @@ class NpcActor {
     moments: readonly VillagerMoment[],
   ): NpcSaidReply['line'] {
     if (!this.state.outside) return 'asleep'
-    if (Math.hypot(player.x - this.state.x, player.y - this.state.y) > NPC_TALK_REACH_TILES) return 'far'
-    this.attention.talkTo(player, now)
-    this.state.moving = false
-    this.state.facing = this.facingTo(player)
-    if (this.id === 'ana') return nextAnaLine(seen, tip)
-    if (this.id === 'guilherme') return nextGuilhermeLine(seen)
-    const storyteller = STORYTELLERS[this.id]
-    if (storyteller) return storyteller.next(seen, now, moments)
-    return Math.floor(random() * NPC_LINES[this.id].length)
+    if (!this.body.isInReach(player)) return 'far'
+    this.body.stand()
+    this.body.attendTo(player, now)
+    return nextNpcLine(this.id, { seen, now, tip, random, moments })
   }
 
   /** Whether the NPC is outside, standing at their post during open hours, and within reach of `player`. */
@@ -170,15 +130,9 @@ class NpcActor {
     if (Math.hypot(at.x - this.spots.post.x, at.y - this.spots.post.y) > NPC_POST_SLACK_TILES) {
       return false
     }
-    if (
-      Math.min(
-        Math.hypot(player.x - at.x, player.y - at.y),
-        Math.hypot(player.x - this.state.x, player.y - this.state.y),
-      ) > NPC_TALK_REACH_TILES
-    )
-      return false
-    this.attention.talkTo(player, now)
-    this.state.facing = this.facingTo(player)
+    const isNearThere = Math.hypot(player.x - at.x, player.y - at.y) <= NPC_TALK_REACH_TILES
+    if (!isNearThere && !this.body.isInReach(player)) return false
+    this.body.attendTo(player, now)
     return true
   }
 
@@ -192,8 +146,7 @@ class NpcActor {
     if (!this.state.outside) {
       // The 5h bell: out of the door and over to the post.
       this.state.outside = true
-      this.state.x = this.spots.home.x
-      this.state.y = this.spots.home.y
+      this.body.placeAt(this.spots.home)
       this.setOff('post', [this.spots.post])
       return
     }
@@ -208,26 +161,12 @@ class NpcActor {
 
   private setOff(errand: Errand, goals: Vec2[]): void {
     this.errand = errand
-    this.walker.setOff(goals)
-  }
-
-  private walk(deltaMs: number): void {
-    const arrived = this.walker.step(this.state, deltaMs, this.facing)
-    this.state.moving = this.walker.walking
-    if (arrived) this.arrive()
+    this.body.setOff(goals)
   }
 
   private arrive(): void {
     if (this.errand === 'home') this.state.outside = false
     this.errand = 'post'
-  }
-
-  private facingTo(target: Vec2): Facing {
-    return facingTowards(this.state, target, this.facing)
-  }
-
-  private get facing(): Facing {
-    return isFacing(this.state.facing) ? this.state.facing : VILLAGE_NPCS[this.id].postFacing
   }
 }
 

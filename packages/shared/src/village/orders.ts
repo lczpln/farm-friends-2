@@ -1,6 +1,4 @@
-import type { CharacterLook } from '../account/characterLook'
 import { hasGatheredInBrejo } from '../brejo/gather'
-import { WILSO_LOOK } from '../brejo/wilsoLook'
 import { ORDERS } from '../constants/orders'
 import { DAY_MS, HOUR_MS } from '../constants/time'
 import { REPUTATION_POINTS } from '../constants/reputation'
@@ -23,7 +21,8 @@ import { awardXp } from '../progress/awardXp'
 import { dayIncomeAt } from '../progress/dayIncome'
 import { levelSpan } from '../progress/level'
 import { BRAZIL_UTC_OFFSET_MS, brazilDayFrom, isBrazilNight } from '../time/brazilTime'
-import { VILLAGE_NPC, VILLAGE_NPCS } from './villageNpcs'
+import { NPC } from '../npcs/npcs'
+import { VILLAGE_NPC } from './villageNpcs'
 
 /**
  * The village's order board (#194): each board day (from 05:00 Brasília) a player finds 3 orders, each
@@ -39,19 +38,9 @@ export const ORDER_NPCS = [
   VILLAGE_NPC.cedinho,
   VILLAGE_NPC.ana,
   VILLAGE_NPC.guilherme,
-  'wilso',
+  NPC.wilso,
 ] as const
 export type OrderNpc = (typeof ORDER_NPCS)[number]
-
-/** The name and the head on an order's ticket. */
-export const ORDER_CUSTOMERS: Readonly<Record<OrderNpc, { name: string; look: CharacterLook }>> = {
-  lurdinha: VILLAGE_NPCS.lurdinha,
-  cida: VILLAGE_NPCS.cida,
-  cedinho: VILLAGE_NPCS.cedinho,
-  ana: VILLAGE_NPCS.ana,
-  guilherme: VILLAGE_NPCS.guilherme,
-  wilso: { name: 'Wilso', look: WILSO_LOOK },
-}
 
 /** The crops each asks for (Lucas 2026-12-29); Tia Lurdinha's venda takes any. */
 export const ORDER_CROPS = {

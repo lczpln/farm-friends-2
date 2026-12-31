@@ -1,33 +1,28 @@
-import Phaser from 'phaser'
+import type Phaser from 'phaser'
 import {
   bedside,
   doctorAt,
-  facingTowards,
-  NpcAttention,
+  NPC,
   doorCentre,
   BREJO_MSG,
-  CollisionGrid,
   type GameMap,
-  type CharacterBody,
   type RescueMessage,
   type PaidRescue,
   tileToWorld,
   vec2,
   type Vec2,
-  WILSO_LOOK,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import { CHARACTER_CYCLE } from '../../constants/character'
 import { ACTION, DOOR_TARGET_PREFIX } from '../../constants/interaction'
-import { NPC_TALK_OVER_BAG } from '../../constants/village'
 import type { GameAudio } from '../../audio/GameAudio'
-import { Player } from '../../entities/Player'
+import type { Player } from '../../entities/Player'
 import type { Interactable } from '../../interaction/Interactable'
 import { ScreenSpace } from '../../farm/ScreenSpace'
 import type { RemoteFarmers } from '../../net/RemoteFarmers'
+import type { NpcSpeech } from '../../npcs/NpcSpeech'
 import { onRoomMessage } from '../../net/onRoomMessage'
 import type { PlayerStore } from '../../state/PlayerStore'
-import type { DialogBox } from '../../ui/DialogBox'
 import type { FarmHud } from '../../ui/FarmHud'
 import { FlyingIcons, type ScreenPoint } from '../../ui/kit/FlyingIcons'
 import { payFee } from '../../ui/kit/payCoins'
@@ -35,7 +30,7 @@ import { sendIfOpen } from '../../net/sendIfOpen'
 import type { MapLoading } from '../../ui/MapLoading'
 import type { WorldWalker } from '../WorldWalker'
 import { DoctorCare } from './DoctorCare'
-import { consultation, wilsoBox, wilsoHead } from './Wilso'
+import { consultation, Wilso } from './Wilso'
 import { prepareFocus } from './Submersion'
 
 /** What the river's scene lends the clinic once the map is on show. */
@@ -44,21 +39,17 @@ export interface ClinicHost {
   player: Player
   walker: WorldWalker
   remote: RemoteFarmers
-  body: CharacterBody
+  speech: NpcSpeech
   audio: GameAudio
   store: PlayerStore
   hud: FarmHud
   /** Where the farmer stands now goes to the server at once. */
   reportPosition: () => void
-  bottom: () => number
 }
 
 export class ClinicVisit {
-  readonly doctor: Player
-  private speech?: DialogBox
-  private readonly attention = new NpcAttention()
+  readonly doctor: Wilso
   private readonly people: Readonly<Vec2>[] = []
-  private portrait: ReturnType<typeof wilsoHead>
   private readonly sharpen?: ReturnType<typeof prepareFocus>
   private readonly space: ScreenSpace
   private readonly sill: Phaser.GameObjects.Image
@@ -76,29 +67,25 @@ export class ClinicVisit {
     this.waking = !!rescue
     this.door = map.doors[0]!
     this.sill = images.find((image) => image.name === 'quarto-soleira')!
-    // His only walk is his round of the stretcher, by a gap narrower than the furniture's cells leave.
-    const open = new CollisionGrid(map.widthTiles, map.heightTiles)
-    this.doctor = new Player(scene, vec2(doctorAt.x, doctorAt.y), open, WILSO_LOOK, {})
-    this.doctor.face(bedside.x, bedside.y)
+    this.doctor = new Wilso(scene, map)
     this.space = new ScreenSpace(scene, map, () => this.doctor.sprite)
     // MapLoading reveals the scene while the last character textures finish loading.
     if (rescue) this.sharpen = prepareFocus(scene, true)
-    this.portrait = wilsoHead(scene)
   }
   /** The farmer stays where they are, and taps on the world wait. */
   get blocked(): boolean {
-    return this.waking || !!this.speech || !!this.care?.isBusy
+    return this.waking || !!this.host?.speech.isOpen || !!this.care?.isBusy
   }
   /** Alone with the doctor: whoever else is in the room is not drawn over it. */
   get isPrivate(): boolean {
     return this.waking || !!this.care?.isTreating
   }
   waitForLook(loading: MapLoading) {
-    return this.doctor.waitForLook(loading)
+    return this.doctor.figure.waitForLook(loading)
   }
   arrive(host: ClinicHost) {
     this.host = host
-    this.doctor.sprite.setInteractive()
+    host.remote.keepNamesOff(this.doctor.figure)
     this.care = new DoctorCare({
       ...host,
       scene: this.scene,
@@ -107,41 +94,29 @@ export class ClinicVisit {
       toScreen: (world) => this.space.toScreen(world),
       say: (line) => this.say(line),
     })
-    const resize = () => {
-      this.speech?.container.setX(Math.round(this.scene.scale.width / 2))
-      this.speech?.setBottom(this.speechBottom)
-    }
-    this.scene.scale.on(Phaser.Scale.Events.RESIZE, resize)
-    this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
-      this.scene.scale.off(Phaser.Scale.Events.RESIZE, resize),
-    )
     if (this.rescue) this.wake(this.rescue, host)
   }
   /** Runs after the other players are drawn. */
   update(deltaMs: number): void {
-    this.doctor.update(deltaMs, 0, 0)
+    this.doctor.walk(deltaMs)
     this.care?.update()
     this.lookAtPeople()
+    this.doctor.draw()
   }
   /** He turns to whoever talks to him or comes close, by the rule of every NPC. */
   private lookAtPeople(): void {
-    const { host, doctor, people, attention } = this
+    const { host, people } = this
+    const { body } = this.doctor
     if (!host || this.care?.isWithPatient) return
     const { player, remote } = host
     const now = this.scene.time.now
     people.length = 0
     people.push(player.position)
     for (const figure of remote.figures.values()) people.push(figure.ground)
-    if (this.blocked) attention.talkTo(player.position, now)
-    const facing = facingTowards(doctor.position, attention.lookFrom(doctor.position, people, now) ?? bedside, 'down')
-    if (facing !== doctor.facing) doctor.turnTo(facing)
+    if (this.blocked) body.attendTo(player.position, now)
+    body.lookAtPeople(people, now, bedside)
   }
-  /** Whether a tapped object belongs to what he says. */
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.speech?.owns(gameObject) ?? false
-  }
-
-  private wake(rescue: RescueMessage, { room, player, audio, store, hud, body }: ClinicHost) {
+  private wake(rescue: RescueMessage, { room, player, audio, store, hud, speech }: ClinicHost) {
     const { scene } = this
     this.sharpen?.(1380)
     let requested = false
@@ -167,12 +142,10 @@ export class ClinicVisit {
       player.face(doctorAt.x, doctorAt.y)
     })
     scene.time.delayedCall(1640, () => {
-      const box = this.openBox()
       consultation(
-        box,
+        speech,
         rescue.charge,
         !!rescue.fromRiver,
-        body,
         () => {
           if (requested) return
           requested = true
@@ -181,36 +154,19 @@ export class ClinicVisit {
         () => {
           dismissed = true
           this.waking = !paid
-          this.closeBox(box)
         },
       )
     })
   }
 
-  private get speechBottom(): number {
-    return this.host!.bottom() - NPC_TALK_OVER_BAG
-  }
-  private openBox(): DialogBox {
-    this.speech = wilsoBox(this.scene, this.host!.audio, this.speechBottom, this.portrait)
-    return this.speech
-  }
-  private closeBox(box: DialogBox): void {
-    box.container.destroy()
-    this.speech = undefined
-  }
   /** Settles once the player has tapped the line away. */
   private say(line: string): Promise<void> {
-    const box = this.openBox()
-    return new Promise((heard) =>
-      box.say([line], () => {
-        this.closeBox(box)
-        heard()
-      }),
-    )
+    const { speech } = this.host!
+    return new Promise((heard) => speech.sayInTurn({ npc: NPC.wilso, words: line, onDone: heard }))
   }
   private doctorOnScreen(): ScreenPoint {
     const { x, y } = this.doctor.sprite
-    return this.space.toScreen({ x, y: y - this.doctor.headAboveFoot })
+    return this.space.toScreen({ x, y: y - this.doctor.figure.drawn.head })
   }
 
   exit(): Interactable {

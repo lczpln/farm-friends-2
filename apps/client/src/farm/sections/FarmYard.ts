@@ -11,7 +11,6 @@ import {
 } from '@ff2/shared'
 import { NEST_NOTICE } from '../../constants/edit'
 import { EFFECT } from '../../constants/effects'
-import { NPC_TALK_OVER_BAG } from '../../constants/village'
 import { PorchJar } from '../../jar/PorchJar'
 import { ownFarmerName } from '../../net/ownFarmerName'
 import { fixtureNamed } from '../../scenes/base/fixture'
@@ -108,7 +107,7 @@ export class FarmYard {
     const { audio, feel, session, effects, lighting } = scene
     const ofOwner = <T>(read: (doc: PlayerDoc) => T, none: T): T => (session.canWork ? read(session.store.doc) : none)
     return new DaniloOnFarm(scene, scene.room!, {
-      boxBottom: () => scene.freeBand().bottom - NPC_TALK_OVER_BAG,
+      speech: scene.speech,
       play: (id, semitones, gain) => audio.play(id, semitones, gain),
       pay: (reis, from, afterMs) => feel.feedback.emit('paid', { reis, from, afterMs }),
       payout: () => ofOwner((doc) => doc.shipping.lastPayout, null),

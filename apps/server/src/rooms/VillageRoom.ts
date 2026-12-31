@@ -27,7 +27,6 @@ import {
   POSITION_SLACK_TILES,
   VILLAGE_DOC_KEY,
   VILLAGE_MSG,
-  VILLAGE_NPCS,
   VILLAGE_PIECE,
   PLAYER_GROUP_MAX,
   buyAnimal,
@@ -159,18 +158,8 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
 
   protected override prepare(): void {
     this.npcs = new VillageNpcs(this.deps.maps.village, this.deps.now(), (npc) => {
-      const info = VILLAGE_NPCS[npc]
-      // The actor places them at once (post by day, home at night).
-      const look = JSON.stringify(info.look)
-      const state = new NpcState({
-        name: info.name,
-        look,
-        x: 0,
-        y: 0,
-        facing: info.postFacing,
-        moving: false,
-        outside: false,
-      })
+      // The actor names them and places them at once (post by day, home at night).
+      const state = new NpcState({ name: '', look: '', x: 0, y: 0, facing: '', moving: false, outside: false })
       this.state.npcs.set(npc, state)
       return state
     })

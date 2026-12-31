@@ -20,7 +20,7 @@ import {
   vec2,
   VILLAGE_MSG,
   VILLAGE_NPC,
-  VILLAGE_NPCS,
+  isVillageNpcId,
   VILLAGE_PIECE,
   wildSheetOf,
   type DocMessage,
@@ -50,13 +50,7 @@ import {
   type ActionId,
 } from '../constants/interaction'
 import { DOOR_OPEN_MS } from '../constants/interiors'
-import {
-  NPC_ACTIONS,
-  NPC_HOME_PIECE,
-  NPC_TALK_OVER_BAG,
-  NPC_TALK_STAND_TILES,
-  NPC_TARGET_PREFIX,
-} from '../constants/village'
+import { NPC_ACTIONS, NPC_HOME_PIECE, NPC_TALK_STAND_TILES, NPC_TARGET_PREFIX } from '../constants/village'
 import { VILLAGE_NAME } from '../constants/worldFeel'
 import type { WorldDebugSource } from '../debug/worldDebugApi'
 import type { SceneHorsesParts } from '../horses/SceneHorses'
@@ -224,6 +218,7 @@ export class VillageScene extends MapScene {
     this.npcs = new VillageNpcFigures(
       this,
       room,
+      this.map.collision,
       this.map.spawns.get(npcSpawn('ana', 'posto')),
       (id) => audio.play(id),
       (id) => id === VILLAGE_NPC.cedinho && isTioOnJob(this.store.doc, this.store.now()) && !this.carpentry.keepsTio,
@@ -237,8 +232,7 @@ export class VillageScene extends MapScene {
       room,
       this.toast,
       (id, semitones, gain) => audio.play(id, semitones, gain),
-      () => this.store.doc.look.body,
-      () => this.voice.top - NPC_TALK_OVER_BAG,
+      this.speech,
       (doc) => this.fishingShop.firstCan(doc, this.view.headOf('ana')),
       (doc) => {
         Object.assign(this.store.doc, doc)
@@ -454,7 +448,7 @@ export class VillageScene extends MapScene {
 
   /** The invitation and Cedinho's reply lead here until the player has seen the bow. */
   private showDance(): void {
-    if (this.dance || this.talk.isOpen || !danceUnlocked(this.store.doc)) return
+    if (this.dance || this.speech.isOpen || !danceUnlocked(this.store.doc)) return
     const spot = danceSpot(this.map)
     if (spot)
       this.dance = new BandstandDance(this, spot, this.audio, () => {
@@ -476,13 +470,11 @@ export class VillageScene extends MapScene {
   }
 
   protected override get hidesPins(): boolean {
-    return this.held || this.talk.isOpen
+    return this.held || this.speech.isOpen
   }
 
   protected override ownUi(): readonly MapUi[] {
-    const { talk } = this
-    const talking: MapUi = { owns: (object) => talk.owns(object), isOpen: talk.isOpen }
-    return [talking, this.donation, this.championship.sheet, this.orderBoard]
+    return [this.speech, this.donation, this.championship.sheet, this.orderBoard]
   }
 
   protected override frame(deltaMs: number): void {
@@ -490,7 +482,7 @@ export class VillageScene extends MapScene {
     const { worldView, zoom } = this.cameras.main
     const { minute } = this.lighting.hour
     tagContext.player = player.position
-    tagContext.talking = this.talk.speaking
+    tagContext.talking = this.speech.speaking
     tagContext.bubblesOpen = bubbles.isOpen
     tagContext.hudBottomWorldY = worldView.y + this.hud.bottom / zoom
     npcs.update(deltaMs, tagContext)
@@ -573,7 +565,7 @@ export class VillageScene extends MapScene {
   protected override act(choice: ChosenAction): boolean {
     const { action, target } = choice
     const npc = target.startsWith(NPC_TARGET_PREFIX) ? target.slice(NPC_TARGET_PREFIX.length) : ''
-    if (npc in VILLAGE_NPCS) this.goToNpc(npc as VillageNpcId, action)
+    if (isVillageNpcId(npc)) this.goToNpc(npc, action)
     else if (action === ACTION.enter) this.goThrough(this.clinic.door)
     else if (action === ACTION.donate)
       this.goToPiece(fixtureNamed(this, VILLAGE_PIECE.donationBox)?.piece, () => this.donation.open())
@@ -637,7 +629,7 @@ export class VillageScene extends MapScene {
   }
 
   protected override debugParts(): Partial<WorldDebugSource> {
-    const { talk, donation, orderBoard, carpentry, store } = this
+    const { donation, orderBoard, carpentry, store } = this
     return {
       npcs: () => this.npcs.drawn(),
       donationButton: (amount) => (isDonationAmount(amount) ? donation.buttonCentre(amount) : undefined),
@@ -650,7 +642,7 @@ export class VillageScene extends MapScene {
       repairButton: (repair) => (isRepairId(repair) ? carpentry.plankCentre(repair) : undefined),
       reis: () => store.doc.wallet.reis,
       npcLine: () => {
-        const { speaking: npc, saying: line } = talk
+        const { speaking: npc, saying: line } = this.speech
         return npc && line ? { npc, line } : undefined
       },
     }

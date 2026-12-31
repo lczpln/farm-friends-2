@@ -30,7 +30,7 @@ import { prefersReducedMotion } from '../ui/kit/feel'
 import { FlyingIcons } from '../ui/kit/FlyingIcons'
 import { formatReis } from '../ui/formatReis'
 import type { LurdinhaStallParts } from './LurdinhaStall'
-import { npcLine } from './npcLine'
+import { npcLine } from '../npcs/npcLine'
 
 const offer = (id: string) => FISHING_SHOP.find((row) => row.itemId === id)!
 

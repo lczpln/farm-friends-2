@@ -12,7 +12,7 @@ import {
   MINUTE_MS,
   NPC_TALK_HOLD_MS,
   NPC_LINES,
-  VILLAGE_NPCS,
+  VILLAGE_DAYS,
   VILLAGE_NPC_IDS,
   loadTiledMap,
   npcSpawn,
@@ -25,7 +25,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { SERVER_PATHS } from '../paths'
 import { VillageRoomState } from './VillageRoomState'
 import { VillageCat } from './villageCat'
-import { VillageNpcs, type NpcFields } from './villageNpcs'
+import type { NpcFields } from './npcState'
+import { VillageNpcs } from './villageNpcs'
 import { NPC_TICK_MS } from './constants'
 
 let map: GameMap
@@ -95,7 +96,7 @@ describe('village NPCs', () => {
   })
 
   it('walk around the fair square once at their stroll minute and come back', () => {
-    const start = VILLAGE_NPCS.ana.strollMinute
+    const start = VILLAGE_DAYS.ana.strollMinute
     const before = brasilia(Math.floor(start / 60), (start % 60) - 1)
     const npcs = village(before)
     let now = run(npcs, before, MINUTE_MS + 200)
@@ -150,7 +151,7 @@ describe('village NPCs', () => {
     const cedinho = npcs.stateOf('cedinho')
     const beside = { x: cedinho.x - 1, y: cedinho.y }
     expect(npcs.talk('cedinho', beside, now, [])).toBe(0)
-    expect(cedinho.facing).not.toBe(VILLAGE_NPCS.cedinho.postFacing)
+    expect(cedinho.facing).not.toBe(VILLAGE_DAYS.cedinho.postFacing)
     expect(npcs.talk('cedinho', { x: cedinho.x + 5, y: cedinho.y }, now, [])).toBe('far')
     expect(village(brasilia(22)).talk('cedinho', beside, brasilia(22), [])).toBe('asleep')
     expect(NPC_TALK_HOLD_MS).toBeGreaterThan(0)

@@ -10,6 +10,7 @@ const { advance, paper, say } = vi.hoisted(() => ({
 vi.mock('../ui/speechPortrait', () => ({ speechHead: async () => undefined }))
 vi.mock('../ui/speechBox', () => ({
   openSpeechBox: () => ({
+    showSpeaker: vi.fn(),
     say,
     owns: (object: unknown) => object === paper,
     bounds: () => ({ contains: (x: number, y: number) => x === 120 && y === 480 }),

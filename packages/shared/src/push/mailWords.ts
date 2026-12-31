@@ -2,7 +2,8 @@ import { UNLOCK } from '../mail/letters'
 import { joinNews, LETTER_NEWS, letterNews, parcelName } from '../mail/letterNews'
 import type { WaitingMail } from '../mail/waitingMail'
 import type { Letter, Parcel, WaitingGift } from '../player/PlayerDoc'
-import { VILLAGE_NPCS, type VillageNpcId } from '../village/villageNpcs'
+import { NPCS } from '../npcs/npcs'
+import type { VillageNpcId } from '../village/villageNpcs'
 import type { PushWords } from './pushEvents'
 
 /** Pictures of the client's `public/pwa/`. An iPhone always shows the game's own icon, so the words say who wrote. */
@@ -90,7 +91,7 @@ function plural(name: string): string {
 
 /** "da Ana", "do Tio Cedinho". */
 function ofNpc({ from }: Pick<Letter, 'from'>): string {
-  const { name, look } = VILLAGE_NPCS[from]
+  const { name, look } = NPCS[from]
   return `${look.body === 'homem' ? 'do' : 'da'} ${name}`
 }
 

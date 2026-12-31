@@ -6,6 +6,8 @@ import { CEDINHO } from './cedinhoLines'
 import { GUILHERME_LINES } from './guilhermeLines'
 import { LURDINHA } from './lurdinhaLines'
 import { nextInTurn } from './nextInTurn'
+import { WILSO } from '../brejo/wilsoLines'
+import type { NPC } from '../npcs/npcs'
 import type { OrderNpc } from './orders'
 import type { VillageNpcId } from './villageNpcs'
 
@@ -106,10 +108,13 @@ export function nextAnaLine(seen: string[], tip = false): number {
   return tip ? nextInTurn(seen, 'ana:dica:', TIPS, 0) : nextInTurn(seen, ANA_PREFIX, ANA_LINES, ANA_TALE.length)
 }
 
+/** Who a player may ask for a word. */
+export type TalkingNpcId = VillageNpcId | typeof NPC.wilso
+
 /**
- * The room picks each villager's line. The client fills in `{sobrinho}` and `{primo}` for the player's character.
+ * The room picks each NPC's line. The client fills in `{sobrinho}` and `{primo}` for the player's character.
  */
-export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
+export const NPC_LINES: Readonly<Record<TalkingNpcId, readonly string[]>> = {
   patricia: [
     'Oi, oi! Veio ver as galinhas? Tão gordinhas hoje!',
     'Tem ração aqui também, viu? Minhas galinhas conhecem o barulho do saco de longe!',
@@ -127,6 +132,7 @@ export const NPC_LINES: Readonly<Record<VillageNpcId, readonly string[]>> = {
   ana: ANA_LINES.map(([, text]) => text),
   cedinho: CEDINHO.lines,
   guilherme: GUILHERME_LINES,
+  wilso: WILSO.lines,
 }
 
 /**

@@ -2,9 +2,6 @@ import { atDensity } from '@ff2/shared'
 import type { LightKind } from './lighting'
 import { FEEL, PAPER_BAD_INK, PAPER_GOOD_INK, PAPER_INK } from './ui'
 
-/** Danilo speaks with the market voice (fala_feirante: the fair is Tia Lurdinha's now, so it was free). */
-export const DANILO_VOICE = { id: 'fala_feirante', semitones: 0 } as const
-
 /** Danilo's pinned letters and the paper behind the midnight receipt. Sizes in art px. */
 export const DANILO_NOTE_LOOK = {
   /** The tilt (degrees): a paper left on the box, not a window. */

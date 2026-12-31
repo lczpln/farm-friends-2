@@ -1,4 +1,4 @@
-import { VILLAGE_NPCS, isVillageNpcId } from '@ff2/shared'
+import { NPCS, isNpcId } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { headAboveFootOf } from '../../constants/village'
 import { bakedHead } from '../headPortrait'
@@ -19,8 +19,8 @@ export async function npcHead(
   focusBelowHead: number,
 ): Promise<string | undefined> {
   const key = npcHeadKey(npcId, radius)
-  if (!isVillageNpcId(npcId)) return undefined
-  return bakedHead(scene, VILLAGE_NPCS[npcId].look, {
+  if (!isNpcId(npcId)) return undefined
+  return bakedHead(scene, NPCS[npcId].look, {
     key,
     radius,
     focusBelowHead,

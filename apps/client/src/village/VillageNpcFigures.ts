@@ -1,7 +1,9 @@
 import {
-  facingOfTileDelta,
   isVillageNpcId,
-  VILLAGE_NPCS,
+  NpcBody,
+  VILLAGE_DAYS,
+  type CollisionGrid,
+  type NpcId,
   type NpcView,
   type Vec2,
   type VillageNpcId,
@@ -10,41 +12,32 @@ import type Phaser from 'phaser'
 import type { Room } from '@colyseus/sdk'
 import { ANA_SHOP } from '../constants/anaShop'
 import { CARPENTRY_FEEL } from '../constants/carpentry'
-import { DEPTH } from '../constants/depth'
-import { headAboveFootOf, NPC_TAG } from '../constants/village'
+import { NPC_TAG } from '../constants/village'
 import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
-import { RemoteFigure } from '../net/RemoteFarmers'
+import { NpcFigure } from '../npcs/NpcFigure'
+import type { RemoteFigure } from '../net/RemoteFarmers'
 import { VillageCatFigure } from './VillageCatFigure'
 import { CHARACTER_CYCLE } from '../constants/character'
 import { AnaPolish } from './AnaPolish'
-import { PaperTag } from '../ui/PaperTag'
 
 /** What the scene tells the figures each frame, for their name tags. */
 export interface NpcTagContext {
   /** Where the farmer stands (tiles). */
   player: Vec2
   /** The NPC talking now, if any: their tag shows wherever the farmer is. */
-  talking: VillageNpcId | undefined
+  talking: NpcId | undefined
   /** Open bubbles hide every tag (the tap outline marks the NPC; letters peeked between bubbles). */
   bubblesOpen: boolean
   /** World y above which a tag would sit under the HUD. */
   hudBottomWorldY: number
 }
 
-/** An NPC walking away from this player's village along a path of their own (tiles), then gone. */
+/** An NPC walking away from this player's village on their own, then gone. */
 interface Leaving {
-  path: Vec2[]
-  at: Vec2
-  tilesPerSecond: number
+  body: NpcBody
   fadeMs: number
   onGone: () => void
   fading: boolean
-}
-
-interface Villager {
-  figure: RemoteFigure
-  tag: PaperTag
-  headAboveFoot: number
 }
 
 /**
@@ -54,7 +47,7 @@ interface Villager {
 export class VillageNpcFigures implements NameNeighbour {
   private polish?: AnaPolish
   private readonly cat: VillageCatFigure
-  private readonly villagers = new Map<VillageNpcId, Villager>()
+  private readonly villagers = new Map<VillageNpcId, NpcFigure>()
   private readonly bySprite = new Map<Phaser.GameObjects.GameObject, VillageNpcId>()
   /** NPCs this player sees leave now (Tio Cedinho off to their farm, #273): walked here, then drawn no more. */
   private readonly leaving = new Map<VillageNpcId, Leaving>()
@@ -64,6 +57,7 @@ export class VillageNpcFigures implements NameNeighbour {
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly room: Room,
+    private readonly grid: CollisionGrid,
     private readonly anaPost: Vec2 | undefined,
     play: (id: string) => void,
     /** Whether an NPC is not in this player's village, though the room has them there for the others. */
@@ -76,37 +70,34 @@ export class VillageNpcFigures implements NameNeighbour {
     this.cat.update(deltaMs, context.player)
     this.views().forEach((view, id) => {
       if (!isVillageNpcId(id)) return
-      let villager = this.villagers.get(id)
+      let figure = this.villagers.get(id)
       const leaving = this.leaving.get(id)
-      if (leaving && villager) {
-        this.walkAway(id, villager, leaving, deltaMs, now)
+      if (leaving && figure) {
+        this.walkAway(id, figure, leaving, deltaMs, now)
         return
       }
       const elsewhere = this.isElsewhere(id)
       if (elsewhere) this.missed.add(id)
       if (!view.outside || elsewhere) {
-        if (villager) this.remove(id, villager)
+        if (figure) this.remove(id, figure)
         return
       }
-      if (!villager) {
-        villager = this.add(id, view, now)
-        if (this.missed.delete(id)) this.fadeIn(villager.figure)
-      } else villager.figure.take(view, now)
-      villager.figure.draw(
-        now,
-        view.moving,
-        id === 'patricia' && this.cat.view?.sneezing ? CHARACTER_CYCLE.sneeze : undefined,
-      )
-      this.placeTag(id, villager, view, deltaMs, context)
+      if (!figure) {
+        figure = this.add(id, view, now)
+        if (this.missed.delete(id)) this.fadeIn(figure.drawn)
+      }
+      const isSneezing = id === 'patricia' && this.cat.view?.sneezing
+      figure.follow(view, now, isSneezing ? CHARACTER_CYCLE.sneeze : undefined)
+      this.fadeTag(id, figure, view, deltaMs, context)
       if (id === 'ana' && this.polish?.update(view, context.talking === id || context.bubblesOpen, now)) {
-        this.glint(villager.figure.sprite, view)
+        this.glint(figure.sprite, view)
       }
     })
   }
 
   /** Only the daytime sale makes Ana hop. Keep her feet and hit area tied to the room. */
   cheerAna(): void {
-    const sprite = this.villagers.get('ana')?.figure.sprite
+    const sprite = this.villagers.get('ana')?.sprite
     if (!sprite?.active || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     this.polish?.cheer(performance.now())
     const { hopScale, hopMs } = ANA_SHOP.medals
@@ -157,49 +148,33 @@ export class VillageNpcFigures implements NameNeighbour {
    * once they have faded.
    */
   sendAway(id: VillageNpcId, path: readonly Vec2[], tilesPerSecond: number, fadeMs: number, onGone: () => void): void {
-    const from = this.positionOf(id)
-    if (!from || !this.villagers.has(id)) return
-    this.leaving.set(id, { path: [...path], at: { ...from }, tilesPerSecond, fadeMs, onGone, fading: false })
+    const view = this.views().get(id)
+    if (!view || !this.positionOf(id) || !this.villagers.has(id)) return
+    const { x, y, facing } = view
+    const { postFacing } = VILLAGE_DAYS[id]
+    const body = new NpcBody({ x, y, facing, moving: false }, this.grid, tilesPerSecond, postFacing)
+    body.setOff(path)
+    this.leaving.set(id, { body, fadeMs, onGone, fading: false })
   }
 
   /** One step of a leaving NPC: along their path, then a fade. */
-  private walkAway(id: VillageNpcId, villager: Villager, leaving: Leaving, deltaMs: number, now: number): void {
-    villager.tag.fadeTowards(0, 1)
-    const next = leaving.path[0]
-    if (!next) {
-      if (leaving.fading) return
-      leaving.fading = true
-      villager.figure.draw(now, false)
-      this.scene.tweens.add({
-        targets: villager.figure.sprite,
-        alpha: 0,
-        duration: leaving.fadeMs,
-        onComplete: () => {
-          this.remove(id, villager)
-          this.leaving.delete(id)
-          leaving.onGone()
-        },
-      })
-      return
-    }
-    const dx = next.x - leaving.at.x
-    const dy = next.y - leaving.at.y
-    const distance = Math.hypot(dx, dy)
-    const step = (leaving.tilesPerSecond * deltaMs) / 1000
-    if (distance <= step) {
-      leaving.at = { ...next }
-      leaving.path.shift()
-    } else {
-      leaving.at = { x: leaving.at.x + (dx / distance) * step, y: leaving.at.y + (dy / distance) * step }
-    }
-    const view = this.views().get(id)
-    if (!view) return
-    // The room's view stays the room's: the figure is fed a copy at this player's own place.
-    villager.figure.take(
-      { ...view, x: leaving.at.x, y: leaving.at.y, facing: facingOfTileDelta(dx, dy, VILLAGE_NPCS[id].postFacing) },
-      now,
-    )
-    villager.figure.draw(now, true)
+  private walkAway(id: VillageNpcId, figure: NpcFigure, leaving: Leaving, deltaMs: number, now: number): void {
+    const { body } = leaving
+    figure.tag?.fadeTowards(0, 1)
+    if (body.isOnTheWay) body.walk(deltaMs)
+    figure.put(body.state, now)
+    if (body.isOnTheWay || leaving.fading) return
+    leaving.fading = true
+    this.scene.tweens.add({
+      targets: figure.sprite,
+      alpha: 0,
+      duration: leaving.fadeMs,
+      onComplete: () => {
+        this.remove(id, figure)
+        this.leaving.delete(id)
+        leaving.onGone()
+      },
+    })
   }
 
   /** The NPC drawn by one of these tapped objects. */
@@ -223,7 +198,7 @@ export class VillageNpcFigures implements NameNeighbour {
   }
 
   figureOf(id: VillageNpcId): RemoteFigure | undefined {
-    return this.villagers.get(id)?.figure
+    return this.villagers.get(id)?.drawn
   }
 
   /** Whether one of them stands near enough to a point (tiles) for their name to show to whoever is there. */
@@ -238,22 +213,17 @@ export class VillageNpcFigures implements NameNeighbour {
   /** Where the NPCs stand (world px): grass bends under them too. */
   appendFeet(feet: Vec2[]): void {
     if (this.cat.sprite.visible) feet.push(this.cat.sprite)
-    for (const villager of this.villagers.values()) feet.push(villager.figure.foot)
+    for (const figure of this.villagers.values()) feet.push(figure.foot)
   }
 
   /** The players' names keep off the villagers' faces and paper tags. */
   appendToNames(around: NameSurroundings): void {
-    for (const [id, { figure, tag }] of this.villagers) {
-      const { x, y } = figure.foot
-      const moving = this.views().get(id)?.moving ?? false
-      around.bodies.push({ id, x, y, head: figure.head, moving, named: 'overhead' })
-      if (tag.box) around.boxes.push(tag.box)
-    }
+    for (const figure of this.villagers.values()) figure.appendToNames(around)
   }
 
   /** Who is drawn and where the room has them (scripted checks): nobody before their look is on and takes taps. */
   drawn(): { name: string; u: number; v: number }[] {
-    const dressed = [...this.villagers].filter(([, { figure }]) => figure.sprite.input)
+    const dressed = [...this.villagers].filter(([, figure]) => figure.sprite.input)
     const list = dressed.map(([id]) => {
       const view = this.views().get(id)!
       return { name: view.name, u: view.x, v: view.y }
@@ -263,25 +233,13 @@ export class VillageNpcFigures implements NameNeighbour {
     return list
   }
 
-  private add(id: VillageNpcId, view: NpcView, now: number): Villager {
-    const figure = new RemoteFigure(
-      this.scene,
-      view,
-      now,
-      undefined,
-      id === 'patricia' ? [CHARACTER_CYCLE.sneeze] : undefined,
-    )
+  private add(id: VillageNpcId, view: NpcView, now: number): NpcFigure {
+    const cycles = id === 'patricia' ? [CHARACTER_CYCLE.sneeze] : undefined
+    const figure = new NpcFigure(this.scene, id, view, { cycles, isNamed: true, takesTaps: true, now })
     if (id === 'ana') this.polish = new AnaPolish(figure.sprite, this.anaPost, now)
-    // Tappable once dressed (a hit area taken from the empty texture before that would be a dot). The whole frame,
-    // not pixel-perfect: the baked look is a GPU texture, whose pixels the input cannot read.
-    void figure.ready.then(() => {
-      if (figure.sprite.active) figure.sprite.setInteractive()
-    })
-    const tag = new PaperTag(this.scene, view.name, DEPTH.names, NPC_TAG.padX, NPC_TAG.padY)
-    const villager = { figure, tag, headAboveFoot: headAboveFootOf(id) }
-    this.villagers.set(id, villager)
+    this.villagers.set(id, figure)
     this.bySprite.set(figure.sprite, id)
-    return villager
+    return figure
   }
 
   private fadeIn(figure: RemoteFigure): void {
@@ -292,30 +250,26 @@ export class VillageNpcFigures implements NameNeighbour {
     })
   }
 
-  private placeTag(id: VillageNpcId, villager: Villager, view: NpcView, deltaMs: number, context: NpcTagContext): void {
-    const foot = villager.figure.foot
-    villager.tag.placeFoot(foot.x, foot.y - villager.headAboveFoot - NPC_TAG.gapOverHead)
+  /** Their name shows near the farmer and while they talk. */
+  private fadeTag(id: VillageNpcId, figure: NpcFigure, view: NpcView, deltaMs: number, context: NpcTagContext): void {
+    const tag = figure.tag!
     const near = Math.hypot(view.x - context.player.x, view.y - context.player.y) <= NPC_TAG.showWithinTiles
     const speaking =
       id === 'patricia' &&
-      this.cat.showLine(foot.x, villager.tag.top + villager.tag.height, context.bubblesOpen || !!context.talking)
+      this.cat.showLine(figure.foot.x, tag.top + tag.height, context.bubblesOpen || !!context.talking)
     const wanted =
-      !speaking &&
-      (near || context.talking === id) &&
-      !context.bubblesOpen &&
-      villager.tag.top >= context.hudBottomWorldY
-    villager.tag.fadeTowards(wanted ? 1 : 0, (NPC_TAG.fadePerSecond * deltaMs) / 1000)
+      !speaking && (near || context.talking === id) && !context.bubblesOpen && tag.top >= context.hudBottomWorldY
+    tag.fadeTowards(wanted ? 1 : 0, (NPC_TAG.fadePerSecond * deltaMs) / 1000)
   }
 
   private views(): Map<string, NpcView> {
     return (this.room.state as { npcs?: Map<string, NpcView> }).npcs ?? new Map()
   }
 
-  private remove(id: VillageNpcId, villager: Villager): void {
+  private remove(id: VillageNpcId, figure: NpcFigure): void {
     if (id === 'ana') this.polish = undefined
-    this.bySprite.delete(villager.figure.sprite)
-    villager.figure.destroy()
-    villager.tag.destroy()
+    this.bySprite.delete(figure.sprite)
+    figure.destroy()
     this.villagers.delete(id)
   }
 }
