@@ -16,7 +16,8 @@ import { indoors } from '../world/brejo/Clinic'
 import { landscape } from '../world/brejo/land'
 import type { WorldLighting } from '../world/WorldLighting'
 import type { LaidMap } from './base/layTiledMap'
-import { MapScene, type MapUi, type Over, type PlaceName } from './base/MapScene'
+import { MapScene } from './base/MapScene'
+import type { MapUi, Over, PlaceName } from './base/mapTypes'
 import type { Seat } from './base/takeSeat'
 
 /** The dark round the room. */

@@ -32,7 +32,8 @@ import { forestCyclesOf } from '../net/RemoteFarmers'
 import { VillagePin } from '../trail/VillagePin'
 import type { BagView } from '../ui/BagPanel'
 import { layTiledMap, type LaidMap } from './base/layTiledMap'
-import { MapScene, type MapChores, type MapUi, type PlaceName } from './base/MapScene'
+import { MapScene } from './base/MapScene'
+import type { MapChores, MapUi, PlaceName } from './base/mapTypes'
 import { OpenAir, type MapAir } from './base/OpenAir'
 import type { Seat } from './base/takeSeat'
 
@@ -254,12 +255,10 @@ export class ForestScene extends MapScene {
   private readSign(): void {
     const { piece } = this.sign
     if (!piece) return
-    const arrive = () => {
-      this.tellPosition()
+    this.walkUp.use(piece, () => {
       this.bag.close()
       this.sign.read()
-    }
-    if (!this.walker.walkBeside(piece, arrive)) arrive()
+    })
   }
 
   protected override refuse({ target }: ChosenAction): void {

@@ -95,15 +95,11 @@ import { GrassBends } from '../world/GrassBends'
 import { pieceNameOf } from '../world/pieceName'
 import { FountainWater } from '../world/water/FountainWater'
 import { layTiledMap, type LaidMap } from './base/layTiledMap'
-import { MapScene, type MapUi, type Over, type PlaceName } from './base/MapScene'
+import { fixtureNamed, fixtureOf, type Fixture } from './base/fixture'
+import { MapScene } from './base/MapScene'
+import type { MapUi, Over, PlaceName } from './base/mapTypes'
 import { OpenAir, type MapAir } from './base/OpenAir'
 import type { Seat } from './base/takeSeat'
-
-/** A thing of the village one walks up to and uses: where it stands and its image. */
-interface Fixture {
-  piece: MapPiece
-  image: Phaser.GameObjects.Image
-}
 
 /**
  * Vila do Sino (M4): one village for everyone, in copies of up to 30 players. The villagers and their shops, the boards
@@ -223,15 +219,6 @@ export class VillageScene extends MapScene {
     this.pointAtRoads()
   }
 
-  private fixture(piece: MapPiece | undefined): Fixture | undefined {
-    const image = piece && this.pieceImages[this.map.pieces.indexOf(piece)]
-    return piece && image && { piece, image }
-  }
-
-  private pieceNamed(name: string): Fixture | undefined {
-    return this.fixture(this.map.pieces.find(({ piece }) => piece === name))
-  }
-
   private putVillagersOut(room: Room): void {
     const { audio, walker, remote } = this
     this.npcs = new VillageNpcFigures(
@@ -296,7 +283,7 @@ export class VillageScene extends MapScene {
   }
 
   private boardWith(piece: MapPiece | undefined, target: string): Fixture | undefined {
-    const board = this.fixture(piece)
+    const board = fixtureOf(this, piece)
     if (board) this.interactions.addPiece(board.piece, board.image, target)
     return board
   }
@@ -321,7 +308,7 @@ export class VillageScene extends MapScene {
       head: () => view.headOf('guilherme'),
       offSaddle: (run) => (this.horses ? this.horses.offSaddle(run) : run()),
     })
-    const fair = this.pieceNamed(VILLAGE_PIECE.fair)
+    const fair = fixtureNamed(this, VILLAGE_PIECE.fair)
     this.fair = fair && new FairStall(shop, fair.image, fair.piece)
     this.fishingShop = new AnaShop({
       ...shop,
@@ -401,7 +388,7 @@ export class VillageScene extends MapScene {
       hud,
       toast,
       audio,
-      image: this.pieceNamed(VILLAGE_PIECE.donationBox)?.image,
+      image: fixtureNamed(this, VILLAGE_PIECE.donationBox)?.image,
       deeds: remote.deeds,
       villageDonated: () => (room.state as { donated?: number }).donated ?? 0,
     })
@@ -417,7 +404,7 @@ export class VillageScene extends MapScene {
   /** The buildings the donations mend, the fountain's story and the bandstand's dance. */
   private tellTales(room: Room): void {
     const { store, walker, audio, toast, map, pieceImages: images, shadows, lighting, donation } = this
-    const fountain = this.pieceNamed(VILLAGE_PIECE.fountain)
+    const fountain = fixtureNamed(this, VILLAGE_PIECE.fountain)
     this.fountainStory =
       fountain &&
       new FountainStory({ scene: this, room, store, walker, audio, ...fountain, band: () => this.calmBand() })
@@ -586,7 +573,7 @@ export class VillageScene extends MapScene {
     if (npc in VILLAGE_NPCS) this.goToNpc(npc as VillageNpcId, action)
     else if (action === ACTION.enter) this.goThrough(this.clinic.door)
     else if (action === ACTION.donate)
-      this.goToPiece(this.pieceNamed(VILLAGE_PIECE.donationBox)?.piece, () => this.donation.open())
+      this.goToPiece(fixtureNamed(this, VILLAGE_PIECE.donationBox)?.piece, () => this.donation.open())
     else if (action === ACTION.orders) this.goToPiece(orderBoardOf(this.map), () => this.orderBoard.open())
     else if (action === ACTION.fair) this.goToPiece(this.fair?.piece, () => this.fair?.open())
     else if (action === ACTION.fishingOrder) this.goToPiece(this.fishingBoard?.piece, () => this.fishingShop.open(true))
@@ -599,14 +586,10 @@ export class VillageScene extends MapScene {
   private goToNpc(npc: VillageNpcId, action: ActionId): void {
     const at = this.npcs.positionOf(npc)
     if (!at) return
-    const arrive = () => {
-      if (action === ACTION.walk) return
-      this.tellPosition()
-      this.startWith(npc, action)
-    }
     if (action === ACTION.stable) void this.guilherme.load()
     const place = { position: at, reach: NPC_TALK_REACH_TILES, gap: NPC_TALK_STAND_TILES }
-    if (!this.walker.walkBeside(place, arrive)) arrive()
+    if (action === ACTION.walk) this.walkUp.beside(place, () => {})
+    else this.walkUp.use(place, () => this.startWith(npc, action))
   }
 
   private startWith(npc: VillageNpcId, action: ActionId): void {
@@ -625,12 +608,7 @@ export class VillageScene extends MapScene {
 
   /** Walks up beside a village piece (the donation box, the mural), then opens it. */
   private goToPiece(piece: MapPiece | undefined, open: () => void): void {
-    if (!piece) return
-    const arrive = () => {
-      this.tellPosition()
-      open()
-    }
-    if (!this.walker.walkBeside(piece, arrive)) arrive()
+    if (piece) this.walkUp.use(piece, open)
   }
 
   // --- The clinic -------------------------------------------------------------------------------------------------------------
