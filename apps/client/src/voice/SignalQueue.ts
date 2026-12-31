@@ -23,7 +23,8 @@ export class SignalQueue {
     const first = this.waiting.entries().next().value
     if (!first) return undefined
     const [pair, { description, candidates }] = first
-    const now = candidates.splice(0, VOICE_SIGNAL_LIMITS.candidatesPerMessage)
+    const limit = description ? VOICE_SIGNAL_LIMITS.candidatesWithDescription : VOICE_SIGNAL_LIMITS.candidatesPerMessage
+    const now = candidates.splice(0, limit)
     this.waiting.delete(pair)
     // What is left goes to the back of the line: every pair gets its turn.
     if (candidates.length > 0) this.waiting.set(pair, { candidates })

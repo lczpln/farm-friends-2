@@ -17,6 +17,8 @@ export const VOICE_PAIRING = {
   checkMs: 500,
   /** A pair can only be replaced this often, even when both peers ask. */
   retryMs: 2_000,
+  /** Cap re-registration, introduction and pair replacement backoff on both ends. */
+  retryMaxMs: 60_000,
 } as const
 
 /**
@@ -28,7 +30,10 @@ export const VOICE_SIGNAL_LIMITS = {
   /** Characters of one session description (an audio-only one is 2-3 thousand). */
   sdpChars: 8_000,
   candidatesPerMessage: 16,
+  /** The room's 16 KiB message also has to fit an SDP and the candidates' ICE generation identifiers. */
+  candidatesWithDescription: 8,
   candidateChars: 400,
+  usernameFragmentChars: 256,
   sdpMidChars: 32,
   /** Highest media line a candidate may name (one audio track uses line 0). */
   sdpMLineIndex: 8,

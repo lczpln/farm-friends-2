@@ -10,6 +10,12 @@ describe('parseVoiceSignal', () => {
     expect(parseVoiceSignal({ ...signal, to: 'someone', candidates: [{ ...candidate, extra: 1 }] })).toEqual(signal)
   })
 
+  it('passes the ICE generation to the browser and rejects oversized fragments', () => {
+    const signal = (usernameFragment: string) => ({ pair: 'p', candidates: [{ ...candidate, usernameFragment }] })
+    expect(parseVoiceSignal(signal('restart'))).toEqual(signal('restart'))
+    expect(parseVoiceSignal(signal('x'.repeat(VOICE_SIGNAL_LIMITS.usernameFragmentChars + 1)))).toBeNull()
+  })
+
   it.each([
     ['no message', null],
     ['no pair', { description: { type: 'offer', sdp: 'v=0' } }],

@@ -15,6 +15,12 @@ export const MIC_CONSTRAINTS: MediaStreamConstraints = {
 /** Connection setup leaves one message at a time this often, under the server's VOICE_SIGNAL_LIMITS.perSecond. */
 export const VOICE_SIGNAL_EVERY_MS = 100
 
+/** Time for a first exchange of descriptions or candidates, before allowing for other pairs in the queue. */
+export const VOICE_DESCRIPTION_WAIT_MS = 3 * SECOND_MS
+
+/** Fail closed if the browser stalls while removing a live microphone from a peer. */
+export const VOICE_DETACH_TIMEOUT_MS = 250
+
 /** How a voice sounds from afar (#663), to be tuned by ear. */
 export const VOICE_SOUND = {
   /** Volume left at VOICE_DISTANCE.whisperTiles: "um cochicho bem baixinho". */
@@ -115,9 +121,6 @@ export const VOICE_CONNECT_TIMEOUT_MS = 20 * SECOND_MS
 
 /** Keep the same connection across a brief loss of coverage, then ask for an ICE restart. */
 export const VOICE_DISCONNECTED_MS = 4 * SECOND_MS
-
-/** Upper bound on the increasing delay before asking for a new pair. */
-export const VOICE_RETRY_MAX_MS = 60 * SECOND_MS
 
 /**
  * How long an open microphone waits for the next map. A slow phone may take the loading of a whole trip (the seat has no

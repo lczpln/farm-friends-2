@@ -43,9 +43,8 @@ export function openRoomVoice(room: Room, farmers: Farmers, deps: { store: GameS
     newPairId: randomUUID,
   })
   room.onMessage(VOICE_MSG.set, (client, message: unknown) => {
-    if (isRecord(message) && typeof message.on === 'boolean')
-      voice.set(client.sessionId, message.on, message.area === true)
-    if (isRecord(message) && message.on === true) sendMutes(client)
+    if (!isRecord(message) || typeof message.on !== 'boolean') return
+    if (voice.set(client.sessionId, message.on, message.area === true)) sendMutes(client)
   })
   room.onMessage(VOICE_MSG.retry, (client, message: unknown) => {
     if (isRecord(message) && typeof message.pair === 'string') voice.retry(client.sessionId, message.pair)
