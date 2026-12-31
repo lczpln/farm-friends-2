@@ -417,7 +417,8 @@ it was drawn by the same artist as that house.
   room gets it all from `MapRoom` (`HORSE_MSG`, `openHorses`, `rooms/RoomHorses`; `ParkedHorses` keeps every copy of a map in step): getting off
   finds the horse a place off gardens and other horses (`horseSpots.ts`), and a door it may not pass leaves it outside by itself. What is
   done on foot (`isDoneOnFoot`: field, tools, fishing) is refused with `on-horse`; the client gets off before it asks (`SceneHorses.onFoot`,
-  `offSaddle`), never with a message. Speed is always `moveSpeedOn(riding)`, on the client and in the server's `StepBudget`. Dev: `?cavalo=ponei`.
+  `offSaddle`), never with a message. Within a map a horse treads only the ground it may wait on (`horseGround`, the scene's `ground`): where feet go further
+  (the river's stepping stones) the rider gets off by themselves and their walk goes on, with nothing to add on a new map but that ground. Speed is always `moveSpeedOn(riding)`, on the client and in the server's `StepBudget`. Dev: `?cavalo=ponei`.
   Client `horses/`: every map a horse may enter makes a `SceneHorses`. Horses are characters with 8 directions; a rider sits by the points `sela` and
   `assento`, and what passes in front of them is the cycles `<cycle>-frente` (atelier can't split one drawing in two depths).
   Everybody sees a waiting horse, its owner playing or not, and whose it is (`HorseView.owner`): `HorseNames` shows one's own and the nearest of the

@@ -83,6 +83,11 @@ export class WorldWalker {
     this.player.setCollision(grid)
   }
 
+  /** What blocks a step of who walks here now. */
+  get ground(): CollisionGrid {
+    return this.collision
+  }
+
   /** Walks the player to a ground point (tiles) along a path; false when there is no way there. */
   walkTo(u: number, v: number, onArrival?: () => void, viewFollows = true): boolean {
     return this.walkAlong(findPath(this.collision, this.player.position, vec2(u, v)), onArrival, viewFollows)
@@ -134,6 +139,16 @@ export class WorldWalker {
   putBack(at: Vec2): void {
     this.cancelArrival()
     this.player.placeAt(at.x, at.y)
+  }
+
+  /** Stops the walk; what it returns goes on with it from wherever they stand by then, to do what waited for its end. */
+  breakOff(): () => void {
+    const to = this.player.pathDestination
+    const { onArrival } = this
+    this.halt()
+    return () => {
+      if (to) this.walkTo(to.x, to.y, onArrival, false)
+    }
   }
 
   /** Drops the action waiting for the end of the walk. */

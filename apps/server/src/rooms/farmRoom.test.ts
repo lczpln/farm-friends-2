@@ -236,6 +236,7 @@ import {
   fenceFootprint,
   type FenceRun,
   canHorseEnter,
+  canHorseWait,
   gardenFences,
   HORSE_ID,
   HORSE_MSG,
@@ -247,6 +248,7 @@ import {
   type StableReply,
   type StableRequest,
   PIECE_REACH_TILES,
+  type HorseGround,
   type HorseReply,
   type HorseView,
   isPointInPolygon,
@@ -6175,6 +6177,12 @@ const gridOf = (room: Room, area: string) =>
     area,
   )
 
+/** What blocks a rider there. */
+const horseGridOf = (room: Room, area: string) =>
+  (matchMaker.getLocalRoomById(room.roomId) as unknown as { horseGround: (area: string) => HorseGround }).horseGround(
+    area,
+  ).grid
+
 /** Free ground, off the middle of its cell, that no door or spawn leads to. */
 function oddSpot(grid: CollisionGrid): Vec2 {
   for (let v = 1; v < grid.mapHeightTiles; v++)
@@ -6358,7 +6366,7 @@ describe('horses (#888)', () => {
         return
       }
       expect(farmerIn(game).riding).toBe(PONY)
-      Object.assign(farmerIn(game), oddSpot(gridOf(game, area)))
+      Object.assign(farmerIn(game), oddSpot(horseGridOf(game, area)))
       game.send(HORSE_MSG.dismount)
       const off = await answers.next()
       expect(off.refusal).toBeUndefined()
@@ -6482,6 +6490,58 @@ describe('horses (#888)', () => {
       expect((await travel(morro, MINE_DOOR)).mapId).toBe(MAP_ID.mine)
       expect(doc.horses.out).toMatchObject({ horse: PONY, at: { mapId: MAP_ID.morro } })
       await morro.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
+    'stays on the bank of the river: no riding over the stones, and it comes no further for a whistle nor from an old save',
+    async () => {
+      const before = clockShiftMs
+      const { cookie, doc, id } = await rider('Peao Pedra')
+      atLowTide(doc)
+      addItem(doc.inventory, HORSE_WHISTLE.itemId, 1)
+      const bank = { x: riverGate.x, y: 10.5 }
+      const midStones = { x: riverGate.x, y: 5.5 }
+      const onTheBank = ({ x, y }: Vec2) => {
+        expect(canHorseWait({ grid: maps.river.collision }, { x, y })).toBe(true)
+        expect(distance({ x, y }, bank)).toBeLessThan(PIECE_REACH_TILES)
+      }
+
+      // Kept in the saddle on the stones, from before: on foot there, with the horse on the bank.
+      doc.location = { mapId: MAP_ID.river, ...midStones }
+      const river = await openGame(cookie)
+      expect(farmerIn(river)).toMatchObject({ ...midStones, riding: '' })
+      onTheBank(serverState(river).horses!.get(id)!)
+
+      // One left waiting on the stones is on the bank too, and a whistle from the far stone brings it only there.
+      doc.horses.out = { horse: PONY, at: { mapId: MAP_ID.river, ...midStones, facing: 'up', owner: 'Peao' } }
+      parkedHorsesOf(store).changed(id)
+      onTheBank(serverState(river).horses!.get(id)!)
+      Object.assign(farmerIn(river), riverGate)
+      const answers = answersOf(river)
+      river.send(HORSE_MSG.whistle)
+      expect((await answers.next()).refusal).toBeUndefined()
+      const horse = serverState(river).horses!.get(id)!
+      onTheBank(horse)
+
+      // Ridden up to the stones it goes no further; on foot the same step is fine.
+      Object.assign(farmerIn(river), { x: horse.x, y: horse.y })
+      river.send(HORSE_MSG.mount)
+      expect((await answers.next()).refusal).toBeUndefined()
+      Object.assign(farmerIn(river), bank)
+      const corrected = inbox<CorrectMessage>(river, FARM_MSG.correct)
+      const step = { x: riverGate.x, y: 9, facing: 'up', moving: false }
+      clockShiftMs += MINUTE_MS
+      river.send(FARM_MSG.move, step)
+      expect(await corrected.next()).toEqual(bank)
+      river.send(HORSE_MSG.dismount)
+      await answers.next()
+      Object.assign(farmerIn(river), bank)
+      river.send(FARM_MSG.move, step)
+      await until(() => farmerIn(river).y === step.y)
+      await river.leave()
+      clockShiftMs = before
     },
     TIMEOUT_MS,
   )

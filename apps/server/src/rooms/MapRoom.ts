@@ -260,7 +260,7 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
     return true
   }
 
-  /** The ground a horse may wait on. */
+  /** The ground a horse may tread and wait on: a rider steps nowhere else. */
   protected horseGround(area: string): HorseGround {
     return { grid: this.collisionOf(area) }
   }
@@ -336,6 +336,7 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
         riding: riddenHorse(doc) ?? '',
       }),
     )
+    this.leaveHorseWhereItTreads(client)
     this.horses?.arrived(playerId)
     this.seated(client, doc, before)
   }
@@ -452,7 +453,8 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
     message: unknown,
     grid: CollisionGrid = this.collisionOf(farmer.area),
   ): StepResult {
-    const result = applyMove(farmer, message, grid, client.userData!.steps, this.deps.now())
+    const ground = farmer.riding ? this.horseGround(farmer.area).grid : grid
+    const result = applyMove(farmer, message, ground, client.userData!.steps, this.deps.now())
     if (result === 'refused') client.send(FARM_MSG.correct, { x: farmer.x, y: farmer.y } satisfies CorrectMessage)
     return result
   }
@@ -485,6 +487,12 @@ export abstract class MapRoom<State extends { farmers: MapSchema<FarmerState> }>
     const farmer = this.state.farmers.get(sessionId)
     const doc = userData && this.deps.store.getPlayer(userData.auth.playerId)
     if (farmer && doc) this.horses?.leftBehind(farmer, doc)
+  }
+
+  /** A rider whose kept place is not for horses any more is on foot there, and theirs waits on the nearest ground. */
+  private leaveHorseWhereItTreads(client: SeatClient): void {
+    const farmer = this.state.farmers.get(client.sessionId)!
+    if (farmer.riding && !isFreeSpot(this.horseGround(farmer.area).grid, farmer)) this.leaveHorse(client)
   }
 
   private onHorse(
