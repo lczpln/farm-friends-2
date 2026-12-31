@@ -1,14 +1,19 @@
 import type { VoiceCandidate, VoiceDescription, VoiceSignal } from '@ff2/shared'
-import { VOICE_CONNECT_TIMEOUT_MS, VOICE_DISCONNECTED_MS } from '../constants/voice'
+import {
+  VOICE_CONNECT_TIMEOUT_MS,
+  VOICE_DESCRIPTION_WAIT_MS,
+  VOICE_DETACH_TIMEOUT_MS,
+  VOICE_DISCONNECTED_MS,
+} from '../constants/voice'
 
 export interface VoicePeerHooks {
+  queueDelay: () => number
   describe: (description: VoiceDescription) => void
   candidate: (candidate: VoiceCandidate) => void
   /** The other player's voice arrived. */
   heard: (track: MediaStreamTrack) => void
   connected: () => void
-  /** No direct way between the two devices, also after a second try. */
-  failed: () => void
+  failed: (reason: 'setup' | 'transport' | 'track') => void
 }
 
 /**
@@ -23,6 +28,8 @@ export class VoicePeer {
   private steps: Promise<void> = Promise.resolve()
   /** Candidates that came before the description they belong to. */
   private early: VoiceCandidate[] = []
+  private negotiating = true
+  private hasRemoteIce = false
   private retried = false
   private closed = false
   private timer: ReturnType<typeof setTimeout> | undefined
@@ -38,11 +45,13 @@ export class VoicePeer {
         candidate: candidate.candidate,
         sdpMid: candidate.sdpMid,
         sdpMLineIndex: candidate.sdpMLineIndex,
+        ...(candidate.usernameFragment && { usernameFragment: candidate.usernameFragment }),
       })
     }
     connection.ontrack = ({ track }) => hooks.heard(track)
     connection.onconnectionstatechange = () => this.follow(connection.connectionState)
-    this.wait()
+    // ICE cannot repair missing descriptions or a stalled browser setup step.
+    this.waitForSignal(() => this.setupFailed())
     if (offers) {
       this.line = connection.addTransceiver('audio', { direction: 'sendrecv' })
       this.offer()
@@ -51,9 +60,31 @@ export class VoicePeer {
 
   /** What this side says: its microphone, or null while muted. */
   say(track: MediaStreamTrack | null): void {
-    if (this.track === track) return
+    if (this.closed || this.track === track) return
     this.track = track
-    this.run(() => this.replace())
+    // A door or out-of-range move must not wait behind a pending SDP or candidate.
+    if (track === null) void this.detach()
+    else this.run(() => this.replace())
+  }
+
+  private async detach(): Promise<void> {
+    const guard = setTimeout(() => this.trackLost(), VOICE_DETACH_TIMEOUT_MS)
+    await this.replace()
+    clearTimeout(guard)
+  }
+
+  trackLost(): void {
+    if (this.closed) return
+    this.close()
+    this.hooks.failed('track')
+  }
+
+  /** A suspended page can miss the state change. Healthy connections keep playing. */
+  resume(): void {
+    if (this.closed) return
+    const state = this.connection.connectionState
+    if (state === 'closed') this.trackLost()
+    else if (state === 'connected' || !this.retried) this.follow(state)
   }
 
   private async replace(): Promise<void> {
@@ -61,9 +92,7 @@ export class VoicePeer {
       await this.line?.sender.replaceTrack(this.track)
     } catch {
       // In particular, never leave a live microphone attached if detaching it was refused.
-      if (this.closed) return
-      this.close()
-      this.hooks.failed()
+      this.trackLost()
     }
   }
 
@@ -78,6 +107,7 @@ export class VoicePeer {
   }
 
   close(): void {
+    if (this.closed) return
     this.closed = true
     clearTimeout(this.timer)
     this.connection.onicecandidate = this.connection.ontrack = this.connection.onconnectionstatechange = null
@@ -87,8 +117,18 @@ export class VoicePeer {
   private async add(candidate: VoiceCandidate): Promise<void> {
     try {
       await this.connection.addIceCandidate(candidate)
+      if (candidate.candidate) this.receivedIce()
     } catch {
       // One stale candidate must not discard its whole batch or prevent the answer.
+    }
+  }
+
+  private receivedIce(): void {
+    if (this.closed || this.hasRemoteIce) return
+    this.hasRemoteIce = true
+    if (!this.negotiating && this.connection.connectionState !== 'connected') {
+      clearTimeout(this.timer)
+      this.wait()
     }
   }
 
@@ -96,8 +136,18 @@ export class VoicePeer {
     // The server lets each side send either kind: an unexpected one is ignored.
     if ((description.type === 'offer') === this.offers) return
     await this.connection.setRemoteDescription(description)
+    if (this.closed) return
+    if (/^a=candidate:/m.test(description.sdp)) this.receivedIce()
     for (const candidate of this.early.splice(0)) await this.add(candidate)
-    if (this.offers) return
+    if (!this.offers) await this.answer()
+    if (this.closed || !this.negotiating) return
+    this.negotiating = false
+    clearTimeout(this.timer)
+    if (this.hasRemoteIce) this.wait()
+    else this.waitForSignal(() => this.retry())
+  }
+
+  private async answer(): Promise<void> {
     this.line ??= this.connection.getTransceivers()[0]
     if (this.line) {
       this.line.direction = 'sendrecv'
@@ -121,6 +171,7 @@ export class VoicePeer {
   }
 
   private follow(state: RTCPeerConnectionState): void {
+    if (state === 'connected' || state === 'failed') this.negotiating = false
     if (state === 'connected') {
       clearTimeout(this.timer)
       this.retried = false
@@ -137,11 +188,12 @@ export class VoicePeer {
   private retry(): void {
     clearTimeout(this.timer)
     if (this.retried) {
-      this.hooks.failed()
+      this.hooks.failed('transport')
       return
     }
     this.retried = true
-    this.wait()
+    if (this.connection.remoteDescription && !this.hasRemoteIce) this.waitForSignal(() => this.setupFailed())
+    else this.wait()
     if (this.offers) this.offer({ iceRestart: true })
   }
 
@@ -149,10 +201,22 @@ export class VoicePeer {
     this.timer = setTimeout(() => this.retry(), VOICE_CONNECT_TIMEOUT_MS)
   }
 
+  private waitForSignal(expire: () => void): void {
+    // Other introductions can arrive after this one. Allow a paced queue in each direction.
+    this.timer = setTimeout(() => {
+      const extra = this.hooks.queueDelay() * (this.offers ? 2 : 1)
+      if (extra) this.timer = setTimeout(expire, extra)
+      else expire()
+    }, VOICE_DESCRIPTION_WAIT_MS)
+  }
+
+  private setupFailed(): void {
+    if (this.closed || this.connection.connectionState === 'connected') return
+    clearTimeout(this.timer)
+    this.hooks.failed('setup')
+  }
+
   private run(step: () => Promise<void> | undefined): void {
-    this.steps = this.steps
-      .then(() => (this.closed ? undefined : step()))
-      // A step the browser refuses (the other side vanished, broken setup data) leaves no voice, never a broken game.
-      .catch(() => undefined)
+    this.steps = this.steps.then(() => (this.closed ? undefined : step())).catch(() => this.setupFailed())
   }
 }

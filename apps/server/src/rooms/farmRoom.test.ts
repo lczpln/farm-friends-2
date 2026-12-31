@@ -3447,7 +3447,12 @@ describe('proximity voice (#660)', () => {
         ivoRoom.send(VOICE_MSG.set, { on: true, area: true })
         liaRoom.send(VOICE_MSG.set, { on: true, area: true })
         const [forIvo, forLia] = await Promise.all(paired.map((box) => box.next()))
-        expect(forIvo).toEqual({ pair: forLia!.pair, sessionId: liaRoom.sessionId, offers: !forLia!.offers })
+        expect(forIvo).toEqual({
+          pair: forLia!.pair,
+          generation: forLia!.generation,
+          sessionId: liaRoom.sessionId,
+          offers: !forLia!.offers,
+        })
         expect(forLia!.sessionId).toBe(ivoRoom.sessionId)
         const offer = { pair: forIvo!.pair, description: { type: 'offer', sdp: 'v'.repeat(6_000) } }
         ivoRoom.send(VOICE_MSG.signal, offer)
@@ -3464,6 +3469,7 @@ describe('proximity voice (#660)', () => {
           expect(await parted.next()).toEqual({ pair: forIvo!.pair, retrying: true })
           const [newIvo, newLia] = await Promise.all(paired.map((box) => box.next()))
           expect(newIvo!.pair).not.toBe(forIvo!.pair)
+          expect(newIvo!.generation).toBeGreaterThan(forIvo!.generation)
           expect(newLia!.pair).toBe(newIvo!.pair)
           await liaRoom.leave()
           expect(await parted.next()).toEqual({ pair: newIvo!.pair })
