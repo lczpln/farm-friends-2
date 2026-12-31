@@ -29,9 +29,12 @@ import { sendIfOpen } from './sendIfOpen'
 
 /** Where a player's own doc is played and what it plays against. */
 export interface PredictedPlayWorld {
-  /** The ground the prediction keeps in step with the doc. */
+  /** The map's ground: the prediction keeps it in step with the doc's plots, or a copy of it (`drawsGround`). */
   ground: Ground
-  /** Whether that ground is the one on screen: only then are its changed cells told to the scene. */
+  /**
+   * Whether that ground is the player's own farm, drawn on screen: only then does it take the doc's plots, and are its
+   * changed cells told to the scene. Any other map's is left alone, or the garden would show up on it.
+   */
   drawsGround: boolean
   wilds?: WildSpots
   fieldOrigin?: FieldOrigin
@@ -65,7 +68,8 @@ export class PredictedPlay {
     first: DocMessage,
     private readonly world: PredictedPlayWorld,
   ) {
-    const { ground, wilds, fieldOrigin, waterBiome, spot } = world
+    const { wilds, fieldOrigin, waterBiome, spot } = world
+    const ground = world.drawsGround ? world.ground : world.ground.clone()
     this.pristine = ground.clone()
     sync.seed(first.serverTime)
     this.predicted = new PredictedFarm(first.doc, ground, clock.now(), wilds, fieldOrigin, waterBiome, spot)
@@ -80,7 +84,7 @@ export class PredictedPlay {
     onRoomMessage<HorseReply>(room, HORSE_MSG.result, ({ horses }) => this.predicted.keepHorses(horses))
   }
 
-  /** The predicted ground (the one given, kept in step). */
+  /** The predicted ground (the one given, kept in step, when it is the one on screen). */
   get ground(): Ground {
     return this.predicted.state.ground
   }
