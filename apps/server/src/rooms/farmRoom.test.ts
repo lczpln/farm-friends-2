@@ -5540,11 +5540,13 @@ describe('mine rooms', () => {
       const first = await openGame(a.cookie),
         second = await openGame(b.cookie)
       expect(first.roomId).toBe(second.roomId)
+      const seen = inbox<DeedNotice>(second, FARM_MSG.deed)
       for (const room of [first, second]) {
         const result = inbox<BrejoGathered>(room, BREJO_MSG.gathered)
         room.send(BREJO_MSG.gather, { id: 1 })
         expect((await result.next()).doc.inventory.at(-1)).toMatchObject({ itemId: 'larvas', qty: 4 })
       }
+      expect(await seen.next()).toMatchObject({ action: 'gather', pieceId: 1 })
       const water = { x: 0, y: 0 }
       closestInZone(maps.brejo, ZONE_KIND.water, doc.location, water)
       const casts = inbox<AppliedCommand>(first, FARM_MSG.applied)
