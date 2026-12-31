@@ -47,6 +47,8 @@ export class RowScroll {
     const wheel = (p: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number) => {
       if (inside(p)) this.scrollTo(this.start + Math.sign(dy))
     }
+    // Until its list first shows, a thumb may not be in its sheet yet: it would lie loose on the map.
+    thumb.setVisible(false)
     scene.input.on('pointerdown', down).on('pointermove', move).on('wheel', wheel)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
       scene.input.off('pointerdown', down).off('pointermove', move).off('wheel', wheel),
