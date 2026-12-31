@@ -1,5 +1,5 @@
 /** "Pesca": the fish, rods, spots and baits, from the fishing catalogue. */
-import { CHAMPIONSHIP, CHAMPIONSHIP_TROPHY, VILLAGE_OPEN_MINUTE } from '@ff2/shared'
+import { CHAMPIONSHIP, CHAMPIONSHIP_TROPHY, DECORATION_SALE, VILLAGE_OPEN_MINUTE } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { hourOf, number, percent, reis, unbroken } from '../format'
 import { CHAMPIONSHIP_GUIDE, GUIDE_SECTION, RARES } from '../guideTexts'
@@ -91,7 +91,7 @@ export function fishingSection(): HTMLElement {
           CHAMPIONSHIP_GUIDE.see(number(CHAMPIONSHIP.shownRows)),
           CHAMPIONSHIP_GUIDE.lead,
           CHAMPIONSHIP_GUIDE.prize,
-          CHAMPIONSHIP_GUIDE.trophy,
+          CHAMPIONSHIP_GUIDE.trophy(reis(DECORATION_SALE.notBought)),
           CHAMPIONSHIP_GUIDE.nobody,
           CHAMPIONSHIP_GUIDE.start,
         ],

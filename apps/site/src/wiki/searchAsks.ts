@@ -555,7 +555,8 @@ const DECORATION: readonly Asked[] = [
   answer('cercas e portões em cada fazenda', 'quantas cercas posso colocar'),
   answer('Para trocar ou tirar, toque no enfeite', 'como tiro o enfeite da porteira', 'como guardo um enfeite'),
   answer('Quem passa pela Trilha também vê os enfeites', 'os outros veem meus enfeites'),
-  answer('Enfeites raros não podem ser vendidos', 'dá para vender enfeite', 'dá para dar enfeite de presente'),
+  answer('Enjoou de um enfeite?', 'dá para vender enfeite', 'como vendo a decoração', 'quanto vale um enfeite'),
+  answer('Se não quiser mais um enfeite raro', 'dá para vender enfeite raro', 'dá para dar enfeite de presente'),
   answer(
     'Abra a Bolsa, selecione o enfeite',
     'como coloco um enfeite',
@@ -603,6 +604,7 @@ const FISHING_AND_MINE: readonly Asked[] = [
     'o que ganho no campeonato',
     'e se empatar no campeonato',
   ),
+  answer('Se não quiser guardar, o Danilo compra', 'dá para vender o troféu', 'quanto vale o troféu'),
   answer('O campeonato só começa depois que alguém', 'quando começa o campeonato'),
   answer(
     'A mina se chama A Lavra e tem',

@@ -568,11 +568,11 @@ export const ANIMALS = {
 
 export const VILLAGE = {
   sellTitle: 'Vender',
-  sellSearch: 'vender peixe ovo leite queijo prato lenha pedra minério barra',
+  sellSearch: 'vender enfeite decoração peixe ovo leite queijo prato lenha pedra minério barra',
   sellCrate:
     'Caixote da fazenda: o Danilo passa à meia-noite e paga o valor cheio por tudo que estiver lá (se mudar de ideia antes, retire pela aba “No caixote”).',
   sellStall: (ratio: string): string =>
-    `Banca da Tia Lurdinha: paga na hora, mas ${ratio} do valor. Ela compra apenas itens da terra (lavouras, frutas, sementes de árvore, fubá, capim, pequi, pinhão e cogumelo) — peixe, lenha, minério, ovo e queijo vão no caixote ou na sua banca.`,
+    `Banca da Tia Lurdinha: paga na hora, mas ${ratio} do valor. Ela compra apenas itens da terra (lavouras, frutas, sementes de árvore, fubá, capim, pequi, pinhão e cogumelo) — peixe, lenha, minério, ovo e queijo vão no caixote ou na sua banca, e enfeites, só no caixote.`,
   sellOwnStall:
     'Sua banca: anuncie itens da Bolsa na Trilha para vizinhos comprarem pelo preço que você definir. Veja em ',
   hours: (open: number, close: number): string =>

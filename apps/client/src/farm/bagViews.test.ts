@@ -1,6 +1,7 @@
 import {
   addItem,
   canGoOnStall,
+  isSellableItem,
   catalogueItems,
   createPlayerDoc,
   DECORATION,
@@ -21,12 +22,13 @@ import {
   createFarmBagViews,
   giftEntries,
   giftLock,
-  isSellable,
   lockedAction,
   lurdinhaLock,
   outgoingEntries,
   saleList,
   saleLock,
+  stallLock,
+  gearLock,
   stackEntries,
 } from './bagViews'
 
@@ -55,7 +57,6 @@ describe('Decoração in the Bolsa (#280)', () => {
       expect(entries).toEqual([{ itemId: piece.id, qty: 2, label: '2', quality: 0 }])
       expect(items.dealOf(entries[0]!)).toEqual({ kind: 'note', words: decorationWords(piece) })
       expect(items.actionOf?.(entries[0]!)).toMatchObject({ disabled: true, locked: true, label: 'Colocar' })
-      expect(isSellable(entries[0]!)).toBe(false)
       // The Baú still displays both kinds in its transfer list.
       expect(stackEntries(doc.inventory)).toHaveLength(2)
       doc.inventory.pop()
@@ -73,7 +74,6 @@ describe('Decoração in the Bolsa (#280)', () => {
       })
       addItem(doc.inventory, id, 1)
       const entry = stackEntries(doc.inventory).find((item) => item.itemId === id)!
-      expect(isSellable(entry)).toBe(false)
       const bag = createBagView(doc, { place: () => ({ label: 'Colocar', run: () => {} }) })
       for (const area of ['trilha', 'vila'] as const) {
         doc.location.mapId = area
@@ -272,7 +272,7 @@ it('shows everything in the Bolsa where things are sold, fading with a reason ju
   expect(entries).toHaveLength(ids.length)
   const firstLocked = entries.findIndex((entry) => entry.dimmed)
   entries.forEach((entry, index) => {
-    const sold = canGoOnStall(doc, entry.itemId)
+    const sold = isSellableItem(entry.itemId) && !gearLock(doc, entry.itemId)
     expect(!entry.dimmed, entry.itemId).toBe(sold)
     expect(index < firstLocked, entry.itemId).toBe(sold)
     expect(lockedAction(doc, entry.itemId) === undefined, entry.itemId).toBe(sold)
@@ -281,6 +281,11 @@ it('shows everything in the Bolsa where things are sold, fading with a reason ju
   const seed = entries.find((entry) => entry.itemId === 'semente-milho')!
   expect(lockedAction(doc, seed.itemId)).toEqual({ disabled: true, locked: true, label: 'Não se vende' })
   expect(list.detailsOf?.(seed, 1)).toEqual([['Plante na horta']])
+  // The stall takes all that sells but decorations, and says who buys those.
+  const onStall = saleList(doc, () => ({ kind: 'note', words: '' }), stallLock).entries()
+  for (const entry of onStall) expect(!entry.dimmed, entry.itemId).toBe(canGoOnStall(doc, entry.itemId))
+  expect(lockedAction(doc, 'banco', stallLock, SALE_LOCK.notOnStall)?.label).toBe('Não vai na banca')
+  expect(stallLock(doc, 'banco')).toEqual(['Venda para', 'o Danilo'])
   // Tia Lurdinha takes only what is planted or picked, and says who takes the rest.
   const atLurdinha = saleList(doc, () => ({ kind: 'note', words: '' }), lurdinhaLock)
   const bar = atLurdinha.entries().find((entry) => entry.itemId === 'barra-cobre')!
