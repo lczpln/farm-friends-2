@@ -130,7 +130,10 @@ import {
   type NpcSaidReply,
   type DecorationResultReply,
   DECORATION_REFUSAL,
-  type BuildPlanReply,
+  type BuildResultReply,
+  PLACED_BUILDS,
+  pieceOf,
+  REPAIR_ID,
   type RepairResultReply,
   REPAIRS,
   REPAIR_REFUSAL,
@@ -2868,59 +2871,6 @@ describe('farm room', () => {
     TIMEOUT_MS,
   )
 
-  it(
-    'checks again when a visitor walks into an approved preview and syncs the site after they leave it (#229)',
-    async () => {
-      const owner = await newFarmer('Nico', 'Casa do Nico')
-      const guest = await newFarmer('Marisa', 'Casa da Marisa')
-      const doc = store.getPlayer(owner.id)!
-      doc.buildPlan = 'coop-4'
-      doc.wallet.reis = 100000
-      doc.progress.level = 26
-      addItem(doc.inventory, 'lenha', 60)
-      addItem(doc.inventory, 'pedra', 40)
-      const room = await joinRoom(owner.cookie)
-      const visitor = await joinRoom(guest.cookie, 'Casa do Nico')
-      const previous = clockShiftMs
-      try {
-        await until(() => stateOf(room).farmers.size === 2)
-        const command = { type: 'construir', what: 'coop-4', position: { x: 22.5, y: 33.5 } } as const
-        const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
-        const predicted = new PredictedFarm(doc, world.newGround(), Date.now(), world.wilds, world.fieldOrigin)
-        const pending = predicted.run(command, Date.now())
-        expect(pending.seq).toBe(1)
-        expect(predicted.state.doc.wallet.reis).toBe(100000)
-        const step = async (x: number) => {
-          clockShiftMs += 1200
-          visitor.send(FARM_MSG.move, { x, y: 33.5, facing: 'right', moving: true })
-          await until(
-            () =>
-              Math.abs(stateOf(room).farmers.get(visitor.sessionId)!.x - x) < 0.01 &&
-              Math.abs(stateOf(room).farmers.get(visitor.sessionId)!.y - 33.5) < 0.01,
-          )
-        }
-        for (const x of [12, 15.5, 18.5, 20.5, 22.5]) await step(x)
-        room.send(FARM_MSG.command, { seq: 1, command })
-        expect((await refused.next()).refusal).toBe(FARM_REFUSAL.spotTaken)
-        expect(doc.wallet.reis).toBe(100000)
-        expect(totalOf(doc.inventory, 'lenha')).toBe(60)
-        expect(doc.builds).toHaveLength(0)
-        expect(doc.layout.placed).toHaveLength(0)
-        await step(20.5)
-        room.send(FARM_MSG.command, { seq: 2, command })
-        await until(() => stateOf(visitor).layout.includes('galinheiro_4') && stateOf(visitor).job.includes('coop-4'))
-        expect(stateOf(visitor).arrumando).toBe(false)
-        expect(doc.wallet.reis).toBe(40000)
-        expect(totalOf(doc.inventory, 'lenha')).toBe(0)
-      } finally {
-        clockShiftMs = previous
-        await visitor.leave()
-        await room.leave()
-      }
-    },
-    TIMEOUT_MS,
-  )
-
   it.each(['cancel', 'drop', 'confirm'])(
     'keeps a new visitor at the gate until %s (#261)',
     async (end) => {
@@ -4150,30 +4100,60 @@ describe('village rooms', () => {
   )
 
   it(
-    'only plans the first weather station beside Tio: its place is shown and paid for on the farm',
+    'takes a work and its place beside Tio in the village, and an open farm shows the site at once, friends stepping off it',
     async () => {
       const before = clockShiftMs
       clockShiftMs = untilBrazilHour(10)
-      const owner = await newFarmer('Meteorologista', 'Sítio do Barômetro')
+      const owner = await newFarmer('Nico', 'Casa do Nico')
+      const guest = await newFarmer('Marisa', 'Casa da Marisa')
       const doc = store.getPlayer(owner.id)!
-      const [first] = REPAIRS.estacao
-      doc.progress.level = first!.nivel
-      doc.wallet.reis = first!.reis
-      addItem(doc.inventory, 'lenha', first!.wood, 0)
-      addItem(doc.inventory, 'pedra', first!.stone, 0)
+      const { nivel, reis } = PLACED_BUILDS[BUILD_ID.coop4]
+      const [station] = REPAIRS.estacao
+      doc.progress.level = Math.max(nivel, station!.nivel)
+      doc.wallet.reis = reis + station!.reis
+      addItem(doc.inventory, 'lenha', 60)
+      addItem(doc.inventory, 'pedra', 40)
       const post = maps.village.spawns.get(npcSpawn('cedinho', 'posto'))!
+      doc.location = { mapId: MAP_ID.village, ...maps.village.spawns.get(MAP_SPAWN.villageFromFarm)! }
+      const position = { x: 22.5, y: 33.5 }
+      const order = { what: BUILD_ID.coop4, position }
+      const far = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const farAnswers = inbox<BuildResultReply>(far, VILLAGE_MSG.buildResult)
+      far.send(VILLAGE_MSG.orderBuild, order)
+      expect((await farAnswers.next()).refusal).toBe(REPAIR_REFUSAL.away)
+      await far.leave()
+
       doc.location = { mapId: MAP_ID.village, x: post.x, y: post.y + 1 }
       const room = await joinRoom(owner.cookie, undefined, VILLAGE_ROOM_JOIN_PATH)
+      const visitor = await joinRoom(guest.cookie, 'Casa do Nico')
+      const friend = () => stateOf(visitor).farmers.get(visitor.sessionId)!
       try {
-        const orders = inbox<RepairResultReply>(room, VILLAGE_MSG.repairResult)
-        room.send(VILLAGE_MSG.orderRepair, { repair: 'estacao' })
-        expect((await orders.next()).refusal).toBe(REPAIR_REFUSAL.away)
-        const plans = inbox<BuildPlanReply>(room, VILLAGE_MSG.buildPlan)
-        room.send(VILLAGE_MSG.planBuild, { what: 'estacao' })
-        expect((await plans.next()).accepted).toBe(true)
-        expect(doc).toMatchObject({ buildPlan: 'estacao', builds: [], wallet: { reis: first!.reis } })
+        await until(() => stateOf(visitor).farmers?.size === 1)
+        for (const x of [12, 15.5, 18.5, 20.5, 22.5]) {
+          clockShiftMs += 1200
+          visitor.send(FARM_MSG.move, { x, y: position.y, facing: 'right', moving: true })
+          await until(() => Math.hypot(friend().x - x, friend().y - position.y) < 0.02)
+        }
+        const answers = inbox<BuildResultReply>(room, VILLAGE_MSG.buildResult)
+        const taken = world.map.pieces.find((p) => p.piece === FARM_PIECE.house)!.position
+        room.send(VILLAGE_MSG.orderBuild, { what: BUILD_ID.coop4, position: taken })
+        expect((await answers.next()).refusal).toBe(FARM_REFUSAL.spotTaken)
+        expect(doc).toMatchObject({ builds: [], wallet: { reis: reis + station!.reis } })
+        // The station's place is shown too: it is never ordered as a repair.
+        const repairs = inbox<RepairResultReply>(room, VILLAGE_MSG.repairResult)
+        room.send(VILLAGE_MSG.orderRepair, { repair: REPAIR_ID.estacao })
+        expect((await repairs.next()).refusal).toBe(REPAIR_REFUSAL.away)
+
+        room.send(VILLAGE_MSG.orderBuild, order)
+        expect(await answers.next()).toMatchObject({ what: BUILD_ID.coop4, line: expect.any(Number) })
+        expect(doc.wallet.reis).toBe(station!.reis)
+        expect(totalOf(doc.inventory, 'lenha')).toBe(0)
+        await until(() => stateOf(visitor).layout.includes('galinheiro_4') && stateOf(visitor).job.includes('coop-4'))
+        const coop = pieceOf(world.map, doc.layout, { placed: doc.layout.placed[0]!.id })!
+        await until(() => !isPointInPolygon(friend().x, friend().y, coop.footprint))
       } finally {
         clockShiftMs = before
+        await visitor.leave()
         await room.leave()
       }
     },

@@ -130,9 +130,7 @@ export class PredictedFarm {
     return this.rebuild()
   }
 
-  // A visitor may walk into a building preview. Reserve neither money nor materials before the server accepts it.
   private predict(command: PlayerCommand, now: EpochMs, estufa = false): CommandOutcome {
-    if (command.type === 'construir' && command.position) return { refusal: null }
     const ctx = farmContext(this.state, now, PENDING_DICE)
     if (estufa && isCellCommand(command)) return runEstufaCommand(ctx, ctx.doc.id, command)
     return runFarmCommand(ctx, command)

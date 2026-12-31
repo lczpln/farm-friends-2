@@ -82,7 +82,6 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     const at = { x: 14.5, y: 26.5 }
     doc.wallet.reis = 0
     doc.progress.level = 21
-    doc.buildPlan = BUILD_ID.workbench
     addItem(doc.inventory, 'lenha', 60)
     addItem(doc.inventory, 'pedra', 39)
     expect(confirmBuild(farm, BUILD_ID.workbench, at)).toBe(FARM_REFUSAL.locked)
@@ -141,13 +140,7 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     doc.wallet.reis = 610000
     for (const [id, qty] of Object.entries({ lenha: 470, pedra: 300, 'barra-prata': 5, 'barra-ouro': 5 }))
       addItem(doc.inventory, id, qty)
-    const command = { type: FARM_COMMAND.construir, what: BUILD_ID.barn4, position: start }
-    expect(parsePlayerCommand(command)).toEqual(command)
-    expect(confirmBuild(farm, BUILD_ID.barn4, start)).toBe(FARM_REFUSAL.locked)
-    doc.buildPlan = BUILD_ID.barn4
-    expect(confirmBuild(farm, BUILD_ID.barn4, null)).toBeNull()
-    expect(doc.buildPlan).toBeNull()
-    doc.buildPlan = BUILD_ID.barn4
+    expect(confirmBuild(farm, BUILD_ID.barn4, null)).toBe(FARM_REFUSAL.notMovable)
     expect(confirmBuild({ ...farm, occupants: [start] }, BUILD_ID.barn4, start)).toBe(FARM_REFUSAL.spotTaken)
     expect(doc.wallet.reis).toBe(610000)
     expect(confirmBuild(farm, BUILD_ID.barn4, start)).toBeNull()
@@ -159,20 +152,18 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     expect(doc.barn.size).toBe(0)
     settleBuilds(doc, doc.builds[0]!.readyAt)
     expect(doc.barn.size).toBe(4)
-    doc.buildPlan = BUILD_ID.barn8
     expect(confirmBuild(farm, BUILD_ID.barn8, clear)).toBe(FARM_REFUSAL.notMovable)
-    expect(confirmBuild({ ...farm, occupants: [{ x: start.x, y: start.y - 2.2 }] }, BUILD_ID.barn8, start)).toBe(
+    expect(confirmBuild({ ...farm, occupants: [{ x: start.x, y: start.y - 2.2 }] }, BUILD_ID.barn8, null)).toBe(
       FARM_REFUSAL.spotTaken,
     )
-    expect(confirmBuild(farm, BUILD_ID.barn8, start)).toBeNull()
+    expect(confirmBuild(farm, BUILD_ID.barn8, null)).toBeNull()
     expect(doc.layout.placed).toEqual([{ id: piece.id, frame: 'celeiro-animais_8', position: start, map: MAP_ID.farm }])
     settleBuilds(doc, doc.builds[0]!.readyAt)
-    doc.buildPlan = BUILD_ID.barn12
-    expect(confirmBuild(farm, BUILD_ID.barn12, start)).toBe(FARM_REFUSAL.spotTaken)
+    expect(confirmBuild(farm, BUILD_ID.barn12, null)).toBe(FARM_REFUSAL.spotTaken)
     expect(doc.wallet.reis).toBe(260000)
     expect(countOf(doc.inventory, 'barra-ouro')).toBe(5)
     expect(movePiece(farm, ref, clear)).toBeNull()
-    expect(confirmBuild(farm, BUILD_ID.barn12, clear)).toBeNull()
+    expect(confirmBuild(farm, BUILD_ID.barn12, null)).toBeNull()
     expect(doc.layout.placed).toEqual([
       { id: piece.id, frame: 'celeiro-animais_12', position: clear, map: MAP_ID.farm },
     ])
@@ -194,12 +185,8 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     addItem(doc.inventory, 'barra-cobre', 5)
     const first = BUILD_ID.coop4
     const next = BUILD_ID.coop8
-    expect(confirmBuild(farm, first, OPEN_SPOT)).toBe(FARM_REFUSAL.locked)
-    doc.buildPlan = first
-    expect(confirmBuild(farm, first, null)).toBeNull()
-    expect(doc.buildPlan).toBeNull()
+    expect(confirmBuild(farm, first, null)).toBe(FARM_REFUSAL.notMovable)
     expect(doc.wallet.reis).toBe(140000)
-    doc.buildPlan = first
     const blocked = pieceNamed(farm, 'casa-pedra').position
     expect(confirmBuild(farm, first, blocked)).toBe(FARM_REFUSAL.spotTaken)
     expect(doc.wallet.reis).toBe(140000)
@@ -217,9 +204,8 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     expect(groundOf(farm).isBlockedAt(coop.position.x, coop.position.y)).toBe(true)
     expect(movePiece(farm, { placed: coop.id }, at)).toBe(FARM_REFUSAL.workBusy)
     settleBuilds(doc, doc.builds[0]!.readyAt)
-    doc.buildPlan = next
     expect(buildCandidate(farm, next, coop.position).refusal).toBeNull()
-    expect(confirmBuild({ ...farm, occupants: [{ x: at.x + 2, y: at.y }] }, next, at)).toBe(FARM_REFUSAL.spotTaken)
+    expect(confirmBuild({ ...farm, occupants: [{ x: at.x + 2, y: at.y }] }, next, null)).toBe(FARM_REFUSAL.spotTaken)
     expect(doc.wallet.reis).toBe(80000)
     doc.layout.placed.push({
       ...coop,
@@ -227,26 +213,25 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
       frame: 'silo',
       position: { x: coop.position.x + 2, y: coop.position.y },
     })
-    expect(confirmBuild(farm, next, coop.position)).toBe(FARM_REFUSAL.spotTaken)
+    expect(confirmBuild(farm, next, null)).toBe(FARM_REFUSAL.spotTaken)
     expect(doc.wallet.reis).toBe(80000)
     expect(countOf(doc.inventory, 'barra-cobre')).toBe(5)
     doc.layout.placed.pop()
     expect(confirmBuild(farm, next, blocked)).toBe(FARM_REFUSAL.notMovable)
-    expect(confirmBuild(farm, next, coop.position)).toBeNull()
+    expect(confirmBuild(farm, next, null)).toBeNull()
     expect(doc.layout.placed).toEqual([{ ...coop, frame: 'galinheiro_8' }])
     expect(doc.wallet.reis).toBe(0)
     expect(doc.coop.size).toBe(4)
     settleBuilds(doc, doc.builds[0]!.readyAt)
     expect(doc.coop.size).toBe(8)
 
-    doc.buildPlan = BUILD_ID.coop12
     doc.progress.level = 31
     doc.wallet.reis = 120000
     addItem(doc.inventory, 'lenha', 100)
     addItem(doc.inventory, 'pedra', 80)
     addItem(doc.inventory, 'barra-prata', 5)
     // The larger coop no longer fits beside the greenhouse. Only a separate move can change its anchor.
-    expect(confirmBuild(farm, BUILD_ID.coop12, at)).toBe(FARM_REFUSAL.spotTaken)
+    expect(confirmBuild(farm, BUILD_ID.coop12, null)).toBe(FARM_REFUSAL.spotTaken)
     expect(doc.wallet.reis).toBe(120000)
     expect(countOf(doc.inventory, 'barra-prata')).toBe(5)
     const clear = snappedPosition(
@@ -255,7 +240,7 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
       farm.wilds.map,
     )
     expect(movePiece(farm, { placed: coop.id }, clear)).toBeNull()
-    expect(confirmBuild(farm, BUILD_ID.coop12, clear)).toBeNull()
+    expect(confirmBuild(farm, BUILD_ID.coop12, null)).toBeNull()
     expect(doc.layout.placed).toEqual([{ id: coop.id, position: clear, frame: 'galinheiro_12', map: MAP_ID.farm }])
     expect(doc.coop.size).toBe(8)
     settleBuilds(doc, doc.builds[0]!.readyAt)

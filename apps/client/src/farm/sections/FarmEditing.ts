@@ -4,7 +4,6 @@ import {
   canPlaceHere,
   isFenceItem,
   isMachineId,
-  plannedPrice,
   tileToWorld,
   vec2,
   type MachineId,
@@ -14,7 +13,7 @@ import Phaser from 'phaser'
 import { SOUND } from '../../constants/audio'
 import { FRIENDS_TEXT } from '../../constants/friends'
 import { SHOP_TEXT } from '../../constants/shop'
-import { BAG_FULL_NOTE, COIN_ICON, FEEL } from '../../constants/ui'
+import { BAG_FULL_NOTE } from '../../constants/ui'
 import { MovePiece } from '../../edit/MovePiece'
 import { onRoomMessage } from '../../net/onRoomMessage'
 import { sendIfOpen } from '../../net/sendIfOpen'
@@ -52,7 +51,6 @@ export class FarmEditing {
     session.on('refused', () => this.returning.clear())
     if (!session.canWork) return
     this.hearTheRoom()
-    this.payForPlans()
     this.mover = this.makeMover()
   }
 
@@ -137,26 +135,6 @@ export class FarmEditing {
     })
   }
 
-  /** What was planned at the carpentry is paid as it is set down: the coins fly to its place. */
-  private payForPlans(): void {
-    const { session, hud, feel, audio } = this.scene
-    session.on('answered', (command, outcome) => {
-      if (command.type !== 'construir' || !command.position || outcome.refusal) return
-      const cost = plannedPrice(command.what)
-      if (!cost) return
-      const from = hud.coinCentre()
-      const at = tileToWorld(command.position.x, command.position.y, vec2())
-      hud.showChange(-cost)
-      feel.flying.fly(
-        COIN_ICON,
-        from,
-        () => feel.space.toScreen(at),
-        FEEL.maxCoinsFlying,
-        () => audio.playInRow(SOUND.coin),
-      )
-    })
-  }
-
   private makeMover(): MovePiece {
     const { scene, farm } = this
     const { session, map, pieceImages: images, shadows, audio, toast, effects, pan, walker, player } = scene
@@ -186,7 +164,6 @@ export class FarmEditing {
       cancel: () => sendIfOpen(room, FARM_MSG.cancelEdit),
       liftGarden: (piece) => farm.gardens.lift(piece),
       landed: (piece) => farm.pieceMoved(map.pieces.indexOf(piece)),
-      workLanded: () => farm.works?.repairs.sync(),
     })
   }
 

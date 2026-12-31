@@ -3,12 +3,12 @@ import { test, expect } from '@playwright/test'
 import { signUp } from './online'
 import { openGame, cameraSettled, stillOnPage, tileOnPage, bubbleOf, PHONE_TAG, walkTo } from './game'
 
-for (const stage of ['built', 'plan', 'move'] as const)
+for (const stage of ['built', 'move'] as const)
   test('second garden ' + stage, { tag: PHONE_TAG }, async ({ page, isMobile }) => {
     const name = 'Sol' + Math.random().toString(36).slice(2, 8)
 
     await signUp(page, name, 'Sitio ' + name, 'campo')
-    const response = await page.request.post('/api/e2e/garden', { data: { stage: stage === 'move' ? 'built' : stage } })
+    const response = await page.request.post('/api/e2e/garden', { data: { stage: 'built' } })
     expect(response.status(), await response.text()).toBe(204)
     const tap = ({ x, y }: { x: number; y: number }) => (isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y))
     const player = () => page.evaluate(() => window.__ff2!.player())
@@ -16,12 +16,7 @@ for (const stage of ['built', 'plan', 'move'] as const)
     await cameraSettled(page)
     expect((await player()).garden).toEqual({ cols: 4, rows: 4 })
     const preview = () => page.evaluate(() => window.__ff2!.movePreview())
-    if (stage === 'plan') {
-      await expect.poll(preview).toMatchObject({ refusal: null })
-      await tap(await stillOnPage(page, async () => (await preview())!.ok))
-      await expect.poll(preview).toBeNull()
-      await expect.poll(player).toMatchObject({ reis: 1_140_000, secondGarden: { building: true, bica: 0 } })
-    } else if (stage === 'move') {
+    if (stage === 'move') {
       await tap(await tileOnPage(page, 27.5, 18.5))
       await tap(await stillOnPage(page, () => bubbleOf(page, 'till')))
       await expect.poll(() => page.evaluate(() => window.__ff2!.tile(27, 18)?.tilled)).toBe(true)

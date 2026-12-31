@@ -118,6 +118,9 @@ export interface WildHooks {
   bicaLevel?: () => number
 }
 
+/** What the wild things stand on: the farm being played, or a picture of it. */
+export type WildGround = Pick<FarmSession, 'store' | 'ground' | 'wilds'>
+
 /**
  * The farm's wild pieces on screen (weeds, small trees, stumps): each map piece image shows what stands there now,
  * from the owner's doc (or, for a visitor, the room). A felled tree shows its stump, cleared ground shows nothing,
@@ -138,7 +141,7 @@ export class FarmWilds {
 
   constructor(
     private readonly map: GameMap,
-    private readonly session: FarmSession,
+    private readonly session: WildGround,
     pieceImages: readonly Phaser.GameObjects.Image[],
     private readonly shadows: GroundShadows,
     private readonly source: WildSource,
@@ -159,7 +162,7 @@ export class FarmWilds {
   }
 
   /** On the owner's farm: what the predicted doc says, at the game's time. */
-  static fromDoc(session: FarmSession): WildSource {
+  static fromDoc(session: WildGround): WildSource {
     const { store, ground } = session
     return {
       stationSite: () => hasWeatherStationSite(repairsView(store.doc, store.now())),

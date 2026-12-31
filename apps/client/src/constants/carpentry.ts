@@ -89,7 +89,7 @@ export function revealOf(what: BuildWhat) {
 /** The Consertos tab and what a carpentry row says (#273). In-game text in pt-BR. */
 export const CARPENTRY_TEXT = {
   tab: 'Obras',
-  confirmOnFarm: 'CONFIRME NA FAZENDA',
+  choosePlace: 'ESCOLHA O LUGAR',
   construct: 'Construir',
   repair: 'Consertar',
   upgrade: 'Aumentar',

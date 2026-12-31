@@ -18,14 +18,14 @@ import {
 } from '@ff2/shared'
 import type { PlayerNotices } from '../social/PlayerNotices'
 import type { GameStore } from '../store/GameStore'
-import type { GateNews } from './GateNews'
+import type { FarmNews } from './FarmNews'
 import { isRecord } from './walking'
 
 export interface TrailStallsDeps {
   store: GameStore
   notices: PlayerNotices
   now: () => EpochMs
-  news: GateNews
+  news: FarmNews
   /** The farms with a gate on this trail. */
   farms: () => readonly { farm: string; ownerId: PlayerId }[]
   /** Where a farm's stall stands on this trail. */

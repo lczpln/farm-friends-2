@@ -17,6 +17,7 @@ import {
   readyWhen,
   type PlacedBuildId,
   type PlannedBuildId,
+  hasPlaceToChoose,
   isFirstStation,
 } from '@ff2/shared'
 import type { PlayerDoc, RepairId } from '@ff2/shared'
@@ -100,7 +101,7 @@ export function repairView(
   doc: PlayerDoc,
   now: () => number,
   order: (repair: RepairId, centre: BagPoint) => void,
-  plan?: (what: PlannedBuildId) => void,
+  plan?: (what: PlannedBuildId, centre: BagPoint) => void,
 ): BagView {
   const jobs = new Map<string, PlacedBuildId>()
   const buildings = () => {
@@ -177,9 +178,9 @@ export function repairView(
       if (!what) {
         const row = rowOf(entry)
         const lines = costs(row, now())
-        // Its place is still to be shown on the farm, where it is paid.
+        // Its place is chosen next, on a view of the farm.
         return row.state === 'orderable' && isFirstStation(doc, row.repair)
-          ? [...lines.slice(0, -1), [CARPENTRY_TEXT.confirmOnFarm]]
+          ? [...lines.slice(0, -1), [CARPENTRY_TEXT.choosePlace]]
           : lines
       }
       const { materials, reis } = PLACED_BUILDS[what]
@@ -202,7 +203,11 @@ export function repairView(
               { icon: DURATION_ICON },
               BUILD_HOURS[what] + ' h',
             ],
-        [what === BUILD_ID.secondGarden ? 'COM BICA QUEBRADA' : CARPENTRY_TEXT.confirmOnFarm],
+        ...(what === BUILD_ID.secondGarden
+          ? [['COM BICA QUEBRADA']]
+          : hasPlaceToChoose(what)
+            ? [[CARPENTRY_TEXT.choosePlace]]
+            : []),
       ]
     },
     actionOf: (entry) => {
@@ -210,14 +215,14 @@ export function repairView(
       if (!what) {
         const row = rowOf(entry)
         return action(row, (repair, at) =>
-          repair === REPAIR_ID.estacao && isFirstStation(doc, repair) ? plan?.(repair) : order(repair, at),
+          repair === REPAIR_ID.estacao && isFirstStation(doc, repair) ? plan?.(repair, at) : order(repair, at),
         )
       }
       const row = PLACED_BUILDS[what]
       if (doc.progress.level < row.nivel) return { label: SHOP_TEXT.level(row.nivel), locked: true, disabled: true }
       const job = doc.builds[0]
       if (job) return { label: job.what === what ? SHOP_TEXT.running : CARPENTRY_TEXT.busy, disabled: true }
-      return { label: row.from ? CARPENTRY_TEXT.upgrade : 'Construir', run: () => plan?.(what) }
+      return { label: row.from ? CARPENTRY_TEXT.upgrade : 'Construir', run: (_, at) => plan?.(what, at) }
     },
   }
 }

@@ -25,8 +25,8 @@ export const BUILD_FRAME = {
 }
 export type PlacedBuildId = keyof typeof PLACED_BUILDS
 /**
- * What the owner orders beside Tio and then shows him a place for on the farm, where it is paid: every placed building,
- * and the first weather station. The station is a repair with a piece on the map, so only its place is chosen.
+ * What the owner orders beside Tio and shows him a place for, on a view of the farm: every placed building, and the
+ * first weather station. The station is a repair with a piece on the map, so only its place is chosen.
  */
 export type PlannedBuildId = PlacedBuildId | typeof REPAIR_ID.estacao
 export const PREVIOUS_BUILD: Readonly<Partial<Record<PlacedBuildId, PlacedBuildId>>> = {

@@ -103,7 +103,7 @@ export interface PlayerDoc {
   builds: Build[]
   /** Finished sites awaiting their owner on the farm, oldest first. */
   buildDeliveries?: Build[]
-  /** Unpaid choice at the carpentry. The farm validates its site and price before starting the job. */
+  /** Unused since a work's place is chosen from the village, where it is paid; kept so older docs need no upgrade. */
   buildPlan: PlannedBuildId | null
   /** Permanent recipes learned from Dona Cida. A finished craft stays on the bench until collected. */
   recipes: MachineId[]

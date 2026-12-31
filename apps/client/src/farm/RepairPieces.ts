@@ -1,16 +1,15 @@
 import { BicaFlow } from './BicaFlow'
 import type { HouseWork } from './HouseWork'
 import { repairScaffold } from './repairFinish'
+import { repairLook, wearRepair } from './repairLook'
 import type { WorkSite } from './WorkSite'
 import {
   SECOND_BICA_ID,
   REPAIR_ID,
   type GardenId,
-  ESTUFA_SIDES,
   hasWeatherStationSite,
   REPAIR_FRAMES,
   REPAIR_NAME,
-  repairFrame,
   repairOfFrame,
   type GameMap,
   type MapPiece,
@@ -42,8 +41,6 @@ export interface RepairPiecesParts {
   shadows: GroundShadows
   /** The farm's repairs now: the owner's doc, or the room's view for a visitor. */
   view: () => RepairsView
-  /** The owner still has a new work in hand: nothing of its site shows before it lands. */
-  inHand: () => boolean
   /** A piece joins the things one taps under its repair's own target. */
   tappable: (piece: MapPiece, image: Phaser.GameObjects.Image, target: string) => void
   /** The ground blocks again (a mended bridge opens its deck). */
@@ -166,15 +163,13 @@ export class RepairPieces {
 
   /** Draws each piece at the farm's level when a level changed; a change after the first look blocks the ground again. */
   sync(): void {
-    if (this.parts.inHand()) return
     this.parts.site?.sync(this.pieces)
     const { levels, working } = this.parts.view()
     const active = this.site?.repairInProgress
     this.parts.house.sync(active?.repair === REPAIR_ID.casa)
-    const side = ESTUFA_SIDES[(levels.estufa ?? 0) - 1]
-    const planted = side ? this.parts.estufaCount() : 0
-    const glass = side && planted ? (planted >= side * side ? 'estufa_cheia' : 'estufa_brotos') : undefined
-    const expanding = side && working === 'estufa'
+    const planted = levels.estufa ? this.parts.estufaCount() : 0
+    const glass = repairLook(REPAIR_ID.estufa, levels.estufa ?? 0, planted)
+    const expanding = !!levels.estufa && working === REPAIR_ID.estufa
     const secondLevel = this.parts.secondLevel()
     const key = JSON.stringify([secondLevel, levels, active, glass, expanding])
     if (key === this.shownLevels) return
@@ -207,22 +202,7 @@ export class RepairPieces {
           .setAlpha(0.55)
           .setCrop(0, 0, scaffold.width, Math.floor(scaffold.height / 3))
       }
-      if (repair === 'estacao') {
-        if (level === 0) {
-          image.setVisible(false)
-          this.parts.shadows.replace(piece.id, null)
-          continue
-        }
-        if (!image.visible) {
-          image.setVisible(true)
-          if (atlas)
-            this.parts.shadows.replace(piece.id, shadowStampOf(atlas, pieceNameOf(image), piece, image.x, image.y))
-        }
-      }
-      const frame = repair === 'estufa' && level > 0 && glass ? glass : repairFrame(repair, level)
-      if (!frame || frame === pieceNameOf(image)) continue
-      image.setFrame(frame).setName(frame)
-      if (atlas) this.parts.shadows.replace(piece.id, shadowStampOf(atlas, frame, piece, image.x, image.y))
+      wearRepair(image, piece, repairLook(repair, level, planted), this.parts.shadows)
     }
     const blockers = JSON.stringify([levels, secondLevel, hasWeatherStationSite({ levels, working })])
     if (!first && this.previousLevels !== blockers) this.parts.reblock()

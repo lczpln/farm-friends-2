@@ -5,16 +5,18 @@ import type { XpGain } from '../commands/runFarmCommand'
 import type { PlaceRefusal } from '../commands/placeRules'
 import type { DonationAmount } from '../constants/donation'
 import type { DecorationId, DecorationRefusal } from '../decoration'
+import type { PlannedBuildId } from '../constants/construction'
 import type { RepairId } from '../constants/repairs'
 import type { ForgeTool } from '../constants/tools'
 import type { FarmRefusal } from '../farming/plots'
+import type { Vec2 } from '../iso/vector'
 import type { MapId } from '../maps/mapIds'
 import type { FORGE_LINES } from '../mine/forgeEcho'
 import type { AnimalKind, AnimalRefusal, HenRefusal } from '../village/stall'
 import type { ItemStack, PlayerDoc } from '../player/PlayerDoc'
 import type { OrderRefusal } from '../village/orders'
 import type { ForgeRefusal } from '../village/forge'
-import type { RepairRefusal } from '../repairs/repairs'
+import type { REPAIR_REFUSAL, RepairRefusal } from '../repairs/repairs'
 import type { SmeltPlace, SmeltRefusal } from '../village/smelt'
 
 /**
@@ -151,11 +153,13 @@ export const VILLAGE_MSG = {
   /** server -> client: the doc after the purchase, or why it was refused. */
   decorationResult: 'decoration-result',
   /** client -> server: order a repair's next level from Tio Cedinho at the carpentry, by day beside him (#273, #446). */
-  planBuild: 'plan-build',
-  buildPlan: 'build-plan',
   orderRepair: 'order-repair',
   /** server -> client: the doc after the order (paid, his job started) and his line, or why not. */
   repairResult: 'repair-result',
+  /** client -> server: order a work that takes a place on the farm, shown to Tio from the village (Lucas 2026-12-31). */
+  orderBuild: 'order-build',
+  /** server -> client: as `repairResult`. */
+  buildResult: 'build-result',
 } as const
 
 export interface NpcTalkRequest {
@@ -353,9 +357,20 @@ export interface DecorationResultReply extends BuyDecorationRequest {
   refusal?: DecorationRefusal
 }
 
-export interface BuildPlanReply {
+export interface OrderBuildRequest {
+  what: PlannedBuildId
+  /** Where on the farm (tiles); null for a coop or a barn made bigger where it stands. */
+  position: Vec2 | null
+}
+
+export interface BuildResultReply {
+  what: PlannedBuildId
   doc: PlayerDoc
-  accepted: boolean
+  serverTime: number
+  /** Taken: the index of Tio's line for a job taken (CARPENTRY_LINES.taken), drawn with the server's dice. */
+  line?: number
+  /** Not taken: why, `away` when the player is not beside Tio by day. */
+  refusal?: FarmRefusal | typeof REPAIR_REFUSAL.away
 }
 
 export interface OrderRepairRequest {

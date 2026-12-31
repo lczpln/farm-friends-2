@@ -41,3 +41,11 @@ export const MOVE_REASON: Record<PlacementRefusal, string> = {
 export const GATE_FULL_NOTICE = 'A porteira já está enfeitada'
 /** The nest nobody buys: the bird chose this gate. */
 export const NEST_NOTICE = 'Um joão-de-barro fez ninho na porteira!'
+/** The place of a new work, chosen on the farm from beside Tio Cedinho (Lucas 2026-12-31). */
+export const PLACE_WORK = {
+  notice: 'Arraste pra onde quiser',
+  /** Nowhere on the farm has room for it as it is. */
+  noRoom: 'Não cabe em lugar nenhum. Tire umas árvores ou pedras antes',
+  /** How long the new work site is seen before the view goes back to the village. */
+  seenMs: 500,
+} as const

@@ -8,7 +8,6 @@ import { grindCorn, collectFlour } from './monjolo'
 import { craftMachine, collectMachine } from './machines'
 import { orderRepair, repairLevelOf, REPAIR_REFUSAL } from '../repairs/repairs'
 import { canExtendBica } from '../layout/placement'
-import { confirmBuild } from '../layout/construction'
 import { settleEnergy } from '../energy/energy'
 import { equipFishingGear } from '../fishing/gear'
 import type { GardenStep } from '../farming/garden'
@@ -324,8 +323,6 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
         return outcome(FARM_REFUSAL.notEnoughItems)
       return outcome(FARM_REFUSAL.locked)
     }
-    case FARM_COMMAND.construir:
-      return outcome(confirmBuild(ctx, command.what, command.position))
     case FARM_COMMAND.colocar:
       return outcome(placeDecoration(ctx, command.decoration, command.position))
     case FARM_COMMAND.guardar:

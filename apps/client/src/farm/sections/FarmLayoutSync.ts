@@ -17,7 +17,6 @@ export class FarmLayoutSync {
   private siteLayout: string | undefined
   private siteJob: string | undefined
   private hadCompany: boolean
-  private isPlanOffered = false
 
   constructor(
     private readonly scene: FarmMap,
@@ -47,7 +46,6 @@ export class FarmLayoutSync {
   private followOwner(state: FarmRoomState): void {
     const { farm } = this
     const { session, bag } = this.scene
-    this.offerPlan()
     const company = hasCompany(this.scene)
     if (this.hadCompany !== company) {
       this.hadCompany = company
@@ -59,17 +57,6 @@ export class FarmLayoutSync {
     this.lay(parseFarmLayout(state.layout))
     farm.works?.repairs.relocate()
     if (farm.interior?.inside) farm.interior.syncPlaced()
-  }
-
-  /** What was planned at the carpentry is in hand as its owner comes home. */
-  private offerPlan(): void {
-    const { scene, farm } = this
-    const { session } = scene
-    const plan = session.store.doc.buildPlan
-    if (this.isPlanOffered || !plan || !scene.hasArrived || farm.isStopped) return
-    if (farm.interior?.inside || session.pendingCommands) return
-    this.isPlanOffered = true
-    farm.editing.mover?.build(plan)
   }
 
   /** Nothing moves with a friend about, nor a machine at work. */

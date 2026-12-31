@@ -33,7 +33,7 @@ import { isRecord, nearestFreeSpot } from './walking'
 import type { WorldMaps } from './worldMaps'
 import { TrailGateAccess } from './TrailGateAccess'
 import type { FarmWorlds } from './farmWorld'
-import type { GateNews } from './GateNews'
+import type { FarmNews } from './FarmNews'
 import { TrailGateDecorations } from './TrailGateDecorations'
 import { TrailStalls } from './TrailStalls'
 import { TrailRoomState } from './TrailRoomState'
@@ -44,7 +44,7 @@ export interface TrailRoomDeps extends MapRoomDeps {
   /** The farm maps: what is tied to a gate is kept by its place on its farm. */
   worlds: FarmWorlds
   /** Shared by every room of the server. */
-  gateNews: GateNews
+  gateNews: FarmNews
   buildTrailMap: TrailMapBuilder
   /** The world sky (#300): each biome stretch has its own. */
   weather?: SkySource

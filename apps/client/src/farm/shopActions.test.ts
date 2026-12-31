@@ -251,7 +251,7 @@ describe('the shared shop receipt', () => {
       expect(view.nameOf?.(entry)).toBe('Celeiro · ' + next + ' animais')
       expect(view.dealOf?.(entry)).toMatchObject({ unit: price })
       view.actionOf?.(entry)?.run?.(1, cell)
-      expect(plan).toHaveBeenLastCalledWith('barn-' + next)
+      expect(plan).toHaveBeenLastCalledWith('barn-' + next, cell)
       expect(doc.wallet.reis).toBe(price)
     }
     doc.barn.size = 12

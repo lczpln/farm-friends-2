@@ -207,7 +207,6 @@ export function checkPlace(
         ? null
         : PLACE_REFUSAL.tooFar
     }
-    case FARM_COMMAND.construir:
     case FARM_COMMAND.colocar:
     case FARM_COMMAND.guardar:
     case FARM_COMMAND.cercar:

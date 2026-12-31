@@ -1,12 +1,7 @@
 import type { Room } from '@colyseus/sdk'
 import {
   shopPriceFor,
-  BUILD_ID,
-  isBarnBuildId,
   CARPENTRY_LINES,
-  type BuildPlanReply,
-  checkPlannedBuild,
-  FARM_REFUSAL,
   houseTierOf,
   KITCHEN_TIER,
   MINUTE_MS,
@@ -43,6 +38,7 @@ import { decorationView } from './DecorationGrid'
 import { houseView, repairView, COST_ICON, type CostKind } from './CarpentrySheet'
 import { HouseModel } from './HouseModel'
 import type { NpcTalk } from './NpcTalk'
+import { WorkOrder } from './WorkOrder'
 
 export interface TioCarpentryParts {
   scene: Phaser.Scene
@@ -55,6 +51,9 @@ export interface TioCarpentryParts {
   talk: NpcTalk
   /** The réis pill's coin on the screen: paid coins leave from there. */
   coinsOnScreen: () => ScreenPoint
+  /** His head on the screen: what is paid with no sheet open goes into his hands. */
+  tioOnScreen: () => ScreenPoint
+  isConnectionDown: () => boolean
   /** The view glides so Tio stands above the sheet... */
   frameTio: () => void
   /** ...and back to the farmer when it closes for good. */
@@ -77,6 +76,7 @@ export class TioCarpentry {
   private readonly views: readonly BagView[]
   private orderFrom?: ScreenPoint
   private readonly notice: PaperNote
+  private readonly workOrder: WorkOrder
   private purchaseFrom?: ScreenPoint
   private minute?: number
   private busy = false
@@ -89,20 +89,15 @@ export class TioCarpentry {
     this.notice = new PaperNote(scene, false, UI_DEPTH + BAG_LAYER.flyingIcon)
     const now = () => store.now()
     const order = (repair: RepairId, at: ScreenPoint) => this.order(repair, at)
-    this.works = repairView(store.doc, now, order, (what) => {
-      if (this.busy) return
-      const issue = checkPlannedBuild(store.doc, what)
-      if (issue) {
-        parts.audio.play(SOUND.denied)
-        this.notice.show(
-          issue === FARM_REFUSAL.notEnoughMoney ? 'Faltam réis' : 'Faltam materiais',
-          issue === FARM_REFUSAL.notEnoughMoney ? 'moeda' : 'lenha',
-          bag.buttonCentre(),
-          BAG_FULL_NOTE.holdMs,
-        )
-        return
-      }
-      this.busy = sendIfOpen(room, VILLAGE_MSG.planBuild, { what })
+    this.workOrder = new WorkOrder({
+      ...parts,
+      notice: this.notice,
+      closeSheet: () => this.close(),
+      keepTio: () => (this.isTakingJob = true),
+      takeJob: (paid, target, line) => this.takeJob(paid, target ?? parts.tioOnScreen(), line),
+    })
+    this.works = repairView(store.doc, now, order, (what, at) => {
+      if (!this.busy) this.workOrder.start(what, at)
     })
     this.model = new HouseModel(scene, parts.audio, () => houseTierOf(store.doc) >= KITCHEN_TIER)
     this.house = houseView(store.doc, now, this.model, order)
@@ -113,32 +108,6 @@ export class TioCarpentry {
     }
     scene.events.on(Phaser.Scenes.Events.UPDATE, watch)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, watch))
-    onRoomMessage<BuildPlanReply>(room, VILLAGE_MSG.buildPlan, (reply) => {
-      this.busy = false
-      Object.assign(store.doc, reply.doc)
-      store.changed()
-      this.close()
-      parts.talk.say(
-        'cedinho',
-        !reply.accepted
-          ? 'Passe aqui na carpintaria pra gente acertar a obra.'
-          : reply.doc.buildPlan === REPAIR_ID.estacao
-            ? 'Mostra pro tio onde você quer a estação do tempo.'
-            : reply.doc.buildPlan === BUILD_ID.secondGarden
-              ? 'Mostra pro tio onde você quer a segunda horta.'
-              : reply.doc.buildPlan === BUILD_ID.workbench
-                ? 'Mostra pro tio onde você quer a bancada.'
-                : isBarnBuildId(reply.doc.buildPlan)
-                  ? reply.doc.buildPlan === BUILD_ID.barn4
-                    ? 'Mostra pro tio onde você quer o celeiro.'
-                    : 'Confirma lá na fazenda que o tio aumenta o celeiro.'
-                  : reply.doc.buildPlan === BUILD_ID.coop4
-                    ? 'Mostra pro tio onde você quer o galinheiro.'
-                    : reply.doc.buildPlan === BUILD_ID.silo
-                      ? 'Mostra pro tio onde você quer o silo.'
-                      : 'Confirma lá na fazenda que o tio aumenta o galinheiro.',
-      )
-    })
     onRoomMessage<DecorationResultReply>(room, VILLAGE_MSG.decorationResult, (reply) => this.onPurchase(reply))
     onRoomMessage<RepairResultReply>(room, VILLAGE_MSG.repairResult, (reply) => this.onResult(reply))
   }
@@ -146,6 +115,20 @@ export class TioCarpentry {
   /** Whether Tio, on this player's job by now, is still in the village to be seen off. */
   get keepsTio(): boolean {
     return this.isTakingJob
+  }
+
+  /** The owner is choosing a place on the farm: the village waits. */
+  get isShowingFarm(): boolean {
+    return this.workOrder.isShowingFarm
+  }
+
+  /** Scripted checks: the work in hand over the farm. */
+  get placePreview() {
+    return this.workOrder.preview
+  }
+
+  update(): void {
+    this.workOrder.update()
   }
 
   plankCentre(repair: RepairId): ScreenPoint | undefined {
@@ -181,7 +164,7 @@ export class TioCarpentry {
   }
 
   private buy(id: DecorationId, qty: number, from: ScreenPoint): void {
-    if (this.busy) return
+    if (this.busy || this.workOrder.isBusy) return
     this.purchaseFrom = from
     this.busy = sendIfOpen(this.parts.room, VILLAGE_MSG.buyDecoration, { id, qty } satisfies BuyDecorationRequest)
     if (this.busy) this.parts.bag.awaitTrade()
@@ -234,7 +217,7 @@ export class TioCarpentry {
   }
 
   private order(repair: RepairId, cell: ScreenPoint): void {
-    if (this.busy) return
+    if (this.busy || this.workOrder.isBusy) return
     this.orderFrom = cell
     this.busy = sendIfOpen(this.parts.room, VILLAGE_MSG.orderRepair, { repair } satisfies OrderRepairRequest)
     if (this.busy) this.parts.bag.awaitTrade()
@@ -262,28 +245,26 @@ export class TioCarpentry {
     this.isTakingJob = true
     Object.assign(store.doc, reply.doc)
     store.changed()
-    this.parts.hud.showChange(-(paid?.reis ?? 0))
-    this.payInto(
-      {
-        reis: paid?.reis ?? 0,
-        wood: paid?.wood ?? 0,
-        stone: paid?.stone ?? 0,
-        bars: paid?.copperBars ?? 0,
-      },
-      target,
-      () => {
-        this.parts.scene.time.delayedCall(CARPENTRY_FEEL.closeAfterMs, () => {
-          this.close()
-          audio.play(SOUND.buy)
-          const line = CARPENTRY_LINES.taken[reply.line ?? 0] ?? CARPENTRY_LINES.taken[0]!
-          // Once the sheet has dropped out: his words never lie over it.
-          this.parts.scene.time.delayedCall(WOOD_SHEET.motion.closeMs, () => {
-            if (talk.isOpen) this.seeOff()
-            else talk.say('cedinho', line, () => this.seeOff())
-          })
+    const { reis = 0, wood = 0, stone = 0, copperBars: bars = 0 } = paid ?? {}
+    this.takeJob({ reis, wood, stone, bars }, target, reply.line)
+  }
+
+  /** Every job is taken the same way: the pay flies, the sheet closes if one is open, he says his line and sets off. */
+  private takeJob(paid: Record<CostKind, number>, target?: ScreenPoint, drawn = 0): void {
+    const { scene, audio, talk, hud } = this.parts
+    if (paid.reis) hud.showChange(-paid.reis)
+    this.payInto(paid, target, () => {
+      scene.time.delayedCall(CARPENTRY_FEEL.closeAfterMs, () => {
+        this.close()
+        audio.play(SOUND.buy)
+        const line = CARPENTRY_LINES.taken[drawn] ?? CARPENTRY_LINES.taken[0]!
+        // Once the sheet has dropped out: his words never lie over it.
+        scene.time.delayedCall(WOOD_SHEET.motion.closeMs, () => {
+          if (talk.isOpen) this.seeOff()
+          else talk.say('cedinho', line, () => this.seeOff())
         })
-      },
-    )
+      })
+    })
   }
 
   private seeOff(): void {

@@ -7,9 +7,9 @@ import type { Player } from '../entities/Player'
 import type { KeyboardDirection } from '../input/KeyboardDirection'
 import { tapsOnly } from '../input/tapsOnly'
 import { keepScreensFixed } from '../view/keepScreensFixed'
-import { clampZoom, farZoomAt, pivotShift } from '../view/worldZoom'
 import { prefersReducedMotion } from '../ui/kit/feel'
-import { PixelCamera, type ViewStretch } from '../view/PixelCamera'
+import { MapCamera } from '../view/MapCamera'
+import type { ViewStretch } from '../view/PixelCamera'
 
 export function createWalkTarget(scene: Phaser.Scene, depth: number = DEPTH.groundMarkers) {
   return scene.add.image(0, 0, WALK_TARGET_KEY).setDepth(depth).setVisible(false)
@@ -26,16 +26,14 @@ export interface WalkPlace extends UsePlace {
   isCell?: boolean
 }
 
-const preferences = new WeakMap<Phaser.Game, number>()
-
 /**
  * Moves the player on a map, the same way in every scene: walk orders along a path around obstacles (with the
  * target marker), keyboard walking, an action run on arrival, and the camera following the player again whenever
- * they walk (a pan stops it). The camera stays on whole art pixels (`PixelCamera`).
+ * they walk (a pan stops it). The camera stays on whole art pixels (`MapCamera`).
  */
 export class WorldWalker {
   private readonly walkTarget: Phaser.GameObjects.Image
-  private readonly view: PixelCamera
+  private readonly view: MapCamera
   private onArrival: (() => void) | undefined
   private readonly keyDirection = vec2()
   private room: ViewStretch | undefined
@@ -50,8 +48,7 @@ export class WorldWalker {
   ) {
     keepScreensFixed(scene)
     tapsOnly(scene)
-    this.applyZoom()
-    this.view = new PixelCamera(scene.cameras.main)
+    this.view = new MapCamera(scene, { grid: () => this.collision, scale: () => player.areaScale })
     this.walkTarget = createWalkTarget(scene)
   }
 
@@ -59,17 +56,12 @@ export class WorldWalker {
     this.player.areaScale = scale
     this.player.sprite.setScale(scale)
     this.walkTarget.setScale(scale)
-    this.applyZoom()
+    this.view.fitZoom()
   }
 
   /** The farthest the view may go from the map on show. */
   get farZoom(): number {
-    return farZoomAt(this.player.areaScale)
-  }
-
-  /** The zoom they chose, as far as the map on show allows; the choice itself is kept for the next one. */
-  private applyZoom(): void {
-    this.scene.cameras.main.setZoom(clampZoom(preferences.get(this.scene.game) ?? 1, this.farZoom))
+    return this.view.farZoom
   }
 
   changeArea(grid: CollisionGrid, depth: number) {
@@ -222,13 +214,13 @@ export class WorldWalker {
   }
 
   /** The view glides to a world point and stays there (a trade framing its NPC) until a walk or a recentre. */
-  lookAt(x: number, y: number, ms = CAMERA_RECENTRE_MS): void {
-    this.view.glideTo({ x, y }, ms)
+  lookAt(x: number, y: number, ms?: number): void {
+    this.view.lookAt(x, y, ms)
   }
 
   /** The view is on a world point at once (behind a dark screen), and stays there until a recentre. */
   cutTo(x: number, y: number): void {
-    this.view.follow({ x, y })
+    this.view.cutTo(x, y)
   }
 
   /** The view comes close to a world point, for a small scene worth seeing well, until `stepBack`. */
@@ -246,7 +238,7 @@ export class WorldWalker {
   /** Back on the player from as far as they had chosen, at once (behind a dark screen). */
   stepBack(): void {
     this.view.frameRoom(this.room)
-    this.applyZoom()
+    this.view.fitZoom()
     this.snapCamera()
   }
 
@@ -265,7 +257,7 @@ export class WorldWalker {
 
   /** A drag of this many art pixels moves the view (the world slides with the finger). */
   panBy(dx: number, dy: number): void {
-    this.view.panBy(dx, dy, this.collision, this.player.areaScale)
+    this.view.dragBy(dx, dy)
   }
 
   /** Where the view rests in the room on show while it follows the player (`farm/roomView`); none outdoors. */
@@ -276,19 +268,7 @@ export class WorldWalker {
 
   /** Move from one screen-space pivot to another, accounting for zoom before and after the gesture. */
   frame(fromX: number, fromY: number, x: number, y: number, ratio: number) {
-    const camera = this.scene.cameras.main
-    const before = camera.zoom
-    const zoom = clampZoom(before * ratio, this.farZoom)
-    if (zoom === before && x === fromX && y === fromY) return
-    this.stopFollowing()
-    if (zoom !== before) {
-      camera.setZoom(zoom)
-      preferences.set(this.scene.game, zoom)
-    }
-    this.panBy(
-      pivotShift(fromX, x, camera.width / 2, before, zoom),
-      pivotShift(fromY, y, camera.height / 2, before, zoom),
-    )
+    this.view.frame(fromX, fromY, x, y, ratio)
   }
 
   get position(): Vec2 {
