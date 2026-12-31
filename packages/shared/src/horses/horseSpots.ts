@@ -12,8 +12,9 @@ import { vec2, type Vec2 } from '../iso/vector'
 import { isLineClear } from '../pathfinding/findPath'
 import { nearestWalkable } from '../pathfinding/reachable'
 
-/** The ground a horse may wait on. Client and server ask with the same one, so both find the same spot. */
+/** The ground a horse may tread and wait on. Client and server ask with the same one, so both find the same spot. */
 export interface HorseGround {
+  /** What blocks a horse: on some maps feet go further than it does (the river's stepping stones). */
   grid: CollisionGrid
   /** The fenced gardens: a horse is ridden through one, but never left in it. */
   gardens?: readonly FenceLines[]
@@ -54,11 +55,44 @@ export function canHorseWait({ grid, gardens = [], others = [] }: HorseGround, {
   return !others.some((other) => Math.hypot(other.x - x, other.y - y) < HORSES_APART_TILES)
 }
 
-/** The spot itself, or the first one a horse finds walking off from it; the spot again when there is none near. */
+/**
+ * The spot itself, or the first one a horse finds walking off from it; the spot again when there is none near. From
+ * where no horse treads, the nearest ground where one may wait.
+ */
 export function nearestHorseSpot(ground: HorseGround, from: Vec2): Vec2 {
   if (canHorseWait(ground, from)) return vec2(from.x, from.y)
-  const found = nearestWalkable(ground.grid, from, HORSE_WALK_OFF_TILES, (at) => canHorseWait(ground, at))
+  const found = ground.grid.isBlockedAt(from.x, from.y)
+    ? nearestGround(ground, from)
+    : nearestWalkable(ground.grid, from, HORSE_WALK_OFF_TILES, (at) => canHorseWait(ground, at))
   return found ?? vec2(from.x, from.y)
+}
+
+function nearestGround(ground: HorseGround, from: Vec2): Vec2 | undefined {
+  const { grid } = ground
+  let nearest: Vec2 | undefined
+  let nearestTiles = Infinity
+  for (let row = 0; row < grid.rows; row++) {
+    for (let column = 0; column < grid.columns; column++) {
+      const at = vec2(grid.cellCentre(column), grid.cellCentre(row))
+      const tiles = Math.hypot(at.x - from.x, at.y - from.y)
+      if (tiles >= nearestTiles || !canHorseWait(ground, at)) continue
+      nearest = at
+      nearestTiles = tiles
+    }
+  }
+  return nearest
+}
+
+/** Whether a horse here would step on ground that only feet may tread. `feet`: what blocks who walks. */
+export function isOnlyForFeet({ grid }: HorseGround, feet: CollisionGrid, { x, y }: Vec2): boolean {
+  if (feet === grid) return false
+  const r = HORSE_HALF_SIZE_TILES
+  for (let row = grid.cellOf(y - r); row <= grid.cellOf(y + r); row++) {
+    for (let column = grid.cellOf(x - r); column <= grid.cellOf(x + r); column++) {
+      if (grid.isCellBlocked(column, row) && !feet.isCellBlocked(column, row)) return true
+    }
+  }
+  return false
 }
 
 /** Where a called horse comes to a halt: before whoever called it, else on another side of them, else the nearest place. */

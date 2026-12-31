@@ -75,3 +75,8 @@ function isMove(value: unknown): value is MoveMessage {
     typeof value.moving === 'boolean'
   )
 }
+
+/** The number a client gives a command or a blow, counted from 1. */
+export function isSeq(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0
+}

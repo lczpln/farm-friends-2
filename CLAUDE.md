@@ -180,9 +180,9 @@ it was drawn by the same artist as that house.
   Each lit bulb needs its own pool in `PIECE_LIGHTS`, or the night darkens it. `farm/GateConfetti` greets who comes by the Carnaval mask.
   What stands on the gate's outer post (`GateLook.onPost`) has drawings of its own for the right side (`direita...`): ask `gateFrame`, never build the name.
   Its icon is drawn from the front, never the leaning piece shrunk, so the ten read as one set (critic).
-- Rare gate decorations (Lucas 2026-12-29, shared `constants/rares.ts`, PlayerDoc v46): nobody sells them (`Decoration.isRare`, so Tio's shop, his level-up
+- Rare gate decorations (Lucas 2026-12-29, shared `constants/rares.ts`, PlayerDoc v46): no shop has them (`Decoration.isRare`, so Tio's shop, his level-up
   badge and the wiki's catalogue leave them out: `isMadeByCedinho`). At most `RARE_MOST` of each, wherever they are: every way of getting one
-  asks `mayHaveAnother`, which counts the Bolsa, the Baú, the gate, what is on order and the mailbox. How each comes:
+  asks `mayHaveAnother`, which counts the Bolsa, the Baú, the gate, Danilo's box, what is on order and the mailbox. How each comes:
   - Fishing (sino, carranca): everything a landed fish brings besides itself is one line in `CATCH_PRIZES` (`fishing/catchPrizes.ts`), for
     any prize, never a rule of its own (Lucas: one system). The server's last roll of the cast draws it (`CastLine.prize`), it is lost
     with the fish, goes over the Bolsa's limit when the fish took the last slot, and shows after the fish (`FishingSpot.showPrize`).
@@ -390,7 +390,7 @@ it was drawn by the same artist as that house.
   copy (up to `PLAYER_GROUP_MAX`, seat `RIVER_ROOM_JOIN_PATH`, open all hours, no NPCs): only visitor commands
   (`cast`/`reel`) on the player's own doc at spot `estrada` (`FarmContext.spot`, read first by `fishingSpotOf`),
   under one sky for everyone, the world's at `RIVER_POINT` (a stream cell level with the village, Lucas 2026-12-24): its
-  rain brings the bite sooner and is drawn and heard there as in the village. Client `scenes/RiverScene` + `net/RiverSession`. Dev:
+  rain brings the bite sooner and is drawn and heard there as in the village. Client `scenes/RiverScene` + `net/RiverSession` (the Brejo and the clinic, `scenes/TideScene`, are maps of their own). Dev:
   `?consertos=ponte:1` (`startAs.repairs`). The Morro crosses its stream on another, whole bridge: `ponte_inteira`
   (art/models/ponte-inteira.py, in `FLAT_PIECES`), never the farm's `ponte_restaurada`.
 - Others fishing (Lucas 2026-12-26), on every map with fishing water: a line out lies in `FarmerState.cast` (shared `CastView`: float, cast and
@@ -401,7 +401,7 @@ it was drawn by the same artist as that house.
 - Ana's weekly championship (#930, Lucas 2026-12-30): rules in shared `fishing/championship.ts`, one world doc (`campeonato-pesca`) that only the server's
   `social/FishingChampionship` writes. Every Monday 0h Brasília it ends the week and draws a fish among all that bite today (`CHAMPIONSHIP_FISH`); it waits
   for the first bridge mended on the server. A landed fish counts by itself, on every map: a new place to fish calls `countCatch` as the others do. Ties all
-  win; a week may have no winner. The prize is one decoration, `CHAMPIONSHIP_TROPHY`, never sold nor given, one per win and no most, only in the winner's
+  win; a week may have no winner. The prize is one decoration, `CHAMPIONSHIP_TROPHY`, sold only to Danilo (Selling decorations), never given, one per win and no most, only in the winner's
   letter; never a number or words on it (Lucas). Ana's bubble for it wears no caption and opens `village/ChampionshipSheet` (Lucas).
   A fish's size is said with one decimal everywhere (`cmWords`: 14,7 cm; a whole one shows none, 15 cm): never format a size by hand.
 - The rod between casts (Lucas 2026-12-30: one system wherever one fishes, "centralizada, para não ser esquecida"): `fishing/RodInHand`. It
@@ -417,7 +417,8 @@ it was drawn by the same artist as that house.
   room gets it all from `MapRoom` (`HORSE_MSG`, `openHorses`, `rooms/RoomHorses`; `ParkedHorses` keeps every copy of a map in step): getting off
   finds the horse a place off gardens and other horses (`horseSpots.ts`), and a door it may not pass leaves it outside by itself. What is
   done on foot (`isDoneOnFoot`: field, tools, fishing) is refused with `on-horse`; the client gets off before it asks (`SceneHorses.onFoot`,
-  `offSaddle`), never with a message. Speed is always `moveSpeedOn(riding)`, on the client and in the server's `StepBudget`. Dev: `?cavalo=ponei`.
+  `offSaddle`), never with a message. Within a map a horse treads only the ground it may wait on (`horseGround`, the scene's `ground`): where feet go further
+  (the river's stepping stones) the rider gets off by themselves and their walk goes on, with nothing to add on a new map but that ground. Speed is always `moveSpeedOn(riding)`, on the client and in the server's `StepBudget`. Dev: `?cavalo=ponei`.
   Client `horses/`: every map a horse may enter makes a `SceneHorses`. Horses are characters with 8 directions; a rider sits by the points `sela` and
   `assento`, and what passes in front of them is the cycles `<cycle>-frente` (atelier can't split one drawing in two depths).
   Everybody sees a waiting horse, its owner playing or not, and whose it is (`HorseView.owner`): `HorseNames` shows one's own and the nearest of the
@@ -601,10 +602,31 @@ it was drawn by the same artist as that house.
   cells; the farmer works marked cells nearest first (`work/WorkQueue.ts`, rules in shared `farming/soil.ts`); marks are
   inset pixel diamonds (`work/WorkMarks.ts`) that never merge, pulse while waiting and swell when done. Still
   M2 (spec in the interface doc): plant with its arc of seeds, energy cost over the finger, double tap to harvest.
-- Chores, the queue of what he is told on the farm, a friend's too (thefts), in the mine and on the Morro (Lucas 2026-12-25;
+- Maps never differ in behaviour (Lucas 2026-12-30: "os mapas não devem mudar comportamento entre si"): what one does on two maps
+  goes through one shared component, never a map's own copy, and a test that reads the sources fails when a map leaves it out
+  (`chores/everyMapQueue.test.ts`, `fishing/everyFishingMap.test.ts`). Something new that every map must have comes with such a test.
+- The base of every map (Lucas 2026-12-30: "isso é base do game"): a map's scene extends client `scenes/base/MapScene`, never
+  `Phaser.Scene` (`scenes/base/everyMap.test.ts` fails), and its room extends server `rooms/MapRoom` (`rooms/everyRoom.test.ts`). They set up
+  all that the game has everywhere: seat, loading hen and reconnecting, HUD, Bolsa, meals, rod and bait, gifts, friends, voice, the queue
+  ("Catar" too), reactions, horses (`canHorseEnter`), fishing (a map with water), pins, names, steps, light, and ONE order for what a tap means and for what
+  moves in a frame. A map says only what is its own: `join` and `lay` (its room and ground), `placeName`, `furnish` (what stands on it), `act`
+  (what its bubbles do), `works` and `frame` (what moves), `makeAir` with `OpenAir` under the sky. Its room says `prepare`, never `onCreate`.
+  What every map should do goes in the base, never in one map; where a map differs on purpose it overrides one small hook, with the reason beside it.
+  Everything below that says "a new map makes/gives/calls" for one of these is done by the base already.
+- No giant files (Lucas 2026-12-31: "cuidado para a base do mapa não passar a ser o arquivo gigante"): `MapScene.ts` only wires. What every map gets is
+  a module of its own (`WalkUp`, the one way to walk up to a thing and use it: `to`, `beside`, `use`; `fixture`, `MapPins`, `OpenAir`...) that the
+  base makes in a line or two. A piece of a map with a state of its own is a class that takes `MapParts`, what a map hands to its pieces.
+- The farm is made of sections (`farm/sections/`, Lucas 2026-12-31): `FarmField` (plots, crops), `FarmHand` (tool in hand, touch), `FarmGardens`
+  (both fences and signs) with `FarmBica`, `FarmEditing` (move, place, store, the laid fence) with `FarmLayoutSync`, `FarmWorks` (repairs, Tio's site,
+  machines), `FarmYard` (Danilo, mailbox, Baú, jar, tour, guests), `FarmVisits` (thefts, luck, the gate). `FarmScene` only answers the base and hands
+  on to the section that knows; `FarmSections` makes them anew at each entry, in the order they lean on each other, so nothing is ever cleared by hand
+  (#439), and answers what they ask together (`isStopped`, `isScreenHeld`, `isQuietOutside`, `currentArea`). Something new on the farm joins
+  a section or is a new one, never a field of the scene.
+- Chores, the queue of what he is told on the farm, a friend's too (thefts), in the mine, on the Morro and in the Brejo (Lucas 2026-12-25;
   client only, the server judges each blow, plot and theft alone): an order given while he is busy waits its turn, it no longer
   calls off the last one. `chores/SceneChores` is the queue of a map, made by its scene; `chores/FarmerChores` in it is the one
-  owner of what he does on the ground: who clears (`ChoreClearing`: `FarmClearing`, `MineMining`, `ForestWork`), the marked plots
+  owner of what he does on the ground: who clears (`ChoreClearing`: `FarmClearing`, `MineMining`, `ForestWork`,
+  `MarshFinds`, each through `farm/WildWork`; the scene only hands it the bubble's choice, `SceneChores.choose`), the marked plots
   (`WorkQueue`) and whatever he goes to and uses once (`Errand`: the well, a theft) move only when it says so, so a new kind of
   work is a chore too, never a second thing driving him (two at once landed blows from 3 tiles away). Done as told, at most
   `MAX_WAITING_CHORES` (shared) besides the one he is at work on; plots painted in a row are one, nearest first inside it, but
@@ -618,7 +640,7 @@ it was drawn by the same artist as that house.
   rules or his energy refuse is refused as it is chosen (`chores/refuseThing`); what cannot be done when its turn comes is passed
   over, the reason said once, and what somebody else cleared leaves the queue at once. Only the mine's passage rock, whose blows
   add up with everyone's, is taken with less energy than it needs (`ClearingQuote.isShared`). Walking, doors, the stair, the
-  cart's ride, shops, the chest, the mailbox, fishing and a chase empty it (`FarmerChores.clear`), the Bolsa and panning do not.
+  cart's ride, shops, the chest, the mailbox, fishing, the Brejo's tide and a chase empty it (`FarmerChores.clear`), the Bolsa and panning do not.
   The view stays where the player taps while he is sent to clear things.
 - Opening picture (`ui/entrySplash`): `pwa-amanhecer` on a phone, `pwa-amanhecer-largo` from `SPLASH_WIDE_FROM_ASPECT` on; the login keeps it behind its buttons, with no fade between the two; index.html, sw.js and style.css repeat the same choice (docs/design/pwa-502/README.md).
 - Walking to use something (Lucas 2026-12-25): the farmer goes to the nearest free place beside it, on whichever side he is, by
@@ -706,7 +728,7 @@ it was drawn by the same artist as that house.
   `spot-locked`). Every command's outcome carries `xpGain`; the client sums side work per moment (`farm/XpTally`: a
   tree or rock falls, a fish flies to the bag) and shows the harvest's "+N XP" (`earned` feedback event).
 - Sky (#300, Lucas 2026-12-16): the weather is one physical simulation, never scripted. `packages/shared/src/weather/` holds the pure `stepWeather` (ported from docs/design/prototypes/clima-mapa.html plus the terms of #300; constants in `weatherConstants.ts`, the approved sky of #301), `setTreeCover` (held cells for the Morro), `weatherAt` (bilinear over the 4 nearest cell centres, so close farms share rain), `forecastWeather` and the hourly `WeatherHour` history. Rain falls only when the model steps it: no rain flag, event or setter exists, and trees act only through the model's `tr`, `fl`, ground cooling and `kq` terms. `apps/server/src/weather/WeatherService` steps the one world state once per game hour (checked every minute), keeps it as the world doc `weather` (flushed with the store), writes one `weather_hours` row per hour (60 days) and a forecast each hour; rooms tell players the sky at their point (`FARM_MSG.sky`, `rooms/skyFeed.ts`).
-- Weather on screen (#304, effects of #308): `world/SkyWatch` keeps the room's `FARM_MSG.sky` reading (`SkyReading` with `storm`, `dew`, `frost` shares); `world/Weather` (farm via `FarmWorldLook`, village, Rio da estrada, Morro) turns it into looks only, never rules: cloud light (`WorldLighting.setCloud`, faded out at night), a storm's own light (`STORM_LIGHT`: dark blue, windows lit, faint sun shadows; the darker of storm and hour wins, `stormyColour`), cloud shadows and sway by the wind, `RainDrops` (a pool that fills a box around the view and wraps round it, `rainField`, so no drag or zoom uncovers a dry part; never restart a drop at the top; art `chuva-gota*`, layers `RAIN_LAYERS`, splashes where they land), puddles on paths, rime in patches on grass thickest in the shade (`WeatherGround`, `rimeShareOf`), dew on plots, `FogBands` tiling the view, `Lightning` (each strike has a distance, 0 overhead to 1 far, that sets its light, bolt, thunder and shake: `LIGHTNING`, `BOLT`, `thunderAfterFlash`; rain and wind dip under a thunder). Pure numbers in `world/weatherLook.ts`, constants in client `constants/weather.ts`. A plot wet by rain arrives with the farm `tick`, so `cellsChanged(cells, byWeather)` sweeps the wet look over `WET_SWEEP_MS`. Debug `?tempo=chuva|tempestade|neblina|geada` shows a local sky only: it never sends a command nor wets a plot (Lucas: rain only falls naturally).
+- Weather on screen (#304, effects of #308): `world/SkyWatch` keeps the room's `FARM_MSG.sky` reading (`SkyReading` with `storm`, `dew`, `frost` shares); `world/Weather` (by `scenes/base/OpenAir`, on every map under the sky) turns it into looks only, never rules: cloud light (`WorldLighting.setCloud`, faded out at night), a storm's own light (`STORM_LIGHT`: dark blue, windows lit, faint sun shadows; the darker of storm and hour wins, `stormyColour`), cloud shadows and sway by the wind, `RainDrops` (a pool that fills a box around the view and wraps round it, `rainField`, so no drag or zoom uncovers a dry part; never restart a drop at the top; art `chuva-gota*`, layers `RAIN_LAYERS`, splashes where they land), puddles on paths, rime in patches on grass thickest in the shade (`WeatherGround`, `rimeShareOf`), dew on plots, `FogBands` tiling the view, `Lightning` (each strike has a distance, 0 overhead to 1 far, that sets its light, bolt, thunder and shake: `LIGHTNING`, `BOLT`, `thunderAfterFlash`; rain and wind dip under a thunder). Pure numbers in `world/weatherLook.ts`, constants in client `constants/weather.ts`. A plot wet by rain arrives with the farm `tick`, so `cellsChanged(cells, byWeather)` sweeps the wet look over `WET_SWEEP_MS`. Debug `?tempo=chuva|tempestade|neblina|geada` shows a local sky only: it never sends a command nor wets a plot (Lucas: rain only falls naturally).
 - Weather on the HUD (#306): `ui/hud/DayClock` shows the sky of now (`weatherKindOf` -> `WEATHER_ICON`, day/night icons of #308; a new icon takes the old one's place at once and swells, never two blended, critic 2026-12-24); a tap drops `ui/weather/WeatherPanel` hung from it by the menu's strap like the menu from the medal, the clock raised over the dim, the X on the right corner like every sheet (Lucas 2026-12-18; frames `hud-tempo-<n>` per count of two-line rows; a locked row reads one line). One row per instrument (shared `weather/instruments.ts`: `WEATHER_INSTRUMENTS`, `INSTRUMENT_NIVEL`, `farmInstruments(doc)` = thermometer only until #307 places the galo and the station); lines from `ui/weather/weatherLines.ts`, a missing instrument is a faint row with a padlock and its Nível. Sky readings (temperature, wind, humidity) come from `SkyWatch`; the station's gauges (shared `readGauges`: barometer = forecast `rainChance`, rain gauge = today/7 days from the farm cell's rows, hygrometer = how long a watering lasts if the next day is like the last) are read by the farm room for the instruments the farm has and sent to the owner only (`FARM_MSG.gauges`, on joining and every new sky hour); off the farm those lines show "-".
 - After a storm (#305, shared `wilds/storm.ts`, `STORM_DROPS`): the weather history keeps each cell's wind (`windU`/`windV`, 0 on older rows) and `soilHourOf` marks the hour a storm over the farm ended (`SoilHour.stormPassed`); the farm `tick` reads them (`stormsPassed`, none on the first settle) and runs `settleStorms` with the server's dice, so an offline farm finds it done. Each storm drops 3-6 `gravetos` as grown things (more under trees, 1-2 around each planted tree, `twigsCap`) and in 1 of 3 storms blows down one big broadleaf map tree (`isStormFelledTree`: no pines, never a planted or grown tree, none under a farmer) the way closest downwind whose whole lying footprint is free grass (tufts and flowers allowed: the client hides that dressing under the trunk, Lucas). The trunk is the stage `arvore-caida_desce-direita|esquerda` (`wilds/fallenTrees.ts`: fall way and foot from the root; `standingPieceOf` blocks its footprint), sheet `FALLEN_TREE` (axe, 5 hits of 1 energy, 16-24 lenha, leaves the stump at the root); it is worked from its root (`wildWorkFootOf`, server `checkPlace` and client order). The outcome's `fell` lists it; `FarmWilds` hook `fell` plays the 1.2 s tip (`STORM_FALL_FEEL`: a copy of the tree turns about its foot, sliding onto the trunk's base and shortening so its crown lands on the trunk's (`FALLEN_TRUNK_POINTS`), cross-fade, 1 px knock, dust and leaves along the trunk, 150 ms shake; sounds `WEATHER_SOUND.treeCracks` as it tips and `trunkLands` on landing); a lying trunk casts its own silhouette as shadow (`LYING_SHADOW`, its drawn mask hides under it). Rain: the room sets a cast's `rain` (client input dropped) from `skyFeed.isRaining`, and the bite wait is x `RAIN_BITE_WAIT_SHARE` 0.8. Fallen fruit (`wilds/fallenFruit.ts`) is gone after the Brasília midnight; no tree bears fruit yet (`FRUIT_OF_TREE` empty).
 - Weather on the Morro (Lucas 2026-12-24): one sky for the whole hill and everyone on it, the world's at `MORRO_POINT` (a hill cell level with the village), told by `ForestRoom`'s `SkyFeed` and drawn and heard by `ForestScene` as in the village. Looks and sounds only: no ambient life or bending grass there, and rain changes no rule of the trees.
@@ -734,7 +756,10 @@ it was drawn by the same artist as that house.
   season, Nível, whole price and space via `decoration/purchase.ts` and sends `decorationResult`. A purchase takes
   no work slot. Each decoration id uses at most one stack per container, including transfers. Owned pieces stay
   in the mixed Bolsa outside their season. They are placed (#282), never
-  sold nor gifted (Lucas 2026-12-26): the gift tab shows them faded and says why (`giftLock`).
+  gifted (Lucas 2026-12-26): the gift tab shows them faded and says why (`giftLock`).
+- Selling decorations (Lucas 2026-12-31, `constants/decorationSale.ts`, `decorationSellPrice`): only Danilo buys them, in the shipping box, for half of
+  the réis they cost (the fence and the crystal lantern too); what was won or found, the trophy too, is a small fixed price. Never on the
+  gate's stall (`canGoOnStall`, client `stallLock`): a trophy on a farm means a win.
   Dev-login `?bolsa=lenha:30,pedra:10` starts the Bolsa with those (`startAs.items`). Map pieces (#272) and the work site (#274) come later. tools/crops reads the same table (`REPAIR_STEPS`), never its own numbers.
 - Farmhouse renovations (#201, Lucas 2026-12-27; docs/design/cozinha.md): the house's tier is `doc.repairs.casa` (`houseTierOf`,
   shared `repairs/houseWork.ts`), so price, order, clock and dev `?consertos=casa:1` are the repairs' own. The carpentry's tab Casa
@@ -804,7 +829,7 @@ it was drawn by the same artist as that house.
   value (`store.watch`), feedback events for motion (`state/GameFeedback` -> `farm/FarmFeel`), and the small kit in
   `ui/kit/` (WoodSheet, CutPaper, Toast, FlyingIcons, feel). New screens are views fed to existing components.
 - Audio: `audio/GameAudio` loads the farm's sounds in the background from the export's manifest (variants picked at
-  random, ±1 semitone; plot work in a row climbs a pentatonic scale, `playInRow` + `SOUND_STREAK`); `farm/FarmSoundscape` picks day/night music and the biome ambience by Brasília hour, and steps. `playJingle` dips the music under a jingle.
+  random, ±1 semitone; plot work in a row climbs a pentatonic scale, `playInRow` + `SOUND_STREAK`); `audio/PlaceSoundscape` picks day/night music and the biome ambience by Brasília hour, `farm/FarmerSteps` the steps on every map. `playJingle` dips the music under a jingle.
 - Light (Lucas, 2026-12-09, beauty pass step 1): atelier paints the sun into the art; at runtime `world/WorldLighting`
   multiplies the world by a screen light map (depth `LIGHT_MAP_DEPTH`, under names, bubbles and HUD): the Brasília
   hour's colour from `DAYLIGHT_KEYS` (`constants/lighting.ts`, golden morning, neutral midday, orange late afternoon,
@@ -883,7 +908,7 @@ it was drawn by the same artist as that house.
   4 % of the level each, up to one level) as a butterfly each by day, a firefly by night, in the jar on the farmhouse porch.
   The hours in bed count too, the game open or not (Lucas 2026-12-25): `deitar` starts the time away and `acordar` ends
   it. It opens by itself when somebody waits in it, the owner is in the yard and nothing holds the screen
-  (`FarmScene.screenHeld`; the tour waits for it, `takesStage`): `FARM_COMMAND.openJar` pours it into `restedXp` at once
+  (`FarmSections.isScreenHeld`; the tour waits for it, `takesStage`): `FARM_COMMAND.openJar` pours it into `restedXp` at once
   and `hud.holdRest` keeps the lime back until each of them lands at its end (`hud.limeEnd`). Under 5 % of the level
   nothing waits in the jar, the hours go straight to the pool; a harvest pours a closed jar first. Besides the bed, only a
   seat opening, held or closing with the farmer awake (`rooms/presence.ts`) moves `progress.seenAt`: the farm's `tick`

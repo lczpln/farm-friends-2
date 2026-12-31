@@ -1,7 +1,6 @@
 import type Phaser from 'phaser'
 import { HOME_PIN } from '../constants/trail'
-import type { FreeBand } from '../ui/EdgePin'
-import type { FarmerPin } from '../ui/FarmerPin'
+import type { EdgePin, FreeBand } from '../ui/EdgePin'
 import { PlacePin } from './PlacePin'
 
 /**
@@ -12,10 +11,10 @@ export class HomePin extends PlacePin {
   constructor(
     scene: Phaser.Scene,
     gate: { x: number; y: number },
-    farmerPin: FarmerPin,
+    others: readonly (EdgePin | undefined)[],
     freeBand: FreeBand,
     onTap: () => void,
   ) {
-    super(scene, HOME_PIN, gate, [farmerPin], freeBand, onTap)
+    super(scene, HOME_PIN, gate, others, freeBand, onTap)
   }
 }

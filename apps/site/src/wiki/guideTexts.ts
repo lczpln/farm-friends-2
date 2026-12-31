@@ -341,6 +341,8 @@ export const DECORATE = {
   place: 'Abra a Bolsa, selecione o enfeite e toque em Colocar. Arraste até o local desejado e confirme.',
   move: 'Para reorganizar depois, toque na peça e escolha Mover — isso também funciona para a horta, o caixote, a casinha do cachorro consertada (ele vai junto), a estação do tempo pronta e outras estruturas. Enfeites podem voltar para a Bolsa usando Guardar.',
   path: 'O jogo não permite bloquear caminhos nem ocupar a frente da porteira ou do correio.',
+  sell: (share: string): string =>
+    `Enjoou de um enfeite? Guarde na Bolsa e coloque no caixote: o Danilo paga ${share} do preço da loja. Na sua banca ele não pode ser vendido.`,
   indoors:
     'Dentro de casa, do galinheiro e do celeiro você pode colocar máquinas e enfeites marcados como “dentro de casa”.',
   indoorsTag: 'dentro de casa',
@@ -386,7 +388,8 @@ export const RARES = {
     const limit = most === 1 ? 'Limite de um por fazenda.' : `Limite de ${most} por fazenda.`
     return `Pode aparecer às ${hour}h depois de um dia de chuva na sua fazenda (uma chance em ${oneIn}), se o lado direito da porteira estiver livre. ${limit}`
   },
-  keep: 'Enfeites raros não podem ser vendidos nem dados de presente.',
+  keep: (price: string, lantern: string, lanternPrice: string): string =>
+    `Se não quiser mais um enfeite raro, o Danilo compra pelo caixote por ${price}. O ${lantern} vale mais: ${lanternPrice}. Só não dá para dar de presente nem vender na sua banca.`,
   fishing: 'Ao pescar, você também pode conseguir enfeites raros para a porteira. Veja quais em ',
   search: 'raro raros premio ganhar conseguir porteira',
 } as const
@@ -407,8 +410,8 @@ export const CHAMPIONSHIP_GUIDE = {
   prize:
     'Quem pega o maior peixe ganha um troféu de pesca, que chega na carta da segunda-feira seguinte. Se der empate, cada um ganha o seu.',
   nobody: 'Se ninguém pegar o peixe da semana, ninguém leva o troféu, e na segunda-feira a Ana sorteia de novo.',
-  trophy:
-    'Toda vez que você ganha, vem mais um troféu, e dá para deixar todos eles juntos no chão do sítio. Só não dá para vender nem dar de presente.',
+  trophy: (price: string): string =>
+    `Toda vez que você ganha, vem mais um troféu, e dá para deixar todos eles juntos no chão do sítio. Se não quiser guardar, o Danilo compra pelo caixote por ${price}. Só não dá para dar de presente nem vender na sua banca.`,
   trophyTitle: 'Troféu de pesca',
   trophyLink:
     'Quem ganha o campeonato da semana leva este troféu para enfeitar o chão do sítio. Veja como participar em ',

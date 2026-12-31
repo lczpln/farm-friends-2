@@ -68,6 +68,11 @@ export class TrailWeather {
     this.sounds.update(deltaMs, now, minute)
   }
 
+  /** Whether a puddle shows on a cell of the lane now. */
+  puddleAt(u: number, v: number): boolean {
+    return this.weather.puddleAt(u, v)
+  }
+
   state(): WeatherState {
     return this.weather.state()
   }

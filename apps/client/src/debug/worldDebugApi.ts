@@ -147,9 +147,7 @@ export interface WorldDebugSource {
   repairButton?: (repair: string) => ScreenPoint | undefined
   decoration?: (target: 'tab' | 'buy') => ScreenPoint | undefined
   fishingGear?: () => { rod: string; bait?: string }
-  bagItem?: (index: number) => string | undefined
   bagPanel?: BagPanel
-  bagButton?: () => ScreenPoint
   /** The open speech box (village). */
   npcLine?: () => { npc: string; line: string } | undefined
   /** The player's réis. */
@@ -337,9 +335,9 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     },
     fishingGear: () => source.fishingGear?.() ?? null,
     riverFishing: () => source.riverFishing?.() ?? null,
-    bagItem: (index) => source.bagItem?.(index),
+    bagItem: (index) => source.bagPanel?.shownEntries()[index]?.itemId,
     bagButtonOnPage: () => {
-      const at = source.bagButton?.()
+      const at = source.bagPanel?.buttonCentre()
       return at ? screenToPage(game, at) : null
     },
     repairButtonOnPage: (repair) => {

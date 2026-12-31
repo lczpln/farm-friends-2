@@ -22,10 +22,16 @@ export interface GearSwitchParts {
 /**
  * Changes the rod or the bait from the Bolsa where one fishes: the prediction shows it at once, the room confirms, and a
  * rod goes straight to the hand. Every map with a `FishingSpot` gives its Bolsa this one (`everyFishingMap.test.ts`).
+ * Where there is no water to fish (the clinic) no rod comes to the hand.
  */
-export function equipAtWater(session: FarmSession, rod: RodInHand, itemId: string, parts: GearSwitchParts): void {
+export function equipAtWater(
+  session: FarmSession,
+  rod: RodInHand | undefined,
+  itemId: string,
+  parts: GearSwitchParts,
+): void {
   const { refusal } = session.run({ type: FARM_COMMAND.equipFishingGear, itemId })
-  if (!refusal) rod.equipped(itemId)
+  if (!refusal) rod?.equipped(itemId)
   tellGear(parts, itemId, !!refusal)
 }
 

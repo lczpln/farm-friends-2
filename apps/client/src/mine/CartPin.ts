@@ -1,8 +1,7 @@
 import type Phaser from 'phaser'
 import { CART_PIN } from '../constants/mine'
 import { PlacePin } from '../trail/PlacePin'
-import type { FreeBand } from '../ui/EdgePin'
-import type { FarmerPin } from '../ui/FarmerPin'
+import type { EdgePin, FreeBand } from '../ui/EdgePin'
 
 /**
  * The way back up from the mine's floors with no way out of their own (Lucas 2026-12-27): while the cart is off the
@@ -13,10 +12,10 @@ export class CartPin extends PlacePin {
   constructor(
     scene: Phaser.Scene,
     cart: { x: number; y: number },
-    farmerPin: FarmerPin,
+    others: readonly (EdgePin | undefined)[],
     freeBand: FreeBand,
     onTap: () => void,
   ) {
-    super(scene, CART_PIN, cart, [farmerPin], freeBand, onTap)
+    super(scene, CART_PIN, cart, others, freeBand, onTap)
   }
 }

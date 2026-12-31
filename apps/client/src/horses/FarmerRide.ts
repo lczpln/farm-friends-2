@@ -3,6 +3,9 @@ import {
   getOff,
   HORSE_MSG,
   isHorseId,
+  isOnlyForFeet,
+  tileDirectionOf,
+  vec2,
   type FarmerView,
   type HorseDismount,
   type HorseGround,
@@ -11,7 +14,7 @@ import {
   type Vec2,
 } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
-import { HORSE_SIDE, RIDE_ANSWER } from '../constants/horses'
+import { FEET_ONLY_AHEAD_TILES, HORSE_SIDE, RIDE_ANSWER } from '../constants/horses'
 import type { Player } from '../entities/Player'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
@@ -29,7 +32,7 @@ export interface FarmerRideParts {
   player: Player
   walker: WorldWalker
   horses: WaitingHorses
-  /** The ground a horse may wait on, as the room knows it (`MapRoom.horseGround`). */
+  /** The ground a horse may tread and wait on, as the room knows it (`MapRoom.horseGround`). */
   ground: () => HorseGround
   /** Tells the room where the farmer stands now, before it is asked for anything. */
   report: () => void
@@ -140,7 +143,18 @@ export class FarmerRide {
     const { next } = this
     this.next = undefined
     next?.()
+    this.stopBeforeFeetOnlyGround()
     this.agreeWithRoom()
+  }
+
+  /** Where the horse goes no further but feet do, they get off and go on with their walk. */
+  private stopBeforeFeetOnlyGround(): void {
+    const { player, walker, ground } = this.parts
+    if (!player.riding || !player.isMoving) return
+    const way = tileDirectionOf(player.facing, vec2())
+    const { x, y } = player.position
+    const ahead = vec2(x + way.x * FEET_ONLY_AHEAD_TILES, y + way.y * FEET_ONLY_AHEAD_TILES)
+    if (isOnlyForFeet(ground(), walker.ground, ahead)) this.getOff(walker.breakOff(), ahead)
   }
 
   private answered({ action, horses, refusal, x, y }: HorseReply): void {

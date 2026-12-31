@@ -162,14 +162,19 @@ export class FarmClearing implements ChoreClearing {
       bicaLevel: parts.bicaLevel,
       secondLevel: parts.secondLevel,
     })
-    this.work = new WildWork(player, map.collision, (job) => this.land(job), {
-      whoosh: (action) => {
-        if (action === ACTION.cut) parts.audio.play(SOUND.scytheWhoosh)
+    this.work = new WildWork(
+      player,
+      () => map.collision,
+      (job) => this.land(job),
+      {
+        whoosh: (action) => {
+          if (action === ACTION.cut) parts.audio.play(SOUND.scytheWhoosh)
+        },
+        gaveUp: () => parts.audio.play(SOUND.denied),
+        standsFor: ({ spot, action }) =>
+          action === ACTION.chop ? this.chop.standsFor(spot, this.wilds.stageNow(spot.id)) : [],
       },
-      gaveUp: () => parts.audio.play(SOUND.denied),
-      standsFor: ({ spot, action }) =>
-        action === ACTION.chop ? this.chop.standsFor(spot, this.wilds.stageNow(spot.id)) : [],
-    })
+    )
     session.on('refused', (_refusal, command) => this.blowRefused(command))
   }
 

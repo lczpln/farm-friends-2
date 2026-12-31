@@ -11,6 +11,9 @@ import {
 import { expect, type Page } from '@playwright/test'
 import {
   BY_THE_MAILBOX,
+  chooseAction,
+  chooseOnEach,
+  choresDone,
   E2E_HOUR,
   goThroughGate,
   openGame,
@@ -153,33 +156,6 @@ test('the village fixture requires a signed-in, unplayed farmer and cannot reset
 const MINE_EXIT = { near: [12.5, 24.5], door: [12.5, 26.5] } as const
 /** The mine mouth in the clearing past the Morro's bridge (maps/morro.tmj door "para-mina") and the spawn "da-mina" before it. */
 const MINE_MOUTH = { near: [18.5, 9.6], door: [18.5, 8.5] } as const
-
-/**
- * Taps each thing on the map and chooses the action in its bubbles, as fast as a finger goes: the farmer is still at the
- * first when the last is told, and the view stays where it was.
- */
-async function chooseOnEach(page: Page, things: readonly (readonly [number, number])[], action: string): Promise<void> {
-  const points = []
-  for (const thing of things)
-    points.push(await stillOnPage(page, () => page.evaluate(([u, v]) => window.__ff2world!.tileToPage(u, v), thing)))
-  for (const point of points) {
-    await page.mouse.click(point.x, point.y)
-    await chooseAction(page, action)
-  }
-}
-
-/** Taps an action among the bubbles, once it shows there. */
-async function chooseAction(page: Page, action: string): Promise<void> {
-  await page.waitForFunction((key) => window.__ff2world!.bubbleActions().includes(key), action)
-  const bubble = await page.evaluate((key) => {
-    const world = window.__ff2world!
-    return world.bubblesOnPage()[world.bubbleActions().indexOf(key)]!
-  }, action)
-  await page.mouse.click(bubble.x, bubble.y)
-}
-
-/** The farmer is done with everything he was told. */
-const choresDone = (page: Page) => page.waitForFunction(() => window.__ff2world!.chores().length === 0)
 
 /** Of the day's rocks an iron pickaxe breaks, the two nearest each other: both in view from beside one of them. */
 async function twoRocks(page: Page) {

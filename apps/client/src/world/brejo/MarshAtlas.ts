@@ -1,11 +1,9 @@
 import type Phaser from 'phaser'
 import { type Vec2 } from '@ff2/shared'
 import { PIECES_ATLAS_KEY } from '../../constants/assets'
-import { LIGHT_MAP_DEPTH } from '../../constants/lighting'
 
 export type Image = Phaser.GameObjects.Image
 export const clamp = (x: number) => Math.min(1, Math.max(0, x))
-export const aboveLight = LIGHT_MAP_DEPTH + 15
 
 /** Names in Atelier's pieces atlas. The painted and lit packs share the same cells. */
 export function pose(image: Image, frame: string) {

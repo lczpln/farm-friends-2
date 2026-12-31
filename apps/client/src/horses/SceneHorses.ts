@@ -55,7 +55,7 @@ export interface SceneHorsesParts {
   interactions: Interactions
   /** The terrain, for the horses to graze on its grass. */
   terrain: Ground
-  /** The ground a horse may wait on, as the room knows it. */
+  /** The ground a horse may tread and wait on, as the room knows it. */
   ground: () => HorseGround
   report: () => void
   audio: GameAudio

@@ -61,6 +61,17 @@ export interface ChorePlots {
   clear(): void
 }
 
+/** Where nothing stands to be cleared (the village, the trail). */
+export const NO_CLEARING: ChoreClearing = {
+  isBusy: false,
+  isSwinging: false,
+  stageOf: () => null,
+  order: () => false,
+  stop: () => {},
+  quote: () => ({ refusal: null, energy: 0 }),
+  refuse: () => {},
+}
+
 /** Where there is no ground to work (the mine). */
 export const NO_PLOTS: ChorePlots = {
   isWorking: false,

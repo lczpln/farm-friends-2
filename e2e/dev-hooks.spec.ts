@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs'
 import {
   ANA_TIPS,
+  BREJO_PAD,
   fairPieceOf,
   INVENTORY,
   brazilClock,
+  BREJO_LARVAE_QTY,
   CARPENTRY_LINES,
   CROPS,
   DEV_CLOCK_PATH,
@@ -31,11 +33,15 @@ import {
   tapMailBubble,
   bubbleOf,
   cameraSettled,
+  chooseOnEach,
+  choresDone,
   goThroughGate,
   sceneIs,
   trailDoor,
   openGame,
+  openMap,
   openVillage,
+  readyAfterWalk,
   plantByDrag,
   settled,
   startingAt,
@@ -656,5 +662,48 @@ test('dev: village fair sells this week’s decoration (#281)', async ({ newFarm
     INVENTORY.bagSlots,
   )
   expect(items).toContain(piece.id)
+  expect(errors).toEqual([])
+})
+
+/** A board of the Brejo by three finds, and where their pictures stand (client world/brejo/Habitat `plantSites`). */
+const MARSH_BOARD = { u: 4, v: 5 } as const
+const MARSH_FINDS = [
+  [5.97, 5.88],
+  [1.22, 5.72],
+  [1.21, 2.04],
+] as const
+const LOW_TIDE_HOUR = 13
+/** The larvae `/api/e2e/brejo` starts the Bolsa with. */
+const LARVAE_AT_FIRST = 8
+
+test('dev: in the Brejo, three finds told in a row are all picked, as on every map with things to clear', async ({
+  newFarmer,
+}) => {
+  const tag = unique()
+  const page = await newFarmer('Brejo' + tag, 'Sitio Brejo ' + tag)
+  const offsetMs = offsetToBrazilHour(LOW_TIDE_HOUR)
+  expect(await setClockOffset(page, offsetMs)).toBe(200)
+  const board = { ...MARSH_BOARD, enteredAtMs: Date.now() + offsetMs }
+  expect((await page.request.post('/api/e2e/brejo', { data: { board } })).status()).toBe(204)
+  const errors = await openMap(page, 'brejo')
+  await readyAfterWalk(page)
+  // He is still on his way to the first when he is told of the others: no order calls another off.
+  await chooseOnEach(
+    page,
+    MARSH_FINDS.map(([u, v]) => [BREJO_PAD + u, BREJO_PAD + v] as const),
+    'gather',
+  )
+  await choresDone(page)
+  const bag = await page.evaluate(() => window.__ff2world!.bagButtonOnPage()!)
+  await page.mouse.click(bag.x, bag.y)
+  await page.waitForFunction(() => window.__ff2world!.bagStackCount(0) !== null)
+  const held = await page.evaluate(
+    (slots) =>
+      Object.fromEntries(
+        Array.from({ length: slots }, (_, i) => [window.__ff2world!.bagItem(i), window.__ff2world!.bagStackCount(i)]),
+      ),
+    INVENTORY.bagSlots,
+  )
+  expect(held).toMatchObject({ aguape: 1, argila: 1, larvas: LARVAE_AT_FIRST + BREJO_LARVAE_QTY })
   expect(errors).toEqual([])
 })

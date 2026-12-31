@@ -8,9 +8,10 @@ export const SALE_LOCK = {
   label: 'Não se vende',
   /** The plank at Tia Lurdinha's for what sells, only not to her. */
   notHere: 'Ela não compra',
-  decoration: ['Enfeita', 'a fazenda'],
-  /** What was neither planted nor picked, at Tia Lurdinha's: it sells, only not to her. */
-  notToLurdinha: ['Venda para', 'o Danilo'],
+  /** The plank at the gate's stall for a decoration. */
+  notOnStall: 'Não vai na banca',
+  /** What sells, only not here: a decoration on the stall, or at Tia Lurdinha's what was neither planted nor picked. */
+  onlyToDanilo: ['Venda para', 'o Danilo'],
 } as const
 
 export const SALE_LOCK_USE: Partial<Record<ItemKind, ReceiptRows>> = {

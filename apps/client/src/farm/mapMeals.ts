@@ -30,9 +30,11 @@ export interface MapMealsParts {
   /** Something of the map's own has the farmer or the screen now. */
   isBusy?: () => boolean
   putWorkDown?: () => void
+  /** He gets up from where he sits. */
+  standUp?: () => void
 }
 
-/** Eating on a map that is not the farm (Lucas 2026-12-29: anywhere). A new map makes one and gives its Bolsa `eat`. */
+/** Eating on a map (Lucas 2026-12-29: anywhere). `scenes/base/MapScene` makes it and gives the Bolsa its `eat`. */
 export function mapMeals(parts: MapMealsParts): MealTime {
   const { scene, map, swallow, store, player, walker, audio, hud, bag, toast, horses } = parts
   const space = new ScreenSpace(scene, map, () => player.sprite)
@@ -46,7 +48,11 @@ export function mapMeals(parts: MapMealsParts): MealTime {
     ui: { audio, hud, bag, toast, labels: new FloatingLabels(scene) },
     toScreen: (world) => space.toScreen(world),
     canShow: () => !player.isMounting && !parts.isBusy?.(),
-    onTheirFeet: (run) => (horses ? horses.offSaddle(run) : run()),
+    onTheirFeet: (run) => {
+      parts.standUp?.()
+      if (horses) horses.offSaddle(run)
+      else run()
+    },
     putWorkDown: () => parts.putWorkDown?.(),
   })
 }

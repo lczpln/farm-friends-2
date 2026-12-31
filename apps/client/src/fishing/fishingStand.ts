@@ -9,6 +9,9 @@ import {
 } from '@ff2/shared'
 import { BOBBER, FISHING_STAND_RINGS_TILES, FISHING_STAND_TRIES } from '../constants/fishing'
 
+/** Whether a map has water to fish in. */
+export const hasWater = (map: GameMap): boolean => map.zones.some((zone) => zone.kind === ZONE_KIND.water)
+
 /**
  * Where the farmer stands to fish at a point of the water (tiles): on the bank, within casting reach, on the side
  * they come from; rings further out and the next free spots around when that one is blocked or in the water.

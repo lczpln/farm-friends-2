@@ -25,6 +25,7 @@ import {
   type Treated,
   type WilsoSaid,
   gatherBrejo,
+  brejoFindAt,
   gainBetween,
   marshDepth,
   tideFront,
@@ -47,14 +48,12 @@ import {
   RIVER_POINT,
   RIVER_SPAWN,
   RIVER_SPOT,
-  TRAVEL_MSG,
   PLAYER_GROUP_MAX,
   type AppliedCommand,
   type CollisionGrid,
   type HorseGround,
   type PlayerDoc,
   type RefusedMessage,
-  type TimeReply,
   type Vec2,
   type VisitorCommand,
 } from '@ff2/shared'
@@ -65,9 +64,7 @@ import { FarmerState } from './FarmRoomState'
 import { HorseState } from './HorseState'
 import { MapRoom, type Place, type SeatClient } from './MapRoom'
 import { SkyFeed } from './skyFeed'
-import { answerTravel } from './travel'
-import { isFreeSpot, isRecord } from './walking'
-import { openRoomVoice } from '../voice/roomVoice'
+import { isFreeSpot, isRecord, isSeq } from './walking'
 
 type RiverArea = typeof MAP_ID.river | typeof MAP_ID.brejo | typeof MAP_ID.clinic
 type RiverRoomDeps = Pick<FarmRoomDeps, 'store' | 'maps' | 'now' | 'random' | 'notices' | 'weather'>
@@ -80,8 +77,8 @@ const RiverRoomState = schema({ farmers: t.map(FarmerState), horses: t.map(Horse
  */
 export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomState>> {
   protected abstract override readonly deps: RiverRoomDeps
-  protected abstract readonly area: RiverArea
-  private get map() {
+  protected abstract override readonly area: RiverArea
+  protected override get map() {
     const { river, brejo, clinic } = this.deps.maps
     return this.area === MAP_ID.river ? river : this.area === MAP_ID.brejo ? brejo : clinic
   }
@@ -91,8 +88,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
   private front?: { depth: number; grid: CollisionGrid }
   override maxClients = PLAYER_GROUP_MAX
   override state = new RiverRoomState()
-  /** The sky over the river, told to everyone on it. */
-  private sky!: SkyFeed
+  declare protected sky: SkyFeed
   private readonly atBridge = new WeakSet<SeatClient>()
   private readonly lines = new CastLines(
     this,
@@ -101,13 +97,11 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     (client, caught) => this.countCatch(client, caught),
   )
 
-  override onCreate(): void {
-    this.sky = new SkyFeed(this.deps.weather, RIVER_POINT)
+  protected override prepare(): void {
     if (this.area !== MAP_ID.clinic) {
       // A single check per room. Inspect seats only when the front takes another tile
       // or when a new window starts (including a test clock jumping past a flood).
       this.clock.setInterval(() => this.advanceWater(), 250)
-      this.watchSky(this.sky, () => this.sky.tick((type, message) => this.broadcast(type, message)))
     }
     this.onMessage(BREJO_MSG.gather, (client, message) => this.gather(client, message))
     this.onMessage(BREJO_MSG.readRescue, (client) => {
@@ -126,16 +120,16 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     })
     this.onMessage(BREJO_MSG.talk, (client) => this.onTalk(client))
     this.onMessage(BREJO_MSG.acupuncture, (client) => this.onAcupuncture(client))
-    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
-    if (this.area === MAP_ID.river) this.openHorses(this.area, this.state.horses)
-    this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
     this.onMessage(FARM_MSG.command, (client, message) => this.onCommand(client, message))
     this.onMessage(FARM_MSG.hooked, (client) => {
       if (this.canAct(client)) this.lines.hooked(client)
     })
     this.onMessage(RIVER_WITNESS, (client) => this.onWitness(client))
-    this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
-    this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
+  }
+
+  /** Rain over the water brings the bite sooner; no sky inside the clinic. */
+  protected override skyFeed(): SkyFeed | undefined {
+    return this.area === MAP_ID.clinic ? undefined : new SkyFeed(this.deps.weather, RIVER_POINT)
   }
 
   /** The doc of someone in the clinic within reach of a spot, once their rescue is settled. */
@@ -220,7 +214,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     return this.front.grid
   }
 
-  /** A horse waits on dry ground only: the stones of the crossing go under with the tide. */
+  /** A horse stays on the banks, whatever the tide: the stones of the crossing are for feet only. */
   protected override horseGround(): HorseGround {
     return { grid: this.map.collision }
   }
@@ -257,7 +251,6 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     this.lines.pulledIn(client)
   }
 
-  /** The sky comes with the doc. */
   protected override sendDoc(client: SeatClient, doc: PlayerDoc): void {
     if (this.area !== MAP_ID.clinic && !this.canAct(client)) {
       // A stone may sink between reserving the seat and opening its socket.
@@ -266,7 +259,6 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
       return
     }
     super.sendDoc(client, doc)
-    if (this.area !== MAP_ID.clinic) this.sky.join(client)
   }
 
   /** Stop all actions at the same instant as the tide, even between room ticks. */
@@ -298,14 +290,12 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     const doc = this.deps.store.getPlayer(seat.auth.playerId)!
     const serverTime = this.deps.now()
     const before = { ...doc.progress }
-    const refusal = gatherBrejo(
-      doc,
-      message.id,
-      serverTime,
-      this.sky.rainForCast((type, sky) => this.broadcast(type, sky)),
-    )
+    const refusal = gatherBrejo(doc, message.id, serverTime, this.sky.rainForCast(this.broadcastSky))
     const xpGain = refusal ? null : gainBetween(before, doc.progress)
-    if (!refusal) this.deps.store.markPlayerDirty(doc.id)
+    if (!refusal) {
+      this.deps.store.markPlayerDirty(doc.id)
+      this.showDeed(client, { action: DEED.gather, at: brejoFindAt(message.id), pieceId: message.id, isLast: true })
+    }
     client.send(BREJO_MSG.gathered, {
       id: message.id,
       doc,
@@ -316,7 +306,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     } satisfies BrejoGathered)
   }
 
-  private onMove(client: SeatClient, message: unknown): void {
+  protected override onMove(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)
     if (!farmer || !this.canAct(client)) return
     const now = this.deps.now()
@@ -360,9 +350,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     if (placeRefusal) return this.refuse(client, doc, message.seq, placeRefusal)
     // The sky over the water is the server's to read (#305): a cast in the rain gets a bite sooner.
     const command: VisitorCommand =
-      parsed.type === FARM_COMMAND.cast
-        ? { ...parsed, rain: this.sky.rainForCast((type, sky) => this.broadcast(type, sky)) }
-        : parsed
+      parsed.type === FARM_COMMAND.cast ? { ...parsed, rain: this.sky.rainForCast(this.broadcastSky) } : parsed
     const brejo = this.area === MAP_ID.brejo
     const state = {
       doc,
@@ -382,20 +370,6 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
   private refuse(client: SeatClient, doc: PlayerDoc, seq: number, refusal: string): void {
     client.send(FARM_MSG.refused, { seq, refusal, doc, serverTime: this.deps.now() } satisfies RefusedMessage)
   }
-
-  private onTravel(client: SeatClient, message: unknown): void {
-    const farmer = this.state.farmers.get(client.sessionId)
-    if (!this.canAct(client)) return
-    const reply = answerTravel(this.deps.store, this.deps.maps, this.map, client.userData, farmer, message, {
-      now: this.deps.now(),
-    })
-    this.answerDoor(client, reply)
-  }
-
-  private onTime(client: SeatClient, message: unknown): void {
-    if (!isRecord(message) || typeof message.clientTime !== 'number') return
-    client.send(FARM_MSG.time, { clientTime: message.clientTime, serverTime: this.deps.now() } satisfies TimeReply)
-  }
 }
 
 /** Binds the room to the server's store, maps and clock (Colyseus builds rooms with no arguments). */
@@ -404,8 +378,4 @@ export function riverRoomWith(deps: RiverRoomDeps, area: RiverArea = MAP_ID.rive
     protected readonly deps = deps
     protected readonly area = area
   }
-}
-
-function isSeq(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value) && value > 0
 }

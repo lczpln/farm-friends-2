@@ -9,7 +9,6 @@ import {
   type GameMap,
   type Location,
   type PlayerDoc,
-  type TimeReply,
   type TrailGateMessage,
   checkTravel,
   farmOfGateDoor,
@@ -26,11 +25,9 @@ import {
 } from '@ff2/shared'
 import type { FarmerState } from './FarmRoomState'
 import type { NewTrailGate, OwnedTrailFarm } from '../social/TrailService'
-import { openRoomVoice } from '../voice/roomVoice'
 import { STEP_OFF_REACH_TILES } from './constants'
 import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoom'
 import { TrailSkyFeed, type SkySource } from './skyFeed'
-import { answerTravel } from './travel'
 import type { TrailMapBuilder } from './trailMaps'
 import { isRecord, nearestFreeSpot } from './walking'
 import type { WorldMaps } from './worldMaps'
@@ -67,30 +64,29 @@ export interface TrailRoomOptions {
 export abstract class TrailRoom extends MapRoom<TrailRoomState> {
   protected abstract override readonly deps: TrailRoomDeps
   override maxClients = PLAYER_GROUP_MAX
+  protected override readonly area = MAP_ID.trail
   override state = new TrailRoomState()
   farms: readonly OwnedTrailFarm[] = []
   openedAt = 0
   /** Gates raised since the trail opened. */
   private readonly raised: TrailGateMessage[] = []
-  private map!: GameMap
+  protected override map!: GameMap
   private access!: TrailGateAccess
   private stalls!: TrailStalls
   private decorations!: TrailGateDecorations
   /** Seats whose friendship is being looked up at a gate: a second tap waits for it. */
   private readonly checkingGate = new Set<string>()
-  /** The sky over every biome stretch (the trail always has one per biome). */
-  private skies!: TrailSkyFeed
 
-  override onCreate(options: TrailRoomOptions): void {
+  /** The sky over every biome stretch (the trail always has one per biome). */
+  protected override skyFeed(): TrailSkyFeed {
+    return new TrailSkyFeed(this.deps.weather, BLOCK_ORDER, trailStretchesOf(this.map))
+  }
+
+  protected override prepare(options: TrailRoomOptions): void {
     this.farms = options.farms
     this.openedAt = this.clock.currentTime
     this.map = this.deps.buildTrailMap(this.farms)
     this.access = new TrailGateAccess(this.deps.store, this.deps.friends, this.farms)
-    this.voice = openRoomVoice(this, this.state.farmers, this.deps)
-    this.openHorses(MAP_ID.trail, this.state.horses)
-    this.onMessage(FARM_MSG.move, (client, message) => this.onMove(client, message))
-    this.onMessage(TRAVEL_MSG.travel, (client, message) => this.onTravel(client, message))
-    this.onMessage(FARM_MSG.time, (client, message) => this.onTime(client, message))
     this.stalls = new TrailStalls({
       ...this.deps,
       news: this.deps.gateNews,
@@ -107,8 +103,6 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
     for (const action of ['put', 'withdraw', 'collect', 'buy'] as const) {
       this.onMessage(STALL_MSG[action], (client, message) => this.onStall(client, action, message))
     }
-    this.skies = new TrailSkyFeed(this.deps.weather, BLOCK_ORDER, trailStretchesOf(this.map))
-    this.watchSky(this.skies, () => this.skies.tick((type, message) => this.broadcast(type, message)))
   }
 
   override onDispose(): void {
@@ -194,28 +188,22 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
     this.tellTrail(client)
   }
 
-  /** Back after a drop: the sky may have moved on, and gates gone up, since. */
+  /** Back after a drop: gates may have gone up since. */
   protected override resumed(client: SeatClient): void {
     this.tellTrail(client)
   }
 
   private tellTrail(client: SeatClient): void {
-    this.skies.join(client)
     for (const message of this.raised) client.send(TRAIL_MSG.gate, message)
   }
 
-  private onMove(client: SeatClient, message: unknown): void {
-    const farmer = this.state.farmers.get(client.sessionId)
-    if (farmer) this.takeStep(client, farmer, message)
-  }
-
-  private async onTravel(client: SeatClient, message: unknown): Promise<void> {
+  protected override async onTravel(client: SeatClient, message: unknown): Promise<void> {
     const farmer = this.state.farmers.get(client.sessionId)
     const session = client.userData
     if (!farmer || !session || session.traveled || !isRecord(message) || typeof message.door !== 'string') return
     const farm = farmOfGateDoor(message.door)
     let allowed = false
-    // No database work on a distant tap. answerTravel checks position again after the lookup.
+    // No database work on a distant tap. askDoor checks position again after the lookup.
     if (farm !== null && farm !== this.deps.store.getPlayer(session.auth.playerId)?.farm.name) {
       if (typeof checkTravel(this.map, message.door, farmer, this.deps.maps.spawnOf) === 'string') {
         client.send(TRAVEL_MSG.traveled, { door: message.door, mapId: null })
@@ -230,7 +218,7 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
       }
       if (!this.clients.includes(client) || session.traveled || session.replaced) return
     }
-    const reply = answerTravel(this.deps.store, this.deps.maps, this.map, session, farmer, message, {
+    const reply = this.askDoor(client, message, {
       isFriendFarm: (name) => name === farm && allowed,
     })
     this.answerDoor(client, reply)
@@ -244,11 +232,6 @@ export abstract class TrailRoom extends MapRoom<TrailRoomState> {
     const outcome = this.stalls.run(action, { playerId, at: { x: farmer.x, y: farmer.y } }, message)
     if (!outcome) return
     client.send(STALL_MSG.result, { ...outcome, serverTime: this.deps.now() } satisfies GateStallReply)
-  }
-
-  private onTime(client: SeatClient, message: unknown): void {
-    if (!isRecord(message) || typeof message.clientTime !== 'number') return
-    client.send(FARM_MSG.time, { clientTime: message.clientTime, serverTime: this.deps.now() } satisfies TimeReply)
   }
 }
 

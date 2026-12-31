@@ -568,11 +568,11 @@ export const ANIMALS = {
 
 export const VILLAGE = {
   sellTitle: 'Vender',
-  sellSearch: 'vender peixe ovo leite queijo prato lenha pedra minério barra',
+  sellSearch: 'vender enfeite decoração peixe ovo leite queijo prato lenha pedra minério barra',
   sellCrate:
     'Caixote da fazenda: o Danilo passa à meia-noite e paga o valor cheio por tudo que estiver lá (se mudar de ideia antes, retire pela aba “No caixote”).',
   sellStall: (ratio: string): string =>
-    `Banca da Tia Lurdinha: paga na hora, mas ${ratio} do valor. Ela compra apenas itens da terra (lavouras, frutas, sementes de árvore, fubá, capim, pequi, pinhão e cogumelo) — peixe, lenha, minério, ovo e queijo vão no caixote ou na sua banca.`,
+    `Banca da Tia Lurdinha: paga na hora, mas ${ratio} do valor. Ela compra apenas itens da terra (lavouras, frutas, sementes de árvore, fubá, capim, pequi, pinhão e cogumelo) — peixe, lenha, minério, ovo e queijo vão no caixote ou na sua banca, e enfeites, só no caixote.`,
   sellOwnStall:
     'Sua banca: anuncie itens da Bolsa na Trilha para vizinhos comprarem pelo preço que você definir. Veja em ',
   hours: (open: number, close: number): string =>
@@ -647,7 +647,7 @@ export const HORSES_GUIDE = {
     mount: 'Toque no seu cavalo e escolha a sela para montar. Montado, toque nele de novo para desmontar.',
     work: 'Para plantar, usar uma ferramenta ou pescar, você desce sozinho. Para subir de novo, basta tocar no cavalo.',
     doors:
-      'O cavalo entra na sua fazenda, na Trilha, na Vila, no Morro e no Rio da estrada. Na mina, no Brejo do Sapo, dentro de construções e na fazenda de amigos você desmonta na entrada e ele espera do lado de fora.',
+      'O cavalo entra na sua fazenda, na Trilha, na Vila, no Morro e no Rio da estrada. Na mina, no Brejo do Sapo, dentro de construções e na fazenda de amigos você desmonta na entrada e ele espera do lado de fora. Nas pedras do rio ele também não pisa: você desce na margem e ele fica ali te esperando.',
     waits: 'Ele fica esperando onde você desceu, visível para outros jogadores mesmo com você offline.',
     goesHome: (days: number): string =>
       `Se você passar ${days} dias sem entrar no jogo, ele volta sozinho para o estábulo.`,

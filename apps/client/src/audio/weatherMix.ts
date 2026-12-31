@@ -46,8 +46,7 @@ export function mixWeatherInto(out: WeatherLevels, hearing: WeatherHearing): Wea
   const light = raining ? ramp(hearing.rainMm, 0, a.lightFullMm) * (1 - heavy * (1 - a.lightUnderHeavy)) : 0
   out.loops.chuva_fraca_loop = light
   out.loops.chuva_forte_loop = raining ? heavy : 0
-  const nearRoof =
-    hearing.roofTiles === undefined ? 0 : 1 - ramp(hearing.roofTiles, a.roofFullTiles, a.roofGoneTiles)
+  const nearRoof = hearing.roofTiles === undefined ? 0 : 1 - ramp(hearing.roofTiles, a.roofFullTiles, a.roofGoneTiles)
   out.loops.chuva_telhado_loop = raining ? nearRoof * Math.max(light, heavy) : 0
   const strong = ramp(hearing.windKmh, a.strongWindFromKmh, a.strongWindFullKmh)
   out.loops.vento_fraco_loop = ramp(hearing.windKmh, a.lightWindFromKmh, a.lightWindFullKmh) * (1 - strong)

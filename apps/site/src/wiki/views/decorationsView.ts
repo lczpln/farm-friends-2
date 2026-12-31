@@ -1,7 +1,9 @@
 /** The carpenter's catalogue. A global search temporarily looks across all families. */
 import {
   CHAMPIONSHIP_TROPHY,
+  DECORATION_SALE,
   decorationById,
+  decorationSellPrice,
   FENCE_FARM_MAX,
   FENCE_ITEM,
   RARE_ID,
@@ -11,7 +13,7 @@ import {
 import { spanWords } from '../calendarWords'
 import { SEARCH_ATTR, SECTION } from '../constants'
 import { el, icon } from '../dom'
-import { capitalized, listed, number, reis } from '../format'
+import { capitalized, listed, number, percent, reis } from '../format'
 import { CHAMPIONSHIP_GUIDE, DECORATE, RARES } from '../guideTexts'
 import { ANCHOR, itemId } from '../itemLinks'
 import { carpentryPieces, decorationIcon, fairPieces, fitsIndoors, gatePieces, touchPieces } from '../model/decorations'
@@ -23,6 +25,7 @@ import { medal } from './timelineView'
 
 export function decorationsSection(): HTMLElement {
   const text = SECTION_TEXT.decoracao
+  const lantern = decorationById(RARE_ID.lantern)
   const cards = carpentryPieces.map((piece) => {
     const season = piece.season ? seasonById(piece.season).name : undefined
     return el(
@@ -79,6 +82,7 @@ export function decorationsSection(): HTMLElement {
       bullets([
         DECORATE.place,
         DECORATE.move,
+        DECORATE.sell(percent(DECORATION_SALE.shareOfPrice)),
         DECORATE.path,
         DECORATE.indoors,
         DECORATE.touch(listed(touchPieces.map((piece) => piece.name))),
@@ -109,7 +113,7 @@ export function decorationsSection(): HTMLElement {
         rareRows().map(({ id, name, how }) => [named(id, capitalized(name)), how]),
         { stack: true, about: rareRows().map(({ id }) => id), rowSearch: RARES.search },
       ),
-      note(RARES.keep),
+      note(RARES.keep(reis(DECORATION_SALE.notBought), lantern.name, reis(decorationSellPrice(lantern)))),
       heading3(CHAMPIONSHIP_GUIDE.trophyTitle, CHAMPIONSHIP_TROPHY, CHAMPIONSHIP_TROPHY),
       bullets([seeAlso(CHAMPIONSHIP_GUIDE.trophyLink, itemId(ANCHOR.championship), CHAMPIONSHIP_GUIDE.title)]),
     ),

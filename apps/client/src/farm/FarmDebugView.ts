@@ -1,192 +1,153 @@
-import type { MovePiece } from '../edit/MovePiece'
-import type { GiftFlow } from '../ui/friends/GiftFlow'
-import type { Ground, GameMap, SoilWater } from '@ff2/shared'
-import type { RemoteFarmers } from '../net/RemoteFarmers'
-import type { ConnectionWatch } from '../net/ConnectionWatch'
-import type { Player } from '../entities/Player'
-import type { FishingSpot } from '../fishing/FishingSpot'
-import { bobberSpot, fishingStand } from '../fishing/fishingStand'
+import type { SoilWater } from '@ff2/shared'
 import { ACTION, type ActionId } from '../constants/interaction'
-import type { SoilPainter } from '../interaction/SoilPainter'
+import { bobberSpot, fishingStand } from '../fishing/fishingStand'
+import type { PorchJarState } from '../jar/PorchJar'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { BagPanel } from '../ui/BagPanel'
-import type { FarmHud } from '../ui/FarmHud'
 import type { EnergyCostTag } from '../ui/EnergyCostTag'
-import type { FloatingLabels } from '../ui/kit/FloatingLabels'
 import type { FarmerPin } from '../ui/FarmerPin'
-import type { ToolChip } from '../ui/hud/ToolChip'
-import type { Toast } from '../ui/kit/Toast'
-import type { TakenOverPanel } from '../ui/TakenOverPanel'
-import type { WorkQueue } from '../work/WorkQueue'
-import type { CropLayer } from './CropLayer'
-import type { FarmPlots } from './FarmPlots'
-import type { FarmSession } from './FarmSession'
-import type { FarmTouch } from './FarmTouch'
-import type { SceneVoice, VoiceShown } from '../voice/SceneVoice'
 import type { FriendButton } from '../ui/friends/FriendsSheet'
-import type { GardenGate } from './GardenGate'
-import type { FarmMailbox } from './FarmMailbox'
-import type { PorchJar, PorchJarState } from '../jar/PorchJar'
-import type { CedinhoTour } from './CedinhoTour'
-import type { WorkEffects } from './WorkEffects'
-import type { AreaControl } from './AreaControl'
+import type { Toast } from '../ui/kit/Toast'
+import type { VoiceShown } from '../voice/SceneVoice'
+import type { FarmMap } from './sections/FarmMap'
+import type { FarmSections } from './sections/FarmSections'
 
-/** What the scripted checks read of the farm; everything is looked up when asked (the scene builds in steps). */
-export interface FarmDebugParts {
-  mover: MovePiece | undefined
-  map: GameMap
-  ground: Ground
-  store: PlayerStore
-  session: FarmSession | undefined
-  connection: ConnectionWatch | undefined
-  remoteFarmers: RemoteFarmers | undefined
-  voice: SceneVoice | undefined
-  plots: FarmPlots | undefined
-  crops: CropLayer
-  player: Player
-  fishing: FishingSpot | undefined
-  effects: WorkEffects
-  work: WorkQueue
-  touch: FarmTouch
-  painter: SoilPainter
+/** Where the scripted checks look; asked each time, as the scene builds in steps and is made again on every trip. */
+export interface FarmDebugSource {
+  scene: FarmMap
+  /** None while the farm loads. */
+  farm: FarmSections | undefined
   farmerPin: FarmerPin
-  chip: ToolChip
-  takenOver: TakenOverPanel
-  toast: Toast
-  bag: BagPanel
-  hud: FarmHud
-  gifts: GiftFlow
-  costTag: EnergyCostTag
-  labels: FloatingLabels
-  secondGate?: GardenGate
-  gardenGate: GardenGate | undefined
-  tour: CedinhoTour | undefined
-  /** The hoe's and the can's work area (#401). */
-  area: AreaControl | undefined
-  mailbox: FarmMailbox | undefined
-  jar: PorchJar | undefined
 }
 
 /** The farm as the scripted checks (Playwright smoke, perf walk) see it: `window.__ff2` reads these. */
 export class FarmDebugView {
-  constructor(private readonly parts: () => FarmDebugParts) {}
+  constructor(private readonly source: () => FarmDebugSource) {}
+
+  private get scene(): FarmMap {
+    return this.source().scene
+  }
+
+  private get farm(): FarmSections | undefined {
+    return this.source().farm
+  }
 
   get playerStore(): PlayerStore {
-    return this.parts().store
+    return this.scene.store
   }
 
   get otherFarmerCount(): number {
-    return this.parts().remoteFarmers?.count ?? 0
+    return this.scene.remote?.count ?? 0
   }
 
   get voice(): VoiceShown | undefined {
-    return this.parts().voice?.shown
+    return this.scene.voice?.shown
   }
 
   /** 'up', 'reconnecting' or 'replaced'. */
   get connectionState(): string {
-    return this.parts().connection?.state ?? 'up'
+    return this.scene.connection?.state ?? 'up'
   }
 
   /** Whether the player is a visitor on someone else's farm. */
   get visiting(): boolean {
-    return this.parts().session?.canWork === false
+    return this.scene.session?.canWork === false
   }
 
   get pendingCommandCount(): number {
-    return this.parts().session?.pendingCommands ?? 0
+    return this.scene.session?.pendingCommands ?? 0
   }
 
   get notice(): Toast {
-    return this.parts().toast
+    return this.scene.toast
   }
 
   get bagPanel(): BagPanel {
-    return this.parts().bag
+    return this.scene.bag
   }
 
   /** The floating labels on show ("-2", "+4 XP"). */
   get floatingTexts(): string[] {
-    return this.parts().labels.shownTexts()
+    return this.scene.feel.labels.shownTexts()
   }
 
   get energyTag(): EnergyCostTag {
-    return this.parts().costTag
+    return this.scene.costTag
   }
 
   /** The work effects on show. */
   get workEffectsShown(): string[] {
-    return this.parts().effects.shown()
+    return this.scene.effects.shown()
   }
 
   get pendingWork(): number {
-    return this.parts().work.pending.length
+    return this.farm?.hand.work.pending.length ?? 0
   }
 
   /** The last action chosen in the bubbles. */
   get lastAction(): { target: string; action: string } | undefined {
-    return this.parts().touch.lastAction
+    return this.farm?.hand.touch.lastAction
   }
 
   /** Cells outlined as taking water while the can is in hand (#154). */
   get waterOutlined(): string[] {
-    return this.parts().plots?.waterOutlined ?? []
+    return this.farm?.field.plots?.waterOutlined ?? []
   }
 
   get toolInHand(): ActionId | undefined {
-    const { painter, chip } = this.parts()
-    if (chip.holdsRod) return ACTION.fish
-    return painter.isHolding ? painter.action : undefined
+    if (this.scene.chip.holdsRod) return ACTION.fish
+    const painter = this.farm?.hand.painter
+    return painter?.isHolding ? painter.action : undefined
   }
 
   takeOverButtonCentre(): { x: number; y: number } | null {
-    return this.parts().takenOver.buttonCentre()
+    return this.scene.connection?.takenOver?.buttonCentre() ?? null
   }
 
   /** The Nível medal or the menu's Amigos row (the way to a friend's farm), or the clock (the weather panel). */
   menuPoint(which: 'medal' | 'friendsRow' | 'wikiRow' | 'clock'): { x: number; y: number } | null {
-    return this.parts().hud.menuPoint(which)
+    return this.scene.hud.menuPoint(which)
   }
 
   /** The weather panel's rows as shown, once it stands still; null while it is closed or moving. */
   weatherPanelText(): string[][] | null {
-    const panel = this.parts().hud.weatherPanel
+    const panel = this.scene.hud.weatherPanel
     return panel.isSettled ? panel.text : null
   }
 
   /** A person's button on the friends sheet (accept, refuse, or a friend's gift or X), once the sheet stands still. */
   friendButton(name: string, which: FriendButton): { x: number; y: number } | null {
-    return this.parts().hud.friendsSheet.buttonOf(name, which)
+    return this.scene.hud.friendsSheet.buttonOf(name, which)
   }
 
   /** A plank of the question before a friendship ends, while it asks. */
   unfriendPlank(which: 'no' | 'yes'): { x: number; y: number } | null {
-    return this.parts().hud.friendsSheet.unfriendPlank(which)
+    return this.scene.hud.friendsSheet.unfriendPlank(which)
   }
 
   /** A plank of the gift paper over the Bolsa (#195), while it is open. */
   giftButton(which: 'less' | 'more' | 'all' | 'send'): { x: number; y: number } | undefined {
-    return this.parts().gifts.giftPaper.buttonCentre(which)
+    return this.scene.gifts.giftPaper.buttonCentre(which)
   }
 
   /** The farmer's pin's middle on the screen while the farmer is off it. */
   farmerPinCentre(): { x: number; y: number } | undefined {
-    return this.parts().farmerPin.centre()
+    return this.source().farmerPin.centre()
   }
 
   /** The garden sign (#139), what one taps to select it; undefined on a farm without one. */
   gardenSignCentre(garden: 'first' | 'second' = 'first'): { x: number; y: number } | undefined {
-    return (garden === 'second' ? this.parts().secondGate : this.parts().gardenGate)?.signCentre()
+    return this.farm?.gardens[garden]?.signCentre()
   }
 
   /** Whether the garden's paid show is playing (the sign takes no tap then). */
   get gardenBusy(): boolean {
-    return !!(this.parts().gardenGate?.busy || this.parts().secondGate?.busy)
+    return this.farm?.gardens.busy ?? false
   }
 
   /** The mailbox (#289): whether its flag and balloon say a letter waits, a letter on show. */
   get mailbox(): { letterWaits: boolean; sheetOpen: boolean; giftReady: boolean; giftWaits: boolean } {
-    const { mailbox } = this.parts()
+    const mailbox = this.farm?.yard?.mailbox
     return {
       letterWaits: mailbox?.showsLetter ?? false,
       sheetOpen: mailbox?.sheetVisible ?? false,
@@ -197,7 +158,7 @@ export class FarmDebugView {
 
   /** The jar on the porch (#206): who waits in it, whether they are flying to the ring, what it says; none on a visit. */
   get porchJar(): PorchJarState | undefined {
-    return this.parts().jar?.state
+    return this.farm?.yard?.jar?.state
   }
 
   /** Tio Cedinho's tour (#137): the step on show, whether the hand and the view show the way, the Pular button's middle. */
@@ -207,25 +168,25 @@ export class FarmDebugView {
     guidesView: boolean
     skip: { x: number; y: number } | undefined
   } {
-    const tour = this.parts().tour
+    const tour = this.farm?.yard?.tour
     const guidesView = tour?.guidesView ?? false
     return { step: tour?.step, hand: tour?.handVisible ?? false, guidesView, skip: tour?.skipCentre() }
   }
 
   claimCentre() {
-    return this.parts().mailbox?.claimCentre()
+    return this.farm?.yard?.mailbox?.claimCentre()
   }
 
   get movePreview() {
-    return this.parts().mover?.preview
+    return this.farm?.editing.mover?.preview
   }
   doneButtonCentre(): { x: number; y: number } | undefined {
-    return this.parts().chip.doneButtonCentre()
+    return this.scene.chip.doneButtonCentre()
   }
 
   /** The tool chip's work area slot (#401): its centre (screen art px) and the shape it shows, or undefined. */
   areaSlot(): { x: number; y: number; shape: string } | undefined {
-    const { chip } = this.parts()
+    const { chip } = this.scene
     const centre = chip.areaSlotCentre()
     const shape = chip.areaShown
     return centre && shape ? { ...centre, shape } : undefined
@@ -233,25 +194,25 @@ export class FarmDebugView {
 
   /** The cells of the area outlined on the ground ("u,v", skipped ones end in "-"), empty when none (#401). */
   get areaOutlined(): string {
-    return this.parts().area?.outlined ?? ''
+    return this.farm?.hand.area?.outlined ?? ''
   }
 
   /** Whether the crop on a cell shows its thirst. */
   showsThirst(u: number, v: number): boolean {
-    return this.parts().crops.thirstyCells.includes(`${u},${v}`)
+    return this.farm?.field.crops.thirstyCells.includes(`${u},${v}`) ?? false
   }
 
   isLucky(u: number, v: number): boolean {
-    return this.parts().touch.isLucky(u, v)
+    return this.farm?.hand.touch.isLucky(u, v) ?? false
   }
 
   isRipe(u: number, v: number): boolean {
-    return this.parts().plots?.isRipe(u, v) ?? false
+    return this.farm?.field.plots?.isRipe(u, v) ?? false
   }
 
   /** The ground at a cell. */
   soilAt(u: number, v: number): { terrain: string | undefined; wet: boolean; water: SoilWater } {
-    const { ground } = this.parts()
+    const { ground } = this.scene
     return { terrain: ground.terrainOf(u, v), wet: ground.isWet(u, v), water: ground.waterAt(u, v) }
   }
 
@@ -266,7 +227,8 @@ export class FarmDebugView {
     leaping: boolean
     stars: number
   } {
-    const { map, player, fishing, store, session } = this.parts()
+    const { map, player, store, session } = this.scene
+    const fishing = this.scene.fishing?.spot
     // The water nearest the farmer (where a cast from here would land), and the bank to stand on for it.
     const into = bobberSpot(map, player.position)
     const bank = into ? fishingStand(map, into, player.position) : undefined
