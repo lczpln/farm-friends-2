@@ -75,11 +75,12 @@ export class MapFishing {
       putAway: () => this.putRodAway(),
       makeRoom: hand?.makeRoom ?? closeSheets,
     })
-    const lesson = needsFishingLesson(store.doc) && hasWater(map)
-      ? new FishingLesson(scene, store.doc.look.body, parts.buttonsTop, (id, pitch, gain) =>
-          audio.play(id, pitch, gain),
-        )
-      : undefined
+    const lesson =
+      needsFishingLesson(store.doc) && hasWater(map)
+        ? new FishingLesson(scene, store.doc.look.body, parts.buttonsTop, (id, pitch, gain) =>
+            audio.play(id, pitch, gain),
+          )
+        : undefined
     this.spot = new FishingSpot(scene, session, toast, {
       lesson,
       closePanels: closeSheets,

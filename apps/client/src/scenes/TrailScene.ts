@@ -371,11 +371,14 @@ export class TrailScene extends MapScene {
     const closedStall = this.stalls.closedOwner(pieceId)
     if (closedStall !== undefined) this.hud.notify(this.toast, GATE_STALL_TEXT.closed(closedStall), GATE_STALL.icon)
     const isIdle = badge === GATE_BADGE.closed || badge === GATE_BADGE.neighbour || closedStall !== undefined
-    super.openBubbles({
-      ...target,
-      ...(isIdle && { actions: [ACTION.walk] }),
-      onSelection: (selected) => this.stalls.setSelected(selected ? pieceId : undefined),
-    }, at)
+    super.openBubbles(
+      {
+        ...target,
+        ...(isIdle && { actions: [ACTION.walk] }),
+        onSelection: (selected) => this.stalls.setSelected(selected ? pieceId : undefined),
+      },
+      at,
+    )
   }
 
   // --- What the bubbles do ----------------------------------------------------------------------------------------------------

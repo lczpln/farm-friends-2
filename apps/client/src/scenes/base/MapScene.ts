@@ -826,8 +826,7 @@ export abstract class MapScene extends Phaser.Scene {
       bag,
       toast,
       ...(this.horses && { horses: this.horses }),
-      isBusy: () =>
-        this.held || this.eatsUnseen || this.isOwnSheetOpen || this.feel.levelUp.shownLevel !== null,
+      isBusy: () => this.held || this.eatsUnseen || this.isOwnSheetOpen || this.feel.levelUp.shownLevel !== null,
       standUp: () => this.standUp(),
       putWorkDown: () => this.works(0, true),
     })

@@ -16,7 +16,6 @@ import {
   WORKBENCH_FRAME,
   isPointInPolygon,
   isRiverOpen,
-  
   FARM_PIECE,
   SECOND_BICA_ID,
   SECOND_GARDEN_SIGN_ID,
@@ -29,7 +28,6 @@ import {
   worldToTile,
   vec2,
   type GameMap,
-  
   type PlotView,
   type RepairId,
   type UsePlace,

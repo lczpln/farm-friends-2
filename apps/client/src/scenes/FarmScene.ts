@@ -1,5 +1,69 @@
 import type { Room } from '@colyseus/sdk'
-import { BUILD_ID, type BicaRun, type Build, DEFAULT_SPAWN, FARM_COMMAND, FARM_MAP_FILE, FARM_MSG, FARM_PIECE, FARM_REFUSAL, FOOTPRINT_HALF_SIZE_TILES, type FarmLayout, type FarmRoomView, type FarmerView, type FieldOrigin, GARDEN_START, GROUND_TERRAIN, type GardenId, type HorseGround, MAP_ID, MAP_SPAWN, type MachineId, PIECE_REACH_TILES, PLACED_PIECE_FIRST_ID, RARE_ID, REPAIRS, REPAIR_ID, type RepairsView, SECOND_BICA_ID, SECOND_GARDEN_SIGN_ID, type UsePlace, type Vec2, WORKBENCH_FRAME, type WildSpots, canPlaceHere, doorCentre, fieldZoneOrigin, gardenBica, gardenFencePieces, gardenFences, gardenOrigin, gardenPiece, gardenSizeFor, invitationReady, isBridgeOpen, isBuildingFrame, isDecorationId, isFenceItem, isHouseRenovation, isLineClear, isMachineId, isMovablePiece, moveFieldZone, parseFarmLayout, parseRepairsView, plannedPrice, removeStarterSoil, repairsView, tileToWorld, vec2, visitorEntry, wildSpotsOf, withLayout, worldToTile } from '@ff2/shared'
+import {
+  BUILD_ID,
+  type BicaRun,
+  type Build,
+  DEFAULT_SPAWN,
+  FARM_COMMAND,
+  FARM_MAP_FILE,
+  FARM_MSG,
+  FARM_PIECE,
+  FARM_REFUSAL,
+  FOOTPRINT_HALF_SIZE_TILES,
+  type FarmLayout,
+  type FarmRoomView,
+  type FarmerView,
+  type FieldOrigin,
+  GARDEN_START,
+  GROUND_TERRAIN,
+  type GardenId,
+  type HorseGround,
+  MAP_ID,
+  MAP_SPAWN,
+  type MachineId,
+  PIECE_REACH_TILES,
+  PLACED_PIECE_FIRST_ID,
+  RARE_ID,
+  REPAIRS,
+  REPAIR_ID,
+  type RepairsView,
+  SECOND_BICA_ID,
+  SECOND_GARDEN_SIGN_ID,
+  type UsePlace,
+  type Vec2,
+  WORKBENCH_FRAME,
+  type WildSpots,
+  canPlaceHere,
+  doorCentre,
+  fieldZoneOrigin,
+  gardenBica,
+  gardenFencePieces,
+  gardenFences,
+  gardenOrigin,
+  gardenPiece,
+  gardenSizeFor,
+  invitationReady,
+  isBridgeOpen,
+  isBuildingFrame,
+  isDecorationId,
+  isFenceItem,
+  isHouseRenovation,
+  isLineClear,
+  isMachineId,
+  isMovablePiece,
+  moveFieldZone,
+  parseFarmLayout,
+  parseRepairsView,
+  plannedPrice,
+  removeStarterSoil,
+  repairsView,
+  tileToWorld,
+  vec2,
+  visitorEntry,
+  wildSpotsOf,
+  withLayout,
+  worldToTile,
+} from '@ff2/shared'
 import Phaser from 'phaser'
 import { PlaceSoundscape } from '../audio/PlaceSoundscape'
 import { farmSoundIds } from '../audio/sceneSounds'
@@ -554,33 +618,33 @@ export class FarmScene extends MapScene {
   private makeDanilo(): DaniloOnFarm {
     return new DaniloOnFarm(this, this.room!, {
       boxBottom: () => this.freeBand().bottom - NPC_TALK_OVER_BAG,
-        play: (id, semitones, gain) => this.audio.play(id, semitones, gain),
-        pay: (reis, from, afterMs) => this.feel.feedback.emit('paid', { reis, from, afterMs }),
-        payout: () => (this.farm.canWork ? this.farm.store.doc.shipping.lastPayout : null),
-        readNote: () => this.farm.run({ type: 'readNote' }),
-        theftLines: () => (this.farm.canWork ? this.farm.store.doc.steal.robbed : []),
-        luckLines: () => (this.farm.canWork ? this.farm.store.doc.luck.whileAway : []),
-        isOutdoors: () => this.currentArea === MAP_ID.farm,
-        readThefts: () => this.farm.run({ type: 'readThefts' }),
-        box: this.pieceImages.find((image) => image.name === FARM_PIECE.shippingBox),
-        toScreen: (world) => this.feel.space.toScreen(world),
-        dust: (at) => {
-          const tile = worldToTile(at.x, at.y, { x: 0, y: 0 })
-          this.effects.playAtPoint(EFFECT.dust, tile.x, tile.y)
-        },
-        carryLights: (target, lights) => this.lighting.carryLights(target, lights),
-      })
+      play: (id, semitones, gain) => this.audio.play(id, semitones, gain),
+      pay: (reis, from, afterMs) => this.feel.feedback.emit('paid', { reis, from, afterMs }),
+      payout: () => (this.farm.canWork ? this.farm.store.doc.shipping.lastPayout : null),
+      readNote: () => this.farm.run({ type: 'readNote' }),
+      theftLines: () => (this.farm.canWork ? this.farm.store.doc.steal.robbed : []),
+      luckLines: () => (this.farm.canWork ? this.farm.store.doc.luck.whileAway : []),
+      isOutdoors: () => this.currentArea === MAP_ID.farm,
+      readThefts: () => this.farm.run({ type: 'readThefts' }),
+      box: this.pieceImages.find((image) => image.name === FARM_PIECE.shippingBox),
+      toScreen: (world) => this.feel.space.toScreen(world),
+      dust: (at) => {
+        const tile = worldToTile(at.x, at.y, { x: 0, y: 0 })
+        this.effects.playAtPoint(EFFECT.dust, tile.x, tile.y)
+      },
+      carryLights: (target, lights) => this.lighting.carryLights(target, lights),
+    })
   }
 
   /** The water runs down the bica's channel on the hour. */
   private hearTheBica(): void {
-      const stop = onRoomMessage<BicaRun>(this.room!, FARM_MSG.bica, ({ rows, secondRows }) => {
-        if (this.currentArea !== MAP_ID.farm || !this.hasArrived) return
-        if (rows.length > (secondRows?.length ?? 0)) this.repairPieces?.playBicaWater('first')
-        if (secondRows?.length) this.repairPieces?.playBicaWater('second')
-        this.audio.play(SOUND.bica)
-        this.groundLayer.waterRows(rows, (u, v) => this.effects.playAt(EFFECT.splash, u, v))
-      })
+    const stop = onRoomMessage<BicaRun>(this.room!, FARM_MSG.bica, ({ rows, secondRows }) => {
+      if (this.currentArea !== MAP_ID.farm || !this.hasArrived) return
+      if (rows.length > (secondRows?.length ?? 0)) this.repairPieces?.playBicaWater('first')
+      if (secondRows?.length) this.repairPieces?.playBicaWater('second')
+      this.audio.play(SOUND.bica)
+      this.groundLayer.waterRows(rows, (u, v) => this.effects.playAt(EFFECT.splash, u, v))
+    })
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, stop)
   }
 
@@ -650,75 +714,73 @@ export class FarmScene extends MapScene {
         return count
       },
       site: new WorkSite({
-            scene: this,
-            room: this.room!,
-            map: this.map,
-            walker: () => this.walker,
-            gate: this.visitorStart(),
-            exit: this.map.doors[0] ? doorCentre(this.map.doors[0]) : this.farmEntrance(),
-            houseSite: () => houseWork.site,
-            crossGate: () => {
-              const door = this.map.doors[0]
-              if (door)
-                playGateSwing({
-                  scene: this,
-                  gates: this.interactions.gatesOf(door.name),
-                  play: (id) => this.audio.play(id),
-                })
-            },
-            carryLights: (target, lights) => this.lighting.carryLights(target, lights),
-            ready: () => this.hasArrived && !this.interior?.inside && !this.interior?.busy && !this.mover?.active,
-            delivery: () => (this.farm.canWork ? this.farm.store.doc.buildDeliveries?.[0] : undefined),
-            closeBubbles: () => this.bubbles.close(),
-            lastBlow: (job: Build) => {
-              this.audio.play(SOUND.fenceKnock)
-              this.effects.shake(2, 140)
-              const clouds = isHouseRenovation(job.what) ? houseWork.dust : [job.place!]
-              for (const { x, y } of clouds) this.effects.playAtPoint(EFFECT.constructionDust, x, y, 2)
-            },
-            reveal: (job: Build) => {
-              const at = job.place!
-              const isHouse = isHouseRenovation(job.what)
-              const look = revealOf(job.what)
-              const index = this.map.pieces.findIndex(({ piece, position }) =>
-                isHouse
-                  ? piece === FARM_PIECE.house
-                  : position.x === at.x && position.y === at.y && isBuildingFrame(piece),
-              )
-              this.audio.play(SOUND.buildDone)
-              this.cameras.main.flashEffect.alpha = look.flash
-              this.cameras.main.flash(330, 255, 213, 137)
-              this.effects.playAtPoint(EFFECT.sparkle, at.x, at.y, 1.4)
-              const image = this.pieceImages[index]
-              if (image) {
-                image.setScale(look.from)
-                this.tweens.add({
-                  targets: image,
-                  scaleX: 1,
-                  scaleY: 1,
-                  duration: REVEAL_MS,
-                  ease: 'Back.easeOut',
-                })
-              }
-              if (this.farm.canWork) this.farm.run({ type: 'readBuild', startedAt: job.startedAt })
-            },
-            visitor: !this.farm.canWork,
-            playerId: this.store.doc.id,
-            now: () => this.store.now(),
-            say: (text, iconId) => this.toast.show(text, iconId),
-            impact: (at) => {
-              this.audio.play(SOUND.fenceKnock)
-              this.effects.playAtPoint(EFFECT.chips, at.x, at.y)
-              this.effects.playAtPoint(EFFECT.dust, at.x, at.y)
-            },
-            approach: (at, arrived) => {
-              const started = this.walkBeside({ position: at, gap: SITE.stand }, () => {
-                this.farm.reportPosition(this.player.position, this.player.facing, false)
-                arrived()
-              })
-              if (!started) this.toast.show('Chegue mais perto da obra.')
-            },
-          }),
+        scene: this,
+        room: this.room!,
+        map: this.map,
+        walker: () => this.walker,
+        gate: this.visitorStart(),
+        exit: this.map.doors[0] ? doorCentre(this.map.doors[0]) : this.farmEntrance(),
+        houseSite: () => houseWork.site,
+        crossGate: () => {
+          const door = this.map.doors[0]
+          if (door)
+            playGateSwing({
+              scene: this,
+              gates: this.interactions.gatesOf(door.name),
+              play: (id) => this.audio.play(id),
+            })
+        },
+        carryLights: (target, lights) => this.lighting.carryLights(target, lights),
+        ready: () => this.hasArrived && !this.interior?.inside && !this.interior?.busy && !this.mover?.active,
+        delivery: () => (this.farm.canWork ? this.farm.store.doc.buildDeliveries?.[0] : undefined),
+        closeBubbles: () => this.bubbles.close(),
+        lastBlow: (job: Build) => {
+          this.audio.play(SOUND.fenceKnock)
+          this.effects.shake(2, 140)
+          const clouds = isHouseRenovation(job.what) ? houseWork.dust : [job.place!]
+          for (const { x, y } of clouds) this.effects.playAtPoint(EFFECT.constructionDust, x, y, 2)
+        },
+        reveal: (job: Build) => {
+          const at = job.place!
+          const isHouse = isHouseRenovation(job.what)
+          const look = revealOf(job.what)
+          const index = this.map.pieces.findIndex(({ piece, position }) =>
+            isHouse ? piece === FARM_PIECE.house : position.x === at.x && position.y === at.y && isBuildingFrame(piece),
+          )
+          this.audio.play(SOUND.buildDone)
+          this.cameras.main.flashEffect.alpha = look.flash
+          this.cameras.main.flash(330, 255, 213, 137)
+          this.effects.playAtPoint(EFFECT.sparkle, at.x, at.y, 1.4)
+          const image = this.pieceImages[index]
+          if (image) {
+            image.setScale(look.from)
+            this.tweens.add({
+              targets: image,
+              scaleX: 1,
+              scaleY: 1,
+              duration: REVEAL_MS,
+              ease: 'Back.easeOut',
+            })
+          }
+          if (this.farm.canWork) this.farm.run({ type: 'readBuild', startedAt: job.startedAt })
+        },
+        visitor: !this.farm.canWork,
+        playerId: this.store.doc.id,
+        now: () => this.store.now(),
+        say: (text, iconId) => this.toast.show(text, iconId),
+        impact: (at) => {
+          this.audio.play(SOUND.fenceKnock)
+          this.effects.playAtPoint(EFFECT.chips, at.x, at.y)
+          this.effects.playAtPoint(EFFECT.dust, at.x, at.y)
+        },
+        approach: (at, arrived) => {
+          const started = this.walkBeside({ position: at, gap: SITE.stand }, () => {
+            this.farm.reportPosition(this.player.position, this.player.facing, false)
+            arrived()
+          })
+          if (!started) this.toast.show('Chegue mais perto da obra.')
+        },
+      }),
       map: this.map,
       pieceImages: this.pieceImages,
       shadows: this.shadows,
@@ -764,83 +826,80 @@ export class FarmScene extends MapScene {
 
   private makeThefts(doghouse: Phaser.GameObjects.Image | undefined): FarmThefts {
     return new FarmThefts({
-          area: () => this.currentArea,
-          roomScale: () => this.interior?.visitorView?.scale ?? 1,
-          keepNamesOffBar: (bounds, id) => this.remote.keepNamesOffBar(bounds, id),
-          localGesture: (gesture) => this.player.setTheft(gesture),
-          doghouse,
-          story: {
-            home: this.pieceImages.find((image) => image.name === FARM_PIECE.house),
-            store: this.farm.store,
-            collision: () => this.map.collision,
-            walker: () => this.walker,
-          },
-          doghouseGround: () => doghouse && this.mover?.groundUnder(doghouse),
-          position: () => this.player.position,
-          walk: (x, y) => this.walkTo(x, y),
-          walking: () => this.player.isWalkingPath,
-          clear: (a, b) => this.isStepClear(a, b),
-          stop: () => {
-            this.walker.cancelArrival()
-            this.player.stopPath()
-          },
-          blocked: () =>
-            this.isStopped ||
-            (this.currentArea !== MAP_ID.farm && !this.interior?.visitorView) ||
-            !!this.fishing?.ownsTap,
-          scene: this,
-          room: this.room!,
-          owner: this.farm.canWork,
-          crops: this.crops,
-          audio: this.audio,
-          toast: this.toast,
-          feedback: this.feel.feedback,
-          dropRest: () => this.queue.chores.clear(),
-          barShown: () => this.queue.pins.standAgain(),
-          toScreen: (world) => this.feel.space.toScreen(world),
-          footOf: (sessionId) =>
-            sessionId === this.room?.sessionId ? this.player.sprite : this.remote.footOf(sessionId),
-        })
+      area: () => this.currentArea,
+      roomScale: () => this.interior?.visitorView?.scale ?? 1,
+      keepNamesOffBar: (bounds, id) => this.remote.keepNamesOffBar(bounds, id),
+      localGesture: (gesture) => this.player.setTheft(gesture),
+      doghouse,
+      story: {
+        home: this.pieceImages.find((image) => image.name === FARM_PIECE.house),
+        store: this.farm.store,
+        collision: () => this.map.collision,
+        walker: () => this.walker,
+      },
+      doghouseGround: () => doghouse && this.mover?.groundUnder(doghouse),
+      position: () => this.player.position,
+      walk: (x, y) => this.walkTo(x, y),
+      walking: () => this.player.isWalkingPath,
+      clear: (a, b) => this.isStepClear(a, b),
+      stop: () => {
+        this.walker.cancelArrival()
+        this.player.stopPath()
+      },
+      blocked: () =>
+        this.isStopped || (this.currentArea !== MAP_ID.farm && !this.interior?.visitorView) || !!this.fishing?.ownsTap,
+      scene: this,
+      room: this.room!,
+      owner: this.farm.canWork,
+      crops: this.crops,
+      audio: this.audio,
+      toast: this.toast,
+      feedback: this.feel.feedback,
+      dropRest: () => this.queue.chores.clear(),
+      barShown: () => this.queue.pins.standAgain(),
+      toScreen: (world) => this.feel.space.toScreen(world),
+      footOf: (sessionId) => (sessionId === this.room?.sessionId ? this.player.sprite : this.remote.footOf(sessionId)),
+    })
   }
 
   private makeMailboxAndChest(): void {
-      const mailbox = new FarmMailbox({
+    const mailbox = new FarmMailbox({
+      scene: this,
+      session: this.farm,
+      store: this.store,
+      image: this.pieceImages.find((image) => image.name === FARM_PIECE.mailbox),
+      bag: this.bag,
+      toScreen: (world) => this.feel.space.toScreen(world),
+      bagFull: (screenX, screenY) => this.feel.feedback.emit('bagFull', { screenX, screenY }),
+      playerName: () => ownFarmerName(this.room),
+      play: (id) => this.audio.play(id),
+    })
+    this.mailbox = mailbox
+    const chestImage = this.pieceImages.find((image) => image.name === FARM_PIECE.chest)
+    const chest = new FarmChest({
+      scene: this,
+      session: this.farm,
+      bag: this.bag,
+      toast: this.toast,
+      flying: this.feel.flying,
+      image: chestImage,
+      play: (id, semitones) => this.audio.play(id, semitones),
+    })
+    this.chest = chest
+    if (chestImage) {
+      this.chestGrowth = new ChestGrowth({
         scene: this,
         session: this.farm,
-        store: this.store,
-        image: this.pieceImages.find((image) => image.name === FARM_PIECE.mailbox),
-        bag: this.bag,
-        toScreen: (world) => this.feel.space.toScreen(world),
-        bagFull: (screenX, screenY) => this.feel.feedback.emit('bagFull', { screenX, screenY }),
-        playerName: () => ownFarmerName(this.room),
-        play: (id) => this.audio.play(id),
-      })
-      this.mailbox = mailbox
-      const chestImage = this.pieceImages.find((image) => image.name === FARM_PIECE.chest)
-      const chest = new FarmChest({
-        scene: this,
-        session: this.farm,
-        bag: this.bag,
-        toast: this.toast,
+        hud: this.hud,
         flying: this.feel.flying,
+        effects: this.effects,
+        toast: this.toast,
         image: chestImage,
+        toScreen: (world) => this.feel.space.toScreen(world),
         play: (id, semitones) => this.audio.play(id, semitones),
+        raiseLid: () => chest.raiseLid(),
       })
-      this.chest = chest
-      if (chestImage) {
-        this.chestGrowth = new ChestGrowth({
-          scene: this,
-          session: this.farm,
-          hud: this.hud,
-          flying: this.feel.flying,
-          effects: this.effects,
-          toast: this.toast,
-          image: chestImage,
-          toScreen: (world) => this.feel.space.toScreen(world),
-          play: (id, semitones) => this.audio.play(id, semitones),
-          raiseLid: () => chest.raiseLid(),
-        })
-      }
+    }
   }
 
   private makeInterior(): FarmInterior {
@@ -1021,10 +1080,7 @@ export class FarmScene extends MapScene {
         recentre: () => this.walker.recentre(),
         viewFollows: () => this.walker.viewFollows,
         farmerBusy: () =>
-          this.isStopped ||
-          this.currentArea !== MAP_ID.farm ||
-          this.player.isMoving ||
-          (this.queue.chores.isBusy),
+          this.isStopped || this.currentArea !== MAP_ID.farm || this.player.isMoving || this.queue.chores.isBusy,
       },
     })
   }
@@ -1549,7 +1605,14 @@ export class FarmScene extends MapScene {
       const state = view()
       if (this.farm.canWork) {
         const plan = this.farm.store.doc.buildPlan
-        if (!offered && plan && this.hasArrived && !this.isStopped && !this.interior?.inside && !this.farm.pendingCommands) {
+        if (
+          !offered &&
+          plan &&
+          this.hasArrived &&
+          !this.isStopped &&
+          !this.interior?.inside &&
+          !this.farm.pendingCommands
+        ) {
           offered = true
           this.mover?.build(plan)
         }
@@ -1938,9 +2001,7 @@ export class FarmScene extends MapScene {
     this.hud.setThefts(theftCounts(doc, store.now(), visited))
     // On a friend's farm, the good luck powder the player threw there today (#359).
     const ownerId = farm.canWork ? undefined : doc.steal.visit?.ownerId
-    this.hud.setLuck(
-      ownerId === undefined ? null : luckCounts(doc, ownerId, state?.luckReceived ?? 0, store.now()),
-    )
+    this.hud.setLuck(ownerId === undefined ? null : luckCounts(doc, ownerId, state?.luckReceived ?? 0, store.now()))
   }
 
   /** Once a second: water runs out, crops move on, the box is paid at midnight. */

@@ -1,4 +1,4 @@
-import { FARM_COMMAND, FARM_PIECE, isNearPiece, type GameMap, type MapPiece, } from '@ff2/shared'
+import { FARM_COMMAND, FARM_PIECE, isNearPiece, type GameMap, type MapPiece } from '@ff2/shared'
 import type { GameAudio } from '../audio/GameAudio'
 import { pieceErrand } from '../chores/Errand'
 import type { FarmerChores } from '../chores/FarmerChores'
