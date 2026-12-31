@@ -74,7 +74,7 @@ export const EFFECT = {
   fog: effect('neblina', [400, 64], [200, 40]),
 } as const satisfies Record<string, EffectArt>
 /** Effects of one kind playing at once, at most (a small pool each). */
-export const EFFECT_POOL = 4
+export const EFFECT_POOL = 8
 
 /**
  * Something thrown from a point of the farmer's frame onto the cell (critique 01, round 2): the can's stream from its

@@ -363,6 +363,8 @@ export class VillageScene extends MapScene {
       talk,
       flying: new FlyingIcons(this),
       coinsOnScreen: () => hud.coinCentre(),
+      tioOnScreen: () => view.headOf('cedinho') ?? hud.coinCentre(),
+      isConnectionDown: () => this.isConnectionDown,
       frameTio: () => view.frameNpc('cedinho', CARPENTRY_FEEL.tioFromTop),
       unframe: view.unframe,
       pathOut: () => this.pathOutOfVillage('cedinho'),
@@ -447,6 +449,7 @@ export class VillageScene extends MapScene {
 
   protected override refreshed(): void {
     this.carpentry.refresh(this.store.now())
+    this.carpentry.update()
   }
 
   /** The invitation and Cedinho's reply lead here until the player has seen the bow. */
@@ -469,7 +472,7 @@ export class VillageScene extends MapScene {
   // --- A frame ----------------------------------------------------------------------------------------------------------------
 
   protected override get isShowing(): boolean {
-    return !!this.restoration?.showing || !!this.fountainStory?.showing
+    return !!this.restoration?.showing || !!this.fountainStory?.showing || !!this.carpentry?.isShowingFarm
   }
 
   protected override get hidesPins(): boolean {
@@ -642,6 +645,7 @@ export class VillageScene extends MapScene {
       orderDeliverButton: (index) => orderBoard.deliverCentre(index),
       forgeButton: () => this.forge.buttonCentre(),
       decoration: (target) => carpentry.decorationPoint(target),
+      placePreview: () => carpentry.placePreview,
       fishingGear: () => ({ rod: equippedRodId(store.doc), bait: store.doc.fishing.bait }),
       repairButton: (repair) => (isRepairId(repair) ? carpentry.plankCentre(repair) : undefined),
       reis: () => store.doc.wallet.reis,

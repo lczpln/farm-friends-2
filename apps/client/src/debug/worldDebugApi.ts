@@ -67,6 +67,8 @@ export interface WorldDebugApi {
   /** Where a carpentry row's Consertar plank is on the page (village, #273); null when closed or not orderable. */
   repairButtonOnPage(repair: string): ScreenPoint | null
   decorationOnPage(target: 'tab' | 'buy'): ScreenPoint | null
+  /** The new work in hand over the farm seen from the village: where it is and its buttons (page, CSS px). */
+  placePreview(): { position: ScreenPoint; ok: ScreenPoint; cancel: ScreenPoint; refusal: string | null } | null
   fishingGear(): { rod: string; bait?: string } | null
   bagItem(index: number): string | undefined
   bagButtonOnPage(): ScreenPoint | null
@@ -145,6 +147,8 @@ export interface WorldDebugSource {
   forgeButton?: () => ScreenPoint | undefined
   /** A carpentry row's Consertar plank, in screen px (village, #273). */
   repairButton?: (repair: string) => ScreenPoint | undefined
+  placePreview?: () =>
+    { position: ScreenPoint; ok: ScreenPoint; cancel: ScreenPoint; refusal: string | null } | undefined
   decoration?: (target: 'tab' | 'buy') => ScreenPoint | undefined
   fishingGear?: () => { rod: string; bait?: string }
   bagPanel?: BagPanel
@@ -332,6 +336,12 @@ export function exposeWorldDebugApi(game: Phaser.Game, scene: Phaser.Scene, sour
     decorationOnPage: (target) => {
       const at = source.decoration?.(target)
       return at ? screenToPage(game, at) : null
+    },
+    placePreview: () => {
+      const preview = source.placePreview?.()
+      if (!preview) return null
+      const { ok, cancel } = preview
+      return { ...preview, ok: screenToPage(game, ok), cancel: screenToPage(game, cancel) }
     },
     fishingGear: () => source.fishingGear?.() ?? null,
     riverFishing: () => source.riverFishing?.() ?? null,

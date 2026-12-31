@@ -163,6 +163,10 @@ export const ORDER_LINES: Readonly<Record<OrderNpc, readonly string[]>> = {
 export const CARPENTRY_LINES: {
   readonly taken: readonly string[]
   readonly refusals: Readonly<Record<RepairRefusal, string>>
+  /** A work the player pays in more than wood and stone. */
+  readonly materials: string
+  /** The coop or the barn has no room to grow where it stands. */
+  readonly noRoom: { readonly coop: string; readonly barn: string }
 } = {
   taken: [
     'Deixa comigo, {sobrinho}. É só o tempo de acabar esse café.',
@@ -180,5 +184,10 @@ export const CARPENTRY_LINES: {
     [REPAIR_REFUSAL.soon]: 'Isso aí fica pra mais tarde, {sobrinho}.',
     [REPAIR_REFUSAL.done]: 'Isso aí já tá novinho, uai.',
     [REPAIR_REFUSAL.away]: 'Chega mais perto, {sobrinho}, que o tio não escuta bem.',
+  },
+  materials: 'Falta material, {sobrinho}. Dá uma olhada na Bolsa e volta aqui.',
+  noRoom: {
+    coop: 'Aí não cabe, {sobrinho}. Muda o galinheiro de lugar que o tio aumenta.',
+    barn: 'Aí não cabe, {sobrinho}. Muda o celeiro de lugar que o tio aumenta.',
   },
 }

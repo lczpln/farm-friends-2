@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import {
+  applyTilesToGround,
   FARM_MAP_FILE,
   FARM_MAP_FILES,
   farmMapFileOf,
@@ -7,12 +8,15 @@ import {
   GroundTileset,
   loadTiledMap,
   readGround,
+  removeStarterSoil,
   type Biome,
+  type EpochMs,
   type FarmMapFile,
   type FieldOrigin,
   type GameMap,
   type Ground,
   type GroundTilesetData,
+  type PlayerDoc,
   type TiledMap,
   type WildSpots,
   wildSpotsOf,
@@ -42,6 +46,14 @@ export interface FarmWorlds {
   byFile: (file: FarmMapFile) => FarmWorld
   /** The farm without water: every variant shares its spawns, doors and field. */
   plain: FarmWorld
+}
+
+/** A farm as the rules see it on its map: its owner's doc and the ground under it now. */
+export function farmStateOf(world: FarmWorld, doc: PlayerDoc, now: EpochMs) {
+  const ground = world.newGround()
+  removeStarterSoil(ground, doc.layout)
+  applyTilesToGround(ground, doc, now)
+  return { doc, ground, wilds: world.wilds, fieldOrigin: world.fieldOrigin }
 }
 
 export async function loadFarmWorlds(): Promise<FarmWorlds> {

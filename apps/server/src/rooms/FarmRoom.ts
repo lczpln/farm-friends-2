@@ -90,7 +90,6 @@ import {
   BICA_LIVE_MS,
   gardenSign,
   gardenOrigin,
-  removeStarterSoil,
   gardenFences,
   gardenSizeFor,
   HORSE_REFUSAL,
@@ -169,8 +168,8 @@ import {
 } from '@ff2/shared'
 import type { FarmerState } from './FarmRoomState'
 import { BarnAnimalViewState, FarmRoomState, HenViewState, PlotState, WildViewState } from './FarmRoomState'
-import type { FarmWorld, FarmWorlds } from './farmWorld'
-import type { GateNews } from './GateNews'
+import { farmStateOf, type FarmWorld, type FarmWorlds } from './farmWorld'
+import type { FarmNews } from './FarmNews'
 import { SkyFeed, type SkySource } from './skyFeed'
 import { SoilFeed, type SoilSource } from './soilFeed'
 import { FarmThefts } from './farmThefts'
@@ -200,7 +199,9 @@ export interface FarmRoomDeps extends MapRoomDeps {
   /** Notifications for players who are away; none on a server without the VAPID keys. */
   push?: PlayerPush
   /** Tells the open trails what the farm's gate wears now. */
-  gateNews: GateNews
+  gateNews: FarmNews
+  /** A work was ordered for the farm from the village. */
+  layoutNews: FarmNews
 }
 
 /** What the room is created for: one farm, by its owner's id. */
@@ -303,6 +304,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   private daniloBringsLetters = false
   /** The repair levels last shown (JSON), to know when a finished repair must open or change the ground. */
   private repairLevels: string | undefined
+  private stopNews: (() => void) | undefined
 
   protected override skyFeed(): SkyFeed {
     return new SkyFeed(this.deps.weather, this.farm.doc.farm.world)
@@ -319,12 +321,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.ownerId = options.ownerId
     this.world = this.deps.worlds.of(doc.farm.biome)
 
-    this.farm = {
-      doc,
-      ground: this.world.newGround(),
-      wilds: this.world.wilds,
-      fieldOrigin: this.world.fieldOrigin,
-    }
+    this.farm = farmStateOf(this.world, doc, this.deps.now())
     this.refreshRooms()
     this.soil = new SoilFeed(this.deps.weather, doc.farm.world, doc.farm.biome)
     // A farm nobody opened for days reads the weather it missed before its first seat, so rain it got is settled first.
@@ -335,7 +332,6 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.setGardenView()
     this.setLivestockView()
     this.setRepairsView()
-    removeStarterSoil(this.farm.ground, doc.layout)
     applyTilesToGround(this.farm.ground, doc, this.deps.now())
     attachGardenBica({ ...this.farm, wilds: this.world.wilds, now: this.deps.now() })
     protectFarmScenery({ ...this.farm, wilds: this.world.wilds, now: this.deps.now() })
@@ -345,6 +341,9 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.state.rockMarks = JSON.stringify(doc.rockMarks)
     this.refreshCollision()
     this.refreshPlots()
+    this.stopNews = this.deps.layoutNews.listen((ownerId) => {
+      if (ownerId === this.ownerId) this.workOrdered()
+    })
 
     this.onMessage(FARM_MSG.petDog, (client) => {
       if (!this.isCurrentOwner(client) || this.state.arrumando) return
@@ -831,7 +830,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       ].some((kind) => kind === parsed.type)
     )
       return this.refuse(client, message.seq, PLACE_REFUSAL.tooFar)
-    if (isLayoutCommand(parsed) && !isFenceCommand(parsed) && parsed.type !== FARM_COMMAND.construir) {
+    if (isLayoutCommand(parsed) && !isFenceCommand(parsed)) {
       // Only a lift accepted before the visitors arrived may land while they wait.
       if (!this.state.arrumando && this.hasVisitor()) return this.refuse(client, message.seq, 'visita')
       this.endEdit(client)
@@ -1368,9 +1367,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       if (rainAt !== undefined) command = { ...command, rainAt }
     }
     const farm =
-      command.type === FARM_COMMAND.construir ||
-      command.type === FARM_COMMAND.mover ||
-      command.type === FARM_COMMAND.colocar
+      command.type === FARM_COMMAND.mover || command.type === FARM_COMMAND.colocar
         ? {
             ...this.farm,
             occupants: [...this.state.farmers.entries()]
@@ -1708,6 +1705,17 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.deps.gateNews.changed(this.farm.doc.id)
     this.stepOff()
     if (!this.danilo?.active) this.danilo = this.makeDanilo()
+  }
+
+  /** The owner ordered a work from the village: its site stands here at once, and whoever is on it steps off. */
+  private workOrdered(): void {
+    this.relayout()
+    this.setRepairsView()
+  }
+
+  override onDispose(): void {
+    super.onDispose()
+    this.stopNews?.()
   }
 
   /** The farm's ground blockers with the garden fence at `garden`'s size. */

@@ -54,7 +54,6 @@ describe.each(FARM_MAP_FILES)('second garden #270 on %s', (file) => {
     doc.progress.level = 42
     doc.wallet.reis = 1_500_000
     doc.repairs.bica = 2
-    doc.buildPlan = build
     addItem(doc.inventory, 'lenha', 350)
     addItem(doc.inventory, 'pedra', 400)
     for (const spot of farm.wilds.all()) doc.wilds[spot.id] = { stage: null, hits: 0, regrowAt: null, at: null }
@@ -75,7 +74,7 @@ describe.each(FARM_MAP_FILES)('second garden #270 on %s', (file) => {
     expect(doc.builds[0]?.place).toEqual(at)
     const end = doc.builds[0]!.readyAt
     expect(workingTimeBetween(NOON, end)).toBe(12 * HOUR_MS)
-    expect(confirmBuild(farm, build, at)).toBe(FARM_REFUSAL.locked)
+    expect(confirmBuild(farm, build, at)).toBe(FARM_REFUSAL.workBusy)
     expect(movePiece(farm, ref, { x: 25, y: 22 })).toBe(FARM_REFUSAL.workBusy)
     expect(tillPlot(farm, 26, 22)).toBe(FARM_REFUSAL.outsideGarden)
     expect(runFarmCommand(farm, repair).refusal).toBeTruthy()

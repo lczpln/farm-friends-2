@@ -1,12 +1,12 @@
 import { gateDecorationsOf, type PlayerId } from '@ff2/shared'
 import type { GameStore } from '../store/GameStore'
 import type { FarmWorlds } from './farmWorld'
-import type { GateNews } from './GateNews'
+import type { FarmNews } from './FarmNews'
 
 export interface TrailGateDecorationsDeps {
   store: Pick<GameStore, 'getPlayer'>
   worlds: FarmWorlds
-  news: GateNews
+  news: FarmNews
   /** The farms with a gate on this trail. */
   farms: () => readonly { farm: string; ownerId: PlayerId }[]
   /** The room state's gates, by farm: `GateDecorations` as JSON, only of gates that wear something. */

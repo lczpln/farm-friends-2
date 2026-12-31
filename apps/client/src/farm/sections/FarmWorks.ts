@@ -100,7 +100,6 @@ export class FarmWorks {
       pieceImages,
       shadows,
       view: () => repairsOf(scene),
-      inHand: () => !!farm.editing.mover?.holdsWork,
       tappable: this.makeTappable,
       reblock: () => farm.clearing?.reblockGround(),
       reader: () => (session.canWork ? { owner: true, nivel: store.doc.progress.level } : { owner: false }),

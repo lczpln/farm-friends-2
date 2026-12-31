@@ -53,7 +53,7 @@ describe('the carpentry rows (#273)', () => {
     expect(shop.detailsOf?.(entry()!, 1)).toEqual([
       [{ icon: 'lenha' }, { text: '60', warn: false }, { icon: 'pedra' }, { text: '40', warn: false }],
       [{ icon: 'relogio' }, '4 h'],
-      ['CONFIRME NA FAZENDA'],
+      ['ESCOLHA O LUGAR'],
     ])
     shop.actionOf?.(entry()!)?.run?.(1, { x: 0, y: 0 })
     expect(selected).toBe('bancada')
@@ -81,9 +81,9 @@ describe('the carpentry rows (#273)', () => {
       shop.actionOf?.(entry)?.run?.(1, { x: 0, y: 0 })
       return shop.detailsOf?.(entry, 1)?.at(-1)
     }
-    expect(press()).toEqual([CARPENTRY_TEXT.confirmOnFarm])
+    expect(press()).toEqual([CARPENTRY_TEXT.choosePlace])
     doc.repairs.estacao = 1
-    expect(press()).not.toEqual([CARPENTRY_TEXT.confirmOnFarm])
+    expect(press()).not.toEqual([CARPENTRY_TEXT.choosePlace])
     expect({ planned, ordered }).toEqual({ planned: ['estacao'], ordered: ['estacao'] })
   })
   it('offers the second garden at 42 even with a 4x4 first garden, and keeps spout work on the farm', () => {

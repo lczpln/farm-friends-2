@@ -95,7 +95,6 @@ export class VillageNpcFigures implements NameNeighbour {
       villager.figure.draw(
         now,
         view.moving,
-        false,
         id === 'patricia' && this.cat.view?.sneezing ? CHARACTER_CYCLE.sneeze : undefined,
       )
       this.placeTag(id, villager, view, deltaMs, context)

@@ -66,7 +66,7 @@ import {
   type DecorationResultReply,
   isRepairId,
   orderRepair,
-  type BuildPlanReply,
+  REPAIR_REFUSAL,
   CARPENTRY_LINES,
   type RepairResultReply,
   type ForgeRequestKind,
@@ -103,9 +103,11 @@ import {
   type PlayerDoc,
   type Vec2,
   VILLAGE_POINT,
-  checkPlannedBuild,
+  confirmBuild,
   isFirstStation,
   isPlannedBuildId,
+  parsePosition,
+  type BuildResultReply,
 } from '@ff2/shared'
 import { NPC_TICK_MS } from './constants'
 import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoom'
@@ -115,12 +117,15 @@ import { NpcState, VillageRoomState } from './VillageRoomState'
 import { VillageNpcs } from './villageNpcs'
 import { villageDocOf } from './villageDoc'
 import { isRecord } from './walking'
-import type { FarmWorlds } from './farmWorld'
+import type { FarmNews } from './FarmNews'
+import { farmStateOf, type FarmWorlds } from './farmWorld'
 import type { WorldMaps } from './worldMaps'
 
 export interface VillageRoomDeps extends MapRoomDeps {
   worlds: FarmWorlds
   maps: WorldMaps
+  /** Tells an open farm that its owner ordered a work here. */
+  layoutNews: FarmNews
   /** Dice for the rules (the order board's draw; tests pass fixed ones). */
   random: () => number
   /** The world sky (#300). */
@@ -297,17 +302,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
       client.send(VILLAGE_MSG.saplingResult, { id: tree.sapling, doc, serverTime: now, refusal })
     })
     this.onMessage(VILLAGE_MSG.buyFairPiece, (client, message) => this.onBuyDecoration(client, message, true))
-    this.onMessage(VILLAGE_MSG.planBuild, (client, message) => {
-      const farmer = this.state.farmers.get(client.sessionId)
-      const doc = this.ownDoc(client)
-      if (!farmer || !doc || !isRecord(message) || !isPlannedBuildId(message.what)) return
-      const accepted = this.isTioAtPost(doc, farmer, this.deps.now()) && !checkPlannedBuild(doc, message.what)
-      if (accepted) {
-        doc.buildPlan = message.what
-        this.deps.store.markPlayerDirty(doc.id)
-      }
-      client.send(VILLAGE_MSG.buildPlan, { doc, accepted } satisfies BuildPlanReply)
-    })
+    this.onMessage(VILLAGE_MSG.orderBuild, (client, message) => this.onOrderBuild(client, message))
     this.onMessage(VILLAGE_MSG.orderRepair, (client, message) => this.onOrderRepair(client, message))
   }
 
@@ -745,16 +740,43 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     const { repair } = message
     const now = this.deps.now()
     const atCarpentry = this.isTioAtPost(doc, farmer, now)
-    // Both bicas are ordered at their own fence, and the first station once its place is shown (`planBuild`).
+    // Both bicas are ordered at their own fence, and the first station with its place (`orderBuild`).
     const isOrderedOnFarm = repair === 'bica' || isFirstStation(doc, repair)
     const refusal = orderRepair(doc, repair, now, atCarpentry && !isOrderedOnFarm)
     const reply: RepairResultReply = { repair, doc, serverTime: now }
     if (refusal) reply.refusal = refusal
     else {
       this.deps.store.markPlayerDirty(doc.id)
-      reply.line = Math.floor(this.deps.random() * CARPENTRY_LINES.taken.length)
+      reply.line = this.lineForJob()
     }
     client.send(VILLAGE_MSG.repairResult, reply)
+  }
+
+  /** A work that takes a place on the farm, which the player showed him from here: paid now, as a repair is. */
+  private onOrderBuild(client: SeatClient, message: unknown): void {
+    const farmer = this.state.farmers.get(client.sessionId)
+    const doc = this.ownDoc(client)
+    if (!farmer || !doc || !isRecord(message) || !isPlannedBuildId(message.what)) return
+    const { what } = message
+    const position = parsePosition(message.position)
+    if (!position && message.position !== null) return
+    const { layoutNews, now: clock, store, worlds } = this.deps
+    const now = clock()
+    const farm = { ...farmStateOf(worlds.of(doc.farm.biome), doc, now), now }
+    const refusal = this.isTioAtPost(doc, farmer, now) ? confirmBuild(farm, what, position) : REPAIR_REFUSAL.away
+    const reply: BuildResultReply = { what, doc, serverTime: now }
+    if (refusal) reply.refusal = refusal
+    else {
+      store.markPlayerDirty(doc.id)
+      layoutNews.changed(doc.id)
+      reply.line = this.lineForJob()
+    }
+    client.send(VILLAGE_MSG.buildResult, reply)
+  }
+
+  /** Which of Tio's lines goes with a job he takes. */
+  private lineForJob(): number {
+    return Math.floor(this.deps.random() * CARPENTRY_LINES.taken.length)
   }
 }
 

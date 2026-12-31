@@ -1,6 +1,6 @@
-import type { WorldWalker } from '../world/WorldWalker'
 import Phaser from 'phaser'
 import { TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
+import type { DraggedView } from '../view/MapCamera'
 
 /** Decides whether a one-finger drag that starts over these objects may pan (false: it belongs to them). */
 export type OneFingerPanGate = (over: readonly Phaser.GameObjects.GameObject[]) => boolean
@@ -25,7 +25,7 @@ export class CameraPan {
     private readonly scene: Phaser.Scene,
     private readonly canOneFingerPan: OneFingerPanGate,
     private readonly onPanStart: () => void,
-    private readonly walker: WorldWalker,
+    private readonly view: DraggedView,
     private readonly canZoom: OneFingerPanGate = canOneFingerPan,
     private readonly toolWheel?: (dy: number) => boolean,
   ) {
@@ -78,7 +78,7 @@ export class CameraPan {
     const previousX = this.lastX
     const previousY = this.lastY
     this.readFocus()
-    this.walker.frame(previousX, previousY, this.lastX, this.lastY, 1)
+    this.view.frame(previousX, previousY, this.lastX, this.lastY, 1)
   }
 
   private distance() {
@@ -96,16 +96,16 @@ export class CameraPan {
     this.readFocus()
     if (!this.span) this.span = span
     if (Math.abs(span - this.span) > 8) this.pinching = true
-    this.walker.frame(x, y, this.lastX, this.lastY, this.pinching ? span / this.span : 1)
+    this.view.frame(x, y, this.lastX, this.lastY, this.pinching ? span / this.span : 1)
     if (this.pinching) this.span = span
   }
 
   private onWheel(pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[], _dx: number, dy: number) {
     if (!dy || this.panning || !this.canZoom(over) || this.toolWheel?.(dy)) return
     const { zoom } = this.scene.cameras.main
-    if ((zoom >= 1 && dy < 0) || (zoom <= this.walker.farZoom && dy > 0)) return
+    if ((zoom >= 1 && dy < 0) || (zoom <= this.view.farZoom && dy > 0)) return
     this.onPanStart()
-    this.walker.frame(pointer.x, pointer.y, pointer.x, pointer.y, Math.exp(-dy * 0.0015))
+    this.view.frame(pointer.x, pointer.y, pointer.x, pointer.y, Math.exp(-dy * 0.0015))
   }
 
   private onUp(): void {

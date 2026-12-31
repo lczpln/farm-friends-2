@@ -14,7 +14,6 @@ import type Phaser from 'phaser'
 import type { Room } from '@colyseus/sdk'
 import { CHARACTER_CYCLE, type CharacterCycle } from '../constants/character'
 import { TOOL_OF_CYCLE } from '../constants/deeds'
-import { DEPTH } from '../constants/depth'
 import { headAboveFootOfLook } from '../constants/village'
 import { axeEdgeOf } from '../entities/axeEdge'
 import { FigureShadow } from '../entities/FigureShadow'
@@ -208,7 +207,6 @@ export class RemoteFigure {
   draw(
     now: number,
     moving: boolean,
-    abovePreview = false,
     gesture?: CharacterCycle | TheftGesture | AimedCycle,
     interior?: { scale: number; depth: number },
     groundRise?: GroundRise,
@@ -248,9 +246,7 @@ export class RemoteFigure {
     }
     const footY = this.world.y - (interior ? 0 : Math.round(groundRise?.(x, y) ?? 0))
     sprite.setPosition(this.world.x, footY)
-    const depth = interior
-      ? interior.depth + floorY
-      : (abovePreview ? DEPTH.farmerGhost : 0) + depthOfFoot(this.world.y)
+    const depth = interior ? interior.depth + floorY : depthOfFoot(this.world.y)
     const drawnAt = saddle?.place({ x: this.world.x, y: footY, depth }) ?? depth
     if (sprite.depth !== drawnAt) sprite.setDepth(drawnAt)
     this.shadow.setTouchesGround(!saddle?.isOverHorse)
@@ -441,7 +437,7 @@ export class RemoteFarmers {
     this.keepNamesOff(this.deeds)
   }
 
-  update(now = performance.now(), abovePreview = false, interior?: { scale: number; depth: number }): void {
+  update(now = performance.now(), interior?: { scale: number; depth: number }): void {
     const farmers = (this.room.state as { farmers?: Map<string, FarmerView> }).farmers
     if (!farmers) return
     const localArea = farmers.get(this.room.sessionId)?.area
@@ -460,7 +456,7 @@ export class RemoteFarmers {
         if (this.seeded) this.parts.comings?.arrive(farmer)
       } else farmer.take(view, now)
       const gesture = view.moving ? undefined : this.parts.gestureOf?.(sessionId)
-      farmer.draw(now, view.moving, abovePreview, gesture, interior, this.groundRise)
+      farmer.draw(now, view.moving, gesture, interior, this.groundRise)
     })
     for (const [sessionId, farmer] of this.farmers) {
       if (this.present.has(sessionId)) continue

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import {
   ANA_TIPS,
+  BUILD_ID,
   BREJO_PAD,
   fairPieceOf,
   INVENTORY,
@@ -14,6 +15,7 @@ import {
   isNightHour,
   loadTiledMap,
   NPC_LINES,
+  PLACED_BUILDS,
   npcSpawn,
   REPAIRS,
   smeltPrice,
@@ -628,6 +630,58 @@ test("dev: Tio Cedinho charges for the doghouse's repair and delivers it at home
   await owner.waitForFunction(() => window.__ff2!.pendingCommands() === 0)
   expect(homeErrors).toEqual([])
   expect(visitorErrors).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test('dev: Tio Cedinho shows the farm to choose where the coop goes, charges on the check and sets off (12-31)', async ({
+  newFarmer,
+}) => {
+  test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
+  const tag = unique()
+  const owner = await newFarmer(`Gal${tag}`, `Sitio Gal ${tag}`)
+  const { nivel, reis, materials } = PLACED_BUILDS[BUILD_ID.coop4]
+  const query = `debug&nivel=${nivel}&reis=${reis}&bolsa=lenha:${materials.lenha},pedra:${materials.pedra}`
+  const errors = await openVillageByDay(owner, query)
+  const start = await api(owner, () => window.__ff2world!.position())
+  const preview = () => owner.evaluate(() => window.__ff2world!.placePreview())
+  const press = async (button: 'ok' | 'cancel') => {
+    const at = await stillOnPage(owner, async () => (await preview())![button])
+    await owner.mouse.click(at.x, at.y)
+  }
+  const askForCoop = async () => {
+    await openVillageShop(owner, 'Tio Cedinho', 'repairs')
+    const index = await owner.evaluate(() => {
+      const { bagItem } = window.__ff2world!
+      return Array.from({ length: 15 }, (_, i) => bagItem(i)).indexOf('desbloqueio-galinheiro')
+    })
+    const cell = await settled(owner, (i) => window.__ff2world!.bagCellOnPage(i), index)
+    await owner.mouse.click(cell.x, cell.y)
+    await pressShopAction(owner)
+    await expect.poll(preview).toMatchObject({ refusal: null })
+  }
+
+  // The X gives up: the village is back and nothing was paid.
+  await askForCoop()
+  await press('cancel')
+  await expect.poll(preview).toBeNull()
+  await owner.waitForFunction(() => window.__ff2world!.bagButtonOnPage())
+  expect(await api(owner, () => window.__ff2world!.reis())).toBe(reis)
+  await walkTo(owner, start.u, start.v)
+
+  await askForCoop()
+  await press('ok')
+  const spoken = await owner.waitForFunction(() => window.__ff2world!.npcLine())
+  const { npc, line } = (await spoken.jsonValue())!
+  expect(npc).toBe('cedinho')
+  expect(await api(owner, () => window.__ff2world!.reis())).toBe(0)
+  await owner.waitForFunction(
+    (words) => window.__ff2entry!.texts().some((text) => text.endsWith(words)),
+    lastWordOf(line),
+  )
+  const box = await dialogOnPage(owner)
+  await owner.mouse.click(box.x, box.y)
+  await owner.waitForFunction(() => window.__ff2world!.npcLine() === null)
+  await owner.waitForFunction(() => !window.__ff2world!.npcs().some(({ name }) => name === 'Tio Cedinho'))
   expect(errors).toEqual([])
 })
 

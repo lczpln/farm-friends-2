@@ -9,7 +9,7 @@ import { checkOrderRepair, orderRepair, REPAIR_REFUSAL, repairLevelOf, type Repa
 import { pieceOf, snappedPosition } from './layout'
 import { checkPlacement, PLACEMENT_REFUSAL, type PlacementFarm } from './placement'
 
-/** Whether the next order of this repair is the first weather station, whose place the owner shows on the farm. */
+/** Whether the next order of this repair is the first weather station, whose place the owner chooses. */
 export function isFirstStation(doc: PlayerDoc, repair: RepairId): boolean {
   return repair === REPAIR_ID.estacao && repairLevelOf(doc, repair) === 0
 }
