@@ -27,16 +27,16 @@ export const LETTER_NEWS = {
   /** Only a clue: neither the place nor its hours (Lucas 2026-12-29). */
   brejo: 'A água do rio baixou e apareceram umas pedras. Os sapos foram todos pra lá. Onde será que vai dar?',
   championship: {
-    first: 'Toda segunda tem campeonato de pesca! O maior peixe ganha um troféu.',
-    youWon: (fish: string) => `${fish} ganhou o campeonato!`,
-    youTied: (fish: string) => `${fish} empatou em primeiro!`,
-    won: (name: string, fish: string) => `${name} ganhou o campeonato, com ${fish}.`,
-    tied: (names: string, fish: string) => `${names} empataram, com ${fish}.`,
+    first: 'Tem campeonato de pesca toda semana! Quem pegar o maior peixe ganha troféu.',
+    youWon: (fish: string, biggest: string) => `${fish} foi ${biggest}! O troféu é seu.`,
+    youTied: (fish: string, biggest: string) => `${fish} empatou com ${biggest}!`,
+    won: (name: string, size: string) => `Quem ganhou foi ${name}, com ${size}.`,
+    tied: (names: string) => `${names} empataram!`,
     more: (n: number) => `mais ${n}`,
-    nobody: (fish: string) => `Ninguém pegou ${fish} na semana passada.`,
-    nextOfFirst: (fish: string) => `Começa com ${fish}!`,
-    /** Beside the trophy there is room for one line. */
-    next: (fish: string) => `Agora é ${fish}!`,
+    nobody: (fish: string) => `Semana passada ninguém pegou ${fish}.`,
+    next: (fish: string) => `O dessa semana é ${fish}!`,
+    /** Says what to do every week, for who missed the first letter. */
+    nextAndHow: (fish: string, biggest: string) => `O dessa semana é ${fish}. ${biggest} ganha um troféu!`,
   },
   and: ' e ',
   plainLine: 'Uma carta pra você.',
@@ -115,28 +115,28 @@ export type LetterNews = Pick<Letter, 'from' | 'unlocks' | 'attachments' | 'cham
 
 /**
  * Ana's championship letter (#930), a paragraph each: how last week ended, and the new week's fish. The paper holds six
- * lines, and three and one beside a trophy: a longer text runs over the seal (`championshipLetter.test.ts`).
+ * lines, and three and two beside a trophy: a longer text runs over the seal (`championshipLetter.test.ts`).
  */
 export function championshipNews({ fishId, last }: ChampionshipNews, won: boolean): [result: string, next: string] {
   const text = LETTER_NEWS.championship
   const { article, name } = fishOf(fishId)!
   const newFish = name.toLowerCase()
-  if (!last) return [text.first, text.nextOfFirst(`${article === 'um' ? 'o' : 'a'} ${newFish}`)]
-  const next = text.next(newFish)
+  if (!last) return [text.first, text.next(newFish)]
+  const next = text.nextAndHow(newFish, article === 'um' ? 'O maior' : 'A maior')
   const lastFish = fishOf(last.fishId)!
   const lastName = lastFish.name.toLowerCase()
   if (last.cm === null) return [text.nobody(lastName), next]
-  const sized = `${lastName} de ${cmWords(last.cm)}`
-  const fish = `${lastFish.article} ${sized}`
+  const size = cmWords(last.cm)
   const { winners } = last
   if (won) {
-    const own = `${lastFish.article === 'um' ? 'Seu' : 'Sua'} ${sized}`
-    return [(winners.length > 0 ? text.youTied : text.youWon)(own), next]
+    const [own, biggest] = lastFish.article === 'um' ? ['Seu', 'o maior'] : ['Sua', 'a maior']
+    const result = winners.length > 0 ? text.youTied : text.youWon
+    return [result(`${own} ${lastName} de ${size}`, biggest), text.next(newFish)]
   }
   const [first = '', ...others] = winners
-  if (others.length === 0) return [text.won(first, fish), next]
+  if (others.length === 0) return [text.won(first, size), next]
   const second = others.length === 1 ? others[0]! : text.more(others.length)
-  return [text.tied(joinNews([first, second]), fish), next]
+  return [text.tied(joinNews([first, second])), next]
 }
 
 /** One list for the Cartas preview or the current page. */

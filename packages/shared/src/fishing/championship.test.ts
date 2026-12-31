@@ -150,7 +150,7 @@ describe("Ana's letter", () => {
     expect(lettersCameAt(doc, MONDAY)).toBe(true)
     expect(mailWords(waitingMail(doc, MONDAY))).toMatchObject({
       title: 'Carta da Ana',
-      body: expect.stringContaining('Começa com o lambari!'),
+      body: expect.stringContaining('O dessa semana é lambari!'),
     })
     expect(deliverLetters(doc, MONDAY)).toHaveLength(1)
     expect(areLettersDue(doc, MONDAY)).toBe(false)
@@ -163,7 +163,7 @@ describe("Ana's letter", () => {
     }
     const letters = deliverLetters(doc, MONDAY + WEEK)
     expect(letters).toHaveLength(2)
-    expect(letterNews(letters[0]!)).toContain('Seu lambari de 14,7 cm ganhou o campeonato!')
+    expect(letterNews(letters[0]!)).toContain('Seu lambari de 14,7 cm foi o maior!')
     for (const { id } of letters) claimOrder(doc, id, MONDAY + WEEK)
     expect(countOf(doc.inventory, CHAMPIONSHIP_TROPHY)).toBe(2)
     expect(doc.mailbox).toEqual([])
@@ -177,13 +177,13 @@ describe("Ana's letter", () => {
       return { text: letterNews(letter!), won: !!letter!.attachments }
     }
     expect(told(['bia'])).toEqual({
-      text: 'BIA ganhou o campeonato, com um lambari de 14,7 cm. Agora é traíra!',
+      text: 'Quem ganhou foi BIA, com 14,7 cm. O dessa semana é traíra. A maior ganha um troféu!',
       won: false,
     })
-    expect(told(['bia', 'caio']).text).toContain('BIA e CAIO empataram,')
-    expect(told(['bia', 'caio', 'davi']).text).toContain('BIA e mais 2 empataram,')
-    expect(told(['bia', 'eva'])).toMatchObject({ text: expect.stringContaining('empatou em primeiro!'), won: true })
-    expect(told([]).text).toContain('Ninguém pegou lambari na semana passada.')
+    expect(told(['bia', 'caio']).text).toContain('BIA e CAIO empataram!')
+    expect(told(['bia', 'caio', 'davi']).text).toContain('BIA e mais 2 empataram!')
+    expect(told(['bia', 'eva'])).toMatchObject({ text: expect.stringContaining('empatou com o maior'), won: true })
+    expect(told([]).text).toContain('Semana passada ninguém pegou lambari.')
   })
 
   it('never piles up for who is away, but keeps what brings a trophy', () => {
