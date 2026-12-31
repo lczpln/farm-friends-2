@@ -477,7 +477,7 @@ export const FRIENDS = {
   goodPerks: (discount: string, bonus: string): string =>
     `Bônus de Gente Boa: desconto em sementes, mudas de frutíferas, ração, animais, cavalos, apito, varas, iscas e enfeites, além de pagamento maior nas encomendas. Com a barra cheia, são ${discount} de desconto e ${bonus} a mais.`,
   badPerks: (from: number, to: number, ratio: string): string =>
-    `Bônus de Malandro: roubos mais rápidos e pagamento melhor na banca da Tia Lurdinha. Com a barra cheia, o roubo cai de ${from} para ${to} ${to === 1 ? 'segundo' : 'segundos'}, e a banca paga ${ratio} do valor.`,
+    `Bônus de Malandro: roubos mais rápidos e pagamento melhor ao vender para a Tia Lurdinha e para a Ana. Com a barra cheia, o roubo cai de ${from} para ${to} ${to === 1 ? 'segundo' : 'segundos'}, e as duas pagam ${ratio} do valor.`,
   titles: (side: number, top: number): string =>
     `Com menos de ${side} pontos para qualquer lado, seu título é Neutro. A partir de ${side} você vira Gente Boa ou Malandro, e a partir de ${top}, Coração de Ouro ou Rei dos Ladrões.`,
 } as const

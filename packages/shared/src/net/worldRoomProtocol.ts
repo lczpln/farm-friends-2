@@ -12,7 +12,7 @@ import type { FarmRefusal } from '../farming/plots'
 import type { Vec2 } from '../iso/vector'
 import type { MapId } from '../maps/mapIds'
 import type { FORGE_LINES } from '../mine/forgeEcho'
-import type { AnimalKind, AnimalRefusal, HenRefusal } from '../village/stall'
+import type { AnimalKind, AnimalRefusal, HenRefusal, SpotBuyer } from '../village/stall'
 import type { ItemStack, PlayerDoc } from '../player/PlayerDoc'
 import type { OrderRefusal } from '../village/orders'
 import type { ForgeRefusal } from '../village/forge'
@@ -99,7 +99,7 @@ export const VILLAGE_MSG = {
   askChampionship: 'ask-championship',
   /** server -> client: `ChampionshipReply`, or null when none is on. */
   championship: 'championship',
-  /** client -> server: sell stacks on the spot at Tia Lurdinha's stall (50% of Danilo's price). */
+  /** client -> server: sell stacks on the spot to Tia Lurdinha or Ana (50% of Danilo's price). */
   stallSell: 'stall-sell',
   orderFishingGear: 'order-fishing-gear',
   buyFishingGear: 'buy-fishing-gear',
@@ -183,6 +183,8 @@ export interface NpcSaidReply extends NpcTalkRequest {
 }
 
 export interface StallSellRequest {
+  /** Who buys: the player must be beside them. */
+  to: SpotBuyer
   items: ItemStack[]
 }
 

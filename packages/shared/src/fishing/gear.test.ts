@@ -104,7 +104,7 @@ describe("Ana's fishing supplies", () => {
     for (const id of [silver, bamboo]) {
       expect(shipItem(doc, id, 1, 0, now)).toBeTruthy()
       expect(sendGift(doc, stack(id), now)).toBeTruthy()
-      expect(sellAtStall(doc, [stack(id)], now).refusal).toBeTruthy()
+      expect(sellAtStall(doc, 'lurdinha', [stack(id)], now).refusal).toBeTruthy()
     }
     expect(putInChest(doc, 2)).toBe(0)
     expect(putInChest(doc, 0)).toBe(1)

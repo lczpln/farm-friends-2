@@ -22,6 +22,7 @@ export function villageSection(): HTMLElement {
         [
           VILLAGE.sellCrate,
           VILLAGE.sellStall(percent(facts.stallRatio)),
+          VILLAGE.sellFish(percent(facts.stallRatio)),
           seeAlso(VILLAGE.sellOwnStall, itemId(ANCHOR.stall), PLACES.stallTitle),
         ],
         VILLAGE.sellSearch,

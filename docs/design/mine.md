@@ -36,7 +36,7 @@ A small rock (Lucas 2026-12-26: the harder the ore the more hits, and a better p
 - XP per hit follows the game's side-work rule (`sideWorkXp`), as trees and farm rocks do: more hits give
   more XP and the XP grows with the Nível. There is no XP table.
 - **Every ore and bar sells** (Lucas 2026-12-27), to Danilo and at the gate's stall; Tia Lurdinha buys only what is
-  planted or picked (`lurdinhaBuys`). Dona Cida asks ore on the village's order board (`oreWanted`), inside the board's daily budget.
+  planted or picked (`SPOT_BUYERS`). Dona Cida asks ore on the village's order board (`oreWanted`), inside the board's daily budget.
 
   | | Ore | 2 ores + Dona Cida's fee (`SMELT_FEE`) | Bar |
   |---|---|---|---|

@@ -16,8 +16,9 @@ import { itemInfo } from '../items/catalogue'
 import type { EpochMs, ItemStack, PlayerDoc } from '../player/PlayerDoc'
 import { priceAtQuality } from '../quality/quality'
 import { brazilMinuteOfDay, isVillageOpen } from './npcRoutine'
+import type { VillageNpcId } from './villageNpcs'
 
-/** Tia Lurdinha buys on the spot for 50% of Danilo's shipping price (decided 2026-12-11). */
+/** Who buys on the spot in the village pays 50% of Danilo's shipping price (decided 2026-12-11), Ana too (Lucas 2026-12-31). */
 export const STALL_PRICE_RATIO = 0.5
 
 /** Tia Lurdinha buys only what is planted or picked (Lucas 2026-12-27); all the rest sells to Danilo and at the gate. */
@@ -31,9 +32,28 @@ const LURDINHA_PICKED: readonly string[] = [
 ]
 
 /** Whether Tia Lurdinha buys this item, of those that sell. */
-export function lurdinhaBuys(itemId: string): boolean {
+function lurdinhaBuys(itemId: string): boolean {
   const kind = itemInfo(itemId)?.kind
   return (kind !== undefined && LURDINHA_KINDS.includes(kind)) || LURDINHA_PICKED.includes(itemId)
+}
+
+/**
+ * Who buys on the spot in the village, and what of all that sells. One rule for them all: the price, the Malandro's
+ * bonus, the hours and the post are the same (Lucas 2026-12-31); only what each takes differs.
+ */
+const SPOT_BUYERS = {
+  lurdinha: lurdinhaBuys,
+  ana: (itemId) => itemInfo(itemId)?.kind === ITEM_KIND.fish,
+} as const satisfies Partial<Record<VillageNpcId, (itemId: string) => boolean>>
+export type SpotBuyer = keyof typeof SPOT_BUYERS
+
+export function isSpotBuyer(npc: unknown): npc is SpotBuyer {
+  return typeof npc === 'string' && Object.hasOwn(SPOT_BUYERS, npc)
+}
+
+/** Whether this buyer takes the item, of those that sell. */
+export function buysOnTheSpot(buyer: SpotBuyer, itemId: string): boolean {
+  return SPOT_BUYERS[buyer](itemId)
 }
 
 /** Whether the village stalls are open by the Brasília clock (05:00 to 19:00). */
@@ -41,13 +61,13 @@ export function isStallOpenAt(now: EpochMs): boolean {
   return isVillageOpen(brazilMinuteOfDay(now))
 }
 
-/** Tia Lurdinha's share of Danilo's price for this player: more the more Malandro they are (#646). */
+/** The share of Danilo's price paid on the spot to this player: more the more Malandro they are (#646). */
 export function stallRatioOf(doc: PlayerDoc, now: EpochMs): number {
   return STALL_PRICE_RATIO + REPUTATION_PERKS.stallRatio * malandroShare(doc, now)
 }
 
 /**
- * What Tia Lurdinha pays anyone for one unit of a stack: 50% of Danilo's price at its quality, rounded half up per unit
+ * What anyone gets on the spot for one unit of a stack: 50% of Danilo's price at its quality, rounded half up per unit
  * (#350). A Malandro's bonus is never in it: it goes on the whole sale (`stallQuote`).
  */
 export function stallUnitPrice(stack: Pick<ItemStack, 'itemId' | 'quality'>): number {
@@ -55,7 +75,7 @@ export function stallUnitPrice(stack: Pick<ItemStack, 'itemId' | 'quality'>): nu
 }
 
 /**
- * What Tia Lurdinha pays for a list of stacks at this player's ratio (`stallRatioOf`): unit prices times quantities, and
+ * What is paid on the spot for a list of stacks at this player's ratio (`stallRatioOf`): unit prices times quantities, and
  * the Malandro's bonus rounded once, on the whole sale, as the Gente Boa's discount is (Lucas 2026-12-27), or cheap
  * goods lose it.
  */
@@ -71,11 +91,12 @@ export interface StallSaleOutcome {
 }
 
 /**
- * Sells `items` on the spot at Tia Lurdinha's stall. Refuses `stall-closed` outside 05:00-19:00 Brasília or when
- * she is not at her post. Pays `stallQuote` at the player's `stallRatioOf`.
+ * Sells `items` on the spot to `buyer`. Refuses `stall-closed` outside 05:00-19:00 Brasília or when
+ * the buyer is not at their post. Pays `stallQuote` at the player's `stallRatioOf`.
  */
 export function sellAtStall(
   doc: PlayerDoc,
+  buyer: SpotBuyer,
   items: readonly ItemStack[],
   now: EpochMs,
   atPost = true,
@@ -87,7 +108,7 @@ export function sellAtStall(
   for (const stack of items) {
     const refusal = checkSell(doc, stack.itemId, stack.qty, stack.quality)
     if (refusal) return { reis: 0, refusal }
-    if (!lurdinhaBuys(stack.itemId)) return { reis: 0, refusal: FARM_REFUSAL.notSellable }
+    if (!buysOnTheSpot(buyer, stack.itemId)) return { reis: 0, refusal: FARM_REFUSAL.notSellable }
     const key = `${stack.itemId}:${stack.quality}`
     const prev = totals.get(key)
     const nextQty = (prev?.qty ?? 0) + stack.qty

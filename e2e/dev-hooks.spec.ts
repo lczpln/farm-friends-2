@@ -336,11 +336,13 @@ async function pressShopAction(owner: Page) {
   await owner.mouse.click(button.x, button.y)
 }
 
-test('dev: Ana sells one rod and a chosen bait quantity, both usable from the Bolsa (#328)', async ({ newFarmer }) => {
+test('dev: Ana sells one rod and a chosen bait quantity, both usable from the Bolsa, and buys fish (#328)', async ({
+  newFarmer,
+}) => {
   test.setTimeout(VILLAGE_TEST_TIMEOUT_MS)
   const tag = unique()
   const owner = await newFarmer(`Isca${tag}`, `Sitio Peixe ${tag}`)
-  const errors = await openVillageByDay(owner, 'debug&nivel=18&reis=5000&bolsa=melancia:5')
+  const errors = await openVillageByDay(owner, 'debug&nivel=18&reis=5000&bolsa=melancia:5,peixe-tilapia:3')
   await openVillageShop(owner, 'Ana', 'fishing-shop')
   const select = async (itemId: string) => {
     const index = await owner.evaluate(
@@ -369,6 +371,13 @@ test('dev: Ana sells one rod and a chosen bait quantity, both usable from the Bo
   await pressShopAction(owner)
   await owner.waitForFunction((i) => window.__ff2world!.bagStackCount(i) === 2, selectedBait)
   expect(await owner.evaluate(() => window.__ff2world!.reis())).toBe(950)
+  const selling = await settled(owner, (i) => window.__ff2world!.bagTabOnPage(i), 2)
+  await owner.mouse.click(selling.x, selling.y)
+  // What she buys comes first, and a sale starts at the whole stack.
+  await owner.waitForFunction(() => window.__ff2world!.bagItem(0) === 'peixe-tilapia')
+  await pressShopAction(owner)
+  const purse = 950 + 3 * stallUnitPrice({ itemId: 'peixe-tilapia', quality: 0 })
+  await owner.waitForFunction((expected) => window.__ff2world!.reis() === expected, purse)
   const bag = await owner.evaluate(() => window.__ff2world!.bagButtonOnPage()!)
   await owner.mouse.click(bag.x, bag.y)
   await owner.waitForFunction(

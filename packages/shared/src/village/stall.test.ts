@@ -15,7 +15,7 @@ import {
   buyHen,
   buySeedAtStall,
   isStallOpenAt,
-  lurdinhaBuys,
+  buysOnTheSpot,
   sellAtStall,
   stallQuote,
   stallUnitPrice,
@@ -57,7 +57,7 @@ describe("Tia Lurdinha's stall", () => {
   it('buys only what is planted or picked, whatever the client asks, and Danilo buys all the rest (Lucas 2026-12-27)', () => {
     const sellable = catalogueItems().filter(({ id }) => isSellableItem(id))
     const kindsOf = (items: typeof sellable) => [...new Set(items.map(({ kind }) => kind))].sort()
-    const bought = sellable.filter(({ id }) => lurdinhaBuys(id))
+    const bought = sellable.filter(({ id }) => buysOnTheSpot('lurdinha', id))
     expect(kindsOf(bought)).toEqual(['crop', 'flour', 'fruit', 'material', 'treeSeed'])
     const { capim, pequi, pinhao, cogumelo } = MATERIAL_ID
     expect(bought.filter(({ kind }) => kind === 'material').map(({ id }) => id)).toEqual([
@@ -66,15 +66,34 @@ describe("Tia Lurdinha's stall", () => {
       pinhao,
       cogumelo,
     ])
-    for (const { id: itemId, sellPrice } of sellable.filter(({ id }) => !lurdinhaBuys(id))) {
+    for (const { id: itemId, sellPrice } of sellable.filter(({ id }) => !buysOnTheSpot('lurdinha', id))) {
       const d = doc()
       addItem(d.inventory, itemId, 1)
       const refused = { reis: 0, refusal: FARM_REFUSAL.notSellable }
-      expect(sellAtStall(d, [{ itemId, qty: 1, quality: 0 }], brazilAt(10)), itemId).toEqual(refused)
+      expect(sellAtStall(d, 'lurdinha', [{ itemId, qty: 1, quality: 0 }], brazilAt(10)), itemId).toEqual(refused)
       expect(shipItem(d, itemId, 1, 0, brazilAt(10)), itemId).toBeNull()
       expect(collectShipping(d, brazilAt(24)), itemId).toBe(sellPrice)
       expect(sellPrice, itemId).toBeGreaterThan(0)
     }
+  })
+
+  it('sells every fish to Ana, and only fish, for what Tia Lurdinha pays for a crop of the same price (Lucas 2026-12-31)', () => {
+    const sellable = catalogueItems().filter(({ id }) => isSellableItem(id))
+    const bought = sellable.filter(({ id }) => buysOnTheSpot('ana', id))
+    expect(bought).toEqual(sellable.filter(({ kind }) => kind === 'fish'))
+    for (const { id: itemId } of bought) {
+      const d = doc(0)
+      addItem(d.inventory, itemId, 3, 2)
+      const items = [{ itemId, qty: 3, quality: 2 }]
+      expect(sellAtStall(d, 'lurdinha', items, brazilAt(10)).refusal, itemId).toBe(FARM_REFUSAL.notSellable)
+      expect(sellAtStall(d, 'ana', items, brazilAt(20)).refusal, itemId).toBe(FARM_REFUSAL.stallClosed)
+      expect(sellAtStall(d, 'ana', items, brazilAt(10)), itemId).toEqual({ reis: stallQuote(items), refusal: null })
+      expect([d.wallet.reis, countOf(d.inventory, itemId)], itemId).toEqual([stallQuote(items), 0])
+    }
+    const crops = doc()
+    addItem(crops.inventory, 'rabanete', 1)
+    const crop = [{ itemId: 'rabanete', qty: 1, quality: 0 }]
+    expect(sellAtStall(crops, 'ana', crop, brazilAt(10)).refusal).toBe(FARM_REFUSAL.notSellable)
   })
 
   it('is open 05:00 to 19:00 Brasília and refuses stall-closed outside those hours or away from post', () => {
@@ -85,11 +104,11 @@ describe("Tia Lurdinha's stall", () => {
 
     const d = doc(50)
     addItem(d.inventory, 'rabanete', 3)
-    expect(sellAtStall(d, [{ itemId: 'rabanete', qty: 3, quality: 0 }], brazilAt(20))).toEqual({
+    expect(sellAtStall(d, 'lurdinha', [{ itemId: 'rabanete', qty: 3, quality: 0 }], brazilAt(20))).toEqual({
       reis: 0,
       refusal: FARM_REFUSAL.stallClosed,
     })
-    expect(sellAtStall(d, [{ itemId: 'rabanete', qty: 3, quality: 0 }], brazilAt(10), false)).toEqual({
+    expect(sellAtStall(d, 'lurdinha', [{ itemId: 'rabanete', qty: 3, quality: 0 }], brazilAt(10), false)).toEqual({
       reis: 0,
       refusal: FARM_REFUSAL.stallClosed,
     })
@@ -102,16 +121,16 @@ describe("Tia Lurdinha's stall", () => {
     addItem(d.inventory, 'rabanete', 3)
     addItem(d.inventory, 'semente-rabanete', 2)
 
-    expect(sellAtStall(d, [{ itemId: 'semente-rabanete', qty: 1, quality: 0 }], brazilAt(10))).toEqual({
+    expect(sellAtStall(d, 'lurdinha', [{ itemId: 'semente-rabanete', qty: 1, quality: 0 }], brazilAt(10))).toEqual({
       reis: 0,
       refusal: FARM_REFUSAL.notSellable,
     })
-    expect(sellAtStall(d, [{ itemId: 'rabanete', qty: 4, quality: 0 }], brazilAt(10))).toEqual({
+    expect(sellAtStall(d, 'lurdinha', [{ itemId: 'rabanete', qty: 4, quality: 0 }], brazilAt(10))).toEqual({
       reis: 0,
       refusal: FARM_REFUSAL.notEnoughItems,
     })
 
-    expect(sellAtStall(d, [{ itemId: 'rabanete', qty: 3, quality: 0 }], brazilAt(10))).toEqual({
+    expect(sellAtStall(d, 'lurdinha', [{ itemId: 'rabanete', qty: 3, quality: 0 }], brazilAt(10))).toEqual({
       reis: 3,
       refusal: null,
     })
@@ -125,10 +144,10 @@ describe("Tia Lurdinha's stall", () => {
     addItem(d.inventory, 'rabanete', 5, 3)
     const stack = { itemId: 'rabanete', quality: 3, qty: 2 }
     for (const qty of [0, -1, 1.5, NaN, Infinity]) {
-      expect(sellAtStall(d, [{ ...stack, qty }], now).refusal).toBe(FARM_REFUSAL.notEnoughItems)
+      expect(sellAtStall(d, 'lurdinha', [{ ...stack, qty }], now).refusal).toBe(FARM_REFUSAL.notEnoughItems)
       expect(buySeedAtStall(d, 'semente-rabanete', qty, now)).toBe(FARM_REFUSAL.noSeed)
     }
-    expect(sellAtStall(d, [stack], now)).toEqual({ reis: 6, refusal: null })
+    expect(sellAtStall(d, 'lurdinha', [stack], now)).toEqual({ reis: 6, refusal: null })
     expect(countOf(d.inventory, 'rabanete', 3)).toBe(3)
     expect(d.wallet.reis).toBe(106)
     expect(buySeedAtStall(d, 'semente-rabanete', 3, now)).toBeNull()

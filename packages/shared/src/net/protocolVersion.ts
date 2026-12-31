@@ -3,7 +3,7 @@
  * change an old page cannot follow, a message or command removed or renamed above all: a phone that kept the old JS open
  * across a deploy would run old rules, and the server drops whoever sends a message it does not know.
  */
-export const PROTOCOL_VERSION = 75
+export const PROTOCOL_VERSION = 76
 
 /** The seat requests carry the client's PROTOCOL_VERSION in this header. */
 export const PROTOCOL_HEADER = 'x-ff2-protocol'
