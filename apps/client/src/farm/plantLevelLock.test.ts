@@ -11,7 +11,8 @@ vi.mock('../world/travel', () => ({ doorOfTarget: () => undefined, fadeToMap: ()
 
 import { SOUND } from '../constants/audio'
 import { ACTION } from '../constants/interaction'
-import { FarmTouch, type FarmTouchParts } from './FarmTouch'
+import { FarmTouch } from './touch/FarmTouch'
+import type { FarmTouchParts } from './touch/FarmTouchParts'
 import { FarmWorkFlow, type FarmWorkParts } from './FarmWorkFlow'
 
 function makeDoc(level: number) {
@@ -135,7 +136,7 @@ describe('planting level lock refusals (#636)', () => {
     // Defensive holdSeed guard also refuses locked seeds without closing the Bolsa.
     audio.play.mockClear()
     toast.show.mockClear()
-    touch.holdSeed('semente-melancia')
+    touch.held.holdSeed('semente-melancia')
     expect(audio.play).toHaveBeenCalledWith(SOUND.denied)
     expect(toast.show).toHaveBeenCalledWith('Plantio libera no nível 5', 'semente-melancia')
     expect(bag.close).not.toHaveBeenCalled()
@@ -143,7 +144,7 @@ describe('planting level lock refusals (#636)', () => {
 
     // Leveling up to 5 refreshes the already open seed picker without reopening the game.
     doc.progress.level = 5
-    touch.refreshOpenSeedArc()
+    touch.seeds.refresh()
     expect(bubbles.setSeedLocked).toHaveBeenCalledWith('semente-melancia', false)
   })
 })
