@@ -9,9 +9,10 @@ import { POST_COVER_PX, postSortY } from './post'
 import { bendInWind } from '../windBend'
 import { GroveBank } from './GroveBank'
 import { Frog } from './Frog'
+import { MarshEyes } from './MarshEyes'
 import { depthOfFoot } from '../../world/depth'
 import { cell, centre, covered, screen, exitBoard, deckRise, type Place } from './land'
-import { aboveLight, clamp, crest, pose, ripple, showRows, sprite, type Image } from './MarshAtlas'
+import { clamp, crest, pose, ripple, showRows, sprite, type Image } from './MarshAtlas'
 
 interface Plank {
   image: Image
@@ -47,7 +48,7 @@ export class Habitat {
   private readonly floats: { image: Image; y: number }[] = []
   private readonly waterline = new FloodPass()
   private readonly crests: Image[] = []
-  private readonly eyes: Image[] = []
+  private readonly eyes?: MarshEyes
   private readonly dragonflies: Image[] = []
   readonly nodes: Gatherable[] = []
   constructor(
@@ -110,18 +111,7 @@ export class Habitat {
     this.frog(cell(10.92, 8.23), 1, brejoDistance(11, 8))
     this.frog(cell(5.25, 4.65), -1, brejoDistance(5, 5))
     for (let i = 0; i < 4; i++) this.dragonflies.push(sprite(scene, 'libelula', vec2(), 2200))
-    for (const [x, y] of [
-      [5, 7],
-      [11, 5],
-      [14, 6],
-      [11, 16],
-      [13, 13],
-      [6, 12],
-      [9, 3],
-    ] as const) {
-      const p = cell(x, y)
-      this.eyes.push(sprite(scene, 'olhos', vec2(p.x, p.y - 18), aboveLight))
-    }
+    this.eyes = new MarshEyes(scene)
     BREJO_NODES.forEach((node, i) => this.node(node, plantSites[i]!))
   }
 
@@ -309,9 +299,6 @@ export class Habitat {
       if (taken || (wet && !rain)) image.setVisible(false)
       else sink(image, y)
     }
-    for (const [i, eyes] of this.eyes.entries())
-      eyes
-        .setAlpha(share(eyes.y))
-        .setVisible(share(eyes.y) > 0 && night && !storm && Math.sin(time / 670 + i * 1.6) > 0.1)
+    this.eyes?.update(time, night && !storm, share)
   }
 }
