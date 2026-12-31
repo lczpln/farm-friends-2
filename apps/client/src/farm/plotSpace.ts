@@ -1,5 +1,5 @@
 import type Phaser from 'phaser'
-import type { EstufaRoom } from './EstufaRoom'
+import type { EstufaRoom } from './rooms/EstufaRoom'
 
 /** Room projection for pooled plot markers, effects and feedback. Phaser reuses a scene on re-entry. */
 export const activeEstufas = new WeakMap<Phaser.Scene, EstufaRoom>()

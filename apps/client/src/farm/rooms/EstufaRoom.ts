@@ -1,9 +1,9 @@
-import { LuckGlints } from './LuckGlints'
-import { popCrop } from './CropLayer'
-import { EFFECT } from '../constants/effects'
-import { HeldViews } from './HeldViews'
-import type { WorkEffects } from './WorkEffects'
-import { activeEstufas as active } from './plotSpace'
+import { LuckGlints } from '../LuckGlints'
+import { popCrop } from '../CropLayer'
+import { EFFECT } from '../../constants/effects'
+import { HeldViews } from '../HeldViews'
+import type { WorkEffects } from '../WorkEffects'
+import { activeEstufas as active } from '../plotSpace'
 import {
   ESTUFA_FILES,
   Ground,
@@ -12,7 +12,6 @@ import {
   NORMAL_GROWTH,
   TILE_HALF_WIDTH,
   isEstufaPlot,
-  loadTiledMap,
   plotViewOf,
   tileToWorld,
   vec2,
@@ -21,14 +20,15 @@ import {
   type FarmTile,
   type GroundTileset,
   type PlotView,
-  type TiledMap,
+  type Vec2,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { farmMapKey, GROUND_TILESET_TEXTURE_KEY, PIECES_ATLAS_KEY } from '../constants/assets'
-import { CROP_FRAME_SEPARATOR } from '../constants/farm'
-import { addStripAnimation } from '../entities/asepriteSheet'
-import { closeTileSeams } from '../world/groundSeams'
-import { addPieceImage } from '../world/PieceLayer'
+import { farmMapKey, GROUND_TILESET_TEXTURE_KEY, PIECES_ATLAS_KEY } from '../../constants/assets'
+import { CROP_FRAME_SEPARATOR } from '../../constants/farm'
+import { addStripAnimation } from '../../entities/asepriteSheet'
+import { closeTileSeams } from '../../world/groundSeams'
+import { GREENHOUSE_LOOK, ROOM_LAYER } from '../../constants/interiors'
+import { FarmRoom } from './FarmRoom'
 
 export interface IndoorPlots {
   get(key: string): PlotView | undefined
@@ -37,17 +37,16 @@ export interface IndoorPlots {
 
 /** The glass frame surrounds a transparent opening. Only the bed tiles show through it.
  * Tile indices, including wet/drying transitions, come from the yard's own tileset. */
-export class EstufaRoom {
-  readonly map
+export class EstufaRoom extends FarmRoom {
   private readonly tilemap: Phaser.Tilemaps.Tilemap
   private readonly layer: Phaser.Tilemaps.TilemapLayer
+  /** Where the glass stands (art px) at full size. */
+  private readonly origin: Vec2
   private readonly glass: Phaser.GameObjects.Image
   private readonly mist?: Phaser.GameObjects.Sprite
   private readonly luck: LuckGlints
   private readonly crops = new Map<string, Phaser.GameObjects.Image>()
-  private readonly origin
   private readonly firstGid: number
-  scale = 1
   private scaffold?: Phaser.GameObjects.Image
   private popper?: Phaser.GameObjects.Image
   private drip?: Phaser.GameObjects.Image
@@ -56,9 +55,9 @@ export class EstufaRoom {
   private lastSync = -Infinity
   private readonly held: HeldViews<string, Pick<PlotView, 'tilled' | 'water' | 'cropId' | 'stage' | 'lucky'>>
   constructor(
-    private scene: Phaser.Scene,
+    scene: Phaser.Scene,
     readonly side: EstufaSide,
-    readonly depth: number,
+    depth: number,
     private tileset: GroundTileset,
     private tiles: () => Record<string, FarmTile> | undefined,
     readonly visitor: IndoorPlots | undefined,
@@ -68,13 +67,12 @@ export class EstufaRoom {
     /** Whether a cell still has to look as it did, for a visitor: the owner's tool is on its way to it. */
     holds: (cell: AreaCell) => boolean,
   ) {
+    super(scene, ESTUFA_FILES[side], depth, GREENHOUSE_LOOK)
     this.held = new HeldViews((key) => {
       const [u, v] = key.split(',').map(Number) as [number, number]
       return holds({ u, v })
     })
-    const key = farmMapKey(ESTUFA_FILES[side])
-    this.map = loadTiledMap(scene.cache.tilemap.get(key).data as TiledMap)
-    this.tilemap = scene.make.tilemap({ key })
+    this.tilemap = scene.make.tilemap({ key: farmMapKey(ESTUFA_FILES[side]) })
     const texture = this.tilemap.addTilesetImage(tileset.name, GROUND_TILESET_TEXTURE_KEY)!
     this.firstGid = texture.firstgid
     this.layer = this.tilemap
@@ -83,8 +81,9 @@ export class EstufaRoom {
     closeTileSeams(this.layer)
     for (let u = 0; u < this.map.widthTiles; u++)
       for (let v = 0; v < this.map.heightTiles; v++) if (!isEstufaPlot(side, u, v)) this.layer.removeTileAt(u, v)
-    this.glass = addPieceImage(scene, this.map.pieces[0]!).setDepth(depth + 2)
-    this.origin = vec2(this.glass.x, this.glass.y)
+    const { piece, image } = this.pieces[0]!
+    this.glass = image
+    this.origin = tileToWorld(piece.position.x, piece.position.y, vec2())
     const mist = 'efeito_estufa-nevoa'
     if (scene.textures.exists(mist)) {
       addStripAnimation(scene, mist)
@@ -107,10 +106,9 @@ export class EstufaRoom {
   imageOn(u: number, v: number) {
     return this.crops.get(u + ',' + v)
   }
-  fit(scale: number) {
-    this.scale = scale
+  override fit(scale: number) {
+    super.fit(scale)
     this.layer.setScale(scale).setPosition(-TILE_HALF_WIDTH * scale, 0)
-    this.glass.setScale(scale).setPosition(this.origin.x * scale, this.origin.y * scale)
     this.sync()
   }
   /** Keep existing cells fixed. Grow the glass perimeter, then uncover the two new edges from back to front. */
@@ -153,7 +151,7 @@ export class EstufaRoom {
     })
   }
 
-  update() {
+  override update() {
     const time = this.scene.time.now
     if (time >= this.nextDrip) this.dripFromRoof(time)
     if (time - this.lastSync > 250) this.sync()
@@ -199,7 +197,7 @@ export class EstufaRoom {
           .setFrame(frame)
           .setPosition(foot.x * this.scale, foot.y * this.scale)
           .setScale(this.scale)
-          .setDepth(this.depth + 10 + foot.y)
+          .setDepth(this.depth + ROOM_LAYER.people + foot.y)
         this.luck.set(key, image, view.lucky)
       }
     for (let u = 1; u <= this.side; u++)
@@ -216,7 +214,8 @@ export class EstufaRoom {
   private dispose() {
     active.delete(this.scene)
   }
-  destroy() {
+  override destroy() {
+    super.destroy()
     this.scene.events.off('shutdown', this.dispose, this)
     this.dispose()
     for (const timer of this.rowTimers) timer.remove()
@@ -224,7 +223,6 @@ export class EstufaRoom {
     this.popper?.destroy()
     this.drip?.destroy()
     this.tilemap.destroy()
-    this.glass.destroy()
     this.mist?.destroy()
     for (const plant of this.crops.values()) plant.destroy()
     this.luck.destroy()

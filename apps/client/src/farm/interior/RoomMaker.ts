@@ -1,21 +1,15 @@
 import {
-  BARN_FILES,
   type BuiltCoop,
-  COOP_FILES,
   type EnterReply,
   type ESTUFA_SIDES,
-  type GameMap,
-  loadTiledMap,
   parseRepairsView,
   REPAIR_ID,
   repairWorkingOn,
-  type TiledMap,
 } from '@ff2/shared'
-import { farmMapKey } from '../../constants/assets'
 import { BARN_SOUNDS } from '../../constants/barn'
-import { BarnRoom } from '../BarnRoom'
-import { CoopRoom } from '../CoopRoom'
-import { EstufaRoom } from '../EstufaRoom'
+import { BarnRoom } from '../rooms/BarnRoom'
+import { CoopRoom } from '../rooms/CoopRoom'
+import { EstufaRoom } from '../rooms/EstufaRoom'
 import { HeldViews } from '../HeldViews'
 import { type InteriorParts, ROOM_DEPTH } from './InteriorParts'
 
@@ -37,10 +31,6 @@ export class RoomMaker {
 
   private holds(place: number): boolean {
     return this.parts.deeds?.holds(place) ?? false
-  }
-
-  private mapOf(file: string): GameMap {
-    return loadTiledMap(this.parts.scene.cache.tilemap.get(farmMapKey(file)).data as TiledMap)
   }
 
   greenhouse(side: GreenhouseSide | undefined): EstufaRoom {
@@ -76,7 +66,7 @@ export class RoomMaker {
       return animal ? { kind: animal.kind, fed: !!animal.slot, milk: animal.milk ?? -1 } : undefined
     }
     const play = (id: string) => audio.play(id)
-    return new BarnRoom(scene, this.mapOf(BARN_FILES[size]), size, ROOM_DEPTH, animalIn, play, arrivals)
+    return new BarnRoom(scene, size, ROOM_DEPTH, animalIn, play, arrivals)
   }
 
   coop(builtSize: BuiltCoop | undefined): CoopRoom {
@@ -91,6 +81,6 @@ export class RoomMaker {
       const hen = store.doc.coop.hens[index]
       return hen ? { fed: !!hen.slot, egg: hen.nest ?? -1 } : undefined
     }
-    return new CoopRoom(scene, this.mapOf(COOP_FILES[size]), size, ROOM_DEPTH, henIn, (id) => audio.play(id))
+    return new CoopRoom(scene, size, ROOM_DEPTH, henIn, (id) => audio.play(id))
   }
 }

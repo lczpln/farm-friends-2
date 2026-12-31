@@ -1,7 +1,7 @@
 import type { UsePlace } from '@ff2/shared'
 import { ACTION } from '../constants/interaction'
-import { BarnRoom } from './BarnRoom'
-import { CoopRoom, type Station } from './CoopRoom'
+import { BarnRoom } from './rooms/BarnRoom'
+import { CoopRoom, type Station } from './rooms/CoopRoom'
 import type { Loot } from './TheftErrands'
 
 /** An animal's bubbles open over its back: this share of its height from its feet. */

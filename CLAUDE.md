@@ -624,6 +624,9 @@ it was drawn by the same artist as that house.
   a section or is a new one, never a field of the scene. What a tap or a drag means on the farm is `farm/touch/` (`FarmTouch` reads the tap; the tool in
   hand, the drags, the bubbles offered and what they do are a class each), and going into its buildings is `farm/interior/` (`FarmInterior` goes in and
   out; the doors, the knock, the bed, the room drawn and what stands in it are a class each). Something new there joins one of those, never the two files that wire them.
+- The base of the farm's rooms (Lucas 2026-12-31): the house, coop, barn and greenhouse extend `farm/rooms/FarmRoom`, and so does a new one. It loads the
+  room's map, lays its pieces by a `RoomLook` (`constants/interiors.ts`), sizes everything (`RoomPictures`) and says where the view rests (`roomView`), one
+  sum for all. A room says only what lives in it: never place, scale or centre by hand there. The farmer keeps his one shadow indoors (`Player.floorDepth`).
 - Chores, the queue of what he is told on the farm, a friend's too (thefts), in the mine, on the Morro and in the Brejo (Lucas 2026-12-25;
   client only, the server judges each blow, plot and theft alone): an order given while he is busy waits its turn, it no longer
   calls off the last one. `chores/SceneChores` is the queue of a map, made by its scene; `chores/FarmerChores` in it is the one
@@ -768,7 +771,7 @@ it was drawn by the same artist as that house.
   (`CarpentrySheet.houseView`) shows the next room only, and nothing hints at one that is not decided. Its model of the house
   stands on the sheet's paper by `BagView.stage` (`village/HouseModel`). Each tier has a room map (`houseFileOf`, written by
   `tools/make-farm-map.ts --house-only`); a house only grows to +u, as any other way moves the door or shifts every place saved in
-  it. A room bigger than the screen keeps the farm's scale and the view follows the farmer (`farm/roomView`, `farm/HouseRoom`).
+  it. A room bigger than the screen keeps the farm's scale and the view follows the farmer (`farm/rooms/roomView`, `farm/rooms/HouseRoom`).
   Every room, the clinic too, is dragged and zoomed like any map (Lucas 2026-12-29), by the same `CameraPan`: `WorldWalker.frameRoom`
   only says where the view rests while it follows the farmer. A room shrunk to fit a phone backs off less (`farZoomAt`): nobody in it
   gets smaller than outdoors. Never lock the camera in a new room.

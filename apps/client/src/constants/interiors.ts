@@ -27,18 +27,32 @@ export const ROOM_LAYER = {
   people: 10,
 } as const
 
-/** How the farmhouse's pieces stand (by atlas frame); one not named here is its boards, its walls or lies on the floor. */
-export const HOUSE_LOOK = {
+/** How a room's pieces stand (by atlas frame); one not named here is its boards, its walls or lies on the floor. */
+export interface RoomLook {
+  /** The sill of its own door. */
+  sill?: string
+  /** What hangs on a wall, and how high over its place on the floor. */
+  hung?: Readonly<Record<string, number>>
+  /** People pass before and behind these. */
+  freeStanding?: ReadonlySet<string>
+  againstWall?: ReadonlySet<string>
+  castsShadow?: ReadonlySet<string>
+}
+
+export const HOUSE_LOOK: RoomLook = {
   sill: 'quarto-soleira',
-  /** Hung on the bedroom's wall, this high over its place on the floor. */
-  window: 'janela',
-  windowLift: atDensity(17),
+  hung: { janela: atDensity(17) },
   freeStanding: new Set<string>(['mesinha', 'banquinho']),
   /** The kitchen's furniture: nobody ever walks behind it. */
   againstWall: new Set<string>(['cozinha-armario', HOUSE_PIECE.stove, 'cozinha-pia']),
   /** The walls' and the sink's shadows would fall outside the room. */
   castsShadow: new Set<string>(['esteira', 'mesinha', 'banquinho', 'cozinha-armario', HOUSE_PIECE.stove]),
-} as const
+}
+
+export const COOP_LOOK: RoomLook = { sill: 'galinheiro-soleira' }
+export const BARN_LOOK: RoomLook = { sill: 'galinheiro-soleira_celeiro' }
+/** Its door is an opening in the glass. */
+export const GREENHOUSE_LOOK: RoomLook = {}
 
 /**
  * The farmhouse seen grown for the first time, from inside: the view opens on the new part (tiles), where the dust of the

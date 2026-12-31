@@ -29,8 +29,8 @@ import { sendIfOpen } from '../../net/sendIfOpen'
 import { showFarmSign } from '../../ui/PlaceSign'
 import { CheesePress } from '../CheesePress'
 import { CoopActions } from '../CoopActions'
-import type { EstufaRoom } from '../EstufaRoom'
-import type { RoomPiece } from '../HouseRoom'
+import type { EstufaRoom } from '../rooms/EstufaRoom'
+import type { RoomPiece } from '../rooms/FarmRoom'
 import { Stove } from '../Stove'
 import { BuildingDoors } from './BuildingDoors'
 import { DoorKnock } from './DoorKnock'
@@ -345,6 +345,7 @@ export class FarmInterior {
     overlay.draw(map, this.scale)
     this.backdrop.show(isInside)
     walker.changeArea(map.collision, isInside ? ROOM_DEPTH + ROOM_LAYER.walkTarget : DEPTH.groundMarkers)
+    player.floorDepth = isInside ? ROOM_DEPTH + ROOM_LAYER.footShadow : undefined
     player.placeAt(at.x, at.y)
     player.face(at.x, at.y + (isInside ? -1 : 1))
     if (!isInside) player.setRaised(undefined)
@@ -388,8 +389,7 @@ export class FarmInterior {
     this.shown.fit(this.scale)
     this.placed.fit(this.scale)
     walker.setAreaScale(this.scale)
-    walker.frameRoom(this.shown.viewStretch(this.scale))
-    this.backdrop.foot.setScale(this.scale)
+    walker.frameRoom(this.shown.viewStretch())
     this.lights.refresh()
   }
 
@@ -420,11 +420,11 @@ export class FarmInterior {
 
   private updateRoom(): void {
     const { player, walker } = this.parts
-    const { x, y } = player.sprite
-    player.setRaised(ROOM_DEPTH + ROOM_LAYER.people + y / this.scale)
-    walker.frameRoom(this.shown.viewStretch(this.scale))
-    this.shown.update(this.scale)
+    player.setRaised(ROOM_DEPTH + ROOM_LAYER.people + player.sprite.y / this.scale)
+    walker.frameRoom(this.shown.viewStretch())
+    this.shown.update()
     this.stove.update()
-    this.backdrop.foot.setPosition(x, y).setVisible(!this.shown.house.bed?.covered)
+    // The bed moves his picture after he stood in his place, and its blanket covers his shadow with him.
+    player.layShadow(!this.shown.house.bed?.covered)
   }
 }

@@ -5,7 +5,6 @@ import {
   type InteriorId,
   isMachineId,
   roomPlaced,
-  tileToWorld,
   TOUCH_DECORATIONS,
   vec2,
 } from '@ff2/shared'
@@ -19,7 +18,8 @@ import { pieceCoversPoint } from '../../world/pieceOpacity'
 import { shelterFromWind } from '../../world/windBend'
 import type { CheesePress } from '../CheesePress'
 import type { CoopActions } from '../CoopActions'
-import type { RoomPiece } from '../HouseRoom'
+import type { RoomPiece } from '../rooms/FarmRoom'
+import { RoomPictures } from '../rooms/RoomPictures'
 import { type InteriorParts, ROOM_DEPTH } from './InteriorParts'
 
 /** What the bubbles of a piece hang on. */
@@ -37,6 +37,7 @@ export function pieceTarget({ piece, image }: RoomPiece, actions: ActionId[]): I
 /** The machines and decorations the owner stood in the room on show. */
 export class PlacedInRoom {
   private readonly placed = new Map<number, RoomPiece>()
+  private readonly pictures = new RoomPictures()
   private scale = 1
 
   constructor(
@@ -58,7 +59,7 @@ export class PlacedInRoom {
   }
 
   clear(): void {
-    for (const { image } of this.placed.values()) image.destroy()
+    this.pictures.clear()
     this.placed.clear()
   }
 
@@ -67,17 +68,14 @@ export class PlacedInRoom {
       const image = addPieceImage(this.parts.scene, piece)
       shelterFromWind(image)
       image.setDepth(ROOM_DEPTH + ROOM_LAYER.people + image.y)
+      this.pictures.add(image, image)
       this.placed.set(piece.id, { piece, image })
     }
-    this.fit(this.scale)
   }
 
   fit(scale: number): void {
     this.scale = scale
-    for (const { image, piece } of this.placed.values()) {
-      const pt = tileToWorld(piece.position.x, piece.position.y, vec2())
-      image.setPosition(pt.x * scale, pt.y * scale).setScale(scale)
-    }
+    this.pictures.fit(scale)
   }
 
   /** A tap on one of them opens what it offers; false when the point is on none. */

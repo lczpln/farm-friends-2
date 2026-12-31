@@ -1,5 +1,5 @@
 import { atDensity, TILE_HALF_HEIGHT, TILE_HALF_WIDTH } from '@ff2/shared'
-import type { ViewStretch } from '../view/PixelCamera'
+import type { ViewStretch } from '../../view/PixelCamera'
 
 /** A room's boards in tiles, without the row of its door's sill. */
 export interface RoomFloor {
