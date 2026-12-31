@@ -48,7 +48,7 @@ export class CoopHen {
     this.headingHome = false
     this.destination = { x: this.feeder.x, y: this.feeder.y + 0.62 }
   }
-  update(ms: number, day: boolean, scale: number) {
+  update(ms: number, day: boolean) {
     const hungry = this.activity === 'comer' || this.activity === 'correr'
     if (!day && !this.headingHome && !hungry) {
       this.headingHome = true
@@ -100,8 +100,8 @@ export class CoopHen {
     tileToWorld(this.at.x, this.at.y, this.foot)
     this.sprite
       .play(this.activity + '-' + this.facing, true)
-      .setPosition(this.foot.x * scale, this.foot.y * scale)
-      .setScale(scale * (this.headingHome && this.map.widthTiles === 10 ? 0.65 : 0.85))
+      .setPosition(this.foot.x, this.foot.y)
+      .setScale(this.headingHome && this.map.widthTiles === 10 ? 0.65 : 0.85)
     const depth = this.depth + this.foot.y + 0.5
     if (this.sprite.depth !== depth) this.sprite.setDepth(depth)
   }

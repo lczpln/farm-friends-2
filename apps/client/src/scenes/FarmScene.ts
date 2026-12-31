@@ -596,7 +596,7 @@ export class FarmScene extends MapScene implements FarmMap {
   protected override drawOthers(): void {
     const { interior } = this.farm
     interior?.update()
-    this.remote.update(performance.now(), interior?.visitorView)
+    this.remote.update(performance.now(), interior?.friendsDepth)
   }
 
   protected override frame(deltaMs: number): void {

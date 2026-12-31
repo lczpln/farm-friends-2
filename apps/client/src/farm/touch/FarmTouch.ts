@@ -79,7 +79,7 @@ export class FarmTouch {
   isOffBeds(tile: Vec2): boolean {
     const inside = this.parts.interior?.estufa
     if (!inside || !this.parts.painter.isHolding) return false
-    return !inside.map.zones.some((zone) => isPointInPolygon(tile.x / inside.scale, tile.y / inside.scale, zone.area))
+    return !inside.map.zones.some((zone) => isPointInPolygon(tile.x, tile.y, zone.area))
   }
 
   /** Whether the tool in hand works the cell there: the tap is the tool's then. */

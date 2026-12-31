@@ -73,7 +73,6 @@ export class FarmInterior {
   private presses: readonly PressView[] = []
   private pressesRead = ''
   private lastGlassSide?: number
-  private scale = 1
   /** The reply or a recovered seat resolves the request. He is passing until the second fade finishes. */
   private awaiting = false
   private passing = false
@@ -95,7 +94,6 @@ export class FarmInterior {
     this.placed = new PlacedInRoom(parts, this.press, this.coop)
     this.lights = new RoomLights(parts.lighting, () => ({
       pictures: [...(this.shown.house.room?.images ?? []), ...this.placed.images],
-      scale: this.scale,
       isInside: this.inside,
     }))
     this.stove = new Stove({
@@ -145,12 +143,9 @@ export class FarmInterior {
     return this.shown.map
   }
 
-  get roomScale(): number {
-    return this.scale
-  }
-
-  get visitorView() {
-    return this.estufa || this.coop.room ? { scale: this.scale, depth: ROOM_DEPTH + ROOM_LAYER.people } : undefined
+  /** The depth friends stand at in here; undefined where none is seen: the yard, or the farmhouse. */
+  get friendsDepth(): number | undefined {
+    return this.estufa || this.coop.room ? ROOM_DEPTH + ROOM_LAYER.people : undefined
   }
 
   /** He is at a door, on his way through it or knocking. */
@@ -233,7 +228,6 @@ export class FarmInterior {
       press,
       stove,
       showDoor: () => this.showDoor(),
-      scale: () => this.scale,
       ownFarmer: (x, y) => this.ownFarmer?.(x, y),
     })
   }
@@ -260,7 +254,7 @@ export class FarmInterior {
     if (bed?.resting) return bed.show()
     const door = this.passage
     const tile = doorCentre(door)
-    const anchor = tileToWorld(tile.x * this.scale, tile.y * this.scale, vec2())
+    const anchor = tileToWorld(tile.x, tile.y, vec2())
     const image = this.inside ? (this.shown.sill ?? this.doors.house) : this.doors.panel
     if (!this.inside) {
       const top = image.getTopCenter()
@@ -339,10 +333,10 @@ export class FarmInterior {
     this.inside = isInside
     if (session.canWork) session.enterArea?.({ mapId: area ?? MAP_ID.farm, x: at.x, y: at.y }, this.roomMap)
     this.syncPlaced()
-    this.fit()
+    this.lights.refresh()
     this.greetGreenhouse()
     const map = this.roomMap ?? yard
-    overlay.draw(map, this.scale)
+    overlay.draw(map)
     this.backdrop.show(isInside)
     walker.changeArea(map.collision, isInside ? ROOM_DEPTH + ROOM_LAYER.walkTarget : DEPTH.groundMarkers)
     player.floorDepth = isInside ? ROOM_DEPTH + ROOM_LAYER.footShadow : undefined
@@ -382,17 +376,6 @@ export class FarmInterior {
     )
   }
 
-  /** Shrink only the room on narrow phones. The HUD stays at the same scale, and walking still uses local tiles. */
-  private fit(): void {
-    const { scene, walker } = this.parts
-    this.scale = this.shown.scaleFor(scene.cameras.main.width)
-    this.shown.fit(this.scale)
-    this.placed.fit(this.scale)
-    walker.setAreaScale(this.scale)
-    walker.frameRoom(this.shown.floor)
-    this.lights.refresh()
-  }
-
   // --- Each frame -----------------------------------------------------------------------------------------------------------
 
   update(): void {
@@ -400,14 +383,8 @@ export class FarmInterior {
     this.showNewWork()
     if (this.knock.isPlaying) return this.knock.update()
     if (!this.busy && !this.inside) return
-    const camera = this.parts.scene.cameras.main
-    this.backdrop.cover(camera)
-    if (!this.inside) return
-    if (this.scale !== this.shown.scaleFor(camera.width)) {
-      this.fit()
-      this.parts.overlay.draw(this.roomMap ?? this.parts.yard, this.scale)
-    }
-    this.updateRoom()
+    this.backdrop.cover(this.parts.scene.cameras.main)
+    if (this.inside) this.updateRoom()
   }
 
   /** What Tio Cedinho finished on the building he is in shows at once. */
@@ -420,7 +397,7 @@ export class FarmInterior {
 
   private updateRoom(): void {
     const { player } = this.parts
-    player.setRaised(ROOM_DEPTH + ROOM_LAYER.people + player.sprite.y / this.scale)
+    player.setRaised(ROOM_DEPTH + ROOM_LAYER.people + player.sprite.y)
     this.shown.update()
     this.stove.update()
     // The bed moves his picture after he stood in his place, and its blanket covers his shadow with him.

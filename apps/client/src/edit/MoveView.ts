@@ -67,7 +67,8 @@ export class MoveView {
   private readonly rest: Vec2
   private readonly lift = { y: 0 }
   private readonly shake = { x: 0 }
-  private readonly roomScale?: number
+  /** In a building: over its room, with no sun to cast a shadow. */
+  private readonly isIndoors: boolean
   private readonly attachment?: MapPiece
   /** What the marks on the ground are of. */
   private readonly built: MapPiece
@@ -81,33 +82,29 @@ export class MoveView {
       uncover = false,
       fresh = false,
       construction = false,
-      roomScale,
+      isIndoors = false,
       attachment,
       built = piece,
     }: {
       uncover?: boolean
       fresh?: boolean
       construction?: boolean
-      roomScale?: number
+      isIndoors?: boolean
       attachment?: MapPiece
       /** The piece with the ground it covers as built, where that is not its own footprint (stationAsBuilt). */
       built?: MapPiece
     } = {},
   ) {
-    this.roomScale = roomScale
+    this.isIndoors = isIndoors
     this.attachment = attachment
     this.built = built
     const depth = construction ? DEPTH.farmerGhost - 3 : DEPTH.bubbles
     makeMarks(scene)
     this.rest = this.project(piece.position.x, piece.position.y)
-    if (roomScale) image.setScale(roomScale)
     this.foot = { ...this.rest }
     this.original = moveCells(built, piece.position, attachment).map(({ u, v }) => {
       const pt = this.project(u + 0.5, v + 0.5)
-      return scene.add
-        .image(pt.x, pt.y, MOVE_MARK.old.key)
-        .setScale(roomScale ?? 1)
-        .setDepth(roomScale ? depth - 3 : DEPTH.groundMarkers)
+      return scene.add.image(pt.x, pt.y, MOVE_MARK.old.key).setDepth(isIndoors ? depth - 3 : DEPTH.groundMarkers)
     })
     if (fresh) this.original.forEach((mark) => mark.setVisible(false))
     this.markDepth = depth - 2
@@ -132,7 +129,7 @@ export class MoveView {
     this.ok = button(scene, HUD_SCENE.doneButton, HUD_ICON.done)
     this.cancel = button(scene, HUD_SCENE.closeButton, 'fechar')
     const stamp =
-      !roomScale && 'texture' in image && shadowStampOf(image.texture, image.frame.name, piece, image.x, image.y)
+      !isIndoors && 'texture' in image && shadowStampOf(image.texture, image.frame.name, piece, image.x, image.y)
     if (stamp) {
       shadows.replace(piece.id, null)
       this.shadow = scene.add
@@ -146,9 +143,7 @@ export class MoveView {
   }
 
   private project(x: number, y: number) {
-    const p = tileToWorld(x, y, vec2())
-    const scale = this.roomScale ?? 1
-    return vec2(p.x * scale, p.y * scale)
+    return tileToWorld(x, y, vec2())
   }
 
   /** The ground point under the lifted piece (world px). */
@@ -218,7 +213,6 @@ export class MoveView {
       const center = this.project(u + 0.5, v + 0.5)
       const mark = (this.marks[i] ??= this.scene.add.image(0, 0, MOVE_MARK.valid.key).setDepth(this.markDepth))
       mark
-        .setScale(this.roomScale ?? 1)
         .setTexture(valid ? MOVE_MARK.valid.key : MOVE_MARK.blocked.key)
         .setVisible(true)
         .setAlpha(this.tintPulse.alpha)
@@ -229,7 +223,7 @@ export class MoveView {
     })
     for (let i = cells.length; i < this.marks.length; i++) this.marks[i]!.setVisible(false)
     this.offset.x = (left + right) / 2 - pt.x
-    this.offset.y = bottom + (TILE_HEIGHT * (this.roomScale ?? 1)) / 2 - pt.y
+    this.offset.y = bottom + TILE_HEIGHT / 2 - pt.y
   }
 
   /** Gone from the tap on until the answer: the press is seen at once, however slow the server. */
@@ -257,17 +251,16 @@ export class MoveView {
     onLand()
     // Animate a separate target. The mailbox flag hop cancels its own image tweens.
     const scale = vec2(MOVE.scaleX, MOVE.scaleY)
-    const factor = this.roomScale ?? 1
-    this.image.setScale(scale.x * factor, scale.y * factor)
+    this.image.setScale(scale.x, scale.y)
     this.scene.tweens.add({
       targets: scale,
       x: 1,
       y: 1,
       duration: MOVE.squashMs,
       ease: 'Quad.easeOut',
-      onUpdate: () => this.image.setScale(scale.x * factor, scale.y * factor),
+      onUpdate: () => this.image.setScale(scale.x, scale.y),
       onComplete: () => {
-        if ('texture' in this.image && !this.roomScale) stand(this.image, this.piece, this.shadows)
+        if ('texture' in this.image && !this.isIndoors) stand(this.image, this.piece, this.shadows)
         else this.image.destroy()
         this.shadow?.destroy()
         this.shield.destroy()

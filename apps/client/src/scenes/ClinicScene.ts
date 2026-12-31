@@ -11,7 +11,6 @@ import { joinRiverRoom, type JoinedRoom } from '../net/joinRoom'
 import type { RemoteFarmersParts } from '../net/RemoteFarmers'
 import { RiverSession } from '../net/RiverSession'
 import type { MapLoading } from '../ui/MapLoading'
-import { roomFloorOf } from '../view/roomView'
 import { ClinicVisit } from '../world/brejo/ClinicVisit'
 import { indoors } from '../world/brejo/Clinic'
 import { landscape } from '../world/brejo/land'
@@ -85,7 +84,6 @@ export class ClinicScene extends MapScene {
 
   protected override furnish(): void {
     this.walker.changeArea(this.map.collision, ROOM_LAYER.walkTarget)
-    this.walker.frameRoom(roomFloorOf(this.map))
     this.walker.snapCamera()
   }
 

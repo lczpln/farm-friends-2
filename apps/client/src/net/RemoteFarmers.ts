@@ -208,7 +208,7 @@ export class RemoteFigure {
     now: number,
     moving: boolean,
     gesture?: CharacterCycle | TheftGesture | AimedCycle,
-    interior?: { scale: number; depth: number },
+    roomDepth?: number,
     groundRise?: GroundRise,
   ): void {
     const { x, y, facing, moving: isWalking } = this.rideOn(now, this.track.play(now))
@@ -238,19 +238,14 @@ export class RemoteFigure {
       )
     }
     const sprite = this.doll.sprite
-    const floorY = this.world.y
-    if (interior) {
-      this.world.x *= interior.scale
-      this.world.y *= interior.scale
-      sprite.setScale(interior.scale)
-    }
-    const footY = this.world.y - (interior ? 0 : Math.round(groundRise?.(x, y) ?? 0))
+    const isIndoors = roomDepth !== undefined
+    const footY = this.world.y - (isIndoors ? 0 : Math.round(groundRise?.(x, y) ?? 0))
     sprite.setPosition(this.world.x, footY)
-    const depth = interior ? interior.depth + floorY : depthOfFoot(this.world.y)
+    const depth = isIndoors ? roomDepth + this.world.y : depthOfFoot(this.world.y)
     const drawnAt = saddle?.place({ x: this.world.x, y: footY, depth }) ?? depth
     if (sprite.depth !== drawnAt) sprite.setDepth(drawnAt)
     this.shadow.setTouchesGround(!saddle?.isOverHorse)
-    this.shadow.follow(footY, interior && interior.depth - 1)
+    this.shadow.follow(footY, isIndoors ? roomDepth - 1 : undefined)
     saddle?.land()
   }
 
@@ -437,7 +432,8 @@ export class RemoteFarmers {
     this.keepNamesOff(this.deeds)
   }
 
-  update(now = performance.now(), interior?: { scale: number; depth: number }): void {
+  /** `roomDepth` is what they stand at inside a building. */
+  update(now = performance.now(), roomDepth?: number): void {
     const farmers = (this.room.state as { farmers?: Map<string, FarmerView> }).farmers
     if (!farmers) return
     const localArea = farmers.get(this.room.sessionId)?.area
@@ -456,7 +452,7 @@ export class RemoteFarmers {
         if (this.seeded) this.parts.comings?.arrive(farmer)
       } else farmer.take(view, now)
       const gesture = view.moving ? undefined : this.parts.gestureOf?.(sessionId)
-      farmer.draw(now, view.moving, gesture, interior, this.groundRise)
+      farmer.draw(now, view.moving, gesture, roomDepth, this.groundRise)
     })
     for (const [sessionId, farmer] of this.farmers) {
       if (this.present.has(sessionId)) continue

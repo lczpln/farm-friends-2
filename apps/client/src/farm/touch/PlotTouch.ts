@@ -23,15 +23,13 @@ export class PlotTouch {
 
   /** The cell of the garden, or of the greenhouse he is in, under a ground point. */
   cellAt({ x, y }: Vec2): Cell {
-    const scale = this.parts.interior?.estufa?.scale ?? 1
-    return cellOf(x / scale, y / scale)
+    return cellOf(x, y)
   }
 
   /** What a tap on a plot picks out, in the garden or in the greenhouse. */
   plotAt({ u, v }: Cell): Interactable {
-    const scale = this.parts.interior?.estufa?.scale ?? 1
     const middle = vec2(u + 0.5, v + 0.5)
-    const anchor = tileToWorld(middle.x * scale, middle.y * scale, vec2())
+    const anchor = tileToWorld(middle.x, middle.y, vec2())
     anchor.y -= GROUND_BUBBLE_LIFT_PX
     const target = `zone:${ZONE_KIND.plot}`
     const actions = [ACTION.walk, ...(ACTIONS_BY_TARGET[target] ?? [])]

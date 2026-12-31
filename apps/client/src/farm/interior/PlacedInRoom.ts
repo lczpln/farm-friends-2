@@ -19,7 +19,6 @@ import { shelterFromWind } from '../../world/windBend'
 import type { CheesePress } from '../CheesePress'
 import type { CoopActions } from '../CoopActions'
 import type { RoomPiece } from '../rooms/FarmRoom'
-import { RoomPictures } from '../rooms/RoomPictures'
 import { type InteriorParts, ROOM_DEPTH } from './InteriorParts'
 
 /** What the bubbles of a piece hang on. */
@@ -37,8 +36,6 @@ export function pieceTarget({ piece, image }: RoomPiece, actions: ActionId[]): I
 /** The machines and decorations the owner stood in the room on show. */
 export class PlacedInRoom {
   private readonly placed = new Map<number, RoomPiece>()
-  private readonly pictures = new RoomPictures()
-  private scale = 1
 
   constructor(
     private readonly parts: InteriorParts,
@@ -59,7 +56,7 @@ export class PlacedInRoom {
   }
 
   clear(): void {
-    this.pictures.clear()
+    for (const { image } of this.placed.values()) image.destroy()
     this.placed.clear()
   }
 
@@ -68,14 +65,8 @@ export class PlacedInRoom {
       const image = addPieceImage(this.parts.scene, piece)
       shelterFromWind(image)
       image.setDepth(ROOM_DEPTH + ROOM_LAYER.people + image.y)
-      this.pictures.add(image, image)
       this.placed.set(piece.id, { piece, image })
     }
-  }
-
-  fit(scale: number): void {
-    this.scale = scale
-    this.pictures.fit(scale)
   }
 
   /** A tap on one of them opens what it offers; false when the point is on none. */
@@ -105,9 +96,8 @@ export class PlacedInRoom {
   }
 
   private hit(x: number, y: number): RoomPiece | undefined {
-    const { scale } = this
     return [...this.placed.values()]
-      .filter(({ image }) => pieceCoversPoint(image, image.x + (x - image.x) / scale, image.y + (y - image.y) / scale))
+      .filter(({ image }) => pieceCoversPoint(image, x, y))
       .sort((a, b) => b.image.depth - a.image.depth)[0]
   }
 

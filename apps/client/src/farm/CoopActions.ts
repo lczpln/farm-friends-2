@@ -119,12 +119,12 @@ export class CoopActions {
     const hen = this.occupant(s.index)
     if (s.kind === 'feeder' && hen && !hen.slot && this.marked.size < this.count('racao')) this.marked.set(s.index, s)
   }
-  drag(x: number, y: number, scale: number) {
+  drag(x: number, y: number) {
     // A fast finger can cross several slots between two input events.
     const from = this.previous ?? { x, y }
     const steps = Math.max(1, Math.ceil(Math.hypot(x - from.x, y - from.y) / 6))
     for (let i = 1; i <= steps; i++) {
-      const s = this.room?.hit(from.x + ((x - from.x) * i) / steps, from.y + ((y - from.y) * i) / steps, scale)
+      const s = this.room?.hit(from.x + ((x - from.x) * i) / steps, from.y + ((y - from.y) * i) / steps)
       if (s) this.mark(s)
     }
     this.previous = { x, y }

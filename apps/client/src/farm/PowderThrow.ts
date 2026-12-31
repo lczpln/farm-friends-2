@@ -7,7 +7,6 @@ import { FARMER_BODY_HEIGHT_PX, FARMER_BODY_WIDTH_PX } from '../constants/render
 import { addStripAnimation, stripFrameNames } from '../entities/asepriteSheet'
 import type { DollPoint } from '../entities/Paperdoll'
 import { depthOfFoot } from '../world/depth'
-import { estufaOf } from './plotSpace'
 import { grainAt, powderGrains } from './powderFlight'
 import { glowingDepth } from './WorkEffects'
 
@@ -30,21 +29,19 @@ export class PowderThrow {
   /** Throws it on the plant of cell (u, v). A no-op if its art is not exported. */
   throwOn(thrower: PowderThrower, u: number, v: number): void {
     const { scene } = this
-    const scale = estufaOf(scene)?.scale ?? 1
     const foot = tileToWorld(u + CELL_CENTRE, v + CELL_CENTRE, vec2())
-    const plant = vec2(foot.x * scale, (foot.y - LUCK_POWDER.plantHeight) * scale)
+    const plant = vec2(foot.x, foot.y - LUCK_POWDER.plantHeight)
     const hands = thrower.pointOf(HAND_POINT)
-    const covers = coverOf(thrower, depthOfFoot(foot.y * scale))
-    if (hands)
-      this.fly(hands, plant, scale, (at, share) => covers(at) && !(hands.front && share < LUCK_POWDER.inFrontShare))
+    const covers = coverOf(thrower, depthOfFoot(foot.y))
+    if (hands) this.fly(hands, plant, (at, share) => covers(at) && !(hands.front && share < LUCK_POWDER.inFrontShare))
     LUCK_POWDER.twinkles.places.forEach(([x, y], i) => {
-      const at = vec2(plant.x + x * scale, plant.y + y * scale)
+      const at = vec2(plant.x + x, plant.y + y)
       if (covers(at)) return
-      scene.time.delayedCall(LUCK_POWDER.flightMs + i * LUCK_POWDER.twinkles.everyMs, () => this.twinkle(at, scale))
+      scene.time.delayedCall(LUCK_POWDER.flightMs + i * LUCK_POWDER.twinkles.everyMs, () => this.twinkle(at))
     })
   }
 
-  private fly(from: Vec2, to: Vec2, scale: number, isHidden: (at: Vec2, share: number) => boolean): void {
+  private fly(from: Vec2, to: Vec2, isHidden: (at: Vec2, share: number) => boolean): void {
     const { scene } = this
     const { luckPinch } = EFFECT
     const frames = stripFrameNames(scene, luckPinch.key)
@@ -54,7 +51,6 @@ export class PowderThrow {
       image: scene.add
         .image(from.x, from.y, luckPinch.key, frames[i % LUCK_POWDER.kinds])
         .setOrigin(...luckPinch.origin)
-        .setScale(scale)
         .setDepth(glowingDepth(luckPinch, 0))
         .setVisible(false),
     }))
@@ -76,13 +72,12 @@ export class PowderThrow {
     })
   }
 
-  private twinkle({ x, y }: Vec2, scale: number): void {
+  private twinkle({ x, y }: Vec2): void {
     const { luckDust } = EFFECT
     if (!addStripAnimation(this.scene, luckDust.key)) return
     const star = this.scene.add
       .sprite(x, y, luckDust.key)
       .setOrigin(...luckDust.origin)
-      .setScale(scale)
       .setDepth(glowingDepth(luckDust, 0))
       .play({ key: luckDust.key, repeat: 0 })
     star.once('animationcomplete', () => star.destroy())

@@ -36,7 +36,7 @@ export class FarmGestures {
     }
     if (this.feeding && p.interior && !p.playBlocked() && !p.startsOnUi(over)) {
       const point = pointer.positionToCamera(p.scene.cameras.main) as Phaser.Math.Vector2
-      p.interior.coop.drag(point.x, point.y, p.interior.roomScale)
+      p.interior.coop.drag(point.x, point.y)
       return
     }
     if (p.playBlocked() || !p.painter.isHolding || p.startsOnUi(over)) return
@@ -64,7 +64,7 @@ export class FarmGestures {
     }
     if (this.feeding && p.interior && !p.playBlocked() && !p.pan.consumedGesture) {
       const point = pointer.positionToCamera(p.scene.cameras.main) as Phaser.Math.Vector2
-      p.interior.coop.drag(point.x, point.y, p.interior.roomScale)
+      p.interior.coop.drag(point.x, point.y)
       return
     }
     if (!p.painter.paintsOnDrag || p.pan.consumedGesture) return
@@ -73,8 +73,7 @@ export class FarmGestures {
     p.bubbles.close()
     const world = pointer.positionToCamera(p.scene.cameras.main) as Phaser.Math.Vector2
     const tile = worldToTile(world.x, world.y, this.scratch)
-    const scale = p.interior?.estufa?.scale ?? 1
-    p.painter.dragOver(cellOf(tile.x / scale, tile.y / scale))
+    p.painter.dragOver(cellOf(tile.x, tile.y))
     p.costTag.show(p.workFlow.markedEnergy(), pointer.x, pointer.y)
   }
 

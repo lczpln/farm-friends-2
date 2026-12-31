@@ -53,9 +53,8 @@ export class PixelCamera {
   follow(target: CameraTarget): void {
     this.target = target
     this.glide = null
-    const { x, y } = this.restFor(target)
-    this.focusX = x
-    this.focusY = y
+    this.focusX = target.x
+    this.focusY = target.y
     this.apply()
   }
 
@@ -76,24 +75,18 @@ export class PixelCamera {
   }
 
   /** Moves the view by a drag of this many art pixels (the world slides with the finger). */
-  panBy(dx: number, dy: number, grid?: CollisionGrid, scale = 1): void {
+  panBy(dx: number, dy: number, grid?: CollisionGrid): void {
     const x = this.focusX - dx
     const y = this.focusY - dy
-    const point = grid ? clampFocus(x, y, grid, scale) : { x, y }
+    const point = grid ? clampFocus(x, y, grid) : { x, y }
     this.focusX = point.x
     this.focusY = point.y
     this.apply()
   }
 
-  /** Where the view rests while it follows the target: right on it. */
-  protected restFor({ x, y }: CameraTarget): CameraTarget {
-    return { x, y }
-  }
-
   /** Once a frame, before drawing: glide toward the target, then show the focus on whole pixels. */
   update(deltaMs: number): void {
-    const { glide } = this
-    const target = this.target && this.restFor(this.target)
+    const { glide, target } = this
     if (target && glide) {
       glide.elapsedMs += deltaMs
       const share = easeInOutCubic(Math.min(1, glide.elapsedMs / glide.ms))

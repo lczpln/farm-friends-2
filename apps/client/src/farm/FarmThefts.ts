@@ -55,7 +55,6 @@ function animalArea(area: string) {
 
 export interface FarmTheftsParts {
   area: () => string | null
-  roomScale: () => number
   /** Keeps the players' names off a bar; returns the top of this player's own name while it shows (world px). */
   keepNamesOffBar: (bounds: Phaser.Geom.Rectangle, sessionId: string) => number | undefined
   localGesture: (gesture?: TheftGesture) => void
@@ -309,7 +308,7 @@ export class FarmThefts {
         const hands = foot
           ? this.parts.toScreen({
               x: foot.x,
-              y: foot.y - (THEFT_FEEL.thiefHeadAbove * this.parts.roomScale()) / 2,
+              y: foot.y - THEFT_FEEL.thiefHeadAbove / 2,
             })
           : this.parts.toScreen(this.sourcePoint(notice))
         this.parts.feedback.emit('collected', {
@@ -362,15 +361,13 @@ export class FarmThefts {
     const foot = this.parts.footOf(notice.sessionId)
     return {
       x: foot?.x ?? plot.x,
-      y: foot ? Math.min(plantTop, foot.y - THEFT_BAR.crouchHeight * this.parts.roomScale()) : plantTop,
+      y: foot ? Math.min(plantTop, foot.y - THEFT_BAR.crouchHeight) : plantTop,
     }
   }
 
   private sourcePoint({ area, u, v }: TheftNotice): { x: number; y: number } {
     const offset = animalArea(area) ? 0 : 0.5
-    const at = tileToWorld(u + offset, v + offset, vec2())
-    const scale = this.parts.roomScale()
-    return { x: at.x * scale, y: at.y * scale }
+    return tileToWorld(u + offset, v + offset, vec2())
   }
 
   /** On everyone else's screen the loot hops to the thief's head and shrinks into them. */
@@ -381,7 +378,7 @@ export class FarmThefts {
     this.parts.scene.tweens.add({
       targets: icon,
       x: foot.x,
-      y: foot.y - THEFT_FEEL.thiefHeadAbove * this.parts.roomScale(),
+      y: foot.y - THEFT_FEEL.thiefHeadAbove,
       scale: 0.2,
       duration: THEFT_FEEL.toThiefMs,
       ease: 'Quad.easeIn',

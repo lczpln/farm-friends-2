@@ -105,7 +105,6 @@ export class MovePiece {
       scene,
       pan: p.pan,
       slide: (dx, dy) => p.walker.panBy(dx, dy),
-      scale: () => p.interior()?.roomScale ?? 1,
       held: () => this.dragged,
     })
   }
@@ -183,7 +182,7 @@ export class MovePiece {
       const { piece } = entry
       entry.image.setVisible(false)
       const image = addPieceImage(this.scene, piece)
-      const view = new MoveView(this.scene, piece, image, shadows, { roomScale: interior.roomScale })
+      const view = new MoveView(this.scene, piece, image, shadows, { isIndoors: true })
       this.move = { piece, image, ref: { placed: id }, view, position: piece.position, refusal: null, phase: 'drag' }
       this.check(this.move)
       audio.play(SOUND.pieceLift)
@@ -230,7 +229,7 @@ export class MovePiece {
       walker.lookAt(x, y)
     }
     const camera = this.scene.cameras.main
-    // Indoors the room is scaled and centred, so a new piece starts beside the farmer, not under the finger.
+    // Indoors a new piece starts beside the farmer, not under the finger.
     const wanted =
       gate ??
       (isMachineId(decoration) || this.p.interior()
@@ -241,7 +240,7 @@ export class MovePiece {
     const image = addPieceImage(this.scene, piece)
     const view = new MoveView(this.scene, piece, image, shadows, {
       fresh: true,
-      roomScale: this.p.interior()?.roomScale,
+      isIndoors: !!this.p.interior(),
     })
     this.move = {
       decoration,

@@ -229,7 +229,7 @@ export function exposeDebugApi(game: Phaser.Game, scene: FarmScene, player: Play
     fishing: () => scene.debugView.fishingDebug,
     tileToPage: (u, v) => {
       const world = tileToWorld(u, v, vec2())
-      return worldToPage(world.x * player.areaScale, world.y * player.areaScale)
+      return worldToPage(world.x, world.y)
     },
     bubblesOnPage: () => bubbles.bubbleCentres().map((centre) => worldToPage(centre.x, centre.y)),
     gardenBusy: () => scene.debugView.gardenBusy,

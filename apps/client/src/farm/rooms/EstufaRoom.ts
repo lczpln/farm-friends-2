@@ -40,7 +40,7 @@ export interface IndoorPlots {
 export class EstufaRoom extends FarmRoom {
   private readonly tilemap: Phaser.Tilemaps.Tilemap
   private readonly layer: Phaser.Tilemaps.TilemapLayer
-  /** Where the glass stands (art px) at full size. */
+  /** Where the glass stands (art px). */
   private readonly origin: Vec2
   private readonly glass: Phaser.GameObjects.Image
   private readonly mist?: Phaser.GameObjects.Sprite
@@ -106,15 +106,10 @@ export class EstufaRoom extends FarmRoom {
   imageOn(u: number, v: number) {
     return this.crops.get(u + ',' + v)
   }
-  override fit(scale: number) {
-    super.fit(scale)
-    this.layer.setScale(scale).setPosition(-TILE_HALF_WIDTH * scale, 0)
-    this.sync()
-  }
   /** Keep existing cells fixed. Grow the glass perimeter, then uncover the two new edges from back to front. */
   reveal() {
     const y = this.glass.y
-    this.glass.y += 16 * this.scale
+    this.glass.y += 16
     this.scene.tweens.add({ targets: this.glass, y, duration: 300, ease: 'Sine.Out' })
     for (let row = 1; row <= this.side; row++) {
       const cells: { u: number; v: number }[] = [{ u: this.side, v: row }]
@@ -138,13 +133,12 @@ export class EstufaRoom extends FarmRoom {
     this.drip ??= this.scene.add.image(0, 0, EFFECT.drop.key, 0).setDepth(this.depth + 5)
     const drop = this.drip
     drop
-      .setPosition(foot.x * this.scale, (foot.y - 52) * this.scale)
-      .setScale(this.scale)
+      .setPosition(foot.x, foot.y - 52)
       .setAlpha(0.65)
       .setVisible(true)
     this.scene.tweens.add({
       targets: drop,
-      y: foot.y * this.scale,
+      y: foot.y,
       duration: 420,
       ease: 'Quad.In',
       onComplete: () => drop.setVisible(false),
@@ -155,16 +149,16 @@ export class EstufaRoom extends FarmRoom {
     const time = this.scene.time.now
     if (time >= this.nextDrip) this.dripFromRoof(time)
     if (time - this.lastSync > 250) this.sync()
-    this.mist
-      ?.setPosition((this.origin.x + 14 * Math.sin(time / 3800)) * this.scale, (this.origin.y - 36) * this.scale)
-      .setScale(this.scale)
+    this.mist?.setPosition(this.origin.x + 14 * Math.sin(time / 3800), this.origin.y - 36)
   }
   sync() {
     this.lastSync = this.scene.time.now
     const now = this.now()
     if (this.expanding()) {
-      this.scaffold ??= this.scene.add.image(0, 0, PIECES_ATLAS_KEY, 'andaime_3x3').setDepth(this.depth + 6)
-      this.scaffold.setPosition(0, 14 * this.scale).setScale(0.45 * this.scale)
+      this.scaffold ??= this.scene.add
+        .image(0, 14, PIECES_ATLAS_KEY, 'andaime_3x3')
+        .setScale(0.45)
+        .setDepth(this.depth + 6)
     } else if (this.scaffold) {
       this.scaffold.destroy()
       this.scaffold = undefined
@@ -195,8 +189,7 @@ export class EstufaRoom extends FarmRoom {
         }
         image
           .setFrame(frame)
-          .setPosition(foot.x * this.scale, foot.y * this.scale)
-          .setScale(this.scale)
+          .setPosition(foot.x, foot.y)
           .setDepth(this.depth + ROOM_LAYER.people + foot.y)
         this.luck.set(key, image, view.lucky)
       }

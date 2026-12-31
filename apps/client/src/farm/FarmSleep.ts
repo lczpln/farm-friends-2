@@ -68,9 +68,7 @@ export class FarmSleep {
   }
 
   hit(x: number, y: number) {
-    return [this.mat, this.blanket].some((i) =>
-      pieceCoversPoint(i, i.x + (x - i.x) / i.scaleX, i.y + (y - i.y) / i.scaleY),
-    )
+    return [this.mat, this.blanket].some((i) => pieceCoversPoint(i, x, y))
   }
 
   show() {
@@ -126,7 +124,7 @@ export class FarmSleep {
 
   /** Reuse one set of scene images. A restored sleeper needs no timers or previous animation state. */
   private driftMarks(elapsed: number) {
-    const { x, y, scaleX: scale } = this.mat
+    const { x, y } = this.mat
     const cycle = elapsed / BLANKET_BREATH_MS
     this.marks.forEach((mark, index) => {
       const t = (cycle + index / this.marks.length) % 1
@@ -134,8 +132,8 @@ export class FarmSleep {
       const dx = SLEEP_MARK.pillowX + t * SLEEP_MARK.drift + SLEEP_MARK.sway * Math.sin(t * Math.PI * 2)
       mark
         .setVisible(!this.bubbles.isOpen)
-        .setPosition(x + dx * scale, y + (SLEEP_MARK.pillowY - t * SLEEP_MARK.rise) * scale)
-        .setScale(scale * (SLEEP_MARK.startScale + t * (SLEEP_MARK.endScale - SLEEP_MARK.startScale)))
+        .setPosition(x + dx, y + SLEEP_MARK.pillowY - t * SLEEP_MARK.rise)
+        .setScale(SLEEP_MARK.startScale + t * (SLEEP_MARK.endScale - SLEEP_MARK.startScale))
         .setAlpha(alpha)
     })
   }
@@ -165,12 +163,11 @@ export class FarmSleep {
       if (!anim.isPlaying) this.finish(false)
     }
     const elapsed = this.scene.time.now - this.since
-    const scale = this.mat.scaleX
     if (this.resting) {
       // The clip's pivot starts beside the mat and ends at its centre, head on the pillow.
       const progress = anim.currentFrame?.progress ?? 0
       const t = this.animating ? (this.asleep ? progress : 1 - progress) : 1
-      sprite.setPosition(sprite.x + (this.mat.x - sprite.x) * t, sprite.y + (this.mat.y - scale - sprite.y) * t)
+      sprite.setPosition(sprite.x + (this.mat.x - sprite.x) * t, sprite.y + (this.mat.y - 1 - sprite.y) * t)
     }
     if (this.asleep && !this.animating) {
       if (anim.currentAnim && (!anim.currentFrame?.isLast || anim.isPlaying)) {
