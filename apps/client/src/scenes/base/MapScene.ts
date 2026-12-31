@@ -73,6 +73,7 @@ import { Toast } from '../../ui/kit/Toast'
 import { MapLoading } from '../../ui/MapLoading'
 import { createPaperPanelTexture } from '../../ui/paperPanelTexture'
 import { showPlaceSign } from '../../ui/PlaceSign'
+import type { NpcNameContext } from '../../npcs/NpcFigure'
 import { NpcSpeech } from '../../npcs/NpcSpeech'
 import { NPC_TALK_OVER_BAG } from '../../constants/village'
 import { SceneVoice } from '../../voice/SceneVoice'
@@ -1042,6 +1043,17 @@ export abstract class MapScene extends Phaser.Scene {
     if (this.sky) this.hud.updateClock(lighting.hour, this.sky)
     this.shadows.update(lighting.hour.minute, this.sky && lighting.hour)
     this.steps.update()
+  }
+
+  /** What the map's NPCs need to know to show their names. */
+  protected npcNames(): NpcNameContext {
+    const { worldView, zoom } = this.cameras.main
+    return {
+      player: this.player.position,
+      talking: this.speech.speaking,
+      bubblesOpen: this.bubbles.isOpen,
+      hudBottomWorldY: worldView.y + this.hud.bottom / zoom,
+    }
   }
 
   // --- What a map's own things ask of it ----------------------------------------------------------------------------------------

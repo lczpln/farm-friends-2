@@ -16,7 +16,7 @@ export class Wilso {
     this.body = new NpcBody(stance, open, NPCS[NPC.wilso].walkSpeed, 'down')
     this.body.face(bedside)
     const cycles = [CHARACTER_CYCLE.harvest]
-    this.figure = new NpcFigure(scene, NPC.wilso, stance, { cycles, takesTaps: true })
+    this.figure = new NpcFigure(scene, NPC.wilso, stance, { cycles, isNamed: true, takesTaps: true })
     this.draw()
   }
 

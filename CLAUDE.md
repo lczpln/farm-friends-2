@@ -312,7 +312,7 @@ it was drawn by the same artist as that house.
   and `rooms/everyNpc.test.ts` (server) fail on one wired by hand. Who they are (name, look, pace) is a line in shared `npcs/npcs.ts` `NPCS`, their
   voice one in client `constants/npcs.ts` `NPC_VOICES`, their lines one in `NPC_LINES` (`nextNpcLine` picks the next). `NpcBody` (shared) walks, stops for
   people and looks at them, whether a room runs it (`NpcActor`, `DaniloVisit`) or the player's own screen does (`Wilso`, `Builder`, Tio leaving
-  the village). Client `npcs/NpcFigure` draws them: name on paper (`isNamed`), taps, players' names kept off them; `follow` for a room's,
+  the village). Client `npcs/NpcFigure` draws them: name on paper (`isNamed`; `showName` has the one rule of when it shows, fed by the map's `npcNames()`), taps, players' names kept off them; `follow` for a room's,
   `put` for one's own. They speak by the map's one `speech` (`NpcSpeech`, made by `MapScene`): `say`, or `sayInTurn` to wait for who speaks. Only the
   tour and Ana's lesson open a box of their own (`openNpcBox`), as it steps aside. A new NPC's class says only what is special about them.
 - NPCs look at people (Lucas 2026-12-29), one rule for every NPC, in `NpcBody` by `NpcAttention`: at whoever talks to or trades with them for as

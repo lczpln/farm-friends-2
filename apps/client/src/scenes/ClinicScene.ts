@@ -104,6 +104,7 @@ export class ClinicScene extends MapScene {
       store: this.store,
       hud: this.hud,
       reportPosition: () => this.tellPosition(),
+      npcNames: () => this.npcNames(),
     })
   }
 

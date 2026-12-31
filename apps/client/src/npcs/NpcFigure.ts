@@ -8,6 +8,18 @@ import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
 import { RemoteFigure } from '../net/RemoteFarmers'
 import { PaperTag } from '../ui/PaperTag'
 
+/** What a map tells its NPCs each frame, for their paper name tags. */
+export interface NpcNameContext {
+  /** Where the farmer stands (tiles). */
+  player: Readonly<Vec2>
+  /** The NPC talking now, if any: their tag shows wherever the farmer is. */
+  talking: NpcId | undefined
+  /** Open bubbles hide every tag (the tap outline marks the NPC; letters peeked between bubbles). */
+  bubblesOpen: boolean
+  /** World y above which a tag would sit under the HUD. */
+  hudBottomWorldY: number
+}
+
 export interface NpcFigureOptions {
   /** What they hold or carry besides their clothes. */
   holding?: readonly string[]
@@ -30,6 +42,8 @@ export class NpcFigure implements NameNeighbour {
   readonly drawn: RemoteFigure
   readonly tag: PaperTag | undefined
   private isMoving = false
+  /** Where they stand (tiles). */
+  private readonly at = { x: 0, y: 0 }
 
   constructor(
     scene: Phaser.Scene,
@@ -69,11 +83,23 @@ export class NpcFigure implements NameNeighbour {
     this.draw(stance, now)
   }
 
-  private draw({ moving }: Readonly<NpcStance>, now: number, gesture?: CharacterCycle): void {
+  private draw({ x: u, y: v, moving }: Readonly<NpcStance>, now: number, gesture?: CharacterCycle): void {
     this.isMoving = moving
+    this.at.x = u
+    this.at.y = v
     this.drawn.draw(now, moving, gesture)
     const { x, y } = this.foot
     this.tag?.placeFoot(x, y - headAboveFootOf(this.id) - NPC_TAG.gapOverHead)
+  }
+
+  /** Their name shows near the farmer and while they talk, unless `isHidden` says something else needs the place. */
+  showName(deltaMs: number, context: Readonly<NpcNameContext>, isHidden = false): void {
+    const { tag, at, id } = this
+    if (!tag) return
+    const { player, talking, bubblesOpen, hudBottomWorldY } = context
+    const isNear = Math.hypot(at.x - player.x, at.y - player.y) <= NPC_TAG.showWithinTiles
+    const isWanted = !isHidden && !bubblesOpen && (isNear || talking === id) && tag.top >= hudBottomWorldY
+    tag.fadeTowards(isWanted ? 1 : 0, (NPC_TAG.fadePerSecond * deltaMs) / 1000)
   }
 
   /** Something else in their hands. */
