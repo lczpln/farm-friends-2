@@ -1,7 +1,6 @@
 import type Phaser from 'phaser'
-import { PIECES_ATLAS_KEY, SHADOW_FRAME_SUFFIX } from '../../constants/assets'
 import { ROOM_LAYER } from '../../constants/interiors'
-import { SHADOW_ALPHA } from '../../constants/shadow'
+import { addRoomShadow } from '../../farm/rooms/roomShadow'
 import type { GroundLayer } from '../../world/GroundLayer'
 
 export function indoors(layer: GroundLayer, images: Phaser.GameObjects.Image[]) {
@@ -17,10 +16,6 @@ export function indoors(layer: GroundLayer, images: Phaser.GameObjects.Image[]) 
       image.setDepth(ROOM_LAYER.sill)
       continue
     }
-    // As in HouseRoom, keep indoor shadows above the boards and behind the wall.
-    image.scene.add
-      .image(image.x, image.y, PIECES_ATLAS_KEY, image.name + SHADOW_FRAME_SUFFIX)
-      .setDepth(ROOM_LAYER.shadow)
-      .setAlpha(SHADOW_ALPHA)
+    addRoomShadow(image)
   }
 }

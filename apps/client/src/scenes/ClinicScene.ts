@@ -3,7 +3,7 @@ import type Phaser from 'phaser'
 import { ORDER_VOICE, SOUND } from '../constants/audio'
 import { CHARACTER_CYCLE, type CharacterCycle } from '../constants/character'
 import { ACUPUNCTURE_SOUNDS } from '../constants/clinic'
-import { CLINIC_VIEW, ROOM_LAYER } from '../constants/interiors'
+import { ROOM_LAYER } from '../constants/interiors'
 import type { FarmSession } from '../farm/FarmSession'
 import type { ActionExtras } from '../interaction/ActionBubbles'
 import type { ChosenAction, Interactable } from '../interaction/Interactable'
@@ -11,6 +11,7 @@ import { joinRiverRoom, type JoinedRoom } from '../net/joinRoom'
 import type { RemoteFarmersParts } from '../net/RemoteFarmers'
 import { RiverSession } from '../net/RiverSession'
 import type { MapLoading } from '../ui/MapLoading'
+import { roomFloorOf } from '../view/roomView'
 import { ClinicVisit } from '../world/brejo/ClinicVisit'
 import { indoors } from '../world/brejo/Clinic'
 import { landscape } from '../world/brejo/land'
@@ -84,7 +85,7 @@ export class ClinicScene extends MapScene {
 
   protected override furnish(): void {
     this.walker.changeArea(this.map.collision, ROOM_LAYER.walkTarget)
-    this.walker.frameRoom(CLINIC_VIEW)
+    this.walker.frameRoom(roomFloorOf(this.map))
     this.walker.snapCamera()
   }
 

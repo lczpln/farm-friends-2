@@ -71,6 +71,8 @@ export class Player implements NameNeighbour {
   private leap: Phaser.Tweens.TweenChain | undefined
   /** A depth over the world (a level-up stands the farmer over its veil), or undefined: his foot's depth. */
   private raisedDepth: number | undefined
+  /** Where a room's floor is drawn, his shadow on it with no sun; undefined outdoors. */
+  floorDepth: number | undefined
   /** The tiers the held tools are drawn at (heldToolsKey): the farmer is re-dressed only when one changes. */
   private toolsKey: string
   private outfit: CharacterLook
@@ -473,7 +475,14 @@ export class Player implements NameNeighbour {
     const depth = this.saddle.place({ x, y, depth: this.raisedDepth ?? depthOfFoot(this.world.y) }, lift)
     // Phaser queues a scene sort even when setDepth writes the same value.
     if (this.sprite.depth !== depth) this.sprite.setDepth(depth)
-    this.shadow.setTouchesGround(!this.saddle.isOverHorse)
-    this.shadow.follow(this.world.y - rise)
+    this.layShadow(!this.saddle.isOverHorse, y)
+  }
+
+  /** Lays his shadow under his picture, wherever something moved it to; `touchesGround` false takes the round one away. */
+  layShadow(touchesGround: boolean, groundY = this.sprite.y + Math.round(this.lift)): void {
+    const { shadow } = this
+    shadow.scaleFoot(this.areaScale)
+    shadow.setTouchesGround(touchesGround)
+    shadow.follow(groundY, this.floorDepth)
   }
 }

@@ -1,10 +1,16 @@
-import { atDensity, TILE_HALF_HEIGHT, TILE_HALF_WIDTH } from '@ff2/shared'
-import type { ViewStretch } from '../view/PixelCamera'
+import { atDensity, TILE_HALF_HEIGHT, TILE_HALF_WIDTH, type GameMap } from '@ff2/shared'
 
 /** A room's boards in tiles, without the row of its door's sill. */
 export interface RoomFloor {
   width: number
   depth: number
+}
+
+/** Where the view rests in a room while it follows somebody (art px): a stretch across it, at one height. */
+export interface ViewStretch {
+  left: number
+  right: number
+  y: number
 }
 
 const ROOM_VIEW = {
@@ -15,6 +21,12 @@ const ROOM_VIEW = {
   /** The walls stand on the far edges, so the room's middle is this much over the middle of its boards. */
   wallLift: atDensity(18),
 } as const
+
+/** The boards of a room's map: its last row is the door's, where only the sill stands. */
+export const roomFloorOf = ({ widthTiles, heightTiles }: GameMap): RoomFloor => ({
+  width: widthTiles,
+  depth: heightTiles - 1,
+})
 
 /** How wide a room is drawn, walls and margin included (art px). */
 export function roomWidth({ width, depth }: RoomFloor): number {

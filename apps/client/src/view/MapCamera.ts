@@ -1,7 +1,8 @@
 import type { CollisionGrid } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { CAMERA_RECENTRE_MS } from '../constants/camera'
-import { PixelCamera } from './PixelCamera'
+import { PixelCamera, type CameraTarget } from './PixelCamera'
+import { roomFocus, type RoomFloor } from './roomView'
 import { clampZoom, farZoomAt, pivotShift } from './worldZoom'
 
 /** What a map is dragged and zoomed by (`input/CameraPan`): fingers move the view from one pivot to another. */
@@ -22,6 +23,8 @@ const preferences = new WeakMap<Phaser.Game, number>()
 
 /** The view over a map, with a farmer on it or not: dragged, zoomed and sent to a place the same way everywhere. */
 export class MapCamera extends PixelCamera implements DraggedView {
+  private room: RoomFloor | undefined
+
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly ground: ViewedGround,
@@ -37,6 +40,21 @@ export class MapCamera extends PixelCamera implements DraggedView {
   /** The zoom they chose, as far as the map on show allows; the choice itself is kept for the next one. */
   fitZoom(): void {
     this.scene.cameras.main.setZoom(clampZoom(preferences.get(this.scene.game) ?? 1, this.farZoom))
+  }
+
+  /**
+   * In a room, following somebody never leaves the stretch that keeps it well framed (`roomFocus`), at any zoom and size;
+   * a drag goes where it likes. None outdoors.
+   */
+  frameRoom(room: RoomFloor | undefined): void {
+    this.room = room
+  }
+
+  protected override restFor(target: CameraTarget): CameraTarget {
+    if (!this.room) return super.restFor(target)
+    const { width, zoom } = this.scene.cameras.main
+    const { left, right, y } = roomFocus(this.room, width / zoom, this.ground.scale())
+    return { x: Math.max(left, Math.min(right, target.x)), y }
   }
 
   /** The view glides to a world point and stays there. */

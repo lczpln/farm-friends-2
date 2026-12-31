@@ -14,7 +14,7 @@ import { pieceCoversPoint } from '../world/pieceOpacity'
 import { RisingPuffs } from '../world/RisingPuffs'
 import { CookingFire } from './CookingFire'
 import { CookingPlace, type CookingParts } from './CookingPlace'
-import type { RoomPiece } from './HouseRoom'
+import type { RoomPiece } from './rooms/FarmRoom'
 
 type Image = Phaser.GameObjects.Image
 

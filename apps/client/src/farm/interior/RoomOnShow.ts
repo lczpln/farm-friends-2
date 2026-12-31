@@ -1,19 +1,14 @@
-import { type EnterReply, type GameMap, INTERIOR_MAP, type InteriorId, TILE_HALF_WIDTH, type Vec2 } from '@ff2/shared'
+import { type EnterReply, type GameMap, INTERIOR_MAP, type InteriorId, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
-import type { ViewStretch } from '../../view/PixelCamera'
-import { BarnRoom } from '../BarnRoom'
+import type { RoomFloor } from '../../view/roomView'
+import { BarnRoom } from '../rooms/BarnRoom'
 import type { CoopActions } from '../CoopActions'
-import type { EstufaRoom } from '../EstufaRoom'
+import type { EstufaRoom } from '../rooms/EstufaRoom'
+import type { FarmRoom } from '../rooms/FarmRoom'
 import type { BuildingDoors } from './BuildingDoors'
 import type { HouseStay } from './HouseStay'
 import type { InteriorParts } from './InteriorParts'
 import { RoomMaker } from './RoomMaker'
-
-/** Room left at the sides of an animals' room in a narrow view. */
-const SIDE_MARGIN_PX = 30
-/** The middle of an animals' room, where the view rests: art px across for each tile, and down from its top corner. */
-const MIDDLE_X_PER_TILE = 16
-const MIDDLE_Y = 60
 
 /** The room he is in: the farmhouse's, the greenhouse's or the animals', none in the yard. Which it is, and its size on the screen. */
 export class RoomOnShow {
@@ -30,6 +25,10 @@ export class RoomOnShow {
     this.maker = new RoomMaker(parts)
   }
 
+  private get room(): FarmRoom | undefined {
+    return this.greenhouse ?? this.coop.room ?? this.house.room
+  }
+
   /** Which room it is; undefined in the yard. */
   get area(): InteriorId | undefined {
     if (this.greenhouse) return INTERIOR_MAP.estufa
@@ -38,12 +37,12 @@ export class RoomOnShow {
   }
 
   get map(): GameMap | undefined {
-    return this.greenhouse?.map ?? this.coop.room?.map ?? this.house.room?.map
+    return this.room?.map
   }
 
   /** The picture of its own door's sill; the greenhouse has none. */
   get sill(): Phaser.GameObjects.Image | undefined {
-    return this.coop.room?.sill ?? this.house.room?.sill
+    return this.room?.sill
   }
 
   open(area: InteriorId | undefined, arrivals: EnterReply['arrivals']): void {
@@ -68,33 +67,22 @@ export class RoomOnShow {
     return !!greenhouse && x >= 1 && y >= 1 && x < greenhouse.side + 1 && y < greenhouse.side + 1
   }
 
-  /** The size it is drawn at: an animals' room shrinks to fit a narrow phone. */
+  /** The size it is drawn at in a view this wide; the yard's is 1. */
   scaleFor(viewWidth: number): number {
-    const { map } = this
-    if (!map) return 1
-    if (this.house.room) return this.house.room.scaleFor(viewWidth)
-    return Math.min(1, viewWidth / ((map.widthTiles + map.heightTiles) * TILE_HALF_WIDTH + SIDE_MARGIN_PX))
+    return this.room?.scaleFor(viewWidth) ?? 1
   }
 
-  /** The house's room is followed across; an animals' room is seen whole, so the view rests on its middle. */
-  viewStretch(scale: number): ViewStretch | undefined {
-    const { map } = this
-    if (!map) return undefined
-    const { width, zoom } = this.parts.scene.cameras.main
-    if (this.house.room) return this.house.room.viewStretch(width / zoom, scale)
-    const middle = (map.widthTiles - map.heightTiles + 1) * MIDDLE_X_PER_TILE * scale
-    return { left: middle, right: middle, y: MIDDLE_Y * scale }
+  /** Its boards, which the view frames it by; undefined in the yard. */
+  get floor(): RoomFloor | undefined {
+    return this.room?.floor
   }
 
   fit(scale: number): void {
-    this.house.room?.fit(scale)
-    this.coop.room?.fit(scale)
-    this.greenhouse?.fit(scale)
+    this.room?.fit(scale)
   }
 
-  update(scale: number): void {
-    this.greenhouse?.update()
-    this.coop.room?.update(this.parts.lighting.hour.minute, scale)
+  update(): void {
+    this.room?.update(this.parts.lighting.hour.minute)
     this.house.bed?.update()
   }
 }

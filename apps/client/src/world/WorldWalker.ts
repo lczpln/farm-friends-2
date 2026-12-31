@@ -9,7 +9,7 @@ import { tapsOnly } from '../input/tapsOnly'
 import { keepScreensFixed } from '../view/keepScreensFixed'
 import { prefersReducedMotion } from '../ui/kit/feel'
 import { MapCamera } from '../view/MapCamera'
-import type { ViewStretch } from '../view/PixelCamera'
+import type { RoomFloor } from '../view/roomView'
 
 export function createWalkTarget(scene: Phaser.Scene, depth: number = DEPTH.groundMarkers) {
   return scene.add.image(0, 0, WALK_TARGET_KEY).setDepth(depth).setVisible(false)
@@ -36,7 +36,7 @@ export class WorldWalker {
   private readonly view: MapCamera
   private onArrival: (() => void) | undefined
   private readonly keyDirection = vec2()
-  private room: ViewStretch | undefined
+  private room: RoomFloor | undefined
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -260,10 +260,10 @@ export class WorldWalker {
     this.view.dragBy(dx, dy)
   }
 
-  /** Where the view rests in the room on show while it follows the player (`farm/roomView`); none outdoors. */
-  frameRoom(stretch: ViewStretch | undefined): void {
-    this.room = stretch
-    this.view.frameRoom(stretch)
+  /** The room on show, which the view keeps well framed while it follows the player (`view/roomView`); none outdoors. */
+  frameRoom(room: RoomFloor | undefined): void {
+    this.room = room
+    this.view.frameRoom(room)
   }
 
   /** Move from one screen-space pivot to another, accounting for zoom before and after the gesture. */

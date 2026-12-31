@@ -1,9 +1,9 @@
 import {
+  BARN_FILES,
   barnStations,
   tileToWorld,
   vec2,
   MILK_ITEM_OF,
-  type GameMap,
   type BuiltBarn,
   type EnterReply,
   type Vec2,
@@ -15,13 +15,15 @@ import {
   ANIMAL_CALL_EVERY_MS,
   ANIMAL_CALL_MIN_GAP_MS,
   MILK_MS,
-} from '../constants/barn'
-import { CharacterSheets } from '../entities/characterSheets'
-import { addSheetAnimations, type AsepriteSheet } from '../entities/asepriteSheet'
-import { PIECES_ATLAS_KEY } from '../constants/assets'
-import { ICONS_KEY } from '../constants/entry'
-import { iconFrame } from '../ui/icons'
-import { addPieceImage } from '../world/PieceLayer'
+  STALL_LOOK,
+} from '../../constants/barn'
+import { CharacterSheets } from '../../entities/characterSheets'
+import { addSheetAnimations, type AsepriteSheet } from '../../entities/asepriteSheet'
+import { PIECES_ATLAS_KEY } from '../../constants/assets'
+import { ICONS_KEY } from '../../constants/entry'
+import { iconFrame } from '../../ui/icons'
+import { BARN_LOOK, ROOM_LAYER } from '../../constants/interiors'
+import { FarmRoom } from './FarmRoom'
 import type { Station } from './CoopRoom'
 type View = { kind: string; fed: boolean; milk: number }
 type Image = Phaser.GameObjects.Image
@@ -36,31 +38,29 @@ type Stall = ReturnType<typeof barnStations>[number] & {
   milk: number
   fed: boolean
 }
-export class BarnRoom {
-  private fixtures: Image[]
-  readonly sill: Image
+export class BarnRoom extends FarmRoom {
   readonly stalls: Stall[]
   private release?: () => void
   private closed = false
   private lastCall = -Infinity
   private ready = false
-  private scale = 1
   constructor(
-    private scene: Phaser.Scene,
-    readonly map: GameMap,
+    scene: Phaser.Scene,
     size: BuiltBarn,
-    private depth: number,
+    depth: number,
     private state: (i: number) => View | undefined,
     private play: (id: string) => void,
     arrivals?: EnterReply['arrivals'],
   ) {
-    this.fixtures = map.pieces.map((p) => addPieceImage(scene, p).setDepth(depth + 2))
-    this.sill = this.fixtures.find((i) => i.name === 'galinheiro-soleira_celeiro')!
+    super(scene, BARN_FILES[size], depth, BARN_LOOK)
     this.stalls = barnStations(size).map((s) => ({
       ...s,
-      image: scene.add
-        .image(0, 0, PIECES_ATLAS_KEY, s.side ? 'baia_side-empty' : 'baia_empty')
-        .setOrigin(51 / (s.side ? 107 : 105), 48 / (s.side ? 74 : 75)),
+      image: this.stand(
+        scene.add
+          .image(0, 0, PIECES_ATLAS_KEY, s.side ? 'baia_side-empty' : 'baia_empty')
+          .setOrigin(51 / (s.side ? 107 : 105), 48 / (s.side ? 74 : 75)),
+        s.position,
+      ),
       call: interval(),
       eat: 0,
       milk: 0,
@@ -100,39 +100,29 @@ export class BarnRoom {
       pivot = sheet.meta.pivot!
     stall.animal = this.scene.add.sprite(0, 0, key).setOrigin(pivot.x / frame.w, pivot.y / frame.h)
     addSheetAnimations(stall.animal, key, sheet)
-    stall.badge = this.scene.add.circle(0, 0, 12, 0xffedc9).setStrokeStyle(1.5, 0x572c20)
-    stall.bucket = this.scene.add.image(0, 0, ICONS_KEY, iconFrame(this.scene, MILK_ITEM_OF[kind]))
-    this.placeStall(stall)
+    const { animal, milk } = STALL_LOOK
+    const foot = tileToWorld(stall.position.x, stall.position.y, vec2())
+    this.pictures.add(
+      stall.animal,
+      { x: foot.x + (stall.side ? animal.x : -animal.x), y: foot.y + animal.y },
+      animal.size,
+    )
+    stall.animal.setDepth(stall.image.depth + 1)
+    const over = { x: foot.x, y: foot.y + milk.y }
+    const badge = this.scene.add.circle(0, 0, milk.badgeRadius, milk.badgeColour)
+    badge.setStrokeStyle(milk.rimPx, milk.rimColour).setDepth(this.depth + milk.layer)
+    stall.badge = this.pictures.add(badge, over)
+    const bucket = this.scene.add.image(0, 0, ICONS_KEY, iconFrame(this.scene, MILK_ITEM_OF[kind]))
+    bucket.setDepth(badge.depth + 1)
+    stall.bucket = this.pictures.add(bucket, over, milk.iconPx / bucket.width)
   }
-  private placeStall(s: Stall) {
-    const at = tileToWorld(s.position.x, s.position.y, vec2()),
-      d = this.depth + 10 + at.y,
-      x = at.x * this.scale,
-      y = at.y * this.scale
-    s.image.setScale(this.scale).setPosition(x, y).setDepth(d)
-    s.animal
-      ?.setScale(this.scale * 0.61)
-      .setPosition(x + (s.side ? 11 : -11) * this.scale, y + 7 * this.scale)
-      .setDepth(d + 1)
-    s.bucket
-      ?.setDisplaySize(19 * this.scale, 19 * this.scale)
-      .setPosition(x, y - 44 * this.scale)
-      .setDepth(this.depth + 501)
-    s.badge
-      ?.setPosition(x, y - 44 * this.scale)
-      .setScale(this.scale)
-      .setDepth(this.depth + 500)
-  }
-  fit(scale: number) {
-    this.scale = scale
-    this.fixtures.forEach((image, i) => {
-      const p = this.map.pieces[i]!.position,
-        at = tileToWorld(p.x, p.y, vec2())
-      image.setScale(scale).setPosition(at.x * scale, at.y * scale)
-    })
-    for (const s of this.stalls) this.placeStall(s)
+  /** Stands a picture on a tile point, people passing before and behind it. */
+  private stand(image: Image, tile: Vec2): Image {
+    const foot = tileToWorld(tile.x, tile.y, vec2())
+    return this.pictures.add(image.setDepth(this.depth + ROOM_LAYER.people + foot.y), foot)
   }
   hit(x: number, y: number, scale: number) {
+    const { trough } = STALL_LOOK
     let best: Station | undefined,
       d = Infinity
     const test = (image: Image, kind: Station['kind'], index: number, tile: Vec2, dx: number, dy: number) => {
@@ -144,14 +134,15 @@ export class BarnRoom {
     }
     this.stalls.forEach((s, i) => {
       if (s.bucket?.visible) test(s.bucket, 'animal', i, s.approach, 0, 0)
-      test(s.image, 'feeder', i, s.feeder, s.side ? -20 : 20, -22)
+      test(s.image, 'feeder', i, s.feeder, s.side ? -trough.x : trough.x, trough.y)
       if (s.animal) test(s.image, 'animal', i, s.approach, s.side ? 14 : -14, -7)
     })
     return best
   }
   trough(index: number) {
     const s = this.stalls[index]!
-    return { x: s.image.x + (s.side ? -20 : 20) * this.scale, y: s.image.y - 22 * this.scale }
+    const { x, y } = STALL_LOOK.trough
+    return { x: s.image.x + (s.side ? -x : x) * this.scale, y: s.image.y + y * this.scale }
   }
   feed(index: number) {
     this.stalls[index]!.eat = 1800
@@ -163,7 +154,7 @@ export class BarnRoom {
   milk(index: number) {
     this.stalls[index]!.milk = MILK_MS
   }
-  update(minute: number) {
+  override update(minute: number) {
     const day = minute >= 60 * ANIMAL_DAY_START_HOUR && minute < 60 * ANIMAL_DAY_END_HOUR,
       dt = this.scene.game.loop.delta
     this.stalls.forEach((s, i) => {
@@ -192,17 +183,11 @@ export class BarnRoom {
       s.eat -= dt
     })
   }
-  destroy() {
+  override destroy() {
     if (this.closed) return
     this.closed = true
     this.scene.events.off('shutdown', this.destroy, this)
-    for (const image of this.fixtures) image.destroy()
-    for (const s of this.stalls) {
-      s.image.destroy()
-      s.bucket?.destroy()
-      s.badge?.destroy()
-      s.animal?.destroy()
-    }
+    super.destroy()
     this.release?.()
   }
 }
