@@ -144,7 +144,7 @@ export class VisitorFarmSession implements FarmSession {
   ) {
     this.reporter = new PositionReporter(room)
     this.play = new PredictedPlay(room, clock, sync, this.reporter, this.events, own, {
-      ground: ground.clone(),
+      ground,
       drawsGround: false,
       waterBiome: (this.roomView.biome || own.doc.farm.biome) as Biome,
     })
