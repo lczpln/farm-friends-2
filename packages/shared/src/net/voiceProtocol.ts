@@ -46,6 +46,8 @@ export interface VoiceMutesMessage {
 export interface VoicePairedMessage {
   /** Names this connection in every later message; a new one each time two players meet. */
   pair: string
+  /** Room-local ordering of introductions. A repeated delivery keeps the same generation. */
+  generation: number
   /** The other player's seat (their key in the room's `farmers`). */
   sessionId: string
   /** This side makes the offer (exactly one of the two does). */
@@ -67,6 +69,8 @@ export interface VoiceCandidate {
   candidate: string
   sdpMid: string | null
   sdpMLineIndex: number | null
+  /** Lets the browser reject delayed candidates from before an ICE restart. */
+  usernameFragment?: string
 }
 
 export interface VoiceSignal {
@@ -105,11 +109,13 @@ function parseCandidates(raw: unknown): VoiceCandidate[] | null {
   const candidates: VoiceCandidate[] = []
   for (const item of raw as unknown[]) {
     if (!isObject(item)) return null
-    const { candidate, sdpMid, sdpMLineIndex } = item
+    const { candidate, sdpMid, sdpMLineIndex, usernameFragment } = item
     if (!isText(candidate, VOICE_SIGNAL_LIMITS.candidateChars)) return null
     if (sdpMid !== null && !isText(sdpMid, VOICE_SIGNAL_LIMITS.sdpMidChars)) return null
     if (sdpMLineIndex !== null && !isMediaLine(sdpMLineIndex)) return null
-    candidates.push({ candidate, sdpMid, sdpMLineIndex })
+    if (usernameFragment !== undefined && !isText(usernameFragment, VOICE_SIGNAL_LIMITS.usernameFragmentChars))
+      return null
+    candidates.push({ candidate, sdpMid, sdpMLineIndex, ...(usernameFragment && { usernameFragment }) })
   }
   return candidates
 }

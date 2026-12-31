@@ -4,6 +4,7 @@ import {
   TRAVEL_MSG,
   VOICE_DISTANCE,
   VOICE_MSG,
+  VOICE_PAIRING,
   type EnterReply,
   type FarmerView,
   type PlayerId,
@@ -39,12 +40,14 @@ export type VoiceRoom = Pick<Room, 'onMessage' | 'send' | 'sessionId' | 'state' 
 /** One player in the same area this player is connected to. */
 interface Companion {
   sessionId: string
+  generation: number
   peer: VoicePeer
   speaker?: VoiceSpeaker
   incoming?: MediaStreamTrack
 }
 
 export interface VoiceChatParts {
+  page?: Document
   mic: (onChange: (track: MediaStreamTrack | null) => void) => Microphone
   connection: () => RTCPeerConnection
   speaker: (track: MediaStreamTrack) => VoiceSpeaker
@@ -72,6 +75,7 @@ export class VoiceChat {
   private readonly mic: Microphone
   private track: MediaStreamTrack | null = null
   private readonly listeners = new Set<() => void>()
+  private registration: ReturnType<typeof setTimeout> | undefined
   private sender: ReturnType<typeof setInterval> | undefined
   /** No direct connection with this seat's player (the scene tells the player). */
   onFailed: ((sessionId: string) => void) | undefined
@@ -85,6 +89,16 @@ export class VoiceChat {
       }
       this.changed()
     })
+    const { page } = parts
+    if (page) {
+      resumeOnInteraction(() => {
+        for (const { speaker } of this.companions.values()) speaker?.resume()
+      }, page)
+      page.addEventListener('visibilitychange', () => {
+        if (page.visibilityState === 'hidden') this.closeMic()
+        else for (const { peer } of this.companions.values()) peer.resume()
+      })
+    }
   }
 
   /** Makes the game's one voice chat (it needs the browser's audio: none without Web Audio). */
@@ -98,6 +112,7 @@ export class VoiceChat {
     prefs.watch(follow)
     const capture = lowerGameWhileCapturing(channel, sound.masterVolumeNode.gain, () => context.currentTime)
     const voice = new VoiceChat({
+      page: document,
       mic: (onChange) => new Microphone(capture, onChange),
       connection: () => new RTCPeerConnection({ iceServers: VOICE_ICE_SERVERS }),
       speaker: (track) => new VoiceSpeaker(context, track, out),
@@ -109,12 +124,6 @@ export class VoiceChat {
           prefs.set({ ...prefs.settings, voiceOn })
         },
       },
-    })
-    resumeOnInteraction(() => {
-      for (const { speaker } of voice.companions.values()) speaker?.resume()
-    })
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') voice.closeMic()
     })
     game.registry.set(REGISTRY_KEY, voice)
   }
@@ -187,12 +196,14 @@ export class VoiceChat {
     }
     this.room = room
     this.accepting = true
+    let traveled = false
     const dropped = () => {
       this.accepting = false
       this.closeMic()
       this.partAll()
     }
     const back = () => {
+      if (traveled || this.room !== room) return
       this.accepting = true
       this.tellRoom()
     }
@@ -203,6 +214,7 @@ export class VoiceChat {
     }
     const travel = () => {
       if (!this.accepting) return
+      traveled = true
       this.accepting = false
       this.partAll()
       // Only a track already recording may cross a door. A pending permission belongs to the old map.
@@ -226,6 +238,7 @@ export class VoiceChat {
         this.companions.get(signal.pair)?.peer.take(signal),
       ),
       onRoomMessage<VoiceMutesMessage>(room, VOICE_MSG.mutes, ({ players }) => {
+        clearTimeout(this.registration)
         this.mutes = new Set(players)
         this.changed()
       }),
@@ -257,12 +270,19 @@ export class VoiceChat {
     const me = this.listener()
     for (const companion of this.companions.values()) {
       const { sessionId, incoming, peer } = companion
+      if (incoming?.readyState === 'ended') {
+        companion.incoming = undefined
+        companion.speaker?.destroy()
+        companion.speaker = undefined
+        peer.trackLost()
+        continue
+      }
       // Idle, muted peers need neither distance calculations nor an audio graph.
       if (!this.track && (!incoming || incoming.muted) && !companion.speaker) continue
       const other = this.farmerOf(sessionId)
       const near = me && other && inRange(me, other)
       peer.say(near ? this.track : null)
-      if (!near || !incoming || incoming.muted || incoming.readyState === 'ended') {
+      if (!near || !incoming || incoming.muted) {
         companion.speaker?.destroy()
         companion.speaker = undefined
         continue
@@ -286,11 +306,20 @@ export class VoiceChat {
     this.enteringArea = undefined
   }
 
-  private meet({ pair, sessionId, offers }: VoicePairedMessage): void {
+  private meet({ pair, sessionId, offers, generation }: VoicePairedMessage): void {
     if (!this.accepting || !this.on || this.companions.has(pair)) return
+    // A lost part must not leave two live connections to the same seat, even on a late re-delivery.
+    for (const [id, other] of this.companions) {
+      if (other.sessionId !== sessionId) continue
+      if (other.generation >= generation) return
+      this.part(id, true)
+    }
+    const introducedAt = performance.now()
     const companion: Companion = {
       sessionId,
+      generation,
       peer: new VoicePeer(this.parts.connection(), offers, {
+        queueDelay: () => Math.max(0, this.companions.size - 1) * VOICE_SIGNAL_EVERY_MS,
         describe: (description) => this.queue.describe(pair, description),
         candidate: (candidate) => this.queue.addCandidate(pair, candidate),
         heard: (track) => {
@@ -299,8 +328,9 @@ export class VoiceChat {
           companion.incoming = track
         },
         connected: () => this.recovery.cancel(pair, sessionId),
-        failed: () => {
-          if (this.recovery.failed(pair, sessionId) && this.near(sessionId)) this.onFailed?.(sessionId)
+        failed: (reason) => {
+          const warn = this.recovery.failed(pair, sessionId, reason !== 'transport', performance.now() - introducedAt)
+          if (warn && this.near(sessionId)) this.onFailed?.(sessionId)
         },
       }),
     }
@@ -323,6 +353,7 @@ export class VoiceChat {
   }
 
   private partAll(): void {
+    clearTimeout(this.registration)
     for (const pair of [...this.companions.keys()]) this.part(pair)
   }
 
@@ -350,9 +381,13 @@ export class VoiceChat {
     return !!me && !!other && inRange(me, other)
   }
 
-  private tellRoom(): void {
+  /** The room replies with our mute list even if we're alone. A lost registration leaves no peer to retry it. */
+  private tellRoom(wait: number = VOICE_PAIRING.retryMs): void {
+    clearTimeout(this.registration)
+    if (!this.room || !this.accepting) return
+    if (this.on) this.registration = setTimeout(() => this.tellRoom(Math.min(wait * 2, VOICE_PAIRING.retryMaxMs)), wait)
     const message: VoiceSetRequest = this.on ? { on: true, area: true } : { on: false }
-    if (this.room) sendIfOpen(this.room, VOICE_MSG.set, message)
+    sendIfOpen(this.room, VOICE_MSG.set, message)
   }
 
   private sendNext(): void {

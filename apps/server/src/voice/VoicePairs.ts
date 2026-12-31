@@ -39,6 +39,7 @@ interface Talker {
 interface Pair {
   a: string
   b: string
+  generation: number
   retryAt: number
 }
 
@@ -49,13 +50,20 @@ interface Pair {
 export class VoicePairs {
   private readonly talkers = new Map<string, Talker>()
   private readonly pairs = new Map<string, Pair>()
+  private readonly unanswered = new Map<string, { at: number; delay: number }>()
+  private generation = 0
 
   constructor(private readonly host: VoiceHost) {}
 
-  set(sessionId: string, on: boolean, areaWide = true): void {
-    if (!on) return this.left(sessionId)
+  /** True if this seat now has voice, including a repeated registration after a missing reply. */
+  set(sessionId: string, on: boolean, areaWide = true): boolean {
+    if (!on) {
+      this.left(sessionId)
+      return false
+    }
     const place = this.host.placeOf(sessionId)
-    if (!place || this.talkers.has(sessionId)) return
+    if (!place) return false
+    if (this.talkers.has(sessionId)) return true
     this.talkers.set(sessionId, {
       budget: new SignalBudget(VOICE_SIGNAL_LIMITS.perSecond, this.host.now()),
       place: { ...place },
@@ -63,6 +71,7 @@ export class VoicePairs {
       links: new Map(),
     })
     this.update(sessionId)
+    return true
   }
 
   /** The seat's voice ends: turned off, left, or its connection dropped. */
@@ -97,13 +106,22 @@ export class VoicePairs {
         } else if (pair) this.part(pair)
       }
     }
+    // A pair missed by both players has no client to request recovery. Repeat until either responds.
+    const now = this.host.now()
+    for (const [id, pending] of this.unanswered) {
+      if (now < pending.at) continue
+      pending.delay = Math.min(pending.delay * 2, VOICE_PAIRING.retryMaxMs)
+      pending.at = now + pending.delay
+      this.announce(id, this.pairs.get(id)!)
+    }
   }
 
   signal(from: string, raw: unknown): void {
     if (!this.talkers.get(from)?.budget.take(this.host.now())) return
     const signal = parseVoiceSignal(raw)
     const pair = signal && this.pairs.get(signal.pair)
-    if (!pair || (pair.a !== from && pair.b !== from)) return
+    if (!pair || !this.allowed(pair, from)) return
+    this.unanswered.delete(signal.pair)
     this.host.send(pair.a === from ? pair.b : pair.a, VOICE_MSG.signal, signal)
   }
 
@@ -111,26 +129,37 @@ export class VoicePairs {
     const now = this.host.now()
     if (!this.talkers.get(from)?.budget.take(now)) return
     const pair = this.pairs.get(id)
-    if (!pair || (pair.a !== from && pair.b !== from) || now < pair.retryAt) return
-    const { a, b } = pair
+    if (!pair || now < pair.retryAt || !this.allowed(pair, from)) return
+    this.part(id, true)
+    this.introduce(pair.a, pair.b)
+  }
+
+  /** The area may have changed since the last room check. Never relay setup across a door. */
+  private allowed({ a, b }: Pair, from: string): boolean {
+    if (a !== from && b !== from) return false
     const here = this.host.placeOf(a)
     const there = this.host.placeOf(b)
-    if (!here || !there || !canPair(this.talkers.get(a)!, here, this.talkers.get(b)!, there)) return
-    this.part(id, true)
-    this.introduce(a, b)
+    return !!here && !!there && canPair(this.talkers.get(a)!, here, this.talkers.get(b)!, there)
   }
 
   private introduce(a: string, b: string): void {
     const pair = this.host.newPairId()
-    this.pairs.set(pair, { a, b, retryAt: this.host.now() + VOICE_PAIRING.retryMs })
+    const seats = { a, b, generation: ++this.generation, retryAt: this.host.now() + VOICE_PAIRING.retryMs }
+    this.pairs.set(pair, seats)
     this.talkers.get(a)!.links.set(b, pair)
     this.talkers.get(b)!.links.set(a, pair)
-    this.host.send(a, VOICE_MSG.paired, { pair, sessionId: b, offers: true })
-    this.host.send(b, VOICE_MSG.paired, { pair, sessionId: a, offers: false })
+    this.unanswered.set(pair, { at: seats.retryAt, delay: VOICE_PAIRING.retryMs })
+    this.announce(pair, seats)
+  }
+
+  private announce(pair: string, { a, b, generation }: Pair): void {
+    this.host.send(a, VOICE_MSG.paired, { pair, generation, sessionId: b, offers: true })
+    this.host.send(b, VOICE_MSG.paired, { pair, generation, sessionId: a, offers: false })
   }
 
   private part(pair: string, retrying = false): void {
     const { a, b } = this.pairs.get(pair)!
+    this.unanswered.delete(pair)
     this.pairs.delete(pair)
     this.talkers.get(a)!.links.delete(b)
     this.talkers.get(b)!.links.delete(a)

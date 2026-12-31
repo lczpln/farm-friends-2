@@ -46,6 +46,18 @@ const PARTED = [`ana ${VOICE_MSG.parted}`, `rui ${VOICE_MSG.parted}`]
 const offer = (pair: string) => ({ pair, description: { type: 'offer', sdp: 'v=0' } })
 
 describe('VoicePairs', () => {
+  it('only confirms an active seat and can confirm it again without replacing its pair', () => {
+    const { voice, stand, news } = room()
+    expect(voice.set('ana', true)).toBe(false)
+    stand('ana', 0)
+    stand('rui', 1)
+    voice.set('rui', true)
+    expect(voice.set('ana', true)).toBe(true)
+    expect(news()).toHaveLength(2)
+    expect(voice.set('ana', true)).toBe(true)
+    expect(news()).toEqual([])
+  })
+
   it('introduces two near players once both turned voice on, one of them making the offer', () => {
     const { voice, stand, sent } = room()
     stand('ana', 0)
@@ -55,8 +67,12 @@ describe('VoicePairs', () => {
     voice.set('rui', true)
     voice.update()
     expect(sent).toEqual([
-      { to: 'ana', type: VOICE_MSG.paired, message: { pair: 'pair-1', sessionId: 'rui', offers: true } },
-      { to: 'rui', type: VOICE_MSG.paired, message: { pair: 'pair-1', sessionId: 'ana', offers: false } },
+      { to: 'ana', type: VOICE_MSG.paired, message: { pair: 'pair-1', sessionId: 'rui', offers: true, generation: 1 } },
+      {
+        to: 'rui',
+        type: VOICE_MSG.paired,
+        message: { pair: 'pair-1', sessionId: 'ana', offers: false, generation: 1 },
+      },
     ])
   })
 
@@ -69,6 +85,44 @@ describe('VoicePairs', () => {
     stand('ana-tab', -10, 'farm', 'ana')
     voice.update()
     expect(sent).toEqual([])
+  })
+
+  it('repeats an unanswered introduction with increasing waits until the first signal, without a new pair', () => {
+    const { voice, sent, news, wait, pair } = pairOfFriends()
+    voice.signal('ana', { pair, description: { type: 'offer' } })
+    wait(VOICE_PAIRING.retryMs - 1)
+    voice.update()
+    expect(sent).toEqual([])
+    wait(1)
+    voice.update()
+    expect(sent).toEqual([
+      { to: 'ana', type: VOICE_MSG.paired, message: { pair, sessionId: 'rui', offers: true, generation: 1 } },
+      { to: 'rui', type: VOICE_MSG.paired, message: { pair, sessionId: 'ana', offers: false, generation: 1 } },
+    ])
+    const first = news()
+    wait(VOICE_PAIRING.retryMs * 2 - 1)
+    voice.update()
+    expect(sent).toEqual([])
+    wait(1)
+    voice.update()
+    expect(news()).toEqual(first)
+    voice.signal('ana', offer(pair))
+    news()
+    wait(VOICE_PAIRING.retryMs * 8)
+    voice.update()
+    expect(sent).toEqual([])
+  })
+
+  it('never repeats the introduction once setup started or a seat left', () => {
+    for (const alreadyTalking of [false, true]) {
+      const { voice, wait, pair, news } = pairOfFriends()
+      if (alreadyTalking) voice.signal('ana', offer(pair))
+      else voice.left('ana')
+      news()
+      wait(VOICE_PAIRING.retryMs * 2)
+      voice.update()
+      expect(news()).toEqual([])
+    }
   })
 
   it('keeps a muted room connected across distance and parts only the seats changing area', () => {
@@ -153,6 +207,17 @@ describe('VoicePairs', () => {
     voice.set('rui', false)
     sent.length = 0
     voice.signal('ana', offer(pair))
+    expect(sent).toEqual([])
+  })
+
+  it('rejects setup immediately across an area or room change before the next position check', () => {
+    const { voice, stand, go, sent, pair } = pairOfFriends()
+    stand('rui', 0, 'house')
+    voice.signal('ana', offer(pair))
+    expect(sent).toEqual([])
+    stand('rui', 0)
+    go('ana')
+    voice.signal('rui', offer(pair))
     expect(sent).toEqual([])
   })
 
