@@ -18,8 +18,8 @@ export class MarshEyes {
 
   constructor(scene: Phaser.Scene) {
     this.pairs = marshEyeSpots().map((at) => ({
-      lit: sprite(scene, 'olhos', at, depthOfFoot(at.y)),
-      glow: sprite(scene, 'olhos', at, MARSH_EYES.glow.depth).setLighting(false),
+      lit: sprite(scene, 'olhos', at, depthOfFoot(at.y)).setTint(MARSH_EYES.tint),
+      glow: sprite(scene, 'olhos', at, MARSH_EYES.glow.depth).setTint(MARSH_EYES.glow.tint).setLighting(false),
     }))
   }
 
