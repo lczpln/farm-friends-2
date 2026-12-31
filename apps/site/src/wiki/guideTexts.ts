@@ -394,21 +394,24 @@ export const RARES = {
 /** Ana's weekly fishing championship (#930). */
 export const CHAMPIONSHIP_GUIDE = {
   title: 'Campeonato de pesca da Ana',
-  start: 'Os campeonatos começam na primeira segunda-feira depois que alguém do servidor consertar a ponte.',
-  week: 'Toda segunda-feira, à meia-noite, a Ana sorteia o peixe da semana e avisa todo mundo por carta.',
+  start:
+    'O campeonato só começa depois que alguém do servidor conserta a ponte: o primeiro sai na segunda-feira seguinte.',
+  week: 'Toda segunda-feira, à meia-noite, a Ana sorteia o peixe da semana e manda uma carta para todo mundo contando qual é.',
   count:
-    'Você não precisa se inscrever: pesque o peixe da semana em qualquer lugar e o seu maior já conta. O peixe continua sendo seu.',
-  after: 'Só valem os peixes pescados depois que o campeonato da semana começou. Recordes antigos do álbum não entram.',
+    'Você não precisa se inscrever. É só pescar o peixe da semana, onde quiser: o maior que você pegar já está valendo, e o peixe continua sendo seu.',
+  after:
+    'Só contam os peixes que você pescar depois que a semana começou. Os recordes que você já tinha no álbum não valem.',
   see: (rows: string): string =>
-    `Para ver quem está ganhando, toque na Ana, na vila, e escolha o troféu: aparecem o peixe, quanto tempo falta, os ${rows} primeiros e o seu maior.`,
-  lead: 'O jogo avisa quando você assume o primeiro lugar e, se você estiver jogando, quando alguém passa você.',
+    `Para ver quem está ganhando, vá até a Ana, na vila, toque nela e escolha o troféu. Lá você vê o peixe da semana, quanto tempo falta, os ${rows} primeiros colocados e o maior peixe que você pegou.`,
+  lead: 'Quando você fica em primeiro, o jogo avisa na hora. Se alguém passar na sua frente enquanto você estiver jogando, ele avisa também.',
   prize:
-    'O maior peixe ganha um troféu de pesca, dentro da carta da segunda-feira seguinte. Se houver empate, todos os empatados ganham um.',
-  nobody: 'Se ninguém pescar o peixe da semana, não há vencedor e começa o próximo.',
+    'Quem pega o maior peixe ganha um troféu de pesca, que chega na carta da segunda-feira seguinte. Se der empate, cada um ganha o seu.',
+  nobody: 'Se ninguém pegar o peixe da semana, ninguém leva o troféu, e na segunda-feira a Ana sorteia de novo.',
   trophy:
-    'Cada vitória dá um troféu, e todos podem ficar juntos no chão do sítio. Ele não pode ser vendido nem dado de presente.',
+    'Toda vez que você ganha, vem mais um troféu, e dá para deixar todos eles juntos no chão do sítio. Só não dá para vender nem dar de presente.',
   trophyTitle: 'Troféu de pesca',
-  trophyLink: 'O troféu de pesca é o prêmio do campeonato da semana, um por vitória, e fica no chão do sítio. Veja em ',
+  trophyLink:
+    'Quem ganha o campeonato da semana leva este troféu para enfeitar o chão do sítio. Veja como participar em ',
   search: 'campeonato concurso torneio competicao premio trofeu ana ganhar',
 } as const
 
