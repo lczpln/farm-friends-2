@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { vec2 } from '../iso/vector'
 import { NpcAttention } from './npcAttention'
-import { NPC_NOTICE_TILES, NPC_TALK_HOLD_MS, NPC_TALK_REACH_TILES } from './villageNpcs'
+import { NPC_NOTICE_TILES, NPC_TALK_HOLD_MS, NPC_TALK_REACH_TILES } from './npcTalk'
 
 const npc = vec2(5, 5)
 

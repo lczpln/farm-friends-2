@@ -21,7 +21,8 @@ import {
   NPC_TALK_REACH_TILES,
   takeAcupuncture,
   villagerMoments,
-  WILSO,
+  NPC,
+  nextNpcLine,
   type Treated,
   type WilsoSaid,
   gatherBrejo,
@@ -146,7 +147,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     if (!doc) return
     const now = this.deps.now()
     const moments = villagerMoments(doc, now, { raining: false, frost: false })
-    const line = WILSO.next(doc.story.seen, now, moments)
+    const line = nextNpcLine(NPC.wilso, { seen: doc.story.seen, now, moments })
     this.deps.store.markPlayerDirty(doc.id)
     client.send(BREJO_MSG.said, { line } satisfies WilsoSaid)
   }

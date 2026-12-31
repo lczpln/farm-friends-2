@@ -124,7 +124,7 @@ export class AcupunctureShow {
 
   private async stickAll(needles: Needles): Promise<void> {
     const { player, doctor, audio } = this.parts
-    doctor.loopWork(CHARACTER_CYCLE.harvest)
+    doctor.treat(true)
     for (const [i, ms] of SHOW.needleAfterMs.entries()) {
       await this.wait(ms)
       needles.stick(() => {
@@ -140,7 +140,7 @@ export class AcupunctureShow {
       })
     }
     await this.wait(SHOW.needleRestMs)
-    doctor.endWork()
+    doctor.treat(false)
   }
 
   /** The dark comes down, time goes by, and what happens in it happens unseen. */

@@ -1,10 +1,11 @@
+import type { NpcId } from '@ff2/shared'
 import Phaser from 'phaser'
 import { CONTINUE_MARK, LABEL_FONT_KEY } from '../constants/ui'
 import { ENTRY_SCENE } from '../constants/entryArt'
 import { LAYOUT, TIMING } from '../constants/entry'
 import { addText } from './entryText'
 import { continueMarkLayout, splitIntoPages } from './dialogPages'
-import { addSpeechPortrait, speechHead, type SpeakerId } from './speechPortrait'
+import { addSpeechPortrait, speechHead } from './speechPortrait'
 import type { DialogVoice } from '../audio/dialogVoice'
 import { TypingPace } from '../audio/speechSounds'
 
@@ -41,7 +42,7 @@ export class DialogBox {
   private speaking = false
   private onSpeaking: (speaking: boolean) => void = () => {}
   private portrait?: ReturnType<typeof addSpeechPortrait>
-  private speakerId?: SpeakerId
+  private speakerId?: NpcId
   private head?: Promise<string | undefined>
 
   constructor(
@@ -89,7 +90,7 @@ export class DialogBox {
   }
 
   /** The speaker belongs to this box only. Replacing the box while loading discards the result. */
-  showSpeaker(id: SpeakerId): void {
+  showSpeaker(id: NpcId): void {
     if (this.speakerId === id) return
     this.speakerId = id
     this.showHead(speechHead(this.scene, id))
@@ -166,14 +167,18 @@ export class DialogBox {
     this.onSpeaking = listener
   }
 
+  get isOnLastPage(): boolean {
+    return this.lineIndex + 1 >= this.lines.length
+  }
+
   /** Finishes the typing, or goes to the next line. */
   advance(): void {
     if (!this.lineFinished()) {
       this.lineStartedAt = Number.NEGATIVE_INFINITY
       return
     }
-    if (this.lineIndex + 1 < this.lines.length) this.startLine(this.lineIndex + 1)
-    else this.onDone()
+    if (this.isOnLastPage) this.onDone()
+    else this.startLine(this.lineIndex + 1)
   }
 
   /** Whether the text, wrapped to the box's width, fits under the name (measured on the body, cleared after). */

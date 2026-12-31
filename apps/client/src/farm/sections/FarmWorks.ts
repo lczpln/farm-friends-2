@@ -46,7 +46,9 @@ export class FarmWorks {
   ) {
     this.bica = new FarmBica(scene, farm)
     this.house = this.makeHouseWork()
-    this.repairs = this.makeRepairs(this.makeSite())
+    const site = this.makeSite()
+    scene.remote.keepNamesOff(site)
+    this.repairs = this.makeRepairs(site)
     this.oven = this.makeOven()
     this.nursery = this.makeNursery()
     this.monjolo = this.makeMonjolo()

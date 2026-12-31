@@ -1,9 +1,8 @@
 import {
   DANILO_LINES,
-  DANILO_LOOK,
-  DANILO_NAME,
   drawAwayLetter,
   FARM_MSG,
+  NPC,
   type DaniloSaidMessage,
   type NpcView,
   type Payout,
@@ -13,19 +12,15 @@ import {
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
-import { DANILO_EMPTY_BOX, DANILO_VOICE } from '../constants/danilo'
-import { DEPTH } from '../constants/depth'
-import { headAboveFootOfLook, NPC_TAG } from '../constants/village'
+import { DANILO_EMPTY_BOX } from '../constants/danilo'
 import { RECEIPT_PREVIEW } from '../debug/debugFlags'
 import { receiptPreview } from '../debug/receiptPreview'
 import { onRoomMessage } from '../net/onRoomMessage'
 import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
-import { RemoteFigure } from '../net/RemoteFarmers'
-import type { DialogBox } from '../ui/DialogBox'
+import { NpcFigure } from '../npcs/NpcFigure'
+import type { NpcSpeech } from '../npcs/NpcSpeech'
 import { formatReis } from '../ui/formatReis'
-import { PaperTag } from '../ui/PaperTag'
 import type { SpeechPlay } from '../audio/dialogVoice'
-import { openSpeechBox } from '../ui/speechBox'
 import { emptyBoxIntoSack } from './BoxToSack'
 import { DaniloLantern, type CarryLights } from './DaniloLantern'
 import { payoutNote } from './slips'
@@ -36,7 +31,7 @@ import { PinnedNote } from './PinnedNote'
 type ScreenPoint = { x: number; y: number }
 
 interface DaniloParts {
-  boxBottom: () => number
+  speech: NpcSpeech
   /** Plays a sound by id, shifted by semitones. */
   play: SpeechPlay
   /** The player's coins arrive: they fly from `from` (the box when left out) into the réis pill, `afterMs` from now. */
@@ -63,16 +58,6 @@ interface DaniloParts {
   carryLights: CarryLights
 }
 
-/** His figure while he is on the farm: drawn like a villager, with his paper name tag over his hat. */
-interface Figure {
-  body: RemoteFigure
-  tag: PaperTag
-  lantern: DaniloLantern
-}
-
-/** The top of his head over his foot: a man's head and his cap's crown (art px). */
-const HEAD_ABOVE_FOOT = headAboveFootOfLook(DANILO_LOOK)
-
 /**
  * Danilo on the farm (Lucas 2026-12-11): the room walks him in at the gate at midnight, to the shipping box and out
  * again; the scene draws him, types what he says in the speech box in his voice, and lets the coins fly when the box
@@ -80,12 +65,8 @@ const HEAD_ABOVE_FOOT = headAboveFootOfLook(DANILO_LOOK)
  * his note on entering; closing it pays the coins.
  */
 export class DaniloOnFarm implements NameNeighbour {
-  private figure: Figure | undefined
-  private box: DialogBox | undefined
-  /** The last box shown, kept after it closes: the tap that closed it still reaches the farm after the box. */
-  private lastBox: DialogBox | undefined
-  /** What he said while an earlier line was still open, oldest first. */
-  private readonly unsaidLines: string[] = []
+  private figure: NpcFigure | undefined
+  private lantern: DaniloLantern | undefined
   private readonly note: PinnedNote
   /** The coins of a payment whose line has not come yet. */
   private unsaidPay: Phaser.Time.TimerEvent | undefined
@@ -119,14 +100,14 @@ export class DaniloOnFarm implements NameNeighbour {
     return this.note.isOpen
   }
 
-  /** Whether his speech box or his note is on the screen (other talk waits). */
+  /** Whether his words or his note are on the screen (other talk waits). */
   get speaking(): boolean {
-    return this.box !== undefined || this.note.isOpen
+    return this.parts.speech.isOpen || this.note.isOpen
   }
 
-  /** Whether a tapped object belongs to his speech box or his note. */
+  /** Whether a tapped object belongs to his note. */
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return (this.lastBox?.owns(gameObject) ?? false) || this.note.owns(gameObject)
+    return this.note.owns(gameObject)
   }
 
   /**
@@ -146,22 +127,17 @@ export class DaniloOnFarm implements NameNeighbour {
 
   /** Where he stands (world px), while on the farm: grass bends under him. */
   foot(): ScreenPoint | undefined {
-    return this.figure?.body.foot
+    return this.figure?.foot
   }
 
   destroy(): void {
     this.removeFigure()
-    this.box?.container.destroy()
+    this.parts.speech.hush()
   }
 
   /** The players' names keep off his face and his paper tag. */
   appendToNames(around: NameSurroundings): void {
-    if (!this.figure) return
-    const { body, tag } = this.figure
-    const { x, y } = body.foot
-    const moving = this.view()?.moving ?? false
-    around.bodies.push({ id: DANILO_NAME, x, y, head: body.head, moving, named: 'overhead' })
-    if (tag.box) around.boxes.push(tag.box)
+    this.figure?.appendToNames(around)
   }
 
   private updateFigure(now: number): void {
@@ -171,22 +147,18 @@ export class DaniloOnFarm implements NameNeighbour {
       return
     }
     if (!this.figure) {
-      const body = new RemoteFigure(this.scene, view, now)
-      const tag = new PaperTag(this.scene, DANILO_NAME, DEPTH.names, NPC_TAG.padX, NPC_TAG.padY)
-      tag.setAlpha(1)
-      this.figure = { body, tag, lantern: new DaniloLantern(this.scene, body, this.parts.carryLights) }
-    } else this.figure.body.take(view, now)
-    const { body, tag } = this.figure
-    body.draw(now, view.moving)
-    this.figure.lantern.follow()
-    tag.placeFoot(body.foot.x, body.foot.y - HEAD_ABOVE_FOOT - NPC_TAG.gapOverHead)
+      this.figure = new NpcFigure(this.scene, NPC.danilo, view, { isNamed: true, now })
+      this.figure.tag!.setAlpha(1)
+      this.lantern = new DaniloLantern(this.scene, this.figure.drawn, this.parts.carryLights)
+    }
+    this.figure.follow(view, now)
+    this.lantern!.follow()
   }
 
   private removeFigure(): void {
-    if (!this.figure) return
-    this.figure.body.destroy()
-    this.figure.tag.destroy()
-    this.figure.lantern.destroy()
+    this.lantern?.destroy()
+    this.figure?.destroy()
+    this.lantern = undefined
     this.figure = undefined
   }
 
@@ -220,27 +192,10 @@ export class DaniloOnFarm implements NameNeighbour {
 
   private onSaid(said: DaniloSaidMessage): void {
     if (!this.scene.scene.isActive()) return
-    const line = lineOf(said)
     if (said.line === 'paid') this.emptyBox(said.reis)
-    this.unsaidLines.push(line)
-    if (!this.box) this.sayNextLine()
+    this.parts.speech.sayInTurn({ npc: NPC.danilo, words: lineOf(said) })
   }
 
-  private sayNextLine(): void {
-    const line = this.unsaidLines.shift()
-    if (line === undefined) return
-    const box = openSpeechBox(this.scene, DANILO_NAME, DANILO_VOICE, this.parts.play, this.parts.boxBottom(), true)
-    box.showSpeaker('danilo')
-    this.box = box
-    this.lastBox = box
-    box.say([line], () => {
-      box.container.destroy()
-      this.box = undefined
-      this.sayNextLine()
-    })
-  }
-
-  /** The box squashes and what he took flies from it to him, one kind after another. */
   /** He empties the box into his sack, then the coins leave him for the réis pill. */
   private emptyBox(reis: number): void {
     this.unsaidPay?.remove()
@@ -251,16 +206,11 @@ export class DaniloOnFarm implements NameNeighbour {
       if (payout) this.parts.pay(reis)
       return
     }
-    const { body, tag } = this.figure
+    const { sprite, foot, tag } = this.figure
     const items = (payout?.items ?? []).map((stack) => stack.itemId)
-    const doneMs = emptyBoxIntoSack(
-      this.scene,
-      { box, body: body.sprite, foot: body.foot, tag, dust: this.parts.dust },
-      items,
-    )
+    const doneMs = emptyBoxIntoSack(this.scene, { box, body: sprite, foot, tag: tag!, dust: this.parts.dust }, items)
     // Visitors see him reach for the box but the coins belong to the owner.
     if (!payout) return
-    const foot = body.foot
     this.parts.pay(reis, this.parts.toScreen({ x: foot.x, y: foot.y - DANILO_EMPTY_BOX.shoulderAboveFoot }), doneMs)
   }
 

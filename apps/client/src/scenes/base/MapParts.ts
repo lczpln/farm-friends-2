@@ -41,6 +41,7 @@ export interface MapParts
       | 'shadows'
       | 'showBubbles'
       | 'sky'
+      | 'speech'
       | 'startsOnUi'
       | 'store'
       | 'toast'

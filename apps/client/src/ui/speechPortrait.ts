@@ -1,27 +1,15 @@
-import { DANILO_LOOK, type VillageNpcId } from '@ff2/shared'
+import type { NpcId } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { FRIEND_PORTRAIT } from '../constants/friends'
 import { FARMER_PIN, SPEECH_PORTRAIT_RADIUS } from '../constants/ui'
-import { headAboveFootOfLook } from '../constants/village'
-import { bakedHead, ensureRingedDisc } from './headPortrait'
+import { ensureRingedDisc } from './headPortrait'
 import { npcHead } from './letter/npcHead'
 
-export type SpeakerId = VillageNpcId | 'danilo'
-
-/** Reuse the mailbox crop, including the hat offset. Danilo only appears on farms. */
-export async function speechHead(scene: Phaser.Scene, id: SpeakerId): Promise<string | undefined> {
-  // Stamp at native density and display at 2x, keeping the hat and glasses sharp.
-  const radius = Math.round(SPEECH_PORTRAIT_RADIUS / 2)
-  const focusBelowHead = FARMER_PIN.portraitFocusBelowHead
+/** The speaker's head for the speech box: the mailbox's crop, hat and all, at its own size. */
+export async function speechHead(scene: Phaser.Scene, id: NpcId): Promise<string | undefined> {
   try {
-    if (id === 'danilo')
-      return await bakedHead(scene, DANILO_LOOK, {
-        key: 'dialogo-retrato-danilo',
-        radius,
-        focusBelowHead,
-        headAboveFoot: headAboveFootOfLook(DANILO_LOOK),
-      })
-    return await npcHead(scene, id, radius, focusBelowHead)
+    // Stamp at native density and display at 2x, keeping the hat and glasses sharp.
+    return await npcHead(scene, id, Math.round(SPEECH_PORTRAIT_RADIUS / 2), FARMER_PIN.portraitFocusBelowHead)
   } catch {
     // A failed bake must not delay the dialogue or its controls.
     return undefined

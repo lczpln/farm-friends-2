@@ -73,6 +73,8 @@ import { Toast } from '../../ui/kit/Toast'
 import { MapLoading } from '../../ui/MapLoading'
 import { createPaperPanelTexture } from '../../ui/paperPanelTexture'
 import { showPlaceSign } from '../../ui/PlaceSign'
+import { NpcSpeech } from '../../npcs/NpcSpeech'
+import { NPC_TALK_OVER_BAG } from '../../constants/village'
 import { SceneVoice } from '../../voice/SceneVoice'
 import { bridgeRise, type GroundRise } from '../../world/bridgeDeck'
 import { FarmerGhost } from '../../world/FarmerGhost'
@@ -133,6 +135,8 @@ export abstract class MapScene extends Phaser.Scene {
   toast!: Toast
   audio!: GameAudio
   voice!: SceneVoice
+  /** What the map's NPCs say. */
+  speech!: NpcSpeech
   protected pins!: MapPins
   meals!: MealTime
   feel!: MapFeedback
@@ -672,6 +676,12 @@ export abstract class MapScene extends Phaser.Scene {
       toast: this.toast,
       audio,
     })
+    this.speech = new NpcSpeech({
+      scene: this,
+      play,
+      body: () => store.doc.look.body,
+      bottom: () => this.freeBand().bottom - NPC_TALK_OVER_BAG,
+    })
     listenForFriends(this, room, (text, icon) => this.hud.notify(this.toast, text, icon), play)
     if (!this.session) this.hearTheDoc(room)
     this.time.addEvent({
@@ -852,7 +862,7 @@ export abstract class MapScene extends Phaser.Scene {
   }
 
   startsOnUi(over: Over): boolean {
-    const { bubbles, hud, bag, gifts, pins, fishing, feel } = this
+    const { bubbles, hud, bag, gifts, pins, fishing, feel, speech } = this
     const all: readonly (Pick<MapUi, 'owns'> | undefined)[] = [
       bubbles,
       hud,
@@ -861,6 +871,7 @@ export abstract class MapScene extends Phaser.Scene {
       pins,
       fishing,
       feel.levelUp,
+      speech,
       ...this.ownUi(),
     ]
     return over.some((object) => all.some((ui) => ui?.owns(object)))

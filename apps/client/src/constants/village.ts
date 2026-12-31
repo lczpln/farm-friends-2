@@ -1,4 +1,4 @@
-import { VILLAGE_NPCS, atDensity, type CharacterLook, type VillageNpcId } from '@ff2/shared'
+import { NPCS, atDensity, type CharacterLook, type NpcId, type VillageNpcId } from '@ff2/shared'
 import { ACTION, type ActionId } from './interaction'
 import { ROAD_END_PIN } from './trail'
 
@@ -52,7 +52,7 @@ export const NPC_HAT_CROWN: Readonly<Record<string, number>> = {
   lenco: 2,
 }
 
-export const headAboveFootOf = (id: VillageNpcId): number => headAboveFootOfLook(VILLAGE_NPCS[id].look)
+export const headAboveFootOf = (id: NpcId): number => headAboveFootOfLook(NPCS[id].look)
 
 export const headAboveFootOfLook = (look: CharacterLook): number => {
   const hat = Math.max(0, ...look.wearing.map((worn) => NPC_HAT_CROWN[worn.item] ?? 0))

@@ -12,7 +12,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { SERVER_PATHS } from '../paths'
 import { NPC_TICK_MS } from './constants'
 import { DaniloVisit, standBeside, type DaniloEvent, type DaniloStop } from './daniloVisit'
-import type { NpcFields } from './villageNpcs'
+import type { NpcFields } from './npcState'
 
 let map: GameMap
 

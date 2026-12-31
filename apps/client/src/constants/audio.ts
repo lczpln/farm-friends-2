@@ -1,5 +1,3 @@
-import type { OrderNpc, VillageNpcId } from '@ff2/shared'
-
 /** Sounds from audio/ (chirp), exported by `pnpm audio:export` with a manifest (docs/audio/sound-map.md). */
 export const AUDIO_PATH = 'assets/'
 export const AUDIO_MANIFEST_KEY = 'audio-manifest'
@@ -200,38 +198,12 @@ export const AREA_MUSIC: ReadonlySet<string> = new Set([
 /** The share of its volume the farm's music plays at while the player makes the farmer and the farm (very soft, Lucas 2026-12-24). */
 export const SETUP_MUSIC_SHARE = 0.35
 
-/** Each speaker's dialogue voice: a family of syllables (`fala_<npc>_1..9`, audio/ui.cx.js). */
+/** The families of syllables people speak with (`fala_<npc>_1..9`, audio/ui.cx.js); whose is whose is in `NPC_VOICES`. */
 export const NPC_VOICE = {
+  aunt: 'fala_tia',
   uncle: 'fala_tio',
+  market: 'fala_feirante',
 } as const
-
-const HIGH_VOICE_PITCH = 3
-const SEMITONES_PER_OCTAVE = 12
-const HIGH_VOICE = {
-  id: 'fala_tia',
-  semitones: HIGH_VOICE_PITCH,
-  speed: 2 ** (HIGH_VOICE_PITCH / SEMITONES_PER_OCTAVE),
-}
-
-/**
- * The village's people's voices, by VillageNpcId: a syllable family and a pitch step (semitones) on top of the line's
- * own. Dona Cida, Ana and Patricia share Tia Lurdinha's syllables. The higher voices also speak faster.
- */
-export const VILLAGE_NPC_VOICE: Readonly<Record<VillageNpcId, { id: string; semitones: number; speed?: number }>> = {
-  patricia: HIGH_VOICE,
-  lurdinha: { id: 'fala_tia', semitones: 0 },
-  cida: { id: 'fala_tia', semitones: -2 },
-  ana: HIGH_VOICE,
-  cedinho: { id: NPC_VOICE.uncle, semitones: 0 },
-  // His father's voice, younger and in more of a hurry.
-  guilherme: { id: NPC_VOICE.uncle, semitones: 4, speed: 2 ** (HIGH_VOICE_PITCH / SEMITONES_PER_OCTAVE) },
-}
-
-/** Who thanks for an order: the village's people and Wilso, who sounds a little higher than Tio Cedinho. */
-export const ORDER_VOICE: Readonly<Record<OrderNpc, { id: string; semitones: number; speed?: number }>> = {
-  ...VILLAGE_NPC_VOICE,
-  wilso: { ...VILLAGE_NPC_VOICE.cedinho, semitones: 2 },
-}
 
 /**
  * How a typed line is voiced (audio/demo-falas.cx.js, as voiced-gibberish games do): one syllable every

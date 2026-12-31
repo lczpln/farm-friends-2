@@ -4,10 +4,9 @@ import {
   helperList,
   isBarnBuildId,
   isHouseRenovation,
-  DANILO_WALK_SPEED_TILES_PER_SECOND,
-  NpcWalker,
-  VILLAGE_NPCS,
-  facingOfTileDelta,
+  BUSY_WALK_SPEED,
+  NPC,
+  NpcBody,
   FOOTPRINT_HALF_SIZE_TILES,
   findPath,
   type Build,
@@ -19,7 +18,7 @@ import type Phaser from 'phaser'
 import { CHARACTER_CYCLE, FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
 import { buildingCentre, finishView, revealOf } from '../constants/carpentry'
 import { DEPTH } from '../constants/depth'
-import { RemoteFigure } from '../net/RemoteFarmers'
+import { NpcFigure } from '../npcs/NpcFigure'
 import { RepairSeal } from '../ui/repair/RepairSeal'
 import { repairFinishLine, repairSealText } from './repairFinish'
 import { PaperTag } from '../ui/PaperTag'
@@ -81,10 +80,12 @@ const GREETING_MS = 2100
 /** When his last blow lands, from the start of the show. */
 const LAST_BLOW_MS = 680
 
+/** Tio Cedinho at work, on the site or beside a repair. */
+export const WITH_HIS_HAMMER = { holding: ['mao-martelo'], pose: CHARACTER_CYCLE.hammer }
+
 export class Builder {
-  readonly figure: RemoteFigure
-  private body
-  private path: NpcWalker
+  readonly figure: NpcFigure
+  private readonly body: NpcBody
   private lantern?: DaniloLantern
   private phase: Phase
   private elapsed = 0
@@ -111,18 +112,13 @@ export class Builder {
     this.site = job.place!
     this.stand = edge(p, this.site, job)
     this.phase = arrive ? 'arrive' : 'work'
-    const { name, look } = VILLAGE_NPCS.cedinho
-    this.body = {
-      name,
-      look: JSON.stringify({ ...look, wearing: [...look.wearing, { item: 'mao-martelo' }] }),
-      ...(arrive ? p.gate : this.stand),
-      facing: 'right',
-    }
-    this.figure = new RemoteFigure(p.scene, this.body, performance.now(), CHARACTER_CYCLE.hammer)
-    this.path = new NpcWalker(p.map.collision, DANILO_WALK_SPEED_TILES_PER_SECOND)
+    const at = arrive ? p.gate : this.stand
+    const stance = { x: at.x, y: at.y, facing: 'right', moving: false }
+    this.body = new NpcBody(stance, p.map.collision, BUSY_WALK_SPEED, 'right')
+    this.figure = new NpcFigure(p.scene, NPC.cedinho, stance, WITH_HIS_HAMMER)
     if (arrive) {
       this.p.crossGate()
-      this.path.setOff([this.stand])
+      this.body.setOff([this.stand])
     }
     this.draw()
   }
@@ -141,12 +137,10 @@ export class Builder {
   }
 
   private draw() {
-    const now = performance.now()
     const hammer = this.phase === 'work' || (this.phase === 'show' && !this.revealed)
-    if (hammer) this.body.facing = facingOfTileDelta(this.site.x - this.body.x, this.site.y - this.body.y, 'right')
-    this.figure.work(hammer)
-    this.figure.take(this.body, now)
-    this.figure.draw(now, this.path.walking)
+    if (hammer) this.body.face(this.site)
+    this.figure.drawn.work(hammer ? CHARACTER_CYCLE.hammer : undefined)
+    this.figure.put(this.body.state)
     this.lantern?.follow()
     this.placeLabel()
   }
@@ -177,9 +171,7 @@ export class Builder {
 
   finish(job: Build) {
     this.job = job
-    this.body.x = this.stand.x
-    this.body.y = this.stand.y
-    this.path.setOff([])
+    this.body.placeAt(this.stand)
     this.phase = 'show'
     this.elapsed = 0
     this.hush()
@@ -212,12 +204,8 @@ export class Builder {
     this.phase = 'leave'
     this.elapsed = 0
     if (night) {
-      const { look } = VILLAGE_NPCS.cedinho
-      this.figure.lantern({
-        ...this.body,
-        look: JSON.stringify({ ...look, wearing: [...look.wearing, { item: 'lampiao' }] }),
-      })
-      this.lantern = new DaniloLantern(this.p.scene, this.figure, this.p.carryLights)
+      this.figure.hold('lampiao')
+      this.lantern = new DaniloLantern(this.p.scene, this.figure.drawn, this.p.carryLights)
       this.speak('Até amanhã!')
     } else {
       this.p.scene.cameras.main.zoomTo(this.zoom, 460, 'Sine.easeInOut', true)
@@ -229,7 +217,7 @@ export class Builder {
       this.hush()
       this.p.walker().track(this.figure.foot)
     }
-    this.path.setOff([this.p.exit])
+    this.body.setOff([this.p.exit])
   }
 
   update(ms: number) {
@@ -246,7 +234,7 @@ export class Builder {
       // The atelier impact is frame 4, 245 ms into the six-frame swing.
       if (!this.swung && this.elapsed >= 435) {
         this.swung = true
-        this.figure.strike()
+        this.figure.drawn.strike()
       }
       if (this.elapsed >= LAST_BLOW_MS && !this.struck) {
         this.struck = true
@@ -256,7 +244,7 @@ export class Builder {
       if (this.elapsed >= revealAt && !this.revealed) {
         this.revealed = true
         this.p.reveal(this.job)
-        this.body.facing = 'down'
+        this.body.turnTo('down')
         const pt = buildingCentre(this.job.what, this.site)
         if (typeof this.job.what === 'object') {
           const text = repairSealText(this.job.what)
@@ -295,8 +283,8 @@ export class Builder {
         this.p.say(completionLine(this.job.helperNames))
       }
       if (this.elapsed > 3800 || (this.accelerated && this.elapsed > 1450)) this.leave(false)
-    } else if (this.path.walking) {
-      if (this.path.step(this.body, ms, 'right')) {
+    } else if (this.body.isOnTheWay) {
+      if (this.body.walk(ms)) {
         if (this.phase === 'arrive') {
           this.phase = 'work'
           this.elapsed = 0

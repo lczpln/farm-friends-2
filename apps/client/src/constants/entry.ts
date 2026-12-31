@@ -527,7 +527,6 @@ export const ENTRY_TEXT = {
   randomLook: 'Sortear',
   nameTaken: 'Esse nome já tem dono',
   biomeTitle: 'Seu chão é',
-  uncleName: 'Tio Cedinho',
 } as const
 
 /** Drawn markers (icon sheet) that start the biome note's lines: the good side and the challenge. */

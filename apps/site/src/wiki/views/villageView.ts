@@ -1,5 +1,5 @@
 /** "Vila e comércio" and "Bolsa e baú": how money and goods move, the village's people and the bag's limits. */
-import { VILLAGE_OPEN_MINUTE } from '@ff2/shared'
+import { NPCS, VILLAGE_OPEN_MINUTE } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { hourOf, listed, percent, reis, times } from '../format'
 import { PLACES, START } from '../guideTexts'
@@ -54,7 +54,7 @@ export function villageSection(): HTMLElement {
     clinic(),
     paper(
       heading3(VILLAGE.whoTitle, 'presente'),
-      table(VILLAGE.whoHead, [...people, [VILLAGE.wilsoName, VILLAGE.wilso], [VILLAGE.daniloName, VILLAGE.danilo]], {
+      table(VILLAGE.whoHead, [...people, [NPCS.wilso.name, VILLAGE.wilso], [NPCS.danilo.name, VILLAGE.danilo]], {
         stack: false,
       }),
     ),
