@@ -199,9 +199,9 @@ export class ForestScene extends MapScene {
     return { ...this.mouth.bubbleLook(target.target, this.store.doc), ...plant }
   }
 
-  protected override openBubbles(target: Interactable): void {
+  protected override openBubbles(target: Interactable, at: Vec2): void {
     this.tapped = target
-    super.openBubbles(target)
+    super.openBubbles(target, at)
   }
 
   /** A seed joins what he was told; it calls nothing off. */
@@ -231,9 +231,8 @@ export class ForestScene extends MapScene {
   }
 
   /** The Bolsa, where the tree seeds are the only ones that can be planted on the hill. */
-  protected override bagView(uses: BagUses): BagView {
-    const view = super.bagView(uses)
-    return {
+  protected override bagViews(uses: BagUses): readonly BagView[] {
+    return super.bagViews(uses).map((view) => ({
       ...view,
       actionOf: (entry) => {
         const { itemId, pendingLoot } = entry
@@ -241,7 +240,7 @@ export class ForestScene extends MapScene {
           ? { label: SHOP_TEXT.plant, run: () => this.holdSeed(itemId) }
           : view.actionOf?.(entry)
       },
-    }
+    }))
   }
 
   private holdSeed(seedId: TreeSeedId): void {

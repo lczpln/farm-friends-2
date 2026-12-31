@@ -302,9 +302,9 @@ export class MineScene extends MapScene {
   }
 
   /** The cart's arc ends in its own bubble (#184). */
-  protected override openBubbles(target: Interactable): void {
+  protected override openBubbles(target: Interactable, at: Vec2): void {
     if (target.target === MINE_CART_TARGET) this.bubbles.showArc(target, this.cartArc())
-    else super.openBubbles(target)
+    else super.openBubbles(target, at)
   }
 
   private cartArc(): BubbleOption[] {

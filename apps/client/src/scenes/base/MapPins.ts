@@ -30,16 +30,16 @@ export interface MapPinsParts {
  * those before it.
  */
 export class MapPins {
+  readonly farmer: FarmerPin
   private readonly shown: EdgePin[]
 
   constructor(private readonly parts: MapPinsParts) {
     const { scene, farmer, band, audio, walker } = parts
-    this.shown = [
-      new FarmerPin(scene, farmer, band, () => {
-        audio.play(SOUND.tap)
-        walker.recentre()
-      }),
-    ]
+    this.farmer = new FarmerPin(scene, farmer, band, () => {
+      audio.play(SOUND.tap)
+      walker.recentre()
+    })
+    this.shown = [this.farmer]
   }
 
   get all(): readonly EdgePin[] {

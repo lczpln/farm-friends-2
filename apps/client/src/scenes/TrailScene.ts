@@ -363,7 +363,7 @@ export class TrailScene extends MapScene {
     return farm === null ? undefined : this.gates.find((gate) => gate.farm === farm)
   }
 
-  protected override openBubbles(target: Interactable): void {
+  protected override openBubbles(target: Interactable, at: Vec2): void {
     const { pieceId } = target
     this.openGate = this.gateOf(doorOfTarget(this.map, target.target))
     const badge = this.openGate && this.gateWatch.badgeOf(this.openGate)
@@ -375,7 +375,7 @@ export class TrailScene extends MapScene {
       ...target,
       ...(isIdle && { actions: [ACTION.walk] }),
       onSelection: (selected) => this.stalls.setSelected(selected ? pieceId : undefined),
-    })
+    }, at)
   }
 
   // --- What the bubbles do ----------------------------------------------------------------------------------------------------

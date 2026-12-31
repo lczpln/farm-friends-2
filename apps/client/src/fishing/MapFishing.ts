@@ -17,7 +17,7 @@ import type { WorldWalker } from '../world/WorldWalker'
 import type { WaterFloat } from '../world/water/waterRings'
 import { FishingLesson } from './FishingLesson'
 import { FishingSpot } from './FishingSpot'
-import { bobberSpot, fishingStand } from './fishingStand'
+import { bobberSpot, fishingStand, hasWater } from './fishingStand'
 import { equipAtWater, type GearSwitchParts } from './GearSwitch'
 import { goFishing } from './goFishing'
 import { OthersFishing } from './OthersFishing'
@@ -40,22 +40,32 @@ export interface MapFishingParts extends Pick<MapFeedback, 'feedback' | 'space'>
   dropWork: () => void
   /** Where the buttons at the bottom of the screen begin. */
   buttonsTop: () => number
+  /** Where the hand holds other tools too: their chip, and how each makes way for the other. */
+  hand?: RodHand
+}
+
+/** The hand of a map that holds other tools besides the rod. */
+export interface RodHand {
+  chip: ToolChip
+  putAway: () => void
+  makeRoom: () => void
 }
 
 /**
- * All of fishing on a map that is not the farm: the rod in hand and its chip, the cast and its fight, the first lesson
+ * All of fishing on a map: the rod in hand and its chip, the cast and its fight, the first lesson
  * and the lines of whoever fishes beside. `scenes/base/MapScene` makes one wherever the map has water to fish.
  */
 export class MapFishing {
   readonly spot: FishingSpot
   private readonly chip: ToolChip
-  private readonly rod: RodInHand
-  private readonly othersFishing: OthersFishing
+  /** The rod between casts. */
+  readonly rod: RodInHand
+  private readonly othersFishing: OthersFishing | undefined
 
   constructor(private readonly parts: MapFishingParts) {
-    const { scene, room, map, session, player, others, audio, toast, feedback, space, closeSheets } = parts
+    const { scene, room, map, session, player, others, audio, toast, feedback, space, closeSheets, hand } = parts
     const { store } = session
-    this.chip = new ToolChip(scene, () => this.putRodAway())
+    this.chip = hand?.chip ?? new ToolChip(scene, () => this.putRodAway())
     this.rod = new RodInHand({
       map,
       doc: () => store.doc,
@@ -63,9 +73,9 @@ export class MapFishing {
       chip: this.chip,
       cast: (water) => this.go(water),
       putAway: () => this.putRodAway(),
-      makeRoom: closeSheets,
+      makeRoom: hand?.makeRoom ?? closeSheets,
     })
-    const lesson = needsFishingLesson(store.doc)
+    const lesson = needsFishingLesson(store.doc) && hasWater(map)
       ? new FishingLesson(scene, store.doc.look.body, parts.buttonsTop, (id, pitch, gain) =>
           audio.play(id, pitch, gain),
         )
@@ -86,6 +96,7 @@ export class MapFishing {
       xp: new XpTally(feedback),
       rod: this.rod,
     })
+    if (!hasWater(map)) return
     this.othersFishing = new OthersFishing({
       scene,
       room,
@@ -119,15 +130,15 @@ export class MapFishing {
 
   /** The float nearest to matter to the water: one's own, else another's. */
   get float(): WaterFloat | undefined {
-    return this.spot.float ?? this.othersFishing.float
+    return this.spot.float ?? this.othersFishing?.float
   }
 
   gestureOf(sessionId: string) {
-    return this.othersFishing.gestureOf(sessionId)
+    return this.othersFishing?.gestureOf(sessionId)
   }
 
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.chip.owns(gameObject)
+    return this.chip.owns(gameObject) || (this.spot.lesson?.owns(gameObject) ?? false)
   }
 
   tap(): void {
@@ -167,7 +178,8 @@ export class MapFishing {
 
   /** The rod back into the Bolsa: its check, or a tap off the water. */
   putRodAway(): void {
-    const { walker, feedback } = this.parts
+    const { walker, feedback, hand } = this.parts
+    if (hand) return hand.putAway()
     walker.cancelArrival()
     const rod = this.chip.putAway()
     if (rod) feedback.emit('toolStowed', { iconId: rod.iconId, screenX: rod.x, screenY: rod.y })
@@ -185,7 +197,7 @@ export class MapFishing {
 
   /** Once a frame, after the other players were drawn. */
   updateOthers(): void {
-    this.othersFishing.update()
+    this.othersFishing?.update()
   }
 
   /** What scripted checks read. */
@@ -200,7 +212,7 @@ export class MapFishing {
       msToTarget: this.spot.msToTarget(),
       catchText: this.spot.catchText,
       rodHeld: this.rod.isHeld,
-      others: this.othersFishing.shown,
+      others: this.othersFishing?.shown ?? { phases: [], catches: [] },
     }
   }
 }

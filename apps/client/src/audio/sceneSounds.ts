@@ -3,6 +3,7 @@ import {
   BOARDED_MOUTH_SOUND,
   CART_SOUND,
   ENTRY_MUSIC,
+  farmSounds,
   NPC_VOICE,
   SOUND,
   SPEECH_SOUNDS,
@@ -14,7 +15,7 @@ import { DANILO_VOICE } from '../constants/danilo'
 import { DECOR_SOUND } from '../constants/decorationMotion'
 import { RESTORATION } from '../constants/donation'
 import { TRAIL_UI_SOUNDS } from '../constants/trail'
-import { FarmSoundscape } from '../farm/FarmSoundscape'
+import { WEATHER_SOUND } from '../constants/weather'
 import { PlaceSoundscape } from './PlaceSoundscape'
 import { WeatherSounds } from './WeatherSounds'
 
@@ -58,6 +59,18 @@ const VILLAGE_OWN_SOUNDS = [
   SOUND.mission,
 ]
 
+/** Every id a farm of this biome may play. */
+export function farmSoundIds(biome: string): string[] {
+  return [
+    ...Object.values(SOUND),
+    ...PlaceSoundscape.soundIds(farmSounds(biome)),
+    ...Object.values(CHEST.sounds),
+    // A storm blows a tree down on the farm only (#305).
+    WEATHER_SOUND.treeCracks,
+    WEATHER_SOUND.trunkLands,
+  ]
+}
+
 export function villageSoundIds(): string[] {
   const voices = [...new Set(Object.values(VILLAGE_NPC_VOICE).map((voice) => voice.id))]
   return [
@@ -75,7 +88,7 @@ export function sceneSoundIds(): string[] {
   return [
     ENTRY_MUSIC,
     NPC_VOICE.uncle,
-    ...BIOMES.flatMap((biome) => FarmSoundscape.soundIds(biome)),
+    ...BIOMES.flatMap((biome) => farmSoundIds(biome)),
     ...Object.values(DECOR_SOUND),
     ...MAP_SOUNDS,
     ...MINE_SOUNDS,

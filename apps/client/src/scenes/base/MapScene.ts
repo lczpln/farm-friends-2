@@ -6,7 +6,6 @@ import {
   tileToWorld,
   vec2,
   worldToTile,
-  ZONE_KIND,
   type CorrectMessage,
   type DocMessage,
   type FarmerView,
@@ -42,14 +41,15 @@ import { Player } from '../../entities/Player'
 import { createBagView, type BagUses } from '../../farm/bagViews'
 import { FarmerSteps } from '../../farm/FarmerSteps'
 import type { FarmSession } from '../../farm/FarmSession'
-import { createMapFeedback, type MapFeedback } from '../../farm/mapFeedback'
+import { createMapFeedback, type MapFeedback, type MapFeedbackExtras } from '../../farm/mapFeedback'
 import { mapMeals } from '../../farm/mapMeals'
 import type { MealTime } from '../../farm/MealTime'
 import { swallowInRoom, swallowInSession } from '../../farm/swallow'
 import { WorkEffects } from '../../farm/WorkEffects'
+import { hasWater } from '../../fishing/fishingStand'
 import { listenForFishingTaps } from '../../fishing/fishingTaps'
 import { equipAtWater, GearSwitch } from '../../fishing/GearSwitch'
-import { MapFishing } from '../../fishing/MapFishing'
+import { MapFishing, type MapFishingParts } from '../../fishing/MapFishing'
 import { SceneHorses, whistleOf, type SceneHorsesParts } from '../../horses/SceneHorses'
 import { CameraPan } from '../../input/CameraPan'
 import { KeyboardDirection } from '../../input/KeyboardDirection'
@@ -81,7 +81,7 @@ import { GroundLayer } from '../../world/GroundLayer'
 import type { GroundShadows } from '../../world/GroundShadows'
 import { OcclusionCutout } from '../../world/OcclusionCutout'
 import { OcclusionFade } from '../../world/OcclusionFade'
-import { createPieceLayer } from '../../world/PieceLayer'
+import { createPieceLayer, type PieceArtFrame } from '../../world/PieceLayer'
 import { pieceCoversPoint } from '../../world/pieceOpacity'
 import { SkyWatch, type DrawnSky } from '../../world/SkyWatch'
 import { doorOfTarget, fadeToMap, sceneOfMap, type TravelSceneData } from '../../world/travel'
@@ -97,7 +97,7 @@ import { leaveSeat, takeSeat, type Seat } from './takeSeat'
 export type Over = readonly Phaser.GameObjects.GameObject[]
 
 /** Data a map's scene starts with. */
-export type MapSceneData = Partial<TravelSceneData> & { splash?: MapSplash }
+export type MapSceneData = Partial<Pick<TravelSceneData, 'byCart'>> & { arrived?: boolean; splash?: MapSplash }
 
 /** What tells a map its sky, drawn over it and shown on the clock. */
 export type MapSky = DrawnSky & HudSky
@@ -116,6 +116,9 @@ export interface MapUi {
 export type MapChores = Pick<SceneChoresParts, 'clearing' | 'ground' | 'flames' | 'overhead' | 'getUp'> & {
   things?: SceneChoresParts['things']
 }
+
+/** What the player did that calls off what was still on its way to show. */
+export type Interruption = 'tap' | 'pan' | 'key' | 'walk'
 
 /** The name on the wooden sign that drops as one arrives. */
 export interface PlaceName {
@@ -167,18 +170,19 @@ export abstract class MapScene extends Phaser.Scene {
   protected air: MapAir | undefined
   protected horses: SceneHorses | undefined
   protected fishing: MapFishing | undefined
+  protected pan!: CameraPan
+  protected overlay!: DebugOverlay
+  protected connection: ConnectionWatch | undefined
   /** The map is on show: the loading hen left and the sign dropped. */
   protected hasArrived = false
   /** The room let the player through a door: its closing is then expected. */
   protected leaving = false
   private loading!: MapLoading
-  private connection: ConnectionWatch | undefined
   private isBuilt = false
   private gear: GearSwitch | undefined
   private reactions!: SceneReactions
   private farmerGhost!: FarmerGhost
   private steps!: FarmerSteps
-  private pan!: CameraPan
   /** Everybody's feet, in world px. */
   private readonly feet: Vec2[] = []
 
@@ -203,6 +207,8 @@ export abstract class MapScene extends Phaser.Scene {
 
   /** Phaser plays the same scene again on the next trip: what the map keeps of the last one goes. */
   protected reset(_data: MapSceneData): void {}
+  /** The hen is on: what this map has to say while it loads. */
+  protected waitsWith(_loading: MapLoading): void {}
   /** The room has just opened: messages that come at once are heard from here. */
   protected listen(_room: Room): void {}
   /** The sky over the map; none underground. */
@@ -215,13 +221,25 @@ export abstract class MapScene extends Phaser.Scene {
   }
   /** A lost seat takes the player in again by the map's entrance, whatever they were at. */
   protected readonly comesInAgain: boolean = false
+  /** The scene starts again with this once the seat is gone for good. */
+  protected comeInAgainWith(): MapSceneData {
+    return { splash: true }
+  }
   protected openSession(_seat: Seat): FarmSession | undefined {
+    return undefined
+  }
+  /** The atlas frame a piece is drawn with, where the map draws some in its own way. */
+  protected artFrame(): PieceArtFrame | undefined {
     return undefined
   }
   /** The map's pieces stand and nobody walks among them yet. */
   protected dress(_seat: Seat): void {}
   protected makeLighting(): WorldLighting {
     return new WorldLighting(this, litGroundOfMap(this.map, this.ground), DEBUG_HOUR)
+  }
+  /** The pieces whose lamps and windows burn where they stand. */
+  protected litPieces(): readonly Phaser.GameObjects.Image[] {
+    return this.pieceImages
   }
   /** The weather, the water and the small life of the place; none in a room or underground. */
   protected makeAir(): MapAir | undefined {
@@ -245,12 +263,24 @@ export abstract class MapScene extends Phaser.Scene {
   protected bagUses(): BagUses {
     return {}
   }
-  protected bagView(uses: BagUses): BagView {
-    return createBagView(this.store.doc, uses)
+  /** The tabs the Bolsa opens on. */
+  protected bagViews(uses: BagUses): readonly BagView[] {
+    return [createBagView(this.store.doc, uses)]
   }
   /** What answers a tap: the map's things and doors. */
   protected makeInteractions(): Interactions {
     return new Interactions(this.map, this.pieceImages)
+  }
+  /** What else answers a touch here: the farm's harvests, its can, its gate. */
+  protected feedbackExtras(): MapFeedbackExtras {
+    return {}
+  }
+  /** Whether one fishes here. */
+  protected get hasFishing(): boolean {
+    return !!this.session && hasWater(this.map)
+  }
+  protected fishingParts(): Partial<MapFishingParts> {
+    return {}
   }
   /** The ground a horse may tread, kept as it is when the map opens. */
   protected horseGround(): () => HorseGround {
@@ -261,6 +291,8 @@ export abstract class MapScene extends Phaser.Scene {
   }
   /** Everything of the base stands: the map's own things, sheets and pins. */
   protected furnish(_seat: Seat): void {}
+  /** His queue stands: what gives him work. */
+  protected setToWork(): void {}
   /** What there is to clear and to work here. */
   protected chores(): MapChores {
     return {}
@@ -277,6 +309,14 @@ export abstract class MapScene extends Phaser.Scene {
   protected arrived(_seat: Seat): void {}
   /** The room sent the doc again: a gift, a reconnect. */
   protected docArrived(_message: DocMessage): void {}
+  /** The room sent him back where the server has him. */
+  protected putBack(at: Vec2): void {
+    this.walker.putBack(at)
+  }
+  /** The thief disc: away from every farm it is news from home. */
+  protected showThefts(): void {
+    this.hud.updateTheftNews(this.store.now())
+  }
   /** Now and then, with the HUD's energy. */
   protected refreshed(): void {}
   protected debugParts(): Partial<WorldDebugSource> {
@@ -294,6 +334,24 @@ export abstract class MapScene extends Phaser.Scene {
   /** A thing of the map's has him on it (the mine's cart): even his picture is its own. */
   protected get isAboard(): boolean {
     return false
+  }
+  /** The map goes on, with nothing to play, while the connection is down; else it stands still. */
+  protected readonly goesOnWhileAway: boolean = false
+  /** He lies in bed: no walk moves him. */
+  protected get isResting(): boolean {
+    return false
+  }
+  /** He is in a building of the map. */
+  protected get isInside(): boolean {
+    return false
+  }
+  /** A dish is eaten without the show: it would come over something of the map's own. */
+  protected get eatsUnseen(): boolean {
+    return false
+  }
+  /** Neither the menu nor the Bolsa opens now. */
+  protected get blocksPanels(): boolean {
+    return this.held || !!this.fishing?.ownsTap
   }
   /** Something of the map's own is in his hand: a drag marks the ground and never pans, and no key opens bubbles. */
   protected get isHandFull(): boolean {
@@ -315,13 +373,51 @@ export abstract class MapScene extends Phaser.Scene {
   protected frame(_deltaMs: number): void {}
   /** Who else stands on the ground: the map's own people. */
   protected ownFeet(_feet: Vec2[]): void {}
+  /** Once a frame, with everybody's feet (world px): what they open, wake or tread on. */
+  protected underfoot(_deltaMs: number, _feet: readonly Vec2[]): void {}
+  /** Draws the other players where they are now. */
+  protected drawOthers(): void {
+    this.remote.update()
+  }
   /** Once a frame, after the light: what stirs the water. */
   protected stirWater(): readonly WaterRing[] | undefined {
     return undefined
   }
 
   /** The player's hand or a key asks for something else: what was still on its way to show is off. */
-  protected interrupted(): void {}
+  protected interrupted(_by: Interruption): void {}
+  /** He gets up from where he sits, before he goes anywhere or eats. */
+  protected standUp(): void {}
+  /** A drag that starts there moves the view. */
+  protected mayPan(over: Over): boolean {
+    return !this.held && !this.isHandFull && !this.startsOnUi(over)
+  }
+  /** Two fingers or the wheel there bring the view nearer or further. */
+  protected mayZoom(over: Over): boolean {
+    return !this.held && !this.fishing?.ownsTap && !this.isSheetOpen && !this.startsOnUi(over)
+  }
+  /** The wheel turns something of the map's own instead of the view. */
+  protected wheelTurns(_dy: number): boolean {
+    return false
+  }
+  /** Each finger as it goes down, moves and lifts, beside the taps: for what is painted or drawn by dragging. */
+  protected fingerDown(_pointer: Phaser.Input.Pointer, _over: Over): void {}
+  protected fingerMoved(_pointer: Phaser.Input.Pointer): void {}
+  protected fingerUp(_pointer: Phaser.Input.Pointer): void {}
+  /** A tap on something of the map's own in the world, whatever lies over it; true when it took it. */
+  protected tapShow(_over: Over): boolean {
+    return false
+  }
+  /** A tap beside open bubbles only closes them; a map that hears a second tap on the same spot says false. */
+  protected readonly closesBubblesFirst: boolean = true
+  /** A tap there belongs to what he holds, or to something of the map's, and never to a number of the queue's. */
+  protected hidesNumbers(_tile: Vec2, _over: Over): boolean {
+    return false
+  }
+  /** A number of the queue's was tapped: what he holds goes away. */
+  protected emptyHand(): void {
+    if (this.fishing?.isRodHeld) this.fishing.putRodAway()
+  }
   /** A tap on the ground with nothing open, before anything else hears it; true when it was the map's own. */
   protected tapFirst(_tile: Vec2, _world: Vec2, _over: Over): boolean {
     return false
@@ -346,19 +442,25 @@ export abstract class MapScene extends Phaser.Scene {
   protected nearest(): Interactable | undefined {
     return this.interactions.nearest(this.player.position)
   }
-  /** What a thing's bubbles offer now; undefined for nothing. */
-  protected offer(target: Interactable): Interactable | undefined {
+  /** What a thing's bubbles offer now, picked out at a ground point; undefined for nothing. */
+  protected offer(target: Interactable, _at: Vec2): Interactable | undefined {
     return target
   }
   protected extrasOf(_target: Interactable): ActionExtras {
     return {}
   }
-  protected openBubbles(target: Interactable): void {
+  protected openBubbles(target: Interactable, _at: Vec2): void {
     this.bubbles.show(target, {}, this.extrasOf(target))
   }
   /** A tap beside the open bubbles. */
   protected dismissBubbles(): void {
     this.bubbles.close()
+  }
+  /** A finger went down on a bubble that paints as it drags. */
+  protected pressed(_choice: ChosenAction): void {}
+  /** A choice that is the map's own, with a sound of its own. True when it was one. */
+  protected chooseOwn(_choice: ChosenAction): boolean {
+    return false
   }
   /** A greyed or locked bubble was tapped. */
   protected refuse(_choice: ChosenAction): void {}
@@ -405,6 +507,7 @@ export abstract class MapScene extends Phaser.Scene {
     this.fishing = undefined
     this.reset(data)
     this.loading = new MapLoading(this, data.splash)
+    this.waitsWith(this.loading)
     void this.connect()
   }
 
@@ -440,7 +543,11 @@ export abstract class MapScene extends Phaser.Scene {
       this.isBuilt = false
     })
     this.build(seat)
-    this.connection = watchMapRoom(this, room, this.toast, () => this.isGoing || room !== this.room, this.comesInAgain)
+    this.connection = watchMapRoom(this, room, this.toast, {
+      leaving: () => this.isGoing || room !== this.room,
+      comesInAgain: this.comesInAgain,
+      startWith: () => this.comeInAgainWith(),
+    })
     loading.built(this.connection)
     await Promise.all([this.player.waitForLook(loading), this.waitsFor(loading)])
     if (!isCurrent()) return
@@ -461,6 +568,8 @@ export abstract class MapScene extends Phaser.Scene {
     this.standTheFarmers(seat)
     this.hangTheScreen(seat.room)
     this.putTheFarmerToPlay(seat.room)
+    this.hearTheHand()
+    this.overlay = new DebugOverlay(this, this.map)
     this.furnish(seat)
     this.queue = new SceneChores(this, {
       things: this.interactions,
@@ -474,8 +583,7 @@ export abstract class MapScene extends Phaser.Scene {
       others: this.remote,
       ...(this.horses && { horses: this.horses }),
     })
-    this.hearTheHand()
-    new DebugOverlay(this, this.map)
+    this.setToWork()
     this.exposeDebug()
     this.isBuilt = true
   }
@@ -492,13 +600,13 @@ export abstract class MapScene extends Phaser.Scene {
     this.audio.load([...MAP_SOUNDS, ...this.ownSounds()])
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
     this.groundLayer = new GroundLayer(this, key, ground, GROUND_TILESET_TEXTURE_KEY, threshold, sideDoor)
-    const { images, shadows } = createPieceLayer(this, map, worldBoundsOf(map))
+    const { images, shadows } = createPieceLayer(this, map, worldBoundsOf(map), this.artFrame())
     this.pieceImages = images
     this.shadows = shadows
     this.effects = new WorkEffects(this)
     this.dress(seat)
     this.lighting = this.makeLighting()
-    this.lighting.addPieceLights(images)
+    this.lighting.addPieceLights(this.litPieces())
     this.air = this.makeAir()
   }
 
@@ -525,7 +633,7 @@ export abstract class MapScene extends Phaser.Scene {
     this.player.groundRise = this.remote.groundRise = this.groundRise()
     onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (at) => {
       this.reporter.corrected(at)
-      this.walker.putBack(at)
+      this.putBack(at)
     })
     this.steps = new FarmerSteps({
       player: this.player,
@@ -541,10 +649,11 @@ export abstract class MapScene extends Phaser.Scene {
   private hangTheScreen(room: Room): void {
     const { store, audio } = this
     const play = (id: string, semitones?: number, gain?: number) => audio.play(id, semitones, gain)
-    const isTaken = () => this.held || !!this.fishing?.ownsTap
+    const isTaken = () => this.blocksPanels
     this.interactions = this.makeInteractions()
     this.bubbles = new ActionBubbles(this, {
       onChoose: (choice) => this.choose(choice),
+      onPress: (choice) => this.pressed(choice),
       onRefuse: (choice) => this.refuse(choice),
       topInset: () => this.hud.bottom,
     })
@@ -560,7 +669,11 @@ export abstract class MapScene extends Phaser.Scene {
     })
     this.hud = new FarmHud(this, store, {
       room,
-      causos: { player: this.player, blocked: () => this.held || this.bag.isOpen || this.isOwnSheetOpen },
+      causos: {
+        player: this.player,
+        blocked: () => this.held || this.bag.isOpen || this.isOwnSheetOpen,
+        indoors: () => this.isInside,
+      },
       panelsBlocked: isTaken,
       playerName: () => ownFarmerName(this.room),
       play,
@@ -570,8 +683,9 @@ export abstract class MapScene extends Phaser.Scene {
       },
       gift: (name) => this.gifts.start(name),
     })
-    this.hud.updateTheftNews(store.now())
-    this.bag = new BagPanel(this, [this.bagView({ ...this.usesEverywhere(), ...this.bagUses() })], play, store, isTaken)
+    this.showThefts()
+    const views = this.bagViews({ ...this.usesEverywhere(), ...this.bagUses() })
+    this.bag = new BagPanel(this, views, play, store, isTaken)
     this.toast = new Toast(this)
     this.voice = new SceneVoice(this, {
       playerId: store.doc.id,
@@ -589,7 +703,7 @@ export abstract class MapScene extends Phaser.Scene {
       loop: true,
       callback: () => {
         this.hud.updateEnergy(store.now())
-        this.hud.updateTheftNews(store.now())
+        this.showThefts()
         this.meals.refresh()
         this.refreshed()
       },
@@ -633,7 +747,7 @@ export abstract class MapScene extends Phaser.Scene {
     const { store, player, audio, bag, hud, toast, interactions, remote: others } = this
     const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
     const walker = new WorldWalker(this, player, this.map.collision, keyboard, () => {
-      this.interrupted()
+      this.interrupted('walk')
       this.fishing?.cancel()
       this.dropWork()
     })
@@ -676,8 +790,9 @@ export abstract class MapScene extends Phaser.Scene {
       audio,
       targets: () => this.queue.targets,
       isFarmerCovered: () => this.isOwnSheetOpen,
+      extras: this.feedbackExtras(),
     })
-    if (this.session && this.map.zones.some((zone) => zone.kind === ZONE_KIND.water))
+    if (this.session && this.hasFishing)
       this.fishing = new MapFishing({
         scene: this,
         room,
@@ -692,8 +807,12 @@ export abstract class MapScene extends Phaser.Scene {
         space: this.feel.space,
         horses: () => this.horses,
         closeSheets: () => this.closeSheets(),
-        dropWork: () => this.dropWork(),
+        dropWork: () => {
+          this.standUp()
+          this.dropWork()
+        },
         buttonsTop: () => this.voice.top,
+        ...this.fishingParts(),
       })
     this.meals = mapMeals({
       scene: this,
@@ -707,7 +826,9 @@ export abstract class MapScene extends Phaser.Scene {
       bag,
       toast,
       ...(this.horses && { horses: this.horses }),
-      isBusy: () => this.held || this.isOwnSheetOpen || this.feel.levelUp.shownLevel !== null,
+      isBusy: () =>
+        this.held || this.eatsUnseen || this.isOwnSheetOpen || this.feel.levelUp.shownLevel !== null,
+      standUp: () => this.standUp(),
       putWorkDown: () => this.works(0, true),
     })
   }
@@ -715,18 +836,17 @@ export abstract class MapScene extends Phaser.Scene {
   // --- The hand -------------------------------------------------------------------------------------------------------------
 
   private hearTheHand(): void {
-    const mayPan = (over: Over) => !this.held && !this.fishing?.ownsTap && !this.isHandFull && !this.startsOnUi(over)
-    const mayZoom = (over: Over) => !this.held && !this.fishing?.ownsTap && !this.isSheetOpen && !this.startsOnUi(over)
     this.pan = new CameraPan(
       this,
-      mayPan,
+      (over) => this.mayPan(over),
       () => {
-        this.interrupted()
+        this.interrupted('pan')
         this.walker.stopFollowing()
         this.bubbles.close()
       },
       this.walker,
-      mayZoom,
+      (over) => this.mayZoom(over),
+      (dy) => this.wheelTurns(dy),
     )
     const onResize = (size: Phaser.Structs.Size) => this.cameras.main.setSize(size.width, size.height)
     this.scale.on(Phaser.Scale.Events.RESIZE, onResize)
@@ -740,13 +860,17 @@ export abstract class MapScene extends Phaser.Scene {
       fishing: () => this.fishing?.spot,
       blocked: () => this.held,
       startsOnUi: (over) => this.startsOnUi(over),
+      onPointerDown: (pointer, over) => this.fingerDown(pointer, over),
       groundOf: (worldX, worldY, over) => this.groundOf(vec2(worldX, worldY), over),
       isFooting: (tile, worldX, worldY) => this.isFooting(tile, vec2(worldX, worldY)),
       onGroundTap: (tile, worldX, worldY, over) => this.tapGround(tile, vec2(worldX, worldY), over),
     })
+    const { POINTER_MOVE, POINTER_UP } = Phaser.Input.Events
+    this.input.on(POINTER_MOVE, (pointer: Phaser.Input.Pointer) => this.fingerMoved(pointer))
+    this.input.on(POINTER_UP, (pointer: Phaser.Input.Pointer) => this.fingerUp(pointer))
   }
 
-  private startsOnUi(over: Over): boolean {
+  protected startsOnUi(over: Over): boolean {
     const { bubbles, hud, bag, gifts, pins, fishing, feel } = this
     const all: readonly (Pick<MapUi, 'owns'> | undefined)[] = [
       bubbles,
@@ -763,18 +887,25 @@ export abstract class MapScene extends Phaser.Scene {
 
   /** The ground point (tiles) a tap is for, or undefined when something else took it or it was a drag. */
   private groundOf(world: Vec2, over: Over): Vec2 | undefined {
-    if (this.held || this.meals.isEating || this.pan.consumedGesture || this.startsOnUi(over)) return undefined
-    this.interrupted()
+    if (this.held || this.meals.isEating || this.pan.consumedGesture) return undefined
+    if (this.tapShow(over) || this.startsOnUi(over)) return undefined
+    this.interrupted('tap')
     if (this.closeTopSheet()) return undefined
     const tile = worldToTile(world.x, world.y, vec2())
     if (this.tapFirst(tile, world, over)) return undefined
-    const numbered = this.queue.taps.numberAt(world.x, world.y, over)
-    if (numbered) {
-      if (this.fishing?.isRodHeld) this.fishing.putRodAway()
-      this.showBubbles(numbered)
-      return undefined
-    }
+    if (this.tapNumber(tile, world, over)) return undefined
     return this.isOffMap(tile) && !doorAt(this.map, tile) ? undefined : tile
+  }
+
+  /** A tap on the number of something that waits picks the thing out and opens its bubbles. */
+  protected tapNumber(tile: Vec2, world: Vec2, over: Over): boolean {
+    // A tap beside open bubbles only closes them, on a number too.
+    if (this.bubbles.isOpen || this.hidesNumbers(tile, over)) return false
+    const numbered = this.queue.taps.numberAt(world.x, world.y, over)
+    if (!numbered) return false
+    this.emptyHand()
+    this.showBubbles(numbered)
+    return true
   }
 
   /** A tap beside whatever is open only closes it; false when nothing is. */
@@ -784,7 +915,7 @@ export abstract class MapScene extends Phaser.Scene {
     if (this.bag.isOpen) this.bag.close()
     else if (sheet) sheet.close?.()
     else if (this.hud.isMenuOpen) this.hud.closeMenu()
-    else if (this.bubbles.isOpen) this.dismissBubbles()
+    else if (this.bubbles.isOpen && this.closesBubblesFirst) this.dismissBubbles()
     else return false
     return true
   }
@@ -795,21 +926,23 @@ export abstract class MapScene extends Phaser.Scene {
     const target = this.targetAt(tile, world, over)
     if (!target) return
     const farmer = this.interactions.ownFarmer?.(world.x, world.y)
-    this.showBubbles(farmer ? { ...target, farmer } : target)
+    this.showBubbles(farmer ? { ...target, farmer } : target, tile)
   }
 
   private openNearest(): void {
     if (this.held || this.meals.isEating || this.fishing?.isRodHeld || this.isHandFull) return
-    this.interrupted()
+    this.interrupted('key')
     const target = this.nearest()
     if (target) this.showBubbles(target)
   }
 
-  protected showBubbles(tapped: Interactable): void {
+  /** Opens the bubbles of a thing picked out at a ground point (tiles). */
+  protected showBubbles(tapped: Interactable, at: Vec2 = tapped.tile): void {
     if (this.held) return
-    const target = this.queue.taps.offered(tapped) ?? this.offer(this.withoutScenery(tapped))
+    const { farmer } = tapped
+    const target = this.queue.taps.offered(tapped) ?? this.offer(this.withoutScenery(tapped), at)
     if (!target || target.actions.length === 0) return
-    this.openBubbles(target)
+    this.openBubbles(farmer ? { ...target, farmer } : target, at)
     this.audio.play(SOUND.bubbles)
   }
 
@@ -820,10 +953,13 @@ export abstract class MapScene extends Phaser.Scene {
   }
 
   private choose(choice: ChosenAction): void {
+    const isReaction = this.reactions.choose(choice)
+    if (!isReaction && this.chooseOwn(choice)) return
     this.audio.play(SOUND.tap)
-    if (this.reactions.choose(choice)) return
+    if (isReaction) return
     this.fishing?.cancel()
     if (this.held || this.chooseFirst(choice) || this.horses?.choose(choice) || this.queue.choose(choice)) return
+    this.standUp()
     this.dropWork()
     if (this.act(choice)) return
     const { action, target, tile } = choice
@@ -871,7 +1007,7 @@ export abstract class MapScene extends Phaser.Scene {
 
   override update(_time: number, deltaMs: number): void {
     if (!this.isBuilt) return
-    if (this.connection?.blocksPlay) return this.whileAway()
+    if (this.isConnectionDown && !this.goesOnWhileAway) return this.whileAway()
     try {
       this.step(deltaMs)
     } catch (error) {
@@ -888,14 +1024,14 @@ export abstract class MapScene extends Phaser.Scene {
     const isStill = held || this.meals.isEating
     this.works(deltaMs, isStill)
     this.queue.update(isStill)
-    if (!fishing?.isActive && !this.isAboard) walker.update(deltaMs, isStill)
-    fishing?.update(deltaMs, this.isSheetOpen)
+    fishing?.update(deltaMs, isStill || this.isSheetOpen)
+    if (!this.isAboard) walker.update(deltaMs, isStill || this.isResting)
     this.pins.update(this.time.now, this.hidesPins)
     if (!this.isCarried && !this.isAboard && !this.horses?.movesFarmer)
       this.reporter.report(player.position, player.facing, player.isMoving)
     this.occlusion.update(deltaMs, player.sprite.x, player.sprite.y)
     this.farmerGhost.update(!this.isAboard && this.occlusion.hidingFarmer)
-    remote.update()
+    this.drawOthers()
     this.horses?.update(deltaMs)
     this.frame(deltaMs)
     fishing?.updateOthers()
@@ -906,6 +1042,7 @@ export abstract class MapScene extends Phaser.Scene {
     this.feet[0] = player.sprite
     remote.appendFeet(this.feet)
     this.ownFeet(this.feet)
+    this.underfoot(deltaMs, this.feet)
     air?.beforeLight(deltaMs, store.now(), lighting.hour.minute, this.feet)
     lighting.update(store.now())
     this.playPlace(lighting.hour.minute, deltaMs)
@@ -917,9 +1054,9 @@ export abstract class MapScene extends Phaser.Scene {
 
   // --- What a map's own things ask of it ----------------------------------------------------------------------------------------
 
-  /** Nothing can be played now: he goes through a door, or a show of the map's own is on. */
+  /** Nothing can be played now: he goes through a door, the connection is down or a show of the map's own is on. */
   protected get held(): boolean {
-    return this.leaving || this.isShowing
+    return this.leaving || this.isConnectionDown || this.isShowing
   }
 
   /** On the way out for good: the room may close. */

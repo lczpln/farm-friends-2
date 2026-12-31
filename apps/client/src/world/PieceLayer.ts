@@ -18,6 +18,9 @@ import type { WorldBounds } from './worldBounds'
 /** What hangs on a piece draws this far over it: right in front, behind whatever stands before the piece. */
 const HUNG_OVER_PIECE = 0.001
 
+/** The atlas frame a piece is drawn with. */
+export type PieceArtFrame = (piece: MapPiece) => string
+
 /**
  * The map's static pieces (house, props, trees) as y-sorted images, and their ground shadows (GroundShadows: one
  * render texture, baked again as the sun moves). Pieces with a loop (PIECE_LOOPS: wind sway) are sprites playing it,
@@ -29,7 +32,7 @@ export function createPieceLayer(
   scene: Phaser.Scene,
   map: GameMap,
   bounds: WorldBounds,
-  artFrameOf: (piece: MapPiece) => string = pieceArtFrame,
+  artFrameOf: PieceArtFrame = pieceArtFrame,
 ): { images: Phaser.GameObjects.Image[]; shadows: GroundShadows } {
   drawInView(scene)
   const shadows = new GroundShadows(scene, bounds)

@@ -43,6 +43,8 @@ export interface OpenAirParts {
   water?: WaterLook
   /** The water of the place's fountain. */
   fountain?: FountainWater
+  /** How far the farmer stands from the farmhouse (tiles), for the rain on its roof. */
+  roofTiles?: () => number
   /** Butterflies, fireflies, leaves, where the place has them. */
   ambient?: AmbientLife
   /** The grass that bends under everybody's feet, where the place has it. */
@@ -56,7 +58,7 @@ export class OpenAir implements MapAir {
   private readonly sounds: WeatherSounds
 
   constructor(private readonly parts: OpenAirParts) {
-    const { scene, sky, audio, lighting, pieces, groundLayer, ambient, water, float } = parts
+    const { scene, sky, audio, lighting, pieces, groundLayer, ambient, water, float, roofTiles } = parts
     this.weather = new Weather({
       scene,
       sky,
@@ -66,7 +68,7 @@ export class OpenAir implements MapAir {
       ...(ambient && { ambient }),
     })
     this.water = PaintedWater.over(scene, groundLayer, lighting, float, water?.kind, water?.extend)
-    this.sounds = new WeatherSounds(scene, audio, sky)
+    this.sounds = new WeatherSounds(scene, audio, sky, roofTiles)
     this.weather.onLightning((distance) => this.sounds.thunder(distance))
     audio.load(WeatherSounds.soundIds())
   }

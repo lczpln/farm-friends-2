@@ -30,8 +30,6 @@ export interface FarmSessionEvents {
   paid: (reis: number) => void
   /** An ovenbird built its nest on the gate at dawn, with the owner playing. */
   nested: () => void
-  /** The server put the farmer back where it last allowed them. */
-  corrected: (position: Vec2) => void
   /** The server applied one of this player's commands: what it did there (a cast's bite, a catch). */
   answered: (command: FarmCommand, outcome: CommandOutcome, seq: number) => void
   /** The server refused one of this player's commands. */
@@ -73,7 +71,6 @@ export interface FarmSession {
   /** Where the farmer stands now, told at once: the room judges what is asked of it next from there. */
   tellPosition(position: Vec2, facing: Facing): void
   on<K extends keyof FarmSessionEvents>(name: K, listener: FarmSessionEvents[K]): void
-  close(): void
 }
 
 /** Listeners by event name, for the sessions. */
@@ -82,7 +79,6 @@ export class SessionEvents {
     cellsChanged: [],
     paid: [],
     nested: [],
-    corrected: [],
     answered: [],
     refused: [],
     resynced: [],

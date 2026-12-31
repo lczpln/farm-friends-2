@@ -1,12 +1,10 @@
-import { FARM_COMMAND, FARM_PIECE, isNearPiece, type GameMap, type MapPiece, type Vec2 } from '@ff2/shared'
+import { FARM_COMMAND, FARM_PIECE, isNearPiece, type GameMap, type MapPiece, } from '@ff2/shared'
 import type { GameAudio } from '../audio/GameAudio'
 import { pieceErrand } from '../chores/Errand'
 import type { FarmerChores } from '../chores/FarmerChores'
 import { SOUND } from '../constants/audio'
 import { TOUCH_FEEDBACK } from '../constants/ui'
 import type { Player } from '../entities/Player'
-import { goFishing } from '../fishing/goFishing'
-import type { FishingSpot } from '../fishing/FishingSpot'
 import type { Interactions } from '../interaction/Interactions'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { BagPanel } from '../ui/BagPanel'
@@ -37,30 +35,15 @@ export interface FarmSiteParts {
   well: Phaser.GameObjects.Image | undefined
   /** Tia Lurdinha's seed crate by the gate; only on one's own farm. */
   seedCrate: SeedCrate | undefined
-  /** The farm's water, including a friend's when visiting. */
-  fishing: FishingSpot | undefined
   /** The Baú beside the house (#410); only on one's own farm. */
   chest: () => FarmChest | undefined
   /** The Baú's next step (#409); only on one's own farm. */
   chestGrowth: () => ChestGrowth | undefined
-  /** Walks the farmer to a ground point (tiles), then calls back. */
-  walkTo: (u: number, v: number, onArrival?: () => void) => void
-  /** Runs what is done on foot at a place (tiles), off the horse first. */
-  onFoot: (place: Vec2, run: () => void) => void
 }
 
-/** The places of the farm the farmer goes to and uses: the pond (casting), the well (the can), the shipping box and the seed crate. */
+/** The places of the farm the farmer goes to and uses: the well (the can), the shipping box and the seed crate. */
 export class FarmSites {
   constructor(private readonly parts: FarmSiteParts) {}
-
-  /** Walks to the bank by the tapped water (tiles) and casts into it. */
-  goFishing(tapped: Vec2): void {
-    const { map, player, chores, fishing, audio, walkTo, onFoot } = this.parts
-    if (!fishing) return
-    // By the water already he casts where he stands, with no walk to call off what he was doing.
-    chores.clear()
-    goFishing({ map, player, fishing, walkTo, onFoot, denied: () => audio.play(SOUND.denied) }, tapped)
-  }
 
   /** "Tirar água": the farmer walks up to the well's nearest side and draws there, after what he was told before. */
   goToWell(): void {

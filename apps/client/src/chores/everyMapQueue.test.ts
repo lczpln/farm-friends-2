@@ -9,6 +9,9 @@ const files = readdirSync(SOURCE, { recursive: true, encoding: 'utf8' })
   .map((path) => ({ path, code: readFileSync(SOURCE + path, 'utf8') }))
 const filesWith = (pattern: RegExp) => files.filter(({ code }) => pattern.test(code)).map(({ path }) => path)
 
+/** Every map's queue is made and driven here, once. */
+const MAP_BASE = 'scenes/base/MapScene.ts'
+
 /** Who may make the farmer play a cycle of work. */
 const MAY_START_WORK = [
   // The queue's own hands: things to clear, marked plots, the powder on a friend's plants.
@@ -40,9 +43,8 @@ describe('every map with things to clear', () => {
     expect(clearings.length).toBeGreaterThan(0)
     expect(filesWith(/implements ChoreClearing\b/)).toEqual(clearings)
     expect(filesWith(/\.addWild\(/)).toEqual(['chores/SceneChores.ts'])
-    const maps = filesWith(/new SceneChores\(/)
-    expect(maps.length).toBeGreaterThan(0)
-    expect(maps.filter((path) => !filesWith(/\bqueue\??\.choose\(/).includes(path))).toEqual([])
-    expect(maps.filter((path) => !filesWith(/\bqueue\??\.pins\.update\(/).includes(path))).toEqual([])
+    expect(filesWith(/new SceneChores\(/)).toEqual([MAP_BASE])
+    expect(filesWith(/\bqueue\.choose\(/)).toContain(MAP_BASE)
+    expect(filesWith(/\bqueue\.pins\.update\(/)).toContain(MAP_BASE)
   })
 })

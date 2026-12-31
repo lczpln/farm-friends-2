@@ -83,6 +83,10 @@ export class ConnectionWatch {
   get state(): ConnectionState {
     return this.covered && this.current === 'up' ? 'recovering' : this.current
   }
+  /** The panel that says the map was opened somewhere else. */
+  get takenOver(): TakenOverPanel {
+    return this.views.takenOver
+  }
   get blocksPlay(): boolean {
     return this.covered || this.current !== 'up'
   }

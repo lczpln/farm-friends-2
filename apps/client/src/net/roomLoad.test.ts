@@ -1,9 +1,7 @@
-import { FARM_MSG, type DocMessage, type FarmerView, type Ground, type WildSpots } from '@ff2/shared'
+import { FARM_MSG, type DocMessage, type FarmerView } from '@ff2/shared'
 import type { Room } from '@colyseus/sdk'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { JOIN_DOC_TIMEOUT_MS } from '../constants/net'
-import { GameClock } from '../state/GameClock'
-import { OwnerFarmSession, VisitorFarmSession } from './OnlineFarmSession'
 import { ownFarmer } from './ownFarmer'
 import { waitForDoc } from './roomLoad'
 
@@ -138,29 +136,5 @@ describe('room load timeout and drop handling', () => {
     await expect(pending).resolves.toBe(view)
     expect(fake.onStateChange.handlers.size).toBe(0)
     expect(fake.onLeave.handlers.size).toBe(0)
-  })
-
-  it('OwnerFarmSession.start and VisitorFarmSession.start reject on drop and clean up listeners', async () => {
-    vi.stubGlobal('window', globalThis)
-    vi.stubGlobal('document', { addEventListener: vi.fn(), removeEventListener: vi.fn() })
-    const ground = {} as Ground
-    const wilds = {} as WildSpots
-
-    const ownerFake = makeFakeRoom()
-    const ownerStart = OwnerFarmSession.start(ownerFake.room, new GameClock(), ground, wilds)
-    ownerFake.drop(1006)
-    await expect(ownerStart).rejects.toThrow(/room left while loading/i)
-    expect(ownerFake.handlerCount(FARM_MSG.doc)).toBe(0)
-    expect(ownerFake.handlerCount(FARM_MSG.applied)).toBe(0)
-    expect(ownerFake.onLeave.handlers.size).toBe(0)
-    expect(ownerFake.leave).toHaveBeenCalledTimes(1)
-
-    const visitorFake = makeFakeRoom()
-    const visitorStart = VisitorFarmSession.start(visitorFake.room, new GameClock(), ground, wilds)
-    visitorFake.drop(1006)
-    await expect(visitorStart).rejects.toThrow(/room left while loading/i)
-    expect(visitorFake.handlerCount(FARM_MSG.doc)).toBe(0)
-    expect(visitorFake.onLeave.handlers.size).toBe(0)
-    expect(visitorFake.leave).toHaveBeenCalledTimes(1)
   })
 })

@@ -16,7 +16,7 @@ import {
   WORKBENCH_FRAME,
   isPointInPolygon,
   isRiverOpen,
-  doorCentre,
+  
   FARM_PIECE,
   SECOND_BICA_ID,
   SECOND_GARDEN_SIGN_ID,
@@ -29,7 +29,7 @@ import {
   worldToTile,
   vec2,
   type GameMap,
-  type MapDoor,
+  
   type PlotView,
   type RepairId,
   type UsePlace,
@@ -39,7 +39,6 @@ import {
 import type { Room } from '@colyseus/sdk'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
-import type { ChoreTaps } from '../chores/ChoreTaps'
 import type { FarmerChores } from '../chores/FarmerChores'
 import { SITE } from './WorkSite'
 import { SOUND } from '../constants/audio'
@@ -73,27 +72,19 @@ import { DoubleTap } from '../interaction/DoubleTap'
 import type { BubbleOption, ChosenAction, Interactable } from '../interaction/Interactable'
 import type { Interactions } from '../interaction/Interactions'
 import type { Cell, SoilPainter } from '../interaction/SoilPainter'
-import { requestTravel } from '../net/requestTravel'
-import type { SceneReactions } from '../reactions/SceneReactions'
 import type { SceneHorses } from '../horses/SceneHorses'
 import type { PorchJar } from '../jar/PorchJar'
 import type { GameFeedback } from '../state/GameFeedback'
 import type { PlayerStore } from '../state/PlayerStore'
-import type { GiftFlow } from '../ui/friends/GiftFlow'
 import type { BagPanel } from '../ui/BagPanel'
 import type { EnergyCostTag } from '../ui/EnergyCostTag'
-import type { FarmerPin } from '../ui/FarmerPin'
 import type { FarmHud } from '../ui/FarmHud'
 import type { ToolChip, ToolLook } from '../ui/hud/ToolChip'
-import type { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
-import type { TakenOverPanel } from '../ui/TakenOverPanel'
 import type { Toast } from '../ui/kit/Toast'
 import { pieceCoversPoint } from '../world/pieceOpacity'
-import { doorOfTarget, fadeToMap } from '../world/travel'
 import type { WorldWalker } from '../world/WorldWalker'
 import type { WorkQueue } from '../work/WorkQueue'
 import type { CropLayer } from './CropLayer'
-import type { DaniloOnFarm } from './DaniloOnFarm'
 import type { GardenGate } from './GardenGate'
 import type { FarmPlots } from './FarmPlots'
 import type { FarmSession } from './FarmSession'
@@ -109,7 +100,6 @@ import { AREA_TOOL_OF } from '../constants/workArea'
 import { isSpent } from './heldSpent'
 import { RECENT_SEEDS } from './RecentSeeds'
 import { onlySeed, plantCount, seedArcPages, seedBubbleOptions } from './seedBag'
-import type { CedinhoTour } from './CedinhoTour'
 import type { FarmMailbox } from './FarmMailbox'
 import { RepairPieces } from './RepairPieces'
 
@@ -127,6 +117,10 @@ const BRIDGE_NAME_LIFT_PX = atDensity(22)
 /** What a tool taken from the Bolsa was chosen on (no bubble opened). */
 const BAG_TARGET = 'bag'
 
+const WORKBENCH_TARGET = `piece:${WORKBENCH_FRAME}`
+/** How high over its foot a tree's trunk still takes the tap for itself. */
+const TRUNK_TAP_PX = atDensity(16)
+
 const PIECE_TARGET_PREFIX = 'piece:'
 
 /** What "Cortar" on a fruit tree turns into: the same axe, blushing, with what is lost under it. */
@@ -140,6 +134,8 @@ function fellsFruitTree({ target, action }: Pick<ChosenAction, 'target' | 'actio
   return action === ACTION.chop && isFruitTreeToFell(target.slice(PIECE_TARGET_PREFIX.length))
 }
 
+type Over = readonly Phaser.GameObjects.GameObject[]
+
 /** The cell a tile point falls in. */
 export const cellOf = (u: number, v: number): Cell => ({ u: Math.floor(u), v: Math.floor(v) })
 
@@ -148,7 +144,7 @@ export interface FarmTouchParts {
   scene: Phaser.Scene
   map: GameMap
   session: FarmSession
-  room: Room | undefined
+  room: Room
   store: PlayerStore
   player: Player
   audio: GameAudio
@@ -162,11 +158,8 @@ export interface FarmTouchParts {
   work: WorkQueue
   walker: WorldWalker
   pan: CameraPan
-  /** What the farmer was told to do, and what taps on it mean. */
+  /** What the farmer was told to do. */
   chores: FarmerChores
-  choreTaps: ChoreTaps
-  /** The queue takes what was chosen when it is its own (`SceneChores.choose`). */
-  chooseChore: (choice: ChosenAction) => boolean
   fishing: FishingSpot | undefined
   /** The rod between casts. */
   rod: RodInHand
@@ -175,16 +168,10 @@ export interface FarmTouchParts {
   chip: ToolChip
   costTag: EnergyCostTag
   hud: FarmHud
+  /** A tap there is for the interface, not for the ground. */
+  startsOnUi: (over: Over) => boolean
   bag: BagPanel
-  /** The gift paper over the Bolsa (#195). */
-  gifts: GiftFlow
-  farmerPin: FarmerPin
-  levelUp: LevelUpCelebration
-  takenOver: TakenOverPanel
   toast: Toast
-  danilo: () => DaniloOnFarm | undefined
-  /** Tio Cedinho's tour box and its Pular button (#137). */
-  tour: () => CedinhoTour | undefined
   /** The garden gate's sign and its show (#139). */
   gardenGate: (pieceId?: number) => GardenGate | undefined
   /** The Baú's next step, paid beside it (#409). */
@@ -203,9 +190,9 @@ export interface FarmTouchParts {
   luckErrands: LuckErrands | undefined
   /** The work area of the hoe and the can (#401): its pick and its outline. */
   area: () => AreaControl | undefined
-  /** Keep name-sheet taps out of the farm after a save or close. */
-  dogNameOwns: (o: Phaser.GameObjects.GameObject) => boolean
   nameDog: () => void
+  /** Opens the bubbles of something, as a tap on it does on any map. */
+  showBubbles: (target: Interactable) => void
   monjolo: () => Monjolo | undefined
   nursery: () => Nursery | undefined
   oven: () => Oven | undefined
@@ -215,21 +202,17 @@ export interface FarmTouchParts {
   move: (pieceId: number) => void
   storeDecoration: (pieceId: number) => void
   decorate: (id: number) => void
-  finishLookout: () => boolean
   /** The world cannot be played now, e.g. while editing or reconnecting. */
   playBlocked: () => boolean
-  /** Walks the farmer to a ground point (tiles), then calls back. A walk order drops pending work. */
-  walkTo: (u: number, v: number, onArrival?: () => void) => boolean
   /** Walks the farmer to the nearest place beside something, then uses it. */
   walkBeside: (place: UsePlace, use: () => void) => boolean
   /** The horses in the yard, and the player's own ride (#888). */
   horses: SceneHorses
-  reactions: SceneReactions
 }
 
 /**
- * What a touch (or E/Space) does on the farm: taps open bubbles, a chosen bubble walks, clears, fishes, draws water,
- * opens the box or holds a tool that paints cells as the finger drags.
+ * What a touch does with the farm's own things, beside what `scenes/base/MapScene` does with one on every map: a tool
+ * that paints cells as the finger drags, two taps on a ripe plot, and what the farm's bubbles offer and do.
  */
 export class FarmTouch {
   /** The last action chosen in the bubbles (scripted checks). */
@@ -245,180 +228,101 @@ export class FarmTouch {
 
   constructor(private readonly parts: FarmTouchParts) {}
 
-  /** The pan starts on empty ground only: not on a bubble, the HUD, a panel or Danilo's note. */
-  startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
-    const p = this.parts
-    // A tab or row can destroy its own hit target before this pointer-up reaches the scene.
-    if (p.mailbox()?.isOpen) return true
-    return over.some(
-      (o) =>
-        p.dogNameOwns(o) ||
-        p.bench()?.owns(o) ||
-        p.bubbles.owns(o) ||
-        p.chip.owns(o) ||
-        p.hud.owns(o) ||
-        p.bag.owns(o) ||
-        p.gifts.owns(o) ||
-        p.farmerPin.owns(o) ||
-        p.thefts()?.chase.owns(o) ||
-        p.levelUp.owns(o) ||
-        p.takenOver.owns(o) ||
-        (p.danilo()?.owns(o) ?? false) ||
-        (p.area()?.owns(o) ?? false) ||
-        (p.tour()?.owns(o) ?? false) ||
-        (p.fishing?.lesson?.owns(o) ?? false) ||
-        p.gardenGate()?.owns(o) ||
-        p.gardenGate(SECOND_GARDEN_SIGN_ID)?.owns(o) ||
-        (p.mailbox()?.owns(o) ?? false),
-    )
+  /** Whether a tap there is off the beds of the greenhouse he is in, where what he holds never works. */
+  isOffBeds(tile: Vec2): boolean {
+    const inside = this.parts.interior?.estufa
+    if (!inside || !this.parts.painter.isHolding) return false
+    return !inside.map.zones.some((zone) => isPointInPolygon(tile.x / inside.scale, tile.y / inside.scale, zone.area))
+  }
+
+  /** Whether the tool in hand works the cell there: the tap is the tool's then. */
+  worksAt(tile: Vec2): boolean {
+    const { painter, workFlow } = this.parts
+    return painter.isHolding && !!painter.action && workFlow.worksCell(this.cellAt(tile), painter.action)
+  }
+
+  /** The cell of the garden, or of the greenhouse he is in, under a ground point. */
+  private cellAt({ x, y }: Vec2): Cell {
+    const scale = this.parts.interior?.estufa?.scale ?? 1
+    return cellOf(x / scale, y / scale)
   }
 
   /**
-   * The ground point (tiles) a tap is for, or undefined when something else took it: a tap on a bubble or the HUD is
-   * theirs, and a drag that panned is not a tap.
+   * A tap on the farm's own things: the tool in hand marks the cell, a second tap on a ripe plot harvests it, and what is
+   * ready is taken at once. False when it is a tap as on any map, which opens the bubbles of what is there.
    */
-  groundOf(worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): Vec2 | undefined {
-    const p = this.parts
-    if (!p.pan.consumedGesture && !p.playBlocked() && p.thefts()?.chase.tap(over)) {
-      p.bubbles.close()
-      return undefined
-    }
-    if (p.pan.consumedGesture || this.startsOnUi(over)) return undefined
-    p.thefts()?.chase.cancel()
-    if (p.finishLookout()) return undefined
-    if (p.playBlocked()) return undefined
-    // A tap beside the open fan of work areas only closes it (#401).
-    if (p.area()?.fanOpen) {
-      p.area()!.closeFan()
-      return undefined
-    }
-    if (p.bag.isOpen) {
-      p.bag.close()
-      return undefined
-    }
-    if (p.hud.isMenuOpen) {
-      p.hud.closeMenu()
-      return undefined
-    }
-    const tile = worldToTile(worldX, worldY, this.scratch)
-    const inside = p.interior?.estufa
-    if (
-      inside &&
-      p.painter.isHolding &&
-      !inside.map.zones.some((zone) => isPointInPolygon(tile.x / inside.scale, tile.y / inside.scale, zone.area))
-    ) {
-      this.putToolAway()
-      return undefined
-    }
-    // In a building every tap is the room's, so the numbers over what is there come first.
-    const isInside = p.interior?.inside ?? false
-    if (isInside && this.tapNumber(worldX, worldY, tile, over)) return undefined
-    if (!p.jar()?.isUnder(over) && p.interior?.tap(tile, worldX, worldY)) return undefined
-    const estufa = p.interior?.estufa
-    if (estufa) {
-      tile.x /= estufa.scale
-      tile.y /= estufa.scale
-    }
-    // With the fence in hand the finger lays it; its lines were drawn from the moment it went down.
-    if (this.laysFence) return undefined
-    if (!isInside && this.tapNumber(worldX, worldY, tile, over)) return undefined
-    return tile
-  }
-
-  /**
-   * A tap on the ground with no rod in hand (`fishing/fishingTaps`). It never walks by itself: it opens bubbles where it
-   * landed, "walk" first (Lucas, 2026-12-05). Two taps on a ripe plot harvest it.
-   */
-  onGroundTap(tile: Vec2, worldX: number, worldY: number, over: readonly Phaser.GameObjects.GameObject[]): void {
+  tap(tile: Vec2, { x: worldX, y: worldY }: Vec2, over: Over): boolean {
     const p = this.parts
     const estufa = p.interior?.estufa
-    const cell = cellOf(tile.x, tile.y)
+    const cell = this.cellAt(tile)
     const painted = p.painter.tap(cell)
     if (painted === 'putDown') this.putToolAway()
-    if (painted !== 'none') return
-    const double = this.doubleTap.tap(cell, p.scene.time.now)
+    if (painted !== 'none') return true
+    if (this.doubleTap.tap(cell, p.scene.time.now) && this.tapTwice(tile, cell, over)) return true
+    // A tap beside open bubbles only closes them (Lucas, 2026-12-10): the next tap opens new ones.
+    if (p.bubbles.isOpen) {
+      if (!p.bubbles.isTurning && !p.bubbles.isAsking) p.bubbles.close()
+      return true
+    }
+    if (estufa) {
+      const farmer = p.interactions.ownFarmer?.(worldX, worldY)
+      p.showBubbles({ ...this.plotAt(cell), ...(farmer && { farmer }) })
+      return true
+    }
+    return !!p.jar()?.tap(over) || this.tapReady(worldX, worldY)
+  }
+
+  /** The second tap on the same spot: the machine that is ready, or the harvest. */
+  private tapTwice(tile: Vec2, cell: Cell, over: Over): boolean {
+    const p = this.parts
     const bench = p.bench()
     if (
-      double &&
       bench?.ready &&
-      this.lastTapped?.target === 'piece:' + WORKBENCH_FRAME &&
+      this.lastTapped?.target === WORKBENCH_TARGET &&
       p.interactions.at(tile, over)?.target === this.lastTapped.target
     ) {
       p.bubbles.close()
       this.walkToUse(this.lastTapped, () => bench.collect())
-      return
+      return true
     }
-    if (double && p.plots?.isRipe(cell.u, cell.v)) {
-      p.bubbles.close()
-      p.workFlow.markCell(cell, ACTION.harvest)
-      return
-    }
-    // A tap beside open bubbles only closes them (Lucas, 2026-12-10): the next tap opens new ones.
-    if (p.bubbles.isOpen) {
-      if (!p.bubbles.isTurning && !p.bubbles.isAsking) p.bubbles.close()
-      return
-    }
-    if (estufa) {
-      this.openBubbles({ ...this.plotAt(cell), farmer: p.interactions.ownFarmer?.(worldX, worldY) }, cell)
-      return
-    }
-    if (p.jar()?.tap(over)) return
-    const nursery = p.nursery()
-    if (nursery?.isReadyAt(worldX, worldY)) {
-      const target = p.interactions.onPiece(nursery.pieceId)
-      if (target)
-        this.walkToUse(target, () => {
-          if (p.store.doc.nursery) nursery.use()
-        })
-      return
-    }
-    const oven = p.oven()
-    if (oven?.isReadyAt(worldX, worldY)) {
-      const target = p.interactions.onPiece(oven.pieceId)
-      if (target)
-        this.walkToUse(target, () => {
-          oven.takeReady()
-        })
-      return
-    }
-    let target = p.interactions.at(tile, over)
-    // Only the opaque pixels of a sign under a tree crown take the tap. The trunk still offers the axe.
-    if (target?.actions.includes(ACTION.chop) && target.pieceId !== undefined) {
-      const tree = p.interactions.imageOf(target.pieceId)
-      if (tree && worldY < tree.y - atDensity(16)) {
-        for (const gate of [p.gardenGate(), p.gardenGate(SECOND_GARDEN_SIGN_ID)]) {
-          if (gate?.fence.sign.visible && pieceCoversPoint(gate.fence.sign, worldX, worldY)) {
-            target = p.interactions.onPiece(gate.fence.signPiece.id) ?? target
-            break
-          }
-        }
-      }
-    }
-    if (target) this.openBubbles(target, cell)
-  }
-
-  /** A tap on the number of something that waits picks the thing out and opens its bubbles (Lucas 2026-12-25). */
-  private tapNumber(x: number, y: number, tile: Vec2, over: readonly Phaser.GameObjects.GameObject[]): boolean {
-    const p = this.parts
-    // A tap beside open bubbles only closes them, on a number too.
-    if (!p.chores.isBusy || p.bubbles.isOpen || p.jar()?.isUnder(over)) return false
-    const { action, isHolding } = p.painter
-    // In the field the tap belongs to the tool in hand.
-    if (isHolding && action && p.workFlow.worksCell(cellOf(tile.x, tile.y), action)) return false
-    const numbered = p.choreTaps.numberAt(x, y, over)
-    if (!numbered) return false
-    if (isHolding || p.rod.isHeld) this.putToolAway()
-    this.openBubbles(numbered, cellOf(numbered.tile.x, numbered.tile.y))
+    if (!p.plots?.isRipe(cell.u, cell.v)) return false
+    p.bubbles.close()
+    p.workFlow.markCell(cell, ACTION.harvest)
     return true
   }
 
-  /** E or Space: a beat of the fight while fishing, else the bubbles of the nearest thing. */
-  onActionKey(): void {
+  /** What the nursery or the oven holds ready, under its balloon, is fetched with no bubbles. */
+  private tapReady(worldX: number, worldY: number): boolean {
     const p = this.parts
-    if (p.playBlocked()) return
-    if (p.fishing?.ownsTap) p.fishing.tap()
-    else if (p.interior?.inside) p.interior.showDoor()
-    else if (!p.rod.isHeld) this.openNearest()
+    const nursery = p.nursery()
+    if (nursery?.isReadyAt(worldX, worldY)) {
+      this.fetch(nursery.pieceId, () => {
+        if (p.store.doc.nursery) nursery.use()
+      })
+      return true
+    }
+    const oven = p.oven()
+    if (!oven?.isReadyAt(worldX, worldY)) return false
+    this.fetch(oven.pieceId, () => oven.takeReady())
+    return true
+  }
+
+  private fetch(pieceId: number, use: () => void): void {
+    const target = this.parts.interactions.onPiece(pieceId)
+    if (target) this.walkToUse(target, use)
+  }
+
+  /** What a tap is on. Only the opaque pixels of a sign under a tree crown take it; the trunk still offers the axe. */
+  targetAt(tile: Vec2, { x, y }: Vec2, over: Over): Interactable | undefined {
+    const p = this.parts
+    const target = p.interactions.at(tile, over)
+    if (!target?.actions.includes(ACTION.chop) || target.pieceId === undefined) return target
+    const tree = p.interactions.imageOf(target.pieceId)
+    if (!tree || y >= tree.y - TRUNK_TAP_PX) return target
+    for (const gate of [p.gardenGate(), p.gardenGate(SECOND_GARDEN_SIGN_ID)])
+      if (gate?.fence.sign.visible && pieceCoversPoint(gate.fence.sign, x, y))
+        return p.interactions.onPiece(gate.fence.signPiece.id) ?? target
+    return target
   }
 
   /**
@@ -433,16 +337,16 @@ export class FarmTouch {
     if (this.laysFence) {
       // A second finger moves the view: the line under the first one is given up.
       if (p.pan.consumedGesture) p.fence()?.laying.cancel()
-      else if (!p.playBlocked() && !p.bag.isOpen && !p.hud.isMenuOpen && !this.startsOnUi(over))
+      else if (!p.playBlocked() && !p.bag.isOpen && !p.hud.isMenuOpen && !p.startsOnUi(over))
         p.fence()?.laying.down(pointer)
       return
     }
-    if (this.feeding && p.interior && !p.playBlocked() && !this.startsOnUi(over)) {
+    if (this.feeding && p.interior && !p.playBlocked() && !p.startsOnUi(over)) {
       const point = pointer.positionToCamera(p.scene.cameras.main) as Phaser.Math.Vector2
       p.interior.coop.drag(point.x, point.y, p.interior.roomScale)
       return
     }
-    if (p.playBlocked() || !p.painter.isHolding || this.startsOnUi(over)) return
+    if (p.playBlocked() || !p.painter.isHolding || p.startsOnUi(over)) return
     p.area()?.showAt(pointer)
   }
 
@@ -533,14 +437,16 @@ export class FarmTouch {
     }
   }
 
-  /** A bubble was chosen. */
-  onAction(choice: ChosenAction): void {
+  /**
+   * A choice with a sound or a tool of its own: what stands in a building, a tool to paint with, a decoration, the fence,
+   * the bed, a door, the dog. False when it is a choice as on any map.
+   */
+  chooseOwn(choice: ChosenAction): boolean {
     const p = this.parts
     const { interior } = p
-    if (p.reactions.choose(choice)) return p.audio.play(SOUND.tap)
     if (interior?.press.choose(choice) || interior?.coop.choose(choice) || interior?.stove.choose(choice)) {
       this.lastAction = undefined
-      return
+      return true
     }
     this.lastAction = choice
     if (this.isPaint(choice)) {
@@ -548,90 +454,106 @@ export class FarmTouch {
       p.painter.release()
       p.audio.play(p.painter.isHolding ? SOUND.toolTaken : SOUND.tap)
       if (p.painter.isHolding) p.chip.show(this.toolLook(choice))
-      return
+      return true
     }
     this.putToolDown()
-    if (p.horses.choose(choice)) return p.audio.play(SOUND.tap)
-    const { pieceId } = choice
-    if (choice.action === ACTION.decorate && pieceId !== undefined)
-      return p.horses.onFoot(choice.tile, () => p.decorate(pieceId))
-    if (choice.action === ACTION.storeDecoration && choice.pieceId !== undefined)
-      return p.storeDecoration(choice.pieceId)
-    if (
-      (choice.action === ACTION.storeFence || choice.action === ACTION.storeFenceLine) &&
-      choice.pieceId !== undefined
-    )
-      return p.fence()?.store(choice.pieceId, choice.action === ACTION.storeFenceLine)
-    if (choice.action === ACTION.sleep || choice.action === ACTION.wake)
-      return p.interior?.rest(choice.action === ACTION.sleep)
-    if (choice.action === ACTION.enter || choice.action === ACTION.knock) {
+    const { action, pieceId, tile } = choice
+    if (action === ACTION.sleep || action === ACTION.wake) p.interior?.rest(action === ACTION.sleep)
+    else if (action === ACTION.enter || action === ACTION.knock) {
       // Standing at the door already he goes through with no walk, which would have dropped what he was told.
       p.chores.clear()
-      return p.horses.onFoot(choice.tile, () => p.interior?.walkThrough())
+      p.horses.onFoot(tile, () => p.interior?.walkThrough())
+    } else if (action === ACTION.petDog || action === ACTION.nameDog) this.goToDog(choice)
+    else if (pieceId === undefined) return false
+    else if (action === ACTION.decorate) p.horses.onFoot(tile, () => p.decorate(pieceId))
+    else if (action === ACTION.storeDecoration) p.storeDecoration(pieceId)
+    else if (action === ACTION.storeFence || action === ACTION.storeFenceLine)
+      p.fence()?.store(pieceId, action === ACTION.storeFenceLine)
+    else if (action === ACTION.move) p.move(pieceId)
+    else return false
+    return true
+  }
+
+  private goToDog({ action, pieceId }: ChosenAction): void {
+    const p = this.parts
+    if (!this.canNameDog()) return
+    const piece = p.map.pieces.find((candidate) => candidate.id === pieceId)
+    const dog = piece && guardDogBy(p.store.doc, piece)
+    if (!dog) return
+    const { position } = dog
+    const use = action === ACTION.nameDog ? p.nameDog : () => p.thefts()?.petDog(p.player)
+    // Face the dog's muzzle from the side, leaving him visible. A moved house may have that spot blocked.
+    const spot = vec2(position.x + 0.75, position.y)
+    const isFree = !p.map.collision.isSquareBlocked(spot.x, spot.y, FOOTPRINT_HALF_SIZE_TILES)
+    const beside = { position, gap: 0.8, reach: 1.25 }
+    p.horses.onFoot(beside, () => {
+      if (isFree && p.walkBeside({ position, spot }, use)) return
+      if (!p.walkBeside(beside, use)) p.audio.play(SOUND.denied)
+    })
+  }
+
+  /** What a chosen bubble does with the farm's things, each dropping what he was told only as he sets off. */
+  chooseFirst(choice: ChosenAction): boolean {
+    const p = this.parts
+    const { action, pieceId, tile } = choice
+    if (fellsFruitTree(choice) && !choice.confirmed && pieceId !== undefined) {
+      this.askToFell(pieceId)
+      return true
     }
-    if (choice.action === ACTION.petDog || choice.action === ACTION.nameDog) {
-      if (!this.canNameDog()) return
-      const piece = p.map.pieces.find((candidate) => candidate.id === choice.pieceId)
-      const dog = piece && guardDogBy(p.store.doc, piece)
-      if (!dog) return
-      const { position } = dog
-      const use = choice.action === ACTION.nameDog ? p.nameDog : () => p.thefts()?.petDog(p.player)
-      // Face the dog's muzzle from the side, leaving him visible. A moved house may have that spot blocked.
-      const spot = vec2(position.x + 0.75, position.y)
-      const isFree = !p.map.collision.isSquareBlocked(spot.x, spot.y, FOOTPRINT_HALF_SIZE_TILES)
-      const beside = { position, gap: 0.8, reach: 1.25 }
-      return p.horses.onFoot(beside, () => {
-        if (isFree && p.walkBeside({ position, spot }, use)) return
-        if (!p.walkBeside(beside, use)) p.audio.play(SOUND.denied)
-      })
+    const use = this.useOf(choice)
+    if (use) this.walkToUse(choice, use)
+    else if (action === ACTION.workbench) this.lookAtBench(choice)
+    else if (action === ACTION.plant) this.openSeedArc()
+    else if (action === ACTION.moreSeeds) this.turnSeedArc()
+    else if (action === ACTION.drawWater) p.sites.goToWell()
+    else if (action === ACTION.growGarden) p.gardenGate(pieceId)?.choose()
+    else if (action === ACTION.steal) p.theftErrands?.tell(this.plantLoot(cellOf(tile.x, tile.y)))
+    else if (action === ACTION.wishLuck) p.luckErrands?.tell(this.luckyPlant(cellOf(tile.x, tile.y)))
+    else if (action === ACTION.repairInfo) this.lookAtRepair(choice)
+    else return false
+    return true
+  }
+
+  /** What he does beside the thing he walks up to. */
+  private useOf({ action }: ChosenAction): (() => void) | undefined {
+    const p = this.parts
+    const uses: Partial<Record<ActionId, () => void>> = {
+      [ACTION.takeMachine]: () => p.bench()?.collect(),
+      [ACTION.ship]: () => p.sites.openShippingBox(),
+      [ACTION.crateBuy]: () => p.sites.openSeedCrate(),
+      [ACTION.openGift]: () => p.mailbox()?.openNext(),
+      [ACTION.readLetter]: () => p.mailbox()?.readSingle(),
+      [ACTION.letters]: () => p.mailbox()?.showList(),
+      [ACTION.chest]: () => p.sites.openChest(),
+      [ACTION.growChest]: () => p.sites.growChest(),
+      [ACTION.takeDishes]: () => p.oven()?.takeReady(),
     }
-    if (choice.action === ACTION.move && choice.pieceId !== undefined) return p.move(choice.pieceId)
-    p.audio.play(SOUND.tap)
+    return uses[action]
+  }
+
+  private lookAtBench(choice: ChosenAction): void {
+    const p = this.parts
     const bench = p.bench()
-    if (bench && choice.action === ACTION.takeMachine) this.walkToUse(choice, () => bench.collect())
-    else if (bench && choice.action === ACTION.workbench && this.lastTapped) {
+    const target = this.lastTapped
+    if (!bench || !target) return
+    if (choice.machine) bench.inspect(choice.machine)
+    else if (bench.countdown) p.toast.show(bench.countdown, DURATION_ICON)
+    else this.walkToUse(choice, () => bench.showRecipes(target, p.bubbles))
+  }
+
+  private lookAtRepair(choice: ChosenAction): void {
+    const p = this.parts
+    const repair = RepairPieces.repairOfTarget(choice.target)
+    const mill = p.monjolo()
+    const oven = p.oven()
+    const nursery = p.nursery()
+    if (repair === REPAIR_ID.viveiro && nursery?.usable) this.walkToUse(choice, () => nursery.use())
+    else if (repair === REPAIR_ID.forno && oven?.usable) this.walkToUse(choice, () => oven.open())
+    else if (repair === REPAIR_ID.monjolo && mill?.usable && this.lastTapped) {
       const target = this.lastTapped
-      if (choice.machine) bench.inspect(choice.machine)
-      else if (bench.countdown) p.toast.show(bench.countdown, DURATION_ICON)
-      else this.walkToUse(choice, () => bench.showRecipes(target, p.bubbles))
-    } else if (choice.action === ACTION.plant) this.openSeedArc()
-    else if (choice.action === ACTION.moreSeeds) this.turnSeedArc()
-    else if (choice.action === ACTION.walk) p.walkTo(choice.tile.x, choice.tile.y)
-    else if (choice.pieceId !== undefined && fellsFruitTree(choice) && !choice.confirmed) this.askToFell(choice.pieceId)
-    else if (p.chooseChore(choice)) return
-    else if (choice.action === ACTION.drawWater) {
-      p.sites.goToWell()
-    } else if (choice.action === ACTION.ship) this.walkToUse(choice, () => p.sites.openShippingBox())
-    else if (choice.action === ACTION.crateBuy) {
-      this.walkToUse(choice, () => p.sites.openSeedCrate())
-    } else if (choice.action === ACTION.fish) p.sites.goFishing(choice.tile)
-    else if (choice.action === ACTION.travel || choice.action === ACTION.goHome)
-      this.goThrough(doorOfTarget(p.map, choice.target))
-    else if (choice.action === ACTION.growGarden) p.gardenGate(choice.pieceId)?.choose()
-    else if (choice.action === ACTION.openGift) this.walkToUse(choice, () => p.mailbox()?.openNext())
-    else if (choice.action === ACTION.readLetter) {
-      this.walkToUse(choice, () => p.mailbox()?.readSingle())
-    } else if (choice.action === ACTION.letters) this.walkToUse(choice, () => p.mailbox()?.showList())
-    else if (choice.action === ACTION.chest) this.walkToUse(choice, () => p.sites.openChest())
-    else if (choice.action === ACTION.growChest) this.walkToUse(choice, () => p.sites.growChest())
-    else if (choice.action === ACTION.steal) p.theftErrands?.tell(this.plantLoot(cellOf(choice.tile.x, choice.tile.y)))
-    else if (choice.action === ACTION.wishLuck)
-      p.luckErrands?.tell(this.luckyPlant(cellOf(choice.tile.x, choice.tile.y)))
-    else if (choice.action === ACTION.takeDishes) this.walkToUse(choice, () => p.oven()?.takeReady())
-    else if (choice.action === ACTION.repairInfo) {
-      const repair = RepairPieces.repairOfTarget(choice.target)
-      const mill = p.monjolo()
-      const oven = p.oven()
-      const nursery = p.nursery()
-      if (repair === REPAIR_ID.viveiro && nursery?.usable) this.walkToUse(choice, () => nursery.use())
-      else if (repair === REPAIR_ID.forno && oven?.usable) {
-        this.walkToUse(choice, () => oven.open())
-      } else if (repair === REPAIR_ID.monjolo && mill?.usable && this.lastTapped) {
-        const target = this.lastTapped
-        this.walkToUse(choice, () => mill.use(target, p.bubbles, choice.cornQuality))
-      } else if (repair) p.repairs()?.open(repair, choice.pieceId)
-      else p.repairs()?.site?.chooseBuild(choice.pieceId)
-    }
+      this.walkToUse(choice, () => mill.use(target, p.bubbles, choice.cornQuality))
+    } else if (repair) p.repairs()?.open(repair, choice.pieceId)
+    else p.repairs()?.site?.chooseBuild(choice.pieceId)
   }
 
   /**
@@ -759,16 +681,8 @@ export class FarmTouch {
     p.costTag.hide()
   }
 
-  private openNearest(): void {
-    const p = this.parts
-    const target = p.interactions.nearest(p.player.position)
-    if (target) this.openBubbles(target, cellOf(target.tile.x, target.tile.y))
-  }
-
-  private openBubbles(target: Interactable, cell: Cell): void {
-    // Keyboard proximity and pointer taps must use the same private-door action and outline.
-    if (target.actions.includes(ACTION.enter) && this.parts.interior) return this.parts.interior.showDoor()
-    const visible = { ...this.shownTarget(target, cell), farmer: target.farmer }
+  /** Opens the bubbles of what was picked out at a cell. */
+  open(visible: Interactable, cell: Cell): void {
     // Move only this presentation. The original anchor remains available for a second tap.
     const repair = RepairPieces.repairOfTarget(visible.target)
     const shown = repair ? { ...visible, anchor: this.repairAnchor(repair, visible.anchor, cell) } : visible
@@ -792,7 +706,6 @@ export class FarmTouch {
         : shown
     this.lastTapped = selection
     this.parts.bubbles.show(selection, this.actionCounts(shown), this.actionExtras(shown))
-    this.parts.audio.play(SOUND.bubbles)
     if (shown.target === GARDEN_SIGN_TARGET) this.parts.gardenGate(shown.pieceId)?.tapped()
   }
 
@@ -800,9 +713,7 @@ export class FarmTouch {
    * Filters a target's bubbles to what fits its cell (visitors walk, and take from a friend's ripe plot; plots only
    * offer actions that fit).
    */
-  private shownTarget(tapped: Interactable, cell: Cell): Interactable {
-    const chore = this.parts.choreTaps.offered(tapped)
-    if (chore) return chore
+  offer(tapped: Interactable, cell: Cell): Interactable {
     const target = this.settledTarget(this.bridgeTarget(tapped))
     if (this.parts.repairs()?.site?.buildCaption(target.pieceId)) return { ...target, actions: [ACTION.repairInfo] }
     const repair = RepairPieces.repairOfTarget(target.target)
@@ -842,7 +753,7 @@ export class FarmTouch {
     if (target.actions.includes(ACTION.growChest) && !this.parts.chestGrowth()?.bubble())
       return { ...target, actions: target.actions.filter((action) => action !== ACTION.growChest) }
     const bench = this.parts.bench()
-    if (bench && target.target === 'piece:' + WORKBENCH_FRAME)
+    if (bench && target.target === WORKBENCH_TARGET)
       return {
         ...target,
         anchor: vec2(target.anchor.x, target.anchor.y - SITE.bubbleLift - (bench.countdown ? 14 : 0)),
@@ -1117,28 +1028,6 @@ export class FarmTouch {
     if (index < 0) return
     bubbles.morph(index, FELL_FRUIT_TREE_BUBBLES, 'arc')
     audio.play(SOUND.bubbles)
-  }
-
-  /**
-   * The gate: the farmer walks into it, the room lets them through (server's call) and the next map opens: the village,
-   * or for a visitor their own farm (#168).
-   */
-  private goThrough(door: MapDoor | undefined): void {
-    const p = this.parts
-    const room = p.room
-    if (!door || !room) return
-    const centre = doorCentre(door)
-    p.horses.passDoor(door, () =>
-      p.walkTo(centre.x, centre.y, () => {
-        // The room judges where the farmer stands: report the stop before asking.
-        p.session.reportPosition(p.player.position, p.player.facing, false)
-        void requestTravel(room, door.name).then((mapId) => {
-          if (!p.scene.scene.isActive()) return
-          if (mapId) fadeToMap(p.scene, mapId)
-          else p.audio.play(SOUND.denied)
-        })
-      }),
-    )
   }
 
   /** The chip for the tool in hand: the can and its water, a seed and how many are left, or the hoe. */

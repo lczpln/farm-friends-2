@@ -1,10 +1,8 @@
 import {
-  FARM_MSG,
   isVisitorCommand,
   RIVER_SPOT,
   type SpotId,
   type CommandOutcome,
-  type CorrectMessage,
   type DocMessage,
   type Facing,
   type Ground,
@@ -17,7 +15,6 @@ import { SessionEvents, type FarmSession, type FarmSessionEvents, type SessionOu
 import type { GameClock } from '../state/GameClock'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { ClockSync } from './ClockSync'
-import { onRoomMessage } from './onRoomMessage'
 import type { PositionReporter } from './PositionReporter'
 import { PredictedPlay } from './PredictedPlay'
 
@@ -36,7 +33,7 @@ export class RiverSession implements FarmSession {
   private readonly events = new SessionEvents()
 
   constructor(
-    private readonly room: Room,
+    room: Room,
     clock: GameClock,
     sync: ClockSync,
     private readonly reporter: PositionReporter,
@@ -49,7 +46,6 @@ export class RiverSession implements FarmSession {
       drawsGround: false,
       spot: fishingSpot,
     })
-    onRoomMessage<CorrectMessage>(room, FARM_MSG.correct, (message) => this.events.emit('corrected', message))
   }
 
   get store(): PlayerStore {
@@ -83,9 +79,5 @@ export class RiverSession implements FarmSession {
 
   on<K extends keyof FarmSessionEvents>(name: K, listener: FarmSessionEvents[K]): void {
     this.events.on(name, listener)
-  }
-
-  close(): void {
-    void this.room.leave()
   }
 }
