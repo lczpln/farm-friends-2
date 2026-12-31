@@ -502,6 +502,8 @@ export class RiverScene extends Phaser.Scene {
     }
     this.walker.snapCamera()
     const walker = this.walker
+    // The map's own collision opens over the stones with the tide (TidalPath); a horse stays on the banks.
+    const banks = this.map.collision
     this.horses =
       this.place === 'rio'
         ? new SceneHorses(this, {
@@ -512,7 +514,7 @@ export class RiverScene extends Phaser.Scene {
             walker,
             interactions: this.interactions,
             terrain: ground,
-            ground: () => ({ grid: this.map.collision }),
+            ground: () => ({ grid: banks }),
             report: () => this.reportPosition(),
             audio: this.audio,
             bag: this.bag,

@@ -220,7 +220,7 @@ export abstract class RiverRoom extends MapRoom<InstanceType<typeof RiverRoomSta
     return this.front.grid
   }
 
-  /** A horse waits on dry ground only: the stones of the crossing go under with the tide. */
+  /** A horse stays on the banks, whatever the tide: the stones of the crossing are for feet only. */
   protected override horseGround(): HorseGround {
     return { grid: this.map.collision }
   }

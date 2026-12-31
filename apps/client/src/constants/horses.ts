@@ -183,6 +183,9 @@ export const RIDE_UP = {
   lookEvery: 0.25,
 } as const
 
+/** A rider gets off this far before ground that only feet may tread (tiles): a fast horse's step in a slow frame. */
+export const FEET_ONLY_AHEAD_TILES = 0.25
+
 /** What a waiting horse does with its time: how long it stands between two things, and what it does next. */
 export const HORSE_MOODS = {
   standsMs: [3500, 9000] as [number, number],
