@@ -23,6 +23,7 @@ import { errorReporter } from './debug/errorReporter'
 import { guardContextLoss } from './view/contextLostGuard'
 import { createNoMsaaCanvas, installHiDpiCanvas } from './view/hiDpiCanvas'
 import { keepLoopFocused } from './view/loopFocus'
+import { keepScreenAwake } from './view/screenAwake'
 import { computeViewport } from './view/viewport'
 import { installWholeTextureNumber } from './view/wholeTextureNumber'
 import { keepAudioRunning } from './audio/audioResume'
@@ -79,6 +80,7 @@ game.events.once(Phaser.Core.Events.READY, () => installWholeTextureNumber(game)
 const syncHiDpi = scriptedBuild ? () => {} : installHiDpiCanvas(game)
 guardContextLoss(game.canvas)
 keepLoopFocused(game)
+keepScreenAwake()
 if (game.sound instanceof Phaser.Sound.WebAudioSoundManager) {
   keepAudioRunning(game.sound.context)
   const channel = keepMediaChannel(SoundPrefs.of(game), versionedUrl(SILENT_CLIP_URL, versions))

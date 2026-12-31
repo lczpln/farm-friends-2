@@ -983,6 +983,8 @@ it was drawn by the same artist as that house.
 - Bubbles (Lucas, 2026-12-10): they spring up in place one after another, the chosen one bursts into paper specks,
   the rest shrink away (`BUBBLE_FEEL`); what was tapped is outlined while they are open (`interaction/TapOutline`:
   a rim around a piece's or crop's sprite, a diamond on a cell). A tap beside open bubbles only closes them.
+- The phone's screen stays on while the game is in view, everywhere in it (Lucas 2026-12-31): `view/screenAwake`, the browser's Screen Wake Lock.
+  What a phone suspends comes back by one path, `view/resumeOnInteraction` (every touch, and the page seen again): never listen for it apart.
 - Client errors (Lucas, 2026-12-12): `debug/ErrorReporter` sends uncaught errors and rejections (max 10 a page) to
   `POST /api/client-errors`; servers that are not production log them as `[client-error]` (a phone's console is out of
   reach, and an error inside a frame stops Phaser's loop for good). Stacks are minified: map them with a sourcemap build
