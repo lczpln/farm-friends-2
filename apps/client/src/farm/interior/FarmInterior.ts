@@ -389,7 +389,7 @@ export class FarmInterior {
     this.shown.fit(this.scale)
     this.placed.fit(this.scale)
     walker.setAreaScale(this.scale)
-    walker.frameRoom(this.shown.viewStretch())
+    walker.frameRoom(this.shown.floor)
     this.lights.refresh()
   }
 
@@ -419,9 +419,8 @@ export class FarmInterior {
   }
 
   private updateRoom(): void {
-    const { player, walker } = this.parts
+    const { player } = this.parts
     player.setRaised(ROOM_DEPTH + ROOM_LAYER.people + player.sprite.y / this.scale)
-    walker.frameRoom(this.shown.viewStretch())
     this.shown.update()
     this.stove.update()
     // The bed moves his picture after he stood in his place, and its blanket covers his shadow with him.

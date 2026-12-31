@@ -9,13 +9,6 @@ export interface CameraTarget {
   readonly y: number
 }
 
-/** Where the view rests in a room while it follows somebody (art px): a stretch across it, at one height. */
-export interface ViewStretch {
-  left: number
-  right: number
-  y: number
-}
-
 /** A glide back to the target: from where the view was, eased over `ms`. */
 interface Glide {
   fromX: number
@@ -40,7 +33,6 @@ export class PixelCamera {
   private focusY: number
   private target: CameraTarget | null = null
   private glide: Glide | null = null
-  private room: ViewStretch | undefined
 
   constructor(private readonly camera: Phaser.Cameras.Scene2D.Camera) {
     camera.roundPixels = true
@@ -93,17 +85,9 @@ export class PixelCamera {
     this.apply()
   }
 
-  /**
-   * In a room, following somebody never leaves its stretch, so the room stays well framed; a drag goes where it likes.
-   * None outdoors.
-   */
-  frameRoom(room: ViewStretch | undefined): void {
-    this.room = room
-  }
-
-  private restFor({ x, y }: CameraTarget): CameraTarget {
-    const { room } = this
-    return room ? { x: Math.max(room.left, Math.min(room.right, x)), y: room.y } : { x, y }
+  /** Where the view rests while it follows the target: right on it. */
+  protected restFor({ x, y }: CameraTarget): CameraTarget {
+    return { x, y }
   }
 
   /** Once a frame, before drawing: glide toward the target, then show the focus on whole pixels. */

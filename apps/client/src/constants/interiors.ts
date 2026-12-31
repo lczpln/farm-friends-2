@@ -1,5 +1,4 @@
 import { atDensity, HOUSE_PIECE } from '@ff2/shared'
-import type { ViewStretch } from '../view/PixelCamera'
 
 export const DOOR_SHAKE_ART_PX = 1
 export const DOOR_SHAKE_MS = 60
@@ -68,6 +67,3 @@ export const HOUSE_GROWN = {
     { x: 9, y: 5 },
   ],
 } as const
-
-/** Where the view rests in Wilso's clinic, seen whole (art px). */
-export const CLINIC_VIEW: ViewStretch = { left: 0, right: 0, y: 60 }

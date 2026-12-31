@@ -1,6 +1,6 @@
 import { type EnterReply, type GameMap, INTERIOR_MAP, type InteriorId, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
-import type { ViewStretch } from '../../view/PixelCamera'
+import type { RoomFloor } from '../../view/roomView'
 import { BarnRoom } from '../rooms/BarnRoom'
 import type { CoopActions } from '../CoopActions'
 import type { EstufaRoom } from '../rooms/EstufaRoom'
@@ -72,10 +72,9 @@ export class RoomOnShow {
     return this.room?.scaleFor(viewWidth) ?? 1
   }
 
-  /** Where the view rests in it; undefined in the yard. */
-  viewStretch(): ViewStretch | undefined {
-    const { width, zoom } = this.parts.scene.cameras.main
-    return this.room?.viewStretch(width / zoom)
+  /** Its boards, which the view frames it by; undefined in the yard. */
+  get floor(): RoomFloor | undefined {
+    return this.room?.floor
   }
 
   fit(scale: number): void {

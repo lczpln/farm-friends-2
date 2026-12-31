@@ -2,11 +2,10 @@ import { loadTiledMap, type GameMap, type MapPiece, type TiledMap } from '@ff2/s
 import type Phaser from 'phaser'
 import { farmMapKey } from '../../constants/assets'
 import { ROOM_LAYER, type RoomLook } from '../../constants/interiors'
-import type { ViewStretch } from '../../view/PixelCamera'
+import { roomFloorOf, roomWidth, type RoomFloor } from '../../view/roomView'
 import { addPieceImage } from '../../world/PieceLayer'
 import { RoomPictures } from './RoomPictures'
 import { addRoomShadow } from './roomShadow'
-import { roomFocus, roomWidth, type RoomFloor } from './roomView'
 
 type Image = Phaser.GameObjects.Image
 
@@ -22,13 +21,14 @@ export interface RoomPiece {
  */
 export abstract class FarmRoom {
   readonly map: GameMap
+  /** Its boards: what the view frames it by. */
+  readonly floor: RoomFloor
   /** The picture of its own door's sill, where it has one. */
   readonly sill: Image | undefined
   /** The size it is drawn at. */
   scale = 1
   protected readonly pieces: readonly RoomPiece[]
   protected readonly pictures = new RoomPictures()
-  private readonly floor: RoomFloor
 
   protected constructor(
     protected readonly scene: Phaser.Scene,
@@ -37,8 +37,7 @@ export abstract class FarmRoom {
     private readonly look: RoomLook,
   ) {
     this.map = loadTiledMap(scene.cache.tilemap.get(farmMapKey(file)).data as TiledMap)
-    // The map's last row is the door's: only its sill stands there.
-    this.floor = { width: this.map.widthTiles, depth: this.map.heightTiles - 1 }
+    this.floor = roomFloorOf(this.map)
     this.pieces = this.map.pieces.map((piece) => ({ piece, image: this.lay(piece) }))
     this.sill = this.pieces.find(({ piece }) => piece.piece === look.sill)?.image
   }
@@ -46,10 +45,6 @@ export abstract class FarmRoom {
   /** The size it is drawn at in a view this wide: it shrinks to be seen whole on a narrow phone. */
   scaleFor(viewWidth: number): number {
     return Math.min(1, viewWidth / roomWidth(this.floor))
-  }
-
-  viewStretch(viewWidth: number): ViewStretch {
-    return roomFocus(this.floor, viewWidth, this.scale)
   }
 
   fit(scale: number): void {
