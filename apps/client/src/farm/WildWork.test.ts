@@ -29,7 +29,11 @@ describe('WildWork', () => {
   it('swings again while the piece stands, then plays the last swing out and goes back to idle', () => {
     const { player, log } = fakePlayer()
     const blows: BlowResult[] = ['again', 'done']
-    const work = new WildWork(player, new CollisionGrid(10, 10), () => blows.shift()!)
+    const work = new WildWork(
+      player,
+      () => new CollisionGrid(10, 10),
+      () => blows.shift()!,
+    )
     work.start({ spot, action: ACTION.chop, solid: false })
     for (let i = 0; i < 2; i++) {
       work.update(swing.impactMs)
@@ -42,7 +46,11 @@ describe('WildWork', () => {
 
   it('stops short when the axe was too weak, well before the swing would have played out', () => {
     const { player, log } = fakePlayer()
-    const work = new WildWork(player, new CollisionGrid(10, 10), () => 'glanced')
+    const work = new WildWork(
+      player,
+      () => new CollisionGrid(10, 10),
+      () => 'glanced',
+    )
     work.start({ spot, action: ACTION.chop, solid: false })
     work.update(swing.impactMs)
     expect(work.isBusy).toBe(true)
@@ -55,10 +63,14 @@ describe('WildWork', () => {
   it('pauses mid-swing into idle and resumes swinging once unpaused', () => {
     const { player, log } = fakePlayer()
     let landed = 0
-    const work = new WildWork(player, new CollisionGrid(10, 10), () => {
-      landed++
-      return 'done'
-    })
+    const work = new WildWork(
+      player,
+      () => new CollisionGrid(10, 10),
+      () => {
+        landed++
+        return 'done'
+      },
+    )
     work.start({ spot, action: ACTION.chop, solid: false })
     work.update(swing.impactMs - 10, false)
     work.update(swing.durationMs, true)
@@ -80,7 +92,11 @@ describe('WildWork', () => {
     const front = vec2(5.5, 5.5)
     const plain = fakePlayer()
     Object.assign(plain.player.position, front)
-    new WildWork(plain.player, new CollisionGrid(10, 10), () => 'done').start({
+    new WildWork(
+      plain.player,
+      () => new CollisionGrid(10, 10),
+      () => 'done',
+    ).start({
       spot: rock,
       action: ACTION.mine,
       solid: false,
@@ -89,7 +105,12 @@ describe('WildWork', () => {
 
     const beside = fakePlayer()
     Object.assign(beside.player.position, front)
-    const work = new WildWork(beside.player, new CollisionGrid(10, 10), () => 'done', { standBeside: true })
+    const work = new WildWork(
+      beside.player,
+      () => new CollisionGrid(10, 10),
+      () => 'done',
+      { standBeside: true },
+    )
     work.start({ spot: rock, action: ACTION.mine, solid: false })
     const [walk] = beside.log
     const [u, v] = walk!.replace('walk ', '').split(',').map(Number) as [number, number]
@@ -100,7 +121,12 @@ describe('WildWork', () => {
     const { player, log } = fakePlayer()
     const stand = { at: vec2(4.7, 5.3), facing: 'right' as const }
     const far = { at: vec2(8, 8), facing: 'up' as const }
-    const work = new WildWork(player, new CollisionGrid(10, 10), () => 'done', { standsFor: () => [far, stand] })
+    const work = new WildWork(
+      player,
+      () => new CollisionGrid(10, 10),
+      () => 'done',
+      { standsFor: () => [far, stand] },
+    )
     work.start({ spot, action: ACTION.chop, solid: true })
     expect(log).toEqual(['walk 4.70,5.30'])
     Object.assign(player.position, stand.at)
@@ -122,7 +148,12 @@ describe('WildWork', () => {
         ])
       }
       const { player, log } = fakePlayer()
-      const work = new WildWork(player, collision, () => 'done', { standsFor: () => [near, other] })
+      const work = new WildWork(
+        player,
+        () => collision,
+        () => 'done',
+        { standsFor: () => [near, other] },
+      )
       work.start({ spot, action: ACTION.chop, solid: true })
       return log[0]
     }
@@ -139,7 +170,7 @@ describe('WildWork', () => {
     let gaveUp = 0
     const work = new WildWork(
       player,
-      new CollisionGrid(10, 10),
+      () => new CollisionGrid(10, 10),
       () => {
         landed++
         return 'again'

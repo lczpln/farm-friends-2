@@ -46,7 +46,6 @@ import { FARM_REFRESH_MS } from '../constants/farm'
 
 import { ACTION_KEYS } from '../constants/input'
 import { ACTION } from '../constants/interaction'
-import { isWildAction, type WildAction } from '../constants/wilds'
 import { watchMapRoom, type ConnectionWatch } from '../net/watchMapRoom'
 import { RECONNECT_AFTER_MS } from '../constants/net'
 import { SCENE_KEY } from '../constants/scenes'
@@ -476,7 +475,7 @@ export class ForestScene extends Phaser.Scene {
     const queue: SceneChores = new SceneChores(this, {
       clearing: this.work,
       ground: planting,
-      interactions: this.interactions,
+      things: this.interactions,
       bubbles: this.bubbles,
       walker,
       player: this.player,
@@ -562,7 +561,6 @@ export class ForestScene extends Phaser.Scene {
     new DebugOverlay(this, this.map)
     exposeWorldDebugApi(this.game, this, {
       bagPanel: this.bag,
-      bagButton: () => this.bag.buttonCentre(),
       player: this.player,
       bubbles: this.bubbles,
       walkTo: (u, v) => this.walker?.walkTo(u, v) ?? false,
@@ -578,7 +576,6 @@ export class ForestScene extends Phaser.Scene {
       forestRankingTab: (index) => this.sign.sheet.tabCentre(index),
       queue: () => this.queue,
       forestFreeCells: () => [...this.work.freeCells],
-      bagItem: (index) => this.bag.shownEntries()[index]?.itemId,
       forestSeedInHand: () => !!this.planting?.isHolding,
       seedDoneButton: () => this.planting?.doneButtonCentre,
       trailDoors: () =>
@@ -727,24 +724,16 @@ export class ForestScene extends Phaser.Scene {
   }
 
   private onAction(choice: ChosenAction) {
-    const { action, target, tile, pieceId, choreId } = choice
+    const { action, target, tile } = choice
     this.audio.play(SOUND.tap)
-    if (this.reactions?.choose(choice) || this.horses?.choose(choice)) return
+    if (this.reactions?.choose(choice) || this.horses?.choose(choice) || this.queue?.choose(choice)) return
     if (action === ACTION.plantTree) this.plantAt(choice)
-    else if (action === ACTION.dropChore) this.queue?.taps.drop(choreId)
-    else if (pieceId !== undefined && isWildAction(action)) this.goClear(pieceId, action)
     else {
       this.queue?.chores.clear()
       if (action === ACTION.walk) this.walker?.walkTo(tile.x, tile.y)
       else if (action === ACTION.travel) this.goThrough(doorOfTarget(this.map, target))
       else if (action === ACTION.forestRanking) this.readSign()
     }
-  }
-
-  /** A tree or a stump to chop: at once, or after what he was told before. The view stays where the player taps. */
-  private goClear(pieceId: number, action: WildAction): void {
-    this.walker?.stopFollowing()
-    this.queue?.chores.addWild(pieceId, action)
   }
 
   /** Where the interface at the bottom of the screen begins: what floats over the world keeps above it. */

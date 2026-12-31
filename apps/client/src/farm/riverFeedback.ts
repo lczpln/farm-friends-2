@@ -1,6 +1,7 @@
 import type { GameMap } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
+import type { Box } from '../names/nameBox'
 import type { Player } from '../entities/Player'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { BagPanel } from '../ui/BagPanel'
@@ -27,6 +28,7 @@ export function createRiverFeedback(
     bag,
     toast,
     audio,
+    targets,
   }: {
     map: GameMap
     player: Player
@@ -35,6 +37,8 @@ export function createRiverFeedback(
     bag: BagPanel
     toast: Toast
     audio: GameAudio
+    /** What hangs over the ground for a finger (world px): what rises from a touch starts clear of it. */
+    targets: () => readonly Box[]
   },
 ) {
   const feedback = new GameFeedback()
@@ -63,6 +67,7 @@ export function createRiverFeedback(
     screen: () => ({ width: scene.scale.width, height: scene.scale.height }),
     farmer: () => space.farmerOnScreen(),
     payoutFrom: () => space.payoutFrom(),
+    targets: () => space.boxesToScreen(targets()),
   })
   return { feedback, space }
 }

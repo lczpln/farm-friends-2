@@ -472,7 +472,7 @@ export class MineScene extends Phaser.Scene {
     this.walker = walker
     this.queue = new SceneChores(this, {
       clearing: this.mining,
-      interactions: this.interactions,
+      things: this.interactions,
       bubbles: this.bubbles,
       walker,
       player: this.player,
@@ -535,7 +535,6 @@ export class MineScene extends Phaser.Scene {
       walkTo: (u, v) => this.walker?.walkTo(u, v) ?? false,
       otherPlayers: () => this.remote.names,
       lighting: () => this.lighting.state(),
-      bagButton: () => this.bag.buttonCentre(),
       bagCell: (index) => this.bag.cellCentre(index),
       bagTab: (index) => this.bag.tabCentre(index),
       queue: () => this.queue,
@@ -788,12 +787,10 @@ export class MineScene extends Phaser.Scene {
   }
 
   private onAction(choice: ChosenAction): void {
-    const { action, target, tile, pieceId, choreId, stop } = choice
+    const { action, target, tile, stop } = choice
     this.audio.play(SOUND.tap)
-    if (this.reactions?.choose(choice)) return
-    if (action === ACTION.mine) this.breakRock(pieceId)
-    else if (action === ACTION.dropChore) this.queue?.taps.drop(choreId)
-    else if (action === ACTION.cart && stop === undefined) this.openCartList()
+    if (this.reactions?.choose(choice) || this.queue?.choose(choice)) return
+    if (action === ACTION.cart && stop === undefined) this.openCartList()
     else {
       this.queue?.chores.clear()
       if (action === ACTION.descend) this.goDown()
@@ -801,13 +798,6 @@ export class MineScene extends Phaser.Scene {
       else if (action === ACTION.walk) this.walker?.walkTo(tile.x, tile.y)
       else if (action === ACTION.travel) this.goThrough(doorOfTarget(this.map, target))
     }
-  }
-
-  /** "Quebrar" on one of the day's rocks, or on the floor's passage rock: at once, or after what he was told before. */
-  private breakRock(pieceId: number | undefined): void {
-    if (pieceId === undefined) return
-    this.walker?.stopFollowing()
-    this.queue?.chores.addWild(pieceId, ACTION.mine)
   }
 
   /** Down the open stair (#183): walk to it, the room takes the player to the floor below, which loads. */

@@ -160,9 +160,14 @@ export class ForestWork implements ChoreClearing {
       const spot = ground.spots.get(piece.id)
       if (spot) this.roots.set(piece.id, { image: images[i]!, piece, spot })
     })
-    this.work = new WildWork(player, map.collision, ({ spot }) => this.strike(spot), {
-      standsFor: ({ spot }) => this.chop.standsFor(spot, this.stageOf(spot.id)),
-    })
+    this.work = new WildWork(
+      player,
+      () => map.collision,
+      ({ spot }) => this.strike(spot),
+      {
+        standsFor: ({ spot }) => this.chop.standsFor(spot, this.stageOf(spot.id)),
+      },
+    )
     this.others.changes(DEED.plantTree, ({ at }) => {
       const { x, y } = tileToWorld(at.x, at.y, vec2())
       occlusion.reveal(x, y, FOREST_SEED_SEEN_MS)

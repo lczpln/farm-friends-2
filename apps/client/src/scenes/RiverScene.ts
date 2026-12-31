@@ -41,6 +41,7 @@ import { BREJO_MUSIC, ORDER_VOICE, RIVER_MUSIC, SOUND } from '../constants/audio
 import { BRIDGE_PIECES } from '../constants/depth'
 import { FARM_REFRESH_MS } from '../constants/farm'
 
+import { SceneChores } from '../chores/SceneChores'
 import { ACTION_KEYS } from '../constants/input'
 import { ACTION } from '../constants/interaction'
 import { watchMapRoom, type ConnectionWatch } from '../net/watchMapRoom'
@@ -136,6 +137,7 @@ const RIVER_ACTIONS: ReadonlySet<string> = new Set([
   ACTION.dismount,
   ACTION.fish,
   ACTION.gather,
+  ACTION.dropChore,
   ACTION.enter,
   ACTION.talk,
   ACTION.acupuncture,
@@ -163,6 +165,8 @@ export class RiverScene extends Phaser.Scene {
   private horses: SceneHorses | undefined
   private interactions!: Interactions
   private bubbles!: ActionBubbles
+  /** What the farmer was told to do, where there are things to pick (the Brejo). */
+  private queue: SceneChores | undefined
   private pan!: CameraPan
   private hud!: FarmHud
   private farmerPin!: FarmerPin
@@ -205,6 +209,7 @@ export class RiverScene extends Phaser.Scene {
     this.connection = undefined
     this.approach = undefined
     this.clinic = undefined
+    this.queue = undefined
     this.input.enabled = true
     this.homePin = undefined
     this.leaving = false
@@ -495,7 +500,10 @@ export class RiverScene extends Phaser.Scene {
     })
 
     const keyboard = this.input.keyboard ? new KeyboardDirection(this.input.keyboard) : undefined
-    this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard, () => this.fishing.cancel())
+    this.walker = new WorldWalker(this, this.player, this.map.collision, keyboard, () => {
+      this.fishing.cancel()
+      this.queue?.chores.clear()
+    })
     if (clinic) {
       this.walker.changeArea(map.collision, ROOM_LAYER.walkTarget)
       this.walker.frameRoom(CLINIC_VIEW)
@@ -518,6 +526,7 @@ export class RiverScene extends Phaser.Scene {
             bag: this.bag,
             map: this.map,
             area: MAP_ID.river,
+            dropWork: () => this.queue?.chores.clear(),
           })
         : undefined
     this.reactions = new SceneReactions(this, {
@@ -541,6 +550,7 @@ export class RiverScene extends Phaser.Scene {
       toast: this.toast,
       horses: this.horses,
       isBusy: () => this.blocked,
+      putWorkDown: () => this.approach?.finds?.putDown(),
     })
     this.farmerPin = new FarmerPin(
       this,
@@ -559,6 +569,7 @@ export class RiverScene extends Phaser.Scene {
       bag: this.bag,
       toast: this.toast,
       audio: this.audio,
+      targets: () => this.queue?.targets ?? [],
     })
     this.feedback = feedback
     this.chip = new ToolChip(this, () => this.putRodAway())
@@ -651,6 +662,7 @@ export class RiverScene extends Phaser.Scene {
           this.hud.closeMenu()
           this.bubbles.close()
           this.fishing.cancel()
+          this.queue?.chores.clear()
           this.chip.hide()
           this.toast.hide()
         },
@@ -658,6 +670,20 @@ export class RiverScene extends Phaser.Scene {
           this.leaving = true
           this.scene.start(SCENE_KEY.clinic)
         },
+      })
+    const finds = this.approach?.finds
+    if (finds)
+      this.queue = new SceneChores(this, {
+        clearing: finds,
+        things: finds,
+        bubbles: this.bubbles,
+        walker,
+        player: this.player,
+        store: this.store,
+        audio: this.audio,
+        feedback,
+        others: this.remote,
+        horses: this.horses,
       })
     const canPan = (over: readonly Phaser.GameObjects.GameObject[]) =>
       !this.blocked && !this.fishing.ownsTap && !this.bag.isOpen && !this.hud.isMenuOpen && !this.startsOnUi(over)
@@ -710,6 +736,7 @@ export class RiverScene extends Phaser.Scene {
         }
       },
       walkTo: (u, v) => this.walker?.walkTo(u, v) ?? false,
+      queue: () => this.queue,
       otherPlayers: () => this.remote.names,
       lighting: () => this.lighting.state(),
       weather: () => this.weather.state(),
@@ -734,6 +761,9 @@ export class RiverScene extends Phaser.Scene {
 
   private step(deltaMs: number): void {
     this.approach?.advance()
+    const paused = this.blocked || this.hud.isMenuOpen || (this.meals?.isEating ?? false)
+    this.approach?.finds?.update(deltaMs, this.isRaining, paused)
+    this.queue?.update(paused)
     if (!this.fishing.active) this.walker!.update(deltaMs, this.blocked || this.meals?.isEating)
     this.fishing.update(deltaMs, this.bag.isOpen || this.hud.isMenuOpen)
     this.farmerPin.update(this.time.now, this.blocked)
@@ -752,6 +782,7 @@ export class RiverScene extends Phaser.Scene {
     this.clinic?.update(deltaMs)
     this.othersFishing.update()
     this.voice.update(performance.now(), deltaMs)
+    this.queue?.pins.update()
     this.remote.updateNames()
     const feet = this.grassFeet
     feet.length = 1
@@ -761,20 +792,24 @@ export class RiverScene extends Phaser.Scene {
     if (!this.clinic) this.weather.update(deltaMs, this.store.now(), this.lighting.hour.minute, feet)
     this.lighting.update(this.store.now())
     if (!this.clinic) {
-      const weather = this.sky?.reading ? weatherKindOf(this.sky.reading) : 'limpo'
+      const { weatherNow: weather, isRaining } = this
       const minute = this.lighting.hour.minute
       this.audio.playMusic(musicAt(this.place === 'brejo' ? BREJO_MUSIC : RIVER_MUSIC, minute))
-      const rings = this.approach?.update(
-        isNightMinute(minute),
-        weather === 'chuva' || weather === 'tempestade',
-        weather === 'tempestade',
-      )
+      const rings = this.approach?.update(isNightMinute(minute), isRaining, weather === 'tempestade')
       this.water?.update(deltaMs, { ...this.lighting.hour, ...this.weather.overWater }, rings)
       this.ambient.update(this.lighting.hour, deltaMs)
       this.weatherSounds.update(deltaMs, this.store.now(), minute)
     }
     this.hud.updateClock(this.lighting.hour, this.sky)
     this.shadows.update(this.lighting.hour.minute, this.lighting.hour)
+  }
+
+  private get weatherNow() {
+    return this.sky?.reading ? weatherKindOf(this.sky.reading) : 'limpo'
+  }
+
+  private get isRaining(): boolean {
+    return this.weatherNow === 'chuva' || this.weatherNow === 'tempestade'
   }
 
   private startsOnUi(over: readonly Phaser.GameObjects.GameObject[]): boolean {
@@ -805,6 +840,12 @@ export class RiverScene extends Phaser.Scene {
     }
     if (this.bubbles.isOpen) {
       this.bubbles.close()
+      return undefined
+    }
+    const numbered = this.queue?.taps.numberAt(worldX, worldY, over)
+    if (numbered) {
+      if (this.rod.isHeld) this.putRodAway()
+      this.showBubbles(numbered)
       return undefined
     }
     const tile = worldToTile(worldX, worldY, vec2())
@@ -840,7 +881,8 @@ export class RiverScene extends Phaser.Scene {
     this.showBubbles(target)
   }
 
-  private showBubbles(target: Interactable): void {
+  private showBubbles(tapped: Interactable): void {
+    const target = this.queue?.taps.offered(tapped) ?? tapped
     const actions = target.actions.filter((action) => RIVER_ACTIONS.has(action))
     if (actions.length === 0) return
     if (actions.includes(ACTION.travel) && this.approach && !this.approach.canTravel(target.target)) return
@@ -853,8 +895,9 @@ export class RiverScene extends Phaser.Scene {
     if (this.reactions?.choose(choice)) return
     this.fishing.cancel()
     if (this.blocked || this.clinic?.care?.choose(choice) || this.horses?.choose(choice)) return
+    if (this.queue?.choose(choice)) return
+    this.queue?.chores.clear()
     if (choice.action === ACTION.walk) this.walker?.walkTo(choice.tile.x, choice.tile.y)
-    else if (choice.action === ACTION.gather && choice.pieceId !== undefined) this.approach?.gather(choice.pieceId)
     else if (choice.action === ACTION.travel || choice.action === ACTION.enter)
       this.goThrough(doorOfTarget(this.map, choice.target))
     else if (choice.action === ACTION.fish) this.goFish(choice.tile)
@@ -864,6 +907,7 @@ export class RiverScene extends Phaser.Scene {
   private goFish(tapped: Vec2): void {
     const walker = this.walker
     if (!walker) return
+    this.queue?.chores.clear()
     walker.follow()
     goFishing(
       {

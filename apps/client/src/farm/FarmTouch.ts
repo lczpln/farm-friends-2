@@ -61,7 +61,7 @@ import {
   ZONE_KIND,
   type ActionId,
 } from '../constants/interaction'
-import { isWildAction, toolTierIcon, WILD_TEXT, type WildAction } from '../constants/wilds'
+import { toolTierIcon, WILD_TEXT } from '../constants/wilds'
 import { isLockedOnVisit, lockedLineIsFishing, takesLuck, visitorPlotAction } from './visitorRules'
 import { FENCE_TARGET } from '../constants/fence'
 import type { Player } from '../entities/Player'
@@ -165,6 +165,8 @@ export interface FarmTouchParts {
   /** What the farmer was told to do, and what taps on it mean. */
   chores: FarmerChores
   choreTaps: ChoreTaps
+  /** The queue takes what was chosen when it is its own (`SceneChores.choose`). */
+  chooseChore: (choice: ChosenAction) => boolean
   fishing: FishingSpot | undefined
   /** The rod between casts. */
   rod: RodInHand
@@ -595,17 +597,15 @@ export class FarmTouch {
     } else if (choice.action === ACTION.plant) this.openSeedArc()
     else if (choice.action === ACTION.moreSeeds) this.turnSeedArc()
     else if (choice.action === ACTION.walk) p.walkTo(choice.tile.x, choice.tile.y)
-    else if (choice.action === ACTION.dropChore) p.choreTaps.drop(choice.choreId)
+    else if (choice.pieceId !== undefined && fellsFruitTree(choice) && !choice.confirmed) this.askToFell(choice.pieceId)
+    else if (p.chooseChore(choice)) return
     else if (choice.action === ACTION.drawWater) {
       p.sites.goToWell()
     } else if (choice.action === ACTION.ship) this.walkToUse(choice, () => p.sites.openShippingBox())
     else if (choice.action === ACTION.crateBuy) {
       this.walkToUse(choice, () => p.sites.openSeedCrate())
     } else if (choice.action === ACTION.fish) p.sites.goFishing(choice.tile)
-    else if (isWildAction(choice.action) && choice.pieceId !== undefined) {
-      if (fellsFruitTree(choice) && !choice.confirmed) this.askToFell(choice.pieceId)
-      else this.goClear(choice.pieceId, choice.action)
-    } else if (choice.action === ACTION.travel || choice.action === ACTION.goHome)
+    else if (choice.action === ACTION.travel || choice.action === ACTION.goHome)
       this.goThrough(doorOfTarget(p.map, choice.target))
     else if (choice.action === ACTION.growGarden) p.gardenGate(choice.pieceId)?.choose()
     else if (choice.action === ACTION.openGift) this.walkToUse(choice, () => p.mailbox()?.openNext())
@@ -1117,13 +1117,6 @@ export class FarmTouch {
     if (index < 0) return
     bubbles.morph(index, FELL_FRUIT_TREE_BUBBLES, 'arc')
     audio.play(SOUND.bubbles)
-  }
-
-  /** "Roçar" or "Cortar": the farmer walks to the piece and clears it, after what he was told before. */
-  private goClear(pieceId: number, action: WildAction): void {
-    const p = this.parts
-    p.walker.stopFollowing()
-    p.chores.addWild(pieceId, action)
   }
 
   /**

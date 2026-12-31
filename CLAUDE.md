@@ -598,10 +598,14 @@ it was drawn by the same artist as that house.
   cells; the farmer works marked cells nearest first (`work/WorkQueue.ts`, rules in shared `farming/soil.ts`); marks are
   inset pixel diamonds (`work/WorkMarks.ts`) that never merge, pulse while waiting and swell when done. Still
   M2 (spec in the interface doc): plant with its arc of seeds, energy cost over the finger, double tap to harvest.
-- Chores, the queue of what he is told on the farm, a friend's too (thefts), in the mine and on the Morro (Lucas 2026-12-25;
+- Maps never differ in behaviour (Lucas 2026-12-30: "os mapas não devem mudar comportamento entre si"): what one does on two maps
+  goes through one shared component, never a map's own copy, and a test that reads the sources fails when a map leaves it out
+  (`chores/everyMapQueue.test.ts`, `fishing/everyFishingMap.test.ts`). Something new that every map must have comes with such a test.
+- Chores, the queue of what he is told on the farm, a friend's too (thefts), in the mine, on the Morro and in the Brejo (Lucas 2026-12-25;
   client only, the server judges each blow, plot and theft alone): an order given while he is busy waits its turn, it no longer
   calls off the last one. `chores/SceneChores` is the queue of a map, made by its scene; `chores/FarmerChores` in it is the one
-  owner of what he does on the ground: who clears (`ChoreClearing`: `FarmClearing`, `MineMining`, `ForestWork`), the marked plots
+  owner of what he does on the ground: who clears (`ChoreClearing`: `FarmClearing`, `MineMining`, `ForestWork`,
+  `MarshFinds`, each through `farm/WildWork`; the scene only hands it the bubble's choice, `SceneChores.choose`), the marked plots
   (`WorkQueue`) and whatever he goes to and uses once (`Errand`: the well, a theft) move only when it says so, so a new kind of
   work is a chore too, never a second thing driving him (two at once landed blows from 3 tiles away). Done as told, at most
   `MAX_WAITING_CHORES` (shared) besides the one he is at work on; plots painted in a row are one, nearest first inside it, but
@@ -615,7 +619,7 @@ it was drawn by the same artist as that house.
   rules or his energy refuse is refused as it is chosen (`chores/refuseThing`); what cannot be done when its turn comes is passed
   over, the reason said once, and what somebody else cleared leaves the queue at once. Only the mine's passage rock, whose blows
   add up with everyone's, is taken with less energy than it needs (`ClearingQuote.isShared`). Walking, doors, the stair, the
-  cart's ride, shops, the chest, the mailbox, fishing and a chase empty it (`FarmerChores.clear`), the Bolsa and panning do not.
+  cart's ride, shops, the chest, the mailbox, fishing, the Brejo's tide and a chase empty it (`FarmerChores.clear`), the Bolsa and panning do not.
   The view stays where the player taps while he is sent to clear things.
 - Opening picture (`ui/entrySplash`): `pwa-amanhecer` on a phone, `pwa-amanhecer-largo` from `SPLASH_WIDE_FROM_ASPECT` on; the login keeps it behind its buttons, with no fade between the two; index.html, sw.js and style.css repeat the same choice (docs/design/pwa-502/README.md).
 - Walking to use something (Lucas 2026-12-25): the farmer goes to the nearest free place beside it, on whichever side he is, by
