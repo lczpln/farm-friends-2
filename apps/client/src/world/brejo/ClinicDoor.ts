@@ -6,7 +6,7 @@ import type { Interactable } from '../../interaction/Interactable'
 import type { Interactions } from '../../interaction/Interactions'
 import { hangClosedPlaque } from '../../village/ClosedHomes'
 
-/** As in FarmInterior, the closed panel is already painted into the front. */
+/** As in BuildingDoors, the closed panel is already painted into the front. */
 export function bindClinicDoor(scene: Phaser.Scene, map: GameMap, interactions: Interactions) {
   const door = map.doors.find((d) => d.targetMap === MAP_ID.clinic)!
   const image = scene.children.getByName(door.name) as Phaser.GameObjects.Image

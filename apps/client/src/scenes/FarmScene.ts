@@ -36,7 +36,7 @@ import type { WorldDebugSource } from '../debug/worldDebugApi'
 import { BuildingLights } from '../farm/BuildingLights'
 import { FarmDebugView } from '../farm/FarmDebugView'
 import type { FarmSession } from '../farm/FarmSession'
-import { cellOf } from '../farm/FarmTouch'
+import { cellOf } from '../farm/touch/PlotTouch'
 import type { FarmUi } from '../farm/FarmUi'
 import { type BagUses, type FarmBagViews, createFarmBagViews } from '../farm/bagViews'
 import { dressFarm } from '../farm/farmBiome'
@@ -272,7 +272,7 @@ export class FarmScene extends MapScene implements FarmMap {
 
   protected override bagUses(): BagUses {
     return {
-      holdSeed: (id) => this.farm.hand.touch.holdSeed(id),
+      holdSeed: (id) => this.farm.hand.touch.held.holdSeed(id),
       place: (id) => this.farm.editing.placeAction(id),
     }
   }
@@ -295,7 +295,7 @@ export class FarmScene extends MapScene implements FarmMap {
       hand: {
         chip: this.chip,
         putAway: () => this.farm.hand.putAway(),
-        makeRoom: () => this.farm.hand.touch.makeRoomForRod(),
+        makeRoom: () => this.farm.hand.touch.held.makeRoomForRod(),
       },
     }
   }
@@ -431,16 +431,16 @@ export class FarmScene extends MapScene implements FarmMap {
   }
 
   protected override wheelTurns(dy: number): boolean {
-    return this.farm.hand.touch.onWheel(dy)
+    return this.farm.hand.touch.gestures.onWheel(dy)
   }
   protected override fingerDown(pointer: Phaser.Input.Pointer, over: Over): void {
-    this.farm.hand.touch.onPointerDown(pointer, over)
+    this.farm.hand.touch.gestures.onPointerDown(pointer, over)
   }
   protected override fingerMoved(pointer: Phaser.Input.Pointer): void {
-    this.farm.hand.touch.onPointerMove(pointer)
+    this.farm.hand.touch.gestures.onPointerMove(pointer)
   }
   protected override fingerUp(pointer: Phaser.Input.Pointer): void {
-    this.farm.hand.touch.onPointerUp(pointer)
+    this.farm.hand.touch.gestures.onPointerUp(pointer)
   }
 
   protected override interrupted(by: Interruption): void {
@@ -467,14 +467,14 @@ export class FarmScene extends MapScene implements FarmMap {
       return true
     }
     if (touch.isOffBeds(tile)) {
-      touch.putToolAway()
+      touch.held.putToolAway()
       return true
     }
     // In a building every tap is the room's, so the numbers over what is there come first.
     if (interior?.inside && this.tapNumber(tile, world, over)) return true
     if (!yard?.jar?.isUnder(over) && interior?.tap(tile, world.x, world.y)) return true
     // With the fence in hand the finger lays it; its lines were drawn from the moment it went down.
-    return touch.laysFence
+    return touch.held.laysFence
   }
 
   /** In the field the tap belongs to the tool in hand; on the porch to the jar. */
@@ -507,7 +507,7 @@ export class FarmScene extends MapScene implements FarmMap {
   /** Keyboard proximity and pointer taps must use the same private-door action and outline. */
   protected override offer(target: Interactable, at: Vec2): Interactable | undefined {
     const { interior, hand } = this.farm
-    if (!target.actions.includes(ACTION.enter) || !interior) return hand.touch.offer(target, cellOf(at.x, at.y))
+    if (!target.actions.includes(ACTION.enter) || !interior) return hand.touch.offers.offer(target, cellOf(at.x, at.y))
     interior.showDoor()
     return undefined
   }
@@ -517,7 +517,7 @@ export class FarmScene extends MapScene implements FarmMap {
   }
 
   protected override pressed(choice: ChosenAction): void {
-    this.farm.hand.touch.onBubblePress(choice)
+    this.farm.hand.touch.gestures.onBubblePress(choice)
   }
 
   protected override refuse(choice: ChosenAction): void {
@@ -528,10 +528,10 @@ export class FarmScene extends MapScene implements FarmMap {
   }
 
   protected override chooseOwn(choice: ChosenAction): boolean {
-    return this.farm.hand.touch.chooseOwn(choice)
+    return this.farm.hand.touch.choices.chooseOwn(choice)
   }
   protected override chooseFirst(choice: ChosenAction): boolean {
-    return this.farm.hand.touch.chooseFirst(choice)
+    return this.farm.hand.touch.choices.chooseFirst(choice)
   }
   /** The gate of a friend's farm leads the visitor back out to the trail. */
   protected override act({ action, target }: ChosenAction): boolean {
@@ -589,7 +589,7 @@ export class FarmScene extends MapScene implements FarmMap {
   protected override works(deltaMs: number, isStill: boolean): void {
     const { hand, clearing } = this.farm
     hand.work.update(deltaMs, isStill)
-    if (!isStill) hand.touch.putSpentAway()
+    if (!isStill) hand.touch.held.putSpentAway()
     clearing?.update(deltaMs, isStill)
   }
 

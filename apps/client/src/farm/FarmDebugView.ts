@@ -86,7 +86,7 @@ export class FarmDebugView {
 
   /** The last action chosen in the bubbles. */
   get lastAction(): { target: string; action: string } | undefined {
-    return this.farm?.hand.touch.lastAction
+    return this.farm?.hand.touch.held.lastAction
   }
 
   /** Cells outlined as taking water while the can is in hand (#154). */
@@ -203,7 +203,7 @@ export class FarmDebugView {
   }
 
   isLucky(u: number, v: number): boolean {
-    return this.farm?.hand.touch.isLucky(u, v) ?? false
+    return this.farm?.hand.touch.plots.isLucky(u, v) ?? false
   }
 
   isRipe(u: number, v: number): boolean {

@@ -40,7 +40,7 @@ import {
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { GATE_FULL_NOTICE, MOVE, MOVE_REASON } from '../constants/edit'
-import type { FarmInterior } from '../farm/FarmInterior'
+import type { FarmInterior } from '../farm/interior/FarmInterior'
 import type { FarmSession } from '../farm/FarmSession'
 import type { WorkEffects } from '../farm/WorkEffects'
 import type { CameraPan } from '../input/CameraPan'

@@ -68,7 +68,7 @@ export class FarmEditing {
       const holdFence = () => {
         farm.hand.putAway()
         this.stopWork()
-        farm.hand.touch.holdFence(id)
+        farm.hand.touch.held.holdFence(id)
       }
       return { label, run: holdFence }
     }
@@ -187,7 +187,7 @@ export class FarmEditing {
       feedback: feel.feedback,
       space: feel.space,
       ear: () => player.position,
-      countChanged: () => farm.hand.touch.refreshToolChip(),
+      countChanged: () => farm.hand.touch.held.refreshToolChip(),
       moved: () => farm.clearing?.reblockGround(),
     })
     if (session.canWork) {
