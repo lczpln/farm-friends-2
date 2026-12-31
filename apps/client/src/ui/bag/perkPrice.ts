@@ -35,7 +35,7 @@ export function buyDeal(doc: PlayerDoc, price: number, now: EpochMs, qty = 1): P
 }
 
 /**
- * `qty` of a stack sold on the spot to Tia Lurdinha at everyone's price, with this player's bonus put on the total. As
+ * `qty` of a stack sold on the spot in the village at everyone's price, with this player's bonus put on the total. As
  * for a discount, no perk is shown when rounding leaves the total as it was.
  */
 export function saleDeal(

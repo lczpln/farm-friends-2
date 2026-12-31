@@ -24,6 +24,7 @@ import {
   FARM_COMMAND,
   orderRepair,
   settleBuilds,
+  stallUnitPrice,
   type PlayerCommand,
 } from '@ff2/shared'
 import { describe, it, expect, vi } from 'vitest'
@@ -360,6 +361,7 @@ describe('the shop adapters', () => {
         },
       },
     } as unknown as ConstructorParameters<typeof AnaShop>[0]
+    parts.trade = new StallTrade(parts)
     const ana = new AnaShop(parts)
     ana.open()
     const rods = views[0]!,
@@ -621,13 +623,53 @@ describe('the shop adapters', () => {
     new LurdinhaStall(new StallTrade(parts)).openSell()
     const sellSome = () => sell.actionOf?.(sell.entries()[0]!)?.run?.(2, cell)
     sellSome()
-    expect(send).toHaveBeenCalledWith(VILLAGE_MSG.stallSell, { items: [{ itemId: 'melancia', qty: 2, quality: 0 }] })
+    expect(send).toHaveBeenCalledWith(VILLAGE_MSG.stallSell, {
+      to: 'lurdinha',
+      items: [{ itemId: 'melancia', qty: 2, quality: 0 }],
+    })
     const sale = { action: 'sell', doc, serverTime: at(6), itemId: 'melancia', qty: 2, reis: 80 } as const
     reply({ ...sale, refusal: FARM_REFUSAL.notEnoughItems })
     expect(shopFeedback).not.toHaveBeenCalled()
     sellSome()
     reply(sale)
     expect(shopFeedback).toHaveBeenCalledExactlyOnceWith(parts, cell, sale.itemId, sale.reis, false)
+  })
+  it('buys fish at Ana’s with Tia Lurdinha’s price and the same reputation bonuses (Lucas 2026-12-31)', () => {
+    const doc = player()
+    doc.progress.level = 12
+    addItem(doc.inventory, 'peixe-tilapia', 10)
+    addItem(doc.inventory, 'melancia', 5)
+    let views!: readonly BagView[]
+    const send = vi.fn()
+    const parts = {
+      scene: { events: { on: vi.fn(), once: vi.fn() } },
+      room: { connection: { isOpen: true }, send, onMessage: vi.fn() },
+      store: { doc, now: () => 0 },
+      frame: vi.fn(),
+      bag: { awaitTrade: vi.fn(), isShowing: () => true, open: (tabs: BagView[]) => (views = tabs) },
+    } as unknown as ConstructorParameters<typeof AnaShop>[0]
+    parts.trade = new StallTrade(parts)
+    const ana = new AnaShop(parts)
+    ana.open(true)
+    expect(views.map((view) => view.title())).toEqual(['Varas', 'Iscas'])
+    ana.open()
+    const [, baits, sell] = views as [BagView, BagView, BagView]
+    expect(sell.title()).toBe('Vender')
+    const [fish, melon] = sell.entries()
+    expect([fish?.itemId, fish?.dimmed, melon?.dimmed]).toEqual(['peixe-tilapia', undefined, true])
+    expect(sell.actionOf!(melon!)).toMatchObject({ locked: true, label: 'Ela não compra' })
+    const unit = stallUnitPrice({ itemId: 'peixe-tilapia', quality: 0 })
+    expect(sell.dealOf(fish!, 10)).toEqual({ kind: 'price', qty: 10, unit })
+    doc.reputation = -100
+    const malandro = { total: unit * 10 + Math.round(unit * 10 * 0.3), perk: { percent: expect.closeTo(30) } }
+    expect(sell.dealOf(fish!, 10)).toMatchObject(malandro)
+    doc.reputation = 100
+    expect(sell.dealOf(fish!, 10)).toEqual({ kind: 'price', qty: 10, unit })
+    const bait = baits.entries().find(({ itemId }) => itemId === 'isca-boa')!
+    expect(baits.dealOf(bait, 10)).toMatchObject({ perk: { percent: expect.closeTo(-10) } })
+    sell.actionOf!(fish!)!.run!(4, cell)
+    const items = [{ itemId: 'peixe-tilapia', qty: 4, quality: 0 }]
+    expect(send).toHaveBeenCalledExactlyOnceWith(VILLAGE_MSG.stallSell, { to: 'ana', items })
   })
   it('still says the amount when the sheet closed before the answer', async () => {
     const real = await vi.importActual<{ shopFeedback: typeof shopFeedback }>('./shopFeedback')

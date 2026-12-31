@@ -572,7 +572,9 @@ export const VILLAGE = {
   sellCrate:
     'Caixote da fazenda: o Danilo passa à meia-noite e paga o valor cheio por tudo que estiver lá (se mudar de ideia antes, retire pela aba “No caixote”).',
   sellStall: (ratio: string): string =>
-    `Banca da Tia Lurdinha: paga na hora, mas ${ratio} do valor. Ela compra apenas itens da terra (lavouras, frutas, sementes de árvore, fubá, capim, pequi, pinhão e cogumelo) — peixe, lenha, minério, ovo e queijo vão no caixote ou na sua banca, e enfeites, só no caixote.`,
+    `Banca da Tia Lurdinha: paga na hora, mas ${ratio} do valor. Ela compra apenas itens da terra (lavouras, frutas, sementes de árvore, fubá, capim, pequi, pinhão e cogumelo). Lenha, minério, ovo e queijo vão no caixote ou na sua banca, e enfeites, só no caixote.`,
+  sellFish: (ratio: string): string =>
+    `Loja da Ana: ela compra os seus peixes na aba Vender. Também paga na hora, ${ratio} do valor. Se não tiver pressa, no caixote você recebe o valor cheio.`,
   sellOwnStall:
     'Sua banca: anuncie itens da Bolsa na Trilha para vizinhos comprarem pelo preço que você definir. Veja em ',
   hours: (open: number, close: number): string =>
@@ -626,7 +628,7 @@ export const VILLAGE = {
     guilherme:
       'Filho do Tio Cedinho e da Tia Lurdinha, irmão da Patricia. Vive no estábulo, é doido por cavalo e até relincha. Vende os cavalos e o apito, e troca cenouras pela ferradura da sorte.',
     cida: 'É a ferreira da vila. Melhora suas ferramentas, funde minérios em barras, vende receitas de máquinas e faz enfeites raros sob encomenda.',
-    ana: 'Sua prima, dona do Pancho, da Pantufa e da Pandora. Vende varas e iscas e adora contar como ganhou seus prêmios de pesca — a cada história, o peixe cresce.',
+    ana: 'Sua prima, dona do Pancho, da Pantufa e da Pandora. Vende varas e iscas, compra seus peixes na hora e adora contar como ganhou seus prêmios de pesca — a cada história, o peixe cresce.',
     cedinho:
       'Marido da Tia Lurdinha. Aposentou, mas não para quieto: vive de café e faz a própria cerveja. Na carpintaria, faz obras, reforma a sua casa, vende enfeites e prevê o tempo de amanhã na sua fazenda.',
   } satisfies Record<VillageNpcId, string>,

@@ -20,7 +20,8 @@ import {
   FARM_REFUSAL,
   isSellableItem,
   canGoOnStall,
-  lurdinhaBuys,
+  spotBuyerOf,
+  type SpotBuyer,
   itemInfo,
   itemName,
   priceAtQuality,
@@ -112,9 +113,16 @@ export function lockedAction(
 }
 /** Why a buyer does not take an item, in the receipt's rows, or nothing when they do. */
 export type SaleLock = (doc: PlayerDoc, itemId: string) => ReceiptRows | undefined
-/** What Tia Lurdinha does not take: what nobody buys, and what was neither planted nor picked. */
-export const lurdinhaLock: SaleLock = (doc, itemId) =>
-  saleLock(doc, itemId) ?? (lurdinhaBuys(itemId) ? undefined : SALE_LOCK.onlyToDanilo)
+/** What a buyer in the village does not take: what nobody buys, and what is not of their trade. */
+export const spotLock =
+  (buyer: SpotBuyer): SaleLock =>
+  (doc, itemId) => {
+    const locked = saleLock(doc, itemId)
+    if (locked) return locked
+    const taker = spotBuyerOf(itemId)
+    if (taker === buyer) return undefined
+    return taker ? SALE_LOCK.onTheSpotTo[taker] : SALE_LOCK.onlyToDanilo
+  }
 /** What does not go on the gate's stall: what nobody buys, and decorations. */
 export const stallLock: SaleLock = (doc, itemId) =>
   saleLock(doc, itemId) ?? (canGoOnStall(doc, itemId) ? undefined : SALE_LOCK.onlyToDanilo)
@@ -127,7 +135,7 @@ export function saleLock(doc: PlayerDoc, itemId: string): ReceiptRows | undefine
   const kind = itemInfo(itemId)?.kind
   return (kind && SALE_LOCK_USE[kind]) ?? [SALE_LOCK.label]
 }
-/** What every sale list shows of the Bolsa: Danilo's box, Tia Lurdinha and the stall differ only in the deal. */
+/** What every sale list shows of the Bolsa: Danilo's box, Tia Lurdinha, Ana and the stall differ only in the deal. */
 export function saleList(
   doc: PlayerDoc,
   dealOf: (entry: BagEntry, qty?: number) => Deal,
