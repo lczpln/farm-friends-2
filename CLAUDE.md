@@ -141,7 +141,7 @@ it was drawn by the same artist as that house.
   sapling). The map's own stumps (the garden corner's too, owner) count from `doc.createdAt` and grow `arvore_nova`. Felling gives no seed; pulling a stump gives `semente-arvore` (kind `treeSeed`) half
   the time. A frame change by growth pops on screen (`FarmWilds` hook `grew`).
 - Planting a tree seed (#150, `wilds/treePlanting.ts`): on the owner's farm select `semente-arvore` in the Bolsa and press Plantar.
-  This closes the sheet and puts it in the hand (`FarmTouch.holdSeed`, `SoilPainter.hold`), and taps or drags mark grass cells like Plantar
+  This closes the sheet and puts it in the hand (`HeldTool.holdSeed`, `SoilPainter.hold`), and taps or drags mark grass cells like Plantar
   (`ACTION.plantTree`, the plantar cycle and seed throw, sound `muda_plantar`). `FARM_COMMAND.plantTree {u, v}` needs a
   `FreeGrass` cell (as growth reads it, but weeds, twigs and forage take only their own cell: a tree goes right beside
   them, never beside a rock) with room for the grown tree's footprint and no tree, stump or planted seed side by side
@@ -383,7 +383,7 @@ it was drawn by the same artist as that house.
   (`addBridgeHead`, appended last; piece `ponte_ruina`, zone `ponte` over the deck, door `para-rio`), cut flush by the
   edge; the river map has the other half, `ponte_chegada`, coming in from below over an arm of the river along that
   edge (Lucas 2026-12-23: everyone meets up there, water under the bridge there, none on the farm). The deck is blocked until the `ponte` repair (`isRiverOpen`, travel refused
-  `bridge-broken` in `doorRefusal`), and mended all of the bridge offers the trip (`FarmTouch.bridgeTarget`). Both
+  `bridge-broken` in `doorRefusal`), and mended all of the bridge offers the trip (`BubbleOffer.bridgeTarget`). Both
   halves draw under everyone (`BRIDGE_PIECES`); walkers rise with the deck's arch (`world/bridgeDeck`, sizes of
   art/models/ponte.py). The door
   leads to `maps/rio-estrada.tmj` (written by `pnpm map:farm` via `tools/lib/riverMap.ts`), one public `RiverRoom` per
@@ -621,7 +621,9 @@ it was drawn by the same artist as that house.
   machines), `FarmYard` (Danilo, mailbox, Baú, jar, tour, guests), `FarmVisits` (thefts, luck, the gate). `FarmScene` only answers the base and hands
   on to the section that knows; `FarmSections` makes them anew at each entry, in the order they lean on each other, so nothing is ever cleared by hand
   (#439), and answers what they ask together (`isStopped`, `isScreenHeld`, `isQuietOutside`, `currentArea`). Something new on the farm joins
-  a section or is a new one, never a field of the scene.
+  a section or is a new one, never a field of the scene. What a tap or a drag means on the farm is `farm/touch/` (`FarmTouch` reads the tap; the tool in
+  hand, the drags, the bubbles offered and what they do are a class each), and going into its buildings is `farm/interior/` (`FarmInterior` goes in and
+  out; the doors, the knock, the bed, the room drawn and what stands in it are a class each). Something new there joins one of those, never the two files that wire them.
 - Chores, the queue of what he is told on the farm, a friend's too (thefts), in the mine, on the Morro and in the Brejo (Lucas 2026-12-25;
   client only, the server judges each blow, plot and theft alone): an order given while he is busy waits its turn, it no longer
   calls off the last one. `chores/SceneChores` is the queue of a map, made by its scene; `chores/FarmerChores` in it is the one

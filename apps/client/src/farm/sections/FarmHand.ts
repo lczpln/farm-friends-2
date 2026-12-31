@@ -4,7 +4,7 @@ import type { MapChores } from '../../scenes/base/mapTypes'
 import { WorkQueue } from '../../work/WorkQueue'
 import { AreaControl } from '../AreaControl'
 import { FarmSites } from '../FarmSites'
-import { FarmTouch } from '../FarmTouch'
+import { FarmTouch } from '../touch/FarmTouch'
 import { FarmWorkFlow } from '../FarmWorkFlow'
 import { SeedCrate } from '../SeedCrate'
 import { TOOL_AREAS } from '../ToolAreas'
@@ -57,11 +57,11 @@ export class FarmHand {
 
   /** Whether what is in the hand has the finger: a drag then marks the ground and never pans. */
   get hasFinger(): boolean {
-    return this.painter.paintsOnDrag || this.touch.feeding || this.touch.laysFence
+    return this.painter.paintsOnDrag || this.touch.gestures.feeding || this.touch.held.laysFence
   }
 
   putAway(): void {
-    this.touch.putToolAway()
+    this.touch.held.putToolAway()
   }
 
   private makeSites(): FarmSites {
@@ -129,7 +129,7 @@ export class FarmHand {
       work,
       workFlow,
       costTag,
-      refreshChip: () => this.touch.refreshToolChip(),
+      refreshChip: () => this.touch.held.refreshToolChip(),
     })
   }
 

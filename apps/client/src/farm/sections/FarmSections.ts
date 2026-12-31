@@ -2,7 +2,7 @@ import { FARM_PIECE, MAP_ID, isLineClear, type Vec2 } from '@ff2/shared'
 import Phaser from 'phaser'
 import { FarmDecorations } from '../FarmDecorations'
 import type { FarmClearing } from '../FarmClearing'
-import { FarmInterior } from '../FarmInterior'
+import { FarmInterior } from '../interior/FarmInterior'
 import { OthersOnFarm } from '../OthersOnFarm'
 import { FarmEditing } from './FarmEditing'
 import { FarmField } from './FarmField'
@@ -155,8 +155,8 @@ export class FarmSections {
     hud.updateEnergy(store.now())
     if (!bag.showingBag) bag.refresh()
     // The can's water and the seeds left change as the farmer works.
-    this.hand.touch.refreshToolChip()
-    this.hand.touch.refreshOpenSeedArc()
+    this.hand.touch.held.refreshToolChip()
+    this.hand.touch.seeds.refresh()
     this.yard?.tour?.refresh()
     this.works?.repairs.sync()
   }
@@ -191,28 +191,29 @@ export class FarmSections {
 
   private makeInterior(): FarmInterior {
     const { scene } = this
-    const { walkUp, toast, feel } = scene
-    return new FarmInterior(
+    const { room, session, map, player, walker, bubbles, audio, lighting, overlay, ui, effects, feel } = scene
+    const { walkUp, toast, pieceImages, remote } = scene
+    return new FarmInterior({
       scene,
-      scene.room!,
-      scene.session,
-      scene.map,
-      scene.player,
-      scene.walker,
-      scene.bubbles,
-      scene.audio,
-      scene.lighting,
-      scene.overlay,
-      (message) => toast.show(message),
-      (x, y, arrive) => walkUp.to({ x, y }, arrive),
-      (place, use) => walkUp.beside(place, use),
-      scene.ui,
-      feel.space,
-      feel.feedback,
-      scene.pieceImages,
-      scene.effects,
-      scene.remote.deeds,
-    )
+      room: room!,
+      session,
+      yard: map,
+      yardImages: pieceImages,
+      player,
+      walker,
+      bubbles,
+      audio,
+      lighting,
+      overlay,
+      ui,
+      space: feel.space,
+      feedback: feel.feedback,
+      effects,
+      deeds: remote.deeds,
+      say: (message) => toast.show(message),
+      walk: (x, y, arrive) => walkUp.to({ x, y }, arrive),
+      walkBeside: (place, use) => walkUp.beside(place, use),
+    })
   }
 
   private makeDecorations(interior: FarmInterior): FarmDecorations {

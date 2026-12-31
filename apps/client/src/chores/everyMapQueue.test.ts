@@ -20,7 +20,7 @@ const MAY_START_WORK = [
   'work/WorkQueue.ts',
   // Not work told by a tap on the ground: a show, a door, a bed, a meal, a horse, an animal in its building.
   'farm/CoopActions.ts',
-  'farm/FarmInterior.ts',
+  'farm/interior/DoorKnock.ts',
   'farm/FarmSleep.ts',
   'farm/GuardDog.ts',
   'farm/MealTime.ts',
