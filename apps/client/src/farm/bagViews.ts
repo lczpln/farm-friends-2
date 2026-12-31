@@ -20,7 +20,7 @@ import {
   FARM_REFUSAL,
   isSellableItem,
   canGoOnStall,
-  buysOnTheSpot,
+  spotBuyerOf,
   type SpotBuyer,
   itemInfo,
   itemName,
@@ -116,8 +116,13 @@ export type SaleLock = (doc: PlayerDoc, itemId: string) => ReceiptRows | undefin
 /** What a buyer in the village does not take: what nobody buys, and what is not of their trade. */
 export const spotLock =
   (buyer: SpotBuyer): SaleLock =>
-  (doc, itemId) =>
-    saleLock(doc, itemId) ?? (buysOnTheSpot(buyer, itemId) ? undefined : SALE_LOCK.onlyToDanilo)
+  (doc, itemId) => {
+    const locked = saleLock(doc, itemId)
+    if (locked) return locked
+    const taker = spotBuyerOf(itemId)
+    if (taker === buyer) return undefined
+    return taker ? SALE_LOCK.onTheSpotTo[taker] : SALE_LOCK.onlyToDanilo
+  }
 /** What does not go on the gate's stall: what nobody buys, and decorations. */
 export const stallLock: SaleLock = (doc, itemId) =>
   saleLock(doc, itemId) ?? (canGoOnStall(doc, itemId) ? undefined : SALE_LOCK.onlyToDanilo)

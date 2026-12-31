@@ -293,6 +293,10 @@ it('shows everything in the Bolsa where things are sold, fading with a reason ju
   expect(lockedAction(doc, bar.itemId, spotLock('lurdinha'))?.label).toBe('Ela não compra')
   expect(lockedAction(doc, seed.itemId, spotLock('lurdinha'))?.label).toBe('Não se vende')
   expect(atLurdinha.detailsOf?.(bar, 1)).toEqual([['Venda para'], ['o Danilo']])
+  // What the other one buys on the spot says so, for who is in a hurry.
+  expect(spotLock('lurdinha')(doc, 'peixe-tilapia')).toEqual(['Venda para a Ana', 'ou o Danilo'])
+  expect(spotLock('ana')(doc, 'melancia')).toEqual(['Venda para a tia', 'ou o Danilo'])
+  expect(spotLock('ana')(doc, 'peixe-tilapia')).toBeUndefined()
 })
 
 it('offers "Comer" for a dish on any map, a friend\'s farm too, where nothing can be placed (Lucas 2026-12-29)', () => {

@@ -56,6 +56,11 @@ export function buysOnTheSpot(buyer: SpotBuyer, itemId: string): boolean {
   return SPOT_BUYERS[buyer](itemId)
 }
 
+/** Who in the village buys this item on the spot, if anybody does. */
+export function spotBuyerOf(itemId: string): SpotBuyer | undefined {
+  return (Object.keys(SPOT_BUYERS) as SpotBuyer[]).find((buyer) => buysOnTheSpot(buyer, itemId))
+}
+
 /** Whether the village stalls are open by the Brasília clock (05:00 to 19:00). */
 export function isStallOpenAt(now: EpochMs): boolean {
   return isVillageOpen(brazilMinuteOfDay(now))

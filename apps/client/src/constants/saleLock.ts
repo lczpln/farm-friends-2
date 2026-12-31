@@ -1,4 +1,4 @@
-import { ITEM_KIND, type ItemKind } from '@ff2/shared'
+import { ITEM_KIND, type ItemKind, type SpotBuyer } from '@ff2/shared'
 
 /** Words in the receipt's rows: a reason too long for one takes two, never squeezed letters. */
 export type ReceiptRows = readonly string[]
@@ -12,6 +12,11 @@ export const SALE_LOCK = {
   notOnStall: 'Não vai na banca',
   /** What sells, only not here: a decoration on the stall, or what is not of Tia Lurdinha's or Ana's trade. */
   onlyToDanilo: ['Venda para', 'o Danilo'],
+  /** What somebody else in the village buys on the spot: who is in a hurry wants to know who pays now. */
+  onTheSpotTo: {
+    lurdinha: ['Venda para a tia', 'ou o Danilo'],
+    ana: ['Venda para a Ana', 'ou o Danilo'],
+  } satisfies Record<SpotBuyer, ReceiptRows>,
 } as const
 
 export const SALE_LOCK_USE: Partial<Record<ItemKind, ReceiptRows>> = {
