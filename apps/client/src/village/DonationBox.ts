@@ -37,7 +37,8 @@ import { iconFrame } from '../ui/icons'
 import { shakeFeel } from '../ui/kit/feel'
 import { FlyingIcons, type ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { Toast } from '../ui/kit/Toast'
-import { DonationPaper, type DonationFigures } from './DonationPaper'
+import { OnFirstOpen } from '../ui/window/OnFirstOpen'
+import { DonationPaper, type DonationFigures, type OverBox } from './DonationPaper'
 import { GoldenBookPaper } from './GoldenBookPaper'
 
 export interface DonationBoxParts {
@@ -61,25 +62,30 @@ export interface DonationBoxParts {
  * A short purse is answered at once, without asking the server.
  */
 export class DonationBox {
-  private readonly paper: DonationPaper
+  private readonly paper: OnFirstOpen<DonationPaper>
   /** The coins fly under the paper, so they never hide its figures, and come out of it above the slot. */
   private readonly flying: FlyingIcons
   /** The village total the paper last showed, to notice gifts from others while it is open. */
   private seenDonated = 0
   private sending = false
   /** The chapel's Golden Book (#175): opens where the donation paper stood. */
-  private readonly book: GoldenBookPaper
+  private readonly book: OnFirstOpen<GoldenBookPaper>
   private readingBook = false
 
   constructor(private readonly parts: DonationBoxParts) {
     this.flying = new FlyingIcons(parts.scene, UI_DEPTH + DONATION_LOOK.depth - 1)
-    this.paper = new DonationPaper(
-      parts.scene,
-      (amount) => this.choose(amount),
-      () => parts.audio.play(SOUND.levelUp),
-      () => this.askForBook(),
+    const closed = () => this.onClosed()
+    this.paper = new OnFirstOpen(
+      () =>
+        new DonationPaper(
+          parts.scene,
+          (amount) => this.choose(amount),
+          () => parts.audio.play(SOUND.levelUp),
+          () => this.askForBook(),
+          closed,
+        ),
     )
-    this.book = new GoldenBookPaper(parts.scene, () => this.backFromBook())
+    this.book = new OnFirstOpen(() => new GoldenBookPaper(parts.scene, () => this.backFromBook(), closed))
     onRoomMessage<DonatedReply>(parts.room, VILLAGE_MSG.donated, (reply) => this.onDonated(reply))
     parts.deeds.shows(DEED.donate, (deed, blow) => this.othersGave(deed, blow))
     onRoomMessage<GoldenBookReply>(parts.room, VILLAGE_MSG.goldenBook, (reply) => this.onBook(reply))
@@ -89,29 +95,25 @@ export class DonationBox {
     return this.paper.isOpen || this.book.isOpen
   }
 
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.paper.owns(gameObject) || this.book.owns(gameObject)
+  close(): void {
+    for (const paper of [this.paper, this.book]) if (paper.isOpen) paper.get().close()
   }
 
   /** Opens the paper over the box (the farmer stands by it). */
   open(): void {
-    const { audio, hud } = this.parts
     this.seenDonated = this.parts.villageDonated()
-    this.paper.show(this.paperAnchor(), hud.bottom, this.figures())
-    audio.play(SOUND.open)
+    this.paper.get().show(this.overBox, this.figures())
+    this.parts.audio.play(SOUND.open)
   }
 
-  close(): void {
-    if (!this.isOpen) return
-    this.paper.hide()
-    this.book.hide()
+  private onClosed(): void {
     this.readingBook = false
     this.parts.audio.play(SOUND.close)
   }
 
   /** The Golden Book's plank on the donation paper, on the screen (scripted checks). */
   bookButtonCentre(): ScreenPoint | undefined {
-    return this.paper.bookButtonCentre()
+    return this.paper.made?.bookButtonCentre()
   }
 
   /** Each frame: a gift made by someone else in the village shows on an open paper. */
@@ -120,18 +122,18 @@ export class DonationBox {
     const donated = this.parts.villageDonated()
     if (donated === this.seenDonated) return
     this.seenDonated = donated
-    this.paper.refresh(this.figures())
+    this.paper.get().refresh(this.figures())
   }
 
   /** The paper's button for an amount, on the screen (scripted checks). */
   buttonCentre(amount: DonationAmount): ScreenPoint | undefined {
-    return this.paper.buttonCentre(amount)
+    return this.paper.made?.buttonCentre(amount)
   }
 
   /** Where the papers stand: their bottom middle just above the box's slot. */
-  private paperAnchor(): ScreenPoint {
+  private readonly overBox: OverBox = () => {
     const slot = this.slotOnScreen()
-    return { x: slot.x, y: slot.y - DONATION_LOOK.aboveBox }
+    return { at: { x: slot.x, y: slot.y - DONATION_LOOK.aboveBox }, top: this.parts.hud.bottom }
   }
 
   private askForBook(): void {
@@ -146,8 +148,8 @@ export class DonationBox {
     if (!this.readingBook || !this.paper.isOpen) return
     this.readingBook = false
     const { doc } = this.parts.store
-    this.paper.hide()
-    this.book.show(this.paperAnchor(), this.parts.hud.bottom, {
+    this.paper.get().hide()
+    this.book.get().show(this.overBox, {
       ...reply,
       missingForFirst: Math.max(0, goldenTierStart(GOLDEN_BOOK.firstTier) - doc.donated),
       formatReis,
@@ -156,8 +158,8 @@ export class DonationBox {
   }
 
   private backFromBook(): void {
-    this.book.hide()
-    this.paper.show(this.paperAnchor(), this.parts.hud.bottom, this.figures())
+    this.book.get().hide()
+    this.paper.get().show(this.overBox, this.figures())
     this.parts.audio.play(SOUND.tap)
   }
 
@@ -165,7 +167,7 @@ export class DonationBox {
   private celebrateTier(): void {
     const { scene, audio, toast } = this.parts
     // From the paper's book plank (the name goes into the book), else from the box.
-    const at = this.paper.bookButtonCentre() ?? this.slotOnScreen()
+    const at = this.bookButtonCentre() ?? this.slotOnScreen()
     const { liftPx, scale, ms } = GOLDEN_BOOK_FEEL.pop
     const icon = scene.add
       .image(at.x, at.y, ICONS_KEY, iconFrame(scene, GOLDEN_BOOK_ICON))
@@ -182,7 +184,7 @@ export class DonationBox {
       onComplete: () => icon.destroy(),
     })
     audio.play(SOUND.chapter)
-    if (this.paper.isOpen) this.paper.flashNote(GOLDEN_BOOK_TEXT.written, FEEL.toastMs)
+    if (this.paper.isOpen) this.paper.get().flashNote(GOLDEN_BOOK_TEXT.written, FEEL.toastMs)
     else toast.show(GOLDEN_BOOK_TEXT.written, GOLDEN_BOOK_ICON)
   }
 
@@ -214,14 +216,14 @@ export class DonationBox {
     if (reply.refusal) {
       audio.play(SOUND.denied)
       if (reply.refusal === FARM_REFUSAL.notEnoughMoney) toast.show(DONATION_TEXT.missingReis(formatReis(reply.amount)))
-      this.paper.refresh(this.figures())
+      this.paper.made?.refresh(this.figures())
       return
     }
     this.seenDonated = reply.villageDonated
     const coins = DONATION_FEEL.coins[reply.amount]
     // The figures roll while the coins fly in, ending as the last one drops.
     const { firstMs, spreadMs } = FlyingIcons.landings(coins, DONATION_FEEL.flight)
-    this.paper.rollTo(
+    this.paper.made?.rollTo(
       { villageDonated: reply.villageDonated, given: store.doc.donated, purse: store.doc.wallet.reis },
       givenBefore,
       { delayMs: firstMs, durationMs: Math.max(FEEL.countUpMs, spreadMs) },

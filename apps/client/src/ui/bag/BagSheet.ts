@@ -198,12 +198,6 @@ export class BagSheet {
     return this.sheet.isSettled
   }
 
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return (
-      this.sheet.owns(gameObject) || this.tabs.some((tab) => tab.paper === gameObject || tab.openPaper === gameObject)
-    )
-  }
-
   /** The top of the tabs shown on the screen (the open one stands highest): what sits on the sheet sits above it. */
   get tabsTop(): number {
     const tops = this.tabs.flatMap((tab) => [tab.paper, tab.openPaper].filter((p) => p.visible).map((p) => p.y))
@@ -271,13 +265,15 @@ export class BagSheet {
     this.sheet.setPictures(pictures.frame, pictures.paper)
     this.footerInset = pictures.footerInset ?? BAG_SHEET.footerInset
     this.writeTabs()
-    const button = this.corner()
-    const opening = this.sheet.show({
-      x:
-        pictures.shop && !pictures.dockRight
-          ? (this.scene.scale.width - this.frame.width) / 2
-          : button.right - this.frame.width,
-      y: button.top - BAG_SHEET.aboveButton - this.frame.height,
+    const opening = this.sheet.show(() => {
+      const button = this.corner()
+      return {
+        x:
+          pictures.shop && !pictures.dockRight
+            ? (this.scene.scale.width - this.frame.width) / 2
+            : button.right - this.frame.width,
+        y: button.top - BAG_SHEET.aboveButton - this.frame.height,
+      }
     })
     this.setShown(true)
     if (pictures.shop) this.footerLine.setVisible(false)
@@ -349,8 +345,8 @@ export class BagSheet {
   }
 
   /** Drops out and hides; the owner hears it at once (its sound, its cells). */
-  hide(): void {
-    this.sheet.hide()
+  close(): void {
+    this.sheet.close()
   }
 
   private gridOrigin(): { x: number; y: number } {

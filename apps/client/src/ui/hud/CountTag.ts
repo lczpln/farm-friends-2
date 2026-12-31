@@ -1,5 +1,6 @@
 import type Phaser from 'phaser'
 import type { CountLimit } from '../../constants/countDisc'
+import { OnFirstOpen } from '../window/OnFirstOpen'
 import { CountDisc, type DiscFace } from './CountDisc'
 import { CountPanel, type CountPanelAnchor, type CountSheet } from './CountPanel'
 
@@ -22,42 +23,40 @@ export interface CountTagParts {
 /** A count of the day on the HUD: the disc with its number, and the panel a tap on it opens. */
 export class CountTag {
   private readonly disc: CountDisc
-  private readonly panel: CountPanel
+  private readonly panel: OnFirstOpen<CountPanel>
+  private sheet: CountSheet | undefined
   private shown = false
 
   constructor(scene: Phaser.Scene, look: CountTagLook, parts: CountTagParts) {
     this.disc = new CountDisc(scene, look.face, look.limits, () => {
-      if (this.panel.isOpen || parts.beforeOpen()) this.panel.toggle()
+      if (this.panel.isOpen || parts.beforeOpen()) this.panel.get().toggle()
     })
-    this.panel = new CountPanel(
-      scene,
-      look,
-      () => ({ iconX: this.disc.iconX, ...parts.panelAt() }),
-      parts.play,
-      (open) => this.disc.setRaised(open),
-    )
+    this.panel = new OnFirstOpen(() => {
+      const panel = new CountPanel(
+        scene,
+        look,
+        () => ({ iconX: this.disc.iconX, ...parts.panelAt() }),
+        parts.play,
+        (open) => this.disc.setRaised(open),
+      )
+      if (this.sheet) panel.set(this.sheet)
+      return panel
+    })
   }
 
   get isVisible(): boolean {
     return this.shown
   }
 
-  get isOpen(): boolean {
-    return this.panel.isOpen
-  }
-
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.disc.owns(gameObject) || this.panel.owns(gameObject)
-  }
-
-  close(): void {
-    this.panel.close()
+    return this.disc.owns(gameObject)
   }
 
   /** What the disc says and its panel's lines; null hides both. Answers whether it came or went. */
   set(count: { says: number | CountLimit; sheet: CountSheet } | null): boolean {
-    if (count) this.panel.set(count.sheet)
-    else this.panel.close()
+    this.sheet = count?.sheet
+    if (this.sheet) this.panel.made?.set(this.sheet)
+    else this.panel.made?.close()
     this.disc.set(count && count.says)
     const changed = this.shown !== !!count
     this.shown = !!count

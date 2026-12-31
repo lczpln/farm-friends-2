@@ -2,6 +2,8 @@ import type { Room } from '@colyseus/sdk'
 import {
   checkDeliverOrder,
   isOrderNpc,
+  ORDER_CUSTOMERS,
+  ORDER_NPCS,
   nextOrdersAt,
   ORDER_LINES,
   ORDER_NOTES,
@@ -34,6 +36,7 @@ import { FloatingLabels } from '../ui/kit/FloatingLabels'
 import { XpFlight } from '../ui/hud/XpFlight'
 import type { LevelUpCelebration } from '../ui/levelUp/LevelUpCelebration'
 import { deliveryBeats, type DeliveryBeats } from './deliveryBeats'
+import { OnFirstOpen } from '../ui/window/OnFirstOpen'
 import { OrderPaper } from './OrderPaper'
 import type { OrderTicket } from './OrderTicket'
 
@@ -59,7 +62,7 @@ export interface OrderBoardParts {
  * ticket itself. A press without enough in the Bolsa is answered at once.
  */
 export class OrderBoard {
-  private readonly paper: OrderPaper
+  private readonly paper: OnFirstOpen<OrderPaper>
   /** Items, coins and seeds fly over the tickets. */
   private readonly flying: FlyingIcons
   private readonly xp: XpFlight
@@ -74,27 +77,25 @@ export class OrderBoard {
     const { scene, store, audio, room } = parts
     this.xp = new XpFlight({ ...parts, labels: new FloatingLabels(scene) })
     this.flying = new FlyingIcons(scene, UI_DEPTH + ORDERS_LOOK.layer.flying)
-    this.paper = new OrderPaper(scene, new FriendPortraits(scene), {
-      onDeliver: (index) => this.choose(index),
-      onClose: () => this.close(),
-      onPinned: () => audio.play(SOUND.pieceLand),
-      onGathered: () => audio.play(SOUND.pieceLand),
-      held: (order) => this.held(order),
-      reward: (order) => ({
-        reis: orderPayFor(store.doc, order.pay, store.now()),
-        xp: orderXp(store.doc.progress.level),
-      }),
-      resetsIn: () => waitWords(nextOrdersAt(store.now()) - store.now()),
-    })
+    const portraits = new FriendPortraits(scene)
+    // The heads are painted before the first look at the board, so none pops in on it.
+    for (const npc of ORDER_NPCS) void portraits.portraitOf(ORDER_CUSTOMERS[npc].look)
+    this.paper = new OnFirstOpen(
+      () =>
+        new OrderPaper(scene, portraits, {
+          onDeliver: (index) => this.choose(index),
+          onClose: () => this.onClosed(),
+          onPinned: () => audio.play(SOUND.pieceLand),
+          onGathered: () => audio.play(SOUND.pieceLand),
+          held: (order) => this.held(order),
+          reward: (order) => ({
+            reis: orderPayFor(store.doc, order.pay, store.now()),
+            xp: orderXp(store.doc.progress.level),
+          }),
+          resetsIn: () => waitWords(nextOrdersAt(store.now()) - store.now()),
+        }),
+    )
     onRoomMessage<OrdersReply>(room, VILLAGE_MSG.orders, (reply) => this.onOrders(reply))
-  }
-
-  get isOpen(): boolean {
-    return this.paper.isOpen
-  }
-
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.paper.owns(gameObject)
   }
 
   /** Asks for today's orders; the board opens on the answer (the farmer stands by the mural). */
@@ -102,16 +103,14 @@ export class OrderBoard {
     if (!this.paper.isOpen) this.ask('open')
   }
 
-  close(): void {
-    if (!this.paper.isOpen) return
+  private onClosed(): void {
     this.clock?.remove()
-    this.paper.hide()
     this.parts.audio.play(SOUND.close)
   }
 
   /** A ticket's Entregar plank on the screen (scripted checks). */
   deliverCentre(index: number): ScreenPoint | undefined {
-    return this.paper.ticket(index)?.deliverCentre
+    return this.paper.made?.ticket(index)?.deliverCentre
   }
 
   private get orders(): readonly VillageOrder[] {
@@ -130,7 +129,7 @@ export class OrderBoard {
   /** The time left goes on; at 05:00 the open board asks for the new day's orders. */
   private tick(): void {
     const { store } = this.parts
-    this.paper.updateFoot()
+    this.paper.made?.updateFoot()
     if (orderDay(store.now()) !== store.doc.orders.day) this.ask('renew')
   }
 
@@ -140,20 +139,20 @@ export class OrderBoard {
     if (!order || order.done || this.sending) return
     if (this.held(order) < order.qty) {
       audio.play(SOUND.denied)
-      this.paper.ticket(index)?.flashShort()
+      this.paper.made?.ticket(index)?.flashShort()
       return
     }
     if (checkDeliverOrder(store.doc, index) === ORDER_REFUSAL.bagFull) {
       // The order's seed would not fit (#410): the Entregar plank shakes and the Bolsa hops with its red pip.
       audio.play(SOUND.denied)
-      this.paper.ticket(index)?.shakeDeliver()
+      this.paper.made?.ticket(index)?.shakeDeliver()
       bag.refuseFull()
       return
     }
     audio.play(SOUND.tap)
     this.sending = sendIfOpen(room, VILLAGE_MSG.deliverOrder, { index } satisfies DeliverOrderRequest)
     if (!this.sending) return
-    this.waiting = this.paper.ticket(index)
+    this.waiting = this.paper.made?.ticket(index)
     this.waiting?.holdDeliver(true)
   }
 
@@ -178,14 +177,14 @@ export class OrderBoard {
       this.show()
       return
     }
-    this.paper.refresh(this.orders)
+    this.paper.made?.refresh(this.orders)
     if (delivered && order && beats) this.celebrate(order, delivered, beats)
     else if (!read) audio.play(SOUND.denied)
   }
 
   private show(): void {
     const { audio, hud, scene } = this.parts
-    this.paper.show(hud.bottom, this.orders)
+    this.paper.get().show(() => hud.bottom, this.orders)
     audio.play(SOUND.open)
     this.clock = scene.time.addEvent({ delay: ORDERS_CLOCK_MS, loop: true, callback: () => this.tick() })
   }
@@ -193,7 +192,7 @@ export class OrderBoard {
   /** Plays the delivery on its ticket; with the board closed meanwhile, what flies still lands. */
   private celebrate(order: VillageOrder, delivered: Delivery, beats: DeliveryBeats): void {
     const { audio, bag, scene } = this.parts
-    const ticket = this.paper.ticket(delivered.index)
+    const ticket = this.paper.made?.ticket(delivered.index)
     const at = (ms: number, beat: () => void) => scene.time.delayedCall(ms, beat)
     bag.pulseButton()
     this.flying.fly(
@@ -230,7 +229,7 @@ export class OrderBoard {
     const { stamp, knock } = ORDERS_SOUND
     audio.play(SOUND.repairSeal, stamp.semitones, stamp.gain)
     audio.play(SOUND.pieceLand, knock.semitones, knock.gain)
-    this.paper.takeBlow(index)
+    this.paper.made?.takeBlow(index)
   }
 
   private payOut(ticket: OrderTicket | undefined, reis: number, coins: number): void {
@@ -288,6 +287,6 @@ export class OrderBoard {
     }
     const speech = new DialogVoice(voice, play, ORDERS_SOUND.voiceGain)
     const words = (note ? ORDER_NOTES : ORDER_LINES)[npc][line] ?? ''
-    ticket?.reply(words, voice.speed ?? 1, speech, () => this.paper.gatherIfDone())
+    ticket?.reply(words, voice.speed ?? 1, speech, () => this.paper.made?.gatherIfDone())
   }
 }

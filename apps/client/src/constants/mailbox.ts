@@ -105,6 +105,7 @@ export const LETTER_LOOK = {
     riseFrom: atDensity(30),
     inMs: 350,
     outMs: 200,
+    dimColour: 0x000000,
     dimAlpha: 0.35,
   },
   /** "Cartas": rows of kept letters on the same paper, newest first; arrows page through the rest. */

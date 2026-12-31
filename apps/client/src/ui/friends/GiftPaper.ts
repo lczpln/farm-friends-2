@@ -8,6 +8,11 @@ import { CutPaper } from '../kit/CutPaper'
 import type { ScreenPoint } from '../kit/FlyingIcons'
 import { PlankButton, type PlankFace } from '../kit/PlankButton'
 import { addScreenText } from '../paperSlice'
+import { GameWindow } from '../window/GameWindow'
+import { popIn, stopPop } from '../window/popIn'
+
+/** Where the paper goes: over the middle and the top of the open Bolsa (screen px). */
+export type GiftPlace = () => { centreX: number; bagTop: number }
 
 /** What the paper is giving: one Bolsa stack. */
 export interface GiftStack {
@@ -23,7 +28,7 @@ export interface GiftStack {
  * − plank, the item's icon, the count big and "de 7" small, the + plank; a foot row with Tudo and the wider Enviar
  * (the wrapped box). It only draws and counts; GiftFlow sends.
  */
-export class GiftPaper {
+export class GiftPaper extends GameWindow {
   private readonly paper: CutPaper
   private readonly title: Phaser.GameObjects.BitmapText
   private readonly quota: Phaser.GameObjects.BitmapText
@@ -35,16 +40,18 @@ export class GiftPaper {
   private readonly all: PlankButton
   private readonly send: PlankButton
   private stack: GiftStack | null = null
+  private placeNow: GiftPlace = () => ({ centreX: 0, bagTop: 0 })
   private qty = 1
   /** The most that can go: the stack, or less when today's allowance is smaller. */
   private most = 1
 
   constructor(
-    private readonly scene: Phaser.Scene,
+    scene: Phaser.Scene,
     private readonly play: (id: string) => void,
     onSend: (stack: GiftStack, qty: number, from: ScreenPoint) => void,
     private readonly tapSound: string,
   ) {
+    super(scene)
     const depth = UI_DEPTH + GIFT_LOOK.depth
     this.paper = new CutPaper(scene, MENU_SCENE.paper, FEEL.toastCorner, depth)
     // The paper takes taps, so one on it never reaches the Bolsa under it.
@@ -83,41 +90,50 @@ export class GiftPaper {
     this.setVisible(false)
   }
 
-  get isOpen(): boolean {
-    return this.stack !== null
-  }
-
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
+  override owns(gameObject: Phaser.GameObjects.GameObject): boolean {
     if (!this.isOpen) return false
     const onPaper = this.paper.parts.includes(gameObject as Phaser.GameObjects.Image)
     return onPaper || this.planks().some((button) => button.owns(gameObject))
   }
 
   /**
-   * Opens for a stack, one unit chosen of at most `left` today, centred over `centreX` with its foot `above` the Bolsa's top (screen px), so the
-   * slots, tabs and the chosen item stay in sight; kept on the screen.
+   * Opens for a stack, one unit chosen of at most `left` today, over the Bolsa, so its slots, tabs and the chosen item
+   * stay in sight; kept on the screen.
    */
-  show(friend: string, stack: GiftStack, left: number, centreX: number, bagTop: number): void {
-    const { width, padding, lineGap, rowGap, sendButton, aboveBag } = GIFT_LOOK
+  show(friend: string, stack: GiftStack, left: number, place: GiftPlace): void {
     this.stack = stack
+    this.placeNow = place
+    this.opened()
     this.title.setText(GIFT_TEXT.tab(friend))
     this.most = Math.min(stack.qty, left)
     this.quota.setText(GIFT_TEXT.left(left))
     this.icon.setFrame(iconFrame(this.scene, stack.itemId))
     this.change(1, false)
+    this.takePlace()
+    this.setVisible(true)
+    popIn(this.scene, this.drawn)
+  }
+
+  close(): void {
+    this.closed()
+    this.stack = null
+    this.setVisible(false)
+  }
+
+  fitScreen(): void {
+    stopPop(this.scene, this.drawn)
+    this.takePlace()
+  }
+
+  private takePlace(): void {
+    const { width, padding, lineGap, rowGap, sendButton, aboveBag } = GIFT_LOOK
+    const { centreX, bagTop } = this.placeNow()
     const height = Math.ceil(padding * 2 + this.headHeight() + lineGap + this.countRowHeight() + rowGap + sendButton.h)
     const screenW = this.scene.scale.width
     const x = Math.round(Phaser.Math.Clamp(centreX - width / 2, padding, Math.max(padding, screenW - width - padding)))
     const y = Math.round(Math.max(padding, bagTop - aboveBag - height))
     this.paper.place(x, y, width, height)
     this.layout(x, y)
-    this.setVisible(true)
-    this.pop()
-  }
-
-  hide(): void {
-    this.stack = null
-    this.setVisible(false)
   }
 
   /** Where a plank is on the screen (scripted checks). */
@@ -195,14 +211,8 @@ export class GiftPaper {
     this.of.setPosition(ofX, Math.round(this.count.y + this.count.height - this.of.height))
   }
 
-  /** The paper rises a little as it fades in, like the other panels (FEEL.popOffset over FEEL.popMs). */
-  private pop(): void {
-    for (const part of [...this.paper.parts, this.title, this.quota, this.icon, this.count, this.of]) {
-      const home = part.y
-      this.scene.tweens.killTweensOf(part)
-      part.setAlpha(0).setY(home + FEEL.popOffset)
-      this.scene.tweens.add({ targets: part, y: home, alpha: 1, duration: FEEL.popMs, ease: 'Quad.easeOut' })
-    }
+  private get drawn() {
+    return [...this.paper.parts, this.title, this.quota, this.icon, this.count, this.of]
   }
 
   private setVisible(visible: boolean): void {

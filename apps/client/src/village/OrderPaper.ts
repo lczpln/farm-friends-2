@@ -1,18 +1,18 @@
-import { ORDER_CUSTOMERS, ORDER_NPCS, type VillageOrder } from '@ff2/shared'
+import { type VillageOrder } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { BUTTON_FONT_KEY, HUD_FONT_KEY } from '../constants/entry'
 import { CARPENTRY_SCENE } from '../constants/entryArt'
 import { FRIEND_PORTRAIT } from '../constants/friends'
 import { ORDERS_FEEL, ORDERS_LOOK, ORDERS_TEXT } from '../constants/orders'
-import { FEEL, UI_DEPTH } from '../constants/ui'
+import { FEEL, UI_DEPTH, VEIL } from '../constants/ui'
 import type { FriendPortraits } from '../ui/friends/FriendPortraits'
 import { ensureRingedDisc } from '../ui/headPortrait'
 import { CutPaper } from '../ui/kit/CutPaper'
 import { prefersReducedMotion } from '../ui/kit/feel'
 import { ensurePixelTexture } from '../ui/kit/pixelTexture'
-import { Veil } from '../ui/kit/Veil'
 import { WoodButton } from '../ui/kit/WoodButton'
 import { addScreenText } from '../ui/paperSlice'
+import { GameWindow } from '../ui/window/GameWindow'
 import { centreInkOn } from '../ui/textInk'
 import { OrderFoot } from './OrderFoot'
 import { OrderTicket } from './OrderTicket'
@@ -36,48 +36,34 @@ export interface OrderPaperHooks {
  * The village order board on the screen (#194, redone 2026-12-24): a wood board under the HUD, the world dimmed behind
  * it, one ticket per order of the day. It only draws; OrderBoard decides what a press does.
  */
-export class OrderPaper {
-  private readonly veil: Veil
+export class OrderPaper extends GameWindow {
   private readonly wood: CutPaper
   private readonly title: Phaser.GameObjects.BitmapText
   private readonly empty: Phaser.GameObjects.BitmapText
   private readonly foot: OrderFoot
-  private readonly close: WoodButton
+  private readonly closeButton: WoodButton
   private tickets: OrderTicket[] = []
   private orders: readonly VillageOrder[] = []
   private rising: Phaser.Tweens.Tween | undefined
-  private open = false
-  /** Where the wood rests (it springs up from under it). */
-  private top = 0
+  /** What the wood hangs under. */
+  private under: () => number = () => 0
 
   constructor(
-    private readonly scene: Phaser.Scene,
+    scene: Phaser.Scene,
     private readonly portraits: FriendPortraits,
     private readonly hooks: OrderPaperHooks,
   ) {
     const { layer, board, pin } = ORDERS_LOOK
-    this.veil = new Veil(scene)
+    super(scene, { colour: VEIL.colour, alpha: ORDERS_LOOK.dimAlpha, depth: VEIL.depth })
     this.wood = new CutPaper(scene, CARPENTRY_SCENE.frame, board.corner, UI_DEPTH + layer.wood).takeTaps()
     this.title = addScreenText(scene, BUTTON_FONT_KEY, ORDERS_TEXT.title).setDepth(UI_DEPTH + layer.words)
     this.empty = addScreenText(scene, HUD_FONT_KEY, ORDERS_TEXT.empty).setDepth(UI_DEPTH + layer.words)
     this.foot = new OrderFoot(scene, UI_DEPTH + layer.words)
-    this.close = new WoodButton(scene, 'fechar', UI_DEPTH + layer.close, hooks.onClose)
+    this.closeButton = new WoodButton(scene, 'fechar', UI_DEPTH + layer.close, () => this.close())
     const { backdropKey, radius, ring, colours } = FRIEND_PORTRAIT
     ensureRingedDisc(scene, backdropKey, radius + ring, ring, { ring: colours.ring, fill: colours.backdrop })
     ensurePixelTexture(scene, pin)
-    // The heads are painted before the first look at the board, so none pops in on it.
-    for (const npc of ORDER_NPCS) void portraits.portraitOf(ORDER_CUSTOMERS[npc].look)
     this.setVisible(false)
-  }
-
-  get isOpen(): boolean {
-    return this.open
-  }
-
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    if (!this.open) return false
-    const onWood = this.wood.parts.includes(gameObject as Phaser.GameObjects.Image)
-    return onWood || this.close.owns(gameObject) || this.tickets.some((ticket) => ticket.owns(gameObject))
   }
 
   /** The ticket of an order while the board that holds it is open. */
@@ -85,29 +71,42 @@ export class OrderPaper {
     return this.tickets[index]
   }
 
-  /** Springs up under `top` (the HUD's bottom, screen px), then its tickets are slapped onto it one by one. */
-  show(top: number, orders: readonly VillageOrder[]): void {
-    this.open = true
-    this.veil.show(ORDERS_LOOK.dimAlpha)
+  /** Springs up under the HUD (its bottom, screen px), then its tickets are slapped onto it one by one. */
+  show(under: () => number, orders: readonly VillageOrder[]): void {
+    this.opened()
+    this.backdrop?.fadeIn(VEIL.fadeMs)
     this.setVisible(true)
-    this.top = top + ORDERS_LOOK.board.top
+    this.under = under
     this.lay(orders)
     this.springUp()
     const { firstTicketMs, everyMs } = ORDERS_FEEL.open
     this.tickets.forEach((ticket, i) => ticket.pinUp(firstTicketMs + i * everyMs, this.hooks.onPinned))
   }
 
-  hide(): void {
-    this.open = false
+  close(): void {
+    this.closed()
     this.rising?.remove()
-    this.veil.hide()
+    this.backdrop?.fadeOut(VEIL.fadeMs)
     this.setVisible(false)
     this.clearTickets()
+    this.hooks.onClose()
+  }
+
+  fitScreen(): void {
+    this.lay(this.orders)
+    this.wood.setAlpha(1)
+    for (const part of [this.title, this.empty, this.foot]) part.setAlpha(1)
+    this.placeWords()
+  }
+
+  /** Where the wood rests (it springs up from under it). */
+  private get top(): number {
+    return this.under() + ORDERS_LOOK.board.top
   }
 
   /** The orders after an answer, or what the Bolsa holds. A new day's orders take the board over. */
   refresh(orders: readonly VillageOrder[]): void {
-    if (!this.open) return
+    if (!this.isOpen) return
     if (!sameOrders(this.orders, orders)) {
       this.lay(orders)
       return
@@ -134,7 +133,7 @@ export class OrderPaper {
     if (this.tickets.length === 0 || !this.tickets.every((ticket) => ticket.isSettled)) return
     const { ms } = ORDERS_FEEL.gather
     this.sayAllDone(ms)
-    this.scene.time.delayedCall(ms / 2, () => this.open && this.hooks.onGathered())
+    this.scene.time.delayedCall(ms / 2, () => this.isOpen && this.hooks.onGathered())
   }
 
   /** Puts the day's orders on the wood, as tall as they need. */
@@ -190,7 +189,7 @@ export class OrderPaper {
     const { x, y, width } = this.wood
     this.title.setY(y + board.titleTop)
     centreInkOn(this.empty, x + width / 2, y + board.head + board.emptyHeight / 2)
-    this.close.setCentre(
+    this.closeButton.setCentre(
       Math.min(this.scene.scale.width - board.close.screenEdge, x + width - board.close.inset),
       y + board.close.inset,
       this.title.alpha,
@@ -228,7 +227,7 @@ export class OrderPaper {
     this.title.setVisible(visible)
     this.empty.setVisible(visible && this.orders.length === 0)
     this.foot.setVisible(visible)
-    this.close.setVisible(visible)
+    this.closeButton.setVisible(visible)
   }
 }
 

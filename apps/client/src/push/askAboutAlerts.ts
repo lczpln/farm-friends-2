@@ -19,7 +19,6 @@ export async function askAboutAlerts(scene: Phaser.Scene): Promise<void> {
   await ready
   if (!alerts.mayAsk) return
   ensurePixelTexture(scene, ALERTS_ON)
-  const { width, height } = scene.scale
   await new Promise<void>((answered) => {
     const decline = () => {
       alerts.decline()
@@ -30,6 +29,6 @@ export async function askAboutAlerts(scene: Phaser.Scene): Promise<void> {
       alerts.state === 'install'
         ? { ...look, ...ALERTS_TEXT.install, onYes: decline }
         : { ...look, ...ALERTS_TEXT.ask, onNo: decline, onYes: () => void alerts.turnOn().then(() => answered()) }
-    new AskPaper(scene, options).ask({ x: width / 2, y: height / 2 })
+    new AskPaper(scene, options).ask(() => ({ x: scene.scale.width / 2, y: scene.scale.height / 2 }))
   })
 }

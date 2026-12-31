@@ -482,8 +482,7 @@ export class VillageScene extends MapScene {
 
   protected override ownUi(): readonly MapUi[] {
     const { talk } = this
-    const talking: MapUi = { owns: (object) => talk.owns(object), isOpen: talk.isOpen }
-    return [talking, this.donation, this.championship.sheet, this.orderBoard]
+    return [{ owns: (object) => talk.owns(object), isOpen: talk.isOpen }]
   }
 
   protected override frame(deltaMs: number): void {

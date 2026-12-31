@@ -73,6 +73,7 @@ import { Toast } from '../../ui/kit/Toast'
 import { MapLoading } from '../../ui/MapLoading'
 import { createPaperPanelTexture } from '../../ui/paperPanelTexture'
 import { showPlaceSign } from '../../ui/PlaceSign'
+import { Windows } from '../../ui/window/Windows'
 import { SceneVoice } from '../../voice/SceneVoice'
 import { bridgeRise, type GroundRise } from '../../world/bridgeDeck'
 import { FarmerGhost } from '../../world/FarmerGhost'
@@ -271,7 +272,7 @@ export abstract class MapScene extends Phaser.Scene {
   protected chores(): MapChores {
     return {}
   }
-  /** The map's own sheets and buttons, in the order a tap beside closes them. */
+  /** What of the map's own takes the taps on it (a button, somebody's talk); its windows need no word (`Windows`). */
   protected ownUi(): readonly MapUi[] {
     return []
   }
@@ -647,16 +648,13 @@ export abstract class MapScene extends Phaser.Scene {
       room,
       causos: {
         player: this.player,
-        blocked: () => this.held || this.bag.isOpen || this.isOwnSheetOpen,
+        blocked: () => this.held || this.isSheetOpen,
         indoors: () => this.isInside,
       },
       panelsBlocked: isTaken,
       playerName: () => ownFarmerName(this.room),
       play,
-      onMenuOpen: () => {
-        this.bag.close()
-        this.bubbles.close()
-      },
+      onMenuOpen: () => this.bubbles.close(),
       gift: (name) => this.gifts.start(name),
     })
     this.showThefts()
@@ -771,7 +769,7 @@ export abstract class MapScene extends Phaser.Scene {
       toast,
       audio,
       targets: () => this.queue.targets,
-      isFarmerCovered: () => this.isOwnSheetOpen,
+      isCovered: () => this.isSheetOpen,
       extras: this.feedbackExtras(),
     })
     if (this.session && this.hasFishing)
@@ -808,7 +806,7 @@ export abstract class MapScene extends Phaser.Scene {
       bag,
       toast,
       ...(this.horses && { horses: this.horses }),
-      isBusy: () => this.held || this.eatsUnseen || this.isOwnSheetOpen || this.feel.levelUp.shownLevel !== null,
+      isBusy: () => this.held || this.eatsUnseen || this.isSheetOpen || this.feel.levelUp.shownLevel !== null,
       standUp: () => this.standUp(),
       putWorkDown: () => this.works(0, true),
     })
@@ -852,18 +850,17 @@ export abstract class MapScene extends Phaser.Scene {
   }
 
   startsOnUi(over: Over): boolean {
-    const { bubbles, hud, bag, gifts, pins, fishing, feel } = this
+    const { bubbles, hud, bag, pins, fishing, feel } = this
     const all: readonly (Pick<MapUi, 'owns'> | undefined)[] = [
       bubbles,
       hud,
       bag,
-      gifts,
       pins,
       fishing,
       feel.levelUp,
       ...this.ownUi(),
     ]
-    return over.some((object) => all.some((ui) => ui?.owns(object)))
+    return this.windows.takeTap(over) || over.some((object) => all.some((ui) => ui?.owns(object)))
   }
 
   /** The ground point (tiles) a tap is for, or undefined when something else took it or it was a drag. */
@@ -891,12 +888,8 @@ export abstract class MapScene extends Phaser.Scene {
 
   /** A tap beside whatever is open only closes it; false when nothing is. */
   private closeTopSheet(): boolean {
-    const sheet = this.ownUi().find((ui) => ui.isOpen)
-    if (sheet && !sheet.close) return true
-    if (this.bag.isOpen) this.bag.close()
-    else if (sheet) sheet.close?.()
-    else if (this.hud.isMenuOpen) this.hud.closeMenu()
-    else if (this.bubbles.isOpen && this.closesBubblesFirst) this.dismissBubbles()
+    if (this.isTalkOpen || this.windows.closeTop()) return true
+    if (this.bubbles.isOpen && this.closesBubblesFirst) this.dismissBubbles()
     else return false
     return true
   }
@@ -1049,19 +1042,22 @@ export abstract class MapScene extends Phaser.Scene {
     return this.connection?.blocksPlay ?? false
   }
 
-  protected get isOwnSheetOpen(): boolean {
+  /** Something of the map's own holds the screen until it is over: a tap beside it does nothing. */
+  private get isTalkOpen(): boolean {
     return this.ownUi().some((ui) => ui.isOpen)
   }
 
+  private get windows(): Windows {
+    return Windows.of(this)
+  }
+
   protected get isSheetOpen(): boolean {
-    return this.bag.isOpen || this.hud.isMenuOpen || this.isOwnSheetOpen
+    return this.windows.isAnyOpen || this.isTalkOpen
   }
 
   protected closeSheets(): void {
-    this.bag.close()
-    this.hud.closeMenu()
+    this.windows.closeAll()
     this.bubbles.close()
-    for (const ui of this.ownUi()) if (ui.isOpen) ui.close?.()
   }
 
   /** What he was told to do is off. */
@@ -1089,7 +1085,6 @@ export abstract class MapScene extends Phaser.Scene {
       this.scene.isActive() &&
       this.input.enabled &&
       !this.isSheetOpen &&
-      !this.gifts.giftPaper.isOpen &&
       !this.bubbles.isOpen
     return isCalm ? this.freeBand() : undefined
   }

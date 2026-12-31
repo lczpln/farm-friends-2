@@ -14,6 +14,7 @@ import { FarmVisits } from './FarmVisits'
 import { FarmWorks } from './FarmWorks'
 import { FarmYard } from './FarmYard'
 import { makeClearing } from './makeClearing'
+import { Windows } from '../../ui/window/Windows'
 
 /**
  * What the farm is made of, one section for each thing it does. A section keeps its own state and asks the others
@@ -89,9 +90,9 @@ export class FarmSections {
     const { interior, works, visits, yard } = this
     return (
       !!visits?.thefts.dog?.story.busy ||
-      !!yard?.dogNameSheet?.busy ||
+      !!yard?.dogNameSheet.isOpen ||
       !!yard?.invitation?.isOpen ||
-      !!works?.bench?.open ||
+      !!works?.bench?.isOpen ||
       !!interior?.busy ||
       !!interior?.coop.milking ||
       !!works?.repairs.site?.busy ||
@@ -103,12 +104,11 @@ export class FarmSections {
 
   /** An edit, a sheet, the menu, bubbles, a show or Danilo's lines hold the screen. */
   get isScreenHeld(): boolean {
-    const { bubbles, bag, hud, feel } = this.scene
+    const { bubbles, feel } = this.scene
     return (
       this.editing.isActive ||
       bubbles.isOpen ||
-      bag.isOpen ||
-      hud.isMenuOpen ||
+      Windows.of(this.scene).isAnyOpen ||
       feel.levelUp.shownLevel !== null ||
       this.gardens.busy ||
       (this.yard?.danilo.speaking ?? false)

@@ -112,22 +112,22 @@ export class FarmDebugView {
   /** The weather panel's rows as shown, once it stands still; null while it is closed or moving. */
   weatherPanelText(): string[][] | null {
     const panel = this.scene.hud.weatherPanel
-    return panel.isSettled ? panel.text : null
+    return panel?.isSettled ? panel.text : null
   }
 
   /** A person's button on the friends sheet (accept, refuse, or a friend's gift or X), once the sheet stands still. */
   friendButton(name: string, which: FriendButton): { x: number; y: number } | null {
-    return this.scene.hud.friendsSheet.buttonOf(name, which)
+    return this.scene.hud.friendsSheet?.buttonOf(name, which) ?? null
   }
 
   /** A plank of the question before a friendship ends, while it asks. */
   unfriendPlank(which: 'no' | 'yes'): { x: number; y: number } | null {
-    return this.scene.hud.friendsSheet.unfriendPlank(which)
+    return this.scene.hud.friendsSheet?.unfriendPlank(which) ?? null
   }
 
   /** A plank of the gift paper over the Bolsa (#195), while it is open. */
   giftButton(which: 'less' | 'more' | 'all' | 'send'): { x: number; y: number } | undefined {
-    return this.scene.gifts.giftPaper.buttonCentre(which)
+    return this.scene.gifts.giftPaper?.buttonCentre(which)
   }
 
   /** The farmer's pin's middle on the screen while the farmer is off it. */

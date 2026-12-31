@@ -8,15 +8,16 @@ import { iconFrame } from './icons'
 import { CutPaper } from './kit/CutPaper'
 import { PlankButton } from './kit/PlankButton'
 import { addScreenText } from './paperSlice'
+import { GameWindow } from './window/GameWindow'
 
 const DEPTH = UI_DEPTH + 60
 const WIDTH = 294
 const HEIGHT = 246
+const DIM = { colour: 0x241505, alpha: 0.25 } as const
 
 /** The arc previews affordability. A second, explicit tap on this paper pays for the whole craft. */
-export class MachineCard {
-  private machine?: MachineId
-  private readonly shade: Phaser.GameObjects.Rectangle
+export class MachineCard extends GameWindow {
+  private craft?: { machine: MachineId; doc: PlayerDoc }
   private readonly paper: CutPaper
   private readonly build: PlankButton
   private readonly cancel: PlankButton
@@ -25,21 +26,13 @@ export class MachineCard {
   private readonly hours: Phaser.GameObjects.BitmapText
   private readonly rows
   private affordable = false
-  constructor(
-    private readonly scene: Phaser.Scene,
-    confirm: (id: MachineId) => void,
-  ) {
+  constructor(scene: Phaser.Scene, confirm: (id: MachineId) => void) {
+    super(scene, { ...DIM, depth: DEPTH })
     const text = () =>
       addScreenText(scene, LABEL_FONT_KEY)
         .setTintMode(Phaser.TintModes.FILL)
         .setTint(PAPER_INK)
         .setDepth(DEPTH + 2)
-    this.shade = scene.add
-      .rectangle(0, 0, 1, 1, 0x241505, 0.25)
-      .setScrollFactor(0)
-      .setDepth(DEPTH)
-      .setInteractive()
-      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.hide())
     this.paper = new CutPaper(scene, MENU_SCENE.paper, FEEL.toastCorner, DEPTH + 1).takeTaps()
     this.title = text().setOrigin(0, 0.5)
     this.hours = text().setOrigin(0, 0.5)
@@ -56,27 +49,30 @@ export class MachineCard {
       label: text().setOrigin(0, 0.5),
       count: text().setOrigin(1, 0.5),
     }))
-    this.cancel = new PlankButton(scene, { text: 'Voltar' }, { w: 100, h: 44 }, DEPTH + 2, () => this.hide())
+    this.cancel = new PlankButton(scene, { text: 'Voltar' }, { w: 100, h: 44 }, DEPTH + 2, () => this.close())
     this.build = new PlankButton(scene, { text: 'Construir' }, { w: 136, h: 44 }, DEPTH + 2, () => {
-      if (!this.machine || !this.affordable) return
-      confirm(this.machine)
-      this.hide()
+      if (!this.craft || !this.affordable) return
+      confirm(this.craft.machine)
+      this.close()
     })
-    this.hide()
+    this.visible(false)
   }
-  owns(o: Phaser.GameObjects.GameObject) {
-    return o === this.shade || this.paper.parts.some((part) => part === o) || this.build.owns(o) || this.cancel.owns(o)
+
+  show(machine: MachineId, doc: PlayerDoc) {
+    this.craft = { machine, doc }
+    this.opened()
+    this.backdrop?.show()
+    this.visible(true)
+    this.fitScreen()
   }
-  get open() {
-    return !!this.machine
-  }
-  show(id: MachineId, doc: PlayerDoc) {
-    this.machine = id
-    const recipe = MACHINES[id]
+
+  fitScreen(): void {
+    if (!this.craft) return
+    const { machine, doc } = this.craft
+    const recipe = MACHINES[machine]
     const { width, height } = this.scene.scale
     const x = Math.round(width / 2),
       y = Math.round((height - HEIGHT) / 2)
-    this.shade.setPosition(x, height / 2).setDisplaySize(width, height)
     this.paper.place(x - WIDTH / 2, y, WIDTH, HEIGHT)
     this.title.setText(recipe.name)
     this.hours.setText(recipe.hours + ' h')
@@ -109,14 +105,15 @@ export class MachineCard {
     this.cancel.setCentre(x - 76, y + 203)
     this.build.setCentre(x + 54, y + 203)
     this.build.setAlpha(this.affordable ? 1 : 0.45)
-    this.visible(true)
   }
-  hide() {
-    this.machine = undefined
+
+  close(): void {
+    this.closed()
+    this.craft = undefined
+    this.backdrop?.hide()
     this.visible(false)
   }
   private visible(on: boolean) {
-    this.shade.setVisible(on)
     this.paper.setVisible(on)
     this.title.setVisible(on)
     this.hours.setVisible(on)

@@ -391,28 +391,16 @@ export class FarmScene extends MapScene implements FarmMap {
 
   protected override ownUi(): readonly MapUi[] {
     if (!this.sections) return []
-    const { hand, gardens, works, visits, yard } = this.sections
+    const { hand, gardens, visits, yard } = this.sections
     const own: readonly (Pick<MapUi, 'owns'> | undefined)[] = [
-      yard?.dogNameSheet,
-      works?.bench,
       this.chip,
       visits?.thefts.chase,
-      this.connection?.takenOver,
       yard?.danilo,
       hand.area,
       yard?.tour,
       ...gardens.gates,
     ]
-    const mailbox = yard?.mailbox
-    return [
-      ...own.flatMap((ui) => (ui ? [{ owns: (object: Phaser.GameObjects.GameObject) => ui.owns(object) }] : [])),
-      ...(mailbox ? [mailbox] : []),
-    ]
-  }
-
-  /** A tab or row of the letters can destroy its own hit target before the finger's lift reaches the scene. */
-  override startsOnUi(over: Over): boolean {
-    return !!this.sections?.yard?.mailbox?.isOpen || super.startsOnUi(over)
+    return own.flatMap((ui) => (ui ? [{ owns: (object: Phaser.GameObjects.GameObject) => ui.owns(object) }] : []))
   }
 
   /** While the garden's fence goes up the player may still look around; a tool in hand paints instead. */

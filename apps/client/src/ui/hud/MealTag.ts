@@ -10,8 +10,8 @@ import { DURATION_ICON, waitWords } from '../duration'
 import { iconFrame } from '../icons'
 import { prefersReducedMotion, pressFeel } from '../kit/feel'
 import { ensurePipTexture } from '../kit/Pip'
-import { TagNote } from '../kit/TagNote'
-import { JAR_NOTE } from '../../constants/porchJar'
+import { OnFirstOpen } from '../window/OnFirstOpen'
+import { MealNote, type MealWords } from './MealNote'
 import { DropShadow } from './DropShadow'
 import { mealClock, paintRing } from './hudMath'
 
@@ -25,8 +25,7 @@ export class MealTag {
   private readonly ring: Phaser.GameObjects.Image
   private readonly shadow: DropShadow
   private shown = 0
-  private readonly shield: Phaser.GameObjects.Rectangle
-  private readonly note: TagNote
+  private readonly note: OnFirstOpen<MealNote>
 
   constructor(
     scene: Phaser.Scene,
@@ -53,24 +52,15 @@ export class MealTag {
       .setDepth(UI_DEPTH + HUD_LAYER.number)
       .setScrollFactor(0)
     this.shadow = new DropShadow(scene, this.ring, HUD_LAYER.shadow)
-    // As on the porch jar, the next tap dismisses the tag. On the HUD that tap belongs to the tag alone.
-    this.shield = scene.add
-      .rectangle(0, 0, 1, 1, 0, 0)
-      .setOrigin(0)
-      .setScrollFactor(0)
-      .setDepth(UI_DEPTH + WEATHER_LAYER.dim)
-      .setInteractive()
-      .setVisible(false)
-      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.close())
-    this.note = new TagNote(scene, () => this.ring.y + size / 2, {
-      ...JAR_NOTE,
-      layer: WEATHER_LAYER.content,
-      staysOnTap: true,
-      onHide: () => this.raise(false),
-    })
-    const dismiss = () => this.close()
-    scene.input.keyboard?.on('keydown-ESC', dismiss)
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.input.keyboard?.off('keydown-ESC', dismiss))
+    this.note = new OnFirstOpen(
+      () =>
+        new MealNote(
+          scene,
+          () => this.told(),
+          (isOpen) => this.raise(isOpen),
+          () => this.play(SOUND.close),
+        ),
+    )
     this.visible(false)
     let down = false
     this.ring
@@ -88,51 +78,35 @@ export class MealTag {
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
         if (!down) return
         down = false
-        const clock = mealClock(store.doc, store.now())
-        if (!clock) return
-        if (this.isOpen) return this.close()
+        if (!mealClock(store.doc, store.now())) return
+        if (this.note.isOpen) return this.note.get().close()
         if (!beforeOpen()) return
-        this.read(clock)
+        this.note.get().open()
         this.play(SOUND.open)
       })
   }
 
   owns(object: Phaser.GameObjects.GameObject) {
-    return object === this.ring || object === this.shield
+    return object === this.ring
   }
 
-  get isOpen() {
-    return !!this.note.shown
-  }
-
-  private read(clock: NonNullable<ReturnType<typeof mealClock>>) {
+  private told(): ReturnType<MealWords> {
+    const clock = mealClock(this.store.doc, this.store.now())
+    if (!clock) return undefined
     const { x, y } = this.ring
     const half = MEAL_RING.size / 2
-    this.note.show(
-      {
-        name: 'Saciedade',
-        line: waitWords(clock.remaining),
-        lineIcon: DURATION_ICON,
-        locked: false,
-      },
-      { x, y: y - half },
-      { x, y: y + half },
-    )
-    this.raise(true)
+    return {
+      words: { name: 'Saciedade', line: waitWords(clock.remaining), lineIcon: DURATION_ICON, locked: false },
+      top: { x, y: y - half },
+      bottom: { x, y: y + half },
+    }
   }
 
   private raise(open: boolean) {
-    this.shield.setVisible(open)
     this.disc.setDepth(UI_DEPTH + (open ? WEATHER_LAYER.clock : HUD_LAYER.base))
     this.ring.setDepth(UI_DEPTH + (open ? WEATHER_LAYER.clockIcon : HUD_LAYER.icon))
     this.icon.setDepth(UI_DEPTH + (open ? WEATHER_LAYER.clockIcon : HUD_LAYER.number))
     this.shadow.setLayer(open ? WEATHER_LAYER.clockShadow : HUD_LAYER.shadow)
-  }
-
-  close() {
-    if (!this.isOpen) return
-    this.note.hide()
-    this.play(SOUND.close)
   }
 
   get isVisible() {
@@ -142,16 +116,11 @@ export class MealTag {
   place(x: number, y: number, isBesideDisc: boolean) {
     // Keep the extra finger room on the outside when the two discs share a row.
     this.hit.x = isBesideDisc ? this.hit.radius : MEAL_RING.size / 2
-    const { width, height } = this.ring.scene.scale
-    this.shield.setDisplaySize(width, height)
     this.disc.setPosition(x, y)
     this.icon.setPosition(x, y)
     this.ring.setPosition(x, y)
     this.shadow.follow()
-    if (this.isOpen) {
-      const clock = mealClock(this.store.doc, this.store.now())
-      if (clock) this.read(clock)
-    }
+    if (this.note.isOpen) this.note.get().fitScreen()
   }
 
   private visible(show: boolean) {
@@ -165,7 +134,7 @@ export class MealTag {
     const clock = mealClock(this.store.doc, now)
     if (!clock) {
       if (this.ring.visible) this.visible(false)
-      this.close()
+      if (this.note.isOpen) this.note.get().close()
       return
     }
     if (!this.ring.visible) this.visible(true)
@@ -173,7 +142,7 @@ export class MealTag {
     const changed = String(this.icon.frame.name) !== String(frame)
     if (changed) this.icon.setFrame(frame)
     if (!changed && this.shown === clock.share) return
-    if (this.isOpen) this.read(clock)
+    if (this.note.isOpen) this.note.get().fitScreen()
     this.shown = clock.share
     paintRing(this.pixels.data, clock.share, clock.share, MEAL_RING)
     this.canvas.context.putImageData(this.pixels, 0, 0)

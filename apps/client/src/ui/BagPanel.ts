@@ -28,6 +28,7 @@ import { BagSheet } from './bag/BagSheet'
 import type { SheetStage } from './bag/SheetStage'
 import { footerContent, type Deal, type FooterContent } from './bag/footerDeal'
 import { iconFrame } from './icons'
+import { OnFirstOpen } from './window/OnFirstOpen'
 import { CountBadge, type CountBadgeLook, ensurePressedSlotTexture } from './kit/pressedSlot'
 import { prefersReducedMotion, pressFeel, pulseFeel } from './kit/feel'
 import { Pip } from './kit/Pip'
@@ -225,6 +226,16 @@ interface Cell {
   greyed: boolean
 }
 
+/** The sheet and what is drawn on it. */
+interface DrawnSheet {
+  sheet: BagSheet
+  controls: ShopControls
+  input: ShopInput
+  /** The lit rim around the selected slot. */
+  selectionRim: Phaser.GameObjects.Rectangle
+  readonly isOpen: boolean
+}
+
 /**
  * The bag (Bolsa, critique 04): the wood Bolsa button at the bottom right opens a sheet (`bag/BagSheet`) with one
  * view at a time; the Bolsa has a single tab shared by all item kinds. The shipping box
@@ -233,13 +244,11 @@ interface Cell {
  */
 export class BagPanel {
   private readonly button: BagButton
-  private readonly sheet: BagSheet
+  /** All that shows only once a sheet opened. */
+  private readonly drawn: OnFirstOpen<DrawnSheet>
   private readonly cells: Cell[] = []
-  /** The lit rim around the selected slot. */
-  private readonly selectionRim: Phaser.GameObjects.Rectangle
   /** The selected cell (named in the footer), or -1. */
   private selected = -1
-  private readonly controls: ShopControls
   /** Who keeps the sheet as it was drawn, until they let go or the player touches it. */
   private holder?: object
   /** The action plank from a trade's press until it takes the next one, and when it was pressed (scene time). */
@@ -259,7 +268,22 @@ export class BagPanel {
   private shopDeal?: FooterContent
   /** What the open view draws instead of cells. */
   private stage?: SheetStage
-  private readonly input: ShopInput
+  private get sheet(): BagSheet {
+    return this.drawn.get().sheet
+  }
+  private get controls(): ShopControls {
+    return this.drawn.get().controls
+  }
+  private get input(): ShopInput {
+    return this.drawn.get().input
+  }
+  private get selectionRim(): Phaser.GameObjects.Rectangle {
+    return this.drawn.get().selectionRim
+  }
+  /** Open and done moving. */
+  private get isSettled(): boolean {
+    return this.drawn.made?.sheet.isSettled ?? false
+  }
   private get shop() {
     return this.views[this.viewIndex]?.shop === true
   }
@@ -287,52 +311,60 @@ export class BagPanel {
     private readonly store: Pick<PlayerStore, 'onChange' | 'doc'>,
     private readonly blocked?: () => boolean,
   ) {
-    this.controls = new ShopControls(scene)
-    this.input = new ShopInput(scene, this.controls, {
-      action: () => this.currentAction(),
-      change: (n) => {
-        this.qty = n
-        this.controls.closeInfo()
-        this.nameSelected(0)
-      },
-      quantity: () => this.selectedQty,
-      changePrice: (n) => {
-        this.price = n
-        this.nameSelected(0)
-      },
-      price: () => this.selectedPrice,
-      page: (dir) => this.changePage(dir),
-      quick: () => this.views[this.viewIndex]?.quick?.run(),
-      centre: () => this.stage?.target ?? this.cellCentre(this.selected) ?? this.heroCentre(),
-      dismiss: () => {
-        if (this.shop && this.isOpen) this.close()
-      },
-      play,
-    })
     this.button = new BagButton(scene, () => {
       this.toggle()
     })
-    this.sheet = new BagSheet(
-      scene,
-      () => this.button.corner,
-      (index) => this.showTab(index),
-      () => {
-        this.input.cancel()
-        this.play(SOUND.close)
-      },
-      () => {
-        this.controls.hide()
-        for (const c of this.cells) this.setCellShown(c, false)
-        this.selectionRim.setVisible(false)
-        this.setStage(undefined)
-      },
-    )
-    this.selectionRim = scene.add
-      .rectangle(0, 0, 1, 1)
-      .setStrokeStyle(BAG.selection.width * 2, BAG.selection.colour)
-      .setScrollFactor(0)
-      .setDepth(UI_DEPTH + BAG_LAYER.selection)
-      .setVisible(false)
+    this.drawn = new OnFirstOpen(() => {
+      const controls = new ShopControls(scene)
+      const input = new ShopInput(scene, controls, {
+        action: () => this.currentAction(),
+        change: (n) => {
+          this.qty = n
+          controls.closeInfo()
+          this.nameSelected(0)
+        },
+        quantity: () => this.selectedQty,
+        changePrice: (n) => {
+          this.price = n
+          this.nameSelected(0)
+        },
+        price: () => this.selectedPrice,
+        page: (dir) => this.changePage(dir),
+        quick: () => this.views[this.viewIndex]?.quick?.run(),
+        centre: () => this.stage?.target ?? this.cellCentre(this.selected) ?? this.heroCentre(),
+        play,
+      })
+      const sheet = new BagSheet(
+        scene,
+        () => this.button.corner,
+        (index) => this.showTab(index),
+        () => {
+          input.cancel()
+          this.play(SOUND.close)
+        },
+        () => {
+          controls.hide()
+          for (const c of this.cells) this.setCellShown(c, false)
+          selectionRim.setVisible(false)
+          this.setStage(undefined)
+        },
+      )
+      const selectionRim = scene.add
+        .rectangle(0, 0, 1, 1)
+        .setStrokeStyle(BAG.selection.width * 2, BAG.selection.colour)
+        .setScrollFactor(0)
+        .setDepth(UI_DEPTH + BAG_LAYER.selection)
+        .setVisible(false)
+      return {
+        sheet,
+        controls,
+        input,
+        selectionRim,
+        get isOpen() {
+          return sheet.isOpen
+        },
+      }
+    })
     this.button.layout()
     const onResize = () => {
       this.button.layout()
@@ -354,12 +386,12 @@ export class BagPanel {
   }
 
   get isOpen(): boolean {
-    return this.sheet.isOpen
+    return this.drawn.isOpen
   }
 
   /** Closed and off the screen, so a tap reaches the ground again (for scripted checks). */
   get isGone(): boolean {
-    return this.sheet.isGone
+    return this.drawn.made?.sheet.isGone ?? true
   }
 
   /** The Bolsa button's right edge and top: another sheet (the carpentry, #273) rises from there too. */
@@ -367,9 +399,9 @@ export class BagPanel {
     return this.button.corner
   }
 
-  /** Whether a game object belongs to the bag (taps on it are not taps on the ground). */
+  /** Whether a game object is the Bolsa's button (a tap on it is not one on the ground). */
   owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.button.owns(gameObject) || this.sheet.owns(gameObject)
+    return this.button.owns(gameObject)
   }
 
   /** The cells shown, in order (for scripted checks). */
@@ -389,14 +421,14 @@ export class BagPanel {
 
   /** Centre of a cell or a tab on the screen, once the sheet stopped moving (for scripted checks). */
   cellCentre(index: number): { x: number; y: number } | null {
-    if (!this.sheet.isSettled || index < 0 || index >= this.shown) return null
+    if (!this.isSettled || index < 0 || index >= this.shown) return null
     if (this.stage?.rows) return this.stage.rows.centreOf(index)
     const icon = this.cells[index]?.icon
     return icon?.visible ? { x: icon.x, y: icon.y } : null
   }
 
   tabCentre(index: number): { x: number; y: number } | null {
-    return this.sheet.isSettled ? this.sheet.tabCentre(index) : null
+    return this.isSettled ? this.sheet.tabCentre(index) : null
   }
 
   /** The open sheet's top (tabs included) and middle on the screen: a paper over it opens above, clear of it. */
@@ -536,7 +568,7 @@ export class BagPanel {
 
   /** Where a tab's icon stands on the screen: what goes to the other side flies there. */
   tabIconCentre(index: number): BagPoint | null {
-    return this.sheet.isSettled ? this.sheet.tabIconCentre(index) : null
+    return this.isSettled ? this.sheet.tabIconCentre(index) : null
   }
 
   /** Something landed in another tab: its icon hops. */
@@ -592,7 +624,7 @@ export class BagPanel {
 
   close(): void {
     this.visit = {}
-    this.sheet.hide()
+    this.drawn.made?.sheet.close()
   }
 
   /** What the footer shows while open (for scripted checks). */
@@ -602,6 +634,7 @@ export class BagPanel {
 
   /** The footer coin's centre on the screen while it shows an amount (a sale's coins leave from it). */
   footerCoinCentre(): { x: number; y: number } | null {
+    if (!this.isOpen) return null
     return this.shop ? this.controls.coinCentre() : this.sheet.amountCentre()
   }
 
@@ -643,23 +676,23 @@ export class BagPanel {
     return this.isOpen ? (this.currentAction()?.label ?? null) : null
   }
   actionCentre() {
-    return this.sheet.isSettled ? this.controls.centre('act') : null
+    return this.isSettled ? this.controls.centre('act') : null
   }
   heroCentre() {
-    return this.sheet.isSettled ? this.controls.heroCentre() : null
+    return this.isSettled ? this.controls.heroCentre() : null
   }
   quantityCentre(part: QuantityPart) {
-    return this.sheet.isSettled ? this.controls.centre(part) : null
+    return this.isSettled ? this.controls.centre(part) : null
   }
   /** The seed card's "i" (#599, #648); null when the selection has no card. */
   infoCentre() {
-    return this.sheet.isSettled ? this.controls.centre('info') : null
+    return this.isSettled ? this.controls.centre('info') : null
   }
   quickCentre() {
-    return this.sheet.isSettled ? this.controls.centre('quick') : null
+    return this.isSettled ? this.controls.centre('quick') : null
   }
   pageCentre(dir: -1 | 1) {
-    return this.sheet.isSettled ? this.controls.centre(dir === 1 ? 'next' : 'prev') : null
+    return this.isSettled ? this.controls.centre(dir === 1 ? 'next' : 'prev') : null
   }
 
   /** The sheet shows what is true now, while what flies finishes its flight over it. */
@@ -820,7 +853,7 @@ export class BagPanel {
         },
         onTap: (x, y) => this.onGridTap(x, y),
         onPointerDown: (x, y) => {
-          if (view.shop && this.sheet.isSettled) this.pressShop(x, y)
+          if (view.shop && this.isSettled) this.pressShop(x, y)
         },
         onPointerMove: (x, y) => this.input.move(x, y),
         onPointerCancel: () => this.input.cancel(),

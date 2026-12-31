@@ -42,10 +42,11 @@ function setup(comesInAgain = false) {
     },
     time: { addEvent: () => ({ remove: vi.fn() }) },
   }
+  const takenOver = { show: vi.fn() }
   const views = {
     toast: { hold: vi.fn(), hide: vi.fn() },
     veil: { show: vi.fn(), hide: vi.fn() },
-    takenOver: { show: vi.fn() },
+    takenOver: { get: () => takenOver },
   }
   const lost = vi.fn()
   const watch = new ConnectionWatch(
@@ -65,6 +66,7 @@ function setup(comesInAgain = false) {
     watch,
     lost,
     views,
+    takenOver,
     resume,
     close,
     leave,
@@ -116,7 +118,7 @@ it('an explicit replacement wins over wake and splash completion', () => {
   expect(s.watch.state).toBe('replaced')
   expect(s.input.enabled).toBe(true)
   expect(s.input.keyboard.enabled).toBe(false)
-  expect(s.views.takenOver.show).toHaveBeenCalledOnce()
+  expect(s.takenOver.show).toHaveBeenCalledOnce()
   expect(s.lost).not.toHaveBeenCalled()
 })
 it('travel cancels a pending probe and ignores a departing room', () => {

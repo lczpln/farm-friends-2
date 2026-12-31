@@ -59,6 +59,8 @@ import type { Toast } from './kit/Toast'
 import { GameMenu } from './menu/GameMenu'
 import { WeatherPanel } from './weather/WeatherPanel'
 import { WikiDrawer } from './wiki/WikiDrawer'
+import { OnFirstOpen } from './window/OnFirstOpen'
+import { Windows } from './window/Windows'
 import { weatherKindOf } from '../world/weatherLook'
 
 /** The sky the HUD shows (a scene's SkyWatch): the reading of now and, on the own farm, the instruments' gauges. */
@@ -81,7 +83,7 @@ export interface FarmHudOptions {
   playerName(): string
   /** Plays a sound by its id, at a pitch in semitones and as loud as given (GameAudio). */
   play(id: string, semitones?: number, gain?: number): void
-  /** The menu is about to open: the scene closes what would sit under it (the bag, bubbles). */
+  /** A window of the HUD is about to open: the scene closes its bubbles. */
   onMenuOpen(): void
   /** Presentear on the friends list (#195): the scene opens the Bolsa to pick a gift for that friend. */
   gift(name: string): void
@@ -116,15 +118,16 @@ export class FarmHud {
   /** The good luck powder a visitor threw here today (#359). */
   private readonly luckTag: CountTag
   private readonly mealTag: MealTag
-  private readonly weather: WeatherPanel
+  private readonly windows: Windows
+  private readonly weather: OnFirstOpen<WeatherPanel>
   /** The sky's reading and gauges last shown (a new one refreshes an open panel). */
   private skyShown: { reading: SkyReading | undefined; gauges: WeatherGauges | undefined } = {
     reading: undefined,
     gauges: undefined,
   }
-  private readonly menu: GameMenu
-  private readonly friends: FriendsSheet
-  private readonly wiki: WikiDrawer
+  private readonly menu: OnFirstOpen<GameMenu>
+  private readonly friends: OnFirstOpen<FriendsSheet>
+  private readonly wiki: OnFirstOpen<WikiDrawer>
   private catchUp?: Phaser.Time.TimerEvent
   /** Rested XP the doc has and the ring does not show yet: still flying there. */
   private restOnItsWay = 0
@@ -139,37 +142,44 @@ export class FarmHud {
     private readonly store: PlayerStore,
     options: FarmHudOptions,
   ) {
+    this.windows = Windows.of(scene)
     this.night = !isDaytime(brazilMinuteOfDay(store.now()))
     this.medal = new LevelMedal(scene, store.doc.progress.level, this.ringFill(), this.night, {
       press: () => this.toggleMenu(options),
       play: (sounds) => playJarSounds(scene, sounds, (id, semitones, gain) => options.play(id, semitones, gain)),
     })
-    this.menu = new GameMenu(
-      scene,
-      () => ({ medalX: this.medal.centre().x, left: this.margin, top: this.bottom + MENU.belowHud }),
-      () => {
-        const { level, xp } = this.store.doc.progress
-        return {
-          name: options.playerName(),
-          farm: this.store.doc.farm.name,
-          xp,
-          span: levelSpan(level),
-          reputation: reputationOf(this.store.doc, this.store.now()),
-        }
-      },
-      (id, semitones) => options.play(id, semitones),
-      (open) => this.medal.setRaised(open),
-      () => this.openFriends(),
-      () => this.openWiki(),
-      () => this.store.doc,
-      () => this.store.now(),
-      (id) => {
-        if (options.room) sendIfOpen(options.room, FARM_MSG.readCauso, id)
-      },
-    )
+    const book = FriendBook.of(scene.game)
+    const menuAt = () => ({ medalX: this.medal.centre().x, left: this.margin, top: this.bottom + MENU.belowHud })
+    this.menu = new OnFirstOpen(() => {
+      const menu = new GameMenu(
+        scene,
+        menuAt,
+        () => {
+          const { level, xp } = this.store.doc.progress
+          return {
+            name: options.playerName(),
+            farm: this.store.doc.farm.name,
+            xp,
+            span: levelSpan(level),
+            reputation: reputationOf(this.store.doc, this.store.now()),
+          }
+        },
+        (id, semitones) => options.play(id, semitones),
+        (open) => this.medal.setRaised(open),
+        () => this.openFriends(),
+        () => this.openWiki(),
+        () => this.store.doc,
+        () => this.store.now(),
+        (id) => {
+          if (options.room) sendIfOpen(options.room, FARM_MSG.readCauso, id)
+        },
+      )
+      menu.setFriendRequests(book.waiting)
+      return menu
+    })
     if (options.causos) {
       const source = options.causos
-      const blocked = () => this.isMenuOpen || !!options.panelsBlocked?.() || source.blocked()
+      const blocked = () => this.windows.isAnyOpen || !!options.panelsBlocked?.() || source.blocked()
       const lightning = new LuckyLightning(scene, source.player, {
         blocked: () => blocked() || !!source.indoors?.(),
         play: options.play,
@@ -189,16 +199,20 @@ export class FarmHud {
           top: () => this.bottom + 8,
           play: options.play,
           open: (id) => {
+            this.windows.closeAll()
             options.onMenuOpen()
-            this.menu.open(id)
+            this.menu.get().open(id)
           },
         }),
       )
     }
-    this.wiki = new WikiDrawer(
-      scene,
-      () => this.bottom,
-      (id) => options.play(id),
+    this.wiki = new OnFirstOpen(
+      () =>
+        new WikiDrawer(
+          scene,
+          () => this.bottom,
+          (id) => options.play(id),
+        ),
     )
     ensurePixelTexture(scene, THIEF_FACE)
     this.theftTag = this.countTag(options, {
@@ -213,30 +227,23 @@ export class FarmHud {
       iconId: LUCKY_ICON,
       title: LUCK_TEXT.panelTitle,
     })
-    this.mealTag = new MealTag(
-      scene,
-      store,
-      () => {
-        if (options.panelsBlocked?.()) return false
-        options.onMenuOpen()
-        this.closeMenu()
-        return true
-      },
-      options.play,
-    )
-    const book = FriendBook.of(scene.game)
-    this.friends = new FriendsSheet(
-      scene,
-      book,
-      (id) => options.play(id),
-      () => this.menu.slideBack(),
-      () => this.medal.setRaised(false),
-      (name) => options.gift(name),
-      () => giftsLeft(store.doc, store.now()),
+    this.mealTag = new MealTag(scene, store, () => this.makeRoom(options), options.play)
+    this.friends = new OnFirstOpen(
+      () =>
+        new FriendsSheet(
+          scene,
+          book,
+          (id) => options.play(id),
+          menuAt,
+          () => this.menu.get().slideBack(),
+          () => this.medal.setRaised(false),
+          (name) => options.gift(name),
+          () => giftsLeft(store.doc, store.now()),
+        ),
     )
     const showRequests = () => {
       this.medal.setRequests(book.waiting)
-      this.menu.setFriendRequests(book.waiting)
+      this.menu.made?.setFriendRequests(book.waiting)
     }
     showRequests()
     const stopWatching = book.watch(showRequests)
@@ -246,25 +253,28 @@ export class FarmHud {
     const shownReis = (doc: PlayerDoc) => doc.wallet.reis - unreadPayoutReis(doc)
     this.coins = new CoinPill(scene, shownReis(store.doc))
     this.clock = new DayClock(scene, () => this.toggleWeather(options))
-    this.weather = new WeatherPanel(
-      scene,
-      () => ({
-        clockX: this.clock.centre().x,
-        right: this.scene.scale.width - this.margin,
-        top: this.bottom + WEATHER_PANEL.belowHud,
-      }),
-      () => ({
-        have: farmInstruments(this.store.doc),
-        sky: this.skyShown.reading,
-        gauges: this.skyShown.gauges,
-        now: this.store.now(),
-      }),
-      (id) => options.play(id),
-      (open) => this.clock.setRaised(open),
+    this.weather = new OnFirstOpen(
+      () =>
+        new WeatherPanel(
+          scene,
+          () => ({
+            clockX: this.clock.centre().x,
+            right: this.scene.scale.width - this.margin,
+            top: this.bottom + WEATHER_PANEL.belowHud,
+          }),
+          () => ({
+            have: farmInstruments(this.store.doc),
+            sky: this.skyShown.reading,
+            gauges: this.skyShown.gauges,
+            now: this.store.now(),
+          }),
+          (id) => options.play(id),
+          (open) => this.clock.setRaised(open),
+        ),
     )
     store.watch(
       (doc) => reputationOf(doc, store.now()),
-      () => this.menu.refresh(),
+      () => this.menu.made?.refresh(),
     )
     store.watch(shownReis, (reis, before) => {
       if (this.held) {
@@ -298,13 +308,10 @@ export class FarmHud {
     return (
       this.medal.owns(gameObject) ||
       this.clock.owns(gameObject) ||
-      this.weather.owns(gameObject) ||
       this.energy.owns(gameObject) ||
       this.theftTag.owns(gameObject) ||
       this.mealTag.owns(gameObject) ||
       this.luckTag.owns(gameObject) ||
-      this.menu.owns(gameObject) ||
-      this.friends.owns(gameObject) ||
       this.guests.some((guest) => guest.owns(gameObject))
     )
   }
@@ -314,32 +321,9 @@ export class FarmHud {
     this.guests.push(guest)
   }
 
-  /** The menu, the friends sheet or the wiki in its place, or the weather panel is open. */
-  get isMenuOpen(): boolean {
-    return (
-      this.menu.isOpen ||
-      this.friends.isOpen ||
-      this.wiki.isOpen ||
-      this.weather.isOpen ||
-      this.theftTag.isOpen ||
-      this.luckTag.isOpen ||
-      this.mealTag.isOpen
-    )
-  }
-
-  closeMenu(): void {
-    this.menu.close()
-    this.friends.close()
-    this.wiki.close()
-    this.weather.close()
-    this.theftTag.close()
-    this.luckTag.close()
-    this.mealTag.close()
-  }
-
   /** The weather panel (scripted checks read it). */
-  get weatherPanel(): WeatherPanel {
-    return this.weather
+  get weatherPanel(): WeatherPanel | undefined {
+    return this.weather.made
   }
 
   /**
@@ -348,29 +332,33 @@ export class FarmHud {
    */
   menuPoint(which: 'medal' | 'friendsRow' | 'wikiRow' | 'clock'): { x: number; y: number } | null {
     if (which === 'clock') return this.clock.centre()
-    if (which === 'wikiRow') return this.menu.wikiRowCentre()
-    return which === 'medal' ? this.medal.centre() : this.menu.friendsRowCentre()
+    if (which === 'wikiRow') return this.menuWikiRow()
+    return which === 'medal' ? this.medal.centre() : this.menuFriendsRow()
   }
 
   /** The friends sheet (scripted checks and previews read it). */
-  get friendsSheet(): FriendsSheet {
-    return this.friends
+  get friendsSheet(): FriendsSheet | undefined {
+    return this.friends.made
   }
 
   /** Shows a notice over the friends sheet while it is open (the dim would hide the toast), else on `toast`. */
   notify(toast: Toast, text: string, iconId: string): void {
-    if (this.friends.isOpen) this.friends.notify(text, iconId)
+    if (this.friends.isOpen) this.friends.get().notify(text, iconId)
     else toast.show(text, iconId)
   }
 
   /** The menu's Amigos row, once the menu is still (scripted checks tap there). */
   menuFriendsRow(): { x: number; y: number } | null {
-    return this.menu.friendsRowCentre()
+    return this.menu.made?.friendsRowCentre() ?? null
+  }
+
+  private menuWikiRow(): { x: number; y: number } | null {
+    return this.menu.made?.wikiRowCentre() ?? null
   }
 
   /** The menu's speaker, once the menu is still (scripted checks). */
   menuSoundButton(): { x: number; y: number } | null {
-    return this.menu.soundButtonCentre()
+    return this.menu.made?.soundButtonCentre() ?? null
   }
 
   /** The medal's middle on the screen (scripted checks tap it to open the menu). */
@@ -469,13 +457,17 @@ export class FarmHud {
 
   private toggleMenu(options: FarmHudOptions): void {
     if (options.panelsBlocked?.()) return
-    if (this.friends.isOpen) return this.friends.close()
-    if (!this.menu.isOpen) options.onMenuOpen()
-    this.weather.close()
-    this.theftTag.close()
-    this.luckTag.close()
-    this.mealTag.close()
-    this.menu.toggle()
+    if (this.friends.isOpen) this.friends.get().close()
+    else if (this.menu.isOpen) this.menu.get().close()
+    else if (this.makeRoom(options)) this.menu.get().open()
+  }
+
+  /** A window of the HUD is about to open: whatever else is open goes. False when none may open now. */
+  private makeRoom(options: FarmHudOptions): boolean {
+    if (options.panelsBlocked?.()) return false
+    this.windows.closeAll()
+    options.onMenuOpen()
+    return true
   }
 
   /** A count's disc; its panel opens once the others are closed. */
@@ -483,46 +475,34 @@ export class FarmHud {
     return new CountTag(this.scene, look, {
       panelAt: () => ({ left: this.margin, top: this.bottom + WEATHER_PANEL.belowHud }),
       play: (id) => options.play(id),
-      beforeOpen: () => {
-        if (options.panelsBlocked?.()) return false
-        options.onMenuOpen()
-        this.closeMenu()
-        return true
-      },
+      beforeOpen: () => this.makeRoom(options),
     })
   }
 
-  /** A tap on the clock opens the weather panel (#306), closing the menu or the friends sheet first. */
+  /** A tap on the clock opens the weather panel (#306), or closes it. */
   private toggleWeather(options: FarmHudOptions): void {
     if (options.panelsBlocked?.()) return
-    if (!this.weather.isOpen) {
-      options.onMenuOpen()
-      this.menu.close()
-      this.friends.close()
-      this.theftTag.close()
-      this.luckTag.close()
-      this.mealTag.close()
-    }
-    this.weather.toggle()
+    if (this.weather.isOpen) this.weather.get().close()
+    else if (this.makeRoom(options)) this.weather.get().open()
   }
 
   /** The Amigos row: the menu slides away to the left and the friends sheet slides in from the right. */
   private openFriends(): void {
-    this.menu.slideAway()
-    this.friends.open(this.menu.placeNow())
+    this.menu.get().slideAway()
+    this.friends.get().open()
   }
 
   /** A gift was sent from the Bolsa: the friends list is there again, where the player left it, with `giftsLeft` units still to give. */
   backToFriends(giftsLeft: number): void {
     this.medal.setRaised(true)
-    this.friends.comeBack(this.menu.placeNow(), giftsLeft)
+    this.friends.get().comeBack(giftsLeft)
   }
 
   /** The Wiki row: the menu slides out and the wiki's drawer rises over everything. Closing it is back in the game. */
   private openWiki(): void {
-    this.menu.slideAway()
+    this.menu.get().slideAway()
     this.medal.setRaised(false)
-    this.wiki.open()
+    this.wiki.get().open()
   }
 
   /** XP landed in the ring: the medal swells and the ring fills to the XP the farmer has now. */
@@ -593,7 +573,7 @@ export class FarmHud {
     if (reading === this.skyShown.reading && gauges === this.skyShown.gauges) return
     this.skyShown = { reading, gauges }
     this.clock.showSky(reading ? weatherKindOf(reading) : 'limpo')
-    if (this.weather.isOpen) this.weather.refresh()
+    if (this.weather.isOpen) this.weather.get().refresh()
   }
 
   /** The moon is up. */
@@ -617,7 +597,7 @@ export class FarmHud {
     this.catchUp = undefined
     this.medal.show(this.store.doc.progress.level, this.ringFill())
     // The open menu's XP bar hangs from the medal: both tell the same XP.
-    this.menu.refresh()
+    this.menu.made?.refresh()
   }
 
   /** The map is in (its loader has left). */

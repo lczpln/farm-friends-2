@@ -75,6 +75,10 @@ export class TextField {
     } satisfies Partial<CSSStyleDeclaration>)
     this.input.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') onSubmit()
+      if (event.key !== 'Escape') return
+      // The first Esc only leaves the field, with what was typed; the next one closes the window it is on.
+      event.stopPropagation()
+      this.input.blur()
     })
     if (options.fixed) this.fixToScreen()
     document.getElementById(GAME_PARENT_ELEMENT_ID)?.appendChild(this.input)

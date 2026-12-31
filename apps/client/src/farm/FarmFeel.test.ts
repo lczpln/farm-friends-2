@@ -9,13 +9,14 @@ const AT = { screenX: 180, screenY: 400 }
 /** The feel over a pretend screen: what a tree felled and a ripe plot show there, in order. */
 function feel() {
   const shown: string[] = []
+  let covered = false
   const listeners = new Map<FeedbackName, (event: never) => void>()
   const feedback = { on: (name: FeedbackName, listener: (event: never) => void) => listeners.set(name, listener) }
   const show = (text: string) => void shown.push(text)
   const parts = {
     labels: { rise: show, riseThenFly: show },
-    hud: { isMenuOpen: false, pulseEnergy: () => show('energy bar'), pulseLevel: () => show('ring') },
-    bag: { isOpen: false },
+    hud: { pulseEnergy: () => show('energy bar'), pulseLevel: () => show('ring') },
+    isCovered: () => covered,
     levelUp: { xpLanded: () => {} },
     audio: { play: () => {} },
     screen: () => ({ width: 360, height: 640 }),
@@ -30,15 +31,13 @@ function feel() {
     tell('harvestJudged', { stars: 0, xp: 80, restedXp: 40, ...AT })
     return [...shown]
   }
-  return { parts, work }
+  const cover = (isCovered: boolean) => void (covered = isCovered)
+  return { cover, work }
 }
 
 it('writes nothing over an open sheet: the energy bar and the ring alone tell of the work behind it', () => {
-  const { parts, work } = feel()
+  const { cover, work } = feel()
   expect(work()).toEqual(['-2', 'energy bar', '+9 XP', '+40 XP'])
-  parts.bag.isOpen = true
-  expect(work()).toEqual(['energy bar', 'ring', 'ring'])
-  parts.bag.isOpen = false
-  parts.hud.isMenuOpen = true
+  cover(true)
   expect(work()).toEqual(['energy bar', 'ring', 'ring'])
 })

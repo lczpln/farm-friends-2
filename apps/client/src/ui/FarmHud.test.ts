@@ -10,7 +10,7 @@ it('keeps the open menu in step with the ring as XP lands', () => {
     store: { doc },
     restOnItsWay: 0,
     medal: { pulse: () => {}, show: (level: number) => shown.push(`ring ${level}`) },
-    menu: { refresh: () => shown.push('menu') },
+    menu: { made: { refresh: () => shown.push('menu') } },
   }) as unknown as FarmHud
   hud.pulseLevel()
   expect(shown).toEqual(['ring 10', 'menu'])

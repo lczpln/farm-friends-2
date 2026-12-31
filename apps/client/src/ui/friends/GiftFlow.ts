@@ -10,6 +10,7 @@ import type { BagPanel, BagView } from '../BagPanel'
 import type { FarmHud } from '../FarmHud'
 import { FlyingIcons, type ScreenPoint } from '../kit/FlyingIcons'
 import type { Toast } from '../kit/Toast'
+import { OnFirstOpen } from '../window/OnFirstOpen'
 import { GiftPaper, type GiftStack } from './GiftPaper'
 
 export interface GiftFlowParts {
@@ -33,7 +34,7 @@ export interface GiftFlowParts {
  * Bolsa itself changes when the room sends the doc again.
  */
 export class GiftFlow {
-  private readonly paper: GiftPaper
+  private readonly paper: OnFirstOpen<GiftPaper>
   private readonly flying: FlyingIcons
   private readonly view: BagView
   private friend = ''
@@ -41,7 +42,9 @@ export class GiftFlow {
 
   constructor(private readonly parts: GiftFlowParts) {
     const { scene, play } = parts
-    this.paper = new GiftPaper(scene, play, (stack, qty, from) => void this.send(stack, qty, from), SOUND.tap)
+    this.paper = new OnFirstOpen(
+      () => new GiftPaper(scene, play, (stack, qty, from) => void this.send(stack, qty, from), SOUND.tap),
+    )
     this.flying = new FlyingIcons(scene, UI_DEPTH + GIFT_FEEL.depth)
     this.view = {
       tabIcon: GIFT_ICON.gift,
@@ -54,19 +57,22 @@ export class GiftFlow {
         const lock = giftLock(parts.doc(), entry.itemId)
         if (lock) {
           // A paper left from the stack tapped before would still send that one.
-          this.paper.hide()
+          this.putAway()
           play(SOUND.denied)
           parts.toast().show(lock, entry.itemId)
           return
         }
         play(SOUND.tap)
         const stack = { itemId: entry.itemId, quality: entry.quality, qty: entry.qty }
-        this.paper.show(this.friend, stack, this.left(), parts.bag().sheetCentreX, parts.bag().sheetTop)
+        this.paper.get().show(this.friend, stack, this.left(), () => {
+          const { sheetCentreX, sheetTop } = parts.bag()
+          return { centreX: sheetCentreX, bagTop: sheetTop }
+        })
       },
     }
     // The paper belongs to the gift tab: closing the Bolsa or leaving the tab puts it away.
     const watch = () => {
-      if (this.paper.isOpen && !parts.bag().isShowing(this.view)) this.paper.hide()
+      if (this.paper.isOpen && !parts.bag().isShowing(this.view)) this.putAway()
     }
     scene.events.on(Phaser.Scenes.Events.UPDATE, watch)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, watch))
@@ -86,17 +92,17 @@ export class GiftFlow {
       return
     }
     this.friend = name
-    this.paper.hide()
+    this.putAway()
     bag().open([this.view])
   }
 
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.paper.owns(gameObject)
+  /** Scripted checks: the paper's planks and how many it gives. */
+  get giftPaper(): GiftPaper | undefined {
+    return this.paper.made
   }
 
-  /** Scripted checks: the paper's planks and how many it gives. */
-  get giftPaper(): GiftPaper {
-    return this.paper
+  private putAway(): void {
+    if (this.paper.isOpen) this.paper.get().close()
   }
 
   private async send(stack: GiftStack, qty: number, from: ScreenPoint): Promise<void> {
@@ -107,7 +113,7 @@ export class GiftFlow {
     try {
       const reply = await FriendBook.of(scene.game).gift({ name, itemId: stack.itemId, quality: stack.quality, qty })
       play(SOUND.confirm)
-      this.paper.hide()
+      this.putAway()
       const off = { x: from.x, y: -GIFT_FEEL.offTop }
       this.flying.fly(stack.itemId, from, () => off, Math.min(qty, 3), undefined, {
         ms: GIFT_FEEL.flyMs,

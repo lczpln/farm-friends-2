@@ -1,6 +1,6 @@
 import type Phaser from 'phaser'
 import { FRIENDS_TEXT, UNFRIEND_PAPER } from '../../constants/friends'
-import { AskPaper } from '../kit/AskPaper'
+import { AskPaper, type AskPlace } from '../kit/AskPaper'
 
 /** The question before a friendship ends, over the friends sheet: "Desfazer amizade com" over the name. */
 export class UnfriendPaper extends AskPaper {
@@ -20,8 +20,8 @@ export class UnfriendPaper extends AskPaper {
   }
 
   /** Asks about one friend, over the middle of the sheet. */
-  askAbout(friend: string, middle: { x: number; y: number }): void {
+  askAbout(friend: string, place: AskPlace): void {
     this.friend = friend
-    this.setLine(1, FRIENDS_TEXT.unfriend.who(friend)).ask(middle)
+    this.setLine(1, FRIENDS_TEXT.unfriend.who(friend)).ask(place)
   }
 }
