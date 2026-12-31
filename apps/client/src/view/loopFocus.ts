@@ -1,4 +1,4 @@
-import { RESUME_GESTURES } from '../constants/resume'
+import { resumeOnInteraction } from './resumeOnInteraction'
 
 /** The few members of the game this module touches, so the test needs no Phaser. */
 export interface FocusableGame {
@@ -18,8 +18,5 @@ export function keepLoopFocused(game: FocusableGame, doc: Document = document): 
     game.loop.focus()
     game.hasFocus = true
   }
-  doc.addEventListener('visibilitychange', () => {
-    if (doc.visibilityState === 'visible') refocus()
-  })
-  for (const gesture of RESUME_GESTURES) doc.addEventListener(gesture, refocus, { capture: true, passive: true })
+  resumeOnInteraction(refocus, doc)
 }
