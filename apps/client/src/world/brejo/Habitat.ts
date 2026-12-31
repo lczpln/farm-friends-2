@@ -36,6 +36,8 @@ const plantSites = [
   [5.97, 5.88],
   [3.18, 2.89],
 ] as const
+/** The clay is picked from its open side: on its own cell the bush hides the farmer. Within the server's reach of that cell. */
+const CLAY_STAND = centre(1.95, 2.25)
 const boardNames = ['passarela', 'passarela-2', 'passarela-3'] as const
 
 export class Habitat {
@@ -149,7 +151,7 @@ export class Habitat {
       itemId: frame,
       land,
       y: image.y,
-      at: centre(x, y),
+      at: frame === 'argila' ? CLAY_STAND : centre(x, y),
       image,
       wet,
       root,
