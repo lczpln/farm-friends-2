@@ -147,7 +147,7 @@ export class VillageNpcFigures implements NameNeighbour {
   /** One step of a leaving NPC: along their path, then a fade. */
   private walkAway(id: VillageNpcId, figure: NpcFigure, leaving: Leaving, deltaMs: number, now: number): void {
     const { body } = leaving
-    figure.tag?.fadeTowards(0, 1)
+    figure.tag.fadeTowards(0, 1)
     if (body.isOnTheWay) body.walk(deltaMs)
     figure.put(body.state, now)
     if (body.isOnTheWay || leaving.fading) return
@@ -222,7 +222,7 @@ export class VillageNpcFigures implements NameNeighbour {
 
   private add(id: VillageNpcId, view: NpcView, now: number): NpcFigure {
     const cycles = id === 'patricia' ? [CHARACTER_CYCLE.sneeze] : undefined
-    const figure = new NpcFigure(this.scene, id, view, { cycles, isNamed: true, takesTaps: true, now })
+    const figure = new NpcFigure(this.scene, id, view, { cycles, takesTaps: true, now })
     if (id === 'ana') this.polish = new AnaPolish(figure.sprite, this.anaPost, now)
     this.villagers.set(id, figure)
     this.bySprite.set(figure.sprite, id)
@@ -239,7 +239,7 @@ export class VillageNpcFigures implements NameNeighbour {
 
   /** The cat's line stands where Patricia's name would. */
   private catSpeaks({ foot, tag }: NpcFigure, { bubblesOpen, talking }: NpcNameContext): boolean {
-    return !!tag && this.cat.showLine(foot.x, tag.top + tag.height, bubblesOpen || !!talking)
+    return this.cat.showLine(foot.x, tag.top + tag.height, bubblesOpen || !!talking)
   }
 
   private views(): Map<string, NpcView> {

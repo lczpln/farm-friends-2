@@ -38,7 +38,7 @@ import { houseScaffoldFrame, scaffoldFoot, SCAFFOLD } from '../constants/carpent
 import { repairScaffold } from './repairFinish'
 import { Builder, WITH_HIS_HAMMER, type BuilderParts } from './Builder'
 import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
-import { NpcFigure } from '../npcs/NpcFigure'
+import { NpcFigure, type NpcNameContext } from '../npcs/NpcFigure'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { FramedProgressBar } from '../ui/kit/FramedProgressBar'
 import { PaperTag } from '../ui/PaperTag'
@@ -67,6 +67,8 @@ interface SiteParts extends BuilderParts {
   now: () => number
   impact: (at: Vec2) => void
   say: (text: string, iconId?: string) => void
+  /** What Tio needs to know to show his name. */
+  npcNames: () => NpcNameContext
   approach: (at: Vec2, arrived: () => void) => void
 }
 
@@ -101,8 +103,18 @@ export class WorkSite implements NameNeighbour {
   get scaffold() {
     return this.builder?.scaffold ?? this.waiting
   }
-  /** Out of the yard (`inYard` false) its bar and Tio's words are hidden: they would show over the room. */
+  /** Moves Tio and the work on; his name shows by the rule of every NPC, but not over a room or while pieces are moved. */
   update(ms: number, inYard: boolean) {
+    this.work(ms, inYard)
+    const { parts, builder, tio } = this
+    const names = parts.npcNames()
+    const isHidden = !inYard || !parts.ready()
+    builder?.showName(ms, names, isHidden)
+    tio?.showName(ms, names, isHidden)
+  }
+
+  /** Out of the yard (`inYard` false) its bar and Tio's words are hidden: they would show over the room. */
+  private work(ms: number, inYard: boolean) {
     this.inYard = inYard
     this.bar?.setVisible(inYard)
     this.builder?.showWords(inYard)

@@ -30,6 +30,7 @@ export interface MapParts
       | 'lighting'
       | 'map'
       | 'meals'
+      | 'npcNames'
       | 'occlusion'
       | 'overlay'
       | 'pan'

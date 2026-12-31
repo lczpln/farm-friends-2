@@ -27,8 +27,6 @@ export interface NpcFigureOptions {
   pose?: CharacterCycle
   /** What they are seen doing besides standing and walking. */
   cycles?: readonly CharacterCycle[]
-  /** They carry their paper name tag. */
-  isNamed?: boolean
   /** A tap on them is for them. */
   takesTaps?: boolean
   now?: number
@@ -40,7 +38,7 @@ export interface NpcFigureOptions {
  */
 export class NpcFigure implements NameNeighbour {
   readonly drawn: RemoteFigure
-  readonly tag: PaperTag | undefined
+  readonly tag: PaperTag
   private isMoving = false
   /** Where they stand (tiles). */
   private readonly at = { x: 0, y: 0 }
@@ -49,13 +47,13 @@ export class NpcFigure implements NameNeighbour {
     scene: Phaser.Scene,
     readonly id: NpcId,
     at: Readonly<Vec2> & { facing: string },
-    { holding = [], pose, cycles, isNamed, takesTaps, now = performance.now() }: NpcFigureOptions = {},
+    { holding = [], pose, cycles, takesTaps, now = performance.now() }: NpcFigureOptions = {},
   ) {
     const { name } = NPCS[id]
     const { x, y, facing } = at
     const view = { name, look: npcLookJson(id, ...holding), x, y, facing: facing as Facing }
     this.drawn = new RemoteFigure(scene, view, now, pose, cycles)
-    if (isNamed) this.tag = new PaperTag(scene, name, DEPTH.names, NPC_TAG.padX, NPC_TAG.padY)
+    this.tag = new PaperTag(scene, name, DEPTH.names, NPC_TAG.padX, NPC_TAG.padY)
     if (takesTaps) this.takeTaps()
   }
 
@@ -89,13 +87,12 @@ export class NpcFigure implements NameNeighbour {
     this.at.y = v
     this.drawn.draw(now, moving, gesture)
     const { x, y } = this.foot
-    this.tag?.placeFoot(x, y - headAboveFootOf(this.id) - NPC_TAG.gapOverHead)
+    this.tag.placeFoot(x, y - headAboveFootOf(this.id) - NPC_TAG.gapOverHead)
   }
 
   /** Their name shows near the farmer and while they talk, unless `isHidden` says something else needs the place. */
   showName(deltaMs: number, context: Readonly<NpcNameContext>, isHidden = false): void {
     const { tag, at, id } = this
-    if (!tag) return
     const { player, talking, bubblesOpen, hudBottomWorldY } = context
     const isNear = Math.hypot(at.x - player.x, at.y - player.y) <= NPC_TAG.showWithinTiles
     const isWanted = !isHidden && !bubblesOpen && (isNear || talking === id) && tag.top >= hudBottomWorldY
@@ -125,13 +122,13 @@ export class NpcFigure implements NameNeighbour {
     const { drawn, tag, id } = this
     if (drawn.gone || !drawn.isDressed) return
     const { x, y } = drawn.foot
-    around.bodies.push({ id, x, y, head: drawn.head, moving: this.isMoving, named: tag ? 'overhead' : 'never' })
-    if (tag?.box) around.boxes.push(tag.box)
+    around.bodies.push({ id, x, y, head: drawn.head, moving: this.isMoving, named: 'overhead' })
+    if (tag.box) around.boxes.push(tag.box)
   }
 
   destroy(): void {
     this.drawn.destroy()
-    this.tag?.destroy()
+    this.tag.destroy()
   }
 }
 

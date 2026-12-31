@@ -1046,7 +1046,7 @@ export abstract class MapScene extends Phaser.Scene {
   }
 
   /** What the map's NPCs need to know to show their names. */
-  protected npcNames(): NpcNameContext {
+  npcNames(): NpcNameContext {
     const { worldView, zoom } = this.cameras.main
     return {
       player: this.player.position,

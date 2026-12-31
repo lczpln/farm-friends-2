@@ -18,7 +18,7 @@ import type Phaser from 'phaser'
 import { CHARACTER_CYCLE, FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
 import { buildingCentre, finishView, revealOf } from '../constants/carpentry'
 import { DEPTH } from '../constants/depth'
-import { NpcFigure } from '../npcs/NpcFigure'
+import { NpcFigure, type NpcNameContext } from '../npcs/NpcFigure'
 import { RepairSeal } from '../ui/repair/RepairSeal'
 import { repairFinishLine, repairSealText } from './repairFinish'
 import { PaperTag } from '../ui/PaperTag'
@@ -155,9 +155,16 @@ export class Builder {
     this.label?.setAlpha(shown ? 1 : 0)
   }
 
+  /** His name, but while he says something or finishes the work: his words and the show stand there then. */
+  showName(ms: number, context: NpcNameContext, isHidden: boolean) {
+    if (!this.gone) this.figure.showName(ms, context, isHidden || !!this.label || this.busy || this.phase === 'fade')
+  }
+
   /** Says one thing at a time: it takes the place of what he was saying, and goes along with him as he walks. */
   speak(line: string, ms = Infinity) {
     this.hush()
+    // At once: his words come where the name was.
+    this.figure.tag.setAlpha(0)
     this.label = new PaperTag(this.p.scene, line, DEPTH.names + 4, 8, 5)
     this.labelMs = ms
     this.placeLabel()
