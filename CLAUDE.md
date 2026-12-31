@@ -54,6 +54,9 @@ it was drawn by the same artist as that house.
 - The plan is docs/plan/roadmap.md; work one issue at a time and close it from the PR.
 - Never push to main without the owner's explicit ok; work on a branch. Commit messages in English.
 - Reply to the owner in Portuguese, terse. Model-facing text (docs, prompts, this file) in English.
+- Every text a player reads (game, letters, notifications, wiki) must sound like a Brazilian saying it aloud, natural and flowing, never a
+  clipped line that reads as written by an AI (Lucas 2026-12-30: "O dessa semana é tilápia", never "Agora é tilápia"). Read each line aloud
+  with its neighbours before keeping it; when it does not fit its paper, find another natural sentence, never cut words out of it.
 - Third-party references are for style only; the owner's own art may be followed closely.
 
 ## Code rules

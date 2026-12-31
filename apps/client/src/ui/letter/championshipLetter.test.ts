@@ -20,11 +20,12 @@ const widthOf = (line: string): number =>
   [...line].reduce((width, letter) => width + LABEL_FONT.chars[letter]!.xadvance, 0)
 const linesOf = (text: string, margin: number): number => {
   const width = LETTER_ART.paper.w * ART_DENSITY - margin * 2
-  return wrapWords(text, (row) => widthOf(row) <= width).length
+  // Phaser counts the space after a word when it breaks a line.
+  return wrapWords(text, (row) => widthOf(`${row} `) <= width).length
 }
 
 /** Lines of the label font from under the head to the seal, and beside a trophy: over the fold, then over the button. */
-const ROOM = { letter: 6, overFold: 3, overButton: 1 } as const
+const ROOM = { letter: 6, overFold: 3, overButton: 2 } as const
 const LONG_NAME = 'Danilo Guimarães'
 
 /** Every fish as last week's and as the new one, whoever won. */

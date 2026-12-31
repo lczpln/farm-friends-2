@@ -362,8 +362,8 @@ export class LetterSheet {
   }
 
   private addParcel(letter: Letter): void {
-    const { underText, width, height } = LETTER_LOOK.parcel
-    const { x, y } = letter.championship ? underText : { x: 0, y: LETTER_LOOK.parcel.y }
+    const { underText, y: middle, width: wide, height } = LETTER_LOOK.parcel
+    const { x, y, width } = letter.championship ? underText : { x: 0, y: middle, width: wide }
     const stamp = mailStamp(letter)
     if (stamp) {
       this.stamp(stamp.full, x, y, 1)

@@ -41,14 +41,14 @@ export function championshipTimeLeft(ms: number): string {
 
 export const CHAMPIONSHIP_TEXT = {
   tab: 'Campeonato',
-  empty: 'Ninguém pegou\num ainda.',
-  over: 'O campeonato já acabou',
+  empty: 'Ninguém pegou\nnenhum ainda.\nO maior ganha\num troféu!',
+  over: 'O campeonato dessa semana já acabou',
 } as const
 
 /** What a player reads as the first place changes hands. */
 export function leadWords({ change, fishId, cm, by }: ChampionshipLeadNotice): string {
-  if (change === 'took') return 'Você está em primeiro no campeonato!'
-  if (change === 'tied') return 'Você empatou em primeiro no campeonato!'
+  if (change === 'took') return 'Seu peixe é o maior do campeonato até agora!'
+  if (change === 'tied') return 'Seu peixe empatou com o maior do campeonato!'
   const { article, name } = fishOf(fishId)!
-  return `${by} passou você no campeonato, com ${article} ${name.toLowerCase()} de ${cmWords(cm)}`
+  return `${by} pegou ${article} ${name.toLowerCase()} de ${cmWords(cm)} e passou na sua frente no campeonato!`
 }
