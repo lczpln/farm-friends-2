@@ -50,7 +50,8 @@ import { fadeToScene, type TravelSceneData } from '../world/travel'
 import { litGroundOfMap } from '../world/worldBounds'
 import { WorldLighting } from '../world/WorldLighting'
 import { layTiledMap, type LaidMap } from './base/layTiledMap'
-import { MapScene, type MapChores, type MapSceneData, type Over, type PlaceName } from './base/MapScene'
+import { MapScene } from './base/MapScene'
+import type { MapChores, MapSceneData, Over, PlaceName } from './base/mapTypes'
 import type { Seat } from './base/takeSeat'
 
 const WALK_BUBBLE: BubbleOption = { action: ACTION.walk, iconId: ACTION_ICONS.walk }
@@ -353,12 +354,12 @@ export class MineScene extends MapScene {
   private rideCart(stop: number): void {
     const cart = this.map.pieces.find((piece) => piece.piece === MINE_CART_PIECE)
     if (!cart) return
-    const ask = () =>
+    this.walkUp.use(cart, () =>
       this.askToLeave(
         (room) => requestCartRide(room, stop),
         () => this.rollAway(),
-      )
-    if (!this.walker.walkBeside(cart, ask)) ask()
+      ),
+    )
   }
 
   private rollAway(): void {

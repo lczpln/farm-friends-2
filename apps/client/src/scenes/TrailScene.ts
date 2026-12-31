@@ -49,7 +49,8 @@ import { VillagePin } from '../trail/VillagePin'
 import { doorOfTarget } from '../world/travel'
 import { ViewCulling } from '../world/ViewCulling'
 import type { LaidMap } from './base/layTiledMap'
-import { MapScene, type MapUi } from './base/MapScene'
+import { MapScene } from './base/MapScene'
+import type { MapUi } from './base/mapTypes'
 import type { MapAir } from './base/OpenAir'
 import type { Seat } from './base/takeSeat'
 import { startFarmVisit } from './farmVisit'
@@ -415,8 +416,7 @@ export class TrailScene extends MapScene {
       this.tellPosition()
       then()
     }
-    if (this.walker.walkTo(place.x, place.y, arrive)) return
-    if (!this.walker.walkBeside(stall, arrive)) arrive()
+    if (!this.walkUp.to(place, arrive)) this.walkUp.use(stall, arrive)
   }
 
   /** Up to the gate of a neighbour who is no friend yet, to ask its owner. */

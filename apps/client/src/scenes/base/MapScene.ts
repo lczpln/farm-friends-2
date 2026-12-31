@@ -21,7 +21,7 @@ import type { Room } from '@colyseus/sdk'
 import Phaser from 'phaser'
 import { GameAudio } from '../../audio/GameAudio'
 import { MAP_SOUNDS } from '../../audio/sceneSounds'
-import { SceneChores, type SceneChoresParts } from '../../chores/SceneChores'
+import { SceneChores } from '../../chores/SceneChores'
 import { GROUND_TILESET_TEXTURE_KEY } from '../../constants/assets'
 import { SOUND } from '../../constants/audio'
 import type { CharacterCycle } from '../../constants/character'
@@ -29,13 +29,12 @@ import { FARM_REFRESH_MS } from '../../constants/farm'
 import { ACTION_KEYS } from '../../constants/input'
 import { ACTION } from '../../constants/interaction'
 import { SHOP_TEXT } from '../../constants/shop'
-import type { PlaceStyle } from '../../constants/trail'
 import { PAPER_PANEL_KEY } from '../../constants/ui'
 import { isWildAction } from '../../constants/wilds'
 import { DEBUG_HOUR, DEBUG_SKY } from '../../debug/debugFlags'
 import { DebugOverlay } from '../../debug/DebugOverlay'
 import { reportClientError } from '../../debug/errorReporter'
-import { exposeWorldDebugApi, type WorldDebugSource } from '../../debug/worldDebugApi'
+import type { WorldDebugSource } from '../../debug/worldDebugApi'
 import { heldToolsKey } from '../../entities/heldTools'
 import { Player } from '../../entities/Player'
 import { createBagView, type BagUses } from '../../farm/bagViews'
@@ -68,10 +67,11 @@ import { SceneReactions } from '../../reactions/SceneReactions'
 import { PlayerStore } from '../../state/PlayerStore'
 import { BagPanel, type BagView } from '../../ui/BagPanel'
 import type { FreeBand } from '../../ui/EdgePin'
-import { FarmHud, type HudSky } from '../../ui/FarmHud'
+import { FarmHud } from '../../ui/FarmHud'
 import { GiftFlow } from '../../ui/friends/GiftFlow'
+import { playButtonSounds } from '../../ui/kit/buttonSounds'
 import { Toast } from '../../ui/kit/Toast'
-import { MapLoading, type MapSplash } from '../../ui/MapLoading'
+import { MapLoading } from '../../ui/MapLoading'
 import { createPaperPanelTexture } from '../../ui/paperPanelTexture'
 import { showPlaceSign } from '../../ui/PlaceSign'
 import { SceneVoice } from '../../voice/SceneVoice'
@@ -83,48 +83,19 @@ import { OcclusionCutout } from '../../world/OcclusionCutout'
 import { OcclusionFade } from '../../world/OcclusionFade'
 import { createPieceLayer, type PieceArtFrame } from '../../world/PieceLayer'
 import { pieceCoversPoint } from '../../world/pieceOpacity'
-import { SkyWatch, type DrawnSky } from '../../world/SkyWatch'
-import { doorOfTarget, fadeToMap, sceneOfMap, type TravelSceneData } from '../../world/travel'
+import { SkyWatch } from '../../world/SkyWatch'
+import { doorOfTarget, fadeToMap, sceneOfMap } from '../../world/travel'
 import type { WaterRing } from '../../world/water/waterRings'
 import { litGroundOfMap, worldBoundsOf } from '../../world/worldBounds'
 import { WorldLighting } from '../../world/WorldLighting'
 import { WorldWalker } from '../../world/WorldWalker'
+import { exposeMapDebug } from './exposeMapDebug'
 import type { LaidMap } from './layTiledMap'
 import { MapPins } from './MapPins'
+import type { Interruption, MapChores, MapSceneData, MapSky, MapUi, Over, PlaceName } from './mapTypes'
 import type { MapAir } from './OpenAir'
 import { leaveSeat, takeSeat, type Seat } from './takeSeat'
-
-export type Over = readonly Phaser.GameObjects.GameObject[]
-
-/** Data a map's scene starts with. */
-export type MapSceneData = Partial<Pick<TravelSceneData, 'byCart'>> & { arrived?: boolean; splash?: MapSplash }
-
-/** What tells a map its sky, drawn over it and shown on the clock. */
-export type MapSky = DrawnSky & HudSky
-
-/**
- * Something of a map's own on the screen: a tap on it is not one on the ground. A sheet also closes on a tap beside it;
- * one with no `close` (somebody talking) takes every tap until it is done.
- */
-export interface MapUi {
-  owns(object: Phaser.GameObjects.GameObject): boolean
-  readonly isOpen?: boolean
-  close?(): void
-}
-
-/** What a map's own things add to its queue of chores. */
-export type MapChores = Pick<SceneChoresParts, 'clearing' | 'ground' | 'flames' | 'overhead' | 'getUp'> & {
-  things?: SceneChoresParts['things']
-}
-
-/** What the player did that calls off what was still on its way to show. */
-export type Interruption = 'tap' | 'pan' | 'key' | 'walk'
-
-/** The name on the wooden sign that drops as one arrives. */
-export interface PlaceName {
-  style: PlaceStyle
-  name: string
-}
+import { WalkUp } from './WalkUp'
 
 /**
  * The base of every map (Lucas 2026-12-30: "isso é base do game"): a new map extends this and never `Phaser.Scene`
@@ -138,43 +109,46 @@ export interface PlaceName {
  * never in one map.
  */
 export abstract class MapScene extends Phaser.Scene {
-  protected room: Room | undefined
-  protected map!: GameMap
-  protected ground!: Ground
-  protected groundLayer!: GroundLayer
-  protected pieceImages: Phaser.GameObjects.Image[] = []
+  // Open to the pieces a map is made of, which see them through `MapParts`.
+  room: Room | undefined
+  map!: GameMap
+  ground!: Ground
+  groundLayer!: GroundLayer
+  pieceImages: Phaser.GameObjects.Image[] = []
   /** Plays the player's doc by prediction, where the map has one; elsewhere the room answers each ask with the doc. */
-  protected session: FarmSession | undefined
-  protected store!: PlayerStore
-  protected player!: Player
-  protected walker!: WorldWalker
+  session: FarmSession | undefined
+  store!: PlayerStore
+  player!: Player
+  walker!: WorldWalker
+  /** How he goes to a thing of the map to use it. */
+  walkUp!: WalkUp
   protected reporter!: PositionReporter
-  protected remote!: RemoteFarmers
-  protected interactions!: Interactions
-  protected bubbles!: ActionBubbles
-  protected queue!: SceneChores
-  protected hud!: FarmHud
-  protected bag!: BagPanel
-  protected gifts!: GiftFlow
-  protected toast!: Toast
-  protected audio!: GameAudio
-  protected voice!: SceneVoice
+  remote!: RemoteFarmers
+  interactions!: Interactions
+  bubbles!: ActionBubbles
+  queue!: SceneChores
+  hud!: FarmHud
+  bag!: BagPanel
+  gifts!: GiftFlow
+  toast!: Toast
+  audio!: GameAudio
+  voice!: SceneVoice
   protected pins!: MapPins
-  protected meals!: MealTime
-  protected feel!: MapFeedback
-  protected effects!: WorkEffects
-  protected lighting!: WorldLighting
-  protected shadows!: GroundShadows
-  protected occlusion!: OcclusionFade
-  protected sky: MapSky | undefined
+  meals!: MealTime
+  feel!: MapFeedback
+  effects!: WorkEffects
+  lighting!: WorldLighting
+  shadows!: GroundShadows
+  occlusion!: OcclusionFade
+  sky: MapSky | undefined
   protected air: MapAir | undefined
-  protected horses: SceneHorses | undefined
-  protected fishing: MapFishing | undefined
-  protected pan!: CameraPan
-  protected overlay!: DebugOverlay
-  protected connection: ConnectionWatch | undefined
+  horses: SceneHorses | undefined
+  fishing: MapFishing | undefined
+  pan!: CameraPan
+  overlay!: DebugOverlay
+  connection: ConnectionWatch | undefined
   /** The map is on show: the loading hen left and the sign dropped. */
-  protected hasArrived = false
+  hasArrived = false
   /** The room let the player through a door: its closing is then expected. */
   protected leaving = false
   private loading!: MapLoading
@@ -584,7 +558,7 @@ export abstract class MapScene extends Phaser.Scene {
       ...(this.horses && { horses: this.horses }),
     })
     this.setToWork()
-    this.exposeDebug()
+    exposeMapDebug(this, { air: this.air, reactions: this.reactions }, this.debugParts())
     this.isBuilt = true
   }
 
@@ -599,6 +573,7 @@ export abstract class MapScene extends Phaser.Scene {
     this.audio = new GameAudio(this)
     this.audio.load([...MAP_SOUNDS, ...this.ownSounds()])
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audio.stopAll())
+    playButtonSounds(this, this.audio)
     this.groundLayer = new GroundLayer(this, key, ground, GROUND_TILESET_TEXTURE_KEY, threshold, sideDoor)
     const { images, shadows } = createPieceLayer(this, map, worldBoundsOf(map), this.artFrame())
     this.pieceImages = images
@@ -753,6 +728,12 @@ export abstract class MapScene extends Phaser.Scene {
     })
     walker.snapCamera()
     this.walker = walker
+    this.walkUp = new WalkUp({
+      walker,
+      standUp: () => this.standUp(),
+      dropWork: () => this.dropWork(),
+      tellPosition: () => this.tellPosition(),
+    })
     this.pins = new MapPins({ scene: this, walker, audio, farmer: player.sprite, band: this.freeBand })
     if (canHorseEnter(this.mapId))
       this.horses = new SceneHorses(this, {
@@ -869,7 +850,7 @@ export abstract class MapScene extends Phaser.Scene {
     this.input.on(POINTER_UP, (pointer: Phaser.Input.Pointer) => this.fingerUp(pointer))
   }
 
-  protected startsOnUi(over: Over): boolean {
+  startsOnUi(over: Over): boolean {
     const { bubbles, hud, bag, gifts, pins, fishing, feel } = this
     const all: readonly (Pick<MapUi, 'owns'> | undefined)[] = [
       bubbles,
@@ -936,7 +917,7 @@ export abstract class MapScene extends Phaser.Scene {
   }
 
   /** Opens the bubbles of a thing picked out at a ground point (tiles). */
-  protected showBubbles(tapped: Interactable, at: Vec2 = tapped.tile): void {
+  showBubbles(tapped: Interactable, at: Vec2 = tapped.tile): void {
     if (this.held) return
     const { farmer } = tapped
     const target = this.queue.taps.offered(tapped) ?? this.offer(this.withoutScenery(tapped), at)
@@ -1054,7 +1035,7 @@ export abstract class MapScene extends Phaser.Scene {
   // --- What a map's own things ask of it ----------------------------------------------------------------------------------------
 
   /** Nothing can be played now: he goes through a door, the connection is down or a show of the map's own is on. */
-  protected get held(): boolean {
+  get held(): boolean {
     return this.leaving || this.isConnectionDown || this.isShowing
   }
 
@@ -1063,7 +1044,7 @@ export abstract class MapScene extends Phaser.Scene {
     return this.leaving
   }
 
-  protected get isConnectionDown(): boolean {
+  get isConnectionDown(): boolean {
     return this.connection?.blocksPlay ?? false
   }
 
@@ -1094,7 +1075,7 @@ export abstract class MapScene extends Phaser.Scene {
   }
 
   /** What floats over the world keeps between the HUD and the buttons. */
-  protected readonly freeBand: FreeBand = () => ({
+  readonly freeBand: FreeBand = () => ({
     top: this.hud.bottom,
     bottom: Math.min(this.voice.top, this.handTop ?? Infinity),
   })
@@ -1116,29 +1097,5 @@ export abstract class MapScene extends Phaser.Scene {
   protected footOf(door: MapDoor): Vec2 {
     const centre = doorCentre(door)
     return tileToWorld(centre.x, centre.y, vec2())
-  }
-
-  private exposeDebug(): void {
-    const { fishing } = this
-    exposeWorldDebugApi(this.game, this, {
-      bagPanel: this.bag,
-      player: this.player,
-      bubbles: this.bubbles,
-      walkTo: (u, v) => this.walker.walkTo(u, v),
-      queue: () => this.queue,
-      otherPlayers: () => this.remote.names,
-      lighting: () => this.lighting.state(),
-      ...(this.air?.state && { weather: () => this.air!.state!() }),
-      stickers: () => this.reactions.stickers.tags,
-      bagCell: (index) => this.bag.cellCentre(index),
-      bagTab: (index) => this.bag.tabCentre(index),
-      trailDoors: () =>
-        this.map.doors.map((door) => {
-          const centre = doorCentre(door)
-          return { name: door.name, u: centre.x, v: centre.y }
-        }),
-      ...(fishing && { riverFishing: () => fishing.state() }),
-      ...this.debugParts(),
-    })
   }
 }

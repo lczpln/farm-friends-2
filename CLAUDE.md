@@ -613,6 +613,15 @@ it was drawn by the same artist as that house.
   (what its bubbles do), `works` and `frame` (what moves), `makeAir` with `OpenAir` under the sky. Its room says `prepare`, never `onCreate`.
   What every map should do goes in the base, never in one map; where a map differs on purpose it overrides one small hook, with the reason beside it.
   Everything below that says "a new map makes/gives/calls" for one of these is done by the base already.
+- No giant files (Lucas 2026-12-31: "cuidado para a base do mapa não passar a ser o arquivo gigante"): `MapScene.ts` only wires. What every map gets is
+  a module of its own (`WalkUp`, the one way to walk up to a thing and use it: `to`, `beside`, `use`; `fixture`, `MapPins`, `OpenAir`...) that the
+  base makes in a line or two. A piece of a map with a state of its own is a class that takes `MapParts`, what a map hands to its pieces.
+- The farm is made of sections (`farm/sections/`, Lucas 2026-12-31): `FarmField` (plots, crops), `FarmHand` (tool in hand, touch), `FarmGardens`
+  (both fences and signs) with `FarmBica`, `FarmEditing` (move, place, store, the laid fence) with `FarmLayoutSync`, `FarmWorks` (repairs, Tio's site,
+  machines), `FarmYard` (Danilo, mailbox, Baú, jar, tour, guests), `FarmVisits` (thefts, luck, the gate). `FarmScene` only answers the base and hands
+  on to the section that knows; `FarmSections` makes them anew at each entry, in the order they lean on each other, so nothing is ever cleared by hand
+  (#439), and answers what they ask together (`isStopped`, `isScreenHeld`, `isQuietOutside`, `currentArea`). Something new on the farm joins
+  a section or is a new one, never a field of the scene.
 - Chores, the queue of what he is told on the farm, a friend's too (thefts), in the mine, on the Morro and in the Brejo (Lucas 2026-12-25;
   client only, the server judges each blow, plot and theft alone): an order given while he is busy waits its turn, it no longer
   calls off the last one. `chores/SceneChores` is the queue of a map, made by its scene; `chores/FarmerChores` in it is the one
@@ -899,7 +908,7 @@ it was drawn by the same artist as that house.
   4 % of the level each, up to one level) as a butterfly each by day, a firefly by night, in the jar on the farmhouse porch.
   The hours in bed count too, the game open or not (Lucas 2026-12-25): `deitar` starts the time away and `acordar` ends
   it. It opens by itself when somebody waits in it, the owner is in the yard and nothing holds the screen
-  (`FarmScene.screenHeld`; the tour waits for it, `takesStage`): `FARM_COMMAND.openJar` pours it into `restedXp` at once
+  (`FarmSections.isScreenHeld`; the tour waits for it, `takesStage`): `FARM_COMMAND.openJar` pours it into `restedXp` at once
   and `hud.holdRest` keeps the lime back until each of them lands at its end (`hud.limeEnd`). Under 5 % of the level
   nothing waits in the jar, the hours go straight to the pool; a harvest pours a closed jar first. Besides the bed, only a
   seat opening, held or closing with the farmer awake (`rooms/presence.ts`) moves `progress.seenAt`: the farm's `tick`
