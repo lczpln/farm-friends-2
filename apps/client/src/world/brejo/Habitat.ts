@@ -11,7 +11,7 @@ import { GroveBank } from './GroveBank'
 import { Frog } from './Frog'
 import { depthOfFoot } from '../../world/depth'
 import { cell, centre, covered, screen, exitBoard, deckRise, type Place } from './land'
-import { aboveLight, clamp, crest, pose, ripple, showRows, sprite, type Image } from './MarshAtlas'
+import { clamp, crest, pose, ripple, showRows, sprite, type Image } from './MarshAtlas'
 
 interface Plank {
   image: Image
@@ -120,7 +120,9 @@ export class Habitat {
       [9, 3],
     ] as const) {
       const p = cell(x, y)
-      this.eyes.push(sprite(scene, 'olhos', vec2(p.x, p.y - 18), aboveLight))
+      const at = vec2(p.x, p.y - 18)
+      // Sorted among what stands, under the light map: the night falls on them as on the frogs (Lucas 2026-12-30).
+      this.eyes.push(sprite(scene, 'olhos', at, depthOfFoot(at.y)))
     }
     BREJO_NODES.forEach((node, i) => this.node(node, plantSites[i]!))
   }
