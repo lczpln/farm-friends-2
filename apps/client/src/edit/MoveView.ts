@@ -67,7 +67,6 @@ export class MoveView {
   private readonly rest: Vec2
   private readonly lift = { y: 0 }
   private readonly shake = { x: 0 }
-  width = 0
   private readonly roomScale?: number
   private readonly attachment?: MapPiece
   /** What the marks on the ground are of. */
@@ -229,9 +228,14 @@ export class MoveView {
       bottom = Math.max(bottom, center.y)
     })
     for (let i = cells.length; i < this.marks.length; i++) this.marks[i]!.setVisible(false)
-    this.width = (right - left + TILE_WIDTH) / TILE_WIDTH
     this.offset.x = (left + right) / 2 - pt.x
     this.offset.y = bottom + (TILE_HEIGHT * (this.roomScale ?? 1)) / 2 - pt.y
+  }
+
+  /** Gone from the tap on until the answer: the press is seen at once, however slow the server. */
+  showButtons(areShown: boolean): void {
+    this.ok.setVisible(areShown)
+    this.cancel.setVisible(areShown)
   }
 
   refuse() {
@@ -278,8 +282,7 @@ export class MoveView {
 
   settle(returning: boolean, onLand: () => void, onDone: () => void) {
     const { tweens } = this.scene
-    this.ok.setVisible(false)
-    this.cancel.setVisible(false)
+    this.showButtons(false)
     this.pulse.stop()
     this.marks.forEach((mark) => mark.setVisible(false))
     tweens.killTweensOf(this.shake)

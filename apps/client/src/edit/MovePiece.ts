@@ -40,7 +40,6 @@ import {
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { GATE_FULL_NOTICE, MOVE, MOVE_REASON } from '../constants/edit'
-import { EFFECT } from '../constants/effects'
 import type { FarmInterior } from '../farm/FarmInterior'
 import type { FarmSession } from '../farm/FarmSession'
 import type { WorkEffects } from '../farm/WorkEffects'
@@ -50,6 +49,7 @@ import type { GroundShadows } from '../world/GroundShadows'
 import type { WorldWalker } from '../world/WorldWalker'
 import { addPieceImage } from '../world/PieceLayer'
 import { gardenMiddle } from './gardenMiddle'
+import { raiseLandingDust } from './landingDust'
 import { MoveView, stand } from './MoveView'
 import { PieceDrag, type DraggedPiece } from './PieceDrag'
 
@@ -409,9 +409,8 @@ export class MovePiece {
         if (resolved) {
           Object.assign(m.piece, resolved)
         }
-        const { x, y } = m.piece.position
         if (toBag) return
-        if (!this.p.interior()) this.p.effects.playAtPoint(EFFECT.dust, x, y, m.view.width)
+        if (!this.p.interior()) raiseLandingDust(this.p.effects, m.piece)
         this.p.audio.play(returning ? SOUND.returnPiece : SOUND.pieceLand)
       },
       () => {

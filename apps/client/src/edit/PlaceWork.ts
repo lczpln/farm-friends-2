@@ -10,8 +10,8 @@ import {
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
 import { MOVE, MOVE_REASON, PLACE_WORK } from '../constants/edit'
-import { EFFECT } from '../constants/effects'
 import type { MapChoice, MapStage } from '../mapViewer/viewedPlace'
+import { raiseLandingDust } from './landingDust'
 import { MoveView } from './MoveView'
 import { PieceDrag, type DraggedPiece } from './PieceDrag'
 import { drawWork, middleOf, raiseScaffold, spotsOf, startingSpot, type WorkSpot } from './workInHand'
@@ -54,7 +54,7 @@ export class PlaceWork implements MapChoice {
     const { stage, what, farm } = p
     const { scene, map, shadows, camera, pan, audio, toast } = stage
     this.spotAt = spotsOf(farm, map, what)
-    this.spot = startingSpot(map, this.spotAt)
+    this.spot = startingSpot(stage, this.spotAt)
     const { piece } = this.spot
     const { image, attachment } = drawWork(scene, farm(), what, piece)
     this.image = image
@@ -86,6 +86,7 @@ export class PlaceWork implements MapChoice {
   refuse(reason: PlacementRefusal): void {
     const { audio, toast } = this.p.stage
     this.phase = 'drag'
+    this.view.showButtons(true)
     this.view.refuse()
     audio.play(SOUND.denied)
     toast.show(MOVE_REASON[reason])
@@ -102,7 +103,7 @@ export class PlaceWork implements MapChoice {
     this.view.settle(
       false,
       () => {
-        effects.playAtPoint(EFFECT.constructionDust, piece.position.x, piece.position.y, this.view.width)
+        raiseLandingDust(effects, piece)
         audio.play(SOUND.pieceLand)
       },
       () => {
@@ -154,7 +155,10 @@ export class PlaceWork implements MapChoice {
       this.p.cancel()
     } else if (button === 'ok') {
       if (refusal) this.refuse(refusal)
-      else if (this.p.confirm(vec2(piece.position.x, piece.position.y))) this.phase = 'waiting'
+      else if (this.p.confirm(vec2(piece.position.x, piece.position.y))) {
+        this.phase = 'waiting'
+        this.view.showButtons(false)
+      }
     }
   }
 }

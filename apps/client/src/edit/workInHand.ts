@@ -1,11 +1,13 @@
 import {
   BUILD_ID,
   buildCandidate,
+  cellsOfPiece,
   FARM_PIECE,
   GARDEN_START,
   gardenBica,
   gardenFencePieces,
   gardenPiece,
+  GROUND_TERRAIN,
   originForMove,
   placedMapPiece,
   REPAIR_ID,
@@ -37,8 +39,8 @@ type SpotAt = (at: Vec2) => WorkSpot
 
 /** How far round the farmhouse a new work looks for free ground to start on (tiles): the whole farm. */
 const START_SEARCH_TILES = 30
-/** A work starts looking this far before the farmhouse (tiles), where the yard is open. */
-const BEFORE_HOUSE = vec2(0, 5)
+/** A work starts looking this far from the farmhouse (tiles): across the yard from its door, where it hides none of it. */
+const ACROSS_THE_YARD = vec2(-4, 6)
 
 /** Where a work would stand if it was set down at a ground point, judged by the server's own rules. */
 export function spotsOf(farm: () => PlacementFarm, map: MapStage['map'], what: PlannedBuildId): SpotAt {
@@ -58,20 +60,28 @@ export function spotsOf(farm: () => PlacementFarm, map: MapStage['map'], what: P
   }
 }
 
-/** The first free spot in rings around the yard before the house; the yard itself when none is free. */
-export function startingSpot(map: MapStage['map'], spotAt: SpotAt): WorkSpot {
+/**
+ * The free spot nearest the far side of the yard, all on grass: a building on the path reads as a mistake and hides
+ * the door (critic 2026-12-31). Any free spot when no grass is; the yard itself when nothing is free.
+ */
+export function startingSpot({ map, ground }: Pick<MapStage, 'map' | 'ground'>, spotAt: SpotAt): WorkSpot {
+  const isOnGrass = ({ piece }: WorkSpot) =>
+    cellsOfPiece(piece).every(({ u, v }) => ground.terrainOf(u, v) === GROUND_TERRAIN.grass)
   const house = map.pieces.find(({ piece }) => piece === FARM_PIECE.house)?.position ?? vec2()
-  const from = vec2(Math.round(house.x + BEFORE_HOUSE.x), Math.round(house.y + BEFORE_HOUSE.y))
+  const from = vec2(Math.round(house.x + ACROSS_THE_YARD.x), Math.round(house.y + ACROSS_THE_YARD.y))
   const first = spotAt(from)
-  if (!first.refusal) return first
+  let free = first.refusal ? undefined : first
+  if (free && isOnGrass(free)) return free
   for (let ring = 1; ring <= START_SEARCH_TILES; ring++)
     for (let x = -ring; x <= ring; x++)
       for (let y = -ring; y <= ring; y++) {
         if (Math.max(Math.abs(x), Math.abs(y)) !== ring) continue
         const next = spotAt(vec2(from.x + x, from.y + y))
-        if (!next.refusal) return next
+        if (next.refusal) continue
+        if (isOnGrass(next)) return next
+        free ??= next
       }
-  return first
+  return free ?? first
 }
 
 /** Where the view rests for the whole work to be seen (world px). */
