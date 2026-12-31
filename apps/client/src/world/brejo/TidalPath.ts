@@ -1,10 +1,6 @@
 import Phaser from 'phaser'
 import {
   BREJO_CROSSING,
-  BREJO_GATHER_ENERGY,
-  BREJO_LARVAE_QTY,
-  BREJO_MSG,
-  FARM_REFUSAL,
   brejoTideAt,
   deckGrid,
   onRiverCrossing,
@@ -13,7 +9,6 @@ import {
   tideFront,
   vec2,
   worldToTile,
-  type BrejoGathered,
   type GameMap,
   type Vec2,
 } from '@ff2/shared'
@@ -22,25 +17,21 @@ import type { GameAudio } from '../../audio/GameAudio'
 import { nextCallGapMs, pickCall } from '../../audio/ambientCalls'
 import { farmSounds, SOUND } from '../../constants/audio'
 import { ACTION, ACTION_LABELS } from '../../constants/interaction'
-import { WILD_SWING } from '../../constants/wilds'
 import type { Player } from '../../entities/Player'
-import { XpTally } from '../../farm/XpTally'
 import type { createRiverFeedback } from '../../farm/riverFeedback'
 import type { ActionBubbles } from '../../interaction/ActionBubbles'
 import type { Interactable } from '../../interaction/Interactable'
-import { groundTarget, nearbyPixel } from '../../interaction/Interactions'
-import { onRoomMessage } from '../../net/onRoomMessage'
+import { groundTarget } from '../../interaction/Interactions'
 import type { PositionReporter } from '../../net/PositionReporter'
-import { sendIfOpen } from '../../net/sendIfOpen'
 import type { PlayerStore } from '../../state/PlayerStore'
 import type { EdgePin, FreeBand } from '../../ui/EdgePin'
-import { pieceCoversPoint } from '../pieceOpacity'
 import type { PaintedWater } from '../water/PaintedWater'
 import type { WorldWalker } from '../WorldWalker'
 import { BankLeap, isInTheWater } from './BankLeap'
 import { bridgeIcon, CrossingPin, frogDoor, frogIcon, marshExit, riverTap } from './CrossingPin'
 import { Habitat } from './Habitat'
 import { centre, deckRise, edge, marshGate, pad, riverGate } from './land'
+import { MarshFinds } from './MarshFinds'
 import { RiverCrossing } from './RiverCrossing'
 import { plankClearedMs } from './floodFinish'
 import { Submersion, prepareFocus } from './Submersion'
@@ -68,21 +59,23 @@ export class TidalPath {
   private readonly bank
   private readonly crossing?: RiverCrossing
   private readonly habitat?: Habitat
+  /** What one picks in the marsh: the farmer's queue clears it (`chores/SceneChores`). */
+  readonly finds?: MarshFinds
   private readonly pin: CrossingPin
   private grid = ''
-  private working = false
   private entering = false
   private tideTime: number
   private sinking?: Submersion
   private leap?: BankLeap
   constructor(private readonly parts: PathParts) {
-    const { scene, store, map, marsh, room, water, walker, player, audio, pins, band } = parts
+    const { scene, store, map, marsh, water, walker, player, audio, pins, band } = parts
     this.bank = map.collision
     this.tideTime = store.now()
     this.tide = brejoTideAt(this.tideTime)
     if (water) {
       if (!marsh) this.crossing = new RiverCrossing(scene, water)
       this.habitat = new Habitat(scene, marsh ? 'brejo' : 'rio', water)
+      if (marsh) this.finds = new MarshFinds({ ...parts, nodes: this.habitat.nodes, collision: () => map.collision })
     }
     if (!marsh && !riverOpen(this.tide) && store.doc.brejoEnteredAt === undefined)
       this.leap = BankLeap.of(scene, player, this.bank, audio)
@@ -102,7 +95,6 @@ export class TidalPath {
         })
       }
       nextBird()
-      onRoomMessage<BrejoGathered>(room, BREJO_MSG.gathered, (result) => this.gathered(result))
       this.entering = player.position.y >= marshGate.y - 0.4 && riverOpen(this.tide)
       if (this.entering) player.face(player.position.x, player.position.y - 1)
       scene.time.addEvent({
@@ -118,7 +110,7 @@ export class TidalPath {
   private frogsCalling = false
   private birdsCalling = false
   get blocked() {
-    return !!this.sinking || this.working || this.entering || this.leaping
+    return !!this.sinking || this.entering || this.leaping
   }
   /** The leap out of the water moves the farmer: nothing is told to the room until they stand on the bank. */
   get leaping() {
@@ -156,33 +148,15 @@ export class TidalPath {
       const target = marshExit()
       return this.gateOpen(this.tide) ? target : { ...target, actions: [] }
     }
-    const id =
-      this.habitat?.nodes.findIndex(
-        ({ image }) => image.visible && (pieceCoversPoint(image, x, y) || Number.isFinite(nearbyPixel(image, x, y))),
-      ) ?? -1
-    const node = this.habitat?.nodes[id]
-    if (node) return this.resource(id)
+    const find = this.finds?.at(x, y)
+    if (find) return find
     if (!this.parts.map.collision.isBlockedAt(point.x, point.y)) return groundTarget(point, deckRise)
     return undefined
   }
-  private resource(id: number): Interactable {
-    const { image, at } = this.habitat!.nodes[id]!
-    return {
-      target: 'piece:' + image.frame.name,
-      tile: at,
-      pieceId: id,
-      outline: { images: [image] },
-      anchor: vec2(image.x + (image.x >= this.parts.player.sprite.x ? 34 : -34), image.y - image.height * 0.64),
-      actions: [ACTION.walk, ACTION.gather],
-    }
-  }
   nearest() {
     const { position } = this.parts.player
-    const id =
-      this.habitat?.nodes.findIndex(
-        (node) => node.image.visible && Math.hypot(position.x - node.at.x, position.y - node.at.y) < 1.3,
-      ) ?? -1
-    if (id >= 0) return this.resource(id)
+    const find = this.finds?.nearest()
+    if (find) return find
     const gate = this.parts.marsh ? marshGate : riverGate
     if (Math.hypot(position.x - gate.x, position.y - gate.y) > 1.5) return
     if (!this.gateOpen(this.tide)) return
@@ -193,57 +167,6 @@ export class TidalPath {
   }
   canTravel(target: string) {
     return (target !== frogDoor && !this.parts.marsh) || this.gateOpen(this.tide)
-  }
-  gather(id: number) {
-    const node = this.habitat?.nodes[id]
-    if (!node?.image.visible || node.taken || this.blocked) return
-    const { scene, player, walker, room, reporter } = this.parts
-    walker.walkTo(node.at.x, node.at.y, () => {
-      if (
-        this.blocked ||
-        !node.image.visible ||
-        Math.hypot(player.position.x - node.at.x, player.position.y - node.at.y) > 0.2
-      )
-        return
-      const target = worldToTile(node.image.x, node.y + (node.land ? deckRise : 0), vec2())
-      player.face(target.x, target.y)
-      const swing = WILD_SWING[ACTION.gather]
-      player.startWork(swing.cycle)
-      this.working = true
-      scene.time.delayedCall(swing.impactMs, () => {
-        if (this.sinking || !node.image.visible || node.taken) return
-        reporter.report(player.position, player.facing, false)
-        reporter.flush()
-        sendIfOpen(room, BREJO_MSG.gather, { id })
-      })
-      scene.time.delayedCall(swing.durationMs, () => {
-        if (this.sinking) return
-        player.endWork()
-        this.working = false
-      })
-    })
-  }
-  private gathered(result: BrejoGathered) {
-    if (this.sinking) return
-    const { feedback, space, audio } = this.parts
-    const node = this.habitat?.nodes[result.id]
-    if (!node) return
-    if (result.refusal) {
-      if (result.refusal === FARM_REFUSAL.noEnergy) feedback.emit('noEnergy', {})
-      else if (result.refusal === FARM_REFUSAL.bagFull) {
-        const farmer = space.farmerOnScreen()
-        feedback.emit('bagFull', { screenX: farmer.x, screenY: farmer.headTop })
-      } else audio.play(SOUND.denied)
-      return
-    }
-    audio.playInRow(SOUND.harvest)
-    const at = space.toScreen(node.image)
-    const origin = { screenX: at.x, screenY: at.y }
-    const tally = new XpTally(feedback)
-    tally.add(result.xpGain)
-    tally.flush(at)
-    feedback.emit('worked', { energy: BREJO_GATHER_ENERGY, ...origin })
-    feedback.emit('harvested', { itemId: node.itemId, qty: node.itemId === 'larvas' ? BREJO_LARVAE_QTY : 1, ...origin })
   }
   advance() {
     const { store, marsh, map, walker, bubbles } = this.parts
@@ -283,8 +206,7 @@ export class TidalPath {
       storm,
       this.sinking && time - this.sinking.start,
     )
-    if (marsh && bubbles.selectedPiece !== undefined && !this.habitat?.nodes[bubbles.selectedPiece]?.image.visible)
-      bubbles.close()
+    if (marsh && bubbles.selectedPiece !== undefined && !this.finds?.imageOf(bubbles.selectedPiece)) bubbles.close()
     return this.crossing?.rings
   }
   rescue() {

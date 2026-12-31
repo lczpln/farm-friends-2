@@ -65,7 +65,8 @@ export class WildWork {
 
   constructor(
     private readonly player: Player,
-    private readonly collision: CollisionGrid,
+    /** The ground now: the Brejo's changes with the tide. */
+    private readonly collision: () => CollisionGrid,
     private readonly land: (job: WildJob) => BlowResult,
     private readonly hooks: WildWorkHooks = {},
   ) {}
@@ -188,7 +189,7 @@ export class WildWork {
     const here = this.player.position
     this.stand = stands.find((stand) => isAt(here, stand))
     if (this.stand) return []
-    const free = stands.filter(({ at }) => !this.collision.isBlockedAt(at.x, at.y))
+    const free = stands.filter(({ at }) => !this.collision().isBlockedAt(at.x, at.y))
     const way = this.nearestWay(job, free, distanceFrom(here), isAt)
     this.stand = way?.stand
     return way?.path
@@ -210,7 +211,7 @@ export class WildWork {
     for (let i = 0; i < WILD_STAND_DIRECTIONS; i++) {
       const angle = (i / WILD_STAND_DIRECTIONS) * Math.PI * 2
       const at = vec2(foot.x + Math.cos(angle) * reach, foot.y + Math.sin(angle) * reach)
-      if (!this.collision.isBlockedAt(at.x, at.y)) stands.push({ at })
+      if (!this.collision().isBlockedAt(at.x, at.y)) stands.push({ at })
     }
     const crowFlies = distanceFrom(here)
     const cost = (at: Vec2) => crowFlies(at) + (standBeside && inFront(at, foot) ? IN_FRONT_PENALTY_TILES : 0)
@@ -232,7 +233,7 @@ export class WildWork {
       const { at } = stand
       // Nearest first as the crow flies, and no way round is shorter than that: the rest can't beat the best walk.
       if (cost(at) >= bestCost) break
-      const path = findPath(this.collision, here, at)
+      const path = findPath(this.collision(), here, at)
       const end = path.at(-1)
       // A stand point too tight for the farmer ends the path at the nearest free ground, maybe across the obstacle.
       if (!end || !isInReach(end, job) || !arrives(end, stand)) continue

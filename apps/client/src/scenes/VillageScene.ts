@@ -773,8 +773,6 @@ export class VillageScene extends Phaser.Scene {
       forgeButton: () => this.forge.buttonCentre(),
       decoration: (target) => this.carpentry.decorationPoint(target),
       fishingGear: () => ({ rod: equippedRodId(this.store.doc), bait: this.store.doc.fishing.bait }),
-      bagItem: (index) => this.bag.shownEntries()[index]?.itemId,
-      bagButton: () => this.bag.buttonCentre(),
       repairButton: (repair) => (isRepairId(repair) ? this.carpentry.plankCentre(repair) : undefined),
       reis: () => this.store.doc.wallet.reis,
       npcLine: () => {

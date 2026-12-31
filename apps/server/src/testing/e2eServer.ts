@@ -1,5 +1,6 @@
 import { loadFarmWorlds } from '../rooms/farmWorld'
 import {
+  BREJO_PAD,
   brazilDay,
   DAY_MS,
   BUILD_ID,
@@ -236,7 +237,12 @@ async function main(): Promise<void> {
           doc.tools.tiers.vara = 1
           addItem(doc.inventory, 'larvas', 8)
           addItem(doc.inventory, 'isca-minhoca', 5)
-          doc.location = { mapId: MAP_ID.river, x: 9.5, y: 10.5 }
+          const { board } = (request.body ?? {}) as { board?: { u: number; v: number; enteredAtMs: number } }
+          // On a board of the marsh itself, in at a low tide of the server's clock, or on the bank before the crossing.
+          if (board) doc.brejoEnteredAt = board.enteredAtMs
+          doc.location = board
+            ? { mapId: MAP_ID.brejo, x: BREJO_PAD + board.u + 0.5, y: BREJO_PAD + board.v + 0.5 }
+            : { mapId: MAP_ID.river, x: 9.5, y: 10.5 }
           store.markPlayerDirty(doc.id)
           return reply.status(HTTP_STATUS.noContent).send()
         })
