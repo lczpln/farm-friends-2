@@ -42,11 +42,14 @@ export function originForMove(at: Vec2): FieldOrigin {
   return { u: Math.round(at.x) - GARDEN_MARGIN_CELLS, v: Math.round(at.y) - GARDEN_MARGIN_CELLS }
 }
 
+/** The name a whole garden goes by while it is in hand: no frame of the atlas. */
+export const GARDEN_PIECE = 'garden'
+
 export function gardenPiece(origin: FieldOrigin, size: GardenSize, garden: GardenId = 'first'): MapPiece {
   const { u0, v0, u1, v1 } = fenceLines(origin, size)
   return {
     id: garden === 'second' ? SECOND_GARDEN_SIGN_ID : GARDEN_SIGN_ID,
-    piece: 'garden',
+    piece: GARDEN_PIECE,
     position: { x: u0, y: v0 },
     footprint: [
       { x: u0, y: v0 },

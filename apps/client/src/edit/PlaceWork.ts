@@ -1,7 +1,11 @@
 import {
   BUILD_ID,
+  checkPlacement,
+  checkSpot,
   isBarnBuildId,
+  placeStep,
   vec2,
+  type PlacementCheck,
   type PlacementFarm,
   type PlacementRefusal,
   type PlannedBuildId,
@@ -14,7 +18,7 @@ import type { MapChoice, MapStage } from '../mapViewer/viewedPlace'
 import { raiseLandingDust } from './landingDust'
 import { MoveView } from './MoveView'
 import { PieceDrag, type DraggedPiece } from './PieceDrag'
-import { drawWork, middleOf, raiseScaffold, spotsOf, startingSpot, type WorkSpot } from './workInHand'
+import { drawWork, middleOf, raiseScaffold, spotsOf, startingSpot, type SpotAt, type WorkSpot } from './workInHand'
 
 export interface PlaceWorkParts {
   stage: MapStage
@@ -43,7 +47,7 @@ export const PLACE_WORK_SOUNDS = [
  */
 export class PlaceWork implements MapChoice {
   readonly pansWithOneFinger = false
-  private readonly spotAt: (at: Vec2) => WorkSpot
+  private readonly spotAt: SpotAt
   private readonly image: Phaser.GameObjects.Image | Phaser.GameObjects.Container
   private readonly view: MoveView
   private readonly drag: PieceDrag
@@ -63,7 +67,7 @@ export class PlaceWork implements MapChoice {
       construction: true,
       ...(attachment && { attachment }),
     })
-    this.drag = new PieceDrag({ scene, pan, slide: (dx, dy) => camera.dragBy(dx, dy), held: () => this.held })
+    this.drag = new PieceDrag({ scene, audio, pan, slide: (dx, dy) => camera.dragBy(dx, dy), held: () => this.held })
     const { x, y } = middleOf(what, piece)
     camera.cutTo(x, y)
     this.show()
@@ -74,11 +78,11 @@ export class PlaceWork implements MapChoice {
   /** Scripted checks: where it is held and where its buttons are on the screen. */
   get preview() {
     if (this.phase === 'landing') return undefined
-    return { position: this.spot.piece.position, refusal: this.spot.refusal, ...this.view.buttons }
+    return { position: this.spot.piece.position, refusal: this.spot.refusal, ...this.view.buttons.points }
   }
 
   update(deltaMs: number): void {
-    this.view.update()
+    this.view.update(deltaMs)
     this.drag.update(deltaMs)
   }
 
@@ -86,7 +90,7 @@ export class PlaceWork implements MapChoice {
   refuse(reason: PlacementRefusal): void {
     const { audio, toast } = this.p.stage
     this.phase = 'drag'
-    this.view.showButtons(true)
+    this.view.buttons.setShown(true)
     this.view.refuse()
     audio.play(SOUND.denied)
     toast.show(MOVE_REASON[reason])
@@ -118,18 +122,21 @@ export class PlaceWork implements MapChoice {
 
   private get held(): DraggedPiece | undefined {
     if (this.phase !== 'drag') return undefined
-    const { audio } = this.p.stage
+    const { piece } = this.spot
     return {
-      position: this.spot.piece.position,
-      snap: (wanted) => this.spotAt(wanted).piece.position,
-      moved: (position) => {
-        this.spot = this.spotAt(position)
-        this.show()
-        audio.play(SOUND.pieceDrag)
-      },
+      position: piece.position,
+      step: placeStep(piece.piece),
+      snap: (wanted) => this.spotAt(wanted, checkSpot).piece.position,
+      moved: (position) => this.bring(position, checkSpot),
+      rested: () => this.bring(this.spot.piece.position, checkPlacement),
       dropped: () => this.dropped(),
       tapped: (pointer) => this.tapped(pointer),
     }
+  }
+
+  private bring(position: Vec2, judge: PlacementCheck): void {
+    this.spot = this.spotAt(position, judge)
+    this.show()
   }
 
   private show(): void {
@@ -147,7 +154,7 @@ export class PlaceWork implements MapChoice {
   }
 
   private tapped(pointer: Phaser.Input.Pointer): void {
-    const button = this.view.pressed(pointer)
+    const button = this.view.buttons.pressed(pointer)
     const { piece, refusal } = this.spot
     if (button === 'cancel') {
       this.phase = 'landing'
@@ -157,7 +164,8 @@ export class PlaceWork implements MapChoice {
       if (refusal) this.refuse(refusal)
       else if (this.p.confirm(vec2(piece.position.x, piece.position.y))) {
         this.phase = 'waiting'
-        this.view.showButtons(false)
+        // Gone until the answer: the press is seen at once, however slow the server.
+        this.view.buttons.setShown(false)
       }
     }
   }

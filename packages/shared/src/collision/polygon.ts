@@ -3,6 +3,21 @@ import type { Vec2 } from '../iso/vector'
 /** A closed polygon on the ground, in tile units. */
 export type GroundPolygon = readonly Vec2[]
 
+/** The rectangle between two opposite corners. */
+export function rectPolygon(u0: number, v0: number, u1: number, v1: number): GroundPolygon {
+  return [
+    { x: u0, y: v0 },
+    { x: u1, y: v0 },
+    { x: u1, y: v1 },
+    { x: u0, y: v1 },
+  ]
+}
+
+/** A polygon around a foot, or any other offset from it, where that foot stands. */
+export function polygonAt(shape: GroundPolygon, { x, y }: Vec2): GroundPolygon {
+  return shape.map((point) => ({ x: x + point.x, y: y + point.y }))
+}
+
 /**
  * The point of a polygon (its inside or its edge) nearest to (x, y), written into `out`; returns the distance (0
  * inside).

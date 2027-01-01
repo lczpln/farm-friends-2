@@ -70,6 +70,7 @@ export function toolsSection(): HTMLElement {
         heading3(GARDEN.title, 'cerca', 'cerca'),
         gardenTable(),
         note(GARDEN.note),
+        note(GARDEN.blocked),
         el('p', {}, seeAlso(GARDEN.second, itemId(jobKey(BUILD_ID.secondGarden)), BUILDINGS.title)),
       ),
       paper(heading3(CAN.title, 'ferramenta-regador'), el('p', {}, CAN.charges(canCharges()))),

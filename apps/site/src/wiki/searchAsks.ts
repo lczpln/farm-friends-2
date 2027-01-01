@@ -292,6 +292,12 @@ const TOOLS: readonly Asked[] = [
     'como deixo a horta maior',
     'como libero mais espaço para plantar',
   ),
+  answer(
+    'o jogo mostra o que precisa sair dali',
+    'por que a horta não cresce',
+    'não consigo aumentar a horta',
+    'o que está no caminho da horta',
+  ),
   answer('Você também pode construir uma segunda horta', 'como faço outra horta', 'posso ter duas hortas'),
   answer(
     'Quando acabar, encha no poço',
@@ -565,6 +571,12 @@ const DECORATION: readonly Asked[] = [
   answer('cercas e portões em cada fazenda', 'quantas cercas posso colocar'),
   answer('Para trocar ou tirar, toque no enfeite', 'como tiro o enfeite da porteira', 'como guardo um enfeite'),
   answer('Quem passa pela Trilha também vê os enfeites', 'os outros veem meus enfeites'),
+  answer(
+    'dá para encostar um vaso no outro',
+    'como encosto um enfeite no outro',
+    'dá para colocar vaso colado na horta',
+    'como coloco as coisas coladas na casa',
+  ),
   answer('Enjoou de um enfeite?', 'dá para vender enfeite', 'como vendo a decoração', 'quanto vale um enfeite'),
   answer('Se não quiser mais um enfeite raro', 'dá para vender enfeite raro', 'dá para dar enfeite de presente'),
   answer(

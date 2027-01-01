@@ -2,6 +2,8 @@ import {
   isTiedToGate,
   TILE_HALF_HEIGHT,
   TILE_HALF_WIDTH,
+  TILE_HEIGHT,
+  TILE_WIDTH,
   tileToWorld,
   vec2,
   type MapPiece,
@@ -10,6 +12,7 @@ import {
 import type Phaser from 'phaser'
 import { BRIDGE_PIECES, DEPTH, FLAT_PIECES } from '../constants/depth'
 import { FARMER_BODY_HEIGHT_PX, FARMER_BODY_WIDTH_PX } from '../constants/render'
+import { baseOf } from './standingOrder'
 
 /** Depth of a world sprite standing with its foot at world y: lower on screen draws in front (y-sort). */
 export function depthOfFoot(footWorldY: number): number {
@@ -38,13 +41,8 @@ export function pieceSortY(piece: MapPiece): number {
     const footY = tileToWorld(piece.position.x, piece.position.y, vec2()).y
     return isTiedToGate(piece.piece) ? footY + TIED_IN_FRONT_PX : footY
   }
-  let u = 0
-  let v = 0
-  for (const corner of corners) {
-    u += corner.x
-    v += corner.y
-  }
-  return tileToWorld(u / corners.length, v / corners.length, vec2()).y
+  const { u0, v0, u1, v1 } = baseOf(corners)
+  return tileToWorld((u0 + u1) / 2, (v0 + v1) / 2, vec2()).y
 }
 
 /** The depth a map piece draws at: flat ground pieces and the bridge under everyone, the rest y-sorted. */
@@ -53,15 +51,34 @@ export function depthOfPiece(piece: MapPiece): number {
   return depthOfFoot(pieceSortY(piece))
 }
 
+/** A box on the ground (world px). */
+export interface GroundBox {
+  left: number
+  top: number
+  width: number
+  height: number
+}
+
+/** Whether something lying on the ground would be painted over somebody whose foot is at a point (world px). */
+export function crossesBody({ left, top, width, height }: GroundBox, foot: Vec2): boolean {
+  const isBeside = left >= foot.x + FARMER_BODY_WIDTH_PX / 2 || left + width <= foot.x - FARMER_BODY_WIDTH_PX / 2
+  const isUnderFeet = top >= foot.y
+  const isOverHead = top + height <= foot.y - FARMER_BODY_HEIGHT_PX
+  return !isBeside && !isUnderFeet && !isOverHead
+}
+
 /**
  * The depth of a mark on a cell that draws over the crowns (`raised`): on the ground while it would cross the farmer,
  * whose foot is at `foot` (critic: it washed out his face as he came to plant). In world px.
  */
 export function depthOfRaisedMark(cellMiddle: Vec2, foot: Vec2, raised: number): number {
-  const isBeside = Math.abs(cellMiddle.x - foot.x) >= TILE_HALF_WIDTH + FARMER_BODY_WIDTH_PX / 2
-  const isUnderFeet = cellMiddle.y - TILE_HALF_HEIGHT >= foot.y
-  const isOverHead = cellMiddle.y + TILE_HALF_HEIGHT <= foot.y - FARMER_BODY_HEIGHT_PX
-  return isBeside || isUnderFeet || isOverHead ? raised : DEPTH.groundMarkers
+  const cell = {
+    left: cellMiddle.x - TILE_HALF_WIDTH,
+    top: cellMiddle.y - TILE_HALF_HEIGHT,
+    width: TILE_WIDTH,
+    height: TILE_HEIGHT,
+  }
+  return crossesBody(cell, foot) ? DEPTH.groundMarkers : raised
 }
 
 /** Once a frame: a raised mark goes under the farmer as he comes to it, and back up as he leaves. */

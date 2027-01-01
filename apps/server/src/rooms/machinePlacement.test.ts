@@ -2,7 +2,6 @@ import {
   addItem,
   canPlaceHere,
   canTouchDecoration,
-  cellsOfPiece,
   INDOOR_DECORATIONS,
   placedMapPiece,
   COOP_SIZES,
@@ -193,13 +192,16 @@ it.each(BARN_SIZES)('keeps both door tiles, troughs and milking spots clear in a
   expect(roomPlaced(farm.wilds.map!, layout, INTERIOR_MAP.barn)).toHaveLength(1)
 })
 
-it('keeps to one tile every decoration it lets indoors (#282)', () => {
+it('keeps within one square every decoration it lets indoors (#282)', () => {
   const farm = inside()
   for (const frame of INDOOR_DECORATIONS) {
     const { piece } = decorationCandidate(farm, frame, { x: 3.5, y: 5.5 })
     const placed = placedMapPiece(farm.wilds.map!, piece)
     expect(placed.footprint.length, frame).toBeGreaterThan(0)
-    expect(cellsOfPiece(placed), frame).toHaveLength(1)
+    for (const axis of ['x', 'y'] as const) {
+      const along = placed.footprint.map((point) => point[axis])
+      expect(Math.max(...along) - Math.min(...along), frame).toBeLessThanOrEqual(1)
+    }
   }
 })
 

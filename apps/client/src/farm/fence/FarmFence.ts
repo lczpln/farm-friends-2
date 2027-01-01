@@ -65,6 +65,10 @@ export class FarmFence {
     if (this.layer.sync(runs, true)) this.p.moved()
   }
 
+  imageOf(run: FenceRun): Phaser.GameObjects.Image | undefined {
+    return this.layer.imageOf(run)
+  }
+
   /** How many pieces the straight line of a tapped run has. */
   lineLength(pieceId: number): number {
     const run = this.layer.runOfPiece(pieceId)

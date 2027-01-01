@@ -1,19 +1,22 @@
-import { cellsOfPiece, vec2, type MapPiece, type Vec2 } from '@ff2/shared'
+import { PLACE_STEP_TILES, vec2, type MapPiece, type Vec2 } from '@ff2/shared'
 import { LANDING_DUST } from '../constants/edit'
 import { EFFECT } from '../constants/effects'
 import type { WorkEffects } from '../farm/WorkEffects'
+import { GROUND_CELLS_PER_SQUARE, groundCellsOf } from './moveCells'
 
 /** Where the dust comes out from under what lands: along the front edges of its ground, one side to the other. */
 export function landingPuffs(piece: MapPiece): Vec2[] {
-  const cells = cellsOfPiece(piece)
-  const isCovered = (u: number, v: number) => cells.some((cell) => cell.u === u && cell.v === v)
-  const { alongCell, most } = LANDING_DUST
-  const puffs = cells.flatMap(({ u, v }) => [
-    ...(isCovered(u, v + 1) ? [] : [vec2(u + alongCell, v + 1)]),
-    ...(isCovered(u + 1, v) ? [] : [vec2(u + 1, v + alongCell)]),
+  const cells = groundCellsOf(piece)
+  const covered = new Set(cells.map(({ column, row }) => `${column},${row}`))
+  const edges = cells.flatMap(({ column, row }) => [
+    ...(covered.has(`${column},${row + 1}`) ? [] : [vec2(column + 0.5, row + 1)]),
+    ...(covered.has(`${column + 1},${row}`) ? [] : [vec2(column + 1, row + 0.5)]),
   ])
-  const step = Math.ceil(puffs.length / most)
-  return puffs.sort((a, b) => a.x - a.y - (b.x - b.y)).filter((_, i) => i % step === 0)
+  const apart = Math.max(GROUND_CELLS_PER_SQUARE, Math.ceil(edges.length / LANDING_DUST.most))
+  return edges
+    .sort((a, b) => a.x - a.y - (b.x - b.y))
+    .filter((_, i) => i % apart === Math.floor(Math.min(apart, edges.length) / 2))
+    .map(({ x, y }) => vec2(x * PLACE_STEP_TILES, y * PLACE_STEP_TILES))
 }
 
 /** Small puffs of earth, never one stretched to the size of what lands (critic 2026-12-31). */

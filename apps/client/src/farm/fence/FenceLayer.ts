@@ -16,6 +16,8 @@ import type { Interactions } from '../../interaction/Interactions'
 import { prefersReducedMotion } from '../../ui/kit/feel'
 import type { GroundShadows } from '../../world/GroundShadows'
 import { addPieceImage, shadowStampOf } from '../../world/PieceLayer'
+import type { Base } from '../../world/standingOrder'
+import { standBase } from '../../world/StandingPieces'
 import { endsOf, type Corner } from './fenceStroke'
 
 /** A run on the screen. */
@@ -49,6 +51,14 @@ export function fencePieceOf(run: FenceRun, id: number): MapPiece {
     position: fenceFoot(run),
     footprint: fenceFootprint(run),
   }
+}
+
+/**
+ * Where a run stands in the order of the pieces: on its line alone, as things stand flush against that line on both
+ * sides (`cutsThrough`), inside the thickness of its boards.
+ */
+function lineBaseOf({ u, v, dir }: FenceRun): Base {
+  return dir === 'u' ? { u0: u, v0: v, u1: u + 1, v1: v } : { u0: u, v0: v, u1: u, v1: v + 1 }
 }
 
 /** The decoration fence that stands on the farm (Lucas 2026-12-28), kept in step with the farm's layout. */
@@ -124,6 +134,7 @@ export class FenceLayer {
   private add(run: FenceRun): ShownRun {
     const piece = fencePieceOf(run, this.nextId++)
     const image = addPieceImage(this.p.scene, piece)
+    standBase(image, lineBaseOf(run), image.depth)
     const shown: ShownRun = { run, piece, image, footY: image.y }
     this.shown.set(fenceKey(run), shown)
     if (this.p.tappable) this.p.interactions.addPiece(piece, image, FENCE_TARGET)

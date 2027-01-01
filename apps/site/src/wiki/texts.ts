@@ -316,6 +316,8 @@ export const GARDEN = {
   size: (cols: number, rows: number): string => `${cols} × ${rows}`,
   free: 'Grátis',
   note: 'Chegou ao nível necessário? Toque na placa ao lado do portão da horta e pague para ampliar.',
+  blocked:
+    'Se tiver alguma coisa sua bem onde a horta vai crescer, o jogo mostra o que precisa sair dali. É só mudar de lugar e tocar na placa de novo.',
   /** What people type to find its steps. */
   search: 'aumentar ampliar horta maior',
   second: 'Você também pode construir uma segunda horta com o Tio Cedinho. Veja o preço em ',
