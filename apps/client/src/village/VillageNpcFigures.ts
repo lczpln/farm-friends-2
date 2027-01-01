@@ -3,7 +3,6 @@ import {
   NpcBody,
   VILLAGE_DAYS,
   type CollisionGrid,
-  type NpcId,
   type NpcView,
   type Vec2,
   type VillageNpcId,
@@ -14,23 +13,11 @@ import { ANA_SHOP } from '../constants/anaShop'
 import { CARPENTRY_FEEL } from '../constants/carpentry'
 import { NPC_TAG } from '../constants/village'
 import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
-import { NpcFigure } from '../npcs/NpcFigure'
+import { NpcFigure, type NpcNameContext } from '../npcs/NpcFigure'
 import type { RemoteFigure } from '../net/RemoteFarmers'
 import { VillageCatFigure } from './VillageCatFigure'
 import { CHARACTER_CYCLE } from '../constants/character'
 import { AnaPolish } from './AnaPolish'
-
-/** What the scene tells the figures each frame, for their name tags. */
-export interface NpcTagContext {
-  /** Where the farmer stands (tiles). */
-  player: Vec2
-  /** The NPC talking now, if any: their tag shows wherever the farmer is. */
-  talking: NpcId | undefined
-  /** Open bubbles hide every tag (the tap outline marks the NPC; letters peeked between bubbles). */
-  bubblesOpen: boolean
-  /** World y above which a tag would sit under the HUD. */
-  hudBottomWorldY: number
-}
 
 /** An NPC walking away from this player's village on their own, then gone. */
 interface Leaving {
@@ -66,7 +53,7 @@ export class VillageNpcFigures implements NameNeighbour {
     this.cat = new VillageCatFigure(scene, room, play)
   }
 
-  update(deltaMs: number, context: NpcTagContext, now = performance.now()): void {
+  update(deltaMs: number, context: NpcNameContext, now = performance.now()): void {
     this.cat.update(deltaMs, context.player)
     this.views().forEach((view, id) => {
       if (!isVillageNpcId(id)) return
@@ -88,7 +75,7 @@ export class VillageNpcFigures implements NameNeighbour {
       }
       const isSneezing = id === 'patricia' && this.cat.view?.sneezing
       figure.follow(view, now, isSneezing ? CHARACTER_CYCLE.sneeze : undefined)
-      this.fadeTag(id, figure, view, deltaMs, context)
+      figure.showName(deltaMs, context, id === 'patricia' && this.catSpeaks(figure, context))
       if (id === 'ana' && this.polish?.update(view, context.talking === id || context.bubblesOpen, now)) {
         this.glint(figure.sprite, view)
       }
@@ -160,7 +147,7 @@ export class VillageNpcFigures implements NameNeighbour {
   /** One step of a leaving NPC: along their path, then a fade. */
   private walkAway(id: VillageNpcId, figure: NpcFigure, leaving: Leaving, deltaMs: number, now: number): void {
     const { body } = leaving
-    figure.tag?.fadeTowards(0, 1)
+    figure.tag.fadeTowards(0, 1)
     if (body.isOnTheWay) body.walk(deltaMs)
     figure.put(body.state, now)
     if (body.isOnTheWay || leaving.fading) return
@@ -235,7 +222,7 @@ export class VillageNpcFigures implements NameNeighbour {
 
   private add(id: VillageNpcId, view: NpcView, now: number): NpcFigure {
     const cycles = id === 'patricia' ? [CHARACTER_CYCLE.sneeze] : undefined
-    const figure = new NpcFigure(this.scene, id, view, { cycles, isNamed: true, takesTaps: true, now })
+    const figure = new NpcFigure(this.scene, id, view, { cycles, takesTaps: true, now })
     if (id === 'ana') this.polish = new AnaPolish(figure.sprite, this.anaPost, now)
     this.villagers.set(id, figure)
     this.bySprite.set(figure.sprite, id)
@@ -250,16 +237,9 @@ export class VillageNpcFigures implements NameNeighbour {
     })
   }
 
-  /** Their name shows near the farmer and while they talk. */
-  private fadeTag(id: VillageNpcId, figure: NpcFigure, view: NpcView, deltaMs: number, context: NpcTagContext): void {
-    const tag = figure.tag!
-    const near = Math.hypot(view.x - context.player.x, view.y - context.player.y) <= NPC_TAG.showWithinTiles
-    const speaking =
-      id === 'patricia' &&
-      this.cat.showLine(figure.foot.x, tag.top + tag.height, context.bubblesOpen || !!context.talking)
-    const wanted =
-      !speaking && (near || context.talking === id) && !context.bubblesOpen && tag.top >= context.hudBottomWorldY
-    tag.fadeTowards(wanted ? 1 : 0, (NPC_TAG.fadePerSecond * deltaMs) / 1000)
+  /** The cat's line stands where Patricia's name would. */
+  private catSpeaks({ foot, tag }: NpcFigure, { bubblesOpen, talking }: NpcNameContext): boolean {
+    return this.cat.showLine(foot.x, tag.top + tag.height, bubblesOpen || !!talking)
   }
 
   private views(): Map<string, NpcView> {

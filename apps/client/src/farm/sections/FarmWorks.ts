@@ -151,6 +151,7 @@ export class FarmWorks {
         effects.playAtPoint(EFFECT.chips, x, y)
         effects.playAtPoint(EFFECT.dust, x, y)
       },
+      npcNames: () => scene.npcNames(),
       approach: (at, arrived) => this.approach(at, arrived),
     })
   }

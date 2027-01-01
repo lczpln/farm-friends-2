@@ -20,6 +20,7 @@ import type { Player } from '../../entities/Player'
 import type { Interactable } from '../../interaction/Interactable'
 import { ScreenSpace } from '../../farm/ScreenSpace'
 import type { RemoteFarmers } from '../../net/RemoteFarmers'
+import type { NpcNameContext } from '../../npcs/NpcFigure'
 import type { NpcSpeech } from '../../npcs/NpcSpeech'
 import { onRoomMessage } from '../../net/onRoomMessage'
 import type { PlayerStore } from '../../state/PlayerStore'
@@ -45,6 +46,8 @@ export interface ClinicHost {
   hud: FarmHud
   /** Where the farmer stands now goes to the server at once. */
   reportPosition: () => void
+  /** What Wilso needs to know to show his name. */
+  npcNames: () => NpcNameContext
 }
 
 export class ClinicVisit {
@@ -102,6 +105,8 @@ export class ClinicVisit {
     this.care?.update()
     this.lookAtPeople()
     this.doctor.draw()
+    // Over the session's dark the tag would be the one thing seen.
+    if (this.host) this.doctor.figure.showName(deltaMs, this.host.npcNames(), !!this.care?.isTreating)
   }
   /** He turns to whoever talks to him or comes close, by the rule of every NPC. */
   private lookAtPeople(): void {

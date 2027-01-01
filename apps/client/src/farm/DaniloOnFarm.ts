@@ -143,8 +143,8 @@ export class DaniloOnFarm implements NameNeighbour {
       return
     }
     if (!this.figure) {
-      this.figure = new NpcFigure(this.scene, NPC.danilo, view, { isNamed: true, now })
-      this.figure.tag!.setAlpha(1)
+      this.figure = new NpcFigure(this.scene, NPC.danilo, view, { now })
+      this.figure.tag.setAlpha(1)
       this.lantern = new DaniloLantern(this.scene, this.figure.drawn, this.parts.carryLights)
     }
     this.figure.follow(view, now)
@@ -204,7 +204,7 @@ export class DaniloOnFarm implements NameNeighbour {
     }
     const { sprite, foot, tag } = this.figure
     const items = (payout?.items ?? []).map((stack) => stack.itemId)
-    const doneMs = emptyBoxIntoSack(this.scene, { box, body: sprite, foot, tag: tag!, dust: this.parts.dust }, items)
+    const doneMs = emptyBoxIntoSack(this.scene, { box, body: sprite, foot, tag, dust: this.parts.dust }, items)
     // Visitors see him reach for the box but the coins belong to the owner.
     if (!payout) return
     this.parts.pay(reis, this.parts.toScreen({ x: foot.x, y: foot.y - DANILO_EMPTY_BOX.shoulderAboveFoot }), doneMs)

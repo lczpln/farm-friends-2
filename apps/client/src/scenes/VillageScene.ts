@@ -80,7 +80,7 @@ import { SmeltWaiting } from '../village/SmeltWaiting'
 import { StallTrade } from '../village/StallTrade'
 import { TioCarpentry } from '../village/TioCarpentry'
 import { TrailPin } from '../village/TrailPin'
-import { VillageNpcFigures, type NpcTagContext } from '../village/VillageNpcFigures'
+import { VillageNpcFigures } from '../village/VillageNpcFigures'
 import { VillageRestoration } from '../village/VillageRestoration'
 import { VillageView } from '../village/VillageView'
 import { AmbientLife } from '../world/AmbientLife'
@@ -130,12 +130,6 @@ export class VillageScene extends MapScene {
   private fishingLamp: Phaser.GameObjects.Image | undefined
   /** The buildings the NPCs go into at night, by their image: a tap there answers while they sleep. */
   private readonly homes = new Map<Phaser.GameObjects.GameObject, VillageNpcId>()
-  private readonly tagContext: NpcTagContext = {
-    player: vec2(),
-    talking: undefined,
-    bubblesOpen: false,
-    hudBottomWorldY: 0,
-  }
   private readonly isUp = (npc: VillageNpcId) => this.npcs.isUp(npc)
 
   constructor() {
@@ -479,14 +473,9 @@ export class VillageScene extends MapScene {
   }
 
   protected override frame(deltaMs: number): void {
-    const { player, npcs, tagContext, bubbles } = this
-    const { worldView, zoom } = this.cameras.main
+    const { player, npcs, bubbles } = this
     const { minute } = this.lighting.hour
-    tagContext.player = player.position
-    tagContext.talking = this.speech.speaking
-    tagContext.bubblesOpen = bubbles.isOpen
-    tagContext.hudBottomWorldY = worldView.y + this.hud.bottom / zoom
-    npcs.update(deltaMs, tagContext)
+    npcs.update(deltaMs, this.npcNames())
     this.closedHomes.update(this.isUp)
     this.clinic.update(this.isClinicOpen)
     if (!this.isClinicOpen && !this.leaving && this.clinic.selected) bubbles.close()
