@@ -90,7 +90,7 @@ it('keeps both active and uncollected batches on their original machine', () => 
     const placed = farm.doc.layout.placed.at(-1)!
     const readyAt = farm.now + 1000
     if (frame === 'moedor') placed.grind = { readyAt }
-    else placed.press = { milk: 'leite-vaca', tier: 1, startedAt: farm.now, readyAt }
+    else placed.batch = { itemId: 'leite-vaca', tier: 1, startedAt: farm.now, readyAt }
     for (const now of [farm.now, readyAt]) {
       expect(movePiece({ ...farm, now }, { placed: placed.id }, { x: 3.5, y: 4.5 })).toBe('trabalhando')
       expect(storeDecoration({ ...farm, now }, placed.id)).toBe('trabalhando')

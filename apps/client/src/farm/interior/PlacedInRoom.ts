@@ -4,6 +4,7 @@ import {
   type FarmLayout,
   type InteriorId,
   isMachineId,
+  isProcessorId,
   roomPlaced,
   TOUCH_DECORATIONS,
   vec2,
@@ -16,7 +17,7 @@ import type { Interactable } from '../../interaction/Interactable'
 import { addPieceImage } from '../../world/PieceLayer'
 import { pieceCoversPoint } from '../../world/pieceOpacity'
 import { shelterFromWind } from '../../world/windBend'
-import type { CheesePress } from '../CheesePress'
+import type { Processors } from '../Processors'
 import type { CoopActions } from '../CoopActions'
 import type { RoomPiece } from '../rooms/FarmRoom'
 import { type InteriorParts, ROOM_DEPTH } from './InteriorParts'
@@ -39,7 +40,7 @@ export class PlacedInRoom {
 
   constructor(
     private readonly parts: InteriorParts,
-    private readonly press: CheesePress,
+    private readonly processors: Processors,
     private readonly coop: CoopActions,
   ) {}
 
@@ -77,7 +78,7 @@ export class PlacedInRoom {
     const { session, bubbles } = this.parts
     if (!isMachineId(piece.piece)) return this.showDecoration(hit)
     if (!session.canWork) return true
-    if (piece.piece === 'prensa') return this.press.show(piece, image)
+    if (isProcessorId(piece.piece)) return this.processors.show(piece, image)
     if (bubbles.isOpen) return false
     if (this.showIdleMill(hit)) return true
     const { store } = session

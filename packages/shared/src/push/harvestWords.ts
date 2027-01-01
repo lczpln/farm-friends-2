@@ -1,3 +1,4 @@
+import { PROCESSOR_IDS, type ProcessorId } from '../constants/processors'
 import { MILK_ITEM_OF } from '../items/barn'
 import { itemName } from '../items/catalogue'
 import { COOP_ITEM_ID } from '../items/coop'
@@ -61,13 +62,17 @@ export function harvestWords({ ready, soon, waiting }: HarvestNews, machines: re
   }
 }
 
+const IN_MACHINE: Readonly<Record<ProcessorId, string>> = { maioneseira: 'na maioneseira', prensa: 'na prensa' }
+
 /** Where a finished job waits, as the notification says it. Nobody can take these, so they never ring by themselves.
  * The oven and the stove do (`cookingWords`), so they are not told here again. */
 export function readyMachines(doc: PlayerDoc, now: EpochMs): string[] {
   const isDone = (job?: { readyAt: EpochMs } | null) => !!job && job.readyAt <= now
   return [
     isDone(doc.mill) && 'no monjolo',
-    doc.layout.placed.some(({ press }) => isDone(press)) && 'na prensa',
+    ...PROCESSOR_IDS.map(
+      (id) => doc.layout.placed.some(({ frame, batch }) => frame === id && isDone(batch)) && IN_MACHINE[id],
+    ),
     isDone(doc.nursery) && 'no viveiro',
     isDone(doc.bench) && 'na bancada',
   ].filter((place) => place !== false)

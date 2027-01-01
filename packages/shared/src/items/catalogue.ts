@@ -13,7 +13,7 @@ import { ORCHARD } from './treeSapling'
 import { TREE_SEEDS } from './treeSeed'
 import { BAR_ITEM_IDS, BAR_ITEM_NAMES, BAR_SELL_PRICE } from './bars'
 import { COOP_ITEM_ID } from './coop'
-import { EGG_BASE_PRICE } from '../constants/coop'
+import { EGG_BASE_PRICE, MAYONNAISE_BASE_PRICE } from '../constants/coop'
 import { BARN_ANIMAL, MILK_BASE_PRICE, type BarnAnimalKind } from '../constants/barn'
 import { CHEESE_ITEM_OF, MILK_ITEM_OF, cheeseBasePrice } from './barn'
 import { ITEM_KIND, SELLABLE_KINDS, type CropSheet, type ItemInfo } from './types'
@@ -79,6 +79,12 @@ for (const { product, name, price } of [...OVEN.recipes, ...STOVE.recipes])
 items.set(MONJOLO.product, { id: MONJOLO.product, kind: ITEM_KIND.flour, name: 'Fubá', sellPrice: MONJOLO.price })
 items.set(COOP_ITEM_ID.racao, { id: COOP_ITEM_ID.racao, kind: ITEM_KIND.feed, name: 'Ração', sellPrice: 0 })
 items.set(COOP_ITEM_ID.ovo, { id: COOP_ITEM_ID.ovo, kind: ITEM_KIND.egg, name: 'Ovo', sellPrice: EGG_BASE_PRICE })
+items.set(COOP_ITEM_ID.maionese, {
+  id: COOP_ITEM_ID.maionese,
+  kind: ITEM_KIND.mayonnaise,
+  name: 'Maionese',
+  sellPrice: MAYONNAISE_BASE_PRICE,
+})
 
 items.set(HORSE_WHISTLE.itemId, {
   id: HORSE_WHISTLE.itemId,

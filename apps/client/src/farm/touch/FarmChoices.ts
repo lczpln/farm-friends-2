@@ -32,7 +32,7 @@ export class FarmChoices {
   chooseOwn(choice: ChosenAction): boolean {
     const p = this.parts
     const { interior } = p
-    if (interior?.press.choose(choice) || interior?.coop.choose(choice) || interior?.stove.choose(choice)) {
+    if (interior?.processors.choose(choice) || interior?.coop.choose(choice) || interior?.stove.choose(choice)) {
       this.held.lastAction = undefined
       return true
     }

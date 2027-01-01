@@ -2,6 +2,7 @@ import { SECOND_BICA_ID } from '../layout/gardenLayout'
 import { barnSize, barnStations } from '../barn/room'
 import { coopStations, roomSize } from '../coop/room'
 import { WORKBENCH_FRAME } from '../constants/machines'
+import { isProcessorId } from '../constants/processors'
 import { closestPointOfPolygon, isPointInPolygon } from '../collision/polygon'
 import {
   FARM_PIECE,
@@ -188,13 +189,12 @@ export function checkPlace(
     }
     case FARM_COMMAND.guardarNoSilo:
       return isNearPiece(map, farmer, 'silo', slack) ? null : PLACE_REFUSAL.tooFar
-    case FARM_COMMAND.prensar:
-    case FARM_COMMAND.pegarQueijo:
+    case FARM_COMMAND.porNaMaquina:
+    case FARM_COMMAND.pegarDaMaquina:
     case FARM_COMMAND.moer: {
-      const p =
-        command.type === FARM_COMMAND.moer
-          ? map.pieces.find((p) => p.id === command.placed && p.piece === 'moedor')
-          : map.pieces.find((p) => p.id === command.press && p.piece === 'prensa')
+      const isRight = (piece: string) =>
+        command.type === FARM_COMMAND.moer ? piece === 'moedor' : isProcessorId(piece)
+      const p = map.pieces.find(({ id, piece }) => id === command.placed && isRight(piece))
       return p && Math.hypot(p.position.x - farmer.x, p.position.y - farmer.y) <= PIECE_REACH_TILES + slack
         ? null
         : PLACE_REFUSAL.tooFar

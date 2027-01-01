@@ -77,12 +77,12 @@ describe('where a command may happen', () => {
       { id: 7, piece: 'prensa', position: { x: 15, y: 12 }, footprint: [] },
     ]
     for (const command of [
-      { type: FARM_COMMAND.prensar, press: 6, milk: 'leite-vaca', tier: 3 },
-      { type: FARM_COMMAND.pegarQueijo, press: 6 },
+      { type: FARM_COMMAND.porNaMaquina, placed: 6, itemId: 'leite-vaca', tier: 3 },
+      { type: FARM_COMMAND.pegarDaMaquina, placed: 6 },
     ] as const) {
       expect(checkPlace(yard, { x: 4, y: 13 }, command)).toBeNull()
       expect(checkPlace(yard, { x: 15, y: 13 }, command)).toBe(PLACE_REFUSAL.tooFar)
-      expect(checkPlace(yard, { x: 2, y: 2 }, { ...command, press: 4 })).toBe(PLACE_REFUSAL.tooFar)
+      expect(checkPlace(yard, { x: 2, y: 2 }, { ...command, placed: 4 })).toBe(PLACE_REFUSAL.tooFar)
     }
   })
 

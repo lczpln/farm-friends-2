@@ -94,8 +94,8 @@ export const FarmRoomState = schema(
     gardenRows: t.uint8(),
     /** The owner's FarmLayout as JSON (#257): visitors lay the farm's pieces out from it. */
     layout: t.string(),
-    /** The owner's presses as JSON (`PressView[]`): visitors see them at work. */
-    presses: t.string(),
+    /** The owner's machines of `PROCESSORS` as JSON (`ProcessorView[]`): visitors see them at work. */
+    machines: t.string(),
     arrumando: t.boolean(),
     radios: t.map('boolean'),
     /** The owner's RepairsView as JSON (#272): visitors draw each repair piece in the owner's state. */

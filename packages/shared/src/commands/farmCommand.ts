@@ -13,7 +13,7 @@ import { isPlaceableId, type PlaceableId } from '../layout/decoration'
 import { MAX_FIGHT_MS } from '../fishing/rhythm'
 import type { EpochMs, FenceRun, GardenId, WildPlace } from '../player/PlayerDoc'
 import type { AnimalTarget } from '../animals/animals'
-import { isPressMilk } from './press'
+import { isMachineInput } from './processing'
 import { PLACED_PIECE_FIRST_ID, type MoveRef } from '../layout/layout'
 import { WORK_AREA_SHAPES, type WorkAreaShape } from '../constants/tools'
 import type { AreaAxis, WorkArea } from '../farming/workArea'
@@ -53,8 +53,9 @@ export const FARM_COMMAND = {
   skipTour: 'skipTour',
   /** Puts a portion of racao in a hen's feeder or a barn animal's trough slot (#228, #241). */
   alimentar: 'alimentar',
-  prensar: 'prensar',
-  pegarQueijo: 'pegarQueijo',
+  /** Something goes into a machine of `PROCESSORS`, and what it made comes out. */
+  porNaMaquina: 'porNaMaquina',
+  pegarDaMaquina: 'pegarDaMaquina',
   moer: 'moer',
   /** Takes the egg from a hen's nest (#228). */
   pegarOvo: 'pegarOvo',
@@ -336,8 +337,8 @@ export type PlayerCommand =
   | OpenJarCommand
   | SkipTourCommand
   | FeedCommand
-  | { type: typeof FARM_COMMAND.prensar; press: number; milk: string; tier: number }
-  | { type: typeof FARM_COMMAND.pegarQueijo; press: number }
+  | { type: typeof FARM_COMMAND.porNaMaquina; placed: number; itemId: string; tier: number }
+  | { type: typeof FARM_COMMAND.pegarDaMaquina; placed: number }
   | { type: typeof FARM_COMMAND.moer; placed: number; item: 'milho' | 'capim' }
   | EggCommand
   | MilkCommand
@@ -516,12 +517,14 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
       const target = parseAnimalTarget(raw.target)
       return target ? { type: raw.type, target } : null
     }
-    case FARM_COMMAND.prensar:
-      return isWhole(raw.press, PLACED_PIECE_FIRST_ID, MAX_PLACED_ID) && isPressMilk(raw.milk) && isQuality(raw.tier)
-        ? { type: raw.type, press: raw.press, milk: raw.milk, tier: raw.tier }
+    case FARM_COMMAND.porNaMaquina:
+      return isWhole(raw.placed, PLACED_PIECE_FIRST_ID, MAX_PLACED_ID) &&
+        isMachineInput(raw.itemId) &&
+        isQuality(raw.tier)
+        ? { type: raw.type, placed: raw.placed, itemId: raw.itemId, tier: raw.tier }
         : null
-    case FARM_COMMAND.pegarQueijo:
-      return isWhole(raw.press, PLACED_PIECE_FIRST_ID, MAX_PLACED_ID) ? { type: raw.type, press: raw.press } : null
+    case FARM_COMMAND.pegarDaMaquina:
+      return isWhole(raw.placed, PLACED_PIECE_FIRST_ID, MAX_PLACED_ID) ? { type: raw.type, placed: raw.placed } : null
     case FARM_COMMAND.moer:
       return isWhole(raw.placed, PLACED_PIECE_FIRST_ID, MAX_PLACED_ID) && (raw.item === 'milho' || raw.item === 'capim')
         ? { type: raw.type, item: raw.item, placed: raw.placed }

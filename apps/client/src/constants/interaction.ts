@@ -24,8 +24,9 @@ import {
 export const ACTION = {
   walk: 'walk',
   feed: 'feed',
-  press: 'press',
-  takeCheese: 'take-cheese',
+  /** Something into a machine of `PROCESSORS`, and what it made out of it: each bubble brings its own icon. */
+  fillMachine: 'fill-machine',
+  emptyMachine: 'empty-machine',
   grind: 'grind',
   milk: 'milk',
   egg: 'egg',
@@ -244,8 +245,8 @@ export const ACTIONS_BY_TARGET: Readonly<Record<string, readonly ActionId[]>> = 
 export const ACTION_LABELS: Readonly<Record<ActionId, string>> = {
   walk: 'Andar',
   feed: 'Alimentar',
-  press: 'Prensar',
-  'take-cheese': 'Pegar',
+  'fill-machine': 'Usar',
+  'empty-machine': 'Pegar',
   grind: 'Moer',
   milk: 'Ordenhar',
   egg: 'Pegar',
@@ -337,8 +338,8 @@ export const PAINT_ACTIONS: ReadonlySet<ActionId> = new Set([
 export const ACTION_ICONS: Readonly<Record<ActionId, string>> = {
   walk: 'andar',
   feed: 'racao',
-  press: 'prensa',
-  'take-cheese': 'queijo',
+  'fill-machine': 'prensa',
+  'empty-machine': 'guardar',
   grind: 'moedor',
   milk: 'leite-vaca',
   egg: 'ovo',

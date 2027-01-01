@@ -68,7 +68,7 @@ import {
   isVisitorCommand,
   parsePlayerCommand,
   plotViewOf,
-  pressesView,
+  processorViews,
   POSITION_SLACK_TILES,
   farmGrowth,
   StepBudget,
@@ -812,8 +812,8 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
       ) &&
       !(parsed.type === FARM_COMMAND.mover && 'placed' in parsed.piece) &&
       ![
-        FARM_COMMAND.prensar,
-        FARM_COMMAND.pegarQueijo,
+        FARM_COMMAND.porNaMaquina,
+        FARM_COMMAND.pegarDaMaquina,
         FARM_COMMAND.moer,
         FARM_COMMAND.colocar,
         FARM_COMMAND.guardar,
@@ -912,7 +912,8 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
   private mapWith({ type }: PlayerCommand, area: string): GameMap {
     if (!isInteriorMap(area)) return this.map
     const room = this.roomMap(area)
-    const usesMachine = type === FARM_COMMAND.moer || type === FARM_COMMAND.prensar || type === FARM_COMMAND.pegarQueijo
+    const usesMachine =
+      type === FARM_COMMAND.moer || type === FARM_COMMAND.porNaMaquina || type === FARM_COMMAND.pegarDaMaquina
     return usesMachine ? { ...room, pieces: roomPlaced(this.world.map, this.farm.doc.layout, area) } : room
   }
 
@@ -993,9 +994,9 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     return hops
   }
 
-  /** The coop's hens, the barn's animals and the presses as the room shows them; assigning equal values sends nothing. */
+  /** The coop's hens, the barn's animals and the machines as the room shows them; assigning equal values sends nothing. */
   private setLivestockView(): void {
-    this.state.presses = JSON.stringify(pressesView(this.farm.doc))
+    this.state.machines = JSON.stringify(processorViews(this.farm.doc))
     this.setHensView()
     this.setBarnView()
   }

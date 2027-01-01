@@ -419,6 +419,17 @@ describe('upgradePlayerDoc', () => {
     })
   })
 
+  it('upgrades a version 49 doc: the milk in a press is the item of its batch (#955)', () => {
+    const doc = playedDoc()
+    const press = { id: 1_000_000, frame: 'prensa', map: 'farm', position: { x: 1, y: 2 } }
+    const times = { tier: 2, startedAt: 1, readyAt: 9 }
+    const withPlaced = (...placed: object[]) => ({ ...doc, layout: { ...doc.layout, placed } })
+    const old = withPlaced({ ...press, press: { milk: 'leite-cabra', ...times } }, { ...press, press: null })
+    expect(upgradePlayerDoc({ ...old, v: 49 })).toEqual(
+      withPlaced({ ...press, batch: { itemId: 'leite-cabra', ...times } }, press),
+    )
+  })
+
   it('upgrades a version 36 doc: the Baú as it was, no step paid (#409)', () => {
     const doc = playedDoc()
     const v36: Record<string, unknown> = { ...doc, v: 36 }

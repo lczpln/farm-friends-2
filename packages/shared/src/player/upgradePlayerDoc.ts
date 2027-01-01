@@ -179,6 +179,16 @@ export const PLAYER_DOC_MIGRATIONS: Readonly<Record<number, DocMigration>> = {
       stove: { level: 0, dishes: stove ? [stove] : [] },
     },
   }),
+  /** 49 -> 50: the cheese press is one of several machines (#955): its milk is the item of its batch. */
+  49: (doc) => {
+    const layout = doc.layout as { placed: { press?: { milk: string } | null }[] }
+    const placed = layout.placed.map(({ press, ...piece }) => {
+      if (!press) return piece
+      const { milk, ...times } = press
+      return { ...piece, batch: { itemId: milk, ...times } }
+    })
+    return { ...doc, layout: { ...layout, placed } }
+  },
 }
 
 /**

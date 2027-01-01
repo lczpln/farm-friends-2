@@ -57,6 +57,7 @@ While the job runs the house cannot be moved (`isUnderWork`); things round it ca
 | 23 | Panqueca de espinafre | 1 × trigo, 1 × ovo, 1 × espinafre | 10 | 2,100 | 1,271 | 2 | 107 | +17 |
 | 24 | Omelete caipira | 1 × milho, 2 × ovo, 1 × cenoura | 20 | 4,650 | 3,111 | 4.5 | 240 | +20 |
 | 25 | Sopa de inhame | 2 × inhame, 1 × agrião | 40 | 4,200 | 2,716 | 4.8 | 256 | +20 |
+| 26 | Salada de maionese | 2 × batata, 1 × cenoura, 1 × maionese | 20 | 4,600 | 2,621 | 4 | 213 | +20 |
 | 29 | Peixe com manga | 2 × peixe comum, 1 × manga, 1 × coentro | 15 | 2,100 | 1,740 | 3 | 160 | +21 |
 | 30 | Bolo de fubá | 2 × fubá, 2 × ovo, 1 × leite de vaca | 30 | 9,800 | 6,036 | 6 | 320 | +25 |
 | 30 | Pipoca | 1 × milho-pipoca | 3 | 950 | 376 | 0.6 | 32 | +12 |
@@ -78,7 +79,7 @@ Net values subtract the ingredients as they would sell, with the cheapest common
 
 ## Prices
 
-Lucas: being a cook should be worth it (2026-12-27), and a dish must make sense beside its ingredients sold one by one (2026-12-29). One rule prices all 72 dishes, the stove's and the oven's ([its table](forno-a-lenha.md)):
+Lucas: being a cook should be worth it (2026-12-27), and a dish must make sense beside its ingredients sold one by one (2026-12-29). One rule prices all 73 dishes, the stove's and the oven's ([its table](forno-a-lenha.md)):
 
 - **What the ingredients are worth, plus the work.** An ingredient counts for what its plot could have earned with the newest seed of that Nível, or nobody would grow corn for the pan. The work is counted in energy spent planting that seed (`work` in `STOVE.recipes` and `OVEN.recipes`: 0.2 for a tray of peanuts, 1 for a refogado da horta, 6 for a bolo de fubá), a third of a harvest's profit each, plus 4 réis for the lenha.
 - **An old, cheap crop counts for at most three times its own price.** Without that cap a dish of only old crops came out at 10 to 70 times what they sell for.

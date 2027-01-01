@@ -102,13 +102,13 @@ describe('what the others see of an owner at work', () => {
   it('reads the cheese before it leaves the press', () => {
     const press = { id: PRESS, piece: 'prensa', position: AT, footprint: [] } as unknown as GameMap['pieces'][number]
     const room = sceneIn({ ...maps.houses[INTERIOR_MAP.house], pieces: [press] })
-    const job = { milk: 'leite-vaca' as const, tier: 1 as const, startedAt: 0, readyAt: 1 }
-    const placed = { id: PRESS, frame: 'prensa', map: INTERIOR_MAP.house, position: AT, press: job }
+    const job = { itemId: 'leite-vaca', tier: 1 as const, startedAt: 0, readyAt: 1 }
+    const placed = { id: PRESS, frame: 'prensa', map: INTERIOR_MAP.house, position: AT, batch: job }
     room.doc.location.mapId = INTERIOR_MAP.house
     room.doc.layout.placed = [placed] as typeof room.doc.layout.placed
-    const told = deedOf({ type: 'pegarQueijo', press: PRESS }, room)
-    placed.press = null as never
-    expect(told?.({} as CommandOutcome)).toMatchObject({ action: 'takeCheese', at: AT, itemId: 'queijo' })
+    const told = deedOf({ type: 'pegarDaMaquina', placed: PRESS }, room)
+    placed.batch = null as never
+    expect(told?.({} as CommandOutcome)).toMatchObject({ action: 'emptyMachine', at: AT, itemId: 'queijo' })
   })
 
   it('shows the fruit going in the nursery and the sapling coming out', () => {

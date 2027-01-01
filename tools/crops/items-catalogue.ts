@@ -9,7 +9,7 @@
  * also in DAY, against what they cost. They must pay back, but slowly, and add less than crops do.
  */
 import { CASUAL_INCOME_PER_DAY, type EnergyAction } from './economy-rules'
-import { HORSE_WHISTLE, HORSES, MONJOLO, PRESS_BUCKETS, PRESS_HOURS } from '@ff2/shared'
+import { HORSE_WHISTLE, HORSES, MONJOLO, PROCESSORS } from '@ff2/shared'
 import { nice } from './ladder'
 
 export const INCOME_LEVELS = [...CASUAL_INCOME_PER_DAY.keys()].sort((a, b) => a - b)
@@ -158,7 +158,8 @@ export const WORKSHOP_OUTPUTS: readonly WorkshopOutput[] = [
   ['Cal', 'Forno', '3 calcário + 1 madeira', 6, 2],
   ['Vidro', 'Forno', '2 quartzo + 1 areia + 2 carvão', 4, 1],
   ['Fubá', 'Monjolo', MONJOLO.units + ' milhos', MONJOLO.hours, 1],
-  ['Queijo', 'Prensa', PRESS_BUCKETS + ' leite', PRESS_HOURS, 1],
+  ['Queijo', 'Prensa', '1 leite', PROCESSORS.prensa.hours, 1],
+  ['Maionese', 'Maioneseira', '1 ovo', PROCESSORS.maioneseira.hours, 1],
 ]
 export const MATERIAL_MARKUP = 1.3 // processed building material sells for inputs x this (still low: it is for building)
 export const FOOD_MARKUP = 1.4 // processed food sells for inputs x this (design 6f: processed is worth more)

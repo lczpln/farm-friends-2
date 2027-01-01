@@ -10,8 +10,8 @@ import {
   type Knocked,
   MAP_ID,
   parseFarmLayout,
-  pressesView,
-  type PressView,
+  processorViews,
+  type ProcessorView,
   roomCollision,
   tileToWorld,
   TRAVEL_MSG,
@@ -27,7 +27,7 @@ import type { OwnFarmer } from '../../interaction/Interactable'
 import { onRoomMessage } from '../../net/onRoomMessage'
 import { sendIfOpen } from '../../net/sendIfOpen'
 import { showFarmSign } from '../../ui/PlaceSign'
-import { CheesePress } from '../CheesePress'
+import { Processors } from '../Processors'
 import { CoopActions } from '../CoopActions'
 import type { EstufaRoom } from '../rooms/EstufaRoom'
 import type { RoomPiece } from '../rooms/FarmRoom'
@@ -51,7 +51,7 @@ const AT_DOOR_TILES = 0.35
  * its weather, below bubbles and HUD. What stands in a room, its lights, its doors and the knock are parts of their own.
  */
 export class FarmInterior {
-  readonly press: CheesePress
+  readonly processors: Processors
   readonly coop: CoopActions
   /** The kitchen's stove (#803), wherever the farmer is: it stands in the farmhouse only while he is in there. */
   readonly stove: Stove
@@ -69,9 +69,9 @@ export class FarmInterior {
   /** The room he is in, if any. */
   private readonly shown: RoomOnShow
   private readonly taps: InteriorTaps
-  /** The farm's presses, a friend's as last read from the room. */
-  private presses: readonly PressView[] = []
-  private pressesRead = ''
+  /** The farm's machines, a friend's as last read from the room. */
+  private machines: readonly ProcessorView[] = []
+  private machinesRead = ''
   private lastGlassSide?: number
   /** The reply or a recovered seat resolves the request. He is passing until the second fade finishes. */
   private awaiting = false
@@ -81,7 +81,7 @@ export class FarmInterior {
     const { scene, room, session, ui, effects, space, feedback, bubbles, player, audio, walk, walkBeside } = parts
     this.pictures = new YardPictures(scene, parts.yard, parts.yardImages)
     this.coop = new CoopActions(scene, session, ui, effects, space, bubbles, player, walk, walkBeside)
-    this.press = new CheesePress(
+    this.processors = new Processors(
       scene,
       session,
       ui,
@@ -89,9 +89,9 @@ export class FarmInterior {
       bubbles,
       (tile, run) => this.coop.approach(tile, run),
       (id) => this.imageOf(id),
-      () => this.pressesHere(),
+      () => this.machinesHere(),
     )
-    this.placed = new PlacedInRoom(parts, this.press, this.coop)
+    this.placed = new PlacedInRoom(parts, this.processors, this.coop)
     this.lights = new RoomLights(parts.lighting, () => ({
       pictures: [...(this.shown.house.room?.images ?? []), ...this.placed.images],
       isInside: this.inside,
@@ -184,15 +184,15 @@ export class FarmInterior {
     return this.placed.views()
   }
 
-  private pressesHere(): readonly PressView[] {
+  private machinesHere(): readonly ProcessorView[] {
     const { session, room } = this.parts
-    if (session.canWork) this.presses = pressesView(session.store.doc)
-    else if (this.pressesRead !== room.state.presses) {
-      this.pressesRead = room.state.presses
-      this.presses = JSON.parse(this.pressesRead || '[]') as PressView[]
+    if (session.canWork) this.machines = processorViews(session.store.doc)
+    else if (this.machinesRead !== room.state.machines) {
+      this.machinesRead = room.state.machines
+      this.machines = JSON.parse(this.machinesRead || '[]') as ProcessorView[]
     }
     const { area } = this
-    return this.presses.filter(({ map }) => map === area)
+    return this.machines.filter(({ map }) => map === area)
   }
 
   /** The room shows what the owner's layout has in it now. */
@@ -218,14 +218,14 @@ export class FarmInterior {
   // --- A tap --------------------------------------------------------------------------------------------------------------
 
   private makeTaps(): InteriorTaps {
-    const { parts, shown, doors, placed, coop, press, stove } = this
+    const { parts, shown, doors, placed, coop, processors, stove } = this
     return new InteriorTaps({
       farm: parts,
       shown,
       doors,
       placed,
       coop,
-      press,
+      processors,
       stove,
       showDoor: () => this.showDoor(),
       ownFarmer: (x, y) => this.ownFarmer?.(x, y),
@@ -379,7 +379,7 @@ export class FarmInterior {
   // --- Each frame -----------------------------------------------------------------------------------------------------------
 
   update(): void {
-    this.press.update()
+    this.processors.update()
     this.showNewWork()
     if (this.knock.isPlaying) return this.knock.update()
     if (!this.busy && !this.inside) return

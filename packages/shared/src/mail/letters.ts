@@ -32,6 +32,7 @@ export const UNLOCK = {
   vacas: 'vacas',
   cabras: 'cabras',
   receitaMoedor: 'receita-moedor',
+  receitaMaioneseira: 'receita-maioneseira',
   receitaPrensa: 'receita-prensa',
   galinheiro8: 'galinheiro-8',
   galinheiro12: 'galinheiro-12',
