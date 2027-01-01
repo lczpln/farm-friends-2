@@ -444,6 +444,7 @@ const WILDS_AND_WORKS: readonly Asked[] = [
     'tem rega automática',
   ),
   answer('Escolha a construção na aba Obras', 'como construo', 'onde coloco a construção', 'como faço um galinheiro'),
+  answer('encomende a bancada com o Tio Cedinho', 'como consigo a bancada', 'o que preciso para montar máquinas'),
   answer(
     'Compre a receita com a Dona Cida',
     'como consigo o moedor',
