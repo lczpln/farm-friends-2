@@ -1,4 +1,4 @@
-import { settleBuilds } from '../builds/builds'
+import { finishWorks } from '../builds/finishWorks'
 import { cloneDoc, type EpochMs, type Letter, type PlayerDoc, type WaitingGift } from '../player/PlayerDoc'
 import { bringMail } from './bringMail'
 
@@ -29,7 +29,10 @@ function mailboxAt(doc: PlayerDoc, ...times: EpochMs[]): Letter[] {
   const queues = [builds, pendingLetters, orders, championshipMail, forge.orders, forge.smelts, forge.crafts]
   if (!queues.some((due) => due.length)) return doc.mailbox
   const copy = cloneDoc(doc)
-  for (const at of times) bringMail(copy, settleBuilds(copy, at), at)
+  for (const at of times) {
+    finishWorks(copy, at)
+    bringMail(copy, at)
+  }
   return copy.mailbox
 }
 

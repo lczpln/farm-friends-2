@@ -342,7 +342,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     this.refreshCollision()
     this.refreshPlots()
     this.stopNews = this.deps.layoutNews.listen((ownerId) => {
-      if (ownerId === this.ownerId) this.workOrdered()
+      if (ownerId === this.ownerId) this.workChanged()
     })
 
     this.onMessage(FARM_MSG.petDog, (client) => {
@@ -1708,8 +1708,8 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     if (!this.danilo?.active) this.danilo = this.makeDanilo()
   }
 
-  /** The owner ordered a work from the village: its site stands here at once, and whoever is on it steps off. */
-  private workOrdered(): void {
+  /** A work was ordered, or ended, with the owner in the village: it shows here at once, and whoever is on it steps off. */
+  private workChanged(): void {
     this.relayout()
     this.setRepairsView()
   }
