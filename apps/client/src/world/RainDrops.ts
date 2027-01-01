@@ -3,6 +3,7 @@ import Phaser from 'phaser'
 import { EFFECT } from '../constants/effects'
 import { RAIN_DROPS, RAIN_LAYERS, RAIN_SPLASHES } from '../constants/weather'
 import { addStripAnimation, stripFrameNames } from '../entities/asepriteSheet'
+import { graphics } from '../graphics/Graphics'
 import type { LaidGround } from './GroundLayer'
 import { readView, ringOnGround, worldAt, wrapShare, type RainView } from './rainField'
 import type { RainBand } from './weatherLook'
@@ -29,7 +30,6 @@ interface Drop {
   /** World px left to fall before it lands; Infinity for the near drops, which fall past the view. */
   toGround: number
   ageMs: number
-  falling: boolean
   /** Its own die: it is seen where the rain's share is over it (RainNow.shareAt). */
   die: number
 }
@@ -46,14 +46,16 @@ export interface RainNow {
 }
 
 /**
- * Slanted drops over the view and small splashes where they land (#304): a fixed pool of sprites in the world, moved
- * each frame; nothing is made after the start. The drops fill a box around the camera's view and wrap round it
+ * Slanted drops over the view and small splashes where they land (#304): as many sprites in the world as drops fall,
+ * moved each frame, and none under a dry sky. The drops fill a box around the camera's view and wrap round it
  * (rainField), so a fast drag never uncovers a part without rain. Far drops are short, faint and land; near ones are
  * long, quick and fall past the view (RAIN_LAYERS).
  */
 export class RainDrops {
   private readonly drops: Drop[] = []
+  /** Made as the first drops land. */
   private readonly splashes: Phaser.GameObjects.Sprite[] = []
+  private readonly canSplash: boolean
   private readonly straightFrames: string[]
   private readonly windFrames: string[]
   private readonly view: RainView = { x: 0, y: 0, width: 0, height: 0 }
@@ -68,11 +70,8 @@ export class RainDrops {
   ) {
     this.straightFrames = stripFrameNames(scene, EFFECT.rainDrop.key)
     this.windFrames = stripFrameNames(scene, EFFECT.rainDropWind.key)
-    if (this.straightFrames.length === 0 || this.windFrames.length === 0) return
+    this.canSplash = addStripAnimation(scene, EFFECT.rainSplash.key) !== undefined
     readView(this.view, scene.cameras.main)
-    for (let n = 0; n < RAIN_DROPS.max; n++) this.drops.push(this.makeDrop(RAIN_LAYERS[n % RAIN_LAYERS.length]!))
-    if (!addStripAnimation(scene, EFFECT.rainSplash.key)) return
-    for (let n = 0; n < RAIN_SPLASHES.pool; n++) this.splashes.push(this.makeSplash())
   }
 
   /** Drops on screen now (scripted checks). */
@@ -90,28 +89,32 @@ export class RainDrops {
     // The view moved over the rain: in shares of the box, every drop moved the other way.
     const pannedX = (view.x - lastX) / width
     const pannedY = (view.y - lastY) / height
-    const count = Math.min(rain.count, this.drops.length)
+    const count = this.fit(rain)
     this.shown = 0
-    for (let n = 0; n < this.drops.length; n++) {
+    for (let n = this.drops.length - 1; n >= 0; n--) {
       const drop = this.drops[n]!
       const { sprite } = drop
-      if (n >= count) {
-        if (sprite.visible) sprite.setVisible(false)
-        drop.falling = false
-        continue
-      }
-      if (!drop.falling) this.startFalling(drop, rain)
       const fall = (drop.speed * deltaMs) / 1000
       drop.ageMs += deltaMs
       drop.toGround -= fall
       if (drop.toGround <= 0) {
         if (sprite.visible) this.splashAt(worldAt(drop.x, view.x, width), worldAt(drop.y, view.y, height))
+        if (n >= count) {
+          this.remove(n)
+          continue
+        }
         this.startFalling(drop, rain)
       }
       drop.x = wrapShare(drop.x + (fall * drop.lean * RAIN_DROPS.leanShare) / width - pannedX)
       drop.y += fall / height
       // Past the foot of the view: a near drop comes in again over its top.
-      if (drop.y >= 1) followRain(drop, rain)
+      if (drop.y >= 1) {
+        if (n >= count) {
+          this.remove(n)
+          continue
+        }
+        followRain(drop, rain)
+      }
       drop.y = wrapShare(drop.y - pannedY)
       const x = worldAt(drop.x, view.x, width)
       const y = worldAt(drop.y, view.y, height)
@@ -125,6 +128,25 @@ export class RainDrops {
       sprite.setPosition(Math.round(x), Math.round(y))
       this.shown += 1
     }
+  }
+
+  /**
+   * As many drops as the device shows of this rain: idle ones would weigh on every frame of a dry day. Where there are
+   * more, those past the count that it returns fall to their end and go.
+   */
+  private fit(rain: RainNow): number {
+    if (this.straightFrames.length === 0 || this.windFrames.length === 0) return 0
+    const count = Math.round(rain.count * graphics.look.rain)
+    while (this.drops.length < count) {
+      const drop = this.makeDrop(RAIN_LAYERS[this.drops.length % RAIN_LAYERS.length]!)
+      this.startFalling(drop, rain)
+      this.drops.push(drop)
+    }
+    return count
+  }
+
+  private remove(n: number): void {
+    this.drops.splice(n, 1)[0]!.sprite.destroy()
   }
 
   private makeDrop(layer: RainLayer): Drop {
@@ -145,7 +167,6 @@ export class RainDrops {
       lean: 0,
       toGround: 0,
       ageMs: 0,
-      falling: false,
       die: Math.random(),
     }
   }
@@ -171,7 +192,6 @@ export class RainDrops {
     drop.lengthStep = RAIN_DROPS.lengthSteps[Math.floor(Math.random() * RAIN_DROPS.lengthSteps.length)] ?? 0
     drop.toGround = layer.lands ? RAIN_DROPS.landAfterPx * (0.5 + Math.random()) : Infinity
     drop.ageMs = 0
-    drop.falling = true
   }
 
   /** The drop's frame, slant and opacity now. */
@@ -200,12 +220,13 @@ export class RainDrops {
     const cellU = Math.floor(u)
     const cellV = Math.floor(v)
     if (this.laid.ground.touches(cellU, cellV, GROUND_TERRAIN.water)) return
-    const splash = this.splashes[this.nextSplash]
-    if (!splash || splash.visible) return
+    if (!this.canSplash) return
+    const splash = (this.splashes[this.nextSplash] ??= this.makeSplash())
+    if (splash.visible) return
     // The ring's middle is the frame's origin: as far to its sides as the frame goes, as far up as down.
     const halfHeight = splash.height - splash.displayOriginY
     if (!ringOnGround(x, y, splash.displayOriginX, halfHeight, this.isLaid)) return
-    this.nextSplash = (this.nextSplash + 1) % this.splashes.length
+    this.nextSplash = (this.nextSplash + 1) % Math.round(RAIN_SPLASHES.pool * graphics.look.rain)
     splash.setPosition(Math.round(x), Math.round(y)).setVisible(true).play(EFFECT.rainSplash.key)
   }
 }

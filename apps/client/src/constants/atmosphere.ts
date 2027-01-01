@@ -18,6 +18,8 @@ export const VIGNETTE = {
   nightStrength: 0.5,
   /** Hard steps from clear to the corner. */
   bands: 3,
+  /** It is drawn by blocks of this size (px), only those it reaches. */
+  block: { width: 32, height: 32 },
 } as const
 
 /**

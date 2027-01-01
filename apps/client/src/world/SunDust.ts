@@ -2,6 +2,8 @@ import Phaser from 'phaser'
 import { AMBIENT_TEXTURE, SUN_DUST } from '../constants/ambient'
 import { LIGHT_MAP_DEPTH, NIGHT_EFFECT_OVER_MAP } from '../constants/lighting'
 import { FOLIAGE_PIECES, OCCLUDER_MIN_HEIGHT_PX } from '../constants/render'
+import { FULLEST_AIR } from '../constants/graphics'
+import { graphics } from '../graphics/Graphics'
 import { between } from './ambientRandom'
 import { dustBandShare, fireflyShape, goldenShare } from './ambientShapes'
 import { shapeTexture } from './glowTexture'
@@ -40,7 +42,7 @@ export class SunDust {
     this.crowns = tall.filter((piece) => FOLIAGE_PIECES.has(pieceNameOf(piece))).map((piece) => piece.getBounds())
     this.buildings = tall.filter((piece) => !FOLIAGE_PIECES.has(pieceNameOf(piece))).map((piece) => piece.getBounds())
     shapeTexture(scene, AMBIENT_TEXTURE.dust, MOTE_SIZE, MOTE_SIZE, (x, y) => fireflyShape(x, y, MOTE_SIZE))
-    for (let n = 0; n < SUN_DUST.count; n++) {
+    for (let n = 0; n < SUN_DUST.count * FULLEST_AIR; n++) {
       const sprite = scene.add
         .image(0, 0, AMBIENT_TEXTURE.dust)
         .setDepth(LIGHT_MAP_DEPTH + NIGHT_EFFECT_OVER_MAP)
@@ -57,9 +59,10 @@ export class SunDust {
   update(minute: number): void {
     const golden = goldenShare(minute, SUN_DUST.windows) * this.clearAir
     const ms = this.scene.time.now
+    const count = SUN_DUST.count * graphics.look.air
     for (let i = 0; i < this.motes.length; i++) {
       const mote = this.motes[i]!
-      if (ms - mote.bornMs >= mote.lifeMs && !(golden > 0 && this.respawn(mote, ms))) {
+      if (ms - mote.bornMs >= mote.lifeMs && !(golden > 0 && i < count && this.respawn(mote, ms))) {
         mote.sprite.setVisible(false)
         continue
       }

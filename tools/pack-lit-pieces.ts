@@ -4,13 +4,51 @@ import { PNG } from 'pngjs'
 
 const MAX_SIDE = 4096
 const BORDER = 2
+/** The ground shadows: the game lays each where it was drawn, so their empty rims can go. */
+const SHADOW_SUFFIX = '_sombra'
+interface Box {
+  x: number
+  y: number
+  w: number
+  h: number
+}
 interface Frame {
-  frame: { x: number; y: number; w: number; h: number }
+  frame: Box
+  trimmed?: boolean
+  spriteSourceSize?: Box
 }
 interface Row {
   width: number
   height: number
   entries: { name: string; src: Frame }[]
+}
+
+/**
+ * A shadow's frame without its empty rims: atelier draws it as large as its piece, and two thirds of that is nothing.
+ * The source size and the pivot stay, so it lies exactly where it did.
+ */
+function trimmedShadow(item: Frame, img: PNG): Frame {
+  const { x, y, w, h } = item.frame
+  let left = w
+  let top = h
+  let right = 0
+  let bottom = 0
+  for (let j = 0; j < h; j++)
+    for (let i = 0; i < w; i++) {
+      if (!img.data[((y + j) * img.width + x + i) * 4 + 3]) continue
+      left = Math.min(left, i)
+      right = Math.max(right, i + 1)
+      top = Math.min(top, j)
+      bottom = Math.max(bottom, j + 1)
+    }
+  if (right <= left) return item
+  const size = { w: right - left, h: bottom - top }
+  return {
+    ...item,
+    frame: { x: x + left, y: y + top, ...size },
+    trimmed: true,
+    spriteSourceSize: { x: left, y: top, ...size },
+  }
 }
 
 /** Keep the painted atlas for authoring. Pack both lighting layers with identical coordinates
@@ -29,6 +67,12 @@ export function packLitPieces(root: string, side = MAX_SIDE) {
   const entry = files.find((f) => f.key === 'pecas_luz')
   if (!entry?.textureURL || !entry.normalMap || !entry.atlasURL) throw new Error('Expected a fresh lit atlas')
   const src = JSON.parse(read(entry.atlasURL).toString()) as { frames: Record<string, Frame> }
+  const pictures = {
+    image: PNG.sync.read(read(entry.textureURL)),
+    normalMap: PNG.sync.read(read(entry.normalMap)),
+  }
+  for (const [name, item] of Object.entries(src.frames))
+    if (name.endsWith(SHADOW_SUFFIX)) src.frames[name] = trimmedShadow(item, pictures.image)
   const rows: Row[] = []
   for (const [name, item] of Object.entries(src.frames).sort(
     ([, a], [, b]) => b.frame.h - a.frame.h || b.frame.w - a.frame.w,
@@ -65,7 +109,7 @@ export function packLitPieces(root: string, side = MAX_SIDE) {
     page.size.h += row.height
   }
   for (const key of ['image', 'normalMap'] as const) {
-    const img = PNG.sync.read(read(key === 'image' ? entry.textureURL : entry.normalMap))
+    const img = pictures[key]
     for (const page of pages) {
       const out = new PNG({ width: side, height: page.size.h, fill: true })
       for (const item of page.frames) {

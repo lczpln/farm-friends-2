@@ -48,6 +48,7 @@ import { hasWater } from '../../fishing/fishingStand'
 import { listenForFishingTaps } from '../../fishing/fishingTaps'
 import { equipAtWater, GearSwitch } from '../../fishing/GearSwitch'
 import { MapFishing, type MapFishingParts } from '../../fishing/MapFishing'
+import { graphics } from '../../graphics/Graphics'
 import { SceneHorses, whistleOf, type SceneHorsesParts } from '../../horses/SceneHorses'
 import { CameraPan } from '../../input/CameraPan'
 import { KeyboardDirection } from '../../input/KeyboardDirection'
@@ -474,6 +475,7 @@ export abstract class MapScene extends Phaser.Scene {
   // --- Coming in ----------------------------------------------------------------------------------------------------------
 
   create(data: MapSceneData = {}): void {
+    graphics.mapOpens()
     this.input.enabled = true
     this.connection = undefined
     this.isBuilt = false
@@ -991,8 +993,9 @@ export abstract class MapScene extends Phaser.Scene {
 
   // --- A frame ----------------------------------------------------------------------------------------------------------------
 
-  override update(_time: number, deltaMs: number): void {
+  override update(time: number, deltaMs: number): void {
     if (!this.isBuilt) return
+    if (this.hasArrived) graphics.sawFrame(time, this.isPlayerBusy)
     if (this.isConnectionDown && !this.goesOnWhileAway) return this.whileAway()
     try {
       this.step(deltaMs)
@@ -1063,6 +1066,11 @@ export abstract class MapScene extends Phaser.Scene {
 
   get isConnectionDown(): boolean {
     return this.connection?.blocksPlay ?? false
+  }
+
+  /** A finger is on the screen, a window is open or the line is out. */
+  private get isPlayerBusy(): boolean {
+    return this.input.manager.pointers.some(({ isDown }) => isDown) || this.isSheetOpen || !!this.fishing?.isActive
   }
 
   /** Something of the map's own holds the screen until it is over: a tap beside it does nothing. */

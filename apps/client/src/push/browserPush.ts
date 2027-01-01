@@ -1,6 +1,7 @@
 import { PUSH_ROUTES, type PushDevice, type PushKeyReply } from '@ff2/shared'
 import { PUSH_CHOICE_STORAGE_KEY, PUSH_KEY_TIMEOUT_MS } from '../constants/push'
 import { gameWorker } from '../scenes/gameDownload'
+import { deviceStorage } from '../state/deviceStorage'
 import type { PushChoice, PushPort } from './PushAlerts'
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
@@ -43,10 +44,10 @@ export const browserPush: PushPort = {
   forget: (endpoint) => call('DELETE', { endpoint }),
 
   get choice() {
-    return (storage()?.getItem(PUSH_CHOICE_STORAGE_KEY) ?? null) as PushChoice
+    return (deviceStorage()?.getItem(PUSH_CHOICE_STORAGE_KEY) ?? null) as PushChoice
   },
   set choice(choice) {
-    if (choice) storage()?.setItem(PUSH_CHOICE_STORAGE_KEY, choice)
+    if (choice) deviceStorage()?.setItem(PUSH_CHOICE_STORAGE_KEY, choice)
   },
 }
 
@@ -70,13 +71,4 @@ function keyOf({ options }: PushSubscription): string | undefined {
   if (!options.applicationServerKey) return undefined
   const bytes = String.fromCharCode(...new Uint8Array(options.applicationServerKey))
   return btoa(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-}
-
-/** The browser's storage, or none where it is blocked (private modes may throw on access). */
-function storage(): Storage | undefined {
-  try {
-    return globalThis.localStorage
-  } catch {
-    return undefined
-  }
 }

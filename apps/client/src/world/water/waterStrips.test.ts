@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { WATER_PICTURE } from '../../constants/water'
 import type { Area } from './mirrorPieces'
 import { isWaterAt, TILE_PX, waterMapOf } from './waterMap'
-import { WaterStrips } from './waterStrips'
+import { waterStripsOf } from './waterStrips'
 
 const WIDTH = WATER_PICTURE.block.width * 5
 const HEIGHT = 300
@@ -15,12 +15,12 @@ const px = Uint8Array.from({ length: WIDTH * HEIGHT }, (_, i) =>
   isStream(i % WIDTH, Math.floor(i / WIDTH)) ? TILE_PX.water : TILE_PX.land,
 )
 const water = waterMapOf(MAP_X, MAP_Y, WIDTH, HEIGHT, px)
-const strips = new WaterStrips(water)
+const strips = waterStripsOf(water)
 const sizeOf = ({ width, height }: Area) => width * height
 const has = ({ x, y, width, height }: Area, atX: number, atY: number) =>
   atX >= x && atX < x + width && atY >= y && atY < y + height
 
-describe('WaterStrips', () => {
+describe('waterStripsOf', () => {
   it.each([
     { name: 'the whole map', area: { x: MAP_X, y: MAP_Y, width: WIDTH, height: HEIGHT } },
     { name: 'a view that cuts the stream', area: { x: MAP_X + 33, y: MAP_Y + 21, width: 170, height: 145 } },

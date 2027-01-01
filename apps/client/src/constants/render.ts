@@ -21,8 +21,6 @@ export const isDesktopLayout = (width: number) => width >= DESKTOP_MIN_ART_WIDTH
 /** Beyond the map's edge the world is black. */
 export const BACKGROUND_COLOUR = '#000000'
 export const GAME_PARENT_ELEMENT_ID = 'game'
-/** Upper bound on canvas backing-buffer supersampling (canvas px per logical art px) to bound GPU fill-rate. */
-export const MAX_RENDER_SCALE = 2
 /**
  * How far each ground tile reaches over its neighbours (art px, on every side). More than the coarsest sub-pixel
  * step WebGL allows (1/16 canvas px) at the farthest zoom, and too little to move any texel at a whole scale.

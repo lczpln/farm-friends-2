@@ -1,6 +1,8 @@
 import { DEBUG_QUERY_FLAG, PERF_QUERY_FLAG } from '../constants/debug'
+import { GRAPHICS_QUERY } from '../constants/graphics'
 import { LIGHT_HOUR_QUERY, MOON_QUERY } from '../constants/lighting'
 import { WEATHER_QUERY } from '../constants/weather'
+import { graphicsLevelOf } from '../graphics/graphicsRecord'
 import { parseLightHour, parseMoon } from '../world/daylight'
 
 const query = new URLSearchParams(window.location.search)
@@ -21,6 +23,9 @@ export const DEBUG_HOUR = { minute: DEBUG_LIGHT_MINUTE, moon: DEBUG_MOON } as co
 
 /** Debug builds only: the sky drawn instead of the server's (`?tempo=limpo|nublado|chuva|tempestade|neblina|geada`, #304). */
 export const DEBUG_SKY = DEBUG_ENABLED ? (query.get(WEATHER_QUERY) ?? undefined) : undefined
+
+/** Debug builds only: the graphics level held, instead of the one the device plays well at (`?grafico=low|medium|high|ultra`). */
+export const DEBUG_GRAPHICS = DEBUG_ENABLED ? graphicsLevelOf(query.get(GRAPHICS_QUERY)) : undefined
 
 /** Local preview of Danilo's sale. No server payout or wallet changes. */
 export const RECEIPT_PREVIEW = import.meta.env.DEV ? query.get('recibo') : null

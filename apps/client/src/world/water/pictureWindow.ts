@@ -1,4 +1,5 @@
 import { WATER_PICTURE } from '../../constants/water'
+import { sharedArea } from '../viewWindow'
 import type { Area } from './mirrorPieces'
 
 /**
@@ -16,15 +17,6 @@ export function waterInView(view: Area, water: Area, margin = 0): Area | undefin
   if (!sharedArea(view, water)) return undefined
   const { x, y, width, height } = view
   return sharedArea({ x: x - margin, y: y - margin, width: width + margin * 2, height: height + margin * 2 }, water)
-}
-
-/** What two areas share; undefined when they are apart. */
-export function sharedArea(one: Area, other: Area): Area | undefined {
-  const x = Math.max(one.x, other.x)
-  const y = Math.max(one.y, other.y)
-  const width = Math.min(one.x + one.width, other.x + other.width) - x
-  const height = Math.min(one.y + one.height, other.y + other.height) - y
-  return width > 0 && height > 0 ? { x, y, width, height } : undefined
 }
 
 function spanOf(from: number, size: number, start: number, length: number): { from: number; size: number } {
