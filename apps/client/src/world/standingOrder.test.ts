@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ORDER_GAP, standingDepths, standsBefore, type Base, type Standing } from './standingOrder'
+import { depthBetween, ORDER_GAP, standingDepths, standsBefore, type Base, type Standing } from './standingOrder'
 
 const TILE = { halfWidth: 32, halfHeight: 16 }
 
@@ -50,6 +50,17 @@ describe('the order of pieces that stand together', () => {
     const pieces = [behind, run, beside, far]
     expect(standsBefore(run.base, beside.base) || standsBefore(beside.base, run.base)).toBe(false)
     expect(standingDepths(pieces)).toEqual(pieces.map(({ wanted }) => wanted))
+  })
+
+  it('lets somebody pass between two neighbours, as near their own depth as there is room', () => {
+    const back = { base: { u0: 0, v0: 0, u1: 3, v1: 0.25 }, depth: 30 }
+    const front = { base: { u0: 0, v0: 1, u1: 3, v1: 1.25 }, depth: 40 }
+    const between: Base = { u0: 1, v0: 0.5, u1: 1.3, v1: 0.8 }
+    const depths = [10, 35, 60].map((wanted) => depthBetween(between, wanted, [back, front]))
+    expect(depths).toEqual([31, 35, 39])
+    expect(depthBetween(between, 10, [back, { ...front, depth: 30.5 }])).toBe(30.25)
+    // Pieces that are not beside each other may leave no room at all.
+    expect(depthBetween(between, 10, [back, { ...front, depth: 20 }])).toBe(10)
   })
 
   it('orders any crowd of touching pieces, whatever their lengths', () => {

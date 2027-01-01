@@ -3,6 +3,7 @@ import type Phaser from 'phaser'
 import { ICONS_KEY } from '../constants/entry'
 import { THIRST } from '../constants/farm'
 import { iconFrame } from '../ui/icons'
+import { keepOver } from '../world/hangOnPiece'
 
 const CELL_CENTRE = 0.5
 const ORIGIN = tileToWorld(0, 0, vec2())
@@ -63,10 +64,10 @@ export class ThirstSigns {
       if (existing) existing.thirsty = false
       return
     }
-    const sign = existing ?? this.newSign(key)
+    const sign = existing ?? this.newSign(key, plant)
     sign.thirsty = true
     sign.restY = Math.round(plant.y - plant.displayOriginY - THIRST.gap)
-    sign.image.setPosition(plant.x, sign.restY - this.bobOffset).setDepth(plant.depth + 1)
+    sign.image.setPosition(plant.x, sign.restY - this.bobOffset)
   }
 
   hide(key: string, plant?: Phaser.GameObjects.Image): void {
@@ -98,13 +99,14 @@ export class ThirstSigns {
     for (const sign of this.signs.values()) sign.image.setY(sign.restY - offset)
   }
 
-  private newSign(key: string): Sign {
+  private newSign(key: string, plant: Phaser.GameObjects.Image): Sign {
     const [u, v] = key.split(',').map(Number) as [number, number]
     const ground = tileToWorld(u + CELL_CENTRE, v + CELL_CENTRE, this.scratch)
     const image = this.scene.add
       .image(0, 0, ICONS_KEY, iconFrame(this.scene, THIRST.icon))
       .setOrigin(0.5, THIRST.iconBottom)
       .setVisible(false)
+    keepOver(plant, image, 1)
     const sign = { image, restY: 0, groundX: ground.x, groundY: ground.y, thirsty: false }
     this.signs.set(key, sign)
     return sign

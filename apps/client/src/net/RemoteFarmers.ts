@@ -28,7 +28,7 @@ import type { Box } from '../names/nameBox'
 import type { VoiceMark } from '../names/NameTag'
 import { PlayerNames, type NamedFigure, type NameNeighbour } from '../names/PlayerNames'
 import type { GroundRise } from '../world/bridgeDeck'
-import { depthOfFoot } from '../world/depth'
+import { depthAmong } from '../world/StandingPieces'
 import type { FigureComings } from './FigureComings'
 import { FigureTrack, type Stance } from './FigureTrack'
 import { parseLook } from './parseLook'
@@ -156,7 +156,7 @@ export class RemoteFigure {
     this.track = new FigureTrack(now, view, this.facing)
     if (!riding) return
     const { rider, keeper, groundRise } = riding
-    const standOn = (at: Vec2) => standOnGround(at, groundRise)
+    const standOn = (at: Vec2) => standOnGround(this.doll.sprite.scene, at, groundRise)
     this.ride = new RemoteRide(this.doll, { rider, keeper, standOn }, { ...view, riding: view.riding ?? '' })
   }
 
@@ -247,7 +247,7 @@ export class RemoteFigure {
     const isIndoors = roomDepth !== undefined
     const footY = this.world.y - (isIndoors ? 0 : Math.round(groundRise?.(x, y) ?? 0))
     sprite.setPosition(this.world.x, footY)
-    const depth = isIndoors ? roomDepth + this.world.y : depthOfFoot(this.world.y)
+    const depth = depthAmong(sprite.scene, this.world, roomDepth)
     const drawnAt = saddle?.place({ x: this.world.x, y: footY, depth }) ?? depth
     if (sprite.depth !== drawnAt) sprite.setDepth(drawnAt)
     this.shadow.setTouchesGround(!saddle?.isOverHorse)
@@ -392,9 +392,9 @@ export class RemoteFigure {
 }
 
 /** Where a ground point (tiles) is drawn outdoors. */
-function standOnGround({ x, y }: Vec2, groundRise: GroundRise | undefined): Stand {
+function standOnGround(scene: Phaser.Scene, { x, y }: Vec2, groundRise: GroundRise | undefined): Stand {
   const foot = tileToWorld(x, y, vec2())
-  return { x: foot.x, y: foot.y - Math.round(groundRise?.(x, y) ?? 0), depth: depthOfFoot(foot.y) }
+  return { x: foot.x, y: foot.y - Math.round(groundRise?.(x, y) ?? 0), depth: depthAmong(scene, foot) }
 }
 
 /** What a map gives to draw the others on it. */

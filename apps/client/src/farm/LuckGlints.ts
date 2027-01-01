@@ -2,6 +2,7 @@ import type Phaser from 'phaser'
 import { EFFECT } from '../constants/effects'
 import { LUCK_GLINT } from '../constants/luck'
 import { addStripAnimation, LOOP_FOREVER } from '../entities/asepriteSheet'
+import { keepOver } from '../world/hangOnPiece'
 
 /** Offset the loop along both plot axes so harvesting and replanting never synchronise neighbours. */
 const PHASE_STEP = { u: 0.618, v: 0.25 }
@@ -20,12 +21,8 @@ export class LuckGlints {
   /** The plant of a cell, and whether it is lucky. */
   set(key: string, plant: Phaser.GameObjects.Image, isLucky: boolean): void {
     if (!isLucky) return this.hide(key)
-    const glint = this.glints.get(key) ?? this.newGlint(key)
-    // Just over its plant, never over the night's light: whoever stands before the plant covers it.
-    glint
-      ?.setPosition(plant.x, plant.y)
-      .setScale(plant.scaleX)
-      .setDepth(plant.depth + 1)
+    const glint = this.glints.get(key) ?? this.newGlint(key, plant)
+    glint?.setPosition(plant.x, plant.y).setScale(plant.scaleX)
   }
 
   hide(key: string): void {
@@ -38,7 +35,7 @@ export class LuckGlints {
   }
 
   /** It comes up slowly, as the powder that brings it is still in the air. */
-  private newGlint(key: string): Phaser.GameObjects.Sprite | undefined {
+  private newGlint(key: string, plant: Phaser.GameObjects.Image): Phaser.GameObjects.Sprite | undefined {
     const { key: art, origin } = EFFECT.luckGlint
     const strip = addStripAnimation(this.scene, art, LOOP_FOREVER)
     if (!strip) return undefined
@@ -48,6 +45,8 @@ export class LuckGlints {
       .setAlpha(0)
       // Each at its own point of the loop: a row of them never twinkles as one.
       .play({ key: art, startFrame: startFrame(key, strip.frames) })
+    // Just over its plant, never over the night's light: whoever stands before the plant covers it.
+    keepOver(plant, glint, 1)
     this.glints.set(key, glint)
     this.scene.tweens.add({ targets: glint, alpha: 1, delay: LUCK_GLINT.afterMs, duration: LUCK_GLINT.fadeMs })
     return glint

@@ -18,7 +18,10 @@ export function keepOver(piece: Phaser.GameObjects.Image, image: Phaser.GameObje
   const align = () => drawOver(piece, image, over)
   align()
   const { events } = piece.scene
-  const stop = () => events.off('postupdate', align)
+  const stop = () => {
+    events.off('postupdate', align)
+    piece.off('destroy', stop)
+  }
   events.on('postupdate', align)
   image.once('destroy', stop)
   piece.once('destroy', stop)

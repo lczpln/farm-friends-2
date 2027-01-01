@@ -22,6 +22,9 @@ const TOUCH_TILES = 1e-6
 /** How far apart two ordered neighbours draw at least: what hangs on the one behind stays behind the other. */
 export const ORDER_GAP = 0.25
 
+/** How far before or behind a piece somebody draws, where there is room: clear of what hangs on it. */
+const PERSON_GAP = 1
+
 export function baseOf(footprint: GroundPolygon): Base {
   const us = footprint.map(({ x }) => x)
   const vs = footprint.map(({ y }) => y)
@@ -50,6 +53,28 @@ export function standingDepths(pieces: readonly Standing[]): number[] {
   for (const i of order.reverse())
     for (const j of behind[i]!) lowered[j] = Math.min(lowered[j]!, lowered[i]! - ORDER_GAP)
   return raised.map((depth, i) => (depth + lowered[i]!) / 2)
+}
+
+/** A piece as drawn now, for somebody on foot beside it. */
+export interface Neighbour {
+  base: Base
+  depth: number
+}
+
+/**
+ * The depth of somebody at `base` who would draw at `wanted`: before all that stands behind them and behind all that
+ * stands before them. Where the pieces leave no room between the two, their own.
+ */
+export function depthBetween(base: Base, wanted: number, neighbours: readonly Neighbour[]): number {
+  let behind = -Infinity
+  let before = Infinity
+  for (const piece of neighbours) {
+    if (standsBefore(base, piece.base)) behind = Math.max(behind, piece.depth)
+    else if (standsBefore(piece.base, base)) before = Math.min(before, piece.depth)
+  }
+  if (behind >= before || (wanted > behind && wanted < before)) return wanted
+  if (wanted <= behind) return Math.min(behind + PERSON_GAP, (behind + before) / 2)
+  return Math.max(before - PERSON_GAP, (behind + before) / 2)
 }
 
 /** For each piece, those its picture overlaps that stand behind it. */

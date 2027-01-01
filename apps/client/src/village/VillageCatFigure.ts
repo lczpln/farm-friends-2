@@ -8,7 +8,7 @@ import { LABEL_FONT_KEY, PAPER_PANEL_CORNER, PAPER_PANEL_KEY } from '../constant
 import { addSheetAnimations, type AsepriteSheet } from '../entities/asepriteSheet'
 import { CharacterSheets } from '../entities/characterSheets'
 import { FigureShadow } from '../entities/FigureShadow'
-import { depthOfFoot } from '../world/depth'
+import { depthAmong } from '../world/StandingPieces'
 
 const CAT_KEY = 'personagem_gato'
 const AUDIBLE_TILES = 8
@@ -86,7 +86,7 @@ export class VillageCatFigure {
     const share = sprite.visible ? Math.min(1, deltaMs / REMOTE_DELAY_MS) : 1
     sprite
       .setPosition(sprite.x + (to.x - sprite.x) * share, sprite.y + (to.y - sprite.y) * share)
-      .setDepth(depthOfFoot(sprite.y))
+      .setDepth(depthAmong(sprite.scene, sprite))
       .setVisible(true)
     this.shadow.follow()
   }

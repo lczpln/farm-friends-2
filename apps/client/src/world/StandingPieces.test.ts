@@ -2,8 +2,8 @@ import { EventEmitter } from 'node:events'
 import { FARM_PIECE, tileToWorld, vec2, type MapPiece } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { depthOfPiece } from './depth'
-import { layPiece, standPiece } from './StandingPieces'
+import { depthOfFoot, depthOfPiece } from './depth'
+import { depthAmong, layPiece, standPiece } from './StandingPieces'
 
 const SIZE = { width: 80, height: 80 }
 
@@ -93,6 +93,23 @@ describe('pieces standing in a scene', () => {
     expect(roomVase.depth).toBeGreaterThan(500_000)
     expect(gate.depth).toBe(depthOfPiece(VASE))
     expect(boards.depth).toBe(2)
+  })
+
+  it('draws whoever walks by before or behind a long piece, at either end of it', () => {
+    const feet = (u: number, v: number) => tileToWorld(u, v, vec2())
+    const hammock = stand(pieceOn(10, 10, 13, 10.25))
+    const inTheRoom = stand(pieceOn(10, 10, 13, 10.25), 500_000)
+    events.emit('preupdate')
+    const before = feet(10.3, 10.6)
+    const behind = feet(12.7, 9.7)
+    expect(depthOfFoot(before.y)).toBeLessThan(hammock.depth)
+    expect(depthAmong(scene, before)).toBeGreaterThan(hammock.depth)
+    expect(depthAmong(scene, before)).toBeLessThan(inTheRoom.depth)
+    expect(depthAmong(scene, before, 500_000)).toBeGreaterThan(inTheRoom.depth)
+    expect(depthOfFoot(behind.y)).toBeGreaterThan(hammock.depth)
+    expect(depthAmong(scene, behind)).toBeLessThan(hammock.depth)
+    hammock.setDepth(1e6)
+    for (const away of [before, behind, feet(20, 20)]) expect(depthAmong(scene, away)).toBe(depthOfFoot(away.y))
   })
 
   it('stops with its scene', () => {

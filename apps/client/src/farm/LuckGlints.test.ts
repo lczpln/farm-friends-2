@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events'
 import type Phaser from 'phaser'
 import { expect, it, vi } from 'vitest'
 import { LuckGlints } from './LuckGlints'
@@ -10,6 +11,7 @@ it('keeps the stars at the plot centre through growth and staggers neighbours ev
     setScale: vi.fn().mockReturnThis(),
     setDepth: vi.fn().mockReturnThis(),
     play: vi.fn().mockReturnThis(),
+    once: vi.fn(),
     destroy: vi.fn(),
   })
   const made = vi.fn(sprite)
@@ -20,7 +22,8 @@ it('keeps the stars at the plot centre through growth and staggers neighbours ev
     tweens: { add: vi.fn() },
   } as unknown as Phaser.Scene
   const luck = new LuckGlints(scene)
-  const plant = {
+  const plant = Object.assign(new EventEmitter(), {
+    scene: { events: new EventEmitter() },
     x: 32,
     y: 48,
     scaleX: 0.5,
@@ -29,7 +32,7 @@ it('keeps the stars at the plot centre through growth and staggers neighbours ev
     originX: 0.5,
     originY: 1,
     frame: { x: 0, y: 0, cutWidth: 14, realWidth: 14, cutHeight: 12, realHeight: 12 },
-  } as Phaser.GameObjects.Image
+  }) as unknown as Phaser.GameObjects.Image
   luck.set('2,1', plant, true)
   Object.assign(plant.frame, { cutHeight: 36, realHeight: 36 })
   luck.set('2,1', plant, true)

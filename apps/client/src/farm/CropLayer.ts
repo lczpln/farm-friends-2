@@ -19,13 +19,17 @@ import { CROP_FRAME_SEPARATOR } from '../constants/farm'
 import { RIME_CHANGE } from '../constants/weather'
 import { prefersReducedMotion } from '../ui/kit/feel'
 import { depthOfFoot } from '../world/depth'
+import { keepOver } from '../world/hangOnPiece'
 import { leaningOf, leanWith, type Leaning } from '../world/leaningImage'
 import { windOver } from '../world/SceneWind'
+import { standBase } from '../world/StandingPieces'
 import { cropRime } from './cropRime'
 import { LuckGlints } from './LuckGlints'
 import { ThirstSigns } from './ThirstSigns'
 
 const CELL_CENTRE = 0.5
+/** The ground a crop covers, from the middle of its cell (tiles): clear of the garden's boards on the cell's edges. */
+const CROP_HALF_SIZE_TILES = 0.35
 
 /**
  * The crops standing on the farm's plots, one y-sorted image per planted cell, drawn with the stage of its atelier
@@ -153,7 +157,9 @@ export class CropLayer {
 
   /** `grown`: past the seed stage (a seed keeps its colours when thirsty). */
   private place(key: string, cropId: string, stage: string, thirsty: boolean, grown: boolean): void {
-    const image = this.imageAt(key).setFrame(`${cropId}${CROP_FRAME_SEPARATOR}${stage}`).setVisible(true)
+    const image = this.imageAt(key).setVisible(true)
+    const frame = `${cropId}${CROP_FRAME_SEPARATOR}${stage}`
+    if (image.frame.name !== frame) this.stand(key, image.setFrame(frame))
     this.thirst.set(key, image, thirsty, grown)
     this.showIce(key, image)
     this.seen.add(key)
@@ -169,6 +175,7 @@ export class CropLayer {
     ice.setAlpha(this.frost)
     if (previous) return
     leanWith(ice, plant)
+    keepOver(plant, ice)
     this.ice.set(key, ice)
   }
 
@@ -187,11 +194,19 @@ export class CropLayer {
     if (image) return image
     const [u, v] = key.split(',').map(Number) as [number, number]
     tileToWorld(u + CELL_CENTRE, v + CELL_CENTRE, this.foot)
-    image = this.scene.add.image(this.foot.x, this.foot.y, PIECES_ATLAS_KEY).setDepth(depthOfFoot(this.foot.y))
+    image = this.scene.add.image(this.foot.x, this.foot.y, PIECES_ATLAS_KEY)
     this.images.set(key, image)
     const leaning = this.still ? undefined : leaningOf(image)
     if (leaning) this.leaning.set(image, leaning)
     return image
+  }
+
+  /** Puts a crop in the order of the pieces round it, as each stage's picture is another size. */
+  private stand(key: string, image: Phaser.GameObjects.Image): void {
+    const [u, v] = key.split(',').map(Number) as [number, number]
+    const near = CELL_CENTRE - CROP_HALF_SIZE_TILES
+    const far = CELL_CENTRE + CROP_HALF_SIZE_TILES
+    standBase(image, { u0: u + near, v0: v + near, u1: u + far, v1: v + far }, depthOfFoot(image.y))
   }
 }
 
