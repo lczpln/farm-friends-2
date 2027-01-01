@@ -584,51 +584,66 @@ function maionese(): Canvas {
   return c
 }
 
-/** The mayonnaise machine (#955), drawn for its size: a low table, the big bowl, the whisk in it and its crank. */
+/** The mayonnaise machine (#955), drawn for its size from the scene's camera: table, big bowl, whisk and crank. */
 function maioneseira(): Canvas {
   const c = canvas()
-  for (const x of [5, 23])
-    for (let y = 24; y < 30; y++) for (let k = 0; k < 4; k++) put(c, x + k, y, 'madeira-escura', k ? 0 : 1)
-  for (let x = 2; x < 30; x++) for (let y = 21; y < 25; y++) put(c, x, y, 'madeira', y < 23 ? 2 : 0)
-  // the stand behind the bowl, its arm over it and the crank
-  for (let y = 5; y < 22; y++) for (let x = 23; x < 26; x++) put(c, x, y, 'ferro', x === 23 ? 0 : -2)
-  for (let x = 9; x < 26; x++) for (let y = 3; y < 7; y++) put(c, x, y, 'madeira', y === 3 ? 3 : y === 6 ? 0 : 1)
-  line([25, 5], [28, 8], (x, y) => {
+  const [cx, top, half] = [15, 20.5, 13]
+  for (const [x, y, tone] of [
+    [3, 22, 1],
+    [23, 22, -1],
+    [13, 25, 0],
+  ] as const)
+    for (let k = 0; k < 4; k++)
+      for (let j = 0; j < 5; j++) put(c, x + k, y + j, 'madeira-escura', k < 2 ? tone : tone - 1)
+  // the table's top, a diamond, and its two edges
+  for (let x = cx - half; x < cx + half; x++) {
+    const reach = (half - Math.abs(x + 0.5 - cx)) / 2
+    for (let y = Math.ceil(top - reach - 0.5); y + 0.5 <= top + reach + 2; y++)
+      put(c, x, y, 'madeira', y + 0.5 > top + reach ? (x < cx ? 0 : -2) : x < cx ? 2 : 1)
+  }
+  // the stand at the back and the arm that comes over the bowl from it
+  for (let y = 6; y < 19; y++) for (let x = 20; x < 23; x++) put(c, x, y, 'ferro', x === 20 ? 0 : -2)
+  for (let k = 0; k < 14; k++) {
+    const [x, y] = [23 - k, 1 + (k >> 1)]
+    for (let j = 0; j < 6; j++) put(c, x, y + j, 'madeira', j < 2 ? 3 : j < 5 ? 0 : -1)
+  }
+  line([21, 7], [26, 10], (x, y) => {
     put(c, x, y, 'ferro', 3)
-    put(c, x, y + 1, 'ferro', 1)
+    put(c, x, y + 1, 'ferro', 0)
   })
-  ball(c, 28.5, 9.5, 2.3, 2.3, 'fruta', { base: 0, range: 2 })
+  ball(c, 20, 7, 2.6, 2.6, 'ferro', { base: 2, range: 1 })
+  ball(c, 27, 10.5, 2.4, 2.4, 'fruta', { base: 0, range: 2 })
+  const [bx, by, rx, ry] = [12, 15.5, 9.5, 4.2]
   vessel(c, {
-    at: [13, 14],
-    rx: 10.5,
-    ry: 3.8,
-    depth: 9,
+    at: [bx, by],
+    rx,
+    ry,
+    depth: 8.5,
     family: 'algodao',
     base: 0,
-    fill: (x, y, u) => put(c, x, y, 'milho', u > 0.55 ? 1 : 2),
+    fill: (x, y, u) => put(c, x, y, 'milho', u > 0.6 ? 1 : 2),
   })
   // its blue rim, whole all the way round
-  for (let y = 10; y <= 18; y++)
-    for (let x = 2; x <= 24; x++) {
-      const [u, v] = [x + 0.5 - 13, y + 0.5 - 14]
-      if ((u / 10.5) ** 2 + (v / 3.8) ** 2 <= 1 && (u / 9.2) ** 2 + (v / 2.7) ** 2 > 1)
+  for (let y = 10; y <= 20; y++)
+    for (let x = 1; x <= 23; x++) {
+      const [u, v] = [x + 0.5 - bx, y + 0.5 - by]
+      if ((u / rx) ** 2 + (v / ry) ** 2 <= 1 && (u / (rx - 1.3)) ** 2 + (v / (ry - 1.1)) ** 2 > 1)
         put(c, x, y, 'agua', u < -5 || v < 0 ? 1 : 0)
     }
-  // the whisk: its rod and three wires
-  for (let y = 7; y < 9; y++) for (let x = 12; x < 14; x++) put(c, x, y, 'ferro', x === 12 ? 1 : -1)
-  for (const [y, half] of [
-    [9, 2],
-    [10, 3],
-    [11, 4],
-    [12, 4],
-    [13, 3],
+  // the whisk: three wires
+  for (const [y, wide] of [
+    [10, 0],
+    [11, 0],
+    [12, 1],
+    [13, 2],
     [14, 3],
+    [15, 3],
+    [16, 2],
   ] as const)
     for (const [x, tone] of [
-      [12 - half, 1],
-      [12, 0],
-      [13, -1],
-      [13 + half, -1],
+      [11 - wide, 1],
+      [11, 0],
+      [11 + wide, -1],
     ] as const)
       put(c, x, y, 'ferro', tone)
   return c

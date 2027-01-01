@@ -939,8 +939,8 @@ function cozidoDaFazenda(): Canvas {
 
 /** A cube of boiled potato and a smaller one of carrot, seen from a corner, the dressing on top of them. */
 const POTATO: Stamp = {
-  rows: ['..www..', '.wwwwww', 'yywwwdd', 'yyyyddd', 'yyyyddd', '.yyydd.'],
-  legend: { w: ['milho', 1], y: ['milho', 0], d: ['milho', -1] },
+  rows: ['wwwwww.', 'wwwwwwd', 'yyyyydd', 'yyyyydd', 'yyyyydd', 'yyyyyd.'],
+  legend: { w: ['milho', 2], y: ['milho', 1], d: ['milho', 0] },
 }
 const CARROT_CUBE: Stamp = {
   rows: ['.ll.', 'llll', 'oodd', 'oodd'],

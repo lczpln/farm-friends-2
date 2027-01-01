@@ -367,24 +367,16 @@
       0
      ],
      [
-      15,
+      13,
       0
      ],
      [
-      16,
-      3
-     ],
-     [
-      16,
-      27
-     ],
-     [
-      10,
-      32
+      13,
+      24
      ],
      [
       0,
-      32
+      24
      ]
     ],
     "at": [
@@ -685,7 +677,7 @@
     "rows": [
      "..abc..",
      "..dee..",
-     "a.d.b.e",
+     ".ad.be.",
      "a.d.b.e",
      "a.d.b.e",
      "a.d.b.e",
@@ -702,53 +694,56 @@
    "relief": false,
    "pixels": {
     "at": [
-     27.56,
-     58.53,
-     40
+     57.56,
+     87.65,
+     70
     ],
     "legend": {
      "a": "@fruta+2",
      "b": "@fruta+1",
-     "c": "@fruta-2",
-     "d": "@fruta",
-     "e": "@milho+3",
-     "f": "@milho+1",
-     "g": "@palha+1",
-     "h": "@milho+2",
-     "i": "@algodao+2",
-     "j": "@algodao",
-     "k": "@milho",
-     "l": "@milho-1",
-     "m": "@agua-brilho+2",
-     "n": "@agua-brilho"
+     "c": "@fruta",
+     "d": "@fruta+3",
+     "e": "@fruta-3",
+     "f": "@fruta-1",
+     "g": "@fruta-2",
+     "h": "@palha+1",
+     "i": "@milho+3",
+     "j": "@algodao+2",
+     "k": "@algodao+1",
+     "l": "@algodao-1",
+     "m": "@milho+1",
+     "n": "@milho",
+     "o": "@milho-1",
+     "p": "@milho+2",
+     "q": "@agua-brilho+2",
+     "r": "@agua-brilho-1"
     },
     "rows": [
-     "....aaaaaaaaabbbb....",
-     ".aaaaaaaaaaaabbbbbbb.",
-     "aaaaaaaaaaaaabbbbbbbb",
-     "baaaaaaaaaaaabbbbbbbc",
-     "bbbbaaaaaaaaabbbbcccc",
-     "bbbbbddddddddddcccccc",
-     ".bbbbddddddddddccccc.",
-     ".eeebddddddddddccfgg.",
-     "eeeehhhhhhhhhhhfffggg",
-     "eeeehhhhhhhhhhhfffggg",
-     "eeeehhhhhhhhhhhfffggg",
-     "eeeehhhhhhhhhhhfffggg",
-     "eeeehiiiiiiiiiijffggg",
-     "eeeehiiiiiiiiiijffggg",
-     "eeeehiiiiikkiiijffggg",
-     "eeeehiiiikkkliijffggg",
-     "eeeehiiiikklliijffggg",
-     "eeeehiiiikklliijffggg",
-     "eeeehiiiiilliiijffggg",
-     "eeeehiiiiiiiiiijffggg",
-     "eeeehjjjjjjjjjjjffggg",
-     "meeehhhhhhhhhhhfffggn",
-     ".meehhhhhhhhhhhfffgn.",
-     ".mmmmhhhhhhhhhhfnnnn.",
-     "...mmmmmmmnnnnnnnn...",
-     "........mmnnn........"
+     ".....aaaaaaaaa.....",
+     "..aaaaaaaabbbbaaa..",
+     ".aaaaaaabbbbbbbbaa.",
+     "aaaaaabbbbbbbbbbbaa",
+     "aaaabbbbbbbbbbbbbca",
+     "dabbbbbbbbbbbbbcccd",
+     "ddbbbbbbbbbbbccccdd",
+     "cddbbbbbbbbcccccdde",
+     "ccdddbbbbcccccdddee",
+     "cccffdddddddddgeeee",
+     "hccfffffffgggggeeeh",
+     "ihcfffffffgggggeehh",
+     "iijjhfffffgggghhhhh",
+     "iijjjjjjjkkklhhmhhh",
+     "iijjjjjjjkkklmmmhhh",
+     "iijjjjnnjkkklmmmhhh",
+     "iijjjnnnokkklmmmhhh",
+     "iijjjnnookkklmmmhhh",
+     "iijjjnnookkklmmmhhh",
+     "iilljjoojkkklmmmhhh",
+     "iiiplllllllllmmmhhh",
+     "qiipppppppppmmmmhhr",
+     "qqipppppppppmmmmhrr",
+     ".qqqqpppppppmmrrrr.",
+     "...qqqqqqrrrrrrr..."
     ]
    }
   },
