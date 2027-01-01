@@ -1,6 +1,6 @@
 import type { GameMap } from '../maps/GameMap'
 import { gardenOrigin } from '../layout/gardenLayout'
-import type { SiteOccupant } from '../layout/placement'
+import type { SiteOccupant } from '../layout/placementFarm'
 import { fishingGearLocked } from '../fishing/gear'
 import { ENERGY_COST, hasEnergy, spendEnergy } from '../energy/energy'
 import { GROUND_TERRAIN, SOIL_WATER } from '../ground/constants'

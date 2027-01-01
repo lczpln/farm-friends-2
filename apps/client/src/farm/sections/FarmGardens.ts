@@ -30,6 +30,7 @@ import { GARDEN_SIGN_TARGET } from '../../constants/interaction'
 import { stand } from '../../edit/MoveView'
 import { addPieceImage } from '../../world/PieceLayer'
 import { GardenGate, type GardenSource } from '../GardenGate'
+import { GardenObstacles } from '../GardenObstacles'
 import type { FarmMap } from './FarmMap'
 import type { FarmSections } from './FarmSections'
 import { layoutOf } from './farmView'
@@ -43,12 +44,20 @@ export class FarmGardens {
   /** The second garden as it stands or is being built, from the layout. */
   private secondPlan: FarmLayout['secondGarden']
   private scaffold: Phaser.GameObjects.Image | undefined
+  private readonly obstacles: GardenObstacles
 
   constructor(
     private readonly scene: FarmMap,
     private readonly farm: FarmSections,
   ) {
     this.secondPlan = layoutOf(scene).secondGarden
+    this.obstacles = new GardenObstacles({
+      scene,
+      imageOf: (id) => scene.interactions.imageOf(id),
+      fence: () => farm.editing.fence,
+      farmer: () => scene.player.sprite,
+      lookAt: (x, y) => scene.walker.lookAt(x, y),
+    })
   }
 
   /** The first garden's fence goes up; the second's comes with the layout (`syncSecond`). */
@@ -286,6 +295,7 @@ export class FarmGardens {
             lookAt: (x, y, ms) => walker.lookAt(x, y, ms),
             recentre: () => walker.recentre(),
             viewFollows: () => walker.viewFollows,
+            pointOut: (things) => this.obstacles.show(things),
           }
         : undefined,
     })

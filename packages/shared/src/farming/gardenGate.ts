@@ -1,6 +1,6 @@
 import type { GardenId } from '../player/PlayerDoc'
 import { gardenOrigin, recordFence } from '../layout/gardenLayout'
-import { checkGardenPlacement } from '../layout/placement'
+import { checkGardenPlacement, inGardensWay, type InGardensWay } from '../layout/gardenPlacement'
 import { isFenceLineBlocked } from './fenceClearance'
 export { WILD_FENCE_CLEARANCE_TILES } from './fenceClearance'
 import {
@@ -35,6 +35,16 @@ export function checkBuyGardenStep(ctx: FarmContext, id: GardenId = 'first', plo
     if (!ctx.wilds?.map && isFenceLineBlocked(ctx, origin, next)) return FARM_REFUSAL.fenceBlocked
   }
   return null
+}
+
+/** What the owner has to move for the next step to fit (FARM_REFUSAL.fenceBlocked). */
+export function inNextStepsWay(ctx: FarmContext, id: GardenId = 'first'): InGardensWay {
+  const { doc, fieldOrigin, wilds } = ctx
+  const next = nextGardenStep(gardenSizeFor(doc, id))
+  if (!next || !fieldOrigin || !wilds?.map) return { pieces: [], fence: [] }
+  const origin = id === 'second' ? doc.layout.secondGarden! : gardenOrigin(doc.layout, fieldOrigin)
+  const { u0, v0 } = gardenBounds(origin, next)
+  return inGardensWay({ ...ctx, wilds }, { x: u0, y: v0 }, next, id)
 }
 
 /** Pays the next fence step and grows the garden; returns the step, or why not (nothing changed then). */

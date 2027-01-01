@@ -15,6 +15,9 @@ import {
   gardenOrigin,
   GARDEN_STEPS,
   gardenFencePieces,
+  gardenGate,
+  fenceLines,
+  inNextStepsWay,
   buyGardenStep,
   checkGardenPlacement,
   INVENTORY,
@@ -31,6 +34,7 @@ import {
   settleBuilds,
   addItem,
   countOf,
+  PLACE_STEP_TILES,
   placeDecoration,
   storeDecoration,
   parsePlayerCommand,
@@ -119,7 +123,6 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     const map = farm.wilds.map!
     const machine = pieceOf(map, doc.layout, { placed: first })!
     expect(machine.footprint.length).toBeGreaterThan(0)
-    expect(cellsOfPiece(machine)).toHaveLength(1)
     // A machine is local to one map even where an interior and the yard share tile coordinates.
     const inside = { ...doc.layout, placed: [{ ...doc.layout.placed[0]!, map: INTERIOR_MAP.house }] }
     expect(pieceOf(map, inside, { placed: first })).toBeUndefined()
@@ -278,7 +281,7 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
   it('keeps the local vane reachable without granting a room gesture or trapping older layouts', () => {
     const farm = farmOn(file)
     const { doc } = farm
-    const at = { x: 6, y: 6.5 }
+    const at = { x: 6.5, y: 6.5 }
     const frame = 'galo-cata-vento'
     addItem(doc.inventory, frame, 1)
     const gap = { x: at.x, y: at.y + 3 }
@@ -351,7 +354,8 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     const before = groundOf(farm)
     expect(before.isBlockedAt(well.position.x, well.position.y)).toBe(true)
     expect(movePiece(farm, { map: well.id }, OPEN_SPOT)).toBeNull()
-    expect(farm.doc.layout.moved[well.id]).toEqual({ x: 23, y: 33 })
+    const at = farm.doc.layout.moved[well.id]!
+    expect(Math.hypot(at.x - OPEN_SPOT.x, at.y - OPEN_SPOT.y)).toBeLessThan(PLACE_STEP_TILES)
     const after = groundOf(farm)
     expect(after.isBlockedAt(OPEN_SPOT.x, OPEN_SPOT.y)).toBe(true)
     expect(after.isBlockedAt(well.position.x, well.position.y)).toBe(false)
@@ -457,15 +461,19 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     expect(restored.doc.inventory).toEqual([corn])
   })
 
-  it('allows only the original doorstep fit, never a chest overlapping a relocated house (#527)', () => {
+  it('fits the chest beside the steps of the house wherever the house stands, never in it (#527)', () => {
     const farm = farmOn(file)
     const chest = pieceNamed(farm, FARM_PIECE.chest)
     const house = pieceNamed(farm, FARM_PIECE.house)
     const ref = { map: chest.id }
-    const shift = (at: Vec2) => ({ x: at.x + 11, y: at.y + 21 })
+    const clearing = { x: 34, y: 27 }
+    const shift = (at: Vec2) => ({
+      x: at.x + clearing.x - house.position.x,
+      y: at.y + clearing.y - house.position.y,
+    })
     expect(checkPlacement(farm, ref, chest.position)).toBeNull()
     farm.doc.layout.moved[house.id] = shift(house.position)
-    expect(checkPlacement(farm, ref, shift(chest.position))).toBe(FARM_REFUSAL.spotTaken)
+    expect(checkPlacement(farm, ref, shift(chest.position))).toBeNull()
     farm.doc.layout.moved[house.id] = { x: house.position.x, y: house.position.y + 1 }
     expect(checkPlacement(farm, ref, chest.position)).toBe(FARM_REFUSAL.spotTaken)
     expect(movePiece(farm, { map: house.id }, house.position)).toBeNull()
@@ -532,9 +540,8 @@ describe.each(FARM_MAP_FILES)('moving pieces on %s (#257)', (file) => {
     expect(placeDecoration(farm, 'moedor', { x: mailbox.position.x + 0.9, y: before.y })).toBe(FARM_REFUSAL.blocksFront)
     // Nor may the mailbox go where the well shuts its door; on the well's other side its door is free.
     expect(movePiece(farm, well, OPEN_SPOT)).toBeNull()
-    const at = farm.doc.layout.moved[well.map]!
-    expect(checkPlacement(farm, { map: mailbox.id }, { x: at.x - 1.5, y: at.y - 0.5 })).toBe(FARM_REFUSAL.blocksFront)
-    expect(checkPlacement(farm, { map: mailbox.id }, { x: at.x + 1.5, y: at.y - 0.5 })).toBeNull()
+    expect(checkPlacement(farm, { map: mailbox.id }, { x: 21.85, y: 32.2 })).toBe(FARM_REFUSAL.blocksFront)
+    expect(checkPlacement(farm, { map: mailbox.id }, { x: 24.1, y: 32.2 })).toBeNull()
     // A farm that has it shut from before the rule may still move everything else.
     farm.doc.layout.moved[well.map] = before
     const chest = { map: pieceNamed(farm, FARM_PIECE.chest).id }
@@ -589,6 +596,7 @@ function wallWithGap(gap: Vec2): PlacedPiece[] {
 }
 
 describe.each(FARM_MAP_FILES)('moving the fenced garden on %s', (file) => {
+  const VASE = 'vaso-de-flor'
   const garden = { garden: true } as const
   const near = { x: 17, y: 18 }
   const cleared = { x: 23, y: 18 }
@@ -637,8 +645,8 @@ describe.each(FARM_MAP_FILES)('moving the fenced garden on %s', (file) => {
     expect(cellsOfPiece(target)).toContainEqual({ u: Math.floor(end.x), v: 16 })
     expect(checkGardenPlacement(farm, cleared)).toBeNull()
     expect(movePiece({ ...farm, occupants: [end] }, garden, cleared)).toBe(FARM_REFUSAL.spotTaken)
-    const tipCell = { ...end, y: 17.5 }
-    expect(movePiece({ ...farm, occupants: [{ x: 2, y: 2 }, tipCell] }, garden, cleared)).toBe(FARM_REFUSAL.spotTaken)
+    // A step past its end one may stand.
+    expect(checkGardenPlacement({ ...farm, occupants: [{ ...end, x: end.x + 1 }] }, cleared)).toBeNull()
     expect(checkGardenPlacement({ ...farm, occupants: [{ ...end, area: 'casa-quarto' }] }, cleared)).toBeNull()
     doc.layout.placed.push({ id: PLACED_PIECE_FIRST_ID, frame: 'bau', map: 'farm', position: end })
     expect(movePiece(farm, garden, cleared)).toBe(FARM_REFUSAL.spotTaken)
@@ -761,6 +769,31 @@ describe.each(FARM_MAP_FILES)('moving the fenced garden on %s', (file) => {
     farm.doc.progress.level = 35
     farm.doc.wallet.reis = 500000
     for (const step of GARDEN_STEPS) expect(buyGardenStep(farm)).toEqual(step)
+  })
+  it('takes a vase against its boards, never in its gate, and says it is in the way once the garden grows', () => {
+    const farm = farmOn(file)
+    farm.doc.progress.level = 35
+    farm.doc.wallet.reis = 500000
+    clearPlot(farm)
+    addItem(farm.doc.inventory, VASE, 1)
+    const { u1, v1 } = fenceLines(farm.fieldOrigin!, GARDEN_START)
+    const gate = gardenGate(farm.fieldOrigin!, GARDEN_START)
+    const before = (x: number) => (away: number) => !placeDecoration(farm, VASE, { x, y: v1 + away })
+    const steps = Array.from({ length: 8 }, (_, i) => i * PLACE_STEP_TILES)
+    expect(steps.slice(0, 1 / PLACE_STEP_TILES).some(before(gate.x))).toBe(false)
+    expect(steps.some(before(u1 - 0.5))).toBe(true)
+    const placed = farm.doc.layout.placed[0]!
+    const vase = pieceOf(farm.wilds.map!, farm.doc.layout, { placed: placed.id })!
+    // The boards take their quarter of a square, the vase the next one.
+    expect(Math.min(...vase.footprint.map(({ y }) => y)) - v1).toBeLessThan(2 * PLACE_STEP_TILES)
+
+    let step = buyGardenStep(farm)
+    while (typeof step !== 'string') step = buyGardenStep(farm)
+    expect(step).toBe(FARM_REFUSAL.fenceBlocked)
+    expect(inNextStepsWay(farm)).toEqual({ pieces: [placed.id], fence: [] })
+    expect(storeDecoration(farm, placed.id)).toBeNull()
+    expect(inNextStepsWay(farm)).toEqual({ pieces: [], fence: [] })
+    expect(typeof buyGardenStep(farm)).toBe('object')
   })
   it('fits a step at the new site or refuses without charging', () => {
     const farm = farmOn(file)

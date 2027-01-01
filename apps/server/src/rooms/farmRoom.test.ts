@@ -91,6 +91,7 @@ import {
   PROTOCOL_HEADER,
   parseRockMarks,
   PROTOCOL_VERSION,
+  snappedPosition,
   doorCentre,
   doorAt,
   KNOCK_COOLDOWN_MS,
@@ -2987,15 +2988,16 @@ describe('farm room', () => {
       const owner = await newFarmer('Mudanca', 'Sítio da Mudança')
       const visitor = await newFarmer('Vizinha', 'Sítio da Vizinha')
       const doc = store.getPlayer(owner.id)!
-      const well = worlds.of(doc.farm.biome).map.pieces.find((piece) => piece.piece === FARM_PIECE.well)!
-      const spot = { x: 23, y: 33 }
+      const { map } = worlds.of(doc.farm.biome)
+      const well = map.pieces.find((piece) => piece.piece === FARM_PIECE.well)!
+      const spot = snappedPosition(well, { x: 23, y: 33 }, map)
       doc.location = { mapId: 'farm', ...spot }
       const refusals: string[] = []
       let room = await joinRoom(owner.cookie)
       room.onMessage(FARM_MSG.refused, (message: RefusedMessage) => refusals.push(message.refusal))
       room.onMessage(FARM_MSG.applied, () => undefined)
       await inbox<DocMessage>(room, FARM_MSG.doc).next()
-      const gate = worlds.of(doc.farm.biome).map.spawns.get('da-vila')!
+      const gate = map.spawns.get('da-vila')!
       room.send(FARM_MSG.command, {
         seq: 1,
         command: { type: 'mover', piece: { map: well.id }, position: { x: gate.x - 3, y: gate.y + 0.5 } },

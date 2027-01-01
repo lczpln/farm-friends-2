@@ -63,6 +63,8 @@ export const GARDEN_GATE = {
   hurryMs: 150,
   /** Too few réis: the action bubble shakes (as any greyed bubble), the réis pill blinks red. */
   pillBlinks: 2,
+  /** How long what keeps the garden from growing stays lit up. */
+  inTheWayMs: 2600,
   /** Tilling outside the fence: the mark goes reddish for a moment. */
   outsideMarkTint: 0xc0503a,
 } as const
@@ -83,6 +85,8 @@ export const GARDEN_GATE_TEXT = {
   locked: (level: number) => `A horta cresce no nível ${level}`,
   missing: (reis: string) => `Faltam ${reis} réis`,
   blocked: 'Mova a horta antes de ampliar',
+  /** Said with the view on what it is about. */
+  inTheWay: 'Tire isso do caminho pra horta crescer',
   bigger: 'Horta maior!',
   plots: (plots: number) => `${plots} canteiros`,
   full: 'A horta já está no tamanho máximo',

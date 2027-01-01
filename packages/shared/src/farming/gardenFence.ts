@@ -1,5 +1,5 @@
 import type { CollisionGrid } from '../collision/CollisionGrid'
-import { doesPolygonOverlapRect, type GroundPolygon } from '../collision/polygon'
+import { doesPolygonOverlapRect, rectPolygon, type GroundPolygon } from '../collision/polygon'
 import { FOOTPRINT_HALF_SIZE_TILES } from '../constants/movement'
 import { COLLISION_CELLS_PER_TILE } from '../constants/world'
 import type { Vec2 } from '../iso/vector'
@@ -111,6 +111,12 @@ export function gardenSign(origin: FieldOrigin, garden: GardenSize = GARDEN_STAR
 export function gardenGate(origin: FieldOrigin, garden: GardenSize = GARDEN_START): Vec2 {
   const lines = fenceLines(origin, garden)
   return { x: lines.u0 + GARDEN_GATE_RUN + 0.5, y: lines.v1 }
+}
+
+/** The square before the gate: nothing stands there, so one always walks straight in. */
+export function gardenDoorstep(origin: FieldOrigin, garden: GardenSize): GroundPolygon {
+  const gate = gardenGate(origin, garden)
+  return rectPolygon(gate.x - 0.5, gate.y, gate.x + 0.5, gate.y + 1)
 }
 
 function runAlongU(side: FenceSide, index: number, uStart: number, line: number): GardenFencePiece {

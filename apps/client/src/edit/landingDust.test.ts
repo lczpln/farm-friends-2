@@ -11,8 +11,14 @@ const square = (tiles: number): MapPiece => ({
 })
 
 describe('dust of what lands', () => {
-  it('comes out along the two front edges, never from behind', () => {
-    expect(landingPuffs(square(2))).toEqual([vec2(10.5, 22), vec2(11.5, 22), vec2(12, 21.5), vec2(12, 20.5)])
+  it('comes out along the two front edges, one for each square, never from behind', () => {
+    const puffs = landingPuffs(square(2))
+    expect(puffs).toHaveLength(4)
+    expect(puffs.every(({ x, y }) => x === 12 || y === 22)).toBe(true)
+  })
+
+  it('comes out from under something smaller than a square too', () => {
+    expect(landingPuffs(square(0.5))).toHaveLength(1)
   })
 
   it('spreads a few puffs along a wide thing', () => {

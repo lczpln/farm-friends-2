@@ -381,24 +381,32 @@ test(
       await tap(point)
       await expect.poll(preview).toBeNull()
     }
+    /** Where a piece is that was at a place and went this much further (tiles). */
+    const past = (place: { x: number; y: number }, du: number, dv: number) => ({
+      x: expect.closeTo(place.x + du, 3),
+      y: expect.closeTo(place.y + dv, 3),
+    })
     // Tap above the foot on the well's sprite. Dropping it on the barrel is refused.
     await move(18.6, 9.1)
     await tap(offPiece)
     expect(await bubbleActions(page)).toEqual([])
     await drag(-4, 0)
-    await expect.poll(preview).toMatchObject({ position: { x: 15, y: 10 }, refusal: 'ocupado' })
+    await expect.poll(preview).toMatchObject({ refusal: 'ocupado' })
+    const barrel = (await preview())!.position
     await expect.poll(() => page.evaluate(() => window.__ff2!.noticeText())).toBe('Lugar ocupado')
     await tap(await stillOnPage(page, async () => (await preview())!.ok))
     expect((await preview())?.refusal).toBe('ocupado')
     await drag(6, 4)
-    await expect.poll(preview).toMatchObject({ position: { x: 21, y: 14 }, refusal: null })
+    await expect.poll(preview).toMatchObject({ position: past(barrel, 6, 4), refusal: null })
+    const well = (await preview())!.position
     await expect.poll(() => page.evaluate(() => window.__ff2!.noticeText())).not.toBe('Lugar ocupado')
     await finish('ok')
     await page.reload()
     await page.waitForFunction(() => window.__ff2?.ready === true)
     await move(20.6, 13.6)
-    expect((await preview())?.position).toEqual({ x: 21, y: 14 })
+    expect((await preview())?.position).toEqual(well)
     await drag(-2, -4)
+    // Back over the map's own spot, it goes right into it.
     await expect.poll(preview).toMatchObject({ position: { x: 19, y: 9.5 }, refusal: null })
     await finish('cancel')
     await tap(await tileOnPage(page, 20.6, 13.6))
@@ -412,12 +420,16 @@ test(
     await move(8.4, 14.4)
     // In two drags: in one, the finger would end in the screen's edge band (MOVE.edgePx), where the camera pans on its
     // own for as long as the finger rests there, so a slow runner dropped the house tiles away.
-    await drag(1, 3)
+    const house = (await preview())!.position
+    // It ends on grass that is free on the farm of every biome (a rio farm has clay a step to the left).
+    await drag(2, 3)
+    const halfway = (await preview())!.position
     await drag(1, 4)
-    await expect.poll(preview).toMatchObject({ position: { x: 11, y: 22 }, refusal: null })
+    await expect.poll(preview).toMatchObject({ position: past(halfway, 1, 4), refusal: null })
+    const yard = (await preview())!.position
     await finish('ok')
     const after = (await dog())!
-    expect(after.x - before.x).toBeCloseTo(11 - 8.6)
-    expect(after.y - before.y).toBeCloseTo(22 - 14.8)
+    expect(after.x - before.x).toBeCloseTo(yard.x - house.x)
+    expect(after.y - before.y).toBeCloseTo(yard.y - house.y)
   },
 )

@@ -8,10 +8,11 @@ import { addItem, removeItem } from '../inventory/inventory'
 import type { Vec2 } from '../iso/vector'
 import type { FenceItemId } from '../constants/fence'
 import { isFenceItem } from './fences'
-import { footAnchor, placedShape } from './footAnchor'
+import { footAnchor, placedShape, placeStep } from './footAnchor'
 import { isInteriorMap, INTERIOR_MAP, MAP_ID } from '../maps/mapIds'
 import type { PlacedPiece } from '../player/PlayerDoc'
-import { checkPlacement, gatePieces, type PlacementFarm } from './placement'
+import { checkPlacement, gatePieces } from './placement'
+import type { PlacementFarm } from './placementFarm'
 
 /** What is placed one by one. The decoration fence is laid in lines (`fenceRules`). */
 export type PlaceableId = Exclude<DecorationId, FenceItemId> | MachineId
@@ -31,9 +32,9 @@ export function machineJob(piece?: PlacedPiece) {
 }
 
 /** Preview a new piece against the same layout used by Mover without reserving a bag item. */
-export function decorationCandidate(farm: PlacementFarm, frame: PlaceableId, wanted: Vec2) {
+export function decorationCandidate(farm: PlacementFarm, frame: PlaceableId, wanted: Vec2, check = checkPlacement) {
   const layout = farm.doc.layout
-  const position = footAnchor(placedShape(farm.wilds.map, frame), wanted)
+  const position = footAnchor(placedShape(farm.wilds.map, frame), wanted, undefined, placeStep(frame))
   const piece: PlacedPiece = {
     id: layout.nextPlacedId,
     frame,
@@ -41,7 +42,7 @@ export function decorationCandidate(farm: PlacementFarm, frame: PlaceableId, wan
     position,
   }
   const doc = { ...farm.doc, layout: { ...layout, placed: [...layout.placed, piece] } }
-  const refusal = checkPlacement({ ...farm, doc }, { placed: piece.id }, position)
+  const refusal = check({ ...farm, doc }, { placed: piece.id }, position)
   return { piece, refusal }
 }
 

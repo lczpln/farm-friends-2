@@ -132,8 +132,8 @@ describe.each(['serra', 'mata'] as const)('%s farm (#588)', (biome) => {
       farm.doc.garden = size
       const collision = groundOf(farm)
       const reached = reachableCells(collision, gate)
-      for (const point of usePoints(farm, variant.map))
-        expect(reachesNear(collision, reached, point, PIECE_REACH_TILES)).toBe(true)
+      for (const { at, reach } of usePoints(farm, variant.map))
+        expect(reachesNear(collision, reached, at, reach)).toBe(true)
     }
   })
   it('preserves saved cuts, crops, moves and placements on both sides of a reload', () => {

@@ -43,14 +43,24 @@ export function paintDiamondTexture(
   look: DiamondLook,
   dash?: number,
 ): void {
-  if (scene.textures.exists(key)) return
-  const mask = diamondMark(shape)
-  const texture = scene.textures.createCanvas(key, shape.width, shape.height)
+  if (!scene.textures.exists(key)) paintMarkTexture(scene, key, shape, diamondMark(shape), look, dash)
+}
+
+/** Paints a mark of any shape from its MarkPixels, row by row. */
+export function paintMarkTexture(
+  scene: Phaser.Scene,
+  key: string,
+  { width, height }: { width: number; height: number },
+  mask: Uint8Array,
+  look: DiamondLook,
+  dash?: number,
+): void {
+  const texture = scene.textures.createCanvas(key, width, height)
   if (!texture) throw new Error(`cannot make texture "${key}"`)
-  const image = texture.getContext().createImageData(shape.width, shape.height)
+  const image = texture.getContext().createImageData(width, height)
   mask.forEach((kind, i) => {
     if (kind === MARK_PIXEL.none) return
-    if (dash && kind !== MARK_PIXEL.fill && Math.floor((i % shape.width) / dash) % 2 === 1) return
+    if (dash && kind !== MARK_PIXEL.fill && Math.floor((i % width) / dash) % 2 === 1) return
     const part = kind === MARK_PIXEL.contour ? 'contour' : kind === MARK_PIXEL.line ? 'line' : 'fill'
     const colour = look.colours[part]
     image.data[i * 4] = (colour >> CHANNEL_SHIFT.r) & BYTE

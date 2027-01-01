@@ -9,18 +9,23 @@ import { footAnchor, placedShape } from './footAnchor'
 import { REPAIR_ID } from '../constants/repairs'
 import { MAP_ID } from '../maps/mapIds'
 import type { PlacedPiece } from '../player/PlayerDoc'
-import { checkGardenPlacement, checkPlacement, PLACEMENT_REFUSAL, type PlacementFarm } from './placement'
+import { checkPlacement } from './placement'
+import type { PlacementFarm } from './placementFarm'
+import { PLACEMENT_REFUSAL } from './placementRefusal'
 import { checkPlannedBuild, confirmStation } from './stationSite'
 
 /** An upgrade replaces its own footprint in the placement check. Its anchor may never move. */
-export function buildCandidate(farm: PlacementFarm, what: PlacedBuildId, wanted: Vec2 = vec2()) {
+export function buildCandidate(
+  farm: PlacementFarm,
+  what: PlacedBuildId,
+  wanted: Vec2 = vec2(),
+  check = checkPlacement,
+) {
   const layout = farm.doc.layout
   if (what === BUILD_ID.secondGarden) {
     const { id, position } = gardenPiece(originForMove(wanted), GARDEN_START, 'second')
     const piece: PlacedPiece = { id, position, frame: BUILD_FRAME[what], map: MAP_ID.farm }
-    const refusal = layout.secondGarden
-      ? PLACEMENT_REFUSAL.occupied
-      : checkGardenPlacement(farm, position, GARDEN_START, 'second')
+    const refusal = layout.secondGarden ? PLACEMENT_REFUSAL.occupied : check(farm, { garden: 'second' }, position)
     return { piece, refusal, upgrade: false }
   }
   const previous = PREVIOUS_BUILD[what]
@@ -34,9 +39,7 @@ export function buildCandidate(farm: PlacementFarm, what: PlacedBuildId, wanted:
     !farm.wilds.map?.footprints?.get(frame)?.length ||
     (previous && !old) ||
     layout.placed.some((p) => p.map === MAP_ID.farm && p.frame === frame)
-  const refusal = invalid
-    ? PLACEMENT_REFUSAL.occupied
-    : checkPlacement({ ...farm, doc }, { placed: piece.id }, position)
+  const refusal = invalid ? PLACEMENT_REFUSAL.occupied : check({ ...farm, doc }, { placed: piece.id }, position)
   return { piece, refusal, upgrade: !!previous }
 }
 

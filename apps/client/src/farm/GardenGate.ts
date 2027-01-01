@@ -10,6 +10,7 @@ import {
   fenceHop,
   gardenBounds,
   gardenSign,
+  inNextStepsWay,
   isCellInGarden,
   nextGardenStep,
   PIECE_REACH_TILES,
@@ -19,6 +20,7 @@ import {
   type GardenSize,
   type GardenStep,
   type GroundPolygon,
+  type InGardensWay,
   type MapPiece,
   type Vec2,
   type UsePlace,
@@ -84,6 +86,8 @@ export interface GardenGateParts {
     toast: Toast
     /** Walks the farmer to the nearest place beside something, then uses it. */
     walkBeside: (place: UsePlace, use: () => void) => boolean
+    /** Shows what has to move before the garden grows; false when there is nothing to show. */
+    pointOut: (things: InGardensWay) => boolean
     /** The view glides to a world point, and back to the farmer. */
     lookAt: (x: number, y: number, ms: number) => void
     recentre: () => void
@@ -277,15 +281,9 @@ export class GardenGate {
     const owner = this.parts.owner
     const next = nextGardenStep(this.fence.garden)
     if (!owner || !next || this.showing) return
-    const { ground, fieldOrigin, wilds, store } = owner.session
-    if (
-      checkBuyGardenStep(
-        farmContext({ doc: store.doc, ground, fieldOrigin, wilds }, store.now()),
-        this.parts.garden,
-      ) === FARM_REFUSAL.fenceBlocked
-    ) {
+    if (checkBuyGardenStep(this.farmNow(owner), this.parts.garden) === FARM_REFUSAL.fenceBlocked) {
       this.parts.audio.play(SOUND.denied)
-      owner.toast.show(GARDEN_GATE_TEXT.blocked)
+      this.sayBlocked()
       return
     }
     const sign = gardenSign(this.parts.origin, this.fence.garden)
@@ -293,6 +291,19 @@ export class GardenGate {
     const near = Math.hypot(player.position.x - sign.u, player.position.y - sign.v) <= PIECE_REACH_TILES
     if (near) this.pay(next)
     else owner.walkBeside({ position: vec2(sign.u, sign.v), footprint: sign.footprint }, () => this.pay(next))
+  }
+
+  private farmNow({ session }: NonNullable<GardenGateParts['owner']>) {
+    const { ground, fieldOrigin, wilds, store } = session
+    return farmContext({ doc: store.doc, ground, fieldOrigin, wilds }, store.now())
+  }
+
+  /** The next step does not fit: shows what the owner has to move, or says that the garden itself has to. */
+  private sayBlocked(): void {
+    const owner = this.parts.owner
+    if (!owner) return
+    const isShown = owner.pointOut(inNextStepsWay(this.farmNow(owner), this.parts.garden))
+    owner.toast.show(isShown ? GARDEN_GATE_TEXT.inTheWay : GARDEN_GATE_TEXT.blocked)
   }
 
   /** The greyed "Aumentar" was tapped (it shook): the toast says what is missing, the Nível or the réis. */
@@ -339,7 +350,7 @@ export class GardenGate {
       if (this.hop) this.hop.to = this.hop.from
       this.finish()
       this.parts.audio.play(SOUND.denied)
-      this.parts.owner?.toast.show(GARDEN_GATE_TEXT.blocked)
+      this.sayBlocked()
     }
     this.fence.showAt(size)
   }
@@ -405,7 +416,7 @@ export class GardenGate {
       this.showing = null
       this.catcher.disableInteractive()
       audio.play(SOUND.denied)
-      if (outcome.refusal === FARM_REFUSAL.fenceBlocked) owner.toast.show(GARDEN_GATE_TEXT.blocked)
+      if (outcome.refusal === FARM_REFUSAL.fenceBlocked) this.sayBlocked()
       if (outcome.refusal === FARM_REFUSAL.notEnoughMoney) owner.hud.blinkCoinShort(GARDEN_GATE.pillBlinks)
       return
     }

@@ -17,6 +17,7 @@ import {
   type FieldOrigin,
   type MapPiece,
   type PlacedBuildId,
+  type PlacementCheck,
   type PlacementFarm,
   type PlacementRefusal,
   type PlannedBuildId,
@@ -35,7 +36,8 @@ export interface WorkSpot {
   refusal: PlacementRefusal | null
 }
 
-type SpotAt = (at: Vec2) => WorkSpot
+/** Judged by the whole rule, or by the half of it that a drag has time for. */
+export type SpotAt = (at: Vec2, judge?: PlacementCheck) => WorkSpot
 
 /** How far round the farmhouse a new work looks for free ground to start on (tiles): the whole farm. */
 const START_SEARCH_TILES = 30
@@ -45,13 +47,13 @@ const ACROSS_THE_YARD = vec2(-4, 6)
 /** Where a work would stand if it was set down at a ground point, judged by the server's own rules. */
 export function spotsOf(farm: () => PlacementFarm, map: MapStage['map'], what: PlannedBuildId): SpotAt {
   if (what === REPAIR_ID.estacao)
-    return (at) => {
-      const site = stationCandidate(farm(), at)
+    return (at, judge) => {
+      const site = stationCandidate(farm(), at, judge)
       if (!site) throw new Error('the farm map has no weather station')
       return { piece: site.piece, refusal: site.refusal }
     }
-  return (at) => {
-    const { piece, refusal } = buildCandidate(farm(), what, at)
+  return (at, judge) => {
+    const { piece, refusal } = buildCandidate(farm(), what, at, judge)
     const isGarden = what === BUILD_ID.secondGarden
     return {
       piece: isGarden ? gardenPiece(originForMove(piece.position), GARDEN_START, 'second') : placedMapPiece(map, piece),

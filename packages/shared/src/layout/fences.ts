@@ -1,6 +1,7 @@
 import { FENCE_ITEM, type FenceItemId } from '../constants/fence'
 import { FENCE_HALF_THICKNESS_TILES, GARDEN_FENCE_FRAME, type FenceLines } from '../farming/gardenFence'
-import type { GroundPolygon } from '../collision/polygon'
+import { doesPolygonOverlapRect, type GroundPolygon } from '../collision/polygon'
+import { PLACE_STEP_TILES } from '../constants/world'
 import type { Vec2 } from '../iso/vector'
 import type { FenceRun } from '../player/PlayerDoc'
 import type { Cell } from '../wilds/growthGround'
@@ -63,7 +64,26 @@ export function fenceBlockers(runs: readonly FenceRun[] = []): GroundPolygon[] {
   return runs.filter((run) => !run.gate).map(fenceFootprint)
 }
 
-/** Whether a run would cut through one thing that stands on these cells: it has a cell on each side of the edge. */
+/** How far (tiles) past its line a run must meet something to cut it, so what ends on the line itself is not cut. */
+const CUT_TOLERANCE_TILES = 1e-3
+
+/**
+ * Whether a run would cut through something that takes this ground: it has ground right at the run's line on each side
+ * of it. Things stand flush against a fence on both its sides, as it has no thickness here.
+ */
+export function cutsThrough({ u, v, dir }: FenceRun, ground: readonly GroundPolygon[]): boolean {
+  const near = CUT_TOLERANCE_TILES
+  const far = PLACE_STEP_TILES
+  const isOnSide = (from: number, to: number) =>
+    ground.some((polygon) =>
+      dir === 'u'
+        ? doesPolygonOverlapRect(polygon, u + near, v + from, u + 1 - near, v + to)
+        : doesPolygonOverlapRect(polygon, u + from, v + near, u + to, v + 1 - near),
+    )
+  return isOnSide(-far, -near) && isOnSide(near, far)
+}
+
+/** Whether a run stands between two of these cells, which something that grows needs as one. */
 export function splitsCells(run: FenceRun, cells: readonly Cell[]): boolean {
   return cellsBesideFence(run).every((side) => cells.some((cell) => cell.u === side.u && cell.v === side.v))
 }

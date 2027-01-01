@@ -1,5 +1,5 @@
 import type { GameMap } from '../maps/GameMap'
-import type { SiteOccupant } from '../layout/placement'
+import type { SiteOccupant } from '../layout/placementFarm'
 import type { Biome } from '../account/biomes'
 import type { SpotId } from '../fishing/catalogue'
 import type { FieldOrigin } from '../farming/garden'
