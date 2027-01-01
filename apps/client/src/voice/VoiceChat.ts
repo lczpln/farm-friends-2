@@ -18,7 +18,7 @@ import {
   type VoiceSignal,
 } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { resumeOnInteraction } from '../audio/audioResume'
+import { resumeOnInteraction } from '../view/resumeOnInteraction'
 import type { MediaChannel } from '../audio/mediaUnlock'
 import { voiceGain } from '../audio/soundSettings'
 import { VOICE_ICE_SERVERS, VOICE_SIGNAL_EVERY_MS, VOICE_TRAVEL_MAX_MS } from '../constants/voice'

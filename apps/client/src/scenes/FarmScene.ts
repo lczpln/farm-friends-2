@@ -395,7 +395,6 @@ export class FarmScene extends MapScene implements FarmMap {
     const own: readonly (Pick<MapUi, 'owns'> | undefined)[] = [
       this.chip,
       visits?.thefts.chase,
-      yard?.danilo,
       hand.area,
       yard?.tour,
       ...gardens.gates,

@@ -1,9 +1,10 @@
 import { brejoTideAt, doorAt, MAP_ID, RIVER_SPOT, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { ORDER_VOICE, SOUND } from '../constants/audio'
+import { SOUND } from '../constants/audio'
 import { CHARACTER_CYCLE, type CharacterCycle } from '../constants/character'
 import { ACUPUNCTURE_SOUNDS } from '../constants/clinic'
 import { ROOM_LAYER } from '../constants/interiors'
+import { NPC_VOICES } from '../constants/npcs'
 import type { FarmSession } from '../farm/FarmSession'
 import type { ActionExtras } from '../interaction/ActionBubbles'
 import type { ChosenAction, Interactable } from '../interaction/Interactable'
@@ -17,7 +18,7 @@ import { landscape } from '../world/brejo/land'
 import type { WorldLighting } from '../world/WorldLighting'
 import type { LaidMap } from './base/layTiledMap'
 import { MapScene } from './base/MapScene'
-import type { MapUi, Over, PlaceName } from './base/mapTypes'
+import type { Over, PlaceName } from './base/mapTypes'
 import type { Seat } from './base/takeSeat'
 
 /** The dark round the room. */
@@ -76,7 +77,7 @@ export class ClinicScene extends MapScene {
   }
 
   protected override ownSounds(): readonly string[] {
-    return [ORDER_VOICE.wilso.id, SOUND.doorClose, SOUND.coin, ...ACUPUNCTURE_SOUNDS]
+    return [NPC_VOICES.wilso.id, SOUND.doorClose, SOUND.coin, ...ACUPUNCTURE_SOUNDS]
   }
 
   /** Indoors there is no music, only Wilso. */
@@ -87,27 +88,22 @@ export class ClinicScene extends MapScene {
     this.walker.snapCamera()
   }
 
-  protected override ownUi(): readonly MapUi[] {
-    return this.visit ? [this.visit] : []
-  }
-
   protected override waitsFor(loading: MapLoading): Promise<unknown> | undefined {
     return this.visit?.waitForLook(loading)
   }
 
-  protected override arrived({ room, look }: Seat): void {
+  protected override arrived({ room }: Seat): void {
     if (!this.store.doc.rescue) this.audio.play(SOUND.doorClose)
     this.visit?.arrive({
       room,
       player: this.player,
       walker: this.walker,
       remote: this.remote,
-      body: look.body,
+      speech: this.speech,
       audio: this.audio,
       store: this.store,
       hud: this.hud,
       reportPosition: () => this.tellPosition(),
-      bottom: () => this.voice.top,
     })
   }
 

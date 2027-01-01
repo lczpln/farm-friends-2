@@ -2,7 +2,7 @@ import type { Room } from '@colyseus/sdk'
 import {
   checkDeliverOrder,
   isOrderNpc,
-  ORDER_CUSTOMERS,
+  NPCS,
   ORDER_NPCS,
   nextOrdersAt,
   ORDER_LINES,
@@ -21,7 +21,8 @@ import {
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { DialogVoice, type SpeechPlay } from '../audio/dialogVoice'
-import { ORDER_VOICE, SOUND } from '../constants/audio'
+import { SOUND } from '../constants/audio'
+import { NPC_VOICES } from '../constants/npcs'
 import { ORDERS_CLOCK_MS, ORDERS_FEEL, ORDERS_LOOK, ORDERS_SOUND } from '../constants/orders'
 import { COIN_ICON, MONEY_FLIGHT, UI_DEPTH } from '../constants/ui'
 import { onRoomMessage } from '../net/onRoomMessage'
@@ -79,7 +80,7 @@ export class OrderBoard {
     this.flying = new FlyingIcons(scene, UI_DEPTH + ORDERS_LOOK.layer.flying)
     const portraits = new FriendPortraits(scene)
     // The heads are painted before the first look at the board, so none pops in on it.
-    for (const npc of ORDER_NPCS) void portraits.portraitOf(ORDER_CUSTOMERS[npc].look)
+    for (const npc of ORDER_NPCS) void portraits.portraitOf(NPCS[npc].look)
     this.paper = new OnFirstOpen(
       () =>
         new OrderPaper(scene, portraits, {
@@ -280,7 +281,7 @@ export class OrderBoard {
   /** By day the NPC says their line in their voice; by night they sleep, and it is a note they left, in silence. */
   private thank(ticket: OrderTicket | undefined, { npc }: VillageOrder, { line, note }: Delivery): void {
     if (!isOrderNpc(npc)) return
-    const voice = ORDER_VOICE[npc]
+    const voice = NPC_VOICES[npc]
     const play: SpeechPlay = (id, semitones, gain) => {
       const celebrating = this.parts.levelUp.shownLevel !== null
       if (!note && !celebrating) this.parts.audio.play(id, semitones, gain)

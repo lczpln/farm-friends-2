@@ -1,4 +1,4 @@
-import { DANILO_LOOK, VILLAGE_NPCS } from '@ff2/shared'
+import { NPC_IDS, NPCS } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { it, expect, vi } from 'vitest'
 import { LETTER_LOOK } from '../constants/mailbox'
@@ -16,7 +16,7 @@ it('keeps the exact mailbox framing and cache key, separate from the larger dial
   const letter = npcHeadKey('cedinho', headRadius)
   vi.mocked(bakedHead).mockImplementation(async (_scene, _look, cut) => cut.key)
   expect(await npcHead(scene, 'cedinho', headRadius, headFocusBelowHead)).toBe(letter)
-  expect(bakedHead).toHaveBeenLastCalledWith(scene, VILLAGE_NPCS.cedinho.look, {
+  expect(bakedHead).toHaveBeenLastCalledWith(scene, NPCS.cedinho.look, {
     key: letter,
     radius: headRadius,
     focusBelowHead: headFocusBelowHead,
@@ -26,13 +26,12 @@ it('keeps the exact mailbox framing and cache key, separate from the larger dial
   expect(await npcHead(scene, 'unknown', headRadius, headFocusBelowHead)).toBeUndefined()
 })
 
-it('uses the speaking character’s world outfit including Danilo’s cap and glasses', async () => {
-  for (const id of ['cedinho', 'cida', 'ana', 'lurdinha', 'patricia', 'danilo'] as const) {
+it('uses the speaking character’s world outfit, whoever they are', async () => {
+  for (const id of NPC_IDS) {
     await speechHead(scene, id)
-    const look = id === 'danilo' ? DANILO_LOOK : VILLAGE_NPCS[id].look
     expect(bakedHead).toHaveBeenLastCalledWith(
       scene,
-      look,
+      NPCS[id].look,
       expect.objectContaining({ key: expect.stringContaining(id) }),
     )
   }

@@ -5,7 +5,7 @@ import {
   TILE_HEIGHT,
   TILE_WIDTH,
   TOUR_STEP,
-  VILLAGE_NPCS,
+  NPC,
   tileToWorld,
   vec2,
   type EpochMs,
@@ -14,7 +14,6 @@ import {
 } from '@ff2/shared'
 import Phaser from 'phaser'
 import type { SpeechPlay } from '../audio/dialogVoice'
-import { VILLAGE_NPC_VOICE } from '../constants/audio'
 import { DEPTH } from '../constants/depth'
 import { TAP_OUTLINE } from '../constants/interaction'
 import { TOUR_FEEL, TOUR_HAND_DEPTH_UNDER_BUBBLES, TOUR_LINES, TOUR_SKIP_LABEL } from '../constants/tour'
@@ -24,7 +23,7 @@ import type { PlayerStore } from '../state/PlayerStore'
 import type { DialogBox } from '../ui/DialogBox'
 import { PaperButton } from '../ui/kit/PaperButton'
 import { PointingHand } from '../ui/PointingHand'
-import { openSpeechBox } from '../ui/speechBox'
+import { openNpcBox } from '../npcs/openNpcBox'
 import { paintDiamondTexture } from '../work/workMarkTextures'
 import { TourGlance, type TourGlanceParts } from './TourGlance'
 import { tourTarget, type TourTarget } from './tourTarget'
@@ -200,8 +199,7 @@ export class CedinhoTour {
     const { scene, play } = this.parts
     this.shownStep = step
     this.boxBottom = this.parts.hudBottomRowTop() - TOUR_FEEL.boxOverHud
-    const box = openSpeechBox(scene, VILLAGE_NPCS.cedinho.name, VILLAGE_NPC_VOICE.cedinho, play, this.boxBottom, true)
-    box.showSpeaker('cedinho')
+    const box = openNpcBox(scene, NPC.cedinho, play, this.boxBottom)
     box.say([line], () => this.closeLine())
     this.box = box
     this.lastBox = box

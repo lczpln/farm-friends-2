@@ -22,7 +22,7 @@ import {
   stallUnitPrice,
   villageStretchBiome,
   VILLAGE_NPC_IDS,
-  VILLAGE_NPCS,
+  NPCS,
   type TiledMap,
 } from '@ff2/shared'
 import { expect, type Page } from '@playwright/test'
@@ -128,7 +128,7 @@ async function openVillageByDay(page: Page, query?: string): Promise<string[]> {
   expect(await setClockOffset(page, offsetToBrazilHour(VILLAGE_HOUR))).toBe(200)
   const errors = await openVillage(page, query)
   const { spawns } = loadTiledMap(JSON.parse(readFileSync(VILLAGE_MAP_FILE, 'utf8')) as TiledMap)
-  const posts = VILLAGE_NPC_IDS.map((id) => ({ name: VILLAGE_NPCS[id].name, ...spawns.get(npcSpawn(id, 'posto'))! }))
+  const posts = VILLAGE_NPC_IDS.map((id) => ({ name: NPCS[id].name, ...spawns.get(npcSpawn(id, 'posto'))! }))
   await page.waitForFunction(
     ({ posts, within }) => {
       const npcs = window.__ff2world!.npcs()
@@ -514,7 +514,7 @@ test('dev: Tia Lurdinha tells her tale when asked and trades in silence', async 
   const { seedPrice } = CROPS.find((crop) => crop.id === 'rabanete')!
   const reis = (amount: number) => owner.waitForFunction((expected) => window.__ff2world!.reis() === expected, amount)
   const speaking = () => owner.evaluate(() => window.__ff2world!.npcLine())
-  await openVillageShop(owner, VILLAGE_NPCS.lurdinha.name, 'stall-sell')
+  await openVillageShop(owner, NPCS.lurdinha.name, 'stall-sell')
   expect(await owner.evaluate(() => window.__ff2world!.bagItem(0))).toBe('rabanete')
   // A sale starts at the whole stack.
   await pressShopAction(owner)
@@ -533,7 +533,7 @@ test('dev: Tia Lurdinha tells her tale when asked and trades in silence', async 
   expect(await speaking()).toBeNull()
   await owner.keyboard.press('Escape')
   await owner.waitForFunction(() => window.__ff2world!.bagActionOnPage() === null)
-  await tapNpc(owner, VILLAGE_NPCS.lurdinha.name, 'talk')
+  await tapNpc(owner, NPCS.lurdinha.name, 'talk')
   const spoken = await owner.waitForFunction(() => window.__ff2world!.npcLine())
   expect(await spoken.jsonValue()).toEqual({
     npc: 'lurdinha',

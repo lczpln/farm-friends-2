@@ -19,7 +19,7 @@ import {
   MINUTE_MS,
   tileToWorld,
   vec2,
-  VILLAGE_NPCS,
+  NPC,
   workLeft,
   type Build,
   type BuildHelp,
@@ -35,10 +35,10 @@ import { DEPTH } from '../constants/depth'
 import { HUD_SCENE } from '../constants/entryArt'
 import { HUD_FONT_KEY } from '../constants/entry'
 import { houseScaffoldFrame, scaffoldFoot, SCAFFOLD } from '../constants/carpentry'
-import { CHARACTER_CYCLE } from '../constants/character'
 import { repairScaffold } from './repairFinish'
-import { Builder, type BuilderParts } from './Builder'
-import { RemoteFigure } from '../net/RemoteFarmers'
+import { Builder, WITH_HIS_HAMMER, type BuilderParts } from './Builder'
+import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
+import { NpcFigure } from '../npcs/NpcFigure'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { FramedProgressBar } from '../ui/kit/FramedProgressBar'
 import { PaperTag } from '../ui/PaperTag'
@@ -71,7 +71,7 @@ interface SiteParts extends BuilderParts {
 }
 
 /** A repair is its own work site until a placed scaffold replaces it. All visitors follow the room's clock and job. */
-export class WorkSite {
+export class WorkSite implements NameNeighbour {
   private pieces: readonly SitePiece[] = []
   private builder?: Builder
   private located(job: Build) {
@@ -140,7 +140,7 @@ export class WorkSite {
 
   private encoded: string | undefined
   private job: Build | null = null
-  private tio: RemoteFigure | undefined
+  private tio: NpcFigure | undefined
   private bar: FramedProgressBar | undefined
   private site: Vec2 | undefined
   private inYard = true
@@ -227,22 +227,17 @@ export class WorkSite {
     this.builder = undefined
   }
 
+  /** The players' names keep off Tio Cedinho's face while he works. */
+  appendToNames(around: NameSurroundings): void {
+    const tio = this.builder ? this.builder.figure : this.tio
+    tio?.appendToNames(around)
+  }
+
   private showTio(open: boolean, site: Vec2, now: number): void {
     if (open && !this.tio) {
-      const { name, look } = VILLAGE_NPCS.cedinho
-      this.tio = new RemoteFigure(
-        this.parts.scene,
-        {
-          name,
-          look: JSON.stringify({ ...look, wearing: [...look.wearing, { item: 'mao-martelo' }] }),
-          x: site.x - SITE.offset,
-          y: site.y + SITE.offset,
-          facing: 'right',
-        },
-        now,
-        CHARACTER_CYCLE.hammer,
-      )
-      this.tio.draw(now, false)
+      const stance = { x: site.x - SITE.offset, y: site.y + SITE.offset, facing: 'right', moving: false }
+      this.tio = new NpcFigure(this.parts.scene, NPC.cedinho, stance, { ...WITH_HIS_HAMMER, now })
+      this.tio.put(stance, now)
     } else if (!open && this.tio) {
       this.tio.destroy()
       this.tio = undefined

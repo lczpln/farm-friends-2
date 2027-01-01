@@ -1,4 +1,4 @@
-import { BIOMES } from '@ff2/shared'
+import { BIOMES, VILLAGE_NPC_IDS } from '@ff2/shared'
 import {
   BOARDED_MOUTH_SOUND,
   CART_SOUND,
@@ -7,11 +7,10 @@ import {
   NPC_VOICE,
   SOUND,
   SPEECH_SOUNDS,
-  VILLAGE_NPC_VOICE,
   VILLAGE_SOUNDS,
 } from '../constants/audio'
 import { CHEST } from '../constants/chest'
-import { DANILO_VOICE } from '../constants/danilo'
+import { NPC_VOICES } from '../constants/npcs'
 import { DECOR_SOUND } from '../constants/decorationMotion'
 import { RESTORATION } from '../constants/donation'
 import { TRAIL_UI_SOUNDS } from '../constants/trail'
@@ -72,7 +71,7 @@ export function farmSoundIds(biome: string): string[] {
 }
 
 export function villageSoundIds(): string[] {
-  const voices = [...new Set(Object.values(VILLAGE_NPC_VOICE).map((voice) => voice.id))]
+  const voices = [...new Set(VILLAGE_NPC_IDS.map((npc) => NPC_VOICES[npc].id))]
   return [
     ...VILLAGE_OWN_SOUNDS,
     RESTORATION.bell,
@@ -97,6 +96,6 @@ export function sceneSoundIds(): string[] {
     ...WeatherSounds.soundIds(),
     // These play sites exist even though the farm does not currently queue their audio in Phaser.
     ...Object.values(CHEST.sounds),
-    DANILO_VOICE.id,
+    NPC_VOICES.danilo.id,
   ]
 }

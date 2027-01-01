@@ -1,6 +1,7 @@
 import {
   BIOME_TEXT,
   FARM_NAME_MAX_LENGTH,
+  NPCS,
   validateFarmName,
   type Biome,
   type CharacterLook,
@@ -12,7 +13,7 @@ import { accountGateway } from '../../account/gateway'
 import { GameAudio } from '../../audio/GameAudio'
 import { playSetupMusic } from '../../audio/setupMusic'
 import { DialogVoice } from '../../audio/dialogVoice'
-import { NPC_VOICE, SOUND, VILLAGE_NPC_VOICE } from '../../constants/audio'
+import { NPC_VOICE, SOUND } from '../../constants/audio'
 import { playButtonSounds } from '../../ui/kit/buttonSounds'
 import { CHARACTER_CYCLE, DEFAULT_LOOK, TALK_DOLL_CYCLES } from '../../constants/character'
 import {
@@ -32,7 +33,7 @@ import {
   UNCLE_LINES,
 } from '../../constants/entry'
 import { ENTRY_SCENE } from '../../constants/entryArt'
-import { UNCLE_LOOK } from '../../constants/npcs'
+import { NPC_VOICES } from '../../constants/npcs'
 import { SCENE_KEY } from '../../constants/scenes'
 import { LABEL_FONT_KEY } from '../../constants/ui'
 import { Paperdoll } from '../../entities/Paperdoll'
@@ -157,7 +158,7 @@ export class FarmCreationScene extends Phaser.Scene {
       doll.play(CHARACTER_CYCLE.idle, facing)
       return { doll, facing }
     }
-    const uncle = place(UNCLE_LOOK, LAYOUT.uncleFoot, UNCLE_FACING)
+    const uncle = place(NPCS.cedinho.look, LAYOUT.uncleFoot, UNCLE_FACING)
     const player = place(this.look, LAYOUT.playerFoot, PLAYER_FACING)
     this.gestures = new TalkGestures(this, uncle, player, ENTRY_DEPTH.widgets)
   }
@@ -167,8 +168,8 @@ export class FarmCreationScene extends Phaser.Scene {
       this,
       this.scale.width / 2,
       this.scale.height - LAYOUT.dialogFromBottom,
-      ENTRY_TEXT.uncleName,
-      new DialogVoice(VILLAGE_NPC_VOICE.cedinho, (id, semitones, gain) => this.audio.play(id, semitones, gain)),
+      NPCS.cedinho.name,
+      new DialogVoice(NPC_VOICES.cedinho, (id, semitones, gain) => this.audio.play(id, semitones, gain)),
     )
     box.container.setDepth(ENTRY_DEPTH.overlay)
     box.showSpeaker('cedinho')

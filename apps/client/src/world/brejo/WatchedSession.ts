@@ -46,9 +46,9 @@ export class WatchedSession {
     const { needlesAfterMs, wakesAfterMs, wakeMs } = SHOW.watched
     this.endsAt = scene.time.now + wakesAfterMs + wakeMs
     let at: number = needlesAfterMs
-    this.after(at, () => doctor.loopWork(CHARACTER_CYCLE.harvest))
+    this.after(at, () => doctor.treat(true))
     for (const ms of SHOW.needleAfterMs) this.after((at += ms), () => needles.stick(() => undefined))
-    this.after(at + SHOW.needleRestMs, () => doctor.endWork())
+    this.after(at + SHOW.needleRestMs, () => doctor.treat(false))
     this.after(wakesAfterMs, () => {
       needles.remove()
       this.patient?.swing(CHARACTER_CYCLE.wake, SHOW.bed.at, wakeMs)
@@ -66,7 +66,7 @@ export class WatchedSession {
     for (const timer of this.timers) timer.remove()
     this.timers = []
     this.needles?.remove()
-    this.parts.doctor.endWork()
+    this.parts.doctor.treat(false)
   }
 
   /** Over, or left halfway: he goes back to his place. */

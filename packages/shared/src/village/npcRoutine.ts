@@ -1,5 +1,5 @@
 import { brazilClock } from '../time/brazilTime'
-import { VILLAGE_CLOSE_MINUTE, VILLAGE_NPCS, VILLAGE_OPEN_MINUTE, type VillageNpcId } from './villageNpcs'
+import { VILLAGE_CLOSE_MINUTE, VILLAGE_DAYS, VILLAGE_OPEN_MINUTE, type VillageNpcId } from './villageNpcs'
 
 /** Where an NPC means to be: inside their home (night), at their post, or out on their daily walk. */
 export type NpcPlan = 'inside' | 'post' | 'stroll'
@@ -21,5 +21,5 @@ export function isVillageOpen(minuteOfDay: number): boolean {
  */
 export function npcPlanAt(npc: VillageNpcId, minuteOfDay: number): NpcPlan {
   if (!isVillageOpen(minuteOfDay)) return 'inside'
-  return minuteOfDay === VILLAGE_NPCS[npc].strollMinute ? 'stroll' : 'post'
+  return minuteOfDay === VILLAGE_DAYS[npc].strollMinute ? 'stroll' : 'post'
 }

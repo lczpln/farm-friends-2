@@ -1,12 +1,5 @@
 import { readFileSync } from 'node:fs'
-import {
-  CHARACTER_BODIES,
-  CHARACTER_TONES,
-  STARTER_WEAR,
-  VILLAGE_NPCS,
-  variantOf,
-  type CharacterLook,
-} from '@ff2/shared'
+import { CHARACTER_BODIES, CHARACTER_TONES, STARTER_WEAR, NPCS, variantOf, type CharacterLook } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { layerKeys, layersInfoKey, type CharacterLayersInfo } from './characterLook'
 import { splitCharacterSheets, type AssetPack } from './characterPack'
@@ -99,5 +92,5 @@ describe('the exported pack', () => {
     }
   })
 
-  it.each(Object.values(VILLAGE_NPCS))('has all that $name wears', ({ look }) => expectSheetsOf(look))
+  it.each(Object.values(NPCS))('has all that $name wears', ({ look }) => expectSheetsOf(look))
 })

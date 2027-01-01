@@ -1,4 +1,5 @@
-import { AUDIO_NEEDS_RESUME_STATES, RESUME_GESTURES } from '../constants/resume'
+import { AUDIO_NEEDS_RESUME_STATES } from '../constants/resume'
+import { resumeOnInteraction } from '../view/resumeOnInteraction'
 
 /** The Web Audio context members this module touches. */
 export interface ResumableContext {
@@ -19,14 +20,6 @@ export function keepAudioRunning(context: ResumableContext, doc: Document = docu
   }
   resumeOnInteraction(resume, doc)
   context.addEventListener('statechange', () => {
-    if (doc.visibilityState === 'visible') resume()
-  })
-}
-
-/** The gesture that lets the game play audio can also unblock an incoming voice. */
-export function resumeOnInteraction(resume: () => void, doc: Document = document): void {
-  for (const gesture of RESUME_GESTURES) doc.addEventListener(gesture, resume, { capture: true, passive: true })
-  doc.addEventListener('visibilitychange', () => {
     if (doc.visibilityState === 'visible') resume()
   })
 }

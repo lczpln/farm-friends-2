@@ -109,7 +109,7 @@ export class RemoteFigure {
   /** Off while a player arrives: a name never floats over empty ground. */
   showsName = true
   private headAboveFoot: number
-  private readonly look: CharacterLook
+  private look: CharacterLook
   private readonly world = vec2()
   /** Where the figure is drawn standing (tiles). */
   private readonly tile = vec2()
@@ -128,7 +128,7 @@ export class RemoteFigure {
   /** They were drawn on the move. */
   private rodeOn = false
   /** The room's latest word. */
-  private view: FigureView
+  view: Readonly<FigureView>
 
   constructor(
     scene: Phaser.Scene,
@@ -189,6 +189,12 @@ export class RemoteFigure {
     const rodeTo = this.ride?.take({ ...view, riding: view.riding ?? '' }, now)
     if (rodeTo) this.track.take(now, rodeTo, facing)
     else if (!this.ride?.isChanging) this.track.take(now, view, facing)
+  }
+
+  /** Has them there at once: someone this screen moves by itself, not the room. */
+  put(view: FigureView, now: number): void {
+    this.view = view
+    this.track.startFrom(now, view, isFacing(view.facing) ? view.facing : this.facing)
   }
 
   /** Moves their horse on, and the leap to or off it; returns where that has them stand (tiles) meanwhile. */
@@ -307,13 +313,21 @@ export class RemoteFigure {
   strike() {
     this.doll.playOnce(CHARACTER_CYCLE.hammer, this.facing)
   }
-  work(active: boolean) {
-    this.pose = active ? CHARACTER_CYCLE.hammer : undefined
+  /** What they are at, over and over, until told otherwise. */
+  work(cycle: CharacterCycle | undefined) {
+    this.pose = cycle
   }
-  lantern(view: FigureView) {
-    const look = parseLook(view.look)
-    this.headAboveFoot = headAboveFootOfLook(look)
-    this.doll.setLook(look)
+
+  /** Changes what they wear or hold (a look as the room tells it). */
+  dress(look: string) {
+    this.look = parseLook(look)
+    this.view = { ...this.view, look }
+    this.headAboveFoot = headAboveFootOfLook(this.look)
+    this.doll.setLook(this.outfitOf(this.look, this.tools))
+  }
+
+  dressAgain(): void {
+    this.doll.setLook(this.outfitOf(this.look, this.tools))
   }
 
   destroy(): void {

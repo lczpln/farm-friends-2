@@ -9,7 +9,7 @@ import {
   DEED,
   NPC_TALK_REACH_TILES,
   vec2,
-  WILSO,
+  NPC_LINES,
   type Treated,
   type Vec2,
   type WilsoSaid,
@@ -20,21 +20,20 @@ import { ACUPUNCTURE_TEXT, DOCTOR_TARGET } from '../../constants/clinic'
 import { ACTION, BUBBLE_ARC_RADIUS } from '../../constants/interaction'
 import { TRAVEL_ANSWER_TIMEOUT_MS } from '../../constants/net'
 import { NPC_TALK_STAND_TILES } from '../../constants/village'
-import type { Player } from '../../entities/Player'
 import type { ActionExtras } from '../../interaction/ActionBubbles'
 import type { ChosenAction, Interactable } from '../../interaction/Interactable'
 import { onRoomMessage } from '../../net/onRoomMessage'
 import { sendIfOpen } from '../../net/sendIfOpen'
 import type { ScreenPoint } from '../../ui/kit/FlyingIcons'
-import { npcLine } from '../../village/npcLine'
 import { AcupunctureShow } from './AcupunctureShow'
 import type { ClinicHost } from './ClinicVisit'
 import { DoctorRound } from './DoctorRound'
 import { WatchedSession } from './WatchedSession'
+import type { Wilso } from './Wilso'
 
-export interface DoctorCareParts extends Omit<ClinicHost, 'bottom'> {
+export interface DoctorCareParts extends Omit<ClinicHost, 'speech'> {
   scene: Phaser.Scene
-  doctor: Player
+  doctor: Wilso
   doctorOnScreen: () => ScreenPoint
   toScreen: (world: ScreenPoint) => ScreenPoint
   say: (line: string) => Promise<void>
@@ -50,7 +49,7 @@ export class DoctorCare {
 
   constructor(private readonly parts: DoctorCareParts) {
     const { room, remote } = parts
-    this.round = new DoctorRound(parts.doctor)
+    this.round = new DoctorRound(parts.doctor.body)
     this.show = new AcupunctureShow(parts, this.round)
     this.watched = new WatchedSession(parts, this.round)
     onRoomMessage<WilsoSaid>(room, BREJO_MSG.said, ({ line }) => this.says(line))
@@ -72,7 +71,7 @@ export class DoctorCare {
   }
   /** Going round the stretcher, or with whoever lies on it: he has no eyes for anybody else. */
   get isWithPatient(): boolean {
-    return this.round.isWithPatient || this.parts.doctor.isWalkingPath
+    return this.round.isWithPatient || this.parts.doctor.body.isOnTheWay
   }
   /** The farmer lies where nobody can walk: the server must not hear of it. */
   get isLyingDown(): boolean {
@@ -178,8 +177,8 @@ export class DoctorCare {
   }
 
   private says(line: number): void {
-    const text = WILSO.lines[line]
-    if (text && !this.isBusy) void this.parts.say(npcLine(text, this.parts.body))
+    const text = NPC_LINES.wilso[line]
+    if (text && !this.isBusy) void this.parts.say(text)
   }
 
   private async treated({ charge, refusal, doc }: Treated): Promise<void> {
