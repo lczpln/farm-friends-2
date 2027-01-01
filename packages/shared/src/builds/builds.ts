@@ -101,6 +101,13 @@ function applyBuild(doc: PlayerDoc, what: BuildWhat): void {
   }
 }
 
+/** Waits for the owner to see it: a building that grew again before that is seen once, at the size it stands. */
+function deliver(doc: PlayerDoc, build: Build): void {
+  const { place } = build
+  const isOutgrown = (earlier: Build) => !!place && earlier.place?.x === place.x && earlier.place.y === place.y
+  doc.buildDeliveries = [...(doc.buildDeliveries ?? []).filter((earlier) => !isOutgrown(earlier)), build]
+}
+
 /**
  * Finishes every build whose time has come: applies its effect once and takes it off the list. "Done" comes from the
  * timestamps, never from a timer. Returns what finished, for the celebration.
@@ -115,7 +122,7 @@ export function settleBuilds(doc: PlayerDoc, now: EpochMs): Build[] {
       hasFarmRepairSite(build.what) ||
       (build.place && typeof build.what === 'string' && Object.hasOwn(PLACED_BUILDS, build.what))
     )
-      (doc.buildDeliveries ??= []).push(build)
+      deliver(doc, build)
   }
   return done
 }

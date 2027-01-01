@@ -808,6 +808,7 @@ it was drawn by the same artist as that house.
   behind it with the flash (`revealOf`), then the seal (`farm/WorkFinish`, the one show of a finished work). He says one line at a time, over his own
   head (`speak`). Already at work on the next job, he is not in that show, as he can't be in two places (Lucas 2027-01-01): it plays by itself, only the
   helpers are thanked, and both jobs have their scaffold up until it (`WorkSite.sites`).
+  A building whose next size is already ordered stands finished for the show, then `NextScaffold`: dust hides all of it as the scaffold goes up.
 - Machines that turn one thing into another (#955, Lucas 2027-01-01: one base): a line in shared `PROCESSORS` (`constants/processors.ts`: hours, what
   goes in, what comes out) and its `PROCESSOR_LOOK` (client `constants/processors.ts`), with `commands/processing.ts` the one rule (`porNaMaquina`,
   `pegarDaMaquina`, `PlacedPiece.batch`) and client `farm/Processors` the one show. One unit at a time, the stars of what went in, day and night, the

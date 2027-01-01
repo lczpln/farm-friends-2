@@ -17,6 +17,7 @@ import { EFFECT } from '../../constants/effects'
 import { fixtureNamed } from '../../scenes/base/fixture'
 import { TagNote } from '../../ui/kit/TagNote'
 import { playGateSwing } from '../GateArrival'
+import { dustCover, DUST_SCALE } from '../dustCover'
 import { HouseWork } from '../HouseWork'
 import { Monjolo } from '../Monjolo'
 import { Nursery } from '../Nursery'
@@ -29,6 +30,9 @@ import type { FarmMap } from './FarmMap'
 import type { FarmSections } from './FarmSections'
 import { farmEntrance, gateDoorOf, visitorStart } from './farmGate'
 import { repairsOf } from './farmView'
+
+/** Over the building's door, which hangs on its front. */
+const DUST_OVER_BUILDING = 1
 
 /** What Tio Cedinho mends and builds on the farm: his site while he is at it, and the machines that then work. */
 export class FarmWorks {
@@ -142,6 +146,7 @@ export class FarmWorks {
       closeBubbles: () => bubbles.close(),
       lastBlow: (job) => this.strikeLastBlow(job),
       reveal: (job) => this.reveal(job),
+      blowOver: (job) => this.blowOver(job),
       visitor: !session.canWork,
       playerId: store.doc.id,
       now: () => store.now(),
@@ -170,7 +175,35 @@ export class FarmWorks {
     audio.play(SOUND.fenceKnock)
     effects.shake(2, 140)
     const clouds = isHouseRenovation(what) ? this.house.dust : [place!]
-    for (const { x, y } of clouds) effects.playAtPoint(EFFECT.constructionDust, x, y, 2)
+    for (const { x, y } of clouds) effects.playAtPoint(EFFECT.constructionDust, x, y, DUST_SCALE)
+  }
+
+  /** His first blow at a building that stands and is to grow: no flash covers the change, so dust hides all of it. */
+  private blowOver({ place }: Build): void {
+    const { scene } = this
+    const { audio, effects } = scene
+    audio.play(SOUND.fenceKnock)
+    effects.shake(2, 140)
+    const image = scene.pieceImages[this.indexOfBuilding(place!)]
+    if (!image) return
+    const { left, top, width, height } = image.getBounds()
+    for (const { x, y, flipX } of dustCover({ left, top, width, height }))
+      effects.burst(
+        EFFECT.constructionDust,
+        { x, y },
+        {
+          depth: image.depth + DUST_OVER_BUILDING,
+          fromFrame: 0,
+          flipX,
+          scale: DUST_SCALE,
+        },
+      )
+  }
+
+  private indexOfBuilding(at: Vec2): number {
+    return this.scene.map.pieces.findIndex(
+      ({ piece, position }) => position.x === at.x && position.y === at.y && isBuildingFrame(piece),
+    )
   }
 
   /** What he built shows behind the dust of his last blow, with a flash. */
@@ -180,9 +213,7 @@ export class FarmWorks {
     const at = place!
     const isHouse = isHouseRenovation(what)
     const look = revealOf(what)
-    const index = map.pieces.findIndex(({ piece, position }) =>
-      isHouse ? piece === FARM_PIECE.house : position.x === at.x && position.y === at.y && isBuildingFrame(piece),
-    )
+    const index = isHouse ? map.pieces.findIndex(({ piece }) => piece === FARM_PIECE.house) : this.indexOfBuilding(at)
     const camera = scene.cameras.main
     audio.play(SOUND.buildDone)
     camera.flashEffect.alpha = look.flash

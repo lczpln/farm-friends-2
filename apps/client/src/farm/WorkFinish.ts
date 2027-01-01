@@ -20,7 +20,7 @@ export interface WorkFinishParts {
 }
 
 /** When the last blow lands, from the start of the show. */
-const LAST_BLOW_MS = 680
+export const LAST_BLOW_MS = 680
 /** When a repair's helpers are thanked, once its first words were read. */
 const THANKS_MS = 3280
 const SHOW_MS = 3800
@@ -107,8 +107,13 @@ export class WorkFinish {
     const { scene } = this.parts
     scene.input.off('pointerdown', this.hurry, this)
     scene.cameras.main.zoomTo(this.zoom, ZOOM_MS.out, 'Sine.easeInOut', true)
+    this.dropSeal()
+  }
+
+  dropSeal(): void {
     this.seal?.destroy()
     this.repairSeal?.destroy()
+    this.seal = this.repairSeal = undefined
   }
 
   private hurry(): void {

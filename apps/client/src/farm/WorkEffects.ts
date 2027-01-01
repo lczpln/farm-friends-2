@@ -61,12 +61,12 @@ export class WorkEffects {
    * Plays the effect in the air, its ground point at `at` (world px), drawn at `depth` and from a later frame of its
    * strip when it must be open at once, mirrored if it flies the other way.
    */
-  burst(effect: EffectArt, at: Vec2, look: { depth: number; fromFrame: number; flipX: boolean }): void {
+  burst(effect: EffectArt, at: Vec2, look: { depth: number; fromFrame: number; flipX: boolean; scale?: number }): void {
     const sprite = this.take(effect)
     if (!sprite) return
     turn(sprite, effect, look.flipX)
       .setPosition(Math.round(at.x), Math.round(at.y))
-      .setScale(1)
+      .setScale(look.scale ?? 1)
       .setDepth(look.depth)
       .setVisible(true)
       .play({ key: effect.key, repeat: 0, startFrame: look.fromFrame })
@@ -245,7 +245,7 @@ export class WorkEffects {
       if (effect !== EFFECT.splash || pool.length >= 36 || !pool.every((sprite) => sprite.visible)) return pool
       this.next.set(effect.key, pool.length)
     }
-    for (let i = 0; i < EFFECT_POOL; i++) {
+    for (let i = 0; i < (effect.pool ?? EFFECT_POOL); i++) {
       const sprite = this.scene.add
         .sprite(0, 0, effect.key)
         .setOrigin(effect.origin[0], effect.origin[1])

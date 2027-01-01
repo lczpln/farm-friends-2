@@ -78,6 +78,7 @@ function comeHome(deliveries: Build[], live: Build | null) {
     npcNames: () => ({}),
     closeBubbles: vi.fn(),
     lastBlow: vi.fn(),
+    blowOver: vi.fn(),
     reveal: vi.fn(() => deliveries.shift()),
     say: vi.fn(),
   }
@@ -121,15 +122,21 @@ it('leaves the show to Tio Cedinho when he has nothing else to do, the next fini
 
 it('stands finished for the whole show when its next size is already ordered, then dust covers the new scaffold', () => {
   const bigger = { ...BENCH, what: BUILD_ID.coop8, place: COOP.place }
-  const { site, parts } = comeHome([COOP], bigger)
+  const { site, parts, walker } = comeHome([COOP], bigger)
   site.update(16, true)
   site.update(700, true)
   expect(site.revealed).toEqual(COOP)
   expect(builders[0]!.wait).toHaveBeenLastCalledWith(true)
   site.update(SHOW_MS, true)
-  expect(parts.lastBlow).toHaveBeenLastCalledWith(bigger)
+  site.update(250, true)
+  // He swung, and the dust of the blow hides the coop before the scaffold takes its place.
+  expect(builders[0]!.wait).toHaveBeenLastCalledWith(false)
+  expect(parts.blowOver).toHaveBeenCalledExactlyOnceWith(bigger)
   expect(site.revealed).toEqual(COOP)
   site.update(300, true)
   expect(site.revealed).toBeUndefined()
-  expect(builders[0]!.wait).toHaveBeenLastCalledWith(false)
+  expect(walker.recentre).not.toHaveBeenCalled()
+  site.update(400, true)
+  expect(walker.recentre).toHaveBeenCalledOnce()
+  expect(site.busy).toBe(false)
 })

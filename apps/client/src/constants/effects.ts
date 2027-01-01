@@ -13,13 +13,16 @@ export interface EffectArt {
   origin: readonly [number, number]
   /** Gives light of its own: drawn over the hour's light, so the night never dims it. */
   glows?: true
+  /** How many play at once, where `EFFECT_POOL` is too few. */
+  pool?: number
 }
 const effect = (id: string, canvas: [number, number], ground: [number, number]): EffectArt => ({
   key: `efeito_${id}`,
   origin: [ground[0] / canvas[0], ground[1] / canvas[1]],
 })
 export const EFFECT = {
-  constructionDust: effect('poeira-obra', [52, 42], [26, 34]),
+  /** Enough to hide the biggest barn that can still grow. */
+  constructionDust: { ...effect('poeira-obra', [52, 42], [26, 34]), pool: 20 },
   sparkle: effect('brilho', [61, 55], [30, 50]),
   dust: effect('poeira', [64, 40], [32, 30]),
   splash: effect('respingo', [48, 28], [24, 20]),

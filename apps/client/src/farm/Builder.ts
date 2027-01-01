@@ -16,7 +16,8 @@ import { DEPTH } from '../constants/depth'
 import { NpcFigure, type NpcNameContext } from '../npcs/NpcFigure'
 import { PaperTag } from '../ui/PaperTag'
 import { DaniloLantern, type CarryLights } from './DaniloLantern'
-import { WorkFinish, type WorkFinishParts } from './WorkFinish'
+import { HAMMER_IMPACT_MS } from './NextScaffold'
+import { LAST_BLOW_MS, WorkFinish, type WorkFinishParts } from './WorkFinish'
 
 export interface BuilderParts extends WorkFinishParts {
   gate: Vec2
@@ -56,8 +57,8 @@ type Phase = 'arrive' | 'work' | 'show' | 'leave' | 'fade' | 'gone'
 
 /** How long his greeting stays over his head as he sets to work. */
 const GREETING_MS = 2100
-/** When he swings for the last blow, from the start of the show: the atelier impact is 245 ms into the swing. */
-const LAST_SWING_MS = 435
+/** When he swings for the last blow, from the start of the show. */
+const LAST_SWING_MS = LAST_BLOW_MS - HAMMER_IMPACT_MS
 
 /** Tio Cedinho at work, on the site or beside a repair. */
 export const WITH_HIS_HAMMER = { holding: ['mao-martelo'], pose: CHARACTER_CYCLE.hammer }

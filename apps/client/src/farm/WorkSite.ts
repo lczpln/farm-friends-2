@@ -37,6 +37,7 @@ import { HUD_FONT_KEY } from '../constants/entry'
 import { houseScaffoldFrame, scaffoldFoot, SCAFFOLD } from '../constants/carpentry'
 import { repairScaffold } from './repairFinish'
 import { Builder, WITH_HIS_HAMMER, type BuilderParts } from './Builder'
+import { NextScaffold } from './NextScaffold'
 import { WorkFinish } from './WorkFinish'
 import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
 import { NpcFigure, type NpcNameContext } from '../npcs/NpcFigure'
@@ -56,8 +57,6 @@ export const SITE = {
   padY: atDensity(3),
 }
 const THANKS = 'Valeu!'
-/** How long the dust takes to cover a building before the scaffold of its next size takes its place. */
-const SCAFFOLD_DUST_MS = 220
 type SitePiece = { repair: RepairId; piece: { id: number; position: Vec2 }; image: Phaser.GameObjects.Image }
 const isSamePlace = (a: Build | null | undefined, b: Build | null | undefined) =>
   !!a?.place && a.place.x === b?.place?.x && a.place.y === b.place.y
@@ -66,6 +65,8 @@ interface SiteParts extends BuilderParts {
   ready: () => boolean
   /** The finished works the owner has not seen yet, oldest first. */
   deliveries: () => readonly Build[]
+  /** Tio's first blow at a building that stands: its dust hides all of it. */
+  blowOver: (job: Build) => void
 
   scene: Phaser.Scene
   room: Room
@@ -99,7 +100,7 @@ export class WorkSite implements NameNeighbour {
    * stays until the hammer hits, even if the room has already sent the new level.
    */
   get sites(): Build[] {
-    const held = this.revealed ? undefined : this.show?.job
+    const held = this.show?.isRevealed ? undefined : this.show?.job
     const unseen = [...this.parts.deliveries(), this.job].filter((job) => job?.startedAt !== this.seen)
     const jobs = [held, this.builder?.scaffold, this.waiting, ...unseen].filter((job) => !!job)
     return jobs.filter(({ startedAt }, i) => jobs.findIndex((job) => job.startedAt === startedAt) === i)
@@ -107,7 +108,7 @@ export class WorkSite implements NameNeighbour {
 
   /** The finished work on show, just revealed: it may already be under the next one's scaffold, as a coop that grows. */
   get revealed(): Build | undefined {
-    return this.show?.isRevealed ? this.show.job : undefined
+    return this.show?.isRevealed && !this.next?.isUp ? this.show.job : undefined
   }
 
   get repairsInProgress() {
@@ -116,8 +117,8 @@ export class WorkSite implements NameNeighbour {
 
   /** The show of a finished work with no Tio in it, as he is already at work on another one (Lucas 2027-01-01). */
   private show?: WorkFinish
-  /** How long the dust still has to thicken before the next scaffold shows behind it. */
-  private dustLeft?: number
+  /** Its next size's scaffold going up over it, at the end of that show. */
+  private next?: NextScaffold
   private waiting?: Build
   private seen?: number
   private lastJob?: number
@@ -181,28 +182,21 @@ export class WorkSite implements NameNeighbour {
     this.builder.finish(job)
   }
 
-  /** The next size's scaffold goes up over the work just seen: behind the dust of his first blow, as the work came. */
-  private isScaffoldDue(ms: number): boolean {
-    if (this.dustLeft === undefined) {
-      this.dustLeft = SCAFFOLD_DUST_MS
-      this.parts.lastBlow(this.job!)
-      return false
-    }
-    this.dustLeft -= ms
-    return this.dustLeft <= 0
-  }
-
   private playShow(ms: number): void {
     if (!this.show) return
     this.show.update(ms)
-    const isGrowing = isSamePlace(this.revealed, this.job)
-    this.builder?.wait(isGrowing)
+    const isGrowing = this.show.isRevealed && isSamePlace(this.show.job, this.job)
+    this.builder?.wait(isGrowing && !this.show.isOver)
     if (!this.show.isOver) return
-    if (isGrowing && !this.isScaffoldDue(ms)) return
-    this.dustLeft = undefined
-    this.builder?.wait(false)
+    if (isGrowing) {
+      if (this.next) this.next.update(ms)
+      else this.next = new NextScaffold(() => this.parts.blowOver(this.job!))
+      if (this.next.isUp) this.show.dropSeal()
+      if (!this.next.isSeen) return
+    }
     this.show.close()
     this.show = undefined
+    this.next = undefined
     this.parts.walker().recentre()
   }
 
