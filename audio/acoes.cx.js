@@ -352,6 +352,25 @@ sfx("prensa", { norm: -12 },
   noise({ color: "brown", dur: 0.49, env: [0.06, 0.19, 0.65, 0.05], filter: { type: "bp", from: 740, to: 310, q: 1.6 }, vol: 0.75, seed: 840 }),
   at(0.46, caixaOca(161, { vol: 0.22 })), at(0.51, toc(310, { vol: 0.4, seed: 841 })))
 
+// Mayonnaise machine (#955): two light crank turns with small gear ticks, the beater tinkling on the enamel bowl while
+// the egg thickens (the swish sinks and slows), and one soft tap on the rim.
+const esmalte = (freq, o = {}) => [
+  tone({ wave: "sine", freq, dur: 0.006, env: [0.0015, o.ring ?? 0.07, 0, 0.05], vol: o.vol ?? 0.3, pan: o.pan ?? 0 }),
+  tone({ wave: "sine", freq: freq * 1.52, dur: 0.005, env: [0.0015, (o.ring ?? 0.07) * 0.55, 0, 0.03], vol: (o.vol ?? 0.3) * 0.4, pan: o.pan ?? 0 }),
+]
+const voltaBatedor = (freq, seed) => [
+  rangido(freq, freq * 1.3, 0.13, { cutoff: 1500, vol: 0.13 }),
+  [0, 0.044, 0.088, 0.132, 0.176, 0.22].map((t, i) => at(t, toc(freq * (i % 2 ? 5.2 : 4.4), { vol: 0.2 - i * 0.012, seed: seed + i }))),
+  [0.03, 0.1, 0.165, 0.235].map((t, i) => at(t, esmalte([1480, 1710, 1540, 1650][i], { vol: 0.24 - i * 0.02, pan: i % 2 ? 0.15 : -0.15 }))),
+]
+const batida = (t, from, to, vol, seed) => at(t,
+  noise({ color: "pink", dur: 0.075, env: [0.03, 0.05, 0.4, 0.05], filter: { type: "bp", from, to, q: 1.3 }, vol, seed }))
+sfx("maioneseira", { norm: -12 },
+  voltaBatedor(238, 2810), at(0.3, voltaBatedor(262, 2820)),
+  [0, 0.09, 0.18, 0.28, 0.385, 0.495].map((t, i) => batida(t, 2400 - i * 190, 1200 - i * 80, 1.35 + i * 0.12, 2830 + i)),
+  at(0.32, bolha(330, { up: 1.25, vol: 0.18 })), at(0.51, bolha(285, { up: 1.2, vol: 0.2 })),
+  at(0.66, esmalte(1245, { ring: 0.4, vol: 0.28 }), toc(560, { vol: 0.14, seed: 2840 })))
+
 // Dawn irrigation: a hollow bamboo rush, then two drops as the flow subsides.
 sfx("bica_agua", { norm: -17 },
   noise({ color: "pink", dur: 1.19, env: [0.09, 0.5, 0.75, 0.24], filter: { type: "bp", from: 770, to: 1400, q: 0.85 }, vol: 0.6, seed: 2791 }),
