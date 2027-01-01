@@ -869,6 +869,16 @@ it was drawn by the same artist as that house.
   Buildings Tio puts up (coop, barn) are lit by `farm/BuildingLights`, once finished: never while the scaffold stands.
   A house's light (`HOUSE_LIGHTS`) keeps off the pieces in front of it (`WorldLighting.coverWith`): a window's glow shrinks to clear them, and what is behind one is out.
   Debug builds: `?hora=21:30` shows that hour's light; `__ff2world.lighting()` reads it.
+- Graphics levels (Lucas 2027-01-01: "baixo, médio, alto e ultra", internal, by themselves): how much is drawn is one line a level in `GRAPHICS_LOOK`
+  (client `constants/graphics.ts`), and whatever can be drawn lighter or fuller reads `graphics.look` (`graphics/Graphics`) as it draws, never a rule or a
+  device check of its own. Looks only: nothing a player must see to play may depend on it. What weighs on a phone is the size of the canvas
+  (`canvasFit`), so that goes first: at normal zoom medium and low draw at the art's own size, which looks the same; from away every level has a canvas px to each art px,
+  or eyes and outlines melt (critic). `GraphicsJudge` picks the level from the frames alone (`GRAPHICS_RULES`): under 24 fps it goes down at once, between
+  24 and 45 it tries the lighter one once the player is free, and it goes up only as a map opens. What a level leaves out fades, never pops. Kept on the device, no setting for
+  the player. Dev builds: `?grafico=low|medium|high|ultra`; scripted builds stay on high.
+- Draw only what shows (2027-01-01): a picture as large as the screen costs a weak phone as much as the ground does. One that is mostly empty is drawn by the parts
+  with something in them: `FilledBlocks` says which, `drawFilled` draws them (shadows, vignette, water). Nothing waits idle on the display list (`RainDrops` makes
+  a drop as it rains), and `tools/pack-lit-pieces.ts` trims the empty rims of the `_sombra` frames.
 - Moon (Lucas 2026-12-26: "luminosidade variada a noite"): the real moon of the date, worked out, never stored (shared `time/moon.ts`:
   `moonAt`, eight `MOON_PHASES`, lit on the left while it waxes, as seen from Brazil). A night key of `DAYLIGHT_KEYS` goes from
   `DARK_NIGHT` to `MOONLIT_NIGHT` (`moonlit`) by `moonlightOf(lit, cover)`: clouds and rain hide the moon under every phase
@@ -982,7 +992,7 @@ it was drawn by the same artist as that house.
   (balance, amount and coin at once), income as the first one lands. It shows on the server's yes, even if the sheet closed meanwhile. Never a floating text of its own.
 - A tap on the Nível medal drops the menu (`ui/menu/GameMenu`, Lucas 2026-12-11) from it: the player's card (name,
   farm, Nível, XP), then a row each for Amigos, Ferramentas, Álbum de pesca, Wiki and Configurações: the sound (speaker on/off, Música/Ambiente/Efeitos/Voz volumes in 5 segments), the voice chat and "Sair da conta". Both sheets share
-  `ui/kit/WoodSheet`. Sound settings (`state/SoundPrefs`, `audio/soundSettings`) are the one thing kept in the browser
+  `ui/kit/WoodSheet`. Sound settings (`state/SoundPrefs`, `audio/soundSettings`) are the one choice of the player's kept in the browser
   (localStorage, Lucas 2026-12-11); GameAudio.busVolume applies them, also to loops already playing.
 - Garden growing (`farm/GardenGate` + `farm/GardenFence`, `GARDEN_GATE`): once paid, the view glides to the side that grows, the
   sign leads and the boards follow in one wave, the corner closes with the last landing (flash + title centred on the screen),

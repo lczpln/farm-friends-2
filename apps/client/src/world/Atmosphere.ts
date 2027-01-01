@@ -1,8 +1,11 @@
 import { TILE_WIDTH } from '@ff2/shared'
 import Phaser from 'phaser'
 import { ATMOSPHERE_TEXTURE, CLOUD_SHADOW, VIGNETTE } from '../constants/atmosphere'
+import { GRAPHICS_FADE_MS } from '../constants/graphics'
 import { LIGHT_MAP_DEPTH } from '../constants/lighting'
-import { cloudAt, cloudPuffs, driftAt, vignetteAt } from './atmosphereShapes'
+import { graphics } from '../graphics/Graphics'
+import { cloudAt, cloudPuffs, driftAt, vignetteAt, vignetteParts } from './atmosphereShapes'
+import { drawFilled } from './filledPicture'
 import { shapeTexture } from './glowTexture'
 import { viewOf, WHOLE_MAP_MAX } from './viewWindow'
 import type { WorldBounds } from './worldBounds'
@@ -40,6 +43,8 @@ interface Cloud {
  */
 export class Atmosphere {
   private readonly vignette: Phaser.GameObjects.Image
+  /** The parts of the screen the vignette reaches. */
+  private darkened: WorldBounds[] = []
   /** What the clouds drift across: the whole map, or on a long one a stretch that repeats all along it. */
   private readonly bounds: WorldBounds
   private readonly repeats: { x: boolean; y: boolean }
@@ -47,6 +52,9 @@ export class Atmosphere {
   /** How far the clouds have drifted (world px), moved each frame by the wind (setSky). */
   private readonly travel = { x: 0, y: 0 }
   private lastMs: number | undefined
+  /** How far the edges and the clouds' shadows are in (0..1): they fade as the device's graphics level changes. */
+  private edges = 1
+  private shade = 1
   /** The weather's say (#304): drift velocity (world px/s), share of the clouds shown and their opacity scale. */
   private readonly sky = {
     velocityX: CLOUD_SHADOW.velocity.x as number,
@@ -74,6 +82,7 @@ export class Atmosphere {
       .setDepth(LIGHT_MAP_DEPTH - UNDER_LIGHT_MAP)
       .setBlendMode(Phaser.BlendModes.MULTIPLY)
       .setTint(VIGNETTE.colour)
+    drawFilled(this.vignette, () => this.darkened)
     const count = cloudCount(this.bounds)
     for (let n = 0; n < count; n++) this.clouds.push(this.addCloud(n))
     const onResize = () => this.vignette.setTexture(this.drawVignette())
@@ -94,12 +103,15 @@ export class Atmosphere {
 
   /** Once a frame: `night` is how far the night lights are up (0 by day, 1 at full night). */
   update(night: number, indoors = false): void {
-    this.vignette.setAlpha(VIGNETTE.dayStrength + (VIGNETTE.nightStrength - VIGNETTE.dayStrength) * night)
     const day = 1 - night
     const ms = this.scene.time.now
     const seconds = this.lastMs === undefined ? 0 : (ms - this.lastMs) / MS_PER_SECOND
     const fade = this.lastMs === undefined ? 1 : seconds / CLOUD_SHADOW.fadeS
+    this.fadeByLevel(this.lastMs === undefined ? Infinity : ms - this.lastMs)
     this.lastMs = ms
+    this.vignette
+      .setVisible(this.edges > 0)
+      .setAlpha((VIGNETTE.dayStrength + (VIGNETTE.nightStrength - VIGNETTE.dayStrength) * night) * this.edges)
     this.travel.x += this.sky.velocityX * seconds
     this.travel.y += this.sky.velocityY * seconds
     const shownCount = Math.round(this.clouds.length * this.sky.shown)
@@ -107,10 +119,10 @@ export class Atmosphere {
     const view = viewOf(this.scene.cameras.main)
     for (const [n, cloud] of this.clouds.entries()) {
       cloud.shown = Phaser.Math.Clamp(cloud.shown + (n < shownCount ? fade : -fade), 0, 1)
-      const visible = !indoors && day > 0 && cloud.shown > 0
+      const visible = this.shade > 0 && !indoors && day > 0 && cloud.shown > 0
       cloud.sprite
         .setVisible(visible)
-        .setAlpha(Math.min(1, CLOUD_SHADOW.alpha * day * this.sky.alphaScale) * cloud.shown)
+        .setAlpha(Math.min(1, CLOUD_SHADOW.alpha * day * this.sky.alphaScale) * cloud.shown * this.shade)
       if (!visible) continue
       // Whole pixels, so the shadow's dither never shimmers as it slides.
       const spanX = width + cloud.sprite.width * 2
@@ -125,6 +137,13 @@ export class Atmosphere {
     }
   }
 
+  private fadeByLevel(ms: number): void {
+    const { hasVignette, hasCloudShadows } = graphics.look
+    const step = ms / GRAPHICS_FADE_MS
+    this.edges = Phaser.Math.Clamp(this.edges + (hasVignette ? step : -step), 0, 1)
+    this.shade = Phaser.Math.Clamp(this.shade + (hasCloudShadows ? step : -step), 0, 1)
+  }
+
   /** A shadow lies on the ground only: the part above `shadowTop` (a screen scene's sky) is cut off. */
   private cutAboveGround(cloud: Cloud): void {
     const { sprite } = cloud
@@ -136,6 +155,7 @@ export class Atmosphere {
 
   private drawVignette(): string {
     const { width, height } = this.scene.scale
+    this.darkened = vignetteParts(width, height, VIGNETTE.clearShare, VIGNETTE.block)
     return shapeTexture(this.scene, ATMOSPHERE_TEXTURE.vignette, width, height, (px, py) =>
       vignetteAt(px, py, width, height, VIGNETTE.clearShare, VIGNETTE.bands),
     )

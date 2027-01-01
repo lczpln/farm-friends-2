@@ -51,3 +51,12 @@ export function overlaps(one: WorldBounds, other: WorldBounds): boolean {
     other.y < one.y + one.height
   )
 }
+
+/** What two areas share; undefined when they are apart. */
+export function sharedArea(one: WorldBounds, other: WorldBounds): WorldBounds | undefined {
+  const x = Math.max(one.x, other.x)
+  const y = Math.max(one.y, other.y)
+  const width = Math.min(one.x + one.width, other.x + other.width) - x
+  const height = Math.min(one.y + one.height, other.y + other.height) - y
+  return width > 0 && height > 0 ? { x, y, width, height } : undefined
+}

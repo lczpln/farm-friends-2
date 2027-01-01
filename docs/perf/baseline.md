@@ -305,3 +305,30 @@ frames, and a paused frame is the same to the pixel with everything drawn. The v
 margin does not have to outrun a drag.
 
 `pnpm perf` builds with `VITE_E2E`, which draws at 1x: its numbers are not those of the real 2x render.
+
+## Graphics levels (2027-01-01)
+
+Cloud container, software WebGL (no GPU), 360x740 css px, the real render (not `VITE_E2E`), the loop stepped by hand and
+the GPU drained after each frame. Mean frame in ms over 24 frames; about 5 % is noise. Software WebGL exaggerates what
+each px costs, so read the shares, never the fps. Not yet measured on a real phone.
+
+A phone of 1080 px across (3 screen px to an art px), normal zoom:
+
+| place | before | low | medium | high | ultra |
+|---|---|---|---|---|---|
+| canvas width | 720 | 360 | 360 | 540 | 1080 |
+| farm, noon | 67 | 17 | 19 | 35 | 113 |
+| farm by the river, stormy night | 98 | 23 | 30 | 55 | 197 |
+| village, noon | 56 | 13 | 16 | 28 | 91 |
+| village, stormy night | 86 | 19 | 26 | 46 | 174 |
+
+"Before" was 2x on every phone. High looks the same at 1.5x there, as the screen shows each px as 2x2 whole ones
+instead of stretching 2 px over 3. On a phone of 720 px high keeps its 2x: 55 at noon on the farm, before 66. From away
+(zoom 0.67) low draws 1.5x: 29 on the farm at noon, 41 there and 35 in the village on a stormy night. The size of the art gave
+17 and 23 on the farm, but blurred the eyes. Going from one size to the other took no longer than any other frame, and no wiped
+canvas was ever shown.
+
+What weighed for nothing, on every level: the vignette drew its clear middle (18 to 20 % of a clear day's frame at 2x), the
+ground shadows drew the ground without one (16 to 18 %; 30 % of a farm's view has a shadow, 60 % of the village's), and 520
+raindrops waited on the display list under a dry sky. The same picture, to within 1/255 on 15 px of a million. The empty
+rims of the shadow frames took 44 MB of texture memory (225 to 181 MB for the pieces' pages).

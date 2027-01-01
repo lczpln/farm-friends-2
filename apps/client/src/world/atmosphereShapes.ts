@@ -1,11 +1,21 @@
 import { LIGHT_DITHER_SHARE } from '../constants/lighting'
 import { bandedShare } from './banding'
+import { FilledBlocks, type BlockSize } from './filledBlocks'
+import type { WorldBounds } from './worldBounds'
 
 /**
  * The pure shapes of the air (beauty pass step 3): how dark the vignette is at a screen pixel, how thick a cloud's
  * shadow is at a pixel of its texture, and where a drifting cloud is after some seconds. Kept free of Phaser so tests
  * can read them.
  */
+
+/** How far past the clear middle of a `width` x `height` view screen pixel (x, y) is: 0 in it, 1 in the corner. */
+function pastClear(x: number, y: number, width: number, height: number, clearShare: number): number {
+  const nx = (x + 0.5 - width / 2) / (width / 2)
+  const ny = (y + 0.5 - height / 2) / (height / 2)
+  const toCorner = Math.hypot(nx, ny) / Math.SQRT2
+  return Math.max(0, (toCorner - clearShare) / (1 - clearShare))
+}
 
 /** The vignette's pull (0..1) at screen pixel (x, y) of a `width` x `height` view. */
 export function vignetteAt(
@@ -16,11 +26,25 @@ export function vignetteAt(
   clearShare: number,
   bands: number,
 ): number {
-  const nx = (x + 0.5 - width / 2) / (width / 2)
-  const ny = (y + 0.5 - height / 2) / (height / 2)
-  const toCorner = Math.hypot(nx, ny) / Math.SQRT2
-  const past = Math.max(0, (toCorner - clearShare) / (1 - clearShare))
+  const past = pastClear(x, y, width, height, clearShare)
   return bandedShare(Math.min(1, past) ** 1.5, x, y, bands, LIGHT_DITHER_SHARE)
+}
+
+/** The parts of a `width` x `height` view the vignette reaches: its clear middle is most of the screen. */
+export function vignetteParts(width: number, height: number, clearShare: number, block: BlockSize): WorldBounds[] {
+  const view = { x: 0, y: 0, width, height }
+  const filled = new FilledBlocks(view, block)
+  for (let y = 0; y < height; y += block.height)
+    for (let x = 0; x < width; x += block.width) {
+      // The clear middle is an oval: it holds a block when it holds its four corners.
+      const right = Math.min(width, x + block.width) - 1
+      const bottom = Math.min(height, y + block.height) - 1
+      const isReached = [x, right].some((cx) =>
+        [y, bottom].some((cy) => pastClear(cx, cy, width, height, clearShare) > 0),
+      )
+      if (isReached) filled.fill(x, y, 1, 1)
+    }
+  return filled.within(view)
 }
 
 /** One puff of a cloud's shadow: an ellipse on the ground, from the texture's middle (px). */

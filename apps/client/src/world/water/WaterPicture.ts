@@ -8,10 +8,12 @@ import {
   WATER_RINGS,
   type WaterKind,
 } from '../../constants/water'
-import { holds, viewOf } from '../viewWindow'
+import { graphics } from '../../graphics/Graphics'
+import type { FilledBlocks } from '../filledBlocks'
+import { holds, sharedArea, viewOf } from '../viewWindow'
 import { MirroredPeople } from './MirroredPeople'
 import type { Area } from './mirrorPieces'
-import { pictureWindow, sharedArea, waterInView } from './pictureWindow'
+import { pictureWindow, waterInView } from './pictureWindow'
 import type { MirroredLamp } from './WaterLamps'
 import type { AfloatLitter } from './WaterLitter'
 import { waterLookAt, type WaterSky } from './waterLook'
@@ -19,7 +21,7 @@ import type { WaterMap } from './waterMap'
 import { NOISE_SIDE, waterNoise } from './waterNoise'
 import type { WaterFloat, WaterRing } from './waterRings'
 import { waterFragment, WATER_TEXTURE_UNITS } from './waterShader'
-import { WaterStrips } from './waterStrips'
+import { waterStripsOf } from './waterStrips'
 
 const START_PX = 64
 /** Far from every px of the world. */
@@ -55,7 +57,7 @@ export class WaterPicture {
   private readonly target: Phaser.Renderer.WebGL.DrawingContext
   /** One a strip of water: the land between the banks is neither painted nor shown. */
   private readonly images: Phaser.GameObjects.Image[] = []
-  private readonly strips: WaterStrips
+  private readonly strips: FilledBlocks
   private readonly mapTexture: Phaser.Renderer.WebGL.Wrappers.WebGLTextureWrapper
   /** The part of the world painted last. */
   private painted: Area = NOTHING
@@ -87,7 +89,7 @@ export class WaterPicture {
     const noise = bytes(keys.noise, waterNoise(), NOISE_SIDE, NOISE_SIDE)
     this.mapTexture = map.wrapper
     this.people = new MirroredPeople(scene, keys.people, water)
-    this.strips = new WaterStrips(water)
+    this.strips = waterStripsOf(water)
     // Never on the scene's list: it paints when told to.
     this.shader = new Phaser.GameObjects.Shader(
       scene,
@@ -132,9 +134,10 @@ export class WaterPicture {
     const view = viewOf(this.scene.cameras.main, LIGHT_SHAKE_PAD)
     const wet = waterInView(view, this.water)
     if (!wet) return this.hide()
-    const steps = this.sinceStepMs >= WATER_PICTURE.stepMs && this.framesSincePaint >= WATER_PICTURE.framesApart
+    const stepMs = WATER_PICTURE.stepMs / graphics.look.pace
+    const steps = this.sinceStepMs >= stepMs && this.framesSincePaint >= WATER_PICTURE.framesApart
     if (!steps && holds(this.painted, wet)) return
-    if (steps) this.sinceStepMs %= WATER_PICTURE.stepMs
+    if (steps) this.sinceStepMs %= stepMs
     this.framesSincePaint = 0
     this.paint(pictureWindow(view, this.water), waterInView(view, this.water, WATER_PICTURE.marginPx)!, sceneNow())
   }

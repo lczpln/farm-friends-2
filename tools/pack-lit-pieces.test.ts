@@ -56,3 +56,47 @@ it('keeps colour, normals and pivots aligned when a second page is needed', () =
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+it('takes the empty rims off the ground shadows only, and leaves each where it was drawn', () => {
+  const root = mkdtempSync(join(tmpdir(), 'lit-shadows-'))
+  try {
+    mkdirSync(join(root, 'phaser'))
+    const file = {
+      type: 'atlas',
+      key: 'pecas_luz',
+      atlasURL: 'phaser/pecas.json',
+      textureURL: 'phaser/c.png',
+      normalMap: 'phaser/n.png',
+    }
+    writeFileSync(join(root, 'phaser/pack.json'), JSON.stringify({ atelier: { files: [file] } }))
+    const item = (x: number) => ({
+      frame: { x, y: 0, w: 6, h: 5 },
+      trimmed: false,
+      spriteSourceSize: { x: 0, y: 0, w: 6, h: 5 },
+      sourceSize: { w: 6, h: 5 },
+      pivot: { x: 0.5, y: 0.8 },
+    })
+    const frames = { arvore: item(0), arvore_sombra: item(6) }
+    writeFileSync(join(root, 'phaser/pecas.json'), JSON.stringify({ frames }))
+    // The same 2x1 px in the tree and in its shadow: two across from the left, three down.
+    const source = new PNG({ width: 12, height: 5, fill: true })
+    for (const x of [2, 3, 8, 9]) source.data.fill(200, (3 * 12 + x) * 4, (3 * 12 + x + 1) * 4)
+    for (const name of ['c', 'n']) writeFileSync(join(root, `phaser/${name}.png`), PNG.sync.write(source))
+    packLitPieces(root, 32)
+    const { textures } = JSON.parse(readFileSync(join(root, 'phaser/pecas_luz.json'), 'utf8'))
+    const packed = Object.fromEntries(textures[0].frames.map((frame: { filename: string }) => [frame.filename, frame]))
+    expect(packed.arvore).toEqual({ ...frames.arvore, filename: 'arvore', frame: { x: 2, y: 2, w: 6, h: 5 } })
+    const { frame, spriteSourceSize, trimmed, sourceSize, pivot } = packed.arvore_sombra
+    expect({ spriteSourceSize, trimmed, sourceSize, pivot }).toEqual({
+      spriteSourceSize: { x: 2, y: 3, w: 2, h: 1 },
+      trimmed: true,
+      sourceSize: frames.arvore.sourceSize,
+      pivot: frames.arvore.pivot,
+    })
+    expect(frame).toMatchObject({ w: 2, h: 1 })
+    const image = PNG.sync.read(readFileSync(join(root, 'phaser/c.png')))
+    expect(image.data[(frame.y * image.width + frame.x) * 4 + 3]).toBe(200)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

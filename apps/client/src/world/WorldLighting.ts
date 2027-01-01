@@ -26,6 +26,7 @@ import {
 } from '../constants/lighting'
 import { ATMOSPHERE_TEXTURE, BLOOM_LOOK, type BloomKind } from '../constants/atmosphere'
 import { CLOUD_LIGHT, MOON_COVER_CURVE, STORM_LIGHT } from '../constants/weather'
+import { graphics } from '../graphics/Graphics'
 import type { AmbientHour } from './AmbientLife'
 import { Atmosphere } from './Atmosphere'
 import {
@@ -409,18 +410,24 @@ export class WorldLighting {
     const camera = this.scene.cameras.main
     // Flames step on a slow beat; between steps (and with no flame on screen) the map is redrawn only when the
     // light or the view changed.
-    const flickerStep = Math.floor(this.scene.time.now / FLICKER_STEP_MS)
+    const flickerStep = this.flickerStep()
     const flickers = lights > 0 && this.flameDrawn && flickerStep !== this.lastFlickerStep
     const fill = stormyColour(lightMapColour(clouded, glow), lightMapColour(STORM_LIGHT.colour), storm)
     if (!this.changed(fill, lights, camera) && !flickers) return
     this.lastFlickerStep = flickerStep
-    this.redraw(fill, lights, camera, flickerStep * FLICKER_STEP_MS)
+    this.redraw(fill, lights, camera, flickerStep)
+  }
+
+  /** When the flames last took a step (scene ms). */
+  private flickerStep(): number {
+    const stepMs = FLICKER_STEP_MS / graphics.look.pace
+    return Math.floor(this.scene.time.now / stepMs) * stepMs
   }
 
   /** Halos on lit glass and flames, as strong as the night's lights (and a flame's flicker) at each frame. */
   private updateBloom(lights: number): void {
     // Step with the light map's flames, so a halo and its pool waver together.
-    const timeMs = Math.floor(this.scene.time.now / FLICKER_STEP_MS) * FLICKER_STEP_MS
+    const timeMs = this.flickerStep()
     this.updateHalos(this.lights, lights, timeMs)
     this.updateHalos(this.carried, lights, timeMs)
   }

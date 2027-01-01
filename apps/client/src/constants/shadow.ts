@@ -1,4 +1,7 @@
 import { atDensity } from '@ff2/shared'
+/** The blocks the ground shadows are drawn by (px): only those with a shadow in them. */
+export const SHADOW_BLOCK = { width: 64, height: 32 } as const
+
 /** Ground shadows: atelier's pack.json suggests this alpha for its flat `_sombra` masks. */
 export const SHADOW_ALPHA = 0.35
 export const SHADOW_COLOUR = 0x2b1b0c

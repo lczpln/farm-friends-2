@@ -1,6 +1,14 @@
 import type Phaser from 'phaser'
 import { DEPTH } from '../constants/depth'
-import { SHADOW_ALPHA, SUN_SHADOW_REGISTRY_KEY, SUN_SHADOW_STEP_MINUTES, type SunShadowKey } from '../constants/shadow'
+import {
+  SHADOW_ALPHA,
+  SHADOW_BLOCK,
+  SUN_SHADOW_REGISTRY_KEY,
+  SUN_SHADOW_STEP_MINUTES,
+  type SunShadowKey,
+} from '../constants/shadow'
+import { FilledBlocks } from './filledBlocks'
+import { drawFilled } from './filledPicture'
 import { layShadow, type ShadowStamp } from './pieceShadow'
 import { NO_SKY, skyShadowShare, sunShadowAt, type ShadowSky } from './sunShadow'
 import { TippingShadow } from './TippingShadow'
@@ -16,10 +24,13 @@ const SHADOW_REACH_PX = 512
  * turning a little with the hour (SUN_SHADOW_KEYS). Each shadow keeps touching its piece (shadowSweep: the drawn mask
  * stays put and a longer shadow is swept out of it, never scaled about the foot, which opened a gap at the base).
  * A bake every SUN_SHADOW_STEP_MINUTES, never per frame. A long map's texture covers only the ground round the view
- * and is baked again when the view leaves it.
+ * and is baked again when the view leaves it. Only its parts with a shadow in them are drawn: it is as wide as the
+ * map, and mostly empty.
  */
 export class GroundShadows {
   private readonly texture: Phaser.GameObjects.RenderTexture
+  /** Where the texture has shadows (px of it). */
+  private filled: FilledBlocks
   private readonly stamps: ShadowStamp[] = []
   private bakedStep = Number.NaN
   /** The sun the shadows were last baked under. */
@@ -40,6 +51,8 @@ export class GroundShadows {
       .setOrigin(0, 0)
       .setAlpha(SHADOW_ALPHA)
       .setDepth(DEPTH.shadows)
+    this.filled = this.emptyBlocks()
+    drawFilled(this.texture, () => this.filledInView())
   }
 
   add(stamp: ShadowStamp): void {
@@ -101,8 +114,20 @@ export class GroundShadows {
     this.bounds = viewOf(camera, VIEW_MARGIN_PX)
     if (width !== this.bounds.width || height !== this.bounds.height)
       this.texture.resize(this.bounds.width, this.bounds.height)
+    this.filled = this.emptyBlocks()
     this.texture.setPosition(this.bounds.x, this.bounds.y)
     this.bakedStep = Number.NaN
+  }
+
+  private emptyBlocks(): FilledBlocks {
+    const { width, height } = this.bounds
+    return new FilledBlocks({ x: 0, y: 0, width, height }, SHADOW_BLOCK)
+  }
+
+  /** The parts of the texture in view with shadows in them. */
+  private filledInView(): WorldBounds[] {
+    const view = viewOf(this.scene.cameras.main)
+    return this.filled.within({ ...view, x: view.x - this.bounds.x, y: view.y - this.bounds.y })
   }
 
   private isNear(stamp: ShadowStamp): boolean {
@@ -117,9 +142,10 @@ export class GroundShadows {
 
   private bake(sun: SunShadowKey): void {
     this.texture.clear()
+    this.filled.clear()
     for (const stamp of this.stamps) {
       if (this.long && !this.isNear(stamp)) continue
-      layShadow(this.texture, this.bounds.x, this.bounds.y, stamp, sun)
+      layShadow(this.texture, this.bounds.x, this.bounds.y, stamp, sun, this.filled)
     }
     this.texture.render()
   }

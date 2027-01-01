@@ -2,6 +2,7 @@ import Phaser from 'phaser'
 import { AMBIENT_TEXTURE, FIREFLIES } from '../constants/ambient'
 import { FOLIAGE_PIECES, OCCLUDER_MIN_HEIGHT_PX } from '../constants/render'
 import { LIGHT_MAP_DEPTH, NIGHT_EFFECT_OVER_MAP } from '../constants/lighting'
+import { graphics } from '../graphics/Graphics'
 import { between } from './ambientRandom'
 import { fireflyGlow, fireflyOffset } from './ambientShapes'
 import { paintFireflyTextures } from './fireflyTextures'
@@ -66,9 +67,11 @@ export class Fireflies {
     const night = lights >= FIREFLIES.fromLights ? lights * this.clearAir : 0
     const ms = this.scene.time.now
     const step = deltaMs / FIREFLIES.shelterMs
+    // No more than the bushes' own on a strong device: critic, three or four to a bush.
+    const outShare = this.outShare * Math.min(1, graphics.look.air)
     for (let i = 0; i < this.flies.length; i++) {
       const fly = this.flies[i]!
-      fly.out = Math.max(0, Math.min(1, fly.out + (fly.phase < this.outShare ? step : -step)))
+      fly.out = Math.max(0, Math.min(1, fly.out + (fly.phase < outShare ? step : -step)))
       const shown = night > 0 && fly.out > 0
       fly.heart.setVisible(shown)
       fly.halo.setVisible(shown)

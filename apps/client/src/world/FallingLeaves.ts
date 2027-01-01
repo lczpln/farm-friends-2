@@ -2,6 +2,8 @@ import type Phaser from 'phaser'
 import { FALLING_LEAVES, LEAF_TREES, SHAKEN_LEAVES } from '../constants/ambient'
 import { EFFECT } from '../constants/effects'
 import { addStripAnimation, LOOP_FOREVER } from '../entities/asepriteSheet'
+import { FULLEST_AIR } from '../constants/graphics'
+import { graphics } from '../graphics/Graphics'
 import { between } from './ambientRandom'
 import { leafPath } from './ambientShapes'
 import { pieceNameOf } from './pieceName'
@@ -46,7 +48,7 @@ export class FallingLeaves {
     if (!tumble) return
     this.tumbleFrames = tumble.frames
     this.greenFrames = addStripAnimation(scene, EFFECT.leafGreen.key, LOOP_FOREVER)?.frames ?? 1
-    for (let n = 0; n < FALLING_LEAVES.pool + SHAKEN_LEAVES.pool; n++) {
+    for (let n = 0; n < FALLING_LEAVES.pool * FULLEST_AIR + SHAKEN_LEAVES.pool; n++) {
       const sprite = scene.add
         .sprite(0, 0, EFFECT.leafTumble.key)
         .setOrigin(...EFFECT.leafTumble.origin)
@@ -95,7 +97,7 @@ export class FallingLeaves {
   }
 
   private schedule(): void {
-    this.scene.time.delayedCall(between(FALLING_LEAVES.everyMs) / this.wind, () => {
+    this.scene.time.delayedCall(between(FALLING_LEAVES.everyMs) / (this.wind * graphics.look.air), () => {
       this.drop()
       this.schedule()
     })
@@ -111,7 +113,7 @@ export class FallingLeaves {
     const inView = this.trees.filter((tree) => view.contains(tree.x, tree.y - tree.displayHeight / 2))
     const falling = this.leaves.filter(({ sprite }) => sprite.visible).length
     const leaf = this.leaves.find(({ sprite }) => !sprite.visible)
-    if (inView.length === 0 || !leaf || falling >= FALLING_LEAVES.pool) return
+    if (inView.length === 0 || !leaf || falling >= FALLING_LEAVES.pool * graphics.look.air) return
     const tree = inView[Math.floor(Math.random() * inView.length)]!
     const height = between(FALLING_LEAVES.crownHeight) * tree.displayHeight
     this.letGo(leaf, tree, height, FALLING_LEAVES.crownSpread, between(FALLING_LEAVES.fall), FALLING_LEAVES)
