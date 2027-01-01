@@ -157,13 +157,25 @@ export class WaterPicture {
       if (!strip) return
       const x = strip.x - window.x
       const y = strip.y - window.y
-      // Overlap by one pixel to hide seams. Paint it too, or it can still hold water from the previous view.
+      // Overlap by one pixel to hide seams.
       const width = Math.min(strip.width + 1, window.width - x)
-      this.target.setScissorBox(x, y, width, strip.height)
-      this.shader.renderImmediate()
+      this.paintAround({ x, y, width, height: strip.height }, window)
       image.setPosition(window.x, window.y)
       image.setCrop(x, y, width, strip.height)
     })
+  }
+
+  /**
+   * Paints a strip and a px more all round it. Where a strip's edge falls on the middle of a screen px, the GPU may
+   * read the px just past it, which would still hold water of an earlier view: a blue line over the grass.
+   */
+  private paintAround({ x, y, width, height }: Area, { width: across, height: down }: Area): void {
+    const left = Math.max(0, x - 1)
+    const top = Math.max(0, y - 1)
+    const right = Math.min(across, x + width + 1)
+    const bottom = Math.min(down, y + height + 1)
+    this.target.setScissorBox(left, top, right - left, bottom - top)
+    this.shader.renderImmediate()
   }
 
   private hide(): void {
