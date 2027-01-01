@@ -19,9 +19,32 @@ const STEPS: readonly (readonly [number, number])[] = [
 /**
  * Every collision cell a walker of `halfSize` can reach from `from` (tiles), with findPath's steps (8 ways, no corner
  * cutting): 1 in the returned mask (index `row * columns + column`). Empty when `from` itself is blocked.
+ *
+ * Looks only at the 4 straight steps: a diagonal that cuts no corner leads nowhere they don't. The whole farm is gone
+ * over each time a piece in hand is tried in another place, so this has to fit in a frame of a weak phone.
  */
 export function reachableCells(grid: CollisionGrid, from: Vec2, halfSize = FOOTPRINT_HALF_SIZE_TILES): Uint8Array {
-  return flood(grid, [[grid.cellOf(from.x), grid.cellOf(from.y)]], halfSize).reached
+  const { columns, rows } = grid
+  const reached = new Uint8Array(columns * rows)
+  const queue = new Int32Array(columns * rows)
+  let queued = 0
+  const reach = (column: number, row: number): void => {
+    if (column < 0 || row < 0 || column >= columns || row >= rows) return
+    const id = row * columns + column
+    if (reached[id] || grid.isSquareBlocked(grid.cellCentre(column), grid.cellCentre(row), halfSize)) return
+    reached[id] = 1
+    queue[queued++] = id
+  }
+  reach(grid.cellOf(from.x), grid.cellOf(from.y))
+  for (let head = 0; head < queued; head++) {
+    const column = queue[head]! % columns
+    const row = Math.floor(queue[head]! / columns)
+    reach(column + 1, row)
+    reach(column - 1, row)
+    reach(column, row + 1)
+    reach(column, row - 1)
+  }
+  return reached
 }
 
 /**
@@ -38,27 +61,13 @@ export function nearestWalkable(
   const column = grid.cellOf(from.x)
   const row = grid.cellOf(from.y)
   const starts = [[0, 0] as const, ...STEPS].map(([dColumn, dRow]) => [column + dColumn, row + dRow] as const)
-  const { found } = flood(grid, starts, halfSize, (at) => {
-    if (Math.max(Math.abs(at.x - from.x), Math.abs(at.y - from.y)) > reach) return 'beyond'
-    return suits(at) ? 'found' : 'on'
-  })
-  return found
-}
-
-/** Spreads from the cells of `starts` that fit, nearest first; `look` may stop it at a cell, or keep it from going past. */
-function flood(
-  grid: CollisionGrid,
-  starts: readonly (readonly [column: number, row: number])[],
-  halfSize: number,
-  look?: (at: Vec2) => 'on' | 'beyond' | 'found',
-): { reached: Uint8Array; found?: Vec2 } {
   const reached = new Uint8Array(grid.columns * grid.rows)
-  const fits = (column: number, row: number): boolean =>
-    !grid.isSquareBlocked(grid.cellCentre(column), grid.cellCentre(row), halfSize)
+  const fits = (c: number, r: number): boolean =>
+    !grid.isSquareBlocked(grid.cellCentre(c), grid.cellCentre(r), halfSize)
   const queue: number[] = []
-  for (const [column, row] of starts) {
-    if (!fits(column, row)) continue
-    const id = row * grid.columns + column
+  for (const [startColumn, startRow] of starts) {
+    if (!fits(startColumn, startRow)) continue
+    const id = startRow * grid.columns + startColumn
     reached[id] = 1
     queue.push(id)
   }
@@ -66,12 +75,9 @@ function flood(
     const id = queue[head]!
     const column = id % grid.columns
     const row = Math.floor(id / grid.columns)
-    if (look) {
-      const at = { x: grid.cellCentre(column), y: grid.cellCentre(row) }
-      const seen = look(at)
-      if (seen === 'found') return { reached, found: at }
-      if (seen === 'beyond') continue
-    }
+    const at = { x: grid.cellCentre(column), y: grid.cellCentre(row) }
+    if (Math.max(Math.abs(at.x - from.x), Math.abs(at.y - from.y)) > reach) continue
+    if (suits(at)) return at
     for (const [dColumn, dRow] of STEPS) {
       const nextColumn = column + dColumn
       const nextRow = row + dRow
@@ -83,7 +89,7 @@ function flood(
       queue.push(next)
     }
   }
-  return { reached }
+  return undefined
 }
 
 /** Whether some reached cell's centre lies within `reach` tiles of `point`. */

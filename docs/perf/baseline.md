@@ -332,3 +332,21 @@ What weighed for nothing, on every level: the vignette drew its clear middle (18
 ground shadows drew the ground without one (16 to 18 %; 30 % of a farm's view has a shadow, 60 % of the village's), and 520
 raindrops waited on the display list under a dry sky. The same picture, to within 1/255 on 15 px of a million. The empty
 rims of the shadow frames took 44 MB of texture memory (225 to 181 MB for the pieces' pages).
+
+## Dragging a building (2027-01-01)
+
+The well dragged in circles over the owner's farm (the free camera's own drag beside it, to compare), cloud container,
+360x740 css px at 2x, `?grafico=low`, CPU slowed 4 times. JavaScript per frame in ms; runs differ by some 20 %, so only the
+spikes say something.
+
+| Build | Drag, 95 % of frames under | Drag, worst frame | Dragging the view, 95 % under |
+| --- | --- | --- | --- |
+| Before the day's changes (a2785a2) | 39 | 87 | 18 |
+| main (d3f026f) | 45 | 63 | 23 |
+| main with the quicker search | 33 | 55 | 19 |
+| The quarter-square fit (PR 961) | 48 | 86 | 21 |
+| PR 961 with the quicker search | 31 | 47 | 17 |
+
+At each new square the rules look for every way from the gate over the whole farm (`reachableCells`), which was most of the
+cost. It now takes only the 4 straight steps, which reach the very same cells as the 8: from about 4 ms to 1.3 ms a search on
+the four farm maps (Node, not slowed), with the same mask. What is left of the spikes is the rest of the placement check.
