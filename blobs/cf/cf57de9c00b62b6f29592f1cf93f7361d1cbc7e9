@@ -1,0 +1,49 @@
+{
+ "frames": {
+  "sombras-down 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 1543,
+    "h": 321
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 1543,
+    "h": 321
+   },
+   "sourceSize": {
+    "w": 1543,
+    "h": 321
+   },
+   "duration": 1000
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "pwa-amanhecer-site.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1543,
+   "h": 1284
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "sombras-down",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 771,
+   "y": 317
+  },
+  "events": []
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-laranjeira-adulta 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 107,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 107,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 107,
+    "h": 130
+   },
+   "duration": 700
+  },
+  "vento-laranjeira-adulta 1": {
+   "frame": {
+    "x": 107,
+    "y": 0,
+    "w": 107,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 107,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 107,
+    "h": 130
+   },
+   "duration": 450
+  },
+  "vento-laranjeira-adulta 2": {
+   "frame": {
+    "x": 214,
+    "y": 0,
+    "w": 107,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 107,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 107,
+    "h": 130
+   },
+   "duration": 700
+  },
+  "vento-laranjeira-adulta 3": {
+   "frame": {
+    "x": 321,
+    "y": 0,
+    "w": 107,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 107,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 107,
+    "h": 130
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-laranjeira-adulta.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 428,
+   "h": 130
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-laranjeira-adulta",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 47,
+   "y": 105
+  }
+ }
+}

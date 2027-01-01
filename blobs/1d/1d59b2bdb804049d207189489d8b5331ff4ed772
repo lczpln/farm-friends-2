@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-casa-na-arvore 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 254,
+    "h": 282
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 254,
+    "h": 282
+   },
+   "sourceSize": {
+    "w": 254,
+    "h": 282
+   },
+   "duration": 700
+  },
+  "vento-casa-na-arvore 1": {
+   "frame": {
+    "x": 254,
+    "y": 0,
+    "w": 254,
+    "h": 282
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 254,
+    "h": 282
+   },
+   "sourceSize": {
+    "w": 254,
+    "h": 282
+   },
+   "duration": 450
+  },
+  "vento-casa-na-arvore 2": {
+   "frame": {
+    "x": 508,
+    "y": 0,
+    "w": 254,
+    "h": 282
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 254,
+    "h": 282
+   },
+   "sourceSize": {
+    "w": 254,
+    "h": 282
+   },
+   "duration": 700
+  },
+  "vento-casa-na-arvore 3": {
+   "frame": {
+    "x": 762,
+    "y": 0,
+    "w": 254,
+    "h": 282
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 254,
+    "h": 282
+   },
+   "sourceSize": {
+    "w": 254,
+    "h": 282
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-casa-na-arvore.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1016,
+   "h": 282
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-casa-na-arvore",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 106,
+   "y": 232
+  }
+ }
+}

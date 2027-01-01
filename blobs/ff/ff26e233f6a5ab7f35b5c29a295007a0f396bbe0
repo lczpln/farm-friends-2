@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-arvore 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 157,
+    "h": 197
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 157,
+    "h": 197
+   },
+   "sourceSize": {
+    "w": 157,
+    "h": 197
+   },
+   "duration": 700
+  },
+  "vento-arvore 1": {
+   "frame": {
+    "x": 157,
+    "y": 0,
+    "w": 157,
+    "h": 197
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 157,
+    "h": 197
+   },
+   "sourceSize": {
+    "w": 157,
+    "h": 197
+   },
+   "duration": 450
+  },
+  "vento-arvore 2": {
+   "frame": {
+    "x": 314,
+    "y": 0,
+    "w": 157,
+    "h": 197
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 157,
+    "h": 197
+   },
+   "sourceSize": {
+    "w": 157,
+    "h": 197
+   },
+   "duration": 700
+  },
+  "vento-arvore 3": {
+   "frame": {
+    "x": 471,
+    "y": 0,
+    "w": 157,
+    "h": 197
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 157,
+    "h": 197
+   },
+   "sourceSize": {
+    "w": 157,
+    "h": 197
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-arvore.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 628,
+   "h": 197
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-arvore",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 69,
+   "y": 160
+  }
+ }
+}

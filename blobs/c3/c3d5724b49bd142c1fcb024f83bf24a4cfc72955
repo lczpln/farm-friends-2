@@ -1,0 +1,153 @@
+{
+ "frames": {
+  "vento-arco-de-serpentina 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 97,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 97,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 97,
+    "h": 89
+   },
+   "duration": 300
+  },
+  "vento-arco-de-serpentina 1": {
+   "frame": {
+    "x": 97,
+    "y": 0,
+    "w": 97,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 97,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 97,
+    "h": 89
+   },
+   "duration": 300
+  },
+  "vento-arco-de-serpentina 2": {
+   "frame": {
+    "x": 194,
+    "y": 0,
+    "w": 97,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 97,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 97,
+    "h": 89
+   },
+   "duration": 300
+  },
+  "vento-arco-de-serpentina 3": {
+   "frame": {
+    "x": 291,
+    "y": 0,
+    "w": 97,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 97,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 97,
+    "h": 89
+   },
+   "duration": 300
+  },
+  "vento-arco-de-serpentina 4": {
+   "frame": {
+    "x": 388,
+    "y": 0,
+    "w": 97,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 97,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 97,
+    "h": 89
+   },
+   "duration": 300
+  },
+  "vento-arco-de-serpentina 5": {
+   "frame": {
+    "x": 485,
+    "y": 0,
+    "w": 97,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 97,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 97,
+    "h": 89
+   },
+   "duration": 300
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-arco-de-serpentina.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 582,
+   "h": 89
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-arco-de-serpentina",
+    "from": 0,
+    "to": 5,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 44,
+   "y": 76
+  }
+ }
+}

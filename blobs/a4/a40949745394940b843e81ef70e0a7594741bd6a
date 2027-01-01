@@ -1,0 +1,66 @@
+{
+ "frames": {
+  "geada 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 32
+   },
+   "duration": 500
+  },
+  "geada 1": {
+   "frame": {
+    "x": 64,
+    "y": 0,
+    "w": 64,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 32
+   },
+   "duration": 500
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "geada.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 128,
+   "h": 32
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "geada",
+    "from": 0,
+    "to": 1,
+    "direction": "forward",
+    "repeat": "1"
+   }
+  ]
+ }
+}

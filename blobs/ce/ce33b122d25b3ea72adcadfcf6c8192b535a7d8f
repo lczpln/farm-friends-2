@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-carroca-enfeitada 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 122,
+    "h": 106
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 122,
+    "h": 106
+   },
+   "sourceSize": {
+    "w": 122,
+    "h": 106
+   },
+   "duration": 700
+  },
+  "vento-carroca-enfeitada 1": {
+   "frame": {
+    "x": 122,
+    "y": 0,
+    "w": 122,
+    "h": 106
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 122,
+    "h": 106
+   },
+   "sourceSize": {
+    "w": 122,
+    "h": 106
+   },
+   "duration": 450
+  },
+  "vento-carroca-enfeitada 2": {
+   "frame": {
+    "x": 244,
+    "y": 0,
+    "w": 122,
+    "h": 106
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 122,
+    "h": 106
+   },
+   "sourceSize": {
+    "w": 122,
+    "h": 106
+   },
+   "duration": 700
+  },
+  "vento-carroca-enfeitada 3": {
+   "frame": {
+    "x": 366,
+    "y": 0,
+    "w": 122,
+    "h": 106
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 122,
+    "h": 106
+   },
+   "sourceSize": {
+    "w": 122,
+    "h": 106
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-carroca-enfeitada.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 488,
+   "h": 106
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-carroca-enfeitada",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 49,
+   "y": 77
+  }
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-jabuticabeira-jovem 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 91,
+    "h": 103
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 91,
+    "h": 103
+   },
+   "sourceSize": {
+    "w": 91,
+    "h": 103
+   },
+   "duration": 700
+  },
+  "vento-jabuticabeira-jovem 1": {
+   "frame": {
+    "x": 91,
+    "y": 0,
+    "w": 91,
+    "h": 103
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 91,
+    "h": 103
+   },
+   "sourceSize": {
+    "w": 91,
+    "h": 103
+   },
+   "duration": 450
+  },
+  "vento-jabuticabeira-jovem 2": {
+   "frame": {
+    "x": 182,
+    "y": 0,
+    "w": 91,
+    "h": 103
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 91,
+    "h": 103
+   },
+   "sourceSize": {
+    "w": 91,
+    "h": 103
+   },
+   "duration": 700
+  },
+  "vento-jabuticabeira-jovem 3": {
+   "frame": {
+    "x": 273,
+    "y": 0,
+    "w": 91,
+    "h": 103
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 91,
+    "h": 103
+   },
+   "sourceSize": {
+    "w": 91,
+    "h": 103
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-jabuticabeira-jovem.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 364,
+   "h": 103
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-jabuticabeira-jovem",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 43,
+   "y": 81
+  }
+ }
+}

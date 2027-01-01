@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-mangueira-flor 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 178
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 178
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 178
+   },
+   "duration": 700
+  },
+  "vento-mangueira-flor 1": {
+   "frame": {
+    "x": 160,
+    "y": 0,
+    "w": 160,
+    "h": 178
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 178
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 178
+   },
+   "duration": 450
+  },
+  "vento-mangueira-flor 2": {
+   "frame": {
+    "x": 320,
+    "y": 0,
+    "w": 160,
+    "h": 178
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 178
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 178
+   },
+   "duration": 700
+  },
+  "vento-mangueira-flor 3": {
+   "frame": {
+    "x": 480,
+    "y": 0,
+    "w": 160,
+    "h": 178
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 178
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 178
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-mangueira-flor.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 640,
+   "h": 178
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-mangueira-flor",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 74,
+   "y": 140
+  }
+ }
+}

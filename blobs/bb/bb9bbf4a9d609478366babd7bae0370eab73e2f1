@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-parreira-adulta 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 75
+   },
+   "duration": 700
+  },
+  "vento-parreira-adulta 1": {
+   "frame": {
+    "x": 58,
+    "y": 0,
+    "w": 58,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 75
+   },
+   "duration": 450
+  },
+  "vento-parreira-adulta 2": {
+   "frame": {
+    "x": 116,
+    "y": 0,
+    "w": 58,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 75
+   },
+   "duration": 700
+  },
+  "vento-parreira-adulta 3": {
+   "frame": {
+    "x": 174,
+    "y": 0,
+    "w": 58,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 75
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-parreira-adulta.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 232,
+   "h": 75
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-parreira-adulta",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 25,
+   "y": 63
+  }
+ }
+}

@@ -1,0 +1,234 @@
+{
+ "frames": {
+  "lascas-fortes 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 92
+   },
+   "duration": 50
+  },
+  "lascas-fortes 1": {
+   "frame": {
+    "x": 124,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 92
+   },
+   "duration": 50
+  },
+  "lascas-fortes 2": {
+   "frame": {
+    "x": 248,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 92
+   },
+   "duration": 50
+  },
+  "lascas-fortes 3": {
+   "frame": {
+    "x": 372,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 92
+   },
+   "duration": 50
+  },
+  "lascas-fortes 4": {
+   "frame": {
+    "x": 496,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 92
+   },
+   "duration": 50
+  },
+  "lascas-fortes 5": {
+   "frame": {
+    "x": 620,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 92
+   },
+   "duration": 50
+  },
+  "lascas-fortes 6": {
+   "frame": {
+    "x": 744,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 92
+   },
+   "duration": 50
+  },
+  "lascas-fortes 7": {
+   "frame": {
+    "x": 868,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 92
+   },
+   "duration": 50
+  },
+  "lascas-fortes 8": {
+   "frame": {
+    "x": 992,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 92
+   },
+   "duration": 50
+  },
+  "lascas-fortes 9": {
+   "frame": {
+    "x": 1116,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 92
+   },
+   "duration": 50
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "lascas-fortes.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1240,
+   "h": 92
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "lascas-fortes",
+    "from": 0,
+    "to": 9,
+    "direction": "forward",
+    "repeat": "1"
+   }
+  ]
+ }
+}

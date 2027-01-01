@@ -1,0 +1,129 @@
+{
+ "frames": {
+  "chuva-gota-vento 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 34
+   },
+   "duration": 100
+  },
+  "chuva-gota-vento 1": {
+   "frame": {
+    "x": 22,
+    "y": 0,
+    "w": 22,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 34
+   },
+   "duration": 100
+  },
+  "chuva-gota-vento 2": {
+   "frame": {
+    "x": 44,
+    "y": 0,
+    "w": 22,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 34
+   },
+   "duration": 100
+  },
+  "chuva-gota-vento 3": {
+   "frame": {
+    "x": 66,
+    "y": 0,
+    "w": 22,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 34
+   },
+   "duration": 100
+  },
+  "chuva-gota-vento 4": {
+   "frame": {
+    "x": 88,
+    "y": 0,
+    "w": 22,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 34
+   },
+   "duration": 100
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "chuva-gota-vento.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 110,
+   "h": 34
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "chuva-gota-vento",
+    "from": 0,
+    "to": 4,
+    "direction": "forward",
+    "repeat": "1"
+   }
+  ]
+ }
+}

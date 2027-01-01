@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-arvore-cipos-torta 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 206,
+    "h": 206
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 206,
+    "h": 206
+   },
+   "sourceSize": {
+    "w": 206,
+    "h": 206
+   },
+   "duration": 700
+  },
+  "vento-arvore-cipos-torta 1": {
+   "frame": {
+    "x": 206,
+    "y": 0,
+    "w": 206,
+    "h": 206
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 206,
+    "h": 206
+   },
+   "sourceSize": {
+    "w": 206,
+    "h": 206
+   },
+   "duration": 450
+  },
+  "vento-arvore-cipos-torta 2": {
+   "frame": {
+    "x": 412,
+    "y": 0,
+    "w": 206,
+    "h": 206
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 206,
+    "h": 206
+   },
+   "sourceSize": {
+    "w": 206,
+    "h": 206
+   },
+   "duration": 700
+  },
+  "vento-arvore-cipos-torta 3": {
+   "frame": {
+    "x": 618,
+    "y": 0,
+    "w": 206,
+    "h": 206
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 206,
+    "h": 206
+   },
+   "sourceSize": {
+    "w": 206,
+    "h": 206
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-arvore-cipos-torta.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 824,
+   "h": 206
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-arvore-cipos-torta",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 112,
+   "y": 171
+  }
+ }
+}

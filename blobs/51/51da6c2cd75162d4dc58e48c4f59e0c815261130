@@ -1,0 +1,279 @@
+{
+ "frames": {
+  "movimento-galo-cata-vento 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 93
+   },
+   "duration": 1500
+  },
+  "movimento-galo-cata-vento 1": {
+   "frame": {
+    "x": 70,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 93
+   },
+   "duration": 130
+  },
+  "movimento-galo-cata-vento 2": {
+   "frame": {
+    "x": 140,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 93
+   },
+   "duration": 120
+  },
+  "movimento-galo-cata-vento 3": {
+   "frame": {
+    "x": 210,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 93
+   },
+   "duration": 115
+  },
+  "movimento-galo-cata-vento 4": {
+   "frame": {
+    "x": 280,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 93
+   },
+   "duration": 110
+  },
+  "movimento-galo-cata-vento 5": {
+   "frame": {
+    "x": 350,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 93
+   },
+   "duration": 170
+  },
+  "movimento-galo-cata-vento 6": {
+   "frame": {
+    "x": 420,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 93
+   },
+   "duration": 1150
+  },
+  "movimento-galo-cata-vento 7": {
+   "frame": {
+    "x": 490,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 93
+   },
+   "duration": 150
+  },
+  "movimento-galo-cata-vento 8": {
+   "frame": {
+    "x": 560,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 93
+   },
+   "duration": 130
+  },
+  "movimento-galo-cata-vento 9": {
+   "frame": {
+    "x": 630,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 93
+   },
+   "duration": 125
+  },
+  "movimento-galo-cata-vento 10": {
+   "frame": {
+    "x": 700,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 93
+   },
+   "duration": 110
+  },
+  "movimento-galo-cata-vento 11": {
+   "frame": {
+    "x": 770,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 93
+   },
+   "duration": 150
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "movimento-galo-cata-vento.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 840,
+   "h": 93
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "movimento-galo-cata-vento",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 29,
+   "y": 86
+  }
+ }
+}

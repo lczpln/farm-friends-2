@@ -1,0 +1,237 @@
+{
+ "frames": {
+  "movimento-fitas-do-bonfim 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "sourceSize": {
+    "w": 47,
+    "h": 54
+   },
+   "duration": 143
+  },
+  "movimento-fitas-do-bonfim 1": {
+   "frame": {
+    "x": 47,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "sourceSize": {
+    "w": 47,
+    "h": 54
+   },
+   "duration": 143
+  },
+  "movimento-fitas-do-bonfim 2": {
+   "frame": {
+    "x": 94,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "sourceSize": {
+    "w": 47,
+    "h": 54
+   },
+   "duration": 143
+  },
+  "movimento-fitas-do-bonfim 3": {
+   "frame": {
+    "x": 141,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "sourceSize": {
+    "w": 47,
+    "h": 54
+   },
+   "duration": 143
+  },
+  "movimento-fitas-do-bonfim 4": {
+   "frame": {
+    "x": 188,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "sourceSize": {
+    "w": 47,
+    "h": 54
+   },
+   "duration": 143
+  },
+  "movimento-fitas-do-bonfim 5": {
+   "frame": {
+    "x": 235,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "sourceSize": {
+    "w": 47,
+    "h": 54
+   },
+   "duration": 143
+  },
+  "movimento-fitas-do-bonfim 6": {
+   "frame": {
+    "x": 282,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "sourceSize": {
+    "w": 47,
+    "h": 54
+   },
+   "duration": 143
+  },
+  "movimento-fitas-do-bonfim 7": {
+   "frame": {
+    "x": 329,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "sourceSize": {
+    "w": 47,
+    "h": 54
+   },
+   "duration": 143
+  },
+  "movimento-fitas-do-bonfim 8": {
+   "frame": {
+    "x": 376,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "sourceSize": {
+    "w": 47,
+    "h": 54
+   },
+   "duration": 143
+  },
+  "movimento-fitas-do-bonfim 9": {
+   "frame": {
+    "x": 423,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 54
+   },
+   "sourceSize": {
+    "w": 47,
+    "h": 54
+   },
+   "duration": 143
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "movimento-fitas-do-bonfim.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 470,
+   "h": 54
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "movimento-fitas-do-bonfim",
+    "from": 0,
+    "to": 9,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 22,
+   "y": 44
+  }
+ }
+}

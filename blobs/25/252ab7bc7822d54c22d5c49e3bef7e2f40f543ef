@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-tufo-flor 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 14
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 14
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 14
+   },
+   "duration": 700
+  },
+  "vento-tufo-flor 1": {
+   "frame": {
+    "x": 17,
+    "y": 0,
+    "w": 17,
+    "h": 14
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 14
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 14
+   },
+   "duration": 450
+  },
+  "vento-tufo-flor 2": {
+   "frame": {
+    "x": 34,
+    "y": 0,
+    "w": 17,
+    "h": 14
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 14
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 14
+   },
+   "duration": 700
+  },
+  "vento-tufo-flor 3": {
+   "frame": {
+    "x": 51,
+    "y": 0,
+    "w": 17,
+    "h": 14
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 14
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 14
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-tufo-flor.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 68,
+   "h": 14
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-tufo-flor",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 9,
+   "y": 13
+  }
+ }
+}

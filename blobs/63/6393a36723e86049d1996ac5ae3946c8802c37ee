@@ -1,0 +1,130 @@
+{
+ "frames": {
+  "trilha-down 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 367,
+    "h": 429
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 367,
+    "h": 429
+   },
+   "sourceSize": {
+    "w": 367,
+    "h": 429
+   },
+   "duration": 1000
+  },
+  "terra-down 0": {
+   "frame": {
+    "x": 367,
+    "y": 0,
+    "w": 367,
+    "h": 429
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 367,
+    "h": 429
+   },
+   "sourceSize": {
+    "w": 367,
+    "h": 429
+   },
+   "duration": 1000
+  },
+  "canteiros-down 0": {
+   "frame": {
+    "x": 734,
+    "y": 0,
+    "w": 367,
+    "h": 429
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 367,
+    "h": 429
+   },
+   "sourceSize": {
+    "w": 367,
+    "h": 429
+   },
+   "duration": 1000
+  },
+  "sombras-down 0": {
+   "frame": {
+    "x": 1101,
+    "y": 0,
+    "w": 367,
+    "h": 429
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 367,
+    "h": 429
+   },
+   "sourceSize": {
+    "w": 367,
+    "h": 429
+   },
+   "duration": 1000
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "pwa-amanhecer.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1468,
+   "h": 1716
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "trilha-down",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   },
+   {
+    "name": "terra-down",
+    "from": 1,
+    "to": 1,
+    "direction": "forward"
+   },
+   {
+    "name": "canteiros-down",
+    "from": 2,
+    "to": 2,
+    "direction": "forward"
+   },
+   {
+    "name": "sombras-down",
+    "from": 3,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 183,
+   "y": 425
+  },
+  "events": []
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-caramanchao 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 165,
+    "h": 175
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 165,
+    "h": 175
+   },
+   "sourceSize": {
+    "w": 165,
+    "h": 175
+   },
+   "duration": 700
+  },
+  "vento-caramanchao 1": {
+   "frame": {
+    "x": 165,
+    "y": 0,
+    "w": 165,
+    "h": 175
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 165,
+    "h": 175
+   },
+   "sourceSize": {
+    "w": 165,
+    "h": 175
+   },
+   "duration": 450
+  },
+  "vento-caramanchao 2": {
+   "frame": {
+    "x": 330,
+    "y": 0,
+    "w": 165,
+    "h": 175
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 165,
+    "h": 175
+   },
+   "sourceSize": {
+    "w": 165,
+    "h": 175
+   },
+   "duration": 700
+  },
+  "vento-caramanchao 3": {
+   "frame": {
+    "x": 495,
+    "y": 0,
+    "w": 165,
+    "h": 175
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 165,
+    "h": 175
+   },
+   "sourceSize": {
+    "w": 165,
+    "h": 175
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-caramanchao.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 660,
+   "h": 175
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-caramanchao",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 70,
+   "y": 141
+  }
+ }
+}

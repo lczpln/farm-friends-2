@@ -1,0 +1,321 @@
+{
+ "frames": {
+  "movimento-carro-de-boi 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 210,
+    "h": 160
+   },
+   "duration": 1800
+  },
+  "movimento-carro-de-boi 1": {
+   "frame": {
+    "x": 210,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 210,
+    "h": 160
+   },
+   "duration": 100
+  },
+  "movimento-carro-de-boi 2": {
+   "frame": {
+    "x": 420,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 210,
+    "h": 160
+   },
+   "duration": 120
+  },
+  "movimento-carro-de-boi 3": {
+   "frame": {
+    "x": 630,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 210,
+    "h": 160
+   },
+   "duration": 110
+  },
+  "movimento-carro-de-boi 4": {
+   "frame": {
+    "x": 840,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 210,
+    "h": 160
+   },
+   "duration": 120
+  },
+  "movimento-carro-de-boi 5": {
+   "frame": {
+    "x": 1050,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 210,
+    "h": 160
+   },
+   "duration": 130
+  },
+  "movimento-carro-de-boi 6": {
+   "frame": {
+    "x": 1260,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 210,
+    "h": 160
+   },
+   "duration": 160
+  },
+  "movimento-carro-de-boi 7": {
+   "frame": {
+    "x": 1470,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 210,
+    "h": 160
+   },
+   "duration": 1100
+  },
+  "movimento-carro-de-boi 8": {
+   "frame": {
+    "x": 1680,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 210,
+    "h": 160
+   },
+   "duration": 110
+  },
+  "movimento-carro-de-boi 9": {
+   "frame": {
+    "x": 1890,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 210,
+    "h": 160
+   },
+   "duration": 120
+  },
+  "movimento-carro-de-boi 10": {
+   "frame": {
+    "x": 2100,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 210,
+    "h": 160
+   },
+   "duration": 130
+  },
+  "movimento-carro-de-boi 11": {
+   "frame": {
+    "x": 2310,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 210,
+    "h": 160
+   },
+   "duration": 130
+  },
+  "movimento-carro-de-boi 12": {
+   "frame": {
+    "x": 2520,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 210,
+    "h": 160
+   },
+   "duration": 160
+  },
+  "movimento-carro-de-boi 13": {
+   "frame": {
+    "x": 2730,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 210,
+    "h": 160
+   },
+   "duration": 150
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "movimento-carro-de-boi.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 2940,
+   "h": 160
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "movimento-carro-de-boi",
+    "from": 0,
+    "to": 13,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 100,
+   "y": 110
+  }
+ }
+}

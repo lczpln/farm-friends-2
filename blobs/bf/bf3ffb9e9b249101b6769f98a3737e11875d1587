@@ -1,0 +1,157 @@
+{
+ "frames": {
+  "trilha-down 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 1543,
+    "h": 347
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 1543,
+    "h": 347
+   },
+   "sourceSize": {
+    "w": 1543,
+    "h": 347
+   },
+   "duration": 1000
+  },
+  "terra-down 0": {
+   "frame": {
+    "x": 1543,
+    "y": 0,
+    "w": 1543,
+    "h": 347
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 1543,
+    "h": 347
+   },
+   "sourceSize": {
+    "w": 1543,
+    "h": 347
+   },
+   "duration": 1000
+  },
+  "canteiros-down 0": {
+   "frame": {
+    "x": 3086,
+    "y": 0,
+    "w": 1543,
+    "h": 347
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 1543,
+    "h": 347
+   },
+   "sourceSize": {
+    "w": 1543,
+    "h": 347
+   },
+   "duration": 1000
+  },
+  "sombras-down 0": {
+   "frame": {
+    "x": 4629,
+    "y": 0,
+    "w": 1543,
+    "h": 347
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 1543,
+    "h": 347
+   },
+   "sourceSize": {
+    "w": 1543,
+    "h": 347
+   },
+   "duration": 1000
+  },
+  "pintinho-down 0": {
+   "frame": {
+    "x": 6172,
+    "y": 0,
+    "w": 1543,
+    "h": 347
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 1543,
+    "h": 347
+   },
+   "sourceSize": {
+    "w": 1543,
+    "h": 347
+   },
+   "duration": 1000
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "pwa-amanhecer-largo.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 7715,
+   "h": 1388
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "trilha-down",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   },
+   {
+    "name": "terra-down",
+    "from": 1,
+    "to": 1,
+    "direction": "forward"
+   },
+   {
+    "name": "canteiros-down",
+    "from": 2,
+    "to": 2,
+    "direction": "forward"
+   },
+   {
+    "name": "sombras-down",
+    "from": 3,
+    "to": 3,
+    "direction": "forward"
+   },
+   {
+    "name": "pintinho-down",
+    "from": 4,
+    "to": 4,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 771,
+   "y": 343
+  },
+  "events": []
+ }
+}

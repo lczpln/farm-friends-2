@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-junco-moita 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 50
+   },
+   "duration": 700
+  },
+  "vento-junco-moita 1": {
+   "frame": {
+    "x": 45,
+    "y": 0,
+    "w": 45,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 50
+   },
+   "duration": 450
+  },
+  "vento-junco-moita 2": {
+   "frame": {
+    "x": 90,
+    "y": 0,
+    "w": 45,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 50
+   },
+   "duration": 700
+  },
+  "vento-junco-moita 3": {
+   "frame": {
+    "x": 135,
+    "y": 0,
+    "w": 45,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 50
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-junco-moita.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 180,
+   "h": 50
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-junco-moita",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 22,
+   "y": 49
+  }
+ }
+}

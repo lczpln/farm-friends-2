@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-parreira-muda 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 68
+   },
+   "duration": 700
+  },
+  "vento-parreira-muda 1": {
+   "frame": {
+    "x": 56,
+    "y": 0,
+    "w": 56,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 68
+   },
+   "duration": 450
+  },
+  "vento-parreira-muda 2": {
+   "frame": {
+    "x": 112,
+    "y": 0,
+    "w": 56,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 68
+   },
+   "duration": 700
+  },
+  "vento-parreira-muda 3": {
+   "frame": {
+    "x": 168,
+    "y": 0,
+    "w": 56,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 56,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 56,
+    "h": 68
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-parreira-muda.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 224,
+   "h": 68
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-parreira-muda",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 23,
+   "y": 56
+  }
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-gazebo 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 195,
+    "h": 215
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 195,
+    "h": 215
+   },
+   "sourceSize": {
+    "w": 195,
+    "h": 215
+   },
+   "duration": 700
+  },
+  "vento-gazebo 1": {
+   "frame": {
+    "x": 195,
+    "y": 0,
+    "w": 195,
+    "h": 215
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 195,
+    "h": 215
+   },
+   "sourceSize": {
+    "w": 195,
+    "h": 215
+   },
+   "duration": 450
+  },
+  "vento-gazebo 2": {
+   "frame": {
+    "x": 390,
+    "y": 0,
+    "w": 195,
+    "h": 215
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 195,
+    "h": 215
+   },
+   "sourceSize": {
+    "w": 195,
+    "h": 215
+   },
+   "duration": 700
+  },
+  "vento-gazebo 3": {
+   "frame": {
+    "x": 585,
+    "y": 0,
+    "w": 195,
+    "h": 215
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 195,
+    "h": 215
+   },
+   "sourceSize": {
+    "w": 195,
+    "h": 215
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-gazebo.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 780,
+   "h": 215
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-gazebo",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 82,
+   "y": 169
+  }
+ }
+}

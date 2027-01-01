@@ -1,0 +1,531 @@
+{
+ "frames": {
+  "movimento-lagoinha-com-patos 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 1": {
+   "frame": {
+    "x": 125,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 2": {
+   "frame": {
+    "x": 250,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 3": {
+   "frame": {
+    "x": 375,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 4": {
+   "frame": {
+    "x": 500,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 5": {
+   "frame": {
+    "x": 625,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 6": {
+   "frame": {
+    "x": 750,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 7": {
+   "frame": {
+    "x": 875,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 8": {
+   "frame": {
+    "x": 1000,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 9": {
+   "frame": {
+    "x": 1125,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 10": {
+   "frame": {
+    "x": 1250,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 11": {
+   "frame": {
+    "x": 1375,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 12": {
+   "frame": {
+    "x": 1500,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 13": {
+   "frame": {
+    "x": 1625,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 14": {
+   "frame": {
+    "x": 1750,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 15": {
+   "frame": {
+    "x": 1875,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 16": {
+   "frame": {
+    "x": 2000,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 17": {
+   "frame": {
+    "x": 2125,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 18": {
+   "frame": {
+    "x": 2250,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 19": {
+   "frame": {
+    "x": 2375,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 20": {
+   "frame": {
+    "x": 2500,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 21": {
+   "frame": {
+    "x": 2625,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 22": {
+   "frame": {
+    "x": 2750,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  },
+  "movimento-lagoinha-com-patos 23": {
+   "frame": {
+    "x": 2875,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 102
+   },
+   "duration": 240
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "movimento-lagoinha-com-patos.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 3000,
+   "h": 102
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "movimento-lagoinha-com-patos",
+    "from": 0,
+    "to": 23,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 60,
+   "y": 70
+  }
+ }
+}

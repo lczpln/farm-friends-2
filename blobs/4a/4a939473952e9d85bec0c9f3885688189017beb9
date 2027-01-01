@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-arvore-torta 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 212
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 210,
+    "h": 212
+   },
+   "duration": 700
+  },
+  "vento-arvore-torta 1": {
+   "frame": {
+    "x": 210,
+    "y": 0,
+    "w": 210,
+    "h": 212
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 210,
+    "h": 212
+   },
+   "duration": 450
+  },
+  "vento-arvore-torta 2": {
+   "frame": {
+    "x": 420,
+    "y": 0,
+    "w": 210,
+    "h": 212
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 210,
+    "h": 212
+   },
+   "duration": 700
+  },
+  "vento-arvore-torta 3": {
+   "frame": {
+    "x": 630,
+    "y": 0,
+    "w": 210,
+    "h": 212
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 210,
+    "h": 212
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-arvore-torta.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 840,
+   "h": 212
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-arvore-torta",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 88,
+   "y": 170
+  }
+ }
+}

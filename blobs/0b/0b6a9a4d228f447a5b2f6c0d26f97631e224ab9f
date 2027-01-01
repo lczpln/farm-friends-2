@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-mesa-com-toalha-xadrez 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 117,
+    "h": 103
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 117,
+    "h": 103
+   },
+   "sourceSize": {
+    "w": 117,
+    "h": 103
+   },
+   "duration": 700
+  },
+  "vento-mesa-com-toalha-xadrez 1": {
+   "frame": {
+    "x": 117,
+    "y": 0,
+    "w": 117,
+    "h": 103
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 117,
+    "h": 103
+   },
+   "sourceSize": {
+    "w": 117,
+    "h": 103
+   },
+   "duration": 450
+  },
+  "vento-mesa-com-toalha-xadrez 2": {
+   "frame": {
+    "x": 234,
+    "y": 0,
+    "w": 117,
+    "h": 103
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 117,
+    "h": 103
+   },
+   "sourceSize": {
+    "w": 117,
+    "h": 103
+   },
+   "duration": 700
+  },
+  "vento-mesa-com-toalha-xadrez 3": {
+   "frame": {
+    "x": 351,
+    "y": 0,
+    "w": 117,
+    "h": 103
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 117,
+    "h": 103
+   },
+   "sourceSize": {
+    "w": 117,
+    "h": 103
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-mesa-com-toalha-xadrez.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 468,
+   "h": 103
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-mesa-com-toalha-xadrez",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 55,
+   "y": 74
+  }
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-arvore-alta-fria 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 221
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 221
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 221
+   },
+   "duration": 700
+  },
+  "vento-arvore-alta-fria 1": {
+   "frame": {
+    "x": 125,
+    "y": 0,
+    "w": 125,
+    "h": 221
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 221
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 221
+   },
+   "duration": 450
+  },
+  "vento-arvore-alta-fria 2": {
+   "frame": {
+    "x": 250,
+    "y": 0,
+    "w": 125,
+    "h": 221
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 221
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 221
+   },
+   "duration": 700
+  },
+  "vento-arvore-alta-fria 3": {
+   "frame": {
+    "x": 375,
+    "y": 0,
+    "w": 125,
+    "h": 221
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 221
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 221
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-arvore-alta-fria.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 500,
+   "h": 221
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-arvore-alta-fria",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 43,
+   "y": 196
+  }
+ }
+}

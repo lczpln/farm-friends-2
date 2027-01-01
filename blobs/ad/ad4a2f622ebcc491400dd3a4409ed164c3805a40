@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-araucaria-jovem 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 145
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 145
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 145
+   },
+   "duration": 700
+  },
+  "vento-araucaria-jovem 1": {
+   "frame": {
+    "x": 124,
+    "y": 0,
+    "w": 124,
+    "h": 145
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 145
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 145
+   },
+   "duration": 450
+  },
+  "vento-araucaria-jovem 2": {
+   "frame": {
+    "x": 248,
+    "y": 0,
+    "w": 124,
+    "h": 145
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 145
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 145
+   },
+   "duration": 700
+  },
+  "vento-araucaria-jovem 3": {
+   "frame": {
+    "x": 372,
+    "y": 0,
+    "w": 124,
+    "h": 145
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 145
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 145
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-araucaria-jovem.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 496,
+   "h": 145
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-araucaria-jovem",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 58,
+   "y": 127
+  }
+ }
+}

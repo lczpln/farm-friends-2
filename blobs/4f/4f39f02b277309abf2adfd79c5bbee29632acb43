@@ -1,0 +1,280 @@
+{
+ "frames": {
+  "impacto-arbusto-direita 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 75
+   },
+   "duration": 25
+  },
+  "impacto-arbusto-direita 1": {
+   "frame": {
+    "x": 87,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 75
+   },
+   "duration": 35
+  },
+  "impacto-arbusto-direita 2": {
+   "frame": {
+    "x": 174,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 75
+   },
+   "duration": 40
+  },
+  "impacto-arbusto-direita 3": {
+   "frame": {
+    "x": 261,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 75
+   },
+   "duration": 45
+  },
+  "impacto-arbusto-direita 4": {
+   "frame": {
+    "x": 348,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 75
+   },
+   "duration": 40
+  },
+  "impacto-arbusto-direita 5": {
+   "frame": {
+    "x": 435,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 75
+   },
+   "duration": 50
+  },
+  "impacto-arbusto-direita 6": {
+   "frame": {
+    "x": 522,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 75
+   },
+   "duration": 50
+  },
+  "impacto-arbusto-direita 7": {
+   "frame": {
+    "x": 609,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 75
+   },
+   "duration": 50
+  },
+  "impacto-arbusto-direita 8": {
+   "frame": {
+    "x": 696,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 75
+   },
+   "duration": 60
+  },
+  "impacto-arbusto-direita 9": {
+   "frame": {
+    "x": 783,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 75
+   },
+   "duration": 60
+  },
+  "impacto-arbusto-direita 10": {
+   "frame": {
+    "x": 870,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 75
+   },
+   "duration": 70
+  },
+  "impacto-arbusto-direita 11": {
+   "frame": {
+    "x": 957,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 75
+   },
+   "duration": 70
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "impacto-arbusto-direita.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1044,
+   "h": 75
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "impacto-arbusto-direita",
+    "from": 0,
+    "to": 11,
+    "direction": "forward",
+    "repeat": "1"
+   }
+  ],
+  "pivot": {
+   "x": 44,
+   "y": 43
+  }
+ }
+}

@@ -1,0 +1,237 @@
+{
+ "frames": {
+  "movimento-roda-d-agua 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "sourceSize": {
+    "w": 203,
+    "h": 158
+   },
+   "duration": 140
+  },
+  "movimento-roda-d-agua 1": {
+   "frame": {
+    "x": 203,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "sourceSize": {
+    "w": 203,
+    "h": 158
+   },
+   "duration": 140
+  },
+  "movimento-roda-d-agua 2": {
+   "frame": {
+    "x": 406,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "sourceSize": {
+    "w": 203,
+    "h": 158
+   },
+   "duration": 140
+  },
+  "movimento-roda-d-agua 3": {
+   "frame": {
+    "x": 609,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "sourceSize": {
+    "w": 203,
+    "h": 158
+   },
+   "duration": 140
+  },
+  "movimento-roda-d-agua 4": {
+   "frame": {
+    "x": 812,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "sourceSize": {
+    "w": 203,
+    "h": 158
+   },
+   "duration": 140
+  },
+  "movimento-roda-d-agua 5": {
+   "frame": {
+    "x": 1015,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "sourceSize": {
+    "w": 203,
+    "h": 158
+   },
+   "duration": 140
+  },
+  "movimento-roda-d-agua 6": {
+   "frame": {
+    "x": 1218,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "sourceSize": {
+    "w": 203,
+    "h": 158
+   },
+   "duration": 140
+  },
+  "movimento-roda-d-agua 7": {
+   "frame": {
+    "x": 1421,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "sourceSize": {
+    "w": 203,
+    "h": 158
+   },
+   "duration": 140
+  },
+  "movimento-roda-d-agua 8": {
+   "frame": {
+    "x": 1624,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "sourceSize": {
+    "w": 203,
+    "h": 158
+   },
+   "duration": 140
+  },
+  "movimento-roda-d-agua 9": {
+   "frame": {
+    "x": 1827,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 203,
+    "h": 158
+   },
+   "sourceSize": {
+    "w": 203,
+    "h": 158
+   },
+   "duration": 140
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "movimento-roda-d-agua.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 2030,
+   "h": 158
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "movimento-roda-d-agua",
+    "from": 0,
+    "to": 9,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 112,
+   "y": 121
+  }
+ }
+}

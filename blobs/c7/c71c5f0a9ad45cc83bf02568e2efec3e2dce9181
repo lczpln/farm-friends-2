@@ -1,0 +1,342 @@
+{
+ "frames": {
+  "movimento-bebedouro-de-passarinho 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 75
+   },
+   "duration": 5400
+  },
+  "movimento-bebedouro-de-passarinho 1": {
+   "frame": {
+    "x": 66,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 75
+   },
+   "duration": 90
+  },
+  "movimento-bebedouro-de-passarinho 2": {
+   "frame": {
+    "x": 132,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 75
+   },
+   "duration": 100
+  },
+  "movimento-bebedouro-de-passarinho 3": {
+   "frame": {
+    "x": 198,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 75
+   },
+   "duration": 480
+  },
+  "movimento-bebedouro-de-passarinho 4": {
+   "frame": {
+    "x": 264,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 75
+   },
+   "duration": 160
+  },
+  "movimento-bebedouro-de-passarinho 5": {
+   "frame": {
+    "x": 330,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 75
+   },
+   "duration": 150
+  },
+  "movimento-bebedouro-de-passarinho 6": {
+   "frame": {
+    "x": 396,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 75
+   },
+   "duration": 420
+  },
+  "movimento-bebedouro-de-passarinho 7": {
+   "frame": {
+    "x": 462,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 75
+   },
+   "duration": 160
+  },
+  "movimento-bebedouro-de-passarinho 8": {
+   "frame": {
+    "x": 528,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 75
+   },
+   "duration": 350
+  },
+  "movimento-bebedouro-de-passarinho 9": {
+   "frame": {
+    "x": 594,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 75
+   },
+   "duration": 150
+  },
+  "movimento-bebedouro-de-passarinho 10": {
+   "frame": {
+    "x": 660,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 75
+   },
+   "duration": 360
+  },
+  "movimento-bebedouro-de-passarinho 11": {
+   "frame": {
+    "x": 726,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 75
+   },
+   "duration": 160
+  },
+  "movimento-bebedouro-de-passarinho 12": {
+   "frame": {
+    "x": 792,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 75
+   },
+   "duration": 800
+  },
+  "movimento-bebedouro-de-passarinho 13": {
+   "frame": {
+    "x": 858,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 75
+   },
+   "duration": 90
+  },
+  "movimento-bebedouro-de-passarinho 14": {
+   "frame": {
+    "x": 924,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 75
+   },
+   "duration": 100
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "movimento-bebedouro-de-passarinho.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 990,
+   "h": 75
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "movimento-bebedouro-de-passarinho",
+    "from": 0,
+    "to": 14,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 32,
+   "y": 62
+  }
+ }
+}

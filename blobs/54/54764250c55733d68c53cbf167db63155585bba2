@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-mirante 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 225,
+    "h": 330
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 225,
+    "h": 330
+   },
+   "sourceSize": {
+    "w": 225,
+    "h": 330
+   },
+   "duration": 180
+  },
+  "vento-mirante 1": {
+   "frame": {
+    "x": 225,
+    "y": 0,
+    "w": 225,
+    "h": 330
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 225,
+    "h": 330
+   },
+   "sourceSize": {
+    "w": 225,
+    "h": 330
+   },
+   "duration": 180
+  },
+  "vento-mirante 2": {
+   "frame": {
+    "x": 450,
+    "y": 0,
+    "w": 225,
+    "h": 330
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 225,
+    "h": 330
+   },
+   "sourceSize": {
+    "w": 225,
+    "h": 330
+   },
+   "duration": 180
+  },
+  "vento-mirante 3": {
+   "frame": {
+    "x": 675,
+    "y": 0,
+    "w": 225,
+    "h": 330
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 225,
+    "h": 330
+   },
+   "sourceSize": {
+    "w": 225,
+    "h": 330
+   },
+   "duration": 180
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-mirante.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 900,
+   "h": 330
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-mirante",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 83,
+   "y": 281
+  }
+ }
+}

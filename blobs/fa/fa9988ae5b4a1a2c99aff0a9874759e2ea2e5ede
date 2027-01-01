@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-arvore-cipos-alta 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 197,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 197,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 197,
+    "h": 204
+   },
+   "duration": 700
+  },
+  "vento-arvore-cipos-alta 1": {
+   "frame": {
+    "x": 197,
+    "y": 0,
+    "w": 197,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 197,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 197,
+    "h": 204
+   },
+   "duration": 450
+  },
+  "vento-arvore-cipos-alta 2": {
+   "frame": {
+    "x": 394,
+    "y": 0,
+    "w": 197,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 197,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 197,
+    "h": 204
+   },
+   "duration": 700
+  },
+  "vento-arvore-cipos-alta 3": {
+   "frame": {
+    "x": 591,
+    "y": 0,
+    "w": 197,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 197,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 197,
+    "h": 204
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-arvore-cipos-alta.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 788,
+   "h": 204
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-arvore-cipos-alta",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 81,
+   "y": 163
+  }
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "frames": {
+  "movimento-arvore-de-natal 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 111
+   },
+   "duration": 333
+  },
+  "movimento-arvore-de-natal 1": {
+   "frame": {
+    "x": 69,
+    "y": 0,
+    "w": 69,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 111
+   },
+   "duration": 333
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "movimento-arvore-de-natal.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 138,
+   "h": 111
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "movimento-arvore-de-natal",
+    "from": 0,
+    "to": 1,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 33,
+   "y": 94
+  }
+ }
+}

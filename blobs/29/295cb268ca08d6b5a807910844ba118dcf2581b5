@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "pressing 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 87
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 87
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 87
+   },
+   "duration": 200
+  },
+  "pressing 1": {
+   "frame": {
+    "x": 71,
+    "y": 0,
+    "w": 71,
+    "h": 87
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 87
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 87
+   },
+   "duration": 200
+  },
+  "pressing 2": {
+   "frame": {
+    "x": 142,
+    "y": 0,
+    "w": 71,
+    "h": 87
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 87
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 87
+   },
+   "duration": 200
+  },
+  "pressing 3": {
+   "frame": {
+    "x": 213,
+    "y": 0,
+    "w": 71,
+    "h": 87
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 87
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 87
+   },
+   "duration": 200
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "prensa__pressing.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 284,
+   "h": 87
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "pressing",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 31,
+   "y": 70
+  }
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "frames": {
+  "vento-espantalho-enfeitado 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 113,
+    "h": 117
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 113,
+    "h": 117
+   },
+   "sourceSize": {
+    "w": 113,
+    "h": 117
+   },
+   "duration": 700
+  },
+  "vento-espantalho-enfeitado 1": {
+   "frame": {
+    "x": 113,
+    "y": 0,
+    "w": 113,
+    "h": 117
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 113,
+    "h": 117
+   },
+   "sourceSize": {
+    "w": 113,
+    "h": 117
+   },
+   "duration": 450
+  },
+  "vento-espantalho-enfeitado 2": {
+   "frame": {
+    "x": 226,
+    "y": 0,
+    "w": 113,
+    "h": 117
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 113,
+    "h": 117
+   },
+   "sourceSize": {
+    "w": 113,
+    "h": 117
+   },
+   "duration": 700
+  },
+  "vento-espantalho-enfeitado 3": {
+   "frame": {
+    "x": 339,
+    "y": 0,
+    "w": 113,
+    "h": 117
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 113,
+    "h": 117
+   },
+   "sourceSize": {
+    "w": 113,
+    "h": 117
+   },
+   "duration": 450
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-espantalho-enfeitado.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 452,
+   "h": 117
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-espantalho-enfeitado",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 49,
+   "y": 101
+  }
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "frames": {
+  "idle-down 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 277,
+    "h": 534
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 277,
+    "h": 534
+   },
+   "sourceSize": {
+    "w": 277,
+    "h": 534
+   },
+   "duration": 1000
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "pwa-amanhecer.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 277,
+   "h": 2136
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "idle-down",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 138,
+   "y": 530
+  },
+  "events": []
+ }
+}

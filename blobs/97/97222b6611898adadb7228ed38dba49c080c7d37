@@ -1,0 +1,153 @@
+{
+ "frames": {
+  "vento-bandeirinhas 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 115,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 115,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 115,
+    "h": 80
+   },
+   "duration": 260
+  },
+  "vento-bandeirinhas 1": {
+   "frame": {
+    "x": 115,
+    "y": 0,
+    "w": 115,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 115,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 115,
+    "h": 80
+   },
+   "duration": 260
+  },
+  "vento-bandeirinhas 2": {
+   "frame": {
+    "x": 230,
+    "y": 0,
+    "w": 115,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 115,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 115,
+    "h": 80
+   },
+   "duration": 260
+  },
+  "vento-bandeirinhas 3": {
+   "frame": {
+    "x": 345,
+    "y": 0,
+    "w": 115,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 115,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 115,
+    "h": 80
+   },
+   "duration": 260
+  },
+  "vento-bandeirinhas 4": {
+   "frame": {
+    "x": 460,
+    "y": 0,
+    "w": 115,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 115,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 115,
+    "h": 80
+   },
+   "duration": 260
+  },
+  "vento-bandeirinhas 5": {
+   "frame": {
+    "x": 575,
+    "y": 0,
+    "w": 115,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 115,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 115,
+    "h": 80
+   },
+   "duration": 260
+  }
+ },
+ "meta": {
+  "app": "asset-atelier",
+  "version": "1",
+  "image": "vento-bandeirinhas.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 690,
+   "h": 80
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "vento-bandeirinhas",
+    "from": 0,
+    "to": 5,
+    "direction": "forward"
+   }
+  ],
+  "pivot": {
+   "x": 52,
+   "y": 66
+  }
+ }
+}
