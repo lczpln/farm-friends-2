@@ -630,20 +630,20 @@ function maioneseira(): Canvas {
       if ((u / rx) ** 2 + (v / ry) ** 2 <= 1 && (u / (rx - 1.3)) ** 2 + (v / (ry - 1.1)) ** 2 > 1)
         put(c, x, y, 'agua', u < -5 || v < 0 ? 1 : 0)
     }
-  // the whisk: three wires
+  // the whisk: its rod down from the arm, the wires gathered at it
+  for (let y = 9; y < 13; y++) for (const x of [11, 12]) put(c, x, y, 'ferro', x === 11 ? 1 : -1)
   for (const [y, wide] of [
-    [10, 0],
-    [11, 0],
-    [12, 1],
-    [13, 2],
-    [14, 3],
+    [13, 1],
+    [14, 2],
     [15, 3],
-    [16, 2],
+    [16, 3],
+    [17, 2],
   ] as const)
     for (const [x, tone] of [
-      [11 - wide, 1],
-      [11, 0],
-      [11 + wide, -1],
+      [11 - wide, 0],
+      [11, -1],
+      [12, -2],
+      [12 + wide, -1],
     ] as const)
       put(c, x, y, 'ferro', tone)
   return c
