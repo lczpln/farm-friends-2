@@ -76,7 +76,7 @@ export function repairsSection(): HTMLElement {
         ]
       : []
   })
-  const { recipe, craft, place } = BUILDINGS.machinesHow
+  const { bench, recipe, craft, place } = BUILDINGS.machinesHow
   return wikiSection(
     SECTION.repairs,
     text.title,
@@ -106,6 +106,7 @@ export function repairsSection(): HTMLElement {
     paper(
       heading3(BUILDINGS.machinesTitle, 'moedor', ANCHOR.machines),
       bullets([
+        bench,
         recipe,
         craft,
         place,
