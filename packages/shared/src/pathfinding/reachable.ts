@@ -25,13 +25,14 @@ const STEPS: readonly (readonly [number, number])[] = [
  */
 export function reachableCells(grid: CollisionGrid, from: Vec2, halfSize = FOOTPRINT_HALF_SIZE_TILES): Uint8Array {
   const { columns, rows } = grid
+  const blocked = grid.blockedSquares(halfSize)
   const reached = new Uint8Array(columns * rows)
   const queue = new Int32Array(columns * rows)
   let queued = 0
   const reach = (column: number, row: number): void => {
     if (column < 0 || row < 0 || column >= columns || row >= rows) return
     const id = row * columns + column
-    if (reached[id] || grid.isSquareBlocked(grid.cellCentre(column), grid.cellCentre(row), halfSize)) return
+    if (reached[id] || blocked[id]) return
     reached[id] = 1
     queue[queued++] = id
   }

@@ -6,6 +6,7 @@ import { MOVE } from '../constants/edit'
 import { TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
 import type { CameraPan } from '../input/CameraPan'
 import { dragSteps } from './dragSteps'
+import { FingerRest } from './FingerRest'
 
 /** What a finger drags over the ground now. */
 export interface DraggedPiece {
@@ -42,8 +43,8 @@ interface Drag {
   moved: boolean
   /** How many steps of it the piece has followed so far, along u and v. */
   steps: Vec2
-  /** How long the finger has been over this place, until it counts as resting there (ms). */
-  restingMs?: number
+  /** The finger still has to stop over the place the piece was brought to. */
+  rest?: FingerRest
 }
 
 const same = (a: Vec2, b: Vec2) => a.x === b.x && a.y === b.y
@@ -67,9 +68,7 @@ export class PieceDrag {
     const { drag } = this
     if (!held || !drag || this.p.pan.consumedGesture) return
     this.track(held, drag, deltaMs)
-    if (drag.restingMs === undefined) return
-    drag.restingMs += deltaMs
-    if (drag.restingMs >= MOVE.restMs) this.rest(held, drag)
+    if (drag.rest?.hasStopped(drag.pointer, deltaMs)) this.rest(held, drag)
   }
 
   /** What was in hand is not any more. */
@@ -99,8 +98,8 @@ export class PieceDrag {
 
   /** Tells once that the finger rests over a place it was brought to. */
   private rest(held: DraggedPiece, drag: Drag): void {
-    if (drag.restingMs === undefined) return
-    drag.restingMs = undefined
+    if (!drag.rest) return
+    drag.rest = undefined
     held.rested()
   }
 
@@ -123,7 +122,7 @@ export class PieceDrag {
     const position = held.snap(vec2(start.x + drag.steps.x * step, start.y + drag.steps.y * step))
     if (same(position, held.position)) return
     held.moved(position)
-    drag.restingMs = 0
+    drag.rest = new FingerRest(pointer)
     if (this.sinceTickMs < MOVE.tickMs) return
     this.sinceTickMs = 0
     this.p.audio.play(SOUND.pieceDrag)

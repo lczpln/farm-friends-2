@@ -350,3 +350,27 @@ spikes say something.
 At each new square the rules look for every way from the gate over the whole farm (`reachableCells`), which was most of the
 cost. It now takes only the 4 straight steps, which reach the very same cells as the 8: from about 4 ms to 1.3 ms a search on
 the four farm maps (Node, not slowed), with the same mask. What is left of the spikes is the rest of the placement check.
+
+### On a weak phone
+
+The same drag with the CPU slowed 6 times and a finger that never stops (the touch made in the page at each frame: one sent
+from outside stood still between two moves, which set off the slow check far more often than a person does). Range of 3 runs
+before and 2 after.
+
+| Build | Drag, mean | Drag, 95 % under | Drag, worst frame | Dragging the view, mean |
+| --- | --- | --- | --- | --- |
+| main (801a6b9) | 41 to 49 | 72 to 93 | 99 to 287 | 30 to 38 |
+| after | 26 to 30 | 46 to 48 | 63 to 71 | 23 to 30 |
+
+Dragging a building now costs what dragging the view does. What weighed:
+
+- Phaser asked every piece under the finger for its pixels at each move, and the browser unpacked the whole atlas again to
+  answer: one stop of 190 to 320 ms. While something is in hand only what covers the screen is asked (`coverScreen`).
+- The ways of the farm were looked over while the piece stayed in its square for 120 ms, which on a slow phone is two frames
+  of a moving finger. Now the finger itself has to stop (`FingerRest`).
+- Laying out the taken ground made lists for each edge of each base in each cell, and the search asked 9 cells for each one.
+  Node, not slowed, all four maps, bare and with 30 decorations: the step of a drag 0.2 to 1.3 ms, now 0.1 to 0.35; the
+  whole look over the ways 1.7 to 2.7 ms, now 0.6 to 1.3. Same answers in 300 places for the well and the garden on each.
+
+Drawing (the real render, software WebGL, the GPU drained after each frame, CPU not slowed): 21 ms a frame with a building in
+hand, 20 dragging the view. Not measured on a real phone.

@@ -11,6 +11,7 @@ import { ROOM_LAYER } from '../constants/interiors'
 import { SHADOW_ALPHA } from '../constants/shadow'
 import { UI_DEPTH } from '../constants/ui'
 import { ROOM_DEPTH } from '../farm/interior/InteriorParts'
+import { coverScreen } from '../input/coverScreen'
 import type { GroundBox } from '../world/depth'
 import type { GroundShadows } from '../world/GroundShadows'
 import { shadowStampOf } from '../world/PieceLayer'
@@ -43,6 +44,7 @@ export class MoveView {
   private readonly marks: MoveMarks
   private readonly shadow: Phaser.GameObjects.Image | undefined
   private readonly shield: Phaser.GameObjects.Zone
+  private readonly uncoverScreen: () => void
   private readonly foot: Vec2
   private readonly offset: Vec2
   private readonly rest: Vec2
@@ -97,6 +99,7 @@ export class MoveView {
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + 100)
       .setInteractive()
+    this.uncoverScreen = coverScreen(scene, this.shield)
     this.buttons = new MoveButtons(scene)
     const stamp =
       !isIndoors && 'texture' in image && shadowStampOf(image.texture, image.frame.name, piece, image.x, image.y)
@@ -199,6 +202,7 @@ export class MoveView {
         if ('texture' in this.image && !this.isIndoors) stand(this.image, this.piece, this.shadows)
         else this.image.destroy()
         this.shadow?.destroy()
+        this.uncoverScreen()
         this.shield.destroy()
         this.buttons.destroy()
         this.marks.destroy()
