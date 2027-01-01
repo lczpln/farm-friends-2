@@ -41,11 +41,11 @@ it('gives only one chance per weather check, even after a room change', () => {
   const doc = player()
   expect(tryLightning(doc, MAP_ID.river, storm, 0, () => LIGHTNING_CHANCE)).toBeUndefined()
   expect(tryLightning(doc, MAP_ID.farm, storm, SKY_CHECK_MS - 1, hit)).toBeUndefined()
-  expect(tryLightning(doc, MAP_ID.farm, storm, SKY_CHECK_MS, hit)).toEqual({ energy: 20 })
-  expect(doc.energy.current).toBe(60.25)
+  expect(tryLightning(doc, MAP_ID.farm, storm, SKY_CHECK_MS, hit)).toEqual({ energy: 60 })
+  expect(doc.energy.current).toBe(doc.energy.max)
 })
 
-it('settles passive regeneration before clamping and reports only the visible gain', () => {
+it('settles passive regeneration before filling the bar and reports only the visible gain', () => {
   const doc = player(92)
   expect(tryLightning(doc, MAP_ID.trail, storm, 3 * MINUTE_MS, hit)).toEqual({ energy: 7 })
   expect(doc.energy.current).toBe(doc.energy.max)
@@ -59,7 +59,7 @@ it('keeps the page at full energy, remembers cooldown on reload, and awards only
   const reloaded = structuredClone(doc)
   reloaded.energy.current = 20
   expect(tryLightning(reloaded, MAP_ID.morro, storm, LIGHTNING_COOLDOWN_MS - 1, hit)).toBeUndefined()
-  expect(tryLightning(reloaded, MAP_ID.morro, storm, LIGHTNING_COOLDOWN_MS, hit)).toEqual({ energy: 20 })
+  expect(tryLightning(reloaded, MAP_ID.morro, storm, LIGHTNING_COOLDOWN_MS, hit)).toEqual({ energy: 50 })
   expect(causoMemories(reloaded)).toEqual(['raio-de-sorte'])
   expect(reloaded.story.seen).toEqual(doc.story.seen)
   expect(reloaded.story.unreadCausos).toEqual([])

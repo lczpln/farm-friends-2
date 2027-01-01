@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { ACUPUNCTURE, acupunctureLine, brazilDay, doctorAt, tileToWorld, vec2 } from '@ff2/shared'
+import { acupunctureEnergy, acupunctureLine, brazilDay, doctorAt, tileToWorld, vec2 } from '@ff2/shared'
 import { SOUND } from '../../constants/audio'
 import { CHARACTER_CYCLE } from '../../constants/character'
 import { ACUPUNCTURE_SHOW as SHOW } from '../../constants/clinic'
@@ -42,7 +42,8 @@ export class AcupunctureShow {
   async play(charge: number): Promise<void> {
     const { store, hud, player, walker, say } = this.parts
     this.isPlaying = true
-    hud.holdEnergy(ACUPUNCTURE.energy)
+    const energy = acupunctureEnergy(store.doc.progress.level)
+    hud.holdEnergy(energy)
     store.changed()
     payFee({ ...this.parts, flying: this.flying }, charge, this.parts.doctorOnScreen)
     const day = brazilDay(store.now())
@@ -60,7 +61,7 @@ export class AcupunctureShow {
     })
     await this.getUp(bedside)
     player.face(doctorAt.x, doctorAt.y)
-    await this.reward()
+    await this.reward(energy)
     await say(acupunctureLine('after', day))
     this.isPlaying = false
   }
@@ -182,7 +183,7 @@ export class AcupunctureShow {
   }
 
   /** The energy goes up over the farmer's head and fills the bar as it lands there. */
-  private async reward(): Promise<void> {
+  private async reward(energy: number): Promise<void> {
     const { hud, audio, player, toScreen } = this.parts
     const { afterMs, aboveHeadPx, holdMs, flyMs } = SHOW.reward
     await this.wait(afterMs)
@@ -190,7 +191,7 @@ export class AcupunctureShow {
     const at = toScreen({ x, y: y - player.headAboveFoot - aboveHeadPx })
     await new Promise<void>((land) =>
       this.labels.riseThenFly(
-        `+${ACUPUNCTURE.energy}`,
+        `+${energy}`,
         at,
         () => hud.energyCentre(),
         { icon: HUD_ICON.energy, holdMs, flyMs },

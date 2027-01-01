@@ -11,7 +11,7 @@ Tio Cedinho takes 18,000 réis, 40 lenha and 60 pedra from Nível 13. His four w
 
 ## 2. Forno a lenha (Nível 16)
 
-See [the oven](forno-a-lenha.md) for the recipes, wood cost, shared satiety timer and acceptance tests. The kitchen’s stove (#803) is a place of its own, with the same fire and wait between meals ([cozinha.md](cozinha.md)). Roasted coffee waits for #324.
+See [the oven](forno-a-lenha.md) for the recipes, wood cost, shared satiety and acceptance tests. The kitchen’s stove (#803) is a place of its own, with the same fire and satiety ([cozinha.md](cozinha.md)). Roasted coffee waits for #324.
 
 ## 3. Engenho (Nível 84)
 

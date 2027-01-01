@@ -1,4 +1,4 @@
-import { HOUR_MS, levelSpan, MEAL_WAIT_HOURS, OVEN } from '@ff2/shared'
+import { levelSpan, OVEN, SATIETY } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { MEAL_RING, XP_RING } from '../../constants/hud'
 import { energySegments, isDaytime, mealClock, restedReach, ringPixel, ringPoint, segmentSpans } from './hudMath'
@@ -87,11 +87,16 @@ describe('day clock', () => {
 })
 
 describe('meal countdown', () => {
-  const duration = HOUR_MS * MEAL_WAIT_HOURS
+  const duration = SATIETY.emptiesInMs
   const doc = { lastMeal: OVEN.recipes[1].product, satisfiedUntil: duration }
   it('keeps the consumed dish through a reload and honours the server deadline', () => {
     expect(mealClock(doc, 0)?.share).toBe(1)
-    expect(mealClock({ ...doc }, duration / 2)).toEqual({ product: doc.lastMeal, remaining: duration / 2, share: 0.5 })
+    expect(mealClock({ ...doc }, duration / 2)).toEqual({
+      product: doc.lastMeal,
+      remaining: duration / 2,
+      percent: 50,
+      share: 0.5,
+    })
     expect(mealClock(doc, duration - 1)?.share).toBeGreaterThan(0)
     expect(mealClock(doc, duration)).toBeNull()
     expect(mealClock({ ...doc, lastMeal: null }, 0)).toBeNull()

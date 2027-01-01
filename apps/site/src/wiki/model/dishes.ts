@@ -11,6 +11,9 @@ import {
   type Recipe,
   type CookingSpot,
   type CookingStep,
+  SATIETY,
+  satietyOf,
+  type DishId,
 } from '@ff2/shared'
 import { COOKING } from '../guideTexts'
 import { COMMON_FISH_KEY } from '../itemLinks'
@@ -19,6 +22,8 @@ import type { Material } from './materials'
 export interface DishRow extends Recipe {
   /** For taking it off the fire at the Nível the recipe opens. */
   xp: number
+  /** How much of the belly it fills, 0..1. */
+  satiety: number
   materials: readonly Material[]
 }
 
@@ -32,9 +37,10 @@ function materialOf({ itemId, units }: Ingredient): Material {
 /** The lenha is one more thing to bring; a dish that never meets the fire asks for none. */
 const fuelOf = ({ lenha }: Recipe): Ingredient[] => (lenha > 0 ? [{ itemId: OVEN.fuel, units: lenha }] : [])
 
-const rowOf = (recipe: Recipe): DishRow => ({
+const rowOf = (recipe: Recipe<DishId>): DishRow => ({
   ...recipe,
   xp: cookingXp(recipe.level, recipe.work),
+  satiety: satietyOf(recipe.product) / SATIETY.full,
   materials: [...recipe.ingredients, ...fuelOf(recipe)].map(materialOf),
 })
 

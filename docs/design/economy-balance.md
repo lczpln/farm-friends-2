@@ -360,7 +360,7 @@ growing sink (0.4, 0.8, 1.6 DAY).
 **Food (Lucas 2026-12-26 and 27, #803; it replaces the plan of 2026-12-06).** Cooking is a way to earn, not a source of
 buffs: a dish sells for what its ingredients are worth to whoever plants at that Nível plus the work of making it, and
 taking it off the fire gives Nível XP. Every dish of the oven and the stove burns one lenha, which is what holds cooking
-back. Its stars are those of its worst ingredient. Eating gives 10 to 25 energy, then a wait of four hours that every
+back. Its stars are those of its worst ingredient. Eating gives 10 to 30 energy and fills a belly that every
 dish shares. How the prices were set and what a day of cooking adds at each Nível: [cozinha.md](cozinha.md). The sims of
 this section do not cook; `oven-sim.ts` does.
 

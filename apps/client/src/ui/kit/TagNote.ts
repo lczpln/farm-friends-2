@@ -71,7 +71,8 @@ export class TagNote {
     const icon = words.locked ? TAG_NOTE.lockIcon : words.lineIcon
     const mark = icon ? addIcon(scene, 0, 0, icon) : undefined
     mark?.setDisplaySize(TAG_NOTE.lockSize, TAG_NOTE.lockSize)
-    const markW = mark ? TAG_NOTE.lockSize + TAG_NOTE.lockGap : 0
+    const markGap = words.locked ? TAG_NOTE.lockGap : TAG_NOTE.lineIconGap
+    const markW = mark ? TAG_NOTE.lockSize + markGap : 0
     const line = words.line
       ? ink(scene.add.bitmapText(0, 0, LABEL_FONT_KEY, words.line).setMaxWidth(room - markW))
       : undefined
