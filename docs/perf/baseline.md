@@ -342,7 +342,7 @@ spikes say something.
 | Build | Drag, 95 % of frames under | Drag, worst frame | Dragging the view, 95 % under |
 | --- | --- | --- | --- |
 | Before the day's changes (a2785a2) | 39 | 87 | 18 |
-| main (d3f026f) | 45 | 63 | 23 |
+| main before PR 961 (d3f026f) | 45 | 63 | 23 |
 | main with the quicker search | 33 | 55 | 19 |
 | The quarter-square fit (PR 961) | 48 | 86 | 21 |
 | PR 961 with the quicker search | 31 | 47 | 17 |
