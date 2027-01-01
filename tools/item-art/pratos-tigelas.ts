@@ -970,18 +970,18 @@ function saladaDeMaionese(): Canvas {
     paint: (_x, _y, tone) => ['milho', tone > 0 ? 3 : tone < 0 ? 1 : 2],
   })
   const soft = ['palha', -1] as const
-  for (const at of [
+  for (const [x, y] of [
     [13, 7],
     [6, 12],
     [20, 12],
   ] as const)
-    setOff(c, (layer) => stamp(layer, POTATO, ...at), soft)
-  for (const at of [
+    setOff(c, (layer) => stamp(layer, POTATO, x, y), soft)
+  for (const [x, y] of [
     [9, 8],
     [21, 8],
     [15, 14],
   ] as const)
-    setOff(c, (layer) => stamp(layer, CARROT_CUBE, ...at), soft)
+    setOff(c, (layer) => stamp(layer, CARROT_CUBE, x, y), soft)
   for (const [x, y] of [
     [14, 12],
     [20, 17],

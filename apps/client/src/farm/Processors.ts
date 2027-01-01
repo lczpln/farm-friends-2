@@ -87,7 +87,11 @@ export class Processors {
     }
     this.selected = target
     if (!job) {
-      this.bubbles.show(target, {}, { [ACTION.fillMachine]: { iconId: frame, caption: { text: PROCESSOR_LOOK[frame].verb } } })
+      this.bubbles.show(
+        target,
+        {},
+        { [ACTION.fillMachine]: { iconId: frame, caption: { text: PROCESSOR_LOOK[frame].verb } } },
+      )
     } else if (store.now() < job.readyAt) {
       const text = remaining(job.readyAt - store.now())
       this.bubbles.showArc(target, [{ action: ACTION.fillMachine, iconId: frame, caption: { text } }])
@@ -175,7 +179,8 @@ export class Processors {
       if (!frame || !job || !image) return
       const { refusal } = this.session.run({ type: 'pegarDaMaquina', placed: id })
       if (refusal === FARM_REFUSAL.bagFull) this.ui.toast.show(BAG_FULL_NOTE.text, BAG_FULL_NOTE.icon)
-      if (!refusal) this.flights.set(id, () => this.pop(image, PROCESSOR_LOOK[frame].comesOut, madeFrom(job.itemId)!, job.tier))
+      if (!refusal)
+        this.flights.set(id, () => this.pop(image, PROCESSOR_LOOK[frame].comesOut, madeFrom(job.itemId)!, job.tier))
     })
   }
 
