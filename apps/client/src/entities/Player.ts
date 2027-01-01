@@ -21,7 +21,7 @@ import { Saddle, type Stand } from '../horses/Saddle'
 import { PathWalker } from '../movement/PathWalker'
 import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
 import type { GroundRise } from '../world/bridgeDeck'
-import { depthOfFoot } from '../world/depth'
+import { depthAmong } from '../world/StandingPieces'
 import { axeEdgeOf } from './axeEdge'
 import { FigureShadow } from './FigureShadow'
 import { heldToolsKey, withHeldTools } from './heldTools'
@@ -175,7 +175,7 @@ export class Player implements NameNeighbour, Dressed {
   standOn({ x, y }: Vec2): Stand {
     const foot = tileToWorld(x, y, vec2())
     const rise = Math.round(this.groundRise?.(x, y) ?? 0)
-    return { x: foot.x, y: foot.y - rise, depth: depthOfFoot(foot.y) }
+    return { x: foot.x, y: foot.y - rise, depth: depthAmong(this.sprite.scene, foot) }
   }
 
   /** The other players' names keep off the local player's face. */
@@ -462,7 +462,10 @@ export class Player implements NameNeighbour, Dressed {
     const y = this.world.y - rise
     const lift = Math.round(this.lift)
     this.sprite.setPosition(x, y - lift)
-    const depth = this.saddle.place({ x, y, depth: this.raisedDepth ?? depthOfFoot(this.world.y) }, lift)
+    const depth = this.saddle.place(
+      { x, y, depth: this.raisedDepth ?? depthAmong(this.sprite.scene, this.world) },
+      lift,
+    )
     // Phaser queues a scene sort even when setDepth writes the same value.
     if (this.sprite.depth !== depth) this.sprite.setDepth(depth)
     this.layShadow(!this.saddle.isOverHorse, y)

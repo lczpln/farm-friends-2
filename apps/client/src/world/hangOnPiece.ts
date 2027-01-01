@@ -11,6 +11,28 @@ export interface Hung {
 }
 
 /**
+ * Keeps an image drawn `over` a map piece: whatever belongs to it must follow, as a piece's depth changes when another is
+ * put down beside it (world/StandingPieces).
+ */
+export function keepOver(piece: Phaser.GameObjects.Image, image: Phaser.GameObjects.Image, over = 0): void {
+  const align = () => drawOver(piece, image, over)
+  align()
+  const { events } = piece.scene
+  const stop = () => {
+    events.off('postupdate', align)
+    piece.off('destroy', stop)
+  }
+  events.on('postupdate', align)
+  image.once('destroy', stop)
+  piece.once('destroy', stop)
+}
+
+function drawOver(piece: Phaser.GameObjects.Image, image: Phaser.GameObjects.Image, over: number): void {
+  // Every depth set, even the same one, has the engine sort the whole scene again.
+  if (image.depth !== piece.depth + over) image.setDepth(piece.depth + over)
+}
+
+/**
  * Hangs an image on a map piece (a door on its building, the jar on the porch): it sorts `over` the piece, and moves,
  * grows, fades and hides with it. `shows`: whether it shows while its piece does.
  */
@@ -22,9 +44,9 @@ export function hangOnPiece(
 ): Hung {
   const hung: Hung = { x, y, alpha: 1, scaleX: 1, scaleY: 1 }
   const align = () => {
+    drawOver(piece, image, over)
     image
       .setPosition(piece.x + hung.x * piece.scaleX, piece.y + hung.y * piece.scaleY)
-      .setDepth(piece.depth + over)
       .setScale(piece.scaleX * hung.scaleX, piece.scaleY * hung.scaleY)
       .setAlpha(piece.alpha * hung.alpha)
       .setVisible(piece.visible && shows())

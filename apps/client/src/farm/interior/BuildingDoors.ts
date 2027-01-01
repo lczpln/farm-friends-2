@@ -16,7 +16,7 @@ import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../../constants/assets'
 import { DOOR_SHAKE_ART_PX, DOOR_SHAKE_MS } from '../../constants/interiors'
 import { buildingDoor } from '../../world/PieceLayer'
-import { depthOfPiece } from '../../world/depth'
+import { keepOver } from '../../world/hangOnPiece'
 import { pieceCoversPoint } from '../../world/pieceOpacity'
 import type { InteriorParts } from './InteriorParts'
 import type { GreenhouseSide } from './RoomMaker'
@@ -27,6 +27,9 @@ type Entrance = ReturnType<typeof livestockEntrance>
 
 const HOUSE_FRAME = 'casa-pedra'
 const COOP_FRAME_PREFIX = 'galinheiro_'
+
+/** The farmhouse's door draws this far over its front. */
+const DOOR_OVER_HOUSE = 0.01
 
 /** The doors in the yard, the farmhouse's and those of the buildings the owner put up: which one was tapped, and how it moves. */
 export class BuildingDoors {
@@ -42,10 +45,8 @@ export class BuildingDoors {
     const house = this.housePiece()
     this.houseAt = vec2(house.position.x, house.position.y)
     const at = tileToWorld(house.position.x, house.position.y, vec2())
-    this.house = scene.add
-      .image(at.x, at.y, PIECES_ATLAS_KEY, 'casa-porta_closed')
-      .setDepth(depthOfPiece(house) + 0.01)
-      .setVisible(false)
+    this.house = scene.add.image(at.x, at.y, PIECES_ATLAS_KEY, 'casa-porta_closed').setVisible(false)
+    keepOver(parts.yardImages[parts.yard.pieces.indexOf(house)]!, this.house, DOOR_OVER_HOUSE)
   }
 
   /** The way into the building that was picked out; none for the farmhouse, whose door is the map's. */
@@ -79,7 +80,7 @@ export class BuildingDoors {
     moveHouseDoor(this.parts.yard, this.houseAt, at)
     this.houseAt = vec2(at.x, at.y)
     const pos = tileToWorld(at.x, at.y, vec2())
-    this.house.setPosition(pos.x, pos.y).setDepth(depthOfPiece(this.housePiece()) + 0.01)
+    this.house.setPosition(pos.x, pos.y)
   }
 
   /** No building is picked out any more. */

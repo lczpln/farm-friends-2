@@ -41,5 +41,5 @@ export function cropRime(
   }
   const image = previous ?? scene.add.image(plant.x, plant.y, key)
   if (image.texture.key !== key) image.setTexture(key)
-  return image.setOrigin(plant.originX, plant.originY).setDepth(plant.depth).setVisible(true)
+  return image.setOrigin(plant.originX, plant.originY).setVisible(true)
 }
