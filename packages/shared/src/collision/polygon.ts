@@ -84,22 +84,18 @@ export function doesPolygonOverlapRect(
 function doesSegmentCrossRectInside(a: Vec2, b: Vec2, minX: number, minY: number, maxX: number, maxY: number): boolean {
   const dx = b.x - a.x
   const dy = b.y - a.y
+  if (dx === 0 && (a.x <= minX || a.x >= maxX)) return false
+  if (dy === 0 && (a.y <= minY || a.y >= maxY)) return false
   let enter = 0
   let leave = 1
-  const edges: readonly (readonly [number, number])[] = [
-    [-dx, a.x - minX],
-    [dx, maxX - a.x],
-    [-dy, a.y - minY],
-    [dy, maxY - a.y],
-  ]
-  for (const [toward, room] of edges) {
-    if (toward === 0) {
-      if (room <= 0) return false
-      continue
-    }
-    const t = room / toward
-    if (toward < 0) enter = Math.max(enter, t)
-    else leave = Math.min(leave, t)
+  // No list of the edges here: this runs thousands of times for each place a piece in hand is tried in.
+  if (dx !== 0) {
+    enter = Math.max(enter, ((dx > 0 ? minX : maxX) - a.x) / dx)
+    leave = Math.min(leave, ((dx > 0 ? maxX : minX) - a.x) / dx)
+  }
+  if (dy !== 0) {
+    enter = Math.max(enter, ((dy > 0 ? minY : maxY) - a.y) / dy)
+    leave = Math.min(leave, ((dy > 0 ? maxY : minY) - a.y) / dy)
   }
   if (enter >= leave) return false
   // The clipped piece's middle must lie strictly inside, so a segment that only grazes an edge or a corner misses.

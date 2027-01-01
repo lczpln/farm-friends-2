@@ -41,6 +41,9 @@ export const PLACE_WORK_SOUNDS = [
   SOUND.fenceKnock,
 ] as const
 
+/** Only where it would stand is wanted, asked every frame of a drag. */
+const unjudged: PlacementCheck = () => null
+
 /**
  * Tio Cedinho asks where a new work goes, and the owner shows it on the farm: it is in hand from the start, on free
  * ground; a drag takes it elsewhere, the check orders it and the X gives up.
@@ -126,7 +129,7 @@ export class PlaceWork implements MapChoice {
     return {
       position: piece.position,
       step: placeStep(piece.piece),
-      snap: (wanted) => this.spotAt(wanted, checkSpot).piece.position,
+      snap: (wanted) => this.spotAt(wanted, unjudged).piece.position,
       moved: (position) => this.bring(position, checkSpot),
       rested: () => this.bring(this.spot.piece.position, checkPlacement),
       dropped: () => this.dropped(),

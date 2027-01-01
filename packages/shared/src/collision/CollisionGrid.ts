@@ -131,6 +131,26 @@ export class CollisionGrid {
     return false
   }
 
+  /**
+   * For every cell at once, whether the square centred on it is blocked (`isSquareBlocked`): 1 in the returned mask
+   * (index `row * columns + column`).
+   */
+  blockedSquares(halfSize: number): Uint8Array {
+    const { columns, rows, cells } = this
+    const reach = this.cellOf(this.cellCentre(0) + halfSize)
+    const blocked = new Uint8Array(columns * rows).fill(BLOCKED)
+    for (let row = reach; row < rows - reach; row++) blocked.fill(0, row * columns + reach, (row + 1) * columns - reach)
+    for (let cell = 0; cell < cells.length; cell++) {
+      if (cells[cell] !== BLOCKED) continue
+      const column = cell % columns
+      const first = Math.max(0, column - reach) - column
+      const last = Math.min(columns - 1, column + reach) - column
+      for (let near = cell - reach * columns; near <= cell + reach * columns; near += columns)
+        if (near >= 0 && near < cells.length) blocked.fill(BLOCKED, near + first, near + last + 1)
+    }
+    return blocked
+  }
+
   /** The cell index along one axis that holds a tile coordinate. */
   cellOf(tileCoordinate: number): number {
     return Math.floor(tileCoordinate * COLLISION_CELLS_PER_TILE)
