@@ -12,10 +12,12 @@ import {
 } from '@ff2/shared'
 import { SKY_CHECK_MS } from './skyFeed'
 
-/** One chance per outdoor weather check during a storm (250 storm minutes on average until the first strike). */
+/**
+ * The lucky lightning fills the whole energy bar (Lucas 2027-01-01): it is too rare to weigh on the balance.
+ * One chance per outdoor weather check during a storm (250 storm minutes on average until the first strike).
+ */
 export const LIGHTNING_CHANCE = 0.002
 export const LIGHTNING_COOLDOWN_MS = HOUR_MS
-const LIGHTNING_ENERGY = 20
 const CAUSO = 'raio-de-sorte'
 
 // A room change must not buy another roll. Only actual strikes need a save write.
@@ -41,6 +43,6 @@ export function tryLightning(
   const { energy } = doc
   settleEnergy(energy, now)
   const before = Math.floor(energy.current)
-  energy.current = Math.min(energy.max, energy.current + LIGHTNING_ENERGY)
+  energy.current = energy.max
   return { energy: Math.floor(energy.current) - before }
 }

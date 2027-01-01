@@ -55,8 +55,8 @@ import {
   type BrejoGathered,
   type CorrectMessage,
   type PaidRescue,
-  ACUPUNCTURE,
   ACUPUNCTURE_REFUSAL,
+  acupunctureEnergy,
   acupuncturePrice,
   type Treated,
   type WilsoSaid,
@@ -286,6 +286,7 @@ import {
   CELL_DEED,
   LUCK_REFUSAL,
   type LuckRefused,
+  SATIETY,
 } from '@ff2/shared'
 import { onTestFinished, afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { AccountService } from '../account/AccountService'
@@ -580,7 +581,7 @@ describe('farm room', () => {
       server.clock.currentTime -= SKY_CHECK_MS
       server.clock.tick()
       await until(() => events.includes('album'))
-      expect(events).toEqual(['+20', 'album'])
+      expect(events).toEqual(['+60', 'album'])
       expect(causoMemories(store.getPlayer(owner.id)!)).toEqual([])
     } finally {
       weather.mockRestore()
@@ -5212,7 +5213,7 @@ describe('mine rooms', () => {
         expect(await treated.next()).toMatchObject({ charge: price, doc: { wallet: { reis: 1 } } })
         expect(await seen.next()).toMatchObject({ action: DEED.acupuncture, sessionId: clinic.sessionId })
         const energy = doc.energy.current
-        expect(energy).toBeGreaterThanOrEqual(10 + ACUPUNCTURE.energy)
+        expect(energy).toBeGreaterThanOrEqual(10 + acupunctureEnergy(doc.progress.level))
         clinic.send(BREJO_MSG.acupuncture, {})
         expect(await treated.next()).toMatchObject({ charge: 0, refusal: ACUPUNCTURE_REFUSAL.usedToday })
         expect([doc.wallet.reis, doc.energy.current]).toEqual([1, energy])
@@ -6280,7 +6281,8 @@ describe('eating anywhere (Lucas 2026-12-29)', () => {
       expect(fed.refusal).toBeUndefined()
       expect(fed.doc.energy.current).toBeGreaterThan(5)
       expect(dishesOf(doc)).toBe(1)
-      // The wait between meals is the player's, wherever they go.
+      // The belly is the player's, wherever they go.
+      doc.satisfiedUntil = Date.now() + clockShiftMs + SATIETY.emptiesInMs
       game.send(FARM_MSG.eat, { product: DISH, quality: 0 })
       expect((await answers.next()).refusal).toBe(FARM_REFUSAL.satisfied)
       expect(dishesOf(doc)).toBe(1)

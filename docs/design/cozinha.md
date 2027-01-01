@@ -29,7 +29,7 @@ While the job runs the house cannot be moved (`isUnderWork`); things round it ca
 - The cheapest units go in first, so good fish and stars are kept for last. A dish has the stars of its worst ingredient. Units of different stars may go in together.
 - A recipe has at most three ingredients, what the receipt of the book fits. It opens no sooner than its newest ingredient and gives back at most a fifth of the energy bar.
 - A full Bolsa leaves the dish in the pan.
-- Dishes of the stove and the oven share one wait of four hours between meals.
+- Dishes of the stove and the oven fill the same belly ([satiety](#satiety)).
 - No dish gives a buff. The first plan of 2026-12-06 had one each ([what is left of it](economy-balance.md#food)); the table Lucas approved has energy, price and XP.
 
 | Nível | Dish | Ingredients | Minutes | Base réis | Net réis | Work | XP at its Nível | Energy |
@@ -86,6 +86,26 @@ Lucas: being a cook should be worth it (2026-12-27), and a dish must make sense 
 - **At least 20 % over the ingredients sold apart,** with eggs, milk and cheese at three stars, as well-fed animals always give them, and the crops at none, as a dish has the stars of its worst ingredient. Without that floor cheese beside a plain tomato was worth more sold by itself.
 
 Prices are rounded to 50 réis, to 100 from 5,000 up. The omelete caipira was the only dish of before that broke the rule and went from 5,000 to 4,650 (Lucas: “Vamos igualar pra não dar pra explorar isso”). `packages/shared/src/constants/recipe.test.ts` holds the floor for every dish: a new one that breaks it fails.
+
+## Satiety
+
+Lucas 2027-01-01: one dish, then four hours without eating, made the kitchen weak, whatever the dish. Now the belly goes from 0 to 100 % (`SATIETY`, `commands/meals.ts`):
+
+- A dish fills **15 % plus 1 % for each point of its energy**: the sashimi 25 %, the moqueca 37 %, the best dishes 45 %.
+- It empties evenly, 100 % in four hours, with the game closed too.
+- A dish is eaten whenever it fits in what is left. At full energy it stays in the Bolsa.
+- The doc keeps one number, when the belly is empty again (`satisfiedUntil`), so a save from before is read right as it is.
+
+The fixed 15 % is what makes the better dish the better meal. By energy alone every dish would give the same for a full belly, and the sashimi, which costs next to nothing, would be the only one worth eating.
+
+| Dish | Energy | Fills | Energy a day, four visits: before → now | All day: before → now |
+| --- | ---: | ---: | ---: | ---: |
+| Sashimi | 10 | 25 % | 30 → 150 | 40 → 190 |
+| Pamonha | 15 | 30 % | 45 → 180 | 60 → 240 |
+| Moqueca | 22 | 37 % | 66 → 176 | 88 → 286 |
+| Cozido da fazenda | 30 | 45 % | 90 → 240 | 120 → 330 |
+
+What it does to a day, for who always picks the best plan (it eats sashimi and sells the rest), against the four-hour wait: a casual player earns up to 1.5 % more réis and 1.5 to 9 % more XP; who plays all day 2 to 4 % more réis (9 % at Nível 15) and 9 to 14 % more XP (22 % at Nível 15).
 
 ## The queue
 

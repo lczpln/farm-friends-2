@@ -1,11 +1,11 @@
-import { FARM_REFUSAL, mealBlock, type DishId } from '@ff2/shared'
+import { FARM_REFUSAL, isDish, mealBlock, msUntilDishFits, type DishId } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { GameAudio } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { CAMERA_RECENTRE_MS } from '../constants/camera'
 import { CHARACTER_CYCLE } from '../constants/character'
 import { HUD_ICON } from '../constants/hud'
-import { biteSoundOf, MEAL_ENERGY, MEAL_SHOW } from '../constants/meals'
+import { biteSoundOf, MEAL_ENERGY, MEAL_SHOW, MEAL_TEXT } from '../constants/meals'
 import type { Player } from '../entities/Player'
 import type { PlayerStore } from '../state/PlayerStore'
 import type { BagPanel } from '../ui/BagPanel'
@@ -39,16 +39,22 @@ export interface MealTimeParts {
  */
 export class MealTime {
   private isShown = false
-  private lastBlock?: ReturnType<typeof mealBlock>
+  /** What could not be eaten of the Bolsa when last looked at. */
+  private lastBlocks = ''
 
   constructor(private readonly parts: MealTimeParts) {}
 
-  /** Called now and then: an open Bolsa says by itself that they may eat again. */
+  /** Called now and then: an open Bolsa says by itself which dishes they may eat now. */
   refresh(): void {
     const { store, ui } = this.parts
-    const blocked = mealBlock(store.doc, store.now())
-    if (blocked === this.lastBlock) return
-    this.lastBlock = blocked
+    const now = store.now()
+    const blocks = store.doc.inventory
+      .map(({ itemId }) => itemId)
+      .filter(isDish)
+      .map((dish) => `${dish}:${mealBlock(store.doc, dish, now)}`)
+      .join()
+    if (blocks === this.lastBlocks) return
+    this.lastBlocks = blocks
     ui.bag.refresh()
   }
 
@@ -69,9 +75,13 @@ export class MealTime {
   private refuses(dish: DishId): boolean {
     const { store, ui } = this.parts
     const now = store.now()
-    const blocked = mealBlock(store.doc, now)
+    const blocked = mealBlock(store.doc, dish, now)
     if (blocked === FARM_REFUSAL.satisfied)
-      ui.toast.showCooldown('Saciedade restante', waitWords(store.doc.satisfiedUntil - now), store.doc.lastMeal ?? dish)
+      ui.toast.showCooldown(
+        MEAL_TEXT.doesNotFit,
+        MEAL_TEXT.fitsIn(waitWords(msUntilDishFits(store.doc, dish, now))),
+        dish,
+      )
     else if (blocked === FARM_REFUSAL.fullEnergy) ui.toast.show('Energia cheia', HUD_ICON.energy)
     return blocked !== null
   }

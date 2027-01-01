@@ -251,8 +251,8 @@ export const ENERGY = {
   sleep: (times: string): string =>
     `Para recuperar mais depressa, entre em casa, toque na esteira e escolha Dormir. A energia volta ${times} mais rápido — e continua recuperando mesmo com o jogo fechado.`,
   eat: 'Comer um prato recupera energia na hora. Veja as receitas em ',
-  acupuncture: (energy: number): string =>
-    `A acupuntura do Wilso recupera ${energy} de energia na hora (uma vez por dia). Veja os preços na `,
+  acupuncture: (energy: number, more: number, level: number): string =>
+    `A acupuntura do Wilso recupera ${energy} de energia na hora, e ${more} a partir do nível ${level} (uma vez por dia). Veja os preços na `,
   cast: (energy: number): string => `Cada lançamento da vara de pescar gasta ${energy} de energia.`,
   costs: (till: number, plant: number, water: number, harvest: number): string =>
     harvest === 0
@@ -616,11 +616,11 @@ export const VILLAGE = {
   clinicSearch: 'acupuntura agulha médico doutor clínica hospital cansado cansaço recuperar energia',
   clinic: {
     how: 'Entre na clínica, toque no Wilso e escolha Acupuntura. Ele atende a qualquer hora.',
-    gives: (energy: number): string =>
-      `Cada sessão recupera ${energy} de energia na hora (limite de uma por dia, liberando novamente à meia-noite).`,
+    gives: (energy: number, more: number, level: number): string =>
+      `Cada sessão recupera ${energy} de energia na hora, e ${more} a partir do nível ${level} (limite de uma por dia, liberando novamente à meia-noite).`,
     fits: 'Ele só atende se a energia toda couber na sua barra, para você não desperdiçar pontos.',
-    worth: (share: string): string =>
-      `O preço acompanha o seu nível (cerca de ${share} do que essa energia rende na horta). Compensa quando falta energia para plantar, mas costuma sair caro para pescar ou minerar.`,
+    worth: (share: string, laterShare: string, level: number): string =>
+      `O preço acompanha o seu nível: cerca de ${share} do que essa energia rende na horta, e só ${laterShare} a partir do nível ${level}. Compensa quando falta energia para plantar, mas costuma sair caro para pescar ou minerar.`,
   },
   clinicHead: ['A partir do nível', 'Sessão'],
   whoTitle: 'Quem é quem',

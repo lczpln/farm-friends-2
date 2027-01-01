@@ -3,7 +3,9 @@ import { SALE_LOCK, SALE_LOCK_USE, type ReceiptRows } from '../constants/saleLoc
 import { SHOP_TEXT } from '../constants/shop'
 import {
   dishOf,
+  isDish,
   mealBlock,
+  satietyOf,
   type DishId,
   FISHING_SHOP,
   FORAGE_IDS,
@@ -47,10 +49,11 @@ import {
 import { decorationWords } from '../constants/decoration'
 import { GIFT_REFUSAL_TEXT } from '../constants/gifts'
 import { WHISTLE_TEXT } from '../constants/horses'
+import { MEAL_TEXT } from '../constants/meals'
 import { SOUND } from '../constants/audio'
 import { BAG_TAB_ICON, HUD_TEXT } from '../constants/ui'
 import type { FarmSession } from './FarmSession'
-import type { BagAction, BagEntry, BagView } from '../ui/BagPanel'
+import type { BagAction, BagEntry, BagLine, BagView } from '../ui/BagPanel'
 import { stackDeal, type Deal } from '../ui/bag/footerDeal'
 
 /** Plays a sound by its id (GameAudio). */
@@ -208,7 +211,7 @@ export function createBagView(
         const label = 'Comer +' + dish.energy
         if (!eat) return { label, locked: true, disabled: true }
         const run = () => eat(dish.product, quality)
-        if (now && mealBlock(doc, now())) return { label, locked: true, disabled: true, onDisabled: run }
+        if (now && mealBlock(doc, dish.product, now())) return { label, locked: true, disabled: true, onDisabled: run }
         return { label, icon: 'energia', run }
       }
       if (itemId === HORSE_WHISTLE.itemId)
@@ -275,8 +278,9 @@ const whistleRows = (lock: HorseRefusal | null) =>
   ((lock && WHISTLE_TEXT.lock[lock]) ?? WHISTLE_TEXT.use).map((row) => [row])
 
 /** What an item is for, said under its name in the Bolsa (undefined: its name says it). */
-function bagTipOf(itemId: string): string | undefined {
+function bagTipOf(itemId: string): string | BagLine | undefined {
   if (isTreeSeedId(itemId)) return SHOP_TEXT.treeSeed
+  if (isDish(itemId)) return [{ text: MEAL_TEXT.fills, small: true }, `+${satietyOf(itemId)}%`]
   if (FORAGE_IDS.has(itemId)) return 'VENDA OU GUARDE'
   return ANA_SHOP.tip[itemId]?.toUpperCase()
 }

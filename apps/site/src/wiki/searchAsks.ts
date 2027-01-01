@@ -538,13 +538,20 @@ const ANIMALS_AND_COOKING: readonly Asked[] = [
   answer('toque no balão em cima do fogão ou do forno', 'como retiro o prato', 'como pego a comida pronta'),
   answer('guardam o prato pronto até você retirar', 'a comida queima', 'posso cozinhar com o jogo fechado'),
   answer(
-    'Depois de comer, há um intervalo',
+    'Dá para comer vários seguidos',
     'quantas vezes posso comer por dia',
-    'quando posso comer de novo',
+    'quantos pratos posso comer',
+    'o que é a saciedade',
     'não consigo comer',
-    'como faço para comer',
     'estou cheio',
   ),
+  answer(
+    'A Saciedade vai baixando sozinha',
+    'quando posso comer de novo',
+    'quanto tempo dura a saciedade',
+    'quando a saciedade zera',
+  ),
+  answer('abra a Bolsa e toque em Comer', 'como faço para comer', 'onde posso comer'),
   answer('A qualidade do prato acompanha o ingrediente', 'como faço prato com estrela'),
 ]
 

@@ -25,7 +25,7 @@ import {
   shippingValue,
   type GameMap,
 } from '../index'
-import { eatDish } from './meals'
+import { eatDish, satietyAt, satietyOf } from './meals'
 import { bake, collectBatch } from './oven'
 
 const now = Date.UTC(2026, 11, 25, 22)
@@ -83,14 +83,14 @@ describe('wood oven', () => {
       expect(eatDish(loaded, product, q, ready)).toBeNull()
       expect(loaded.inventory).toEqual([])
       expect(loaded.energy.current).toBe(10 + energy)
-      expect(loaded.satisfiedUntil).toBe(ready + 4 * HOUR_MS)
+      expect(satietyAt(loaded, ready)).toBe(satietyOf(product))
     },
   )
   it.each([
     ['tilapia-assada', 'peixe-tilapia', 1, [200, 250, 350, 500]],
     ['postas-de-dourado', 'peixe-dourado', 1, [850, 1062, 1487, 2125]],
     ['file-de-truta', 'peixe-truta', 1, [1700, 2125, 2975, 4250]],
-  ] as const)('pays once for each quality of %s and shares satiety with bread', (dish, fish, units, prices) => {
+  ] as const)('pays once for each quality of %s at the box', (dish, fish, units, prices) => {
     for (const [quality, price] of prices.entries()) {
       const doc = farm()
       doc.progress.level = 24
@@ -105,13 +105,6 @@ describe('wood oven', () => {
       expect(collectShipping(sale, ready + DAY_MS)).toBe(price)
       expect(collectShipping(sale, ready + DAY_MS)).toBe(0)
       expect(sale.wallet.reis).toBe(balance + price)
-      addItem(doc.inventory, 'broa-de-milho', 1)
-      doc.energy.current = 0
-      doc.energy.updatedAt = ready
-      expect(eatDish(doc, dish, quality, ready)).toBeNull()
-      expect(doc.lastMeal).toBe(dish)
-      expect(eatDish(doc, 'broa-de-milho', 0, ready)).toBe(FARM_REFUSAL.satisfied)
-      expect(countOf(doc.inventory, 'broa-de-milho')).toBe(1)
     }
   })
 
@@ -194,7 +187,7 @@ describe('wood oven', () => {
     expect(bake(d, 'doce-de-abobora', ready)).toBe(FARM_REFUSAL.notEnoughItems)
     expect(countOf(d.inventory, 'abobora')).toBe(1)
   })
-  it('shares satiety across recipes and reconnects, caps recovery and never eats at full energy', () => {
+  it('fills the belly across reconnects, caps recovery and never eats at full energy', () => {
     const d = farm()
     addItem(d.inventory, 'broa-de-milho', 1)
     addItem(d.inventory, 'tomate-seco', 1, 3)
@@ -205,14 +198,11 @@ describe('wood oven', () => {
     expect(eatDish(d, 'broa-de-milho', 0, now)).toBeNull()
     expect(d.energy.current).toBe(d.energy.max)
     const loaded = cloneDoc(d)
-    const ready = now + 4 * HOUR_MS
     loaded.energy.current = 0
-    loaded.energy.updatedAt = ready
-    expect(loaded.satisfiedUntil).toBe(ready)
+    expect(satietyAt(loaded, now)).toBe(satietyOf('broa-de-milho'))
     expect(loaded.lastMeal).toBe('broa-de-milho')
-    expect(eatDish(loaded, 'tomate-seco', 3, ready - 1)).toBe(FARM_REFUSAL.satisfied)
-    expect(eatDish(loaded, 'tomate-seco', 0, ready)).toBe(FARM_REFUSAL.notEnoughItems)
-    expect(eatDish(loaded, 'tomate-seco', 3, ready)).toBeNull()
+    expect(eatDish(loaded, 'tomate-seco', 0, now)).toBe(FARM_REFUSAL.notEnoughItems)
+    expect(eatDish(loaded, 'tomate-seco', 3, now)).toBeNull()
     expect(loaded.lastMeal).toBe('tomate-seco')
   })
   it('lets a visitor only eat, and requires proximity for loading and pickup', () => {

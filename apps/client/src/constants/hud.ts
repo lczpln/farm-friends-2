@@ -103,6 +103,8 @@ export const MEAL_RING = {
   bandTo: 16.5,
   outerLine: 17.5,
   iconSize: atDensity(12),
+  /** A dish eaten fills it up to its new share over this long. */
+  riseMs: 500,
 } as const
 
 /** The medal's number in the button face with a 1 px dark shadow under it. */

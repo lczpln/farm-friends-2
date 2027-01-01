@@ -4,7 +4,7 @@
  */
 import {
   MONJOLO,
-  MEAL_WAIT_HOURS,
+  SATIETY,
   HOUR_MS,
   NURSERY_BATCH_MS,
   FRUIT_TREE_SPACING,
@@ -329,10 +329,14 @@ export const COOKING = {
     'A qualidade do prato acompanha o ingrediente com menos estrelas (o jogo sempre usa os ingredientes de menor qualidade primeiro).',
   ],
   eatTitle: 'Como comer',
-  eat: `Você pode comer em qualquer mapa (inclusive na mina e na fazenda de amigos): abra a Bolsa e toque em Comer. Se a energia já estiver cheia, o prato não é gasto. Depois de comer, há um intervalo de ${MEAL_WAIT_HOURS} horas até a próxima refeição — toque no ícone de prato abaixo da energia para ver o tempo de Saciedade restante.`,
+  eat: [
+    'Você pode comer em qualquer mapa (inclusive na mina e na fazenda de amigos): abra a Bolsa e toque em Comer. Se a energia já estiver cheia, o prato não é gasto.',
+    `Cada prato enche um pouco a sua Saciedade, que vai de zero a ${SATIETY.full}%. Dá para comer vários seguidos, desde que o próximo ainda caiba. Os pratos que dão mais energia enchem mais, mas rendem mais para o tanto que enchem.`,
+    `A Saciedade vai baixando sozinha, mesmo com o jogo fechado: de ${SATIETY.full}% até zerar, leva ${SATIETY.emptiesInMs / HOUR_MS} horas. Toque no ícone de prato abaixo da energia para ver quanto falta.`,
+  ],
   stoveRecipes: 'Receitas do fogão',
   ovenRecipes: 'Receitas do forno',
-  head: ['Receita', 'Nível', 'Ingredientes', 'Preparo', 'Energia', 'XP', SALE.label],
+  head: ['Receita', 'Nível', 'Ingredientes', 'Preparo', 'Energia', 'Saciedade', 'XP', SALE.label],
   /** What people call any row of the tables. */
   search: 'prato receita',
   commonFish: (units: number): string => (units === 1 ? 'Peixe comum' : 'Peixes comuns'),

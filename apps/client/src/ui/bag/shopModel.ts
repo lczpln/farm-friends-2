@@ -67,7 +67,7 @@ export function shopDetails(
     if (custom) return custom
   }
   const desc = view.descriptionOf?.(entry)
-  const rows: BagLine[] = desc ? [[desc]] : []
+  const rows: BagLine[] = desc ? [typeof desc === 'string' ? [desc] : desc] : []
   const coin = { icon: COIN_ICON }
   switch (deal.kind) {
     case 'price':

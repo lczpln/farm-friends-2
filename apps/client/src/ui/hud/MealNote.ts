@@ -9,7 +9,7 @@ import { GameWindow } from '../window/GameWindow'
 /** What it tells now, and the edges of the disc it hangs from (screen px). */
 export type MealWords = () => { words: TagWords; top: ScreenPoint; bottom: ScreenPoint } | undefined
 
-/** The tag that says how long the last meal still holds. It leaves the world as bright as it is; any tap closes it. */
+/** The tag that says how full the belly is and when it is empty. It leaves the world as bright as it is; any tap closes it. */
 export class MealNote extends GameWindow {
   private readonly note: TagNote
   private isDrawing = false

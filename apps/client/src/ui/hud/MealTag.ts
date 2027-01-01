@@ -4,6 +4,7 @@ import { SOUND } from '../../constants/audio'
 import { ICONS_KEY } from '../../constants/entry'
 import { HUD_LAYER, MEAL_RING, WEATHER_LAYER } from '../../constants/hud'
 import { COUNT_DISC } from '../../constants/countDisc'
+import { MEAL_TEXT } from '../../constants/meals'
 import { UI_DEPTH } from '../../constants/ui'
 import type { PlayerStore } from '../../state/PlayerStore'
 import { DURATION_ICON, waitWords } from '../duration'
@@ -15,7 +16,7 @@ import { MealNote, type MealWords } from './MealNote'
 import { DropShadow } from './DropShadow'
 import { mealClock, paintRing } from './hudMath'
 
-/** The ring counts down outside the last meal, keeping its colours and silhouette clear. */
+/** The ring shows how full the belly is, falling by the minute, outside the last meal, keeping its colours and silhouette clear. */
 export class MealTag {
   private readonly canvas: Phaser.Textures.CanvasTexture
   private readonly pixels: ImageData
@@ -24,7 +25,10 @@ export class MealTag {
   private readonly hit = new Phaser.Geom.Circle(MEAL_RING.size / 2, MEAL_RING.size / 2, COUNT_DISC.touch / 2)
   private readonly ring: Phaser.GameObjects.Image
   private readonly shadow: DropShadow
-  private shown = 0
+  /** The share the ring is at or on its way to (unset before the first look at the belly), and the one painted now. */
+  private target: number | undefined
+  private painted = 0
+  private rise: Phaser.Tweens.Tween | undefined
   private readonly note: OnFirstOpen<MealNote>
 
   constructor(
@@ -96,7 +100,12 @@ export class MealTag {
     const { x, y } = this.ring
     const half = MEAL_RING.size / 2
     return {
-      words: { name: 'Saciedade', line: waitWords(clock.remaining), lineIcon: DURATION_ICON, locked: false },
+      words: {
+        name: MEAL_TEXT.satiety(clock.percent),
+        line: MEAL_TEXT.empties(waitWords(clock.remaining)),
+        lineIcon: DURATION_ICON,
+        locked: false,
+      },
       top: { x, y: y - half },
       bottom: { x, y: y + half },
     }
@@ -133,6 +142,7 @@ export class MealTag {
   update(now: number) {
     const clock = mealClock(this.store.doc, now)
     if (!clock) {
+      this.goTo(0)
       if (this.ring.visible) this.visible(false)
       if (this.note.isOpen) this.note.get().close()
       return
@@ -141,10 +151,31 @@ export class MealTag {
     const frame = iconFrame(this.ring.scene, clock.product)
     const changed = String(this.icon.frame.name) !== String(frame)
     if (changed) this.icon.setFrame(frame)
-    if (!changed && this.shown === clock.share) return
+    if (!changed && this.target === clock.share) return
     if (this.note.isOpen) this.note.get().fitScreen()
-    this.shown = clock.share
-    paintRing(this.pixels.data, clock.share, clock.share, MEAL_RING)
+    this.goTo(clock.share)
+  }
+
+  /** A dish just eaten fills the ring up to its new share; hunger, and what was eaten before the map opened, is painted at once. */
+  private goTo(share: number): void {
+    if (share === this.target) return
+    const isMeal = this.target !== undefined && share > this.target
+    this.target = share
+    this.rise?.remove()
+    this.rise = undefined
+    if (!isMeal || prefersReducedMotion()) return this.paint(share)
+    this.rise = this.ring.scene.tweens.addCounter({
+      from: this.painted,
+      to: share,
+      duration: MEAL_RING.riseMs,
+      ease: 'Sine.easeOut',
+      onUpdate: (tween) => this.paint(tween.getValue() ?? share),
+    })
+  }
+
+  private paint(share: number): void {
+    this.painted = share
+    paintRing(this.pixels.data, share, share, MEAL_RING)
     this.canvas.context.putImageData(this.pixels, 0, 0)
     this.canvas.refresh()
   }
