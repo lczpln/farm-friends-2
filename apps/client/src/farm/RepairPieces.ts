@@ -83,7 +83,7 @@ export class RepairPieces {
   }
 
   private readonly pieces: RepairPiece[] = []
-  private scaffold?: Phaser.GameObjects.Image
+  private scaffolds: Phaser.GameObjects.Image[] = []
   private previousLevels?: string
   private shownLevels: string | null = null
 
@@ -133,8 +133,12 @@ export class RepairPieces {
   /** Whether the piece on screen is a finished one: only then may it be moved, never during the work or its last show. */
   looksMended(repair: RepairId): boolean {
     const image = this.imageOf(repair)
-    if (!image?.visible || this.workingOn(repair) || this.site?.repairInProgress?.repair === repair) return false
+    if (!image?.visible || this.workingOn(repair) || this.isWorkShown(repair)) return false
     return !!REPAIR_FRAMES[repair]?.slice(1).includes(pieceNameOf(image))
+  }
+
+  private isWorkShown(repair: RepairId): boolean {
+    return !!this.site?.repairsInProgress.some((work) => work.repair === repair)
   }
 
   /** The piece's bubble: its own icon and its name under it. */
@@ -169,36 +173,39 @@ export class RepairPieces {
   sync(): void {
     this.parts.site?.sync(this.pieces)
     const { levels, working } = this.parts.view()
-    const active = this.site?.repairInProgress
-    this.parts.house.sync(active?.repair === REPAIR_ID.casa)
+    const works = this.site?.repairsInProgress ?? []
+    this.parts.house.sync(this.isWorkShown(REPAIR_ID.casa))
     const planted = levels.estufa ? this.parts.estufaCount() : 0
     const glass = repairLook(REPAIR_ID.estufa, levels.estufa ?? 0, planted)
     const expanding = !!levels.estufa && working === REPAIR_ID.estufa
     const secondLevel = this.parts.secondLevel()
-    const key = JSON.stringify([secondLevel, levels, active, glass, expanding])
+    const key = JSON.stringify([secondLevel, levels, works, glass, expanding])
     if (key === this.shownLevels) return
     const first = this.shownLevels === null
     this.shownLevels = key
-    this.scaffold?.destroy()
-    this.scaffold = undefined
+    for (const scaffold of this.scaffolds.splice(0)) scaffold.destroy()
     const atlas = this.parts.pieceImages[0]?.scene.textures.get(PIECES_ATLAS_KEY)
     for (const { repair, piece, image } of this.pieces) {
       const second = piece.id === SECOND_BICA_ID
+      const active = works.find(
+        (work) => work.repair === repair && ('garden' in work && work.garden === 'second') === second,
+      )
       let level = second ? secondLevel : (levels[repair] ?? 0)
       // The empty station site has no broken image. Use the scaffold itself as the tap target.
-      if (repair === 'estacao' && active?.repair === repair && active.level === 1) {
+      if (repair === 'estacao' && active?.level === 1) {
         const frame = repairScaffold(active)
         image.setFrame(frame).setName(frame).setVisible(true)
         if (atlas) this.parts.shadows.replace(piece.id, shadowStampOf(atlas, frame, piece, image.x, image.y))
         continue
       }
-      if (active?.repair === repair && ('garden' in active && active.garden === 'second') === second) {
+      if (active) {
         level = active.level - 1
-        this.scaffold = this.raiseScaffold(image, repairScaffold(active))
+        this.scaffolds.push(this.raiseScaffold(image, repairScaffold(active)))
       }
       if (repair === 'estufa' && expanding && !active) {
         const scaffold = this.raiseScaffold(image, 'andaime_3x3')
-        this.scaffold = scaffold
+        this.scaffolds.push(scaffold)
+        scaffold
           .setScale(0.7)
           .setAlpha(0.55)
           .setCrop(0, 0, scaffold.width, Math.floor(scaffold.height / 3))

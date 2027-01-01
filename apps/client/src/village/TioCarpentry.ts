@@ -6,6 +6,7 @@ import {
   KITCHEN_TIER,
   MINUTE_MS,
   DECORATION_REFUSAL,
+  finishWorks,
   decorationById,
   type BuyDecorationRequest,
   type DecorationId,
@@ -150,6 +151,8 @@ export class TioCarpentry {
   }
 
   open(): void {
+    // Tio is back as his job ends: the server has finished it too, this only mirrors it.
+    finishWorks(this.parts.store.doc, this.parts.store.now())
     this.minute = Math.floor(this.parts.store.now() / MINUTE_MS)
     this.parts.bag.open(this.views)
     this.framed = true

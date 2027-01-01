@@ -14,7 +14,7 @@ import type { GardenStep } from '../farming/garden'
 import { buyGardenStep } from '../farming/gardenGate'
 import { buyFromCrate, settleSeedCrate } from '../farming/seedCrate'
 import { collectShipping, markPayoutSeen, shipItem, unshipItem } from '../farming/shipping'
-import { bicaMorning, type BicaRun } from '../farming/bica'
+import type { BicaRun } from '../farming/bica'
 import { settleField } from '../farming/settleField'
 import {
   harvestPlot,
@@ -55,7 +55,7 @@ import { plantTree } from '../wilds/treePlanting'
 import { advanceTour, skipTour } from '../tour/firstDayTour'
 import { blessPlot, readLuckNote } from '../social/luck'
 import { readTheftNote, robMilk, robNest, robPlot, type StolenUnit } from '../social/theft'
-import { settleBuilds } from '../builds/builds'
+import { finishWorks } from '../builds/finishWorks'
 import { FARM_COMMAND, type FarmCommand } from './farmCommand'
 
 /** What running a command did, for the caller's sound and motion. The doc itself is the state. */
@@ -340,17 +340,10 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       if (command.soil || bica) applyTilesToGround(ctx.ground, ctx.doc, ctx.now)
       const storm = settleStorms(ctx, storms, command.farmers ?? [])
       settleAnimals(ctx.doc, ctx.now)
-      const finished = settleBuilds(ctx.doc, ctx.now)
-      // If the channel was first repaired after 05:00, do not backdate it to that morning.
-      for (const { what } of finished)
-        if (typeof what !== 'string' && what.repair === 'bica') {
-          const target = what.garden === 'second' ? ctx.doc.layout.secondGarden : ctx.doc
-          if (target) target.bicaWateredAt = bicaMorning(ctx.now)
-        }
-      const built = finished.map((build) => build.what)
+      const built = finishWorks(ctx.doc, ctx.now).map((build) => build.what)
       const paid = command.holdShipping ? 0 : collectShipping(ctx.doc, ctx.now)
       queueMineLetter(ctx.doc, ctx.now)
-      const letters = bringMail(ctx.doc, finished, ctx.now, command.holdLetters)
+      const letters = bringMail(ctx.doc, ctx.now, command.holdLetters)
       queueBrejoLetter(ctx.doc, ctx.now)
       settleSeedCrate(ctx.doc, ctx.now, ctx.random ?? Math.random)
       const grown = [...storm.grown, ...growWilds(ctx, command.farmers ?? [])]

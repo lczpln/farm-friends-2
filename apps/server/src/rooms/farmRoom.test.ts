@@ -4167,7 +4167,7 @@ describe('village rooms', () => {
   )
 
   it(
-    'takes a repair order only beside Tio Cedinho at the carpentry by day, one job at a time, and the farm finishes it (#446, #273)',
+    'takes a repair order only beside Tio Cedinho at the carpentry by day, one job at a time, and the next as soon as he is back (#446, #273)',
     async () => {
       const before = clockShiftMs
       clockShiftMs = untilBrazilHour(10)
@@ -4210,11 +4210,16 @@ describe('village rooms', () => {
       const sales = inbox<DecorationResultReply>(near, VILLAGE_MSG.decorationResult)
       near.send(VILLAGE_MSG.buyDecoration, { id: 'canteiro-de-margaridas' })
       expect((await sales.next()).refusal).toBe(REPAIR_REFUSAL.away)
-      // The job over, he is back, even though the farm has not settled it yet: his first answer is a line, as nobody
-      // answered while he was away.
+      // The job over, he is back with no trip home: his first answer is a line, as nobody answered while he was away.
       clockShiftMs = untilBrazilHour(13)
       near.send(VILLAGE_MSG.talk, { npc: 'cedinho' })
       expect((await lines.next()).line).toEqual(expect.any(Number))
+      // And he takes the next job right there: only the réis are missing. The farm still has its celebration to play.
+      await until(() => doc.builds.length === 0)
+      near.send(VILLAGE_MSG.orderRepair, { repair: 'ponte' })
+      expect((await answers.next()).refusal).toBe(REPAIR_REFUSAL.coins)
+      expect(doc.repairs.casinha).toBe(1)
+      expect(doc.buildDeliveries).toEqual([expect.objectContaining({ what: { repair: 'casinha', level: 1 } })])
       await near.leave()
 
       // At night he is home: refused beside his post too.
@@ -4225,7 +4230,7 @@ describe('village rooms', () => {
       expect((await nightAnswers.next()).refusal).toBe(REPAIR_REFUSAL.away)
       await night.leave()
 
-      // Ordered at 10:00, the doghouse (2 working hours) is done by the evening: the farm's tick sets its level.
+      // Back on the farm, the doghouse is there and done only once.
       doc.location = { mapId: 'farm', ...world.map.spawns.get(MAP_SPAWN.farmFromVillage)! }
       const farm = await joinRoom(nephew.cookie)
       const applied = inbox<AppliedCommand>(farm, FARM_MSG.applied)

@@ -1,3 +1,4 @@
+import { finishWorks } from '../builds/finishWorks'
 import { describe, it, expect } from 'vitest'
 import { defaultStarterLook } from '../account'
 import { createPlayerDoc } from '../player/createPlayerDoc'
@@ -75,6 +76,22 @@ describe('bica (#277)', () => {
       expect(doc.repairs.bica).toBe(1)
     },
   )
+  it('still waters this morning when the repair of days ago was first finished away from the farm', () => {
+    const state = farm(0)
+    const { doc } = state
+    delete doc.bicaWateredAt
+    doc.builds.push({
+      id: 1,
+      what: { repair: 'bica', level: 1 },
+      place: null,
+      startedAt: dawn - 2 * DAY_MS,
+      readyAt: dawn - DAY_MS + 5 * HOUR_MS,
+      helpers: [],
+    })
+    expect(finishWorks(doc, dawn + HOUR_MS)).toHaveLength(1)
+    const { outcome } = executeFarmCommand(state, { type: FARM_COMMAND.tick }, dawn + 2 * HOUR_MS)
+    expect(outcome.bica?.rows).toHaveLength(2)
+  })
   it('never backdates a 10:00 repair, then waters on the following morning', () => {
     const state = farm(0)
     const { doc } = state

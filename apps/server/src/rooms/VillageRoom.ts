@@ -76,6 +76,7 @@ import {
   orderDay,
   ORDER_LINES,
   ORDER_NOTES,
+  finishWorks,
   isTioOnJob,
   VILLAGE_NPC,
   type OrderNpc,
@@ -325,6 +326,15 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     if (this.bell.rings(now, this.state.donated)) this.broadcast(VILLAGE_MSG.bell)
     this.npcs.update(NPC_TICK_MS, now, players)
     this.cat.update(NPC_TICK_MS, now, this.npcs)
+    for (const client of this.clients) this.finishWorksOf(client, now)
+  }
+
+  /** A job ends with the owner still in the village too, so Tio, back at his post, takes the next one. */
+  private finishWorksOf(client: SeatClient, now: number): void {
+    const doc = client.userData && this.ownDoc(client)
+    if (!doc || finishWorks(doc, now).length === 0) return
+    this.deps.store.markPlayerDirty(doc.id)
+    this.deps.layoutNews.changed(doc.id)
   }
 
   private onTalk(client: SeatClient, message: unknown): void {
@@ -723,7 +733,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
 
   /**
    * Tio Cedinho's carpentry (#273, #446): a repair's next level is ordered only by day, beside him at his post (the
-   * server decides the place, never the client). It pays now and starts his job; the farm's tick finishes it.
+   * server decides the place, never the client). It pays now and starts his job.
    */
   private onOrderRepair(client: SeatClient, message: unknown): void {
     const farmer = this.state.farmers.get(client.sessionId)

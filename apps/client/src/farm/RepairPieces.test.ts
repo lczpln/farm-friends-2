@@ -25,13 +25,13 @@ function stationImage() {
   return image
 }
 
-function stationOn(view: RepairsView, repairInProgress?: { repair: 'estacao'; level: number }) {
+function stationOn(view: RepairsView, work?: { repair: 'estacao'; level: number }) {
   const piece = { id: 1, piece: 'estacao', position: { x: 4, y: 5 }, footprint: [] }
   const parts = {
     map: { pieces: [piece] } as unknown as GameMap,
     pieceImages: [stationImage()],
     view: () => view,
-    site: { sync: vi.fn(), repairInProgress },
+    site: { sync: vi.fn(), repairsInProgress: work ? [work] : [] },
     house: { sync: vi.fn() },
     shadows: { replace: vi.fn() },
     secondLevel: () => 0,

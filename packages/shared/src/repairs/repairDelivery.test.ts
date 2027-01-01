@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStarterLook } from '../account'
 import { settleBuilds, startBuild } from '../builds/builds'
+import { BUILD_ID } from '../constants/builds'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { BRAZIL_UTC_OFFSET_MS } from '../time/brazilTime'
 import { addItem } from '../inventory/inventory'
@@ -44,5 +45,16 @@ describe('repair deliveries', () => {
     }
     expect(doc.repairs).toMatchObject({ ponte: 1, estufa: 2, bica: 1 })
     expect(doc.buildDeliveries?.map((job) => job.what)).toEqual([{ repair: 'bica', level: 1 }])
+  })
+  it('celebrates a coop that grew again before its owner came home once, at the size it stands', () => {
+    const doc = farm()
+    const place = { x: 9, y: 20 }
+    startBuild(doc, { repair: 'casinha', level: 1 }, null, at(5))
+    settleBuilds(doc, at(19))
+    for (const [day, what] of [BUILD_ID.coop4, BUILD_ID.coop8].entries()) {
+      startBuild(doc, what, place, at(24 * (day * 3 + 1) + 5))
+      settleBuilds(doc, at(24 * (day * 3 + 4)))
+    }
+    expect(doc.buildDeliveries?.map((job) => job.what)).toEqual([{ repair: 'casinha', level: 1 }, BUILD_ID.coop8])
   })
 })
