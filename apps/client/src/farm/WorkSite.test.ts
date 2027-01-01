@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { WorkSite } from './WorkSite'
 
 const { builders } = vi.hoisted(() => ({
-  builders: [] as { job: Build; finish: (job: Build) => void; busy: boolean }[],
+  builders: [] as { job: Build; finish: (job: Build) => void; wait: (isWaiting: boolean) => void }[],
 }))
 vi.mock('phaser', () => ({ default: {} }))
 vi.mock('./Builder', () => ({
@@ -12,6 +12,7 @@ vi.mock('./Builder', () => ({
     leaving = false
     busy = false
     finish = vi.fn(() => (this.busy = true))
+    wait = vi.fn()
     update = vi.fn()
     showName = vi.fn()
     showWords = vi.fn()
@@ -116,4 +117,19 @@ it('leaves the show to Tio Cedinho when he has nothing else to do, the next fini
   expect(builders).toHaveLength(1)
   expect(builders[0]!.finish).toHaveBeenCalledExactlyOnceWith(COOP)
   expect(works()).toContain(next.what)
+})
+
+it('stands finished for the whole show when its next size is already ordered, then dust covers the new scaffold', () => {
+  const bigger = { ...BENCH, what: BUILD_ID.coop8, place: COOP.place }
+  const { site, parts } = comeHome([COOP], bigger)
+  site.update(16, true)
+  site.update(700, true)
+  expect(site.revealed).toEqual(COOP)
+  expect(builders[0]!.wait).toHaveBeenLastCalledWith(true)
+  site.update(SHOW_MS, true)
+  expect(parts.lastBlow).toHaveBeenLastCalledWith(bigger)
+  expect(site.revealed).toEqual(COOP)
+  site.update(300, true)
+  expect(site.revealed).toBeUndefined()
+  expect(builders[0]!.wait).toHaveBeenLastCalledWith(false)
 })

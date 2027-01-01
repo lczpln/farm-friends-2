@@ -56,6 +56,8 @@ export const SITE = {
   padY: atDensity(3),
 }
 const THANKS = 'Valeu!'
+/** How long the dust takes to cover a building before the scaffold of its next size takes its place. */
+const SCAFFOLD_DUST_MS = 220
 type SitePiece = { repair: RepairId; piece: { id: number; position: Vec2 }; image: Phaser.GameObjects.Image }
 const isSamePlace = (a: Build | null | undefined, b: Build | null | undefined) =>
   !!a?.place && a.place.x === b?.place?.x && a.place.y === b.place.y
@@ -114,6 +116,8 @@ export class WorkSite implements NameNeighbour {
 
   /** The show of a finished work with no Tio in it, as he is already at work on another one (Lucas 2027-01-01). */
   private show?: WorkFinish
+  /** How long the dust still has to thicken before the next scaffold shows behind it. */
+  private dustLeft?: number
   private waiting?: Build
   private seen?: number
   private lastJob?: number
@@ -177,10 +181,26 @@ export class WorkSite implements NameNeighbour {
     this.builder.finish(job)
   }
 
+  /** The next size's scaffold goes up over the work just seen: behind the dust of his first blow, as the work came. */
+  private isScaffoldDue(ms: number): boolean {
+    if (this.dustLeft === undefined) {
+      this.dustLeft = SCAFFOLD_DUST_MS
+      this.parts.lastBlow(this.job!)
+      return false
+    }
+    this.dustLeft -= ms
+    return this.dustLeft <= 0
+  }
+
   private playShow(ms: number): void {
     if (!this.show) return
     this.show.update(ms)
+    const isGrowing = isSamePlace(this.revealed, this.job)
+    this.builder?.wait(isGrowing)
     if (!this.show.isOver) return
+    if (isGrowing && !this.isScaffoldDue(ms)) return
+    this.dustLeft = undefined
+    this.builder?.wait(false)
     this.show.close()
     this.show = undefined
     this.parts.walker().recentre()

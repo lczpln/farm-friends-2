@@ -1,4 +1,13 @@
-import { FARM_PIECE, isBarnFrame, isFallenTree, tileToWorld, vec2, type GameMap, type MapPiece } from '@ff2/shared'
+import {
+  FARM_PIECE,
+  isBarnFrame,
+  isBuildingFrame,
+  isFallenTree,
+  tileToWorld,
+  vec2,
+  type GameMap,
+  type MapPiece,
+} from '@ff2/shared'
 import type Phaser from 'phaser'
 import { PIECES_ATLAS_KEY, SHADOW_FRAME_SUFFIX } from '../constants/assets'
 import { PIECE_LOOPS } from '../constants/motion'
@@ -86,7 +95,7 @@ export function addPieceImage(
       barn ? 'celeiro-porta_closed' : 'galinheiro-porta_closed',
     )
     doors.set(image, door)
-    hangOnPiece(image, door, { x: 0, y: 0, over: HUNG_OVER_PIECE }, () => image.frame.name === piece.piece)
+    hangOnPiece(image, door, { x: 0, y: 0, over: HUNG_OVER_PIECE }, () => isBuildingFrame(image.frame.name))
   }
   return image
 }

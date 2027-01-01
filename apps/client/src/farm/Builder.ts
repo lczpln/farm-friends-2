@@ -75,6 +75,7 @@ export class Builder {
   private wordsShown = true
   private focus = false
   private swung = false
+  private isWaiting = false
   private readonly stand: Vec2
   private readonly site: Vec2
   constructor(
@@ -109,8 +110,13 @@ export class Builder {
     return this.phase === 'show' && !this.show?.isRevealed ? this.job : null
   }
 
+  /** He stands by what he is about to make bigger for as long as it is on show, with no scaffold to hammer at yet. */
+  wait(isWaiting: boolean) {
+    this.isWaiting = isWaiting
+  }
+
   private draw() {
-    const hammer = this.phase === 'work' || !!this.scaffold
+    const hammer = (this.phase === 'work' && !this.isWaiting) || !!this.scaffold
     if (hammer) this.body.face(this.site)
     this.figure.drawn.work(hammer ? CHARACTER_CYCLE.hammer : undefined)
     this.figure.put(this.body.state)

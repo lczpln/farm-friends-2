@@ -90,12 +90,13 @@ export class NpcFigure implements NameNeighbour {
     this.tag.placeFoot(x, y - headAboveFootOf(this.id) - NPC_TAG.gapOverHead)
   }
 
-  /** Their name shows near the farmer and while they talk, unless `isHidden` says something else needs the place. */
+  /** Their name shows near the farmer and while they talk, once they are seen there, unless `isHidden` says something else needs the place. */
   showName(deltaMs: number, context: Readonly<NpcNameContext>, isHidden = false): void {
-    const { tag, at, id } = this
+    const { tag, at, id, drawn } = this
     const { player, talking, bubblesOpen, hudBottomWorldY } = context
     const isNear = Math.hypot(at.x - player.x, at.y - player.y) <= NPC_TAG.showWithinTiles
-    const isWanted = !isHidden && !bubblesOpen && (isNear || talking === id) && tag.top >= hudBottomWorldY
+    const isWanted =
+      drawn.isDressed && !isHidden && !bubblesOpen && (isNear || talking === id) && tag.top >= hudBottomWorldY
     tag.fadeTowards(isWanted ? 1 : 0, (NPC_TAG.fadePerSecond * deltaMs) / 1000)
   }
 
