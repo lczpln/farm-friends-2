@@ -554,6 +554,35 @@ function queijoMinas(): Canvas {
   return c
 }
 
+/** The jar the mayonnaise machine fills (#955): its red lid and an egg on the label. */
+function maionese(): Canvas {
+  const c = canvas()
+  const [cx, rx] = [16, 10]
+  for (let y = 8; y <= 29; y++)
+    for (let x = cx - rx; x < cx + rx; x++) {
+      const u = (x + 0.5 - cx) / rx
+      const bottom = 27 + 2.4 * Math.sqrt(1 - u * u)
+      const shoulder = y < 11 ? (11 - y) * 0.1 : 0
+      if (y > bottom || Math.abs(u) > 1 - shoulder) continue
+      const glass = y > bottom - 1.4
+      const lit = toneOf([u, 0, 0.8], x, y, { base: 2, range: 2 })
+      put(c, x, y, glass ? 'agua-brilho' : 'palha', glass ? (u < 0 ? 2 : 0) : lit)
+    }
+  line([8, 13], [8, 23], (x, y) => put(c, x, y, 'algodao', y === 20 ? 1 : 3))
+  for (let y = 14; y < 25; y++)
+    for (let x = 11; x < 22; x++) put(c, x, y, 'algodao', y === 24 || x === 21 ? 0 : 2)
+  ball(c, 16.4, 19.5, 3.4, 4.2, 'milho', { base: 0, range: 1 })
+  for (let y = 2; y <= 9; y++)
+    for (let x = cx - rx; x < cx + rx; x++) {
+      const u = (x + 0.5 - cx) / rx
+      const top = ((y + 0.5 - 4.5) / 2.5) ** 2 + u * u <= 1
+      const curve = 2.5 * Math.sqrt(1 - u * u)
+      if (top) put(c, x, y, 'fruta', u < 0.2 ? 2 : 1)
+      else if (y > 4 && y < 7 + curve) put(c, x, y, 'fruta', toneOf([u, 0, 0.8], x, y, { base: -1, range: 2 }))
+    }
+  return c
+}
+
 function rapadura(): Canvas {
   const c = canvas()
   box(c, 4, 13, 19, 13, 6, 'madeira', {
@@ -949,6 +978,7 @@ export const ICONS: readonly Icon[] = [
   ['farinha', 'Farinha', farinha],
   ['cafe-torrado', 'Café torrado', cafeTorrado],
   ['rapadura', 'Rapadura', rapadura],
+  ['maionese', 'Maionese', maionese],
   ['queijo-minas', 'Queijo minas', queijoMinas],
   ['doce-de-leite', 'Doce de leite', doceDeLeite],
   ['tabua', 'Tábua', tabua],

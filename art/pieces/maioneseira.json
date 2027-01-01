@@ -1,0 +1,690 @@
+{
+ "id": "maioneseira",
+ "label": "Maioneseira",
+ "groups": [
+  {
+   "id": "forma",
+   "label": "Forma",
+   "params": [
+    {
+     "id": "fase",
+     "label": "Estado",
+     "type": "range",
+     "min": 0,
+     "max": 2,
+     "step": 1,
+     "default": 0
+    },
+    {
+     "id": "passo",
+     "label": "Volta da manivela",
+     "type": "range",
+     "min": 0,
+     "max": 3,
+     "step": 1,
+     "default": 0
+    }
+   ]
+  }
+ ],
+ "presets": {
+  "batendo": {
+   "fase": 1
+  },
+  "pronta": {
+   "fase": 2
+  }
+ },
+ "animations": {
+  "batendo": {
+   "frames": 4,
+   "fps": 5,
+   "values": {
+    "fase": {
+     "steps": [
+      1,
+      1,
+      1,
+      1
+     ]
+    },
+    "passo": {
+     "steps": [
+      0,
+      1,
+      2,
+      3
+     ]
+    }
+   }
+  }
+ },
+ "parts": [
+  {
+   "id": "pe-1--1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     14,
+     40,
+     14
+    ],
+    "at": [
+     -30,
+     20,
+     -28
+    ]
+   }
+  },
+  {
+   "id": "sapata-1--1",
+   "material": "ferro-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     16,
+     8,
+     16
+    ],
+    "at": [
+     -30,
+     6,
+     -28
+    ]
+   }
+  },
+  {
+   "id": "pe-1-1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     14,
+     40,
+     14
+    ],
+    "at": [
+     -30,
+     20,
+     28
+    ]
+   }
+  },
+  {
+   "id": "sapata-1-1",
+   "material": "ferro-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     16,
+     8,
+     16
+    ],
+    "at": [
+     -30,
+     6,
+     28
+    ]
+   }
+  },
+  {
+   "id": "pe1--1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     14,
+     40,
+     14
+    ],
+    "at": [
+     30,
+     20,
+     -28
+    ]
+   }
+  },
+  {
+   "id": "sapata1--1",
+   "material": "ferro-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     16,
+     8,
+     16
+    ],
+    "at": [
+     30,
+     6,
+     -28
+    ]
+   }
+  },
+  {
+   "id": "pe1-1",
+   "material": "@madeira-escura",
+   "shape": {
+    "solid": "box",
+    "size": [
+     14,
+     40,
+     14
+    ],
+    "at": [
+     30,
+     20,
+     28
+    ]
+   }
+  },
+  {
+   "id": "sapata1-1",
+   "material": "ferro-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     16,
+     8,
+     16
+    ],
+    "at": [
+     30,
+     6,
+     28
+    ]
+   }
+  },
+  {
+   "id": "tampo",
+   "material": "tabuas",
+   "shape": {
+    "solid": "box",
+    "size": [
+     82,
+     10,
+     78
+    ],
+    "at": [
+     0,
+     44,
+     0
+    ]
+   }
+  },
+  {
+   "id": "base-coluna",
+   "material": "ferro-kit",
+   "shape": {
+    "solid": "cylinder",
+    "r": 12,
+    "h": 6,
+    "at": [
+     0,
+     52,
+     -28
+    ]
+   }
+  },
+  {
+   "id": "coluna",
+   "material": "ferro-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     11,
+     74,
+     11
+    ],
+    "at": [
+     0,
+     88,
+     -28
+    ]
+   }
+  },
+  {
+   "id": "braco",
+   "material": "madeira-kit",
+   "shape": {
+    "solid": "box",
+    "size": [
+     20,
+     16,
+     42
+    ],
+    "at": [
+     0,
+     126,
+     -16
+    ]
+   }
+  },
+  {
+   "id": "eixo",
+   "material": "@ferro",
+   "shape": {
+    "solid": "cylinder",
+    "r": 4,
+    "h": 40,
+    "at": [
+     18,
+     126,
+     -8
+    ],
+    "rot": [
+     0,
+     0,
+     90
+    ]
+   },
+   "values": {
+    "brightness": 0.2
+   }
+  },
+  {
+   "id": "roda",
+   "material": "@ferro",
+   "shape": {
+    "solid": "cylinder",
+    "r": 13,
+    "h": 5,
+    "at": [
+     15,
+     126,
+     -8
+    ],
+    "rot": [
+     0,
+     0,
+     90
+    ]
+   },
+   "values": {
+    "brightness": 0.35
+   }
+  },
+  {
+   "id": "manivela0",
+   "material": "@ferro",
+   "shape": {
+    "solid": "box",
+    "size": [
+     5,
+     24,
+     6
+    ],
+    "at": [
+     38,
+     136,
+     -8
+    ]
+   },
+   "if": "$passo == 0",
+   "values": {
+    "brightness": 0.3
+   }
+  },
+  {
+   "id": "punho0",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     15,
+     10,
+     10
+    ],
+    "at": [
+     46,
+     146,
+     -8
+    ]
+   },
+   "if": "$passo == 0"
+  },
+  {
+   "id": "manivela1",
+   "material": "@ferro",
+   "shape": {
+    "solid": "box",
+    "size": [
+     5,
+     6,
+     24
+    ],
+    "at": [
+     38,
+     126,
+     2
+    ]
+   },
+   "if": "$passo == 1",
+   "values": {
+    "brightness": 0.3
+   }
+  },
+  {
+   "id": "punho1",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     15,
+     10,
+     10
+    ],
+    "at": [
+     46,
+     126,
+     12
+    ]
+   },
+   "if": "$passo == 1"
+  },
+  {
+   "id": "manivela2",
+   "material": "@ferro",
+   "shape": {
+    "solid": "box",
+    "size": [
+     5,
+     24,
+     6
+    ],
+    "at": [
+     38,
+     116,
+     -8
+    ]
+   },
+   "if": "$passo == 2",
+   "values": {
+    "brightness": 0.3
+   }
+  },
+  {
+   "id": "punho2",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     15,
+     10,
+     10
+    ],
+    "at": [
+     46,
+     106,
+     -8
+    ]
+   },
+   "if": "$passo == 2"
+  },
+  {
+   "id": "manivela3",
+   "material": "@ferro",
+   "shape": {
+    "solid": "box",
+    "size": [
+     5,
+     6,
+     24
+    ],
+    "at": [
+     38,
+     126,
+     -18
+    ]
+   },
+   "if": "$passo == 3",
+   "values": {
+    "brightness": 0.3
+   }
+  },
+  {
+   "id": "punho3",
+   "material": "@fruta",
+   "shape": {
+    "solid": "box",
+    "size": [
+     15,
+     10,
+     10
+    ],
+    "at": [
+     46,
+     126,
+     -28
+    ]
+   },
+   "if": "$passo == 3"
+  },
+  {
+   "id": "haste",
+   "material": "@ferro",
+   "shape": {
+    "solid": "cylinder",
+    "r": 3,
+    "h": "34 - 14*($fase == 2)",
+    "at": [
+     0,
+     "104 + 7*($fase == 2)",
+     4
+    ]
+   },
+   "values": {
+    "brightness": 0.35
+   }
+  },
+  {
+   "id": "batedor",
+   "material": "@ferro",
+   "shape": {
+    "solid": "ellipsoid",
+    "size": [
+     "19 - 7*(($passo == 1) + ($passo == 3))",
+     26,
+     "12 + 7*(($passo == 1) + ($passo == 3))"
+    ],
+    "at": [
+     "2*(($passo == 1) - ($passo == 3))",
+     80,
+     4
+    ]
+   },
+   "if": "$fase != 2",
+   "values": {
+    "brightness": 0.1
+   }
+  },
+  {
+   "id": "tigela",
+   "material": "@algodao",
+   "shape": {
+    "solid": "lathe",
+    "profile": [
+     [
+      0,
+      0
+     ],
+     [
+      15,
+      0
+     ],
+     [
+      17,
+      4
+     ],
+     [
+      25,
+      12
+     ],
+     [
+      29,
+      24
+     ],
+     [
+      30,
+      31
+     ],
+     [
+      26,
+      31
+     ],
+     [
+      24,
+      24
+     ],
+     [
+      0,
+      23
+     ]
+    ],
+    "at": [
+     0,
+     49,
+     4
+    ]
+   },
+   "if": "$fase != 2"
+  },
+  {
+   "id": "friso",
+   "material": "@agua",
+   "shape": {
+    "solid": "torus",
+    "r": 28.5,
+    "tube": 2.2,
+    "at": [
+     0,
+     80,
+     4
+    ]
+   },
+   "if": "$fase != 2",
+   "outline": false,
+   "values": {
+    "brightness": 0.15
+   }
+  },
+  {
+   "id": "creme",
+   "material": "@palha",
+   "shape": {
+    "solid": "cylinder",
+    "r": 26,
+    "h": 4,
+    "at": [
+     0,
+     77,
+     4
+    ]
+   },
+   "if": "$fase == 1",
+   "outline": false,
+   "values": {
+    "brightness": 0.02
+   }
+  },
+  {
+   "id": "onda",
+   "material": "@palha",
+   "shape": {
+    "solid": "ellipsoid",
+    "size": [
+     "24 - 8*(($passo == 1) + ($passo == 3))",
+     5,
+     "14 + 8*(($passo == 1) + ($passo == 3))"
+    ],
+    "at": [
+     "2*(($passo == 1) - ($passo == 3))",
+     79,
+     4
+    ]
+   },
+   "if": "$fase == 1",
+   "outline": false,
+   "values": {
+    "brightness": 0.25
+   }
+  },
+  {
+   "id": "pote",
+   "material": "@palha",
+   "shape": {
+    "solid": "lathe",
+    "profile": [
+     [
+      0,
+      0
+     ],
+     [
+      17,
+      0
+     ],
+     [
+      19,
+      3
+     ],
+     [
+      19,
+      27
+     ],
+     [
+      14,
+      32
+     ],
+     [
+      0,
+      32
+     ]
+    ],
+    "at": [
+     0,
+     49,
+     12
+    ]
+   },
+   "if": "$fase == 2",
+   "values": {
+    "brightness": 0.16
+   }
+  },
+  {
+   "id": "rotulo",
+   "material": "@algodao",
+   "shape": {
+    "solid": "cylinder",
+    "r": 19.6,
+    "h": 9,
+    "at": [
+     0,
+     62,
+     12
+    ]
+   },
+   "if": "$fase == 2",
+   "outline": false,
+   "values": {
+    "brightness": 0
+   }
+  },
+  {
+   "id": "tampa",
+   "material": "@fruta",
+   "shape": {
+    "solid": "cylinder",
+    "r": 16,
+    "h": 8,
+    "at": [
+     0,
+     85,
+     12
+    ]
+   },
+   "if": "$fase == 2"
+  }
+ ]
+}

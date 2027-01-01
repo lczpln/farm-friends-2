@@ -937,6 +937,55 @@ function cozidoDaFazenda(): Canvas {
   return c
 }
 
+/** A cube of boiled potato seen from a corner. */
+const POTATO: Stamp = {
+  rows: ['.wwwwww', 'wwwwwwd', 'yyyyydd', 'yyyyydd', 'yyyyyd.'],
+  legend: { w: ['milho', 3], y: ['milho', 1], d: ['milho', -1] },
+}
+
+function saladaDeMaionese(): Canvas {
+  const c = canvas()
+  vessel(c, {
+    at: [16, 17],
+    rx: 14,
+    ry: 5,
+    depth: 11,
+    family: 'algodao',
+    base: 0,
+    band: { family: 'agua', from: 0.3, to: 0.46, tone: 1 },
+    foot: 6,
+    fill: (x, y) => put(c, x, y, 'palha', 1),
+  })
+  // the cream that holds it together, and what it covers
+  heap(c, { at: [16, 17], rx: 11.6, up: 10, down: 3.4, range: 1, paint: (_x, _y, tone) => ['palha', tone + 2] })
+  for (const at of [
+    [12, 7],
+    [19, 11],
+    [6, 13],
+    [13, 15],
+  ] as const)
+    setOff(c, (layer) => stamp(layer, POTATO, ...at))
+  for (const at of [
+    [8, 9],
+    [19, 7],
+    [21, 16],
+    [14, 12],
+  ] as const)
+    setOff(c, (layer) => stamp(layer, CARROT, ...at))
+  for (const [x, y] of [
+    [13, 12],
+    [23, 13],
+    [17, 11],
+    [8, 16],
+    [20, 18],
+    [15, 8],
+  ] as const) {
+    put(c, x, y, 'couve', 2)
+    put(c, x + 1, y, 'grama', 0)
+  }
+  return c
+}
+
 export const ICONS: readonly Icon[] = [
   ['refogado-da-horta', 'Refogado da horta', refogadoDaHorta],
   ['mingau-de-painco', 'Mingau de painço', mingauDePainco],
@@ -957,6 +1006,7 @@ export const ICONS: readonly Icon[] = [
   ['baiao-de-dois', 'Baião de dois', baiaoDeDois],
   ['granola-da-roca', 'Granola da roça', granola],
   ['arroz-doce', 'Arroz-doce', arrozDoce],
+  ['salada-de-maionese', 'Salada de maionese', saladaDeMaionese],
   ['mojica-de-peixe', 'Mojica de peixe', mojicaDePeixe],
   ['cozido-da-fazenda', 'Cozido da fazenda', cozidoDaFazenda],
 ]

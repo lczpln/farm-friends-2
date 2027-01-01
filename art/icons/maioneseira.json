@@ -1,0 +1,13 @@
+{
+ "id": "maioneseira",
+ "label": "Maioneseira",
+ "size": 32,
+ "outline": {
+  "place": "outside"
+ },
+ "from": {
+  "piece": "maioneseira",
+  "preset": "batendo",
+  "fit": true
+ }
+}
