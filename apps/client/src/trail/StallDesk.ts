@@ -19,6 +19,7 @@ import { MONEY_FLIGHT } from '../constants/ui'
 import { shopFeedback } from '../farm/shopFeedback'
 import { collectedNote } from '../farm/slips'
 import { PinnedNote } from '../farm/PinnedNote'
+import { OnFirstOpen } from '../ui/window/OnFirstOpen'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { PlayerStore } from '../state/PlayerStore'
@@ -59,7 +60,7 @@ interface Asked {
 export class StallDesk {
   private readonly own: readonly BagView[]
   private readonly flying: FlyingIcons
-  private readonly note: PinnedNote
+  private readonly note: OnFirstOpen<PinnedNote>
   private visiting?: { farm: string; view: BagView }
   /** The slot the player bought from last: when it empties, it was them. */
   private boughtFrom?: number
@@ -68,7 +69,7 @@ export class StallDesk {
   constructor(private readonly parts: StallDeskParts) {
     const { scene, store, room, bag } = parts
     this.flying = new FlyingIcons(scene)
-    this.note = new PinnedNote(scene)
+    this.note = new OnFirstOpen(() => new PinnedNote(scene))
     this.own = ownStallViews(store.doc, plusPicture(scene), {
       put: (offer, cell) =>
         this.ask({ action: 'put', itemId: offer.itemId, cell }, STALL_MSG.put, offer satisfies StallPutMessage),
@@ -140,10 +141,6 @@ export class StallDesk {
     return this.note.isOpen
   }
 
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.note.owns(gameObject)
-  }
-
   private ask(asked: Asked, message: string, body: unknown): void {
     if (this.asked || !sendIfOpen(this.parts.room, message, body)) return
     this.asked = asked
@@ -213,7 +210,7 @@ export class StallDesk {
     const { store, hud, audio } = this.parts
     hud.holdBalance()
     audio.play(SOUND.letter)
-    this.note.show(collectedNote(sold, collected, store.now()), (coinAt) => {
+    this.note.get().show(collectedNote(sold, collected, store.now()), (coinAt) => {
       payCoins({ ...this.parts, flying: this.flying }, collected, coinAt)
       hud.releaseBalance()
     })

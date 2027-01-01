@@ -160,7 +160,7 @@ export class ForestScene extends MapScene {
   }
 
   protected override ownUi(): readonly MapUi[] {
-    return [this.sign.sheet, this.planting]
+    return [this.planting]
   }
 
   protected override get isHandFull(): boolean {
@@ -275,10 +275,13 @@ export class ForestScene extends MapScene {
   }
 
   protected override debugParts(): Partial<WorldDebugSource> {
-    const { sheet } = this.sign
+    const sheet = () => this.sign.sheet.made
     return {
-      forestRanking: () => (sheet.isSettled ? { tab: sheet.openTabIndex, names: sheet.shownNames } : undefined),
-      forestRankingTab: (index) => sheet.tabCentre(index),
+      forestRanking: () => {
+        const shown = sheet()
+        return shown?.isSettled ? { tab: shown.openTabIndex, names: shown.shownNames } : undefined
+      },
+      forestRankingTab: (index) => sheet()?.tabCentre(index) ?? null,
       forestFreeCells: () => [...this.work.freeCells],
       forestSeedInHand: () => this.planting.isHolding,
       seedDoneButton: () => this.planting.doneButtonCentre,

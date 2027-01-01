@@ -3,6 +3,7 @@ import { ICONS_KEY } from '../../constants/entry'
 import { HUD_SCENE } from '../../constants/entryArt'
 import { FEEL, UI_DEPTH, WOOD_SHEET } from '../../constants/ui'
 import { iconFrame } from '../icons'
+import { GameWindow } from '../window/GameWindow'
 
 /** Where a sheet comes from: it rises from a button below it (the Bolsa) or drops from one above it (the medal). */
 export type SheetSide = 'below' | 'above'
@@ -35,21 +36,22 @@ export interface WoodSheetOptions {
   onHidden(): void
 }
 
+/** Where a sheet's frame goes, asked again when the screen changes size. */
+export type SheetPlace = () => { x: number; y: number }
+
 /** The X on the close button. */
 const CLOSE_ICON = 'fechar'
 
 /**
  * A wood frame with paper inside over a dimmed world, with a round wood X on the frame's top right corner (critique
  * 04: wood is what is touched or frames, paper is what is read). It springs in from the button that opened it and
- * drops out when the dim, the X or `hide` closes it. The owner draws its content on the paper (`layout`).
+ * drops out when the dim, the X or `close` closes it. The owner draws its content on the paper (`layout`).
  */
-export class WoodSheet {
+export class WoodSheet extends GameWindow {
   readonly frame: Phaser.GameObjects.Image
   readonly paper: Phaser.GameObjects.Image
-  private readonly dim: Phaser.GameObjects.Rectangle
-  private readonly close: Phaser.GameObjects.Image
+  private readonly closeButton: Phaser.GameObjects.Image
   private readonly closeIcon: Phaser.GameObjects.Image
-  private open = false
   /** The motion: how far from its place the sheet is (towards the button it came from), and its fade. */
   private offset = 0
   /** Sideways, while one sheet slides in or out in another's place. */
@@ -57,26 +59,16 @@ export class WoodSheet {
   private alpha = 1
   /** The sheet's resting place: the frame's top left. */
   private place = { x: 0, y: 0 }
+  private placeNow: SheetPlace = () => this.place
 
   constructor(
-    private readonly scene: Phaser.Scene,
+    scene: Phaser.Scene,
     private readonly options: WoodSheetOptions,
   ) {
+    const { colour, alpha } = WOOD_SHEET.dim
+    super(scene, { colour, alpha: options.dimAlpha ?? alpha, depth: UI_DEPTH + options.layers.dim })
     const { layers } = options
     const fixed = <T extends Phaser.GameObjects.Components.ScrollFactor>(o: T) => o.setScrollFactor(0)
-    this.dim = fixed(scene.add.rectangle(0, 0, 1, 1, WOOD_SHEET.dim.colour, options.dimAlpha ?? WOOD_SHEET.dim.alpha))
-      .setOrigin(0, 0)
-      .setDepth(UI_DEPTH + layers.dim)
-    // The dim always takes the taps, so the world under a sheet is never touched through it. Only a tap that began on
-    // it closes the sheet: a list dragged past the paper's edge lets go over the dim (#321).
-    let pressed = false
-    this.dim
-      .setInteractive()
-      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => (pressed = true))
-      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
-        if (this.closable && pressed) this.hide()
-        pressed = false
-      })
     this.frame = fixed(scene.add.image(0, 0, options.frameKey))
       .setOrigin(0, 0)
       .setDepth(UI_DEPTH + layers.frame)
@@ -84,34 +76,21 @@ export class WoodSheet {
       .setOrigin(0, 0)
       .setDepth(UI_DEPTH + layers.paper)
     this.paper.setInteractive()
-    this.close = fixed(scene.add.image(0, 0, HUD_SCENE.closeButton)).setDepth(UI_DEPTH + layers.close)
-    this.close.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.hide())
+    this.closeButton = fixed(scene.add.image(0, 0, HUD_SCENE.closeButton)).setDepth(UI_DEPTH + layers.close)
+    this.closeButton.setInteractive().on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.close())
     this.closeIcon = fixed(scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, CLOSE_ICON))).setDepth(
       UI_DEPTH + layers.closeIcon,
     )
     this.setShown(false)
   }
 
-  private get closable(): boolean {
+  override get isClosable(): boolean {
     return this.options.closable ?? true
-  }
-
-  get isOpen(): boolean {
-    return this.open
-  }
-
-  /** Closed and done dropping out: until then its dim still takes the taps. */
-  get isGone(): boolean {
-    return !this.open && !this.dim.visible
   }
 
   /** Open and done moving (scripted checks aim only at a still sheet). */
   get isSettled(): boolean {
-    return this.open && this.offset === 0 && this.offsetX === 0
-  }
-
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return gameObject === this.dim || gameObject === this.paper || gameObject === this.close
+    return this.isOpen && this.offset === 0 && this.offsetX === 0
   }
 
   /** Changes the frame and paper pictures (a sheet drawn for another row count). */
@@ -123,14 +102,9 @@ export class WoodSheet {
   }
 
   /** Shows the sheet with the frame's top left at `place`; it springs in when it was closed. Returns whether it did. */
-  show(place: { x: number; y: number }): boolean {
-    const opening = !this.open
-    this.open = true
-    this.place = { x: Math.round(place.x), y: Math.round(place.y) }
-    const { width, height } = this.scene.scale
-    this.dim.setSize(width, height)
-    ;(this.dim.input?.hitArea as Phaser.Geom.Rectangle | undefined)?.setSize(width, height)
-    this.setShown(true)
+  show(place: SheetPlace): boolean {
+    const opening = !this.isOpen
+    this.comeUp(place)
     if (opening) this.springIn()
     else this.layout()
     return opening
@@ -140,13 +114,8 @@ export class WoodSheet {
    * Shows the sheet sliding in sideways from `side` (-1 from the left, 1 from the right) as another sheet slides out:
    * the menu and the friends sheet trade places.
    */
-  slideIn(place: { x: number; y: number }, side: -1 | 1): void {
-    this.open = true
-    this.place = { x: Math.round(place.x), y: Math.round(place.y) }
-    const { width, height } = this.scene.scale
-    this.dim.setSize(width, height)
-    ;(this.dim.input?.hitArea as Phaser.Geom.Rectangle | undefined)?.setSize(width, height)
-    this.setShown(true)
+  slideIn(place: SheetPlace, side: -1 | 1): void {
+    this.comeUp(place)
     const { slide, slideMs } = WOOD_SHEET.motion
     this.offset = 0
     this.offsetX = slide * side
@@ -166,8 +135,8 @@ export class WoodSheet {
 
   /** Slides out sideways towards `side` and hides, quietly: another sheet is taking its place (no close sound). */
   slideOut(side: -1 | 1): void {
-    if (!this.open) return
-    this.open = false
+    if (!this.isOpen) return
+    this.closed()
     this.scene.tweens.killTweensOf(this)
     const { slide, slideMs } = WOOD_SHEET.motion
     this.scene.tweens.add({
@@ -186,9 +155,9 @@ export class WoodSheet {
   }
 
   /** Drops out and hides; the owner hears it at once (its sound) and again once it is gone. */
-  hide(): void {
-    if (!this.open) return
-    this.open = false
+  close(): void {
+    if (!this.isOpen) return
+    this.closed()
     this.scene.tweens.killTweensOf(this)
     const { closeMs, dropTo } = WOOD_SHEET.motion
     this.scene.tweens.add({
@@ -206,25 +175,47 @@ export class WoodSheet {
     this.options.onClose()
   }
 
+  /** At rest in its place on the new screen; one still coming in stops there. */
+  fitScreen(): void {
+    this.scene.tweens.killTweensOf(this)
+    this.offset = 0
+    this.offsetX = 0
+    this.alpha = 1
+    this.takePlace()
+    this.layout()
+  }
+
   /** Lays the sheet and the owner's content out again (after the owner changed what it shows). */
   layout(): void {
     const x = Math.round(this.place.x + this.offsetX)
     const y = Math.round(this.place.y + this.offset)
     const a = this.alpha
     const border = this.options.border
-    this.dim.setAlpha(a)
+    if (this.backdrop?.isShown) this.backdrop.show(a)
     this.frame.setPosition(x, y).setAlpha(a)
     this.paper.setPosition(x + border, y + border).setAlpha(a)
     // A wide sheet can fill a small phone. Keep the whole X and its hit area inside the canvas.
-    const right = this.scene.scale.width - Math.ceil(this.close.width / 2)
-    this.close.setPosition(Math.min(right, x + this.frame.width - border), y + border).setAlpha(a)
-    this.closeIcon.setPosition(this.close.x, this.close.y).setAlpha(a)
+    const right = this.scene.scale.width - Math.ceil(this.closeButton.width / 2)
+    this.closeButton.setPosition(Math.min(right, x + this.frame.width - border), y + border).setAlpha(a)
+    this.closeIcon.setPosition(this.closeButton.x, this.closeButton.y).setAlpha(a)
     this.options.layout(x, y, a)
   }
 
   /** +1 when the button that opened the sheet is below it, -1 when above. */
   private get towardsButton(): number {
     return this.options.from === 'below' ? 1 : -1
+  }
+
+  private comeUp(place: SheetPlace): void {
+    this.placeNow = place
+    this.takePlace()
+    if (!this.isOpen) this.opened()
+    this.setShown(true)
+  }
+
+  private takePlace(): void {
+    const { x, y } = this.placeNow()
+    this.place = { x: Math.round(x), y: Math.round(y) }
   }
 
   private springIn(): void {
@@ -246,7 +237,9 @@ export class WoodSheet {
   }
 
   private setShown(shown: boolean): void {
-    for (const o of [this.dim, this.frame, this.paper]) o.setVisible(shown)
-    for (const o of [this.close, this.closeIcon]) o.setVisible(shown && this.closable)
+    if (shown) this.backdrop?.show()
+    else this.backdrop?.hide()
+    for (const o of [this.frame, this.paper]) o.setVisible(shown)
+    for (const o of [this.closeButton, this.closeIcon]) o.setVisible(shown && this.isClosable)
   }
 }

@@ -59,14 +59,12 @@ export class TakenOverPanel {
     return this.sheet.isOpen
   }
 
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.sheet.owns(gameObject) || gameObject === this.face
-  }
-
   show(): void {
-    const { width, height } = this.scene.scale
     this.setContentVisible(true)
-    this.sheet.show({ x: (width - this.sheet.frame.width) / 2, y: (height - this.sheet.frame.height) / 2 })
+    this.sheet.show(() => {
+      const { width, height } = this.scene.scale
+      return { x: (width - this.sheet.frame.width) / 2, y: (height - this.sheet.frame.height) / 2 }
+    })
   }
 
   /** Where the button is on the screen (scripted checks). */

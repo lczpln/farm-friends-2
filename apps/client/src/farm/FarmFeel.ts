@@ -51,6 +51,8 @@ export class FarmFeel {
       /** The player's own can, in its metal; only a farm has watering. */
       canIcon?: () => string
       screen: () => ScreenSize
+      /** A window lies over the world. */
+      isCovered: () => boolean
       /** The farmer on the screen: his middle and the top of his head (answers never sit on his face). */
       farmer: () => { x: number; headTop: number }
       /** What hangs on the screen for a finger (a queue's numbers, open bubbles): answers start clear of it. */
@@ -98,8 +100,7 @@ export class FarmFeel {
 
   /** A sheet covers the world: his work goes on behind it, and nothing of it is written over the paper (critic). */
   private get isCovered(): boolean {
-    const { bag, hud } = this.parts
-    return bag.isOpen || hud.isMenuOpen
+    return this.parts.isCovered()
   }
 
   private above(event: { screenX: number; screenY: number }): ScreenPoint {

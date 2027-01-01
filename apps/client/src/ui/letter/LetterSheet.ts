@@ -37,7 +37,8 @@ import { addTabPaper, tabTop } from '../kit/tabPaper'
 import type { BagPanel } from '../BagPanel'
 import { FlyingIcons } from '../kit/FlyingIcons'
 import { parcelFlights, flyParcel, type ParcelFlight } from './parcelFlights'
-import { MailHistory } from './MailHistory'
+import type { MailHistory } from './MailHistory'
+import { GameWindow } from '../window/GameWindow'
 import { addIcon, iconFrame } from '../icons'
 import {
   cutToWidth,
@@ -55,6 +56,8 @@ import { centreInkOn, inkBox } from '../textInk'
 
 /** What the sheet needs from the game. */
 export interface LetterSheetParts {
+  /** The letters kept away, which outlives the sheet. */
+  history: MailHistory
   portraits: FriendPortraits
   body: () => CharacterBody
   /** The player's character name for the greeting, when known. */
@@ -82,8 +85,7 @@ interface Listing {
  * the page or folds the last one away. "Cartas" lays the kept letters on the same paper, newest first, a row each (head, line, date); a tap on a
  * row opens that letter.
  */
-export class LetterSheet {
-  private readonly dim: Phaser.GameObjects.Rectangle
+export class LetterSheet extends GameWindow {
   private readonly sheet: Phaser.GameObjects.Container
   private readonly behind: Phaser.GameObjects.Container
   /** The paper's top piece and its foot: a list shorter than the paper shows its top and bottom, the fold left out. */
@@ -103,29 +105,21 @@ export class LetterSheet {
   private ignorePaperUntil = 0
   private claimButton?: Phaser.GameObjects.NineSlice
   claimCentre() {
-    if (this.collecting || !this.open || !this.claimButton?.active || this.sheet.scaleY !== 1) return null
+    if (this.collecting || !this.isOpen || !this.claimButton?.active || this.sheet.scaleY !== 1) return null
     const { x, y } = this.sheet
     return { x: x + this.claimButton.x, y: y + this.claimButton.y }
   }
-  private open = false
   private onClosed: (() => void) | undefined
   /** Bumped on every fill, so a head that loads late never lands on another letter. */
   private fillId = 0
 
   constructor(
-    private readonly scene: Phaser.Scene,
+    scene: Phaser.Scene,
     private readonly parts: LetterSheetParts,
   ) {
+    const { dimColour, dimAlpha } = LETTER_LOOK.motion
+    super(scene, { colour: dimColour, alpha: dimAlpha, depth: UI_DEPTH + LETTER_DEPTH.dim })
     this.flying = new FlyingIcons(scene, UI_DEPTH + LETTER_DEPTH.paper + 2)
-    this.dim = scene.add
-      .rectangle(0, 0, 1, 1, 0x000000, 0)
-      .setOrigin(0, 0)
-      .setScrollFactor(0)
-      .setDepth(UI_DEPTH + LETTER_DEPTH.dim)
-      .setVisible(false)
-    this.dim
-      .setInteractive()
-      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => (this.listing ? this.close() : this.onPaperTap()))
     this.paper = scene.add.image(0, 0, LETTER_SCENE.paper).setOrigin(0.5, 0)
     this.paperFoot = scene.add.image(0, 0, LETTER_SCENE.paper).setOrigin(0.5, 1)
     this.paperHit = scene.add.zone(0, 0, this.paper.width, this.paper.height)
@@ -142,22 +136,9 @@ export class LetterSheet {
       .setVisible(false)
   }
 
-  /** The dimmer still intercepts taps as the paper folds. Scripted checks wait for it to leave. */
-  get isVisible(): boolean {
-    return this.dim.visible
-  }
-
-  get isOpen(): boolean {
-    return this.open
-  }
-
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return (
-      gameObject === this.dim ||
-      gameObject === this.paperHit ||
-      this.content.exists(gameObject) ||
-      gameObject.parentContainer?.parentContainer === this.content
-    )
+  /** Not while a parcel is on its way out of it. */
+  override get isClosable(): boolean {
+    return !this.collecting
   }
 
   /** Opens one letter; `onClosed` runs when it is folded away. */
@@ -166,10 +147,6 @@ export class LetterSheet {
     this.remaining = letterPages(letter)
     this.fillLetter(this.remaining.shift()!)
     this.unfold(onClosed)
-  }
-
-  remember(mail: ReadMail): void {
-    this.history.remember(mail)
   }
 
   showList(inbox: Listing['inbox'], onPick: Listing['onPick']): void {
@@ -210,14 +187,14 @@ export class LetterSheet {
 
   /** Folds the sheet away. */
   close(): void {
-    if (this.collecting || !this.open) return
-    this.open = false
+    if (this.collecting || !this.isOpen) return
+    this.closed()
     this.remaining = []
     this.blink?.remove()
     this.blink = undefined
     const { motion } = LETTER_LOOK
-    this.scene.tweens.killTweensOf([this.dim, this.sheet])
-    this.scene.tweens.add({ targets: this.dim, fillAlpha: 0, duration: motion.outMs })
+    this.scene.tweens.killTweensOf(this.sheet)
+    this.backdrop?.fadeOut(motion.outMs)
     this.scene.tweens.add({
       targets: this.sheet,
       scaleY: 0,
@@ -225,10 +202,7 @@ export class LetterSheet {
       alpha: 0,
       duration: motion.outMs,
       ease: 'Quad.easeIn',
-      onComplete: () => {
-        this.sheet.setVisible(false)
-        this.dim.setVisible(false)
-      },
+      onComplete: () => this.sheet.setVisible(false),
     })
     const onClosed = this.onClosed
     this.onClosed = undefined
@@ -237,7 +211,25 @@ export class LetterSheet {
 
   /** The list on show: its letters, what a pick does, and the page. */
   private listing?: Listing
-  private readonly history = new MailHistory()
+  private get history(): MailHistory {
+    return this.parts.history
+  }
+
+  /** A list closes; a letter turns its page, wherever the tap lands. */
+  protected override tappedBeside(): void {
+    if (this.listing) this.close()
+    else this.onPaperTap()
+  }
+
+  fitScreen(): void {
+    this.scene.tweens.killTweensOf(this.sheet)
+    this.sheet.setPosition(this.middle.x, this.middle.y).setScale(1)
+  }
+
+  private get middle(): { x: number; y: number } {
+    const { width, height } = this.scene.scale
+    return { x: Math.round(width / 2), y: Math.round(height / 2) }
+  }
 
   private onPaperTap(): void {
     // On the list, rows and arrows take their own taps; the paper around them does nothing.
@@ -249,21 +241,16 @@ export class LetterSheet {
 
   private unfold(onClosed: (() => void) | undefined): void {
     this.onClosed = onClosed
-    this.open = true
-    const { width, height } = this.scene.scale
+    this.opened()
     const { motion } = LETTER_LOOK
-    // The dim fades by its fill, never its alpha: Phaser leaves objects at alpha 0 out of input, and a tap in the
-    // first frames of the unfold must still fold the letter away.
-    this.dim.setSize(width, height).setVisible(true).setFillStyle(0x000000, 0)
-    ;(this.dim.input?.hitArea as Phaser.Geom.Rectangle | undefined)?.setSize(width, height)
-    const middle = { x: Math.round(width / 2), y: Math.round(height / 2) }
-    this.scene.tweens.killTweensOf([this.dim, this.sheet])
+    const { middle } = this
+    this.scene.tweens.killTweensOf(this.sheet)
     this.sheet
       .setPosition(middle.x, middle.y + motion.riseFrom)
       .setScale(1, 0)
       .setAlpha(1)
       .setVisible(true)
-    this.scene.tweens.add({ targets: this.dim, fillAlpha: motion.dimAlpha, duration: motion.inMs })
+    this.backdrop?.fadeIn(motion.inMs)
     this.scene.tweens.add({
       targets: this.sheet,
       y: middle.y,
@@ -519,7 +506,7 @@ export class LetterSheet {
       .setScrollFactor(0)
       .setInteractive()
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
-        if (!this.open || this.collecting || !flights.length || this.sheet.scaleY !== 1) return
+        if (!this.isOpen || this.collecting || !flights.length || this.sheet.scaleY !== 1) return
         this.collecting = true
         this.parts.claim(letter.id, itemId, (confirmed) => {
           if (confirmed) {
@@ -629,7 +616,7 @@ export class LetterSheet {
 
   private fillList(slide = false, moved?: { entry: MailEntry; row: number }): void {
     const listing = this.listing
-    if (!listing || !this.open) return
+    if (!listing || !this.isOpen) return
     const fill = this.clear()
     const { list, padding } = LETTER_LOOK
     const archive = listing.tab === 'archive'
@@ -664,11 +651,11 @@ export class LetterSheet {
     const rowStart = this.content.length
     shown.forEach((entry, i) => {
       const tap = () => {
-        if (!this.open) return
+        if (!this.isOpen) return
         this.close()
         this.listing = undefined
         listing.onPick(entry, (mail) => {
-          if (mail) this.remember(mail)
+          if (mail) this.history.remember(mail)
           this.listing = listing
           this.unfold(undefined)
           this.fillList(false, mail ? { entry, row: i } : undefined)
@@ -738,7 +725,7 @@ export class LetterSheet {
   private loadPage(): void {
     if (this.history.loading) return
     void this.history.load().then(() => {
-      if (this.sheet.active && this.listing?.tab === 'archive' && this.open) this.fillList()
+      if (this.sheet.active && this.listing?.tab === 'archive' && this.isOpen) this.fillList()
     })
   }
 

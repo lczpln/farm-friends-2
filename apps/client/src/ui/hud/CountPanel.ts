@@ -1,12 +1,13 @@
 import Phaser from 'phaser'
 import { SOUND } from '../../constants/audio'
 import { ICONS_KEY } from '../../constants/entry'
-import { MENU_SCENE, weatherFrameScene, weatherPaperScene } from '../../constants/entryArt'
+import { weatherFrameScene, weatherPaperScene } from '../../constants/entryArt'
 import { MENU, WEATHER_LAYER, WEATHER_PANEL } from '../../constants/hud'
 import { COUNT_LIMIT_PIP, COUNT_PANEL, type CountLimit } from '../../constants/countDisc'
 import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { iconFrame } from '../icons'
 import { WoodSheet } from '../kit/WoodSheet'
+import { addStrap } from '../window/addStrap'
 import { addScreenText } from '../paperSlice'
 import { ensurePipTexture } from '../kit/Pip'
 
@@ -72,11 +73,7 @@ export class CountPanel {
       },
       onHidden: () => this.setContentVisible(false),
     })
-    this.strap = scene.add
-      .image(0, 0, MENU_SCENE.strap)
-      .setOrigin(0.5, 1)
-      .setScrollFactor(0)
-      .setDepth(UI_DEPTH + WEATHER_LAYER.strap)
+    this.strap = addStrap(scene, WEATHER_LAYER.strap)
     const depth = UI_DEPTH + WEATHER_LAYER.content
     const ink = (text = '') =>
       addScreenText(scene, LABEL_FONT_KEY, text)
@@ -106,14 +103,12 @@ export class CountPanel {
     return this.sheet.isOpen
   }
 
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.sheet.owns(gameObject)
-  }
-
   toggle(): void {
     if (this.isOpen) return this.close()
-    this.anchor = this.place()
-    this.sheet.show({ x: this.anchor.left, y: this.anchor.top })
+    this.sheet.show(() => {
+      this.anchor = this.place()
+      return { x: this.anchor.left, y: this.anchor.top }
+    })
     this.setContentVisible(true)
     this.sheet.layout()
     this.onOpenChange(true)
@@ -121,7 +116,7 @@ export class CountPanel {
   }
 
   close(): void {
-    this.sheet.hide()
+    this.sheet.close()
   }
 
   /** The counts to read; an open panel follows them live. */

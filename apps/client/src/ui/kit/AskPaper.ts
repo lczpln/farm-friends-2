@@ -4,15 +4,19 @@ import type { UNFRIEND_PAPER } from '../../constants/friends'
 import { FEEL, LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import type { IconPicture } from '../icons'
 import { addScreenText } from '../paperSlice'
+import { GameWindow } from '../window/GameWindow'
+import { popIn, stopPop } from '../window/popIn'
 import { CutPaper } from './CutPaper'
 import { PlankButton } from './PlankButton'
 import { RedButton } from './RedButton'
 
-/** Where the paper lies: the middle of what it asks over. */
 interface Middle {
   x: number
   y: number
 }
+
+/** Where the paper lies: the middle of what it asks over. */
+export type AskPlace = () => Middle
 
 type Size = { w: number; h: number }
 
@@ -40,35 +44,30 @@ export interface AskPaperOptions {
  * A question on a small paper: a few centred lines, a plank for no and a plank (or the red plate) for yes. The screen
  * dims under it and takes no taps; a tap beside the paper is a no.
  */
-export class AskPaper {
-  private readonly shield: Phaser.GameObjects.Rectangle
+export class AskPaper extends GameWindow {
   private readonly paper: CutPaper
   private readonly icon: Phaser.GameObjects.Image | undefined
   private readonly lines: Phaser.GameObjects.BitmapText[]
   private readonly no: PlankButton | undefined
   private readonly yes: PlankButton | RedButton
-  private open = false
+  private readonly answerNo: () => void
+  private placeNow: AskPlace = () => ({ x: 0, y: 0 })
 
   constructor(
-    private readonly scene: Phaser.Scene,
+    scene: Phaser.Scene,
     private readonly options: AskPaperOptions,
   ) {
     const { look } = options
     const depth = UI_DEPTH + look.depth
+    super(scene, { ...look.dim, depth })
     const answer = (then?: () => void) => () => {
-      if (!this.open) return
+      if (!this.isOpen) return
       this.hide()
       then?.()
     }
     const yes = answer(options.onYes)
     const no = options.no ? answer(options.onNo) : yes
-    this.shield = scene.add
-      .rectangle(0, 0, 1, 1, look.dim.colour)
-      .setOrigin(0, 0)
-      .setScrollFactor(0)
-      .setDepth(depth)
-      .setInteractive()
-      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, no)
+    this.answerNo = no
     this.paper = new CutPaper(scene, MENU_SCENE.paper, FEEL.toastCorner, depth + 1).takeTaps()
     if (options.icon)
       this.icon = scene.add
@@ -88,39 +87,40 @@ export class AskPaper {
     this.setVisible(false)
   }
 
-  get isOpen(): boolean {
-    return this.open
-  }
-
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return (
-      gameObject === this.shield ||
-      this.paper.parts.includes(gameObject as Phaser.GameObjects.Image) ||
-      this.no?.owns(gameObject) === true ||
-      this.yes.owns(gameObject)
-    )
-  }
-
   setLine(index: number, text: string): this {
     this.lines[index]!.setText(text)
     return this
   }
 
-  ask(middle: Middle): void {
-    this.open = true
-    this.layout(middle)
+  ask(place: AskPlace): void {
+    this.placeNow = place
+    this.opened()
+    this.layout(place())
     this.setVisible(true)
-    this.pop()
+    this.backdrop?.fadeIn(FEEL.popMs)
+    popIn(this.scene, this.drawn)
   }
 
+  /** A tap beside it or Esc is a no. */
+  close(): void {
+    this.answerNo()
+  }
+
+  /** Goes without an answer. */
   hide(): void {
-    this.open = false
+    this.closed()
+    this.backdrop?.hide()
     this.setVisible(false)
+  }
+
+  fitScreen(): void {
+    stopPop(this.scene, this.drawn)
+    this.layout(this.placeNow())
   }
 
   /** Where a button is on the screen while the paper asks (scripted checks). */
   buttonCentre(which: 'no' | 'yes'): Middle | null {
-    return (this.open && this[which]?.centre()) || null
+    return (this.isOpen && this[which]?.centre()) || null
   }
 
   private layout(middle: Middle): void {
@@ -130,9 +130,6 @@ export class AskPaper {
     const height = padding * 2 + iconHeight + textHeight + rowGap + yesButton.h
     const centreX = Math.round(middle.x)
     const top = Math.round(middle.y - height / 2)
-    this.shield.setSize(this.scene.scale.width, this.scene.scale.height)
-    const area = this.shield.input?.hitArea as Phaser.Geom.Rectangle | undefined
-    area?.setSize(this.shield.width, this.shield.height)
     this.paper.place(Math.round(centreX - width / 2), top, width, height)
     let y = top + padding
     this.icon?.setPosition(centreX, y + this.icon.height / 2)
@@ -148,18 +145,8 @@ export class AskPaper {
     this.yes.setCentre(left + noWidth + yesButton.w / 2, buttonsY)
   }
 
-  /** The paper rises a little as it fades in, like the other panels, over the dim. */
-  private pop(): void {
-    const { tweens } = this.scene
-    const parts = [...this.paper.parts, ...this.words, ...(this.no ? [this.no.body] : []), this.yes.body]
-    tweens.killTweensOf([this.shield, ...parts])
-    this.shield.setAlpha(0)
-    tweens.add({ targets: this.shield, alpha: this.options.look.dim.alpha, duration: FEEL.popMs })
-    for (const part of parts) {
-      const home = part.y
-      part.setAlpha(0).setY(home + FEEL.popOffset)
-      tweens.add({ targets: part, y: home, alpha: 1, duration: FEEL.popMs, ease: 'Quad.easeOut' })
-    }
+  private get drawn() {
+    return [...this.paper.parts, ...this.words, ...(this.no ? [this.no.body] : []), this.yes.body]
   }
 
   private get words(): (Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText)[] {
@@ -167,7 +154,6 @@ export class AskPaper {
   }
 
   private setVisible(visible: boolean): void {
-    this.shield.setVisible(visible)
     this.paper.setVisible(visible)
     for (const part of this.words) part.setVisible(visible)
     this.no?.setVisible(visible)

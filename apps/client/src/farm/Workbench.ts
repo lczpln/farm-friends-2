@@ -9,6 +9,7 @@ import { BAG_FULL_NOTE, BAG_TAB_ICON } from '../constants/ui'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import type { Interactable } from '../interaction/Interactable'
 import { MachineCard } from '../ui/MachineCard'
+import { OnFirstOpen } from '../ui/window/OnFirstOpen'
 import { iconFrame } from '../ui/icons'
 import { FramedProgressBar } from '../ui/kit/FramedProgressBar'
 import type { FarmSession } from './FarmSession'
@@ -19,7 +20,7 @@ const WORKING = 'bancada_working'
 
 /** The bench is a placed building. Its craft belongs to the owner and follows the bench when moved. */
 export class Workbench {
-  private card?: MachineCard
+  private readonly card: OnFirstOpen<MachineCard>
   private readonly bar: FramedProgressBar
   private readonly icon: Phaser.GameObjects.Image
   private readonly reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
@@ -32,6 +33,7 @@ export class Workbench {
     private readonly space: ScreenSpace,
     private readonly image: Phaser.GameObjects.Image,
   ) {
+    this.card = new OnFirstOpen(() => new MachineCard(scene, (id) => this.start(id)))
     this.bar = new FramedProgressBar(scene, 0, 0, HUD_SCENE.progress, HUD_SCENE.progressFill)
       .setDepth(DEPTH.names + 1)
       .setVisible(false)
@@ -54,11 +56,8 @@ export class Workbench {
     })
   }
 
-  get open() {
-    return !!this.card?.open
-  }
-  owns(o: Phaser.GameObjects.GameObject) {
-    return !!this.card?.owns(o)
+  get isOpen(): boolean {
+    return this.card.isOpen
   }
   get ready() {
     const { store } = this.session
@@ -96,8 +95,7 @@ export class Workbench {
 
   /** A greyed recipe can still be inspected. Only a paid craft can be confirmed. */
   inspect(machine: MachineId) {
-    this.card ??= new MachineCard(this.scene, (id) => this.start(id))
-    this.card.show(machine, this.session.store.doc)
+    this.card.get().show(machine, this.session.store.doc)
   }
 
   collect() {

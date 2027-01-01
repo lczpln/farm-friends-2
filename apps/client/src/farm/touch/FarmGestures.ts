@@ -30,8 +30,7 @@ export class FarmGestures {
     if (this.held.laysFence) {
       // A second finger moves the view: the line under the first one is given up.
       if (p.pan.consumedGesture) p.fence()?.laying.cancel()
-      else if (!p.playBlocked() && !p.bag.isOpen && !p.hud.isMenuOpen && !p.startsOnUi(over))
-        p.fence()?.laying.down(pointer)
+      else if (!p.playBlocked() && !p.startsOnUi(over)) p.fence()?.laying.down(pointer)
       return
     }
     if (this.feeding && p.interior && !p.playBlocked() && !p.startsOnUi(over)) {

@@ -25,6 +25,7 @@ import { emptyBoxIntoSack } from './BoxToSack'
 import { DaniloLantern, type CarryLights } from './DaniloLantern'
 import { payoutNote } from './slips'
 import { theftLosses } from './theftRules'
+import { OnFirstOpen } from '../ui/window/OnFirstOpen'
 import { PinnedNote } from './PinnedNote'
 
 /** Where coins fly from on the screen. */
@@ -67,7 +68,7 @@ interface DaniloParts {
 export class DaniloOnFarm implements NameNeighbour {
   private figure: NpcFigure | undefined
   private lantern: DaniloLantern | undefined
-  private readonly note: PinnedNote
+  private readonly note: OnFirstOpen<PinnedNote>
   /** The coins of a payment whose line has not come yet. */
   private unsaidPay: Phaser.Time.TimerEvent | undefined
   /** Notes wait for the farm to be on screen (the loading is over). */
@@ -78,7 +79,7 @@ export class DaniloOnFarm implements NameNeighbour {
     private readonly room: Room,
     private readonly parts: DaniloParts,
   ) {
-    this.note = new PinnedNote(scene)
+    this.note = new OnFirstOpen(() => new PinnedNote(scene))
     onRoomMessage<DaniloSaidMessage>(room, FARM_MSG.danilo, (said) => this.onSaid(said))
   }
 
@@ -103,11 +104,6 @@ export class DaniloOnFarm implements NameNeighbour {
   /** Whether his words or his note are on the screen (other talk waits). */
   get speaking(): boolean {
     return this.parts.speech.isOpen || this.note.isOpen
-  }
-
-  /** Whether a tapped object belongs to his note. */
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.note.owns(gameObject)
   }
 
   /**
@@ -175,7 +171,7 @@ export class DaniloOnFarm implements NameNeighbour {
 
   private showPayout(payout: Payout, read: () => void): void {
     this.parts.play(SOUND.letter, 0)
-    this.note.show(payoutNote(payout), (coinAt) => {
+    this.note.get().show(payoutNote(payout), (coinAt) => {
       // Pay first: the coins set how the réis roll, then the read note lets the HUD count them in.
       if (!payout.paidInPerson) this.parts.pay(payout.reis, coinAt)
       read()
@@ -187,7 +183,7 @@ export class DaniloOnFarm implements NameNeighbour {
     if (!this.parts.isOutdoors()) return
     const news = { losses: theftLosses(this.parts.theftLines()), luck: this.parts.luckLines() }
     if (news.losses.length + news.luck.length === 0) return
-    this.note.show({ words: drawAwayLetter(news, Math.random), news }, () => this.parts.readThefts())
+    this.note.get().show({ words: drawAwayLetter(news, Math.random), news }, () => this.parts.readThefts())
   }
 
   private onSaid(said: DaniloSaidMessage): void {

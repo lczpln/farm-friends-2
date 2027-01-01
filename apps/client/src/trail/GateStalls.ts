@@ -148,10 +148,6 @@ export class GateStalls implements NameNeighbour {
     this.balloon?.setHidden(pieceId !== undefined && pieceId === this.own?.piece.id)
   }
 
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.desk.owns(gameObject)
-  }
-
   /** The sales slip is on the screen. */
   get noteOpen(): boolean {
     return this.desk.noteOpen

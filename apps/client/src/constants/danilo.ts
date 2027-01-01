@@ -19,6 +19,7 @@ export const DANILO_NOTE_LOOK = {
   /** His scrawl under the paid line, at the right: a pen line of a few loops, in faded ink (art px). */
   scrawl: { width: atDensity(22), height: atDensity(4), loops: 3, line: atDensity(1), alpha: 0.7 },
   /** It drops in from above and swings to its tilt; it folds away upwards when read. */
+  dimColour: 0x000000,
   motion: { inMs: 320, dropFrom: atDensity(40), swingDegrees: 4, outMs: 220, dimAlpha: 0.35 },
   /** The thefts note (#191): at most this many lines (the last says how many more), spaced, centred a little under the middle. */
   maxLines: 3,

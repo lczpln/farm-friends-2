@@ -50,7 +50,6 @@ import { doorOfTarget } from '../world/travel'
 import { ViewCulling } from '../world/ViewCulling'
 import type { LaidMap } from './base/layTiledMap'
 import { MapScene } from './base/MapScene'
-import type { MapUi } from './base/mapTypes'
 import type { MapAir } from './base/OpenAir'
 import type { Seat } from './base/takeSeat'
 import { startFarmVisit } from './farmVisit'
@@ -308,10 +307,6 @@ export class TrailScene extends MapScene {
     const early = this.early ?? []
     this.early = undefined
     early.forEach(this.raiseGate)
-  }
-
-  protected override ownUi(): readonly MapUi[] {
-    return [this.stalls]
   }
 
   protected override frame(): void {

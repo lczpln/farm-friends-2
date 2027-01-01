@@ -6,13 +6,14 @@ import { CONNECTION_FEEL, VEIL } from '../constants/ui'
 import type { Toast } from '../ui/kit/Toast'
 import type { Veil } from '../ui/kit/Veil'
 import type { TakenOverPanel } from '../ui/TakenOverPanel'
+import type { OnFirstOpen } from '../ui/window/OnFirstOpen'
 
 export type ConnectionState = 'up' | 'checking' | 'reconnecting' | 'recovering' | 'replaced'
 
 export interface ConnectionViews {
   toast: Toast
   veil: Veil
-  takenOver: TakenOverPanel
+  takenOver: OnFirstOpen<TakenOverPanel>
 }
 
 /** Keep the same map while the transport recovers. A lost seat is terminal for this
@@ -65,7 +66,7 @@ export class ConnectionWatch {
         scene.input.enabled = true
         views.toast.hide()
         views.veil.show(VEIL.modalAlpha)
-        views.takenOver.show()
+        views.takenOver.get().show()
         return
       }
       this.lost(onLost)
@@ -84,8 +85,8 @@ export class ConnectionWatch {
     return this.covered && this.current === 'up' ? 'recovering' : this.current
   }
   /** The panel that says the map was opened somewhere else. */
-  get takenOver(): TakenOverPanel {
-    return this.views.takenOver
+  get takenOver(): TakenOverPanel | undefined {
+    return this.views.takenOver.made
   }
   get blocksPlay(): boolean {
     return this.covered || this.current !== 'up'

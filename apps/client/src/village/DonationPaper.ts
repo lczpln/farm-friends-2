@@ -10,6 +10,8 @@ import { countUp, type CountTiming } from '../ui/kit/feel'
 import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import { PlankButton } from '../ui/kit/PlankButton'
 import { addScreenText } from '../ui/paperSlice'
+import { GameWindow } from '../ui/window/GameWindow'
+import { popIn, stopPop } from '../ui/window/popIn'
 
 /** What the paper shows: the village's total, the player's own and their purse. */
 export interface DonationFigures {
@@ -17,6 +19,9 @@ export interface DonationFigures {
   given: number
   purse: number
 }
+
+/** Where a paper of the box goes: its bottom middle (screen px), and what it stays under. */
+export type OverBox = () => { at: ScreenPoint; top: number }
 
 /** One amount: a wood plank with a coin, its value under it. */
 interface AmountButton {
@@ -29,7 +34,7 @@ interface AmountButton {
  * the player gave so far (fainter), and one wood coin button per amount (fainter when the purse is short). It only
  * draws; DonationBox decides what a press does.
  */
-export class DonationPaper {
+export class DonationPaper extends GameWindow {
   private readonly paper: CutPaper
   private readonly goal: Phaser.GameObjects.BitmapText
   /** The goal in the label face (still ink), when the large face is too wide for the paper. */
@@ -43,19 +48,21 @@ export class DonationPaper {
   /** The village total the bar shows now (it rolls towards a new one). */
   private shownDonated = 0
   private rolling: Phaser.Tweens.Tween[] = []
-  private open = false
+  private placeNow: OverBox = () => ({ at: { x: 0, y: 0 }, top: 0 })
   /** A short note shown in the player's total row (a name written in the Golden Book) until it runs out. */
   private note: Phaser.Time.TimerEvent | null = null
   private shownGiven = 0
   private goalFits = true
 
   constructor(
-    private readonly scene: Phaser.Scene,
+    scene: Phaser.Scene,
     onChoose: (amount: DonationAmount) => void,
     /** A roll crossed into the next goal (the one before is done). */
     private readonly onGoalReached: () => void,
     onOpenBook: () => void,
+    private readonly onClose: () => void,
   ) {
+    super(scene)
     const depth = UI_DEPTH + DONATION_LOOK.depth
     this.paper = new CutPaper(scene, MENU_SCENE.paper, FEEL.toastCorner, depth)
     // The paper takes taps, so one on it never reaches the world under it.
@@ -89,37 +96,50 @@ export class DonationPaper {
     this.setVisible(false)
   }
 
-  get isOpen(): boolean {
-    return this.open
-  }
-
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    if (!this.open) return false
+  override owns(gameObject: Phaser.GameObjects.GameObject): boolean {
+    if (!this.isOpen) return false
     const onPaper = this.paper.parts.includes(gameObject as Phaser.GameObjects.Image)
     const onButton = [...this.amounts.values()].some(({ button }) => button.owns(gameObject))
     return onPaper || onButton || this.bookButton.owns(gameObject)
   }
 
-  /** Opens with its bottom middle at `at` (screen px), kept inside the screen and below `top`. */
-  show(at: ScreenPoint, top: number, figures: DonationFigures): void {
-    const { width, padding } = DONATION_LOOK
+  /** Opens over the box, kept inside the screen. */
+  show(place: OverBox, figures: DonationFigures): void {
+    this.placeNow = place
     this.stopRolling()
     this.shownDonated = figures.villageDonated
     // The texts first: the paper is as tall as its rows.
     this.refresh(figures)
+    this.opened()
+    this.takePlace()
+    this.setVisible(true)
+    popIn(this.scene, this.drawn, (part) => this.restAlpha(part))
+  }
+
+  close(): void {
+    this.hide()
+    this.onClose()
+  }
+
+  fitScreen(): void {
+    stopPop(this.scene, this.drawn, (part) => this.restAlpha(part))
+    this.takePlace()
+  }
+
+  private takePlace(): void {
+    const { width, padding } = DONATION_LOOK
+    const { at, top } = this.placeNow()
     const height = this.contentHeight()
     const screenW = this.scene.scale.width
     const x = Math.round(Phaser.Math.Clamp(at.x - width / 2, padding, Math.max(padding, screenW - width - padding)))
     const y = Math.round(Math.max(top, at.y - height))
     this.paper.place(x, y, width, height)
     this.layout(x, y)
-    this.open = true
-    this.setVisible(true)
-    this.pop()
   }
 
+  /** Makes room for the Golden Book. */
   hide(): void {
-    this.open = false
+    this.closed()
     this.note?.remove()
     this.note = null
     this.given.setAlpha(DONATION_LOOK.hintAlpha)
@@ -167,13 +187,13 @@ export class DonationPaper {
 
   /** Where the Golden Book's plank is on the screen (scripted checks). */
   bookButtonCentre(): ScreenPoint | undefined {
-    return this.open ? this.bookButton.centre() : undefined
+    return this.isOpen ? this.bookButton.centre() : undefined
   }
 
   /** Where a button is on the screen (scripted checks, and the shake of a refused one). */
   buttonCentre(amount: DonationAmount): ScreenPoint | undefined {
     const entry = this.amounts.get(amount)
-    return this.open && entry ? entry.button.centre() : undefined
+    return this.isOpen && entry ? entry.button.centre() : undefined
   }
 
   private stopRolling(): void {
@@ -258,7 +278,7 @@ export class DonationPaper {
     this.goal.setText(goalName)
     this.smallGoal.setText(goalName)
     this.goalFits = this.goal.width <= inner
-    if (this.open) this.showGoalFace()
+    if (this.isOpen) this.showGoalFace()
     this.count.setText(progress ? DONATION_TEXT.count(formatReis(progress.given), formatReis(progress.needed)) : '')
     for (const text of [this.goal, this.smallGoal, this.count]) this.centreText(text)
     const share = progress ? progress.given / progress.needed : 1
@@ -323,15 +343,12 @@ export class DonationPaper {
     text.setX(Math.round(this.paper.x + this.paper.width / 2 - text.width / 2))
   }
 
-  /** The paper rises a little as it fades in, like the other panels (FEEL.popOffset over FEEL.popMs). */
-  private pop(): void {
-    for (const part of [...this.paper.parts, this.goal, this.smallGoal, this.count, this.given, this.bar]) {
-      const home = part.y
-      const alpha = part === this.given ? DONATION_LOOK.hintAlpha : 1
-      this.scene.tweens.killTweensOf(part)
-      part.setAlpha(0).setY(home + FEEL.popOffset)
-      this.scene.tweens.add({ targets: part, y: home, alpha, duration: FEEL.popMs, ease: 'Quad.easeOut' })
-    }
+  private get drawn() {
+    return [...this.paper.parts, this.goal, this.smallGoal, this.count, this.given, this.bar]
+  }
+
+  private restAlpha(part: unknown): number {
+    return part === this.given && !this.note ? DONATION_LOOK.hintAlpha : 1
   }
 
   private setVisible(visible: boolean): void {

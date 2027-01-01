@@ -97,10 +97,6 @@ export class ChampionshipSheet {
     return this.sheet.isSettled
   }
 
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.sheet.owns(gameObject)
-  }
-
   open(reply: ChampionshipReply): void {
     const fish = fishOf(reply.fishId)!
     this.clear()
@@ -133,7 +129,7 @@ export class ChampionshipSheet {
   }
 
   close(): void {
-    this.sheet.hide()
+    this.sheet.close()
   }
 
   private makeRow({ place, look, name, cm, own }: ChampionshipRow): RankingRow {

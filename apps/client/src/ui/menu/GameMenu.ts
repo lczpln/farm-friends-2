@@ -11,13 +11,14 @@ import { CausoAlbum } from './CausoAlbum'
 import { CAUSO_ALBUM } from '../../constants/causoAlbum'
 
 import { SOUND, type SoundGroup } from '../../constants/audio'
-import { CARPENTRY_SCENE, MENU_SCENE } from '../../constants/entryArt'
+import { CARPENTRY_SCENE } from '../../constants/entryArt'
 import { MENU, MENU_ICON, MENU_LAYER, MENU_TEXT } from '../../constants/hud'
 import { REPUTATION_PAGE, REPUTATION_TEXT } from '../../constants/reputation'
 import { LABEL_FONT_KEY, UI_DEPTH } from '../../constants/ui'
 import { withLevel } from '../../audio/soundSettings'
 import { SoundPrefs } from '../../state/SoundPrefs'
 import { WoodSheet } from '../kit/WoodSheet'
+import { addStrap } from '../window/addStrap'
 import { addScreenText } from '../paperSlice'
 import { ProfileRow } from './ProfileRow'
 import { ReputationPage } from './ReputationPage'
@@ -130,11 +131,7 @@ export class GameMenu {
       },
       onHidden: () => this.setContentVisible(false),
     })
-    this.strap = scene.add
-      .image(0, 0, MENU_SCENE.strap)
-      .setOrigin(0.5, 1)
-      .setScrollFactor(0)
-      .setDepth(UI_DEPTH + MENU_LAYER.strap)
+    this.strap = addStrap(scene, MENU_LAYER.strap)
     this.friends = new ProfileRow(scene, () => {
       this.play(SOUND.tap)
       onFriends()
@@ -248,22 +245,6 @@ export class GameMenu {
     return this.sheet.isSettled
   }
 
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return (
-      this.sheet.owns(gameObject) ||
-      this.links.some((row) => row.owns(gameObject)) ||
-      this.causos.owns(gameObject) ||
-      this.card.owns(gameObject) ||
-      this.reputation.owns(gameObject) ||
-      this.back.owns(gameObject) ||
-      this.logout.owns(gameObject) ||
-      this.soundButton.owns(gameObject) ||
-      this.voiceButton?.owns(gameObject) ||
-      this.alertsButton.owns(gameObject) ||
-      this.rows.some(({ row }) => row.owns(gameObject))
-    )
-  }
-
   /** The speaker's middle on the screen, once the menu is still (scripted checks tap there). */
   soundButtonCentre(): { x: number; y: number } | null {
     return this.isSettled && this.page === 'settings' ? this.soundButton.centre() : null
@@ -304,18 +285,12 @@ export class GameMenu {
     this.card.show(this.info())
     this.showSettings()
     this.setContentVisible(true)
+    this.sheet.slideIn(() => this.hang(), -1)
+  }
+
+  private hang(): { x: number; y: number } {
     this.anchor = this.place()
-    this.sheet.slideIn({ x: this.anchor.left, y: this.anchor.top }, -1)
-  }
-
-  /** Where the menu hangs now (the friends sheet hangs in the same place). */
-  placeNow(): MenuAnchor {
-    return this.place()
-  }
-
-  toggle(): void {
-    if (this.isOpen) this.close()
-    else this.open()
+    return { x: this.anchor.left, y: this.anchor.top }
   }
 
   open(memory?: CausoId): void {
@@ -325,14 +300,13 @@ export class GameMenu {
     this.card.show(this.info())
     this.showSettings()
     this.setContentVisible(true)
-    this.anchor = this.place()
     this.onOpenChange(true)
-    this.sheet.show({ x: this.anchor.left, y: this.anchor.top })
+    this.sheet.show(() => this.hang())
     this.play(SOUND.open)
   }
 
   close(): void {
-    this.sheet.hide()
+    this.sheet.close()
   }
 
   private async signOut() {

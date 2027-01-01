@@ -22,7 +22,6 @@ export type MapSky = DrawnSky & HudSky
 export interface MapUi {
   owns(object: Phaser.GameObjects.GameObject): boolean
   readonly isOpen?: boolean
-  close?(): void
 }
 
 /** What a map's own things add to its queue of chores. */

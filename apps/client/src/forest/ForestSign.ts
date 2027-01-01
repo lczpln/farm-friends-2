@@ -15,13 +15,14 @@ import type { Interactions } from '../interaction/Interactions'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import { ForestRankingSheet } from '../ui/forest/ForestRankingSheet'
+import { OnFirstOpen } from '../ui/window/OnFirstOpen'
 
 /**
  * The forest sign at the Morro's entrance (#321): its "Ver" bubble asks the room for the ranking once the farmer
  * stands by it, and the answer opens the sheet. The server answers from anywhere on the hill; the walk is the feel.
  */
 export class ForestSign {
-  readonly sheet: ForestRankingSheet
+  readonly sheet: OnFirstOpen<ForestRankingSheet>
   /** The sign, or undefined on a map without it. */
   readonly piece: MapPiece | undefined
   private asked = false
@@ -36,11 +37,14 @@ export class ForestSign {
     play: (id: string) => void,
     player: PlayerDoc,
   ) {
-    this.sheet = new ForestRankingSheet(scene, corner, play, {
-      unlocked: () => rainSketchUnlocked(player.story.seen),
-      seen: () => player.story.seen.includes(FOREST_RAIN_SKETCH),
-      finish: () => sendIfOpen(room, FOREST_MSG.finishSketch, {}),
-    })
+    this.sheet = new OnFirstOpen(
+      () =>
+        new ForestRankingSheet(scene, corner, play, {
+          unlocked: () => rainSketchUnlocked(player.story.seen),
+          seen: () => player.story.seen.includes(FOREST_RAIN_SKETCH),
+          finish: () => sendIfOpen(room, FOREST_MSG.finishSketch, {}),
+        }),
+    )
     const index = map.pieces.findIndex((piece) => piece.piece === FOREST_SIGN_FRAME)
     const sign = map.pieces[index]
     const image = pieceImages[index]
@@ -49,7 +53,7 @@ export class ForestSign {
     onRoomMessage<ForestRankingReply>(room, FOREST_MSG.ranking, (reply) => {
       if (!this.asked) return
       this.asked = false
-      this.sheet.open(reply)
+      this.sheet.get().open(reply)
     })
   }
 
