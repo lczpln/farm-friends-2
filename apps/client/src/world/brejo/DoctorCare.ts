@@ -1,7 +1,7 @@
 import {
-  ACUPUNCTURE,
   ACUPUNCTURE_REFUSAL,
   ACUPUNCTURE_REFUSAL_LINES,
+  acupunctureEnergy,
   acupuncturePrice,
   acupunctureRefusal,
   bedside,
@@ -111,7 +111,8 @@ export class DoctorCare {
     if (target !== DOCTOR_TARGET) return undefined
     const refusal = this.refusal
     const { store } = this.parts
-    const price = acupuncturePrice(store.doc.progress.level).toLocaleString('pt-BR')
+    const { level } = store.doc.progress
+    const price = acupuncturePrice(level).toLocaleString('pt-BR')
     return {
       [ACTION.acupuncture]: {
         empty: refusal !== null,
@@ -120,7 +121,7 @@ export class DoctorCare {
             ? { above: true, text: ACUPUNCTURE_TEXT.tomorrow }
             : {
                 above: true,
-                lead: ACUPUNCTURE_TEXT.gain(ACUPUNCTURE.energy),
+                lead: ACUPUNCTURE_TEXT.gain(acupunctureEnergy(level)),
                 text: price,
                 coin: true,
                 warn: refusal === ACUPUNCTURE_REFUSAL.noMoney,

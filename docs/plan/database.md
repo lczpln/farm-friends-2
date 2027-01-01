@@ -40,7 +40,7 @@ apply them to an in-memory Postgres (PGlite), so every test checks the migration
 
 Decided content: farm (name, biome drawn once, world point), look (paperdoll body, tone, wear), location, farm level
 (Nível) and rested XP (the one level, no crafts since #404), wallet in réis, energy (current, max,
-`updatedAt`, sleep in bed with tier), the food cap (`satisfiedUntil`), reputation (-100..100, starts 0), inventory
+`updatedAt`, sleep in bed with tier), when the belly is empty (`satisfiedUntil`), reputation (-100..100, starts 0), inventory
 stacks with quality, tools (tiers, watering-can charges), shipping, farm tiles the player worked (tilled, wet until, crop with wet-time growth: dry pauses),
 cleared map pieces, repairs (done / Tio Cedinho working until), steal ledger (newbie protection 3 days, per-victim wait,
 daily counts for the thief and the victim), story chapter and seen beats, mailbox letters.

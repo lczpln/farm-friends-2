@@ -1,4 +1,4 @@
-import { HOUR_MS, MEAL_WAIT_HOURS, MINUTE_MS, levelSpan, type LevelProgress, type PlayerDoc } from '@ff2/shared'
+import { MINUTE_MS, SATIETY, levelSpan, satietyAt, type LevelProgress, type PlayerDoc } from '@ff2/shared'
 import { CLOCK, ENERGY_PER_SEGMENT, RESTED_RING, RING_LIGHT_STEPS, XP_RING, XP_RING_COLOURS } from '../../constants/hud'
 
 /**
@@ -96,12 +96,17 @@ function litTone(light: number): 0 | 1 | 2 | 3 {
 
 type RingShape = { size: number; innerLine: number; bandFrom: number; bandTo: number; outerLine: number }
 
-/** One visible step per minute, matching the countdown shown when tapped. */
+/** How full the belly is, and the ring's share of it: one visible step per minute, as the countdown shown when tapped. */
 export function mealClock({ lastMeal, satisfiedUntil }: Pick<PlayerDoc, 'lastMeal' | 'satisfiedUntil'>, now: number) {
   if (!lastMeal || now >= satisfiedUntil) return null
   const remaining = satisfiedUntil - now
-  const minutes = Math.ceil(remaining / MINUTE_MS)
-  return { product: lastMeal, remaining, share: Math.min(1, (minutes * MINUTE_MS) / (MEAL_WAIT_HOURS * HOUR_MS)) }
+  const byMinute = Math.ceil(remaining / MINUTE_MS) * MINUTE_MS
+  return {
+    product: lastMeal,
+    remaining,
+    percent: Math.ceil(satietyAt({ satisfiedUntil }, now)),
+    share: Math.min(1, byMinute / SATIETY.emptiesInMs),
+  }
 }
 
 const FULL_TURN = Math.PI * 2

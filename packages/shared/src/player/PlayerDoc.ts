@@ -60,9 +60,9 @@ export interface PlayerDoc {
   progress: LevelProgress
   wallet: Wallet
   energy: EnergyState
-  /** Eating is capped: no food restores energy before this time (design 6g, decided). */
+  /** When the belly is empty again: how full it is now comes from the time left (`satietyAt`). */
   satisfiedUntil: EpochMs
-  /** What to show beside the energy bar while the shared wait lasts. */
+  /** What to show beside the energy bar until the belly is empty. */
   lastMeal: DishId | null
   /** REPUTATION_MIN (Malandro) to REPUTATION_MAX (Gente Boa) as of `reputationDay`; read it with `reputationOf`. */
   reputation: number

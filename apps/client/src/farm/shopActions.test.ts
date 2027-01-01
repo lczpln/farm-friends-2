@@ -1,4 +1,4 @@
-import { CROPS, FARM_REFUSAL, VILLAGE_MSG, type FishingGearReply, type StallResultReply } from '@ff2/shared'
+import { CROPS, FARM_REFUSAL, VILLAGE_MSG, type FishingGearReply, type StallResultReply, SATIETY } from '@ff2/shared'
 import { recipeBook } from '../ui/RecipeBook'
 import { receiptOf, shopPages } from '../ui/bag/shopModel'
 import { recipeRows } from './recipeRows'
@@ -124,7 +124,7 @@ describe('the shared shop receipt', () => {
     expect(bake).not.toHaveBeenCalled()
   })
 
-  it('only offers an unlocked meal at home with room for energy and the shared wait over', () => {
+  it('only offers an unlocked meal at home with room for its energy and for it in the belly', () => {
     const doc = player()
     doc.progress.level = 21
     const now = at(6)
@@ -136,7 +136,7 @@ describe('the shared shop receipt', () => {
     doc.energy.current = doc.energy.max
     expect(farm.actionOf?.(entry)).toMatchObject({ locked: true, disabled: true })
     doc.energy.current -= 5
-    doc.satisfiedUntil = now + 1
+    doc.satisfiedUntil = now + SATIETY.emptiesInMs
     expect(farm.actionOf?.(entry)).toMatchObject({ locked: true, disabled: true })
     doc.satisfiedUntil = now
     farm.actionOf?.(entry)?.run?.(1, cell)

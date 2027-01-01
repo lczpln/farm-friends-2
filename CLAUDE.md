@@ -308,8 +308,8 @@ it was drawn by the same artist as that house.
 - Tio Cedinho (Lucas 2026-12-24, shared `village/cedinhoLines.ts`): chucro, hardworking, loves looking after the sítio, coffee, and the craft beer he brews himself, only after the work is done. Says uai, sô, ocê, `{sobrinho}`. Asking him about the weather never moves his tale. A new line fits one page of the speech box (about 70 characters).
 - Wilso, the clinic's doctor (#880, Lucas 2026-12-28, shared `brejo/wilsoLines.ts`): Chinese medicine and acupuncture are what he loves
   and jokes about; he never promises a cure, and no anime references (Lucas). A `Storyteller` like the others; a line fits three rows of the
-  speech box. His session (`brejo/acupuncture.ts`, balance in docs/design/acupuntura.md): once a Brasília day, at any hour, 20 energy for
-  25 % of what it earns with the newest seed (about a common dish's price for the same energy, Lucas 2026-12-29), so it is worth the same at every Nível; never a fixed price nor a reputation discount. `BREJO_MSG.acupuncture`
+  speech box. His session (`brejo/acupuncture.ts`, balance in docs/design/acupuntura.md): once a Brasília day, at any hour, 20 energy (50 for the same price from Nível 15 on, as the kitchen
+  gives so much more: `acupunctureEnergy`, Lucas 2027-01-01) for 25 % of what it earns with the newest seed (about a common dish's price for the same energy, Lucas 2026-12-29), so it is worth the same at every Nível; never a fixed price nor a reputation discount. `BREJO_MSG.acupuncture`
   beside the stretcher settles price, energy and the day at once (`PlayerDoc.acupunctureDay`), and the scene only shows it
   (client `world/brejo/AcupunctureShow`: the view comes to 2x by `WorldWalker.closeUp` and goes back in the dark, `stepBack`). The others in
   the room see the needles, never the dark (`WatchedSession`). Numbers and places in `constants/clinic.ts`.
@@ -811,12 +811,15 @@ it was drawn by the same artist as that house.
   (each recipe's own `lenha`, 1 unless its line says otherwise, Lucas 2026-12-29; 0 = the fire stays out, only the sashimi, kept cheap as
   nothing else holds it back)
   and never energy, takes the cheapest units first, of any stars, has the stars of the worst, and gives XP as it is taken out
-  (`cookingXp`: the dish's `work` x the XP per energy of the newest seed, no rested bonus); every dish shares one wait between
-  meals. `COMMON_FISH` is any common fish; a rarer one goes in by its own name, only in the oven. Prices and `work` were approved as a
+  (`cookingXp`: the dish's `work` x the XP per energy of the newest seed, no rested bonus). `COMMON_FISH` is any common fish; a rarer one goes in by its own name, only in the oven. Prices and `work` were approved as a
   table: a dish always sells for about 20 % over its ingredients sold apart (`recipe.test.ts`), so change them only with
   `tools/crops/oven-sim.ts` and the owner. On screen both are one component each, `farm/CookingPlace` (what flies in and out, balloon,
   caption), `farm/CookingFire` and `ui/RecipeBook`; `Oven` and `Stove` say only what differs (`COOKING_PLACE`). A new place to cook is
   another entry there. Ingredients with stars are named under the plank's label (`BagAction.note`, two lines), never by squeezing letters.
+- Satiety (Lucas 2027-01-01, it replaces the four hours between meals): the belly goes from 0 to 100 %. A dish fills 15 % plus 1 % for each point of its
+  energy, 100 % empties in four hours, and one eats whenever the dish fits (`SATIETY`, shared `commands/meals.ts`: `satietyOf`, `satietyAt`, `msUntilDishFits`).
+  The fixed 15 % keeps the better dish the better meal. The doc keeps only `satisfiedUntil`, when the belly is empty: read it through these. The sashimi is what the most is
+  gained with: check any new dish or number against it (docs/design/cozinha.md).
 - Queue of dishes (Lucas 2026-12-30, PlayerDoc v49 `cooking.stove|oven` `{level, dishes}`, shared `commands/cookingQueue.ts`): each place holds 1 dish,
   then 3 and 5 (`COOKING_STEPS`: réis only, bought in that place's sheet, there at once). One cooks at a time and the next starts by itself; a dish's
   `startedAt` and `readyAt` are settled as it goes in, so nothing has to run while the player is away. A finished one keeps its place until

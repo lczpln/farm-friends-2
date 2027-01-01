@@ -1,4 +1,4 @@
-import { addItem, createPlayerDoc, defaultStarterLook, dishOf, type PlayerDoc } from '@ff2/shared'
+import { addItem, createPlayerDoc, defaultStarterLook, dishOf, SATIETY, type PlayerDoc } from '@ff2/shared'
 import { describe, expect, it, vi } from 'vitest'
 import { SOUND } from '../constants/audio'
 import { biteSoundOf, MEAL_SHOW } from '../constants/meals'
@@ -98,14 +98,14 @@ describe('eating a dish from the Bolsa', () => {
     expect(order).toContain('eaten')
   })
 
-  it('leaves the Bolsa open and the dish in it with a full bar, or before the next meal', () => {
+  it('leaves the Bolsa open and the dish in it with a full bar, or when it does not fit in the belly', () => {
     const full = tableFor(1_000)
     full.meals.eat(DISH, 0)
     expect(full.order).toEqual([])
     expect(full.ui.toast.show).toHaveBeenCalled()
 
     const fed = tableFor(10)
-    fed.parts.store.doc.satisfiedUntil = NOW + 1
+    fed.parts.store.doc.satisfiedUntil = NOW + SATIETY.emptiesInMs
     fed.meals.eat(DISH, 0)
     expect(fed.order).toEqual([])
     expect(fed.ui.toast.showCooldown).toHaveBeenCalled()

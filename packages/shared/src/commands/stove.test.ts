@@ -7,14 +7,11 @@ import {
   countOf,
   createPlayerDoc,
   defaultStarterLook,
-  dishOf,
   energyAt,
   FARM_REFUSAL,
-  HOUR_MS,
   INVENTORY,
   isVisitorCommand,
   itemsServingAs,
-  MEAL_WAIT_HOURS,
   MINUTE_MS,
   parsePlayerCommand,
   priceAtQuality,
@@ -177,24 +174,6 @@ describe('the stove', () => {
     doc.inventory.pop()
     expect(takeFromStove(doc, ready)).toBeNull()
     expect(countOf(doc.inventory, 'pamonha')).toBe(1)
-  })
-
-  it.each([
-    ['broa-de-milho', 'pamonha'],
-    ['pamonha', 'broa-de-milho'],
-  ] as const)('makes who ate %s wait before %s', (first, second) => {
-    const doc = farmer(16)
-    addItem(doc.inventory, first, 1)
-    addItem(doc.inventory, second, 1)
-    doc.energy.current = 0
-    expect(eatDish(doc, first, 0, now)).toBeNull()
-    expect(doc.energy.current).toBe(dishOf(first)!.energy)
-    const over = now + MEAL_WAIT_HOURS * HOUR_MS
-    expect(eatDish(doc, second, 0, over - 1)).toBe(FARM_REFUSAL.satisfied)
-    expect(countOf(doc.inventory, second)).toBe(1)
-    doc.energy.current = 0
-    doc.energy.updatedAt = over
-    expect(eatDish(doc, second, 0, over)).toBeNull()
   })
 
   it('answers with the XP, for the screen to show', () => {

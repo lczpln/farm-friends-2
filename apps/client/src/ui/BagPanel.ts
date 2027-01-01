@@ -131,7 +131,7 @@ export interface BagView {
   /** A page may prefer an affordable item when first shown. */
   firstPick?(entries: readonly BagEntry[]): number
   actionOf?(entry: BagEntry): BagAction | undefined
-  descriptionOf?(entry: BagEntry): string | undefined
+  descriptionOf?(entry: BagEntry): string | BagLine | undefined
   /**
    * The seed card behind the receipt's "i": the Bolsa, and a seed shop, whose `price` quote stays beside the card and
    * under it (#648). Transfers and sales never offer it.

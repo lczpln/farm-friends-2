@@ -621,6 +621,8 @@ export const TAG_NOTE = {
   lockIcon: 'cadeado',
   lockSize: atDensity(10),
   lockGap: atDensity(2),
+  /** A line's own icon fills its square, as the padlock does not, so it stands further off. */
+  lineIconGap: atDensity(3),
   /** The tail's tip stands this far off the thing (screen px). */
   offThing: atDensity(4),
   /** It goes away after this long, or on the next tap. */

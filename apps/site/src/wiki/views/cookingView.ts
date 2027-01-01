@@ -2,7 +2,7 @@
 import { COOKING_START_PLACES, MINUTE_MS, REPAIRS } from '@ff2/shared'
 import { SECTION } from '../constants'
 import { durationLabel, el } from '../dom'
-import { duration, number, reis } from '../format'
+import { duration, number, percent, reis } from '../format'
 import { COOKING, GUIDE_SECTION, START } from '../guideTexts'
 import { ANCHOR, PRICED_GROUP, itemId } from '../itemLinks'
 import { ovenDishes, queueRows, stoveDishes, type DishRow } from '../model/dishes'
@@ -18,6 +18,7 @@ function recipeTable(dishes: readonly DishRow[]): HTMLElement {
     materialList(dish.materials),
     durationLabel(duration(dish.minutes * MINUTE_MS)),
     `+${number(dish.energy)}`,
+    percent(dish.satiety),
     number(dish.xp),
     ...starCells(SALE.label, dish.price),
   ])
@@ -64,7 +65,7 @@ export function cookingSection(): HTMLElement {
       heading3(COOKING.starsTitle),
       bullets(COOKING.stars),
       heading3(COOKING.eatTitle),
-      bullets([COOKING.eat]),
+      bullets(COOKING.eat),
     ),
     paper(
       heading3(COOKING.stoveRecipes, undefined, PRICED_GROUP.dishes),

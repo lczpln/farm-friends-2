@@ -2,7 +2,7 @@
 
 At Nível 16 Tio Cedinho can repair the oven for 30,000 réis, 30 lenha, 100 pedra and six working hours. The Engenho stays at Nível 84 with “Em breve”.
 
-The kitchen's stove (#803, [cozinha.md](cozinha.md)) is a second place to cook with recipes of its own. The two share the book, the fire, the wait between meals and the cooking XP.
+The kitchen's stove (#803, [cozinha.md](cozinha.md)) is a second place to cook with recipes of its own. The two share the book, the fire, the satiety and the cooking XP.
 
 ## One batch at a time
 
@@ -56,10 +56,10 @@ Only the owner within reach can load or collect. Visitors see progress. Opening 
 
 ## Eating and feedback
 
-A dish is eaten anywhere: “Comer” is in the bag on every map, on a friend's farm, in the mine and indoors too (Lucas 2026-12-29). The four-hour wait is the player's, so no place gives more meals than another. The server checks energy and the shared meal deadline before taking a dish. Eating restores up to the energy cap and starts a four-hour wait for every dish, the kitchen's too. At full energy the dish stays in the bag.
+A dish is eaten anywhere: “Comer” is in the bag on every map, on a friend's farm, in the mine and indoors too (Lucas 2026-12-29). The belly is the player's, so no place gives more meals than another. The server checks that the dish fits in it and that the energy is not full before taking a dish. Eating restores up to the energy cap and fills the belly by the dish's share ([satiety](cozinha.md#satiety)). At full energy the dish stays in the bag.
 
 The bag closes at once and the farmer is seen eating (Lucas 2026-12-29, after Stardew Valley's idea, drawn our way): they toss the dish up, catch it, take one bite and it is gone, and the energy flies from them into the bar (`farm/MealTime`, `farm/EatenDish`, the cycle `comer`). What is held in the hand shows the bite and leaves crumbs. Out of a bowl, a plate or a jar only the food goes, up into the mouth, and the dish itself shrinks away whole: nobody bites the china (critic). They get off the horse or up from a seat first, the view comes back to them when the player had looked away, and the work they were at goes on after the 1.5 seconds it takes. In bed or with another show on, the dish is eaten at once with a notice. Whoever is near sees it too, on every map (`BODY_DEED.eat`). The stored `lastMeal` and `satisfiedUntil` survive travel and reconnects.
 
-The last dish sits next to the theft icon below the energy bar, taking its place when hidden. The outer ring drains over the four hours. Tapping the dish shows the same anchored tag as the porch jar, with a clock and the remaining time. The next tap, the tag timeout or the meal deadline closes it. Trying to eat from the bag during this period still uses the framed refusal notice. The indicator disappears at the deadline.
+The last dish sits next to the theft icon below the energy bar, taking its place when hidden. The outer ring shows how full the belly is and drains as it empties. Tapping the dish shows the same anchored tag as the porch jar, with the percentage and when it gets to zero. The next tap, the tag timeout or an empty belly closes it. Trying to eat what does not fit shows the framed refusal notice, with how long until it does. The indicator disappears when the belly is empty.
 
 Ingredients fly into the oven after acceptance. The fire, warm spill, smoke, crackle and progress bar run only during baking. A finished product bobs inside the stall’s thought balloon. A tap on the balloon walks to the oven and collects the batch. The usual oven action also allows collection. Collection uses the standard bag flight and the full-bag notice, then the XP flies to the medal. Reduced motion keeps the flame and finished dish still.

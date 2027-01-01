@@ -58,7 +58,11 @@ export function xpSection(): HTMLElement {
         ENERGY.regen(ENERGY.perPoint(1 / energyFacts.awakePerMinute)),
         ENERGY.sleep(times(firstBedSpeedup)),
         seeAlso(ENERGY.eat, SECTION.cooking, GUIDE_SECTION.cozinha.title),
-        seeAlso(ENERGY.acupuncture(ACUPUNCTURE.energy), itemId(ANCHOR.clinic), VILLAGE.clinicTitle),
+        seeAlso(
+          ENERGY.acupuncture(ACUPUNCTURE.energy, ACUPUNCTURE.withKitchen.energy, ACUPUNCTURE.withKitchen.level),
+          itemId(ANCHOR.clinic),
+          VILLAGE.clinicTitle,
+        ),
         ENERGY.costs(ENERGY_COST.till, ENERGY_COST.plant, ENERGY_COST.water, ENERGY_COST.harvest),
         ENERGY.cast(CAST_ENERGY),
         seeAlso(ENERGY.areaLink, itemId(ANCHOR.workAreas), ENERGY.areaTitle),

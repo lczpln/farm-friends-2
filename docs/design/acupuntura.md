@@ -1,7 +1,8 @@
 # Wilso's acupuncture (#880)
 
 Once a Brasília day, at any hour, Wilso sells a session at his clinic in Vila do Sino: **20 energy** for **25 % of
-what that energy earns in the field** with the newest seed of the player's Nível. Rules in
+what that energy earns in the field** with the newest seed of the player's Nível. From Nível 15 on the same price buys
+**50 energy** ([why](#50-from-nível-15-on-lucas-2027-01-01)). Rules in
 `packages/shared/src/brejo/acupuncture.ts`.
 
 ## Why 20 energy, and why the price follows the Nível
@@ -53,19 +54,27 @@ none; the best crop for each plot, every upgrade the Nível allows bought, rain 
 - **Food often covers the shortage at Nível 36 with the estufa,** and not with the second garden.
 - **It stays small:** the best gain found goes from about 6 % of a day at the old price to about 7 %.
 
+## 50 from Nível 15 on (Lucas 2027-01-01)
+
+The [satiety](cozinha.md#satiety) gives up to 176 energy a day in moquecas to who comes four times, so 20 at this price was worth no walk: at
+Nível 21 they brought 700 to 800 réis and cost 2,300. 50 for the same 2,300 bring about 1,800 to 2,050 and 3 to 4 % more XP, and
+at Nível 36 they earn more than they cost. It starts where the kitchen opens: before that nearly every plot waits for energy, and 50 for next to
+nothing would be the strongest thing in the game. With a plot waiting for every point the 50 could bring up to a quarter of
+a casual day (Nível 25); with one garden planted none waits, and the gain is that of the simulation. The tables here are of the first 20.
+
 ## Trade-offs
 
 - **Fishing or mining with it seldom pays.** It is for who still has plots to plant, and the wiki says so.
-- **Food and a session add up.** A meal has its wait of four hours, a session its day. Cooking gives XP too, but takes
+- **Food and a session add up.** A meal fills the belly, a session has its day. Cooking gives XP too, but takes
   planning: the session is for who has nothing cooked.
 - **Stars, better tools and crops with a role** raise what the energy really earns, so a careful late player keeps more
-  than the table says. The daily limit holds it: at Nível 36, 20 energy is 15 % of the bar.
+  than the table says. The daily limit holds it.
 - **No reputation discount.** Reputation changes the prices of shop goods; this is a service, as the forge is.
 
 ## Rules that keep it honest
 
 - The room settles everything at once: price, energy and the day's turn (`takeAcupuncture`). The scene only shows it, so
   closing the game halfway loses nothing, and asking again after a lost answer is never charged twice.
-- It is refused when the 20 does not fit whole in the bar (nobody pays for lost energy), when réis are short, and when the
+- It is refused when the energy does not fit whole in the bar (nobody pays for lost energy), when réis are short, and when the
   day's session is taken. The next one opens at 00:00 Brasília.
 - The farmer has to stand by the stretcher, and a rescue from the Brejo not paid yet comes first.

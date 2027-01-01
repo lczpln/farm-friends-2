@@ -63,11 +63,20 @@ export function villageSection(): HTMLElement {
 
 function clinic(): HTMLElement {
   const { how, gives, fits, worth } = VILLAGE.clinic
-  const { energy, priceShare } = villageFacts.acupuncture
+  const { energy, withKitchen, priceShare } = villageFacts.acupuncture
+  const laterShare = percent((priceShare * energy) / withKitchen.energy)
   const prices = acupunctureRows().map((row) => [String(row.level), reis(row.price)])
   return paper(
     heading3(VILLAGE.clinicTitle, 'acupuntura', ANCHOR.clinic),
-    bullets([how, gives(energy), fits, worth(percent(priceShare))], VILLAGE.clinicSearch),
+    bullets(
+      [
+        how,
+        gives(energy, withKitchen.energy, withKitchen.level),
+        fits,
+        worth(percent(priceShare), laterShare, withKitchen.level),
+      ],
+      VILLAGE.clinicSearch,
+    ),
     table(VILLAGE.clinicHead, prices, { stack: false }),
   )
 }

@@ -38,6 +38,16 @@ export const MEAL_SHOW = {
   emptyMs: 250,
 } as const
 
+export const MEAL_TEXT = {
+  doesNotFit: 'Barriga cheia!',
+  /** Under it, beside the clock: how long until the dish fits. */
+  fitsIn: (wait: string) => `Cabe em ${wait}`,
+  /** Beside how much of the belly a dish fills, in the Bolsa's receipt. */
+  fills: 'SACIEDADE',
+  satiety: (percent: number) => `Saciedade: ${percent}%`,
+  empties: (wait: string) => `Zera em ${wait}`,
+} as const
+
 /** What a meal is heard by, one's own and others': every map loads them. */
 export const MEAL_SOUNDS = [
   SOUND.toolTaken,
