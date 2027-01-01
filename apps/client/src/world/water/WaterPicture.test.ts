@@ -27,14 +27,16 @@ vi.mock('phaser', () => ({
   },
 }))
 
-it('paints every displayed strip pixel, including the overlap, without crossing the texture edge', () => {
+it('paints a px more than it shows all round each strip, without crossing the texture edge', () => {
   const { width, height } = WATER_PICTURE.block
-  // A dry block separates the strips. No neighbour will clear the first strip's extra column.
-  const span = 3 * width
-  const pixels = Uint8Array.from({ length: span * height }, (_, i) =>
-    Math.floor((i % span) / width) === 1 ? TILE_PX.land : TILE_PX.water,
+  // Dry blocks beside, between and under the strips: no neighbour clears what lies just past them.
+  const span = 4 * width
+  const depth = 3 * height
+  const isWet = (x: number, y: number) => [0, 2].includes(Math.floor(x / width)) && Math.floor(y / height) === 1
+  const pixels = Uint8Array.from({ length: span * depth }, (_, i) =>
+    isWet(i % span, Math.floor(i / span)) ? TILE_PX.water : TILE_PX.land,
   )
-  const water = waterMapOf(-width, 0, span, height, pixels)
+  const water = waterMapOf(-width, 0, span, depth, pixels)
   const crop = vi.fn()
   const image = {
     setOrigin: () => image,
@@ -44,7 +46,7 @@ it('paints every displayed strip pixel, including the overlap, without crossing 
     setCrop: crop,
   }
   const scene = {
-    cameras: { main: { scrollX: -width, scrollY: 0, width: span, height, zoom: 1 } },
+    cameras: { main: { scrollX: -width, scrollY: 0, width: span, height: depth, zoom: 1 } },
     add: { image: () => image },
     events: { once: vi.fn() },
     sys: { renderer: { createUint8ArrayTexture: vi.fn() } },
@@ -54,9 +56,12 @@ it('paints every displayed strip pixel, including the overlap, without crossing 
   const sky = { minute: 720, lights: 0, lamps: 0, moonlight: 0, ...CLEAR_WATER_SKY }
   picture.update(100, () => ({ sky, lamps: [], rings: [] }))
 
-  expect(scissor.mock.calls).toEqual(crop.mock.calls)
   expect(crop.mock.calls).toEqual([
-    [0, 0, width + 1, height],
-    [2 * width, 0, width, height],
+    [0, height, width + 1, height],
+    [2 * width, height, width + 1, height],
+  ])
+  expect(scissor.mock.calls).toEqual([
+    [0, height - 1, width + 2, height + 2],
+    [2 * width - 1, height - 1, width + 3, height + 2],
   ])
 })
