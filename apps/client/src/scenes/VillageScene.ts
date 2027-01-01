@@ -469,7 +469,7 @@ export class VillageScene extends MapScene {
   }
 
   protected override ownUi(): readonly MapUi[] {
-    return [this.speech, this.donation, this.championship.sheet, this.orderBoard]
+    return [this.speech]
   }
 
   protected override frame(deltaMs: number): void {

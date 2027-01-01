@@ -10,6 +10,7 @@ import { SaleSlip } from './SaleSlip'
 import type { SlipNote } from './slips'
 import { iconFrame } from '../ui/icons'
 import { cutToWidth } from '../ui/letter/letterText'
+import { GameWindow } from '../ui/window/GameWindow'
 import { wrapEvenly } from '../ui/wrapWords'
 
 /** Or what he saw while the owner was away, in his own words: who took what (#191), then who helped (#359), one line each. */
@@ -47,8 +48,7 @@ const widthOf = ({ drawn, tag }: RowPart): number =>
 const heightOf = (rows: readonly Row[]): number => rows.reduce((sum, { height }) => sum + height, 0)
 
 /** A letter pinned on the screen: Danilo's lines, or a sale's slip (his midnight payment, the stall's sales #765). */
-export class PinnedNote {
-  private readonly dim: Phaser.GameObjects.Rectangle
+export class PinnedNote extends GameWindow {
   private readonly note: Phaser.GameObjects.Container
   private readonly paper: Phaser.GameObjects.Image
   private readonly letter: Phaser.GameObjects.Container
@@ -58,29 +58,25 @@ export class PinnedNote {
   private readonly sale: Phaser.GameObjects.Container
   /** Who did what: the name, "levou" on red or "ajudou" on green, the thing's icon and its count. */
   private readonly lines: Phaser.GameObjects.Container
-  private open = false
   /** The stamp is landing on a slip that is collected with this tap. */
   private collecting = false
   private onClosed: ((coinAt: { x: number; y: number }) => void) | undefined
 
-  constructor(private readonly scene: Phaser.Scene) {
-    this.dim = scene.add
-      .rectangle(0, 0, 1, 1, 0x000000, DANILO_NOTE_LOOK.motion.dimAlpha)
-      .setOrigin(0, 0)
-      .setScrollFactor(0)
-      .setDepth(UI_DEPTH + DANILO_NOTE_DEPTH.dim)
-      .setVisible(false)
+  constructor(scene: Phaser.Scene) {
+    super(scene, {
+      colour: DANILO_NOTE_LOOK.dimColour,
+      alpha: DANILO_NOTE_LOOK.motion.dimAlpha,
+      depth: UI_DEPTH + DANILO_NOTE_DEPTH.dim,
+    })
     const events = Phaser.Input.Events
-    this.dim.setInteractive().on(events.GAMEOBJECT_POINTER_UP, (pointer: Phaser.Input.Pointer) => {
-      if (!this.receipt || this.receipt.canClose(pointer)) this.close()
-    })
-    this.dim.on(events.GAMEOBJECT_POINTER_DOWN, () => this.receipt?.start())
-    this.dim.on(events.GAMEOBJECT_POINTER_MOVE, (pointer: Phaser.Input.Pointer) => {
-      if (pointer.isDown) this.receipt?.move(pointer)
-    })
-    this.dim.on(events.GAMEOBJECT_POINTER_WHEEL, (_pointer: Phaser.Input.Pointer, _dx: number, dy: number) =>
-      this.receipt?.wheel(dy),
-    )
+    this.backdrop
+      ?.hears(events.GAMEOBJECT_POINTER_DOWN, () => this.receipt?.start())
+      .hears(events.GAMEOBJECT_POINTER_MOVE, (pointer: Phaser.Input.Pointer) => {
+        if (pointer.isDown) this.receipt?.move(pointer)
+      })
+      .hears(events.GAMEOBJECT_POINTER_WHEEL, (_pointer: Phaser.Input.Pointer, _dx: number, dy: number) =>
+        this.receipt?.wheel(dy),
+      )
 
     // Everything on the note is drawn around its middle, so the tilt and the fold turn it as one sheet.
     this.paper = scene.add.image(0, 0, DANILO_NOTE_SCENE)
@@ -98,18 +94,14 @@ export class PinnedNote {
     this.paper.setScrollFactor(0)
   }
 
-  get isOpen(): boolean {
-    return this.open
-  }
-
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return gameObject === this.dim || gameObject === this.paper
+  override get isClosable(): boolean {
+    return !this.collecting
   }
 
   show(content: SlipNote | NoteLines, onClosed: (coinAt: { x: number; y: number }) => void): void {
-    this.scene.tweens.killTweensOf([this.note, this.dim])
+    this.scene.tweens.killTweensOf(this.note)
     this.onClosed = onClosed
-    this.open = true
+    this.opened()
     this.sale.removeAll(true)
     this.receipt = undefined
     this.letter.setVisible(!('slip' in content))
@@ -130,31 +122,38 @@ export class PinnedNote {
       this.sale.add([sheet, this.pin(top - 10), title, message, this.receipt.root])
       this.sale.setY(28)
     }
-    const { width, height } = this.scene.scale
     const { motion } = DANILO_NOTE_LOOK
-    const tiltDegrees = this.receipt ? 0 : DANILO_NOTE_LOOK.tiltDegrees
-    this.dim.setSize(width, height).setVisible(true).setAlpha(0)
-    ;(this.dim.input?.hitArea as Phaser.Geom.Rectangle | undefined)?.setSize(width, height)
-    const middle = { x: Math.round(width / 2), y: Math.round(height / 2) }
+    this.fitScreen()
+    const { y, angle } = this.note
     this.note
-      .setPosition(middle.x, middle.y - motion.dropFrom)
-      .setAngle(tiltDegrees + motion.swingDegrees)
+      .setY(y - motion.dropFrom)
+      .setAngle(angle + motion.swingDegrees)
+      .setAlpha(0)
+      .setVisible(true)
+    this.backdrop?.fadeIn(motion.inMs)
+    this.scene.tweens.add({
+      targets: this.note,
+      y,
+      angle,
+      alpha: 1,
+      duration: motion.inMs,
+      ease: 'Back.easeOut',
+    })
+  }
+
+  /** In the middle of the screen, as large as fits on it. */
+  fitScreen(): void {
+    const { width, height } = this.scene.scale
+    this.scene.tweens.killTweensOf(this.note)
+    this.note
+      .setPosition(Math.round(width / 2), Math.round(height / 2))
+      .setAngle(this.receipt ? 0 : DANILO_NOTE_LOOK.tiltDegrees)
       .setScale(
         this.receipt
           ? Math.min(1, (width - 4) / 316, (height - 8) / (this.receipt.halfHeight * 2 + 76))
           : Math.min(1, height / (this.paper.displayHeight + DANILO_NOTE_LOOK.screenMargin * 2)),
       )
-      .setAlpha(0)
-      .setVisible(true)
-    this.scene.tweens.add({ targets: this.dim, alpha: 1, duration: motion.inMs })
-    this.scene.tweens.add({
-      targets: this.note,
-      y: middle.y,
-      angle: tiltDegrees,
-      alpha: 1,
-      duration: motion.inMs,
-      ease: 'Back.easeOut',
-    })
+      .setAlpha(1)
   }
 
   /**
@@ -272,20 +271,24 @@ export class PinnedNote {
     return this.scene.add.bitmapText(0, 0, font, text).setTintMode(Phaser.TintModes.FILL).setTint(ink)
   }
 
-  private close(): void {
-    if (!this.open || this.collecting) return
+  close(): void {
+    if (!this.isOpen || this.collecting) return
     this.collecting = this.receipt?.collect(() => this.foldAway()) ?? false
     if (!this.collecting) this.foldAway()
   }
 
+  protected override tappedBeside(pointer: Phaser.Input.Pointer): void {
+    if (!this.receipt || this.receipt.canClose(pointer)) this.close()
+  }
+
   private foldAway(): void {
     this.collecting = false
-    this.scene.tweens.killTweensOf([this.note, this.dim])
-    this.open = false
+    this.scene.tweens.killTweensOf(this.note)
+    this.closed()
     const coinAt = this.coinOnScreen()
     const { motion } = DANILO_NOTE_LOOK
     // Folded away: the sheet flattens to a line and lifts off, then the coins fly from where the coin was.
-    this.scene.tweens.add({ targets: this.dim, alpha: 0, duration: motion.outMs })
+    this.backdrop?.fadeOut(motion.outMs)
     this.scene.tweens.add({
       targets: this.note,
       scaleY: 0,
@@ -293,10 +296,7 @@ export class PinnedNote {
       alpha: 0,
       duration: motion.outMs,
       ease: 'Quad.easeIn',
-      onComplete: () => {
-        this.note.setVisible(false)
-        this.dim.setVisible(false)
-      },
+      onComplete: () => this.note.setVisible(false),
     })
     const onClosed = this.onClosed
     this.onClosed = undefined

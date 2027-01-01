@@ -13,7 +13,6 @@ interface Selection {
   page(step: -1 | 1): void
   quick(): void
   centre(): BagPoint | null
-  dismiss(): void
   play(sound: string): void
 }
 
@@ -33,14 +32,12 @@ export class ShopInput {
     private readonly selection: Selection,
   ) {
     const stop = () => this.cancel()
-    scene.input.keyboard?.on('keydown-ESC', selection.dismiss)
     scene.game.canvas.addEventListener('touchcancel', stop, true)
     scene.game.canvas.addEventListener('pointercancel', stop, true)
     scene.game.events.on(Phaser.Core.Events.BLUR, stop)
     scene.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, stop)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       stop()
-      scene.input.keyboard?.off('keydown-ESC', selection.dismiss)
       scene.game.canvas.removeEventListener('touchcancel', stop, true)
       scene.game.canvas.removeEventListener('pointercancel', stop, true)
       scene.game.events.off(Phaser.Core.Events.BLUR, stop)

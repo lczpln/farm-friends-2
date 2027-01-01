@@ -50,7 +50,7 @@ export function createMapFeedback(
     toast,
     audio,
     targets,
-    isFarmerCovered,
+    isCovered,
     extras: { garden, ...feelExtras },
   }: {
     map: GameMap
@@ -62,8 +62,8 @@ export function createMapFeedback(
     audio: GameAudio
     /** What hangs over the ground for a finger (world px): what rises from a touch starts clear of it. */
     targets: () => readonly Box[]
-    /** A sheet of the map's own lies over the farmer. */
-    isFarmerCovered: () => boolean
+    /** A window lies over the world. */
+    isCovered: () => boolean
     extras: MapFeedbackExtras
   },
 ): MapFeedback {
@@ -80,7 +80,7 @@ export function createMapFeedback(
     hopFarmer: (look) => player.hop(look),
     raiseFarmer: (depth) => player.setRaised(depth),
     garden: () => garden?.(),
-    isFarmerCovered,
+    isFarmerCovered: isCovered,
   })
   new FarmFeel(feedback, {
     ...feelExtras,
@@ -96,6 +96,7 @@ export function createMapFeedback(
     audio,
     screen: () => ({ width: scene.scale.width, height: scene.scale.height }),
     farmer: () => space.farmerOnScreen(),
+    isCovered,
     payoutFrom: () => space.payoutFrom(),
     targets: () => space.boxesToScreen(targets()),
   })

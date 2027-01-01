@@ -97,10 +97,6 @@ export class ForestRankingSheet {
     return this.sheet.isSettled
   }
 
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.sheet.owns(gameObject)
-  }
-
   tabCentre(index: number): { x: number; y: number } | null {
     return this.sheet.tabCentre(index)
   }
@@ -123,7 +119,7 @@ export class ForestRankingSheet {
   }
 
   close(): void {
-    this.sheet.hide()
+    this.sheet.close()
   }
 
   private get openTab(): ForestRankingTab | undefined {

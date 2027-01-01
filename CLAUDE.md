@@ -628,6 +628,12 @@ it was drawn by the same artist as that house.
 - No giant files (Lucas 2026-12-31: "cuidado para a base do mapa não passar a ser o arquivo gigante"): `MapScene.ts` only wires. What every map gets is
   a module of its own (`WalkUp`, the one way to walk up to a thing and use it: `to`, `beside`, `use`; `fixture`, `MapPins`, `OpenAir`...) that the
   base makes in a line or two. A piece of a map with a state of its own is a class that takes `MapParts`, what a map hands to its pieces.
+- The base of every window (Lucas 2026-12-31: "base única, montar ao abrir"): menu, shop, letter, note or question extends client
+  `ui/window/GameWindow` (the wood and shop frames `WoodSheet` and `BagSheet` do already) and is made by `new OnFirstOpen(() => ...)`, never with
+  the map; `everyWindow.test.ts` fails otherwise. A window says only what it draws (`close`, `fitScreen`, `opened()`, `closed()`). The dim (`Backdrop`), the tap
+  beside it, the taps kept off the world, Esc (the top one closes) and following the screen's size are rules of the base. The scene's `Windows` knows
+  what is open (`isAnyOpen`, `closeAll`): never list windows in a map or the HUD. One reads its data as it opens; news for one not made yet goes to
+  `made?`. One the player may not dismiss says `isClosable` false; a new cover that is no window joins the test's list, with its reason.
 - The farm is made of sections (`farm/sections/`, Lucas 2026-12-31): `FarmField` (plots, crops), `FarmHand` (tool in hand, touch), `FarmGardens`
   (both fences and signs) with `FarmBica`, `FarmEditing` (move, place, store, the laid fence) with `FarmLayoutSync`, `FarmWorks` (repairs, Tio's site,
   machines), `FarmYard` (Danilo, mailbox, Baú, jar, tour, guests), `FarmVisits` (thefts, luck, the gate). `FarmScene` only answers the base and hands

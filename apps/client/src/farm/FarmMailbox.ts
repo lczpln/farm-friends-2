@@ -16,6 +16,8 @@ import { FriendPortraits } from '../ui/friends/FriendPortraits'
 import { SOUND } from '../constants/audio'
 import type { PlayerStore } from '../state/PlayerStore'
 import { LetterSheet } from '../ui/letter/LetterSheet'
+import { MailHistory } from '../ui/letter/MailHistory'
+import { OnFirstOpen } from '../ui/window/OnFirstOpen'
 import type { FarmSession } from './FarmSession'
 import { claimDelivery } from './claimDelivery'
 import { MailboxSigns } from './MailboxSigns'
@@ -42,36 +44,41 @@ export class FarmMailbox {
   private stopClaim?: () => void
   private receipt?: ReadMail
   private readonly signs: MailboxSigns | undefined
-  private readonly gift: GiftOpening
-  private readonly sheet: LetterSheet
+  private readonly gift: OnFirstOpen<GiftOpening>
+  private readonly history = new MailHistory()
+  private readonly sheet: OnFirstOpen<LetterSheet>
   private readonly stopWatching: () => void
 
   constructor(private readonly parts: FarmMailboxParts) {
     const { scene, store, image } = parts
     this.signs = image ? new MailboxSigns(scene, image) : undefined
     const portraits = new FriendPortraits(scene)
-    this.gift = new GiftOpening(scene, parts, portraits)
-    this.sheet = new LetterSheet(scene, {
-      portraits,
-      body: () => store.doc.look.body,
-      playerName: parts.playerName,
-      play: parts.play,
-      openSound: SOUND.letter,
-      bag: parts.bag,
-      claim: (id, itemId, done) => {
-        this.stopClaim = claimDelivery(parts.session, id, itemId, (confirmed) => {
-          if (confirmed?.claimedAt !== undefined && confirmed.readAt !== null)
-            this.receipt = { ...confirmed, readAt: confirmed.readAt }
-          done(confirmed)
-        })
-      },
-    })
+    this.gift = new OnFirstOpen(() => new GiftOpening(scene, parts, portraits))
+    this.sheet = new OnFirstOpen(
+      () =>
+        new LetterSheet(scene, {
+          history: this.history,
+          portraits,
+          body: () => store.doc.look.body,
+          playerName: parts.playerName,
+          play: parts.play,
+          openSound: SOUND.letter,
+          bag: parts.bag,
+          claim: (id, itemId, done) => {
+            this.stopClaim = claimDelivery(parts.session, id, itemId, (confirmed) => {
+              if (confirmed?.claimedAt !== undefined && confirmed.readAt !== null)
+                this.receipt = { ...confirmed, readAt: confirmed.readAt }
+              done(confirmed)
+            })
+          },
+        }),
+    )
     const sign = (doc: PlayerDoc) => (doc.gifts.waiting.length ? 'gift' : hasUnreadLetters(doc) ? 'letter' : 'empty')
     const show = (state: string, animate: boolean) => this.signs?.set(state !== 'empty', animate, state === 'gift')
     show(sign(store.doc), false)
     this.stopWatching = store.watch(sign, (state) => show(state, true))
     parts.session.on('answered', (_, outcome) => {
-      if (outcome.readMail) this.sheet.remember(outcome.readMail)
+      if (outcome.readMail) this.history.remember(outcome.readMail)
     })
   }
 
@@ -83,7 +90,7 @@ export class FarmMailbox {
     return this.parts.store.doc.gifts.waiting.length > 0
   }
   get giftReady(): boolean {
-    return this.gift.ready
+    return this.gift.made?.ready ?? false
   }
 
   openNext(): void {
@@ -97,7 +104,7 @@ export class FarmMailbox {
   private openGift(gift: GiftMail, then: (mail?: ReadMail) => void): void {
     const { image, toScreen, session } = this.parts
     if (!image) return
-    this.gift.show(gift, toScreen(image.getCenter()), () => session.run({ type: 'openGift', id: gift.id }), then)
+    this.gift.get().show(gift, toScreen(image.getCenter()), () => session.run({ type: 'openGift', id: gift.id }), then)
   }
 
   get unreadCount(): number {
@@ -110,20 +117,16 @@ export class FarmMailbox {
   }
 
   claimCentre() {
-    return this.sheet.claimCentre()
+    return this.sheet.made?.claimCentre() ?? null
   }
 
   /** The sheet on screen, including its close animation (scripted checks). */
   get sheetVisible(): boolean {
-    return this.sheet.isVisible || this.gift.isOpen
+    return !(this.sheet.made?.isGone ?? true) || this.gift.isOpen
   }
 
   get isOpen(): boolean {
     return this.sheet.isOpen || this.gift.isOpen
-  }
-
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.sheet.owns(gameObject) || this.gift.owns(gameObject)
   }
 
   /** Recheck on arrival in case another letter arrived during the walk. */
@@ -131,7 +134,7 @@ export class FarmMailbox {
     const letters = unreadLetters(this.parts.store.doc)
     if (letters.length !== 1) return this.showList()
     this.open(letters[0]!, (mail) => {
-      if (mail) this.sheet.remember(mail)
+      if (mail) this.history.remember(mail)
       this.showList()
     })
   }
@@ -142,9 +145,9 @@ export class FarmMailbox {
       const doc = this.parts.store.doc
       return [...doc.mailbox, ...doc.gifts.waiting.map(giftMail)].reverse().sort((a, b) => b.receivedAt - a.receivedAt)
     }
-    this.sheet.showList(inbox, (entry, back) => {
+    this.sheet.get().showList(inbox, (entry, back) => {
       if (entry.kind === 'gift') {
-        if (entry.readAt !== null) this.sheet.showReceipt(entry, () => back())
+        if (entry.readAt !== null) this.sheet.get().showReceipt(entry, () => back())
         else this.openGift(entry, back)
       } else this.open(entry, back)
     })
@@ -157,7 +160,7 @@ export class FarmMailbox {
   }
 
   private open(letter: Letter, then: (entry?: ReadMail) => void): void {
-    this.sheet.showLetter(letter, () => {
+    this.sheet.get().showLetter(letter, () => {
       const mail =
         this.receipt ??
         (letter.readAt === null ? this.parts.session.run({ type: 'readLetter', id: letter.id }).readMail : undefined)

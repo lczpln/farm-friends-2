@@ -5,6 +5,7 @@ import { CHAMPIONSHIP_ICON, CHAMPIONSHIP_TEXT } from '../constants/championship'
 import { onRoomMessage } from '../net/onRoomMessage'
 import { sendIfOpen } from '../net/sendIfOpen'
 import type { Toast } from '../ui/kit/Toast'
+import { OnFirstOpen } from '../ui/window/OnFirstOpen'
 import { ChampionshipSheet } from './ChampionshipSheet'
 
 export interface AnaChampionshipParts {
@@ -18,12 +19,12 @@ export interface AnaChampionshipParts {
 
 /** Ana's trophy bubble (#930): asks the room how the week's championship goes and shows the answer. */
 export class AnaChampionship {
-  readonly sheet: ChampionshipSheet
+  private readonly sheet: OnFirstOpen<ChampionshipSheet>
   private asked = false
 
   constructor(private readonly parts: AnaChampionshipParts) {
     const { scene, room, corner, play, now } = parts
-    this.sheet = new ChampionshipSheet(scene, corner, play, now)
+    this.sheet = new OnFirstOpen(() => new ChampionshipSheet(scene, corner, play, now))
     onRoomMessage<ChampionshipReply | null>(room, VILLAGE_MSG.championship, (reply) => this.show(reply))
   }
 
@@ -42,6 +43,6 @@ export class AnaChampionship {
     if (!this.asked) return
     this.asked = false
     if (!reply) this.parts.toast.show(CHAMPIONSHIP_TEXT.over, CHAMPIONSHIP_ICON)
-    else this.sheet.open(reply)
+    else this.sheet.get().open(reply)
   }
 }

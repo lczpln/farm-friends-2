@@ -13,9 +13,10 @@ import { MENU_SCENE } from '../constants/entryArt'
 import { FEEL, LABEL_FONT_KEY, UI_DEPTH } from '../constants/ui'
 import { iconFrame } from '../ui/icons'
 import { CutPaper } from '../ui/kit/CutPaper'
-import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import { WoodButton } from '../ui/kit/WoodButton'
 import { addScreenText } from '../ui/paperSlice'
+import { GameWindow } from '../ui/window/GameWindow'
+import type { OverBox } from './DonationPaper'
 
 /** What the book's page shows: the server's lines and, while the reader is not written, what they still need. */
 export interface GoldenBookPage extends GoldenBookReply {
@@ -32,18 +33,20 @@ type Drawn = Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText | Phaser.G
  * the reader's row on a light band, and their place under the list, or what they still need to be written. The wood
  * arrow on the page's corner goes back to the donation paper.
  */
-export class GoldenBookPaper {
+export class GoldenBookPaper extends GameWindow {
   private readonly paper: CutPaper
   private readonly title: Phaser.GameObjects.BitmapText
   private readonly back: WoodButton
   /** Everything drawn for the open page (rows, band, the reader's line); rebuilt on every show. */
   private page: Drawn[] = []
-  private open = false
+  private shown: { place: OverBox; page: GoldenBookPage } | undefined
 
   constructor(
-    private readonly scene: Phaser.Scene,
+    scene: Phaser.Scene,
     onBack: () => void,
+    private readonly onClose: () => void,
   ) {
+    super(scene)
     const { width, padding, ink } = DONATION_LOOK
     this.paper = new CutPaper(scene, MENU_SCENE.paper, FEEL.toastCorner, this.depth(0))
     for (const part of this.paper.parts) part.setInteractive().setTint(GOLDEN_BOOK_LOOK.pageTint)
@@ -60,17 +63,29 @@ export class GoldenBookPaper {
     this.setVisible(false)
   }
 
-  get isOpen(): boolean {
-    return this.open
-  }
-
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    if (!this.open) return false
+  override owns(gameObject: Phaser.GameObjects.GameObject): boolean {
+    if (!this.isOpen) return false
     return this.paper.parts.includes(gameObject as Phaser.GameObjects.Image) || this.back.owns(gameObject)
   }
 
-  /** Opens with its bottom middle at `at` (screen px), kept inside the screen and below `top`. */
-  show(at: ScreenPoint, top: number, page: GoldenBookPage): void {
+  /** Opens over the box, kept inside the screen. */
+  show(place: OverBox, page: GoldenBookPage): void {
+    this.shown = { place, page }
+    this.opened()
+    this.fitScreen()
+    this.setVisible(true)
+  }
+
+  close(): void {
+    this.hide()
+    this.onClose()
+  }
+
+  fitScreen(): void {
+    if (this.shown) this.draw(this.shown.page, this.shown.place())
+  }
+
+  private draw(page: GoldenBookPage, { at, top }: ReturnType<OverBox>): void {
     const { width, padding, lineGap } = DONATION_LOOK
     const { rowHeight, rowGap, ownGap, backInset } = GOLDEN_BOOK_LOOK
     for (const drawn of this.page) drawn.destroy()
@@ -98,12 +113,11 @@ export class GoldenBookPaper {
       rowY += rowHeight + rowGap
     })
     this.drawOwnLine(page, x, rowY - rowGap + ownGap)
-    this.open = true
-    this.setVisible(true)
   }
 
+  /** Back to the donation paper. */
   hide(): void {
-    this.open = false
+    this.closed()
     this.setVisible(false)
   }
 

@@ -2,7 +2,7 @@ import { CHARACTER_NAME_MAX_LENGTH, friendsAreFull, GIFT, type FriendList } from
 import Phaser from 'phaser'
 import { SOUND } from '../../constants/audio'
 import { BUTTON_FONT_KEY } from '../../constants/entry'
-import { CARPENTRY_SCENE, FRIENDS_SCENE, MENU_SCENE } from '../../constants/entryArt'
+import { CARPENTRY_SCENE, FRIENDS_SCENE } from '../../constants/entryArt'
 import { FRIENDS_ICON, FRIENDS_MOTION, FRIENDS_REFRESH_MS, FRIENDS_SHEET, FRIENDS_TEXT } from '../../constants/friends'
 import { LIST_THUMB, MENU, MENU_LAYER } from '../../constants/hud'
 import { TRADE_FEEL } from '../../constants/shop'
@@ -16,6 +16,7 @@ import { GIFT_TEXT } from '../../constants/gifts'
 import { THEFT_ICON, THEFT_REFUSAL_TEXT, THEFT_TEXT } from '../../constants/theft'
 import { WoodButton } from '../kit/WoodButton'
 import { WoodSheet } from '../kit/WoodSheet'
+import { addStrap } from '../window/addStrap'
 import { addScreenText } from '../paperSlice'
 import { TextField } from '../TextField'
 import { friendLines, friendStops, personKey } from './friendLines'
@@ -23,6 +24,7 @@ import { friendRefusalText as refusalText } from './friendRefusal'
 import { FriendLineView } from './FriendLineView'
 import { FriendPortraits } from './FriendPortraits'
 import { GiftQuotaRow } from './GiftQuotaRow'
+import { OnFirstOpen } from '../window/OnFirstOpen'
 import { UnfriendPaper } from './UnfriendPaper'
 
 /** Plays a sound by its id (GameAudio). */
@@ -32,7 +34,7 @@ type PlaySound = (id: string) => void
 export type FriendButton = 'accept' | 'refuse' | 'gift' | 'unfriend'
 
 /** Where the sheet hangs: the same place as the menu (under the medal, its strap from the medal's middle). */
-export interface FriendsSheetAnchor {
+interface FriendsSheetAnchor {
   medalX: number
   left: number
   top: number
@@ -74,7 +76,7 @@ export class FriendsSheet {
   private refresher: Phaser.Time.TimerEvent | undefined
   private readonly portraits: FriendPortraits
   private readonly quota: GiftQuotaRow
-  private readonly unfriendPaper: UnfriendPaper
+  private readonly unfriendPaper: OnFirstOpen<UnfriendPaper>
   /** The gift units left as last shown: a change (a gift sent, midnight) lays the sheet out again. */
   private shownLeft: number = GIFT.perSenderDay
   /** What the gift just sent leaves for today, until the sheet goes. */
@@ -87,6 +89,7 @@ export class FriendsSheet {
     private readonly scene: Phaser.Scene,
     private readonly book: FriendBook,
     private readonly play: PlaySound,
+    private readonly place: () => FriendsSheetAnchor,
     /** The back arrow: the menu slides in again. */
     private readonly onBack: () => void,
     /** The sheet was closed (its X or the dim): the HUD lowers the medal. */
@@ -112,11 +115,7 @@ export class FriendsSheet {
       },
       onHidden: () => this.cleared(),
     })
-    this.strap = scene.add
-      .image(0, 0, MENU_SCENE.strap)
-      .setOrigin(0.5, 1)
-      .setScrollFactor(0)
-      .setDepth(UI_DEPTH + MENU_LAYER.strap)
+    this.strap = addStrap(scene, MENU_LAYER.strap)
     this.back = new WoodButton(scene, FRIENDS_ICON.back, UI_DEPTH + MENU_LAYER.close, () => this.goBack())
     // The menu's card name: the button face filled with the paper's ink.
     this.title = addScreenText(scene, BUTTON_FONT_KEY, FRIENDS_TEXT.title)
@@ -163,10 +162,13 @@ export class FriendsSheet {
       scene.input.off(Phaser.Input.Events.POINTER_MOVE, this.onDrag, this)
       scene.input.off(Phaser.Input.Events.POINTER_UP, this.endDrag, this)
     })
-    this.unfriendPaper = new UnfriendPaper(
-      scene,
-      (name) => void this.unfriend(name),
-      () => this.play(SOUND.close),
+    this.unfriendPaper = new OnFirstOpen(
+      () =>
+        new UnfriendPaper(
+          scene,
+          (name) => void this.unfriend(name),
+          () => this.play(SOUND.close),
+        ),
     )
     this.setContentVisible(false)
   }
@@ -179,21 +181,10 @@ export class FriendsSheet {
     return this.sheet.isSettled && !this.shieldTimer
   }
 
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return (
-      gameObject === this.shield ||
-      this.unfriendPaper.owns(gameObject) ||
-      this.sheet.owns(gameObject) ||
-      this.back.owns(gameObject) ||
-      gameObject === this.askButton ||
-      [...this.lines.values()].some((line) => line.owns(gameObject))
-    )
-  }
-
   /** Slides in from the right in the menu's place, and asks the server for the list again. */
-  open(anchor: FriendsSheetAnchor): void {
+  open(): void {
     this.scroll = 0
-    this.slideIn(anchor)
+    this.slideIn()
     this.popLinesIn()
     this.play(SOUND.open)
   }
@@ -203,15 +194,14 @@ export class FriendsSheet {
    * meter counts the gift at once (`giftsLeft` units may still go), even when the room's doc is late. A second tap
    * meant for Enviar does nothing here.
    */
-  comeBack(anchor: FriendsSheetAnchor, giftsLeft: number): void {
+  comeBack(giftsLeft: number): void {
     this.leftAfterGift = giftsLeft
-    this.slideIn(anchor)
+    this.slideIn()
     this.coverWithShield()
     this.shieldTimer = this.scene.time.delayedCall(TRADE_FEEL.doubleTapMs, () => this.uncover())
   }
 
-  private slideIn(anchor: FriendsSheetAnchor): void {
-    this.anchor = anchor
+  private slideIn(): void {
     this.showQuota()
     this.showList(this.book.list, false)
     this.field = new TextField(
@@ -226,7 +216,10 @@ export class FriendsSheet {
     this.stopWatching?.()
     this.stopWatching = this.book.watch((list) => this.showList(list, true))
     this.setContentVisible(true)
-    this.sheet.slideIn({ x: anchor.left, y: anchor.top }, 1)
+    this.sheet.slideIn(() => {
+      this.anchor = this.place()
+      return { x: this.anchor.left, y: this.anchor.top }
+    }, 1)
     void this.book.refresh()
     this.refresher?.remove()
     this.refresher = this.scene.time.addEvent({
@@ -247,7 +240,7 @@ export class FriendsSheet {
 
   /** Closes the sheet (the HUD closes it when something else takes the screen). */
   close(): void {
-    this.sheet.hide()
+    this.sheet.close()
   }
 
   /** A notice from elsewhere (the room) while the sheet is open: it hangs under the sheet, over the dim. */
@@ -257,7 +250,7 @@ export class FriendsSheet {
 
   /** Scripted checks: a plank of the question before a friendship ends. */
   unfriendPlank(which: 'no' | 'yes'): { x: number; y: number } | null {
-    return this.unfriendPaper.buttonCentre(which)
+    return this.unfriendPaper.made?.buttonCentre(which) ?? null
   }
 
   /** Scripted checks: the field, and the middle of one of a person's buttons. */
@@ -278,7 +271,7 @@ export class FriendsSheet {
     if (!this.sheet.isOpen) return
     if (this.unitsLeft() <= 0) return this.refused(GIFT_TEXT.noneLeft)
     this.play(SOUND.tap)
-    this.sheet.hide()
+    this.sheet.close()
     this.onClosed()
     this.onGift(name)
   }
@@ -287,8 +280,10 @@ export class FriendsSheet {
   private askUnfriend(name: string): void {
     if (this.busy || !this.isSettled) return
     this.play(SOUND.tap)
-    const { x, y, width, height } = this.sheet.frame
-    this.unfriendPaper.askAbout(name, { x: x + width / 2, y: y + height / 2 })
+    this.unfriendPaper.get().askAbout(name, () => {
+      const { x, y, width, height } = this.sheet.frame
+      return { x: x + width / 2, y: y + height / 2 }
+    })
   }
 
   private async unfriend(name: string): Promise<void> {
@@ -478,7 +473,7 @@ export class FriendsSheet {
     this.endDrag()
     this.uncover()
     this.leftAfterGift = Infinity
-    this.unfriendPaper.hide()
+    this.unfriendPaper.made?.hide()
     this.thumb.setVisible(false)
     this.stopWatching?.()
     this.stopWatching = undefined

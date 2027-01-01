@@ -8,6 +8,7 @@ import { keepAwakeBehindPage } from '../../view/awakeBehindPage'
 import { iconFrame } from '../icons'
 import { pictureCanvas, textCanvas, tiledCanvas } from '../kit/domPictures'
 import { prefersReducedMotion } from '../kit/feel'
+import { GameWindow } from '../window/GameWindow'
 import { bindSheetDrag } from './sheetDrag'
 import { WikiPage } from './WikiPage'
 
@@ -37,36 +38,32 @@ interface OpenDrawer {
  * down closes it. It is a modal `<dialog>` over the canvas, so it closes even while
  * the scene's input sleeps (a dropped connection), and its motion never waits for the game's frames.
  */
-export class WikiDrawer {
+export class WikiDrawer extends GameWindow {
   private parts: OpenDrawer | undefined
-  private closing = false
 
   constructor(
-    private readonly scene: Phaser.Scene,
+    scene: Phaser.Scene,
     /** The HUD's lowest point (art px): the drawer stops below it. */
     private readonly hudBottom: () => number,
     private readonly play: (id: string) => void,
   ) {
-    const place = () => this.place()
-    scene.scale.on(Phaser.Scale.Events.RESIZE, place)
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      scene.scale.off(Phaser.Scale.Events.RESIZE, place)
-      this.remove()
-    })
+    super(scene)
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.remove())
   }
 
-  get isOpen(): boolean {
-    return this.parts !== undefined && !this.closing
+  /** It lies over the canvas, so nothing of the game is under a finger until it is down. */
+  override get takesEveryTap(): boolean {
+    return this.parts !== undefined
   }
 
   open(): void {
     if (this.parts) return
     const parts = this.build()
     this.parts = parts
-    this.closing = false
+    this.opened()
     document.body.append(parts.dialog)
     parts.dialog.showModal()
-    this.place()
+    this.fitScreen()
     this.scene.input.keyboard?.resetKeys()
     this.play(SOUND.open)
     // The page's own work waits for the first frame of the rise, so it never holds the drawer back.
@@ -75,8 +72,8 @@ export class WikiDrawer {
 
   close(from = 0): void {
     const { parts } = this
-    if (!parts || this.closing) return
-    this.closing = true
+    if (!parts || !this.isOpen) return
+    this.closed()
     this.play(SOUND.close)
     void this.fall(parts, from).finished.then(() => this.remove())
   }
@@ -149,7 +146,7 @@ export class WikiDrawer {
   }
 
   /** Sizes the drawer for the screen and lays its wood, one piece, behind the lip and at the page's sides. */
-  private place(): void {
+  fitScreen(): void {
     if (!this.parts) return
     const { dialog, sheet, wood } = this.parts
     const { canvas } = this.scene.game
@@ -191,7 +188,7 @@ export class WikiDrawer {
     const { parts } = this
     if (!parts) return
     this.parts = undefined
-    this.closing = false
+    this.closed()
     parts.page.destroy()
     parts.dialog.remove()
     parts.sleep()

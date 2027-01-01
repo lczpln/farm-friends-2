@@ -55,7 +55,7 @@ vi.mock('./bag/BagSheet', () => ({
       content.layout(0, 0, 1)
       return opening
     })
-    hide = vi.fn(() => {
+    close = vi.fn(() => {
       this.isOpen = false
     })
   },

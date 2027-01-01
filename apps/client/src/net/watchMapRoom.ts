@@ -3,6 +3,7 @@ import type Phaser from 'phaser'
 import type { Toast } from '../ui/kit/Toast'
 import { Veil } from '../ui/kit/Veil'
 import { TakenOverPanel } from '../ui/TakenOverPanel'
+import { OnFirstOpen } from '../ui/window/OnFirstOpen'
 import { ConnectionWatch } from './ConnectionWatch'
 
 export type { ConnectionWatch }
@@ -29,7 +30,7 @@ export function watchMapRoom(
   return new ConnectionWatch(
     scene,
     room,
-    { toast, veil: new Veil(scene), takenOver: new TakenOverPanel(scene, restart) },
+    { toast, veil: new Veil(scene), takenOver: new OnFirstOpen(() => new TakenOverPanel(scene, restart)) },
     restart,
     leaving,
     comesInAgain,

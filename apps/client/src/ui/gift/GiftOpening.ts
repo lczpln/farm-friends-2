@@ -10,6 +10,7 @@ import type { BagPanel } from '../BagPanel'
 import type { FriendPortraits } from '../friends/FriendPortraits'
 import { addIcon } from '../icons'
 import { FlyingIcons, type ScreenPoint } from '../kit/FlyingIcons'
+import { GameWindow } from '../window/GameWindow'
 
 interface OpeningParts {
   play: (id: string) => void
@@ -38,26 +39,45 @@ export function addSender(
   })
 }
 
-export class GiftOpening {
+/** A present opens over the farm: it comes out of the mailbox, and a tap on it lets the thing out. */
+export class GiftOpening extends GameWindow {
   private layer?: Phaser.GameObjects.Container
   private readonly flying: FlyingIcons
   private waiting = false
+  /** What a tap does now, wherever it lands (undefined: Esc, as one beside the present). */
+  private tapped?: (pointer?: Phaser.Input.Pointer) => void
+  /** The middle of the screen as the show began. */
+  private middle = { x: 0, y: 0 }
 
   constructor(
-    private readonly scene: Phaser.Scene,
+    scene: Phaser.Scene,
     private readonly parts: OpeningParts,
     private readonly portraits: FriendPortraits,
   ) {
+    const { dimColour, dimAlpha } = LETTER_LOOK.motion
+    super(scene, { colour: dimColour, alpha: dimAlpha, depth: UI_DEPTH + LETTER_DEPTH.paper + 1 })
     this.flying = new FlyingIcons(scene, UI_DEPTH + LETTER_DEPTH.paper + 2)
-  }
-  get isOpen() {
-    return !!this.layer
   }
   get ready() {
     return this.waiting
   }
-  owns(object: Phaser.GameObjects.GameObject) {
-    return this.layer?.exists(object) ?? false
+
+  /** Only while the present waits: it goes back to the mailbox. */
+  override get isClosable(): boolean {
+    return this.waiting
+  }
+
+  close(): void {
+    this.tapped?.()
+  }
+
+  fitScreen(): void {
+    const { width, height } = this.scene.scale
+    this.layer?.setPosition(Math.round(width / 2) - this.middle.x, Math.round(height / 2) - this.middle.y)
+  }
+
+  protected override tappedBeside(pointer: Phaser.Input.Pointer): void {
+    this.tapped?.(pointer)
   }
 
   show(gift: GiftMail, from: ScreenPoint, collect: () => CommandOutcome, done: (mail?: ReadMail) => void): void {
@@ -66,7 +86,9 @@ export class GiftOpening {
     const { width, height } = scene.scale
     const x = Math.round(width / 2),
       y = Math.round(height / 2)
-    const dim = scene.add.rectangle(0, 0, width, height, 0, 0).setOrigin(0).setScrollFactor(0).setInteractive()
+    this.middle = { x, y }
+    this.opened()
+    this.backdrop?.fadeIn(look.riseMs)
     const box = addIcon(scene, from.x, from.y, GIFT_ICON.gift)
     const title = scene.add.container(x, y + look.senderY).setAlpha(0)
     const name = scene.add.bitmapText(0, 0, LABEL_FONT_KEY, LETTER_TEXT.from(gift.fromName)).setOrigin(0.5)
@@ -87,11 +109,13 @@ export class GiftOpening {
       LETTER_LOOK.headRadius,
     )
     const layer = scene.add
-      .container(0, 0, [dim, box, title])
+      .container(0, 0, [box, title])
       .setDepth(UI_DEPTH + LETTER_DEPTH.paper + 1)
       .setScrollFactor(0)
     this.layer = layer
     const finish = (mail?: ReadMail) => {
+      this.tapped = undefined
+      this.backdrop?.fadeOut(LETTER_LOOK.motion.outMs)
       scene.tweens.add({
         targets: layer,
         alpha: 0,
@@ -99,11 +123,11 @@ export class GiftOpening {
         onComplete: () => {
           layer.destroy()
           this.layer = undefined
+          this.closed()
           done(mail)
         },
       })
     }
-    scene.tweens.add({ targets: dim, fillAlpha: LETTER_LOOK.motion.dimAlpha, duration: look.riseMs })
     const flight = { t: 0 }
     scene.tweens.add({
       targets: flight,
@@ -191,9 +215,7 @@ export class GiftOpening {
       const send = () => {
         if (sent) return
         sent = true
-        layer.list.forEach((child) => {
-          if (child !== dim) (child as Phaser.GameObjects.Image).setVisible(false)
-        })
+        layer.setVisible(false)
         const copies = Math.min(gift.qty, look.maxCopies)
         let landed = 0
         this.flying.fly(
@@ -210,14 +232,14 @@ export class GiftOpening {
           { ms: GIFT_FEEL.flyMs, arc: GIFT_FEEL.arc, startScale: look.itemScale, endScale: 1 },
         )
       }
-      dim.once(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, send)
+      this.tapped = send
       scene.time.delayedCall(look.countMs + look.holdMs, send)
     }
-    dim.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (pointer: Phaser.Input.Pointer) => {
+    this.tapped = (pointer) => {
       if (!this.waiting) return
       this.waiting = false
       scene.tweens.killTweensOf(box)
-      if (!box.getBounds().contains(pointer.x, pointer.y)) {
+      if (!pointer || !box.getBounds().contains(pointer.x, pointer.y)) {
         back()
         return
       }
@@ -244,7 +266,7 @@ export class GiftOpening {
         ],
         onComplete: () => reveal(mail),
       })
-    })
+    }
   }
 
   private burst(layer: Phaser.GameObjects.Container, x: number, y: number): void {

@@ -1,10 +1,11 @@
 import type Phaser from 'phaser'
 import { WEATHER_INSTRUMENTS } from '@ff2/shared'
 import { SOUND } from '../../constants/audio'
-import { MENU_SCENE, WEATHER_SHEET_ART, weatherFrameScene, weatherPaperScene } from '../../constants/entryArt'
+import { WEATHER_SHEET_ART, weatherFrameScene, weatherPaperScene } from '../../constants/entryArt'
 import { WEATHER_LAYER, WEATHER_PANEL } from '../../constants/hud'
 import { UI_DEPTH } from '../../constants/ui'
 import { WoodSheet } from '../kit/WoodSheet'
+import { addStrap } from '../window/addStrap'
 import { WeatherRow } from './WeatherRow'
 import { weatherLines, type WeatherPanelInput } from './weatherLines'
 
@@ -52,11 +53,7 @@ export class WeatherPanel {
       },
       onHidden: () => this.setContentVisible(false),
     })
-    this.strap = scene.add
-      .image(0, 0, MENU_SCENE.strap)
-      .setOrigin(0.5, 1)
-      .setScrollFactor(0)
-      .setDepth(UI_DEPTH + WEATHER_LAYER.strap)
+    this.strap = addStrap(scene, WEATHER_LAYER.strap)
     this.rows = WEATHER_INSTRUMENTS.map(
       (instrument, index) => new WeatherRow(scene, instrument, WEATHER_SHEET_ART.rowLines[index] ?? 1),
     )
@@ -79,32 +76,25 @@ export class WeatherPanel {
     return this.sheet.isSettled
   }
 
-  owns(gameObject: Phaser.GameObjects.GameObject): boolean {
-    return this.sheet.owns(gameObject)
-  }
-
   /** Each row's text as shown, top to bottom (scripted checks). */
   get text(): string[][] {
     return this.rows.map((row) => row.text)
-  }
-
-  toggle(): void {
-    if (this.isOpen) this.close()
-    else this.open()
   }
 
   open(): void {
     if (this.isOpen) return
     this.refresh()
     this.setContentVisible(true)
-    this.anchor = this.place()
-    this.sheet.show({ x: this.anchor.right - this.sheet.frame.width, y: this.anchor.top })
+    this.sheet.show(() => {
+      this.anchor = this.place()
+      return { x: this.anchor.right - this.sheet.frame.width, y: this.anchor.top }
+    })
     this.onOpenChange(true)
     this.play(SOUND.open)
   }
 
   close(): void {
-    this.sheet.hide()
+    this.sheet.close()
   }
 
   /** Reads the sky and the instruments again (a new hour, or new gauges, while it is open). */

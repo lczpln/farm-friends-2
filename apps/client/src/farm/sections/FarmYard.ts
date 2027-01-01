@@ -18,6 +18,7 @@ import { CedinhoTour, SKIP_TOUR_COMMAND } from '../CedinhoTour'
 import { ChestGrowth } from '../ChestGrowth'
 import { DaniloOnFarm } from '../DaniloOnFarm'
 import { DogNameSheet } from '../DogNameSheet'
+import { OnFirstOpen } from '../../ui/window/OnFirstOpen'
 import { FarmChest } from '../FarmChest'
 import { FarmMailbox } from '../FarmMailbox'
 import { GateInvitation } from '../GateInvitation'
@@ -40,7 +41,7 @@ export class FarmYard {
   readonly chest: FarmChest | undefined
   readonly chestGrowth: ChestGrowth | undefined
   invitation: GateInvitation | undefined
-  dogNameSheet: DogNameSheet | undefined
+  readonly dogNameSheet: OnFirstOpen<DogNameSheet>
   private werewolf: Werewolf | undefined
 
   constructor(
@@ -54,6 +55,7 @@ export class FarmYard {
     session.on('nested', () => toast.show(NEST_NOTICE, RARE_ID.nest))
     if (session.canWork) this.tour = this.makeTour()
     this.jar = this.makeJar()
+    this.dogNameSheet = new OnFirstOpen(() => new DogNameSheet(scene, scene.session, scene.ui))
     if (!session.canWork) return
     this.mailbox = this.makeMailbox()
     this.chest = this.makeChest()
@@ -72,17 +74,15 @@ export class FarmYard {
   }
 
   nameDog(): void {
-    const { scene } = this
-    this.dogNameSheet ??= new DogNameSheet(scene, scene.session, scene.ui)
-    this.dogNameSheet.show()
+    this.dogNameSheet.get().show()
   }
 
   /** Now and then: the tour moves on, and an invitation may be on its way. */
   refresh(now: number): void {
     const { scene } = this
-    const { session, room, store } = scene
+    const { session, room, store, audio } = scene
     if (!this.invitation && session.canWork && room && invitationReady(store.doc, now))
-      this.invitation = new GateInvitation(scene, farmEntrance(scene.map), room, store.doc)
+      this.invitation = new GateInvitation(scene, farmEntrance(scene.map), room, store.doc, (id) => audio.play(id))
     this.tour?.refresh(now)
   }
 
@@ -96,9 +96,9 @@ export class FarmYard {
 
   /** The guests who come up to the farmer, while nothing goes on out here. */
   greet(deltaMs: number, feet: readonly Vec2[]): void {
-    const { player, store, toast, audio } = this.scene
+    const { player, store, toast } = this.scene
     const isQuiet = this.farm.isQuietOutside
-    if (isQuiet && !player.isMoving) this.invitation?.update(player.position, toast, audio)
+    if (isQuiet && !player.isMoving) this.invitation?.update(player.position, toast)
     this.werewolf?.update(store.now(), store.doc, feet, deltaMs, isQuiet && !store.doc.energy.sleep)
   }
 
