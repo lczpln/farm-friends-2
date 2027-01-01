@@ -1,7 +1,5 @@
 import {
   BUILD_ID,
-  FARM_PIECE,
-  helperList,
   isBarnBuildId,
   isHouseRenovation,
   BUSY_WALK_SPEED,
@@ -10,43 +8,24 @@ import {
   FOOTPRINT_HALF_SIZE_TILES,
   findPath,
   type Build,
-  type GameMap,
   type HouseWorkSite,
   type Vec2,
 } from '@ff2/shared'
-import type Phaser from 'phaser'
 import { CHARACTER_CYCLE, FARMER_HEAD_ABOVE_FOOT } from '../constants/character'
-import { buildingCentre, finishView, revealOf } from '../constants/carpentry'
 import { DEPTH } from '../constants/depth'
 import { NpcFigure, type NpcNameContext } from '../npcs/NpcFigure'
-import { RepairSeal } from '../ui/repair/RepairSeal'
-import { repairFinishLine, repairSealText } from './repairFinish'
 import { PaperTag } from '../ui/PaperTag'
 import { DaniloLantern, type CarryLights } from './DaniloLantern'
-import type { WorldWalker } from '../world/WorldWalker'
+import { WorkFinish, type WorkFinishParts } from './WorkFinish'
 
-export interface BuilderParts {
-  scene: Phaser.Scene
-  map: GameMap
+export interface BuilderParts extends WorkFinishParts {
   gate: Vec2
   exit: Vec2
   /** Where the farmhouse is worked at (#201): it depends on what stands round it today. */
   houseSite: () => HouseWorkSite
   crossGate: () => void
-  walker: () => WorldWalker
   carryLights: CarryLights
   impact: (at: Vec2) => void
-  /** The view leaves for the finished work: what the farmer had open about it is out of date. */
-  closeBubbles: () => void
-  /** Tio's last blow raises the dust that the finished work comes out of (`reveal`). */
-  lastBlow: (job: Build) => void
-  reveal: (job: Build) => void
-  say: (text: string) => void
-}
-
-export function completionLine(names: readonly string[]) {
-  if (names.length === 0) return 'Pronto! Agora deixa eu voltar pra minha rede.'
-  return 'Valeu pela mãozinha, ' + helperList(names) + '!'
 }
 
 /** A reachable scaffold edge, preferring the front corner. */
@@ -77,8 +56,8 @@ type Phase = 'arrive' | 'work' | 'show' | 'leave' | 'fade' | 'gone'
 
 /** How long his greeting stays over his head as he sets to work. */
 const GREETING_MS = 2100
-/** When his last blow lands, from the start of the show. */
-const LAST_BLOW_MS = 680
+/** When he swings for the last blow, from the start of the show: the atelier impact is 245 ms into the swing. */
+const LAST_SWING_MS = 435
 
 /** Tio Cedinho at work, on the site or beside a repair. */
 export const WITH_HIS_HAMMER = { holding: ['mao-martelo'], pose: CHARACTER_CYCLE.hammer }
@@ -89,24 +68,18 @@ export class Builder {
   private lantern?: DaniloLantern
   private phase: Phase
   private elapsed = 0
-  private seal?: PaperTag
-  private repairSeal?: RepairSeal
-  private thanked = false
+  private show?: WorkFinish
   /** What he says now, over his head, and for how much longer. */
   private label?: PaperTag
   private labelMs = 0
   private wordsShown = true
   private focus = false
-  private zoom = 1
-  private revealed = false
   private swung = false
-  private struck = false
-  private accelerated = false
   private readonly stand: Vec2
   private readonly site: Vec2
   constructor(
     private p: BuilderParts,
-    private job: Build,
+    public job: Build,
     arrive: boolean,
   ) {
     this.site = job.place!
@@ -133,11 +106,11 @@ export class Builder {
     return this.phase === 'leave' || this.phase === 'fade'
   }
   get scaffold() {
-    return this.phase === 'show' && !this.revealed ? this.job : null
+    return this.phase === 'show' && !this.show?.isRevealed ? this.job : null
   }
 
   private draw() {
-    const hammer = this.phase === 'work' || (this.phase === 'show' && !this.revealed)
+    const hammer = this.phase === 'work' || !!this.scaffold
     if (hammer) this.body.face(this.site)
     this.figure.drawn.work(hammer ? CHARACTER_CYCLE.hammer : undefined)
     this.figure.put(this.body.state)
@@ -176,34 +149,22 @@ export class Builder {
     this.label = undefined
   }
 
+  /** The work is done: he gives the last blow, turns to whoever looks, and goes home. */
   finish(job: Build) {
     this.job = job
     this.body.placeAt(this.stand)
     this.phase = 'show'
     this.elapsed = 0
     this.hush()
-    this.p.closeBubbles()
-    const house = this.p.map.pieces.find(({ piece }) => piece === FARM_PIECE.house)!
-    const view = finishView(job.what, this.site, house.position)
-    this.p.walker().lookAt(view.x, view.y)
-    const camera = this.p.scene.cameras.main
-    this.zoom = camera.zoom
-    // The HUD shares this camera. Keep the push inside the six-pixel safe margin on every display.
-    const push = 12 / Math.max(camera.width, camera.height)
-    // The full barn spans 358 art pixels, almost the entire narrow view.
-    const scale = job.what === BUILD_ID.barn12 ? Math.min(1 + push, camera.width / 370) : 1 + push
-    camera.zoomTo(this.zoom * scale, 680, 'Sine.easeInOut')
-    this.p.scene.input.on('pointerdown', this.hurry, this)
+    this.show = new WorkFinish(this.p, job, true)
   }
 
-  private hurry() {
-    if (this.phase === 'show') this.elapsed = Math.max(this.elapsed, this.revealed ? 3650 : 640)
-    else if (this.focus) {
-      this.focus = false
-      this.p.walker().recentre()
-      this.p.scene.input.off('pointerdown', this.hurry, this)
-    }
-    this.accelerated = true
+  /** A tap while the view goes along with him brings it back to the farmer. */
+  private stopFollowing() {
+    if (!this.focus) return
+    this.focus = false
+    this.p.walker().recentre()
+    this.p.scene.input.off('pointerdown', this.stopFollowing, this)
   }
 
   leave(night: boolean) {
@@ -215,12 +176,9 @@ export class Builder {
       this.lantern = new DaniloLantern(this.p.scene, this.figure.drawn, this.p.carryLights)
       this.speak('Até amanhã!')
     } else {
-      this.p.scene.cameras.main.zoomTo(this.zoom, 460, 'Sine.easeInOut', true)
+      this.show?.close()
       this.focus = true
-      this.seal?.destroy()
-      this.seal = undefined
-      this.repairSeal?.destroy()
-      this.repairSeal = undefined
+      this.p.scene.input.on('pointerdown', this.stopFollowing, this)
       this.hush()
       this.p.walker().track(this.figure.foot)
     }
@@ -238,58 +196,7 @@ export class Builder {
       return
     }
     if (this.phase === 'show') {
-      // The atelier impact is frame 4, 245 ms into the six-frame swing.
-      if (!this.swung && this.elapsed >= 435) {
-        this.swung = true
-        this.figure.drawn.strike()
-      }
-      if (this.elapsed >= LAST_BLOW_MS && !this.struck) {
-        this.struck = true
-        this.p.lastBlow(this.job)
-      }
-      const revealAt = LAST_BLOW_MS + revealOf(this.job.what).dustMs
-      if (this.elapsed >= revealAt && !this.revealed) {
-        this.revealed = true
-        this.p.reveal(this.job)
-        this.body.turnTo('down')
-        const pt = buildingCentre(this.job.what, this.site)
-        if (typeof this.job.what === 'object') {
-          const text = repairSealText(this.job.what)
-          if (text)
-            this.repairSeal = new RepairSeal(
-              this.p.scene,
-              pt.x,
-              pt.y - (this.job.what.repair === 'estufa' ? 112 : 60),
-              text,
-            )
-          this.p.say(repairFinishLine(this.job.what))
-        } else {
-          const title =
-            this.job.what === BUILD_ID.secondGarden
-              ? 'Segunda horta pronta'
-              : this.job.what === BUILD_ID.workbench
-                ? 'Bancada pronta'
-                : this.job.what === BUILD_ID.silo
-                  ? 'Silo pronto'
-                  : isBarnBuildId(this.job.what)
-                    ? this.job.what === BUILD_ID.barn4
-                      ? 'Celeiro pronto'
-                      : 'Celeiro ampliado'
-                    : this.job.what === BUILD_ID.coop4
-                      ? 'Galinheiro pronto'
-                      : 'Galinheiro ampliado'
-          this.seal = new PaperTag(this.p.scene, title, DEPTH.names + 2, 10, 6)
-          this.seal.placeFoot(pt.x, pt.y - (isBarnBuildId(this.job.what) ? 232 : 170))
-          this.seal.setAlpha(1)
-          this.p.say(completionLine(this.job.helperNames ?? []))
-        }
-      }
-      this.repairSeal?.update(this.elapsed - revealAt)
-      if (this.repairSeal && !this.thanked && this.elapsed >= 3280 && this.job.helperNames?.length) {
-        this.thanked = true
-        this.p.say(completionLine(this.job.helperNames))
-      }
-      if (this.elapsed > 3800 || (this.accelerated && this.elapsed > 1450)) this.leave(false)
+      this.playShow(ms)
     } else if (this.body.isOnTheWay) {
       if (this.body.walk(ms)) {
         if (this.phase === 'arrive') {
@@ -308,15 +215,24 @@ export class Builder {
     this.draw()
   }
 
+  private playShow(ms: number) {
+    const show = this.show!
+    const wasRevealed = show.isRevealed
+    show.update(ms)
+    if (!this.swung && show.elapsed >= LAST_SWING_MS) {
+      this.swung = true
+      this.figure.drawn.strike()
+    }
+    if (show.isRevealed && !wasRevealed) this.body.turnTo('down')
+    if (show.isOver) this.leave(false)
+  }
+
   destroy() {
-    this.p.scene.input.off('pointerdown', this.hurry, this)
-    if (this.focus) this.p.walker().recentre()
-    this.focus = false
+    this.stopFollowing()
     this.phase = 'gone'
     this.lantern?.destroy()
     this.hush()
-    this.seal?.destroy()
-    this.repairSeal?.destroy()
+    this.show?.close()
     this.figure.destroy()
   }
 }

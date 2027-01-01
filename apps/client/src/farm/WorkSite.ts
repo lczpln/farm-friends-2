@@ -37,6 +37,7 @@ import { HUD_FONT_KEY } from '../constants/entry'
 import { houseScaffoldFrame, scaffoldFoot, SCAFFOLD } from '../constants/carpentry'
 import { repairScaffold } from './repairFinish'
 import { Builder, WITH_HIS_HAMMER, type BuilderParts } from './Builder'
+import { WorkFinish } from './WorkFinish'
 import type { NameNeighbour, NameSurroundings } from '../names/PlayerNames'
 import { NpcFigure, type NpcNameContext } from '../npcs/NpcFigure'
 import { onRoomMessage } from '../net/onRoomMessage'
@@ -56,9 +57,13 @@ export const SITE = {
 }
 const THANKS = 'Valeu!'
 type SitePiece = { repair: RepairId; piece: { id: number; position: Vec2 }; image: Phaser.GameObjects.Image }
+const isSamePlace = (a: Build | null | undefined, b: Build | null | undefined) =>
+  !!a?.place && a.place.x === b?.place?.x && a.place.y === b.place.y
+
 interface SiteParts extends BuilderParts {
   ready: () => boolean
-  delivery: () => Build | undefined
+  /** The finished works the owner has not seen yet, oldest first. */
+  deliveries: () => readonly Build[]
 
   scene: Phaser.Scene
   room: Room
@@ -87,21 +92,33 @@ export class WorkSite implements NameNeighbour {
     return piece ? { ...job, place: piece.piece.position } : job
   }
 
-  get repairInProgress() {
-    // Keep the prior frame until the hammer hits, even if the room has already sent the new level.
-    const pending = this.parts.delivery() ?? this.job
-    const job = this.scaffold ?? (pending?.startedAt !== this.seen ? pending : undefined)
-    return job && hasFarmRepairSite(job.what) ? job.what : undefined
+  /**
+   * The works that still show as works: the finished ones until their own show, then the one under way. The prior frame
+   * stays until the hammer hits, even if the room has already sent the new level.
+   */
+  get sites(): Build[] {
+    const held = this.revealed ? undefined : this.show?.job
+    const unseen = [...this.parts.deliveries(), this.job].filter((job) => job?.startedAt !== this.seen)
+    const jobs = [held, this.builder?.scaffold, this.waiting, ...unseen].filter((job) => !!job)
+    return jobs.filter(({ startedAt }, i) => jobs.findIndex((job) => job.startedAt === startedAt) === i)
   }
 
+  /** The finished work on show, just revealed: it may already be under the next one's scaffold, as a coop that grows. */
+  get revealed(): Build | undefined {
+    return this.show?.isRevealed ? this.show.job : undefined
+  }
+
+  get repairsInProgress() {
+    return this.sites.map(({ what }) => what).filter(hasFarmRepairSite)
+  }
+
+  /** The show of a finished work with no Tio in it, as he is already at work on another one (Lucas 2027-01-01). */
+  private show?: WorkFinish
   private waiting?: Build
   private seen?: number
   private lastJob?: number
   get busy() {
-    return !!this.builder?.busy
-  }
-  get scaffold() {
-    return this.builder?.scaffold ?? this.waiting
+    return !!this.show || !!this.builder?.busy
   }
   /** Moves Tio and the work on; his name shows by the rule of every NPC, but not over a room or while pieces are moved. */
   update(ms: number, inYard: boolean) {
@@ -116,25 +133,22 @@ export class WorkSite implements NameNeighbour {
   /** Out of the yard (`inYard` false) its bar and Tio's words are hidden: they would show over the room. */
   private work(ms: number, inYard: boolean) {
     this.inYard = inYard
-    this.bar?.setVisible(inYard)
+    this.bar?.setVisible(inYard && !isSamePlace(this.revealed, this.job))
     this.builder?.showWords(inYard)
     if (!this.parts.ready()) return
-    const pending = this.parts.delivery()
+    this.playShow(ms)
+    const pending = this.parts.deliveries()[0]
     if (pending && pending.startedAt !== this.seen && pending.startedAt !== this.waiting?.startedAt)
       this.waiting = this.located(pending)
     const job = this.waiting
     if (job?.place && !this.busy) {
-      if (!this.builder || this.builder.gone || this.builder.leaving) {
-        if (this.builder && !this.builder.gone) this.builder.destroy()
-        this.builder = new Builder(this.parts, job, false)
-      }
       this.waiting = undefined
       this.seen = job.startedAt
-      this.builder.finish(job)
+      this.finish(job)
     }
     const live = this.job
     if (
-      !this.busy &&
+      !this.builder?.busy &&
       live?.place &&
       (isPlacedBuildId(live.what) || hasFarmRepairSite(live.what)) &&
       live.startedAt !== this.seen
@@ -148,6 +162,28 @@ export class WorkSite implements NameNeighbour {
       this.lastJob = live.startedAt
     }
     this.builder?.update(ms)
+  }
+
+  /** A work is done: Tio finishes it, unless he is already at another one. Then it shows by itself, as he works there. */
+  private finish(job: Build): void {
+    const isAtAnother = !!this.job && this.job.startedAt !== job.startedAt && this.parts.now() < this.job.readyAt
+    const stays = isAtAnother ? this.builder?.job.startedAt === this.job?.startedAt : !this.builder?.leaving
+    if (this.builder && !this.builder.gone && !stays) this.builder.destroy()
+    if (isAtAnother) {
+      this.show = new WorkFinish(this.parts, job, false)
+      return
+    }
+    if (!this.builder || this.builder.gone) this.builder = new Builder(this.parts, job, false)
+    this.builder.finish(job)
+  }
+
+  private playShow(ms: number): void {
+    if (!this.show) return
+    this.show.update(ms)
+    if (!this.show.isOver) return
+    this.show.close()
+    this.show = undefined
+    this.parts.walker().recentre()
   }
 
   private encoded: string | undefined

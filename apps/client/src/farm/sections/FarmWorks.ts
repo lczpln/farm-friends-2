@@ -138,7 +138,7 @@ export class FarmWorks {
       },
       carryLights: (target, lights) => lighting.carryLights(target, lights),
       ready: () => scene.hasArrived && !farm.interior?.inside && !farm.interior?.busy && !farm.editing.isActive,
-      delivery: () => (session.canWork ? session.store.doc.buildDeliveries?.[0] : undefined),
+      deliveries: () => (session.canWork ? (session.store.doc.buildDeliveries ?? []) : []),
       closeBubbles: () => bubbles.close(),
       lastBlow: (job) => this.strikeLastBlow(job),
       reveal: (job) => this.reveal(job),

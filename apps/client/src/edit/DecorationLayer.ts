@@ -5,12 +5,14 @@ import {
   isPlacedBuildId,
   BUILD_FRAME,
   type Build,
+  type BuildWhat,
   isPlaceableId,
   isBuildingFrame,
   PLACED_PIECE_FIRST_ID,
   placedMapPiece,
   type FarmLayout,
   type GameMap,
+  type MapPiece,
 } from '@ff2/shared'
 import { SCAFFOLD, scaffoldFoot } from '../constants/carpentry'
 import type Phaser from 'phaser'
@@ -65,26 +67,33 @@ export function syncDecorations(
   return changed
 }
 
-/** The site uses the final building's footprint. Switch its art as soon as the room settles the job. */
+function finishedFrameAt({ position }: MapPiece, revealed: Build | undefined): string | undefined {
+  const { what, place } = revealed ?? {}
+  const isHere = place?.x === position.x && place.y === position.y
+  return isHere && isPlacedBuildId(what) ? BUILD_FRAME[what] : undefined
+}
+
+/**
+ * A site uses the final building's footprint: its art is the scaffold's while it is among the `works`. One just
+ * `revealed` shows finished for the length of its show, even if its next size is already ordered.
+ */
 export function syncBuildSite(
   map: GameMap,
   images: Phaser.GameObjects.Image[],
-  encoded: string,
+  works: readonly BuildWhat[],
+  revealed: Build | undefined,
   shadows: GroundShadows,
   occlusion: OcclusionFade,
 ) {
-  const job: Build | null = encoded ? JSON.parse(encoded) : null
-  const what = job?.what
-  const build = isPlacedBuildId(what) ? what : null
+  const builds = works.filter(isPlacedBuildId)
   for (const [index, piece] of map.pieces.entries()) {
     if (piece.id < PLACED_PIECE_FIRST_ID || !isBuildingFrame(piece.piece)) continue
     const image = images[index]!
-    const frame = build && piece.piece === BUILD_FRAME[build] ? SCAFFOLD[build] : piece.piece
+    const finished = finishedFrameAt(piece, revealed)
+    const build = finished ? undefined : builds.find((id) => piece.piece === BUILD_FRAME[id])
+    const frame = finished ?? (build ? SCAFFOLD[build] : piece.piece)
     if (image.frame.name === frame) continue
-    const at =
-      build && frame !== piece.piece
-        ? scaffoldFoot(piece.position, build)
-        : tileToWorld(piece.position.x, piece.position.y, vec2())
+    const at = build ? scaffoldFoot(piece.position, build) : tileToWorld(piece.position.x, piece.position.y, vec2())
     image.setFrame(frame).setPosition(at.x, at.y)
     shadows.replace(piece.id, shadowStampOf(image.texture, frame, piece, image.x, image.y))
     occlusion.moved(image)

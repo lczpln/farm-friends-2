@@ -475,7 +475,7 @@ it was drawn by the same artist as that house.
 - Tio Cedinho's jobs on the phone (Lucas 2026-12-27, event `build`): a friend's help and a finished job are told at once, at any hour,
   one notification at a time. `push/buildWords.ts` has the words of every building and repair
   level: a new one does not compile, or fails its test, without them. Help is told by the farm room (`onHelpBuild`), a finished job by server
-  `push/BuildPush`, which only watches `doc.builds`: settling them stays with the farm's tick.
+  `push/BuildPush`, which only watches `doc.builds`: ending them is `finishWorks`' own.
 - Knocks heard from afar (Lucas 2026-12-28, event `knock`): a visitor's knock on the farmhouse door tells an owner who is away who is
   there: playing on another map, a toast (`SOCIAL_MSG.doorKnock`, client `net/FriendNotices`); out of the game, the phone
   (`push/knockWords.ts`). Once in 10 min for each visitor however much they knock (`quietMs`).
@@ -778,7 +778,7 @@ it was drawn by the same artist as that house.
   clears for a while (`OcclusionFade.reveal`).
 - Forest ranking (#321, shared `forest/forestRanking.ts`): the sign `placa-mata` stands on the hill's arrival bank (`maps/morro.tmj`); its "Ver" walks there and asks `FOREST_MSG.readRanking`, and the sheet (`forest/ForestSign`, `ui/forest/ForestRankingSheet`) opens on the answer and never updates while open. Counts are all-time per player since 2026-12-25, in the world doc `mata-ranking` (v2 started again from zero; v1's totals, farm trees mixed in, are kept unseen in `mixedBefore`; `apps/server/src/rooms/forestRanking.ts` `tallyTree`): a tree seed planted or a tree felled on the Morro counts; nothing done on a farm does, on either tab nor in the sheet's bar (`standing`: the hill's own trees; Lucas 2026-12-25), though farms still count for the rain (#319). Stumps and weeds don't. The name is the one at the player's last tree; farm and look are read live. 20 rows a tab, ties to whoever got there first, the reader's own row pinned when lower.
 - Build clock (#242, PlayerDoc v23 `builds`, shared `builds/` + `constants/builds.ts`): Tio Cedinho does one job at a time (`startBuild` refuses `workBusy`), its hours (`BUILD_HOURS`: coop 6/12/18, silo 4, bancada 4, barn 12/18/24) count only while the village is open, 05:00 to 19:00 Brasília (`addWorkingTime`, `workingTimeBetween`: a 6 h job from 15:00 is ready 07:00 next day). A job is done when the server's time reaches `readyAt`: `finishWorks` applies the effect once (coop/barn size, silo) with what it brings (letters, the bica's morning). It is the one way a job ends, run by the farm `tick` (which answers `built`) and by the village for who is there, so Tio takes the next job with no trip home. A visitor helps once per job (`helpBuild`: `JOB_HELP_MINUTES` 10 of working time off, never finishing it on the spot, refused at night). Not built yet: the order commands per build (#229, #243, #244), the room wiring of the visitor's help, the work site, scaffold, Tio and celebration (art issues). Repairs (#271) will share this clock.
-- Repairs (#271, PlayerDoc v24 `repairs`): the table is shared `REPAIRS` (`constants/repairs.ts`: Nível, réis, wood, stone, hours, copper bars per level; `REPAIRS_SOON` = no behaviour yet). `orderRepair` (`repairs/repairs.ts`, only `atCarpentry`) pays and starts a build job `what: {repair, level}` on the build clock; `settleBuilds` sets `doc.repairs[id]` to the level.
+- Repairs (#271, PlayerDoc v24 `repairs`): the table is shared `REPAIRS` (`constants/repairs.ts`: Nível, réis, wood, stone, hours, copper bars per level; `REPAIRS_SOON` = no behaviour yet). `orderRepair` (`repairs/repairs.ts`, only `atCarpentry`) pays and starts a build job `what: {repair, level}` on the build clock; `finishWorks` sets `doc.repairs[id]` to the level.
 - Carpentry (#273, #446, #280). Tio Cedinho's Consertos bubble (`ACTION.repairs`) opens `village/TioCarpentry`.
   While a player has a job running (`isTioOnJob`, nights too) he is not in their village, only in the others' (Lucas 2026-12-29): no
   decorations, talk or forecast until it is done; the server's `isTioAtPost` and `talk` follow it, no notice says where he is (Lucas), and order-board deliveries get his note.
@@ -805,7 +805,9 @@ it was drawn by the same artist as that house.
   The work site is worked out from where the house stands (`houseWorkSite`: a scaffold at its right wall, else Tio alone, else the
   gate). It is a picture: it blocks nothing and never refuses an order; what must not move meanwhile asks `isUnderWork`.
   Whatever Tio finishes (`farm/Builder`): the view leaves and the bubbles close, his last blow raises dust, the new thing shows
-  behind it with the flash (`revealOf`), then the seal. He says one line at a time, over his own head (`speak`).
+  behind it with the flash (`revealOf`), then the seal (`farm/WorkFinish`, the one show of a finished work). He says one line at a time, over his own
+  head (`speak`). Already at work on the next job, he is not in that show, as he can't be in two places (Lucas 2027-01-01): it plays by itself, only the
+  helpers are thanked, and both jobs have their scaffold up until it (`WorkSite.sites`).
 - Machines that turn one thing into another (#955, Lucas 2027-01-01: one base): a line in shared `PROCESSORS` (`constants/processors.ts`: hours, what
   goes in, what comes out) and its `PROCESSOR_LOOK` (client `constants/processors.ts`), with `commands/processing.ts` the one rule (`porNaMaquina`,
   `pegarDaMaquina`, `PlacedPiece.batch`) and client `farm/Processors` the one show. One unit at a time, the stars of what went in, day and night, the

@@ -1,4 +1,4 @@
-import { BUILD_ID, parseFarmLayout, withLayout, type Build, type FarmLayout } from '@ff2/shared'
+import { BUILD_ID, parseFarmLayout, withLayout, type Build, type BuildWhat, type FarmLayout } from '@ff2/shared'
 import { ACTION } from '../../constants/interaction'
 import { syncBuildSite, syncDecorations } from '../../edit/DecorationLayer'
 import { stand } from '../../edit/MoveView'
@@ -12,10 +12,11 @@ import { hasCompany, layoutOf, type FarmRoomState } from './farmView'
 /** Keeps the farm on the screen, for its owner and for late arrivals, on the layout and the work the server has. */
 export class FarmLayoutSync {
   private readonly sign: GateWorkSign
-  /** The layout and Tio Cedinho's job on show, as the room writes them. */
+  /** The layout and Tio Cedinho's job, as the room writes them, and the works on show. */
   private layout: string
   private siteLayout: string | undefined
-  private siteJob: string | undefined
+  private roomJob: string | undefined
+  private sites: string | undefined
   private hadCompany: boolean
 
   constructor(
@@ -36,8 +37,9 @@ export class FarmLayoutSync {
     const { scene, farm, state } = this
     if (scene.session.canWork) this.followOwner(state)
     else this.followRoom(state)
-    if (this.siteJob !== state.job) farm.works?.repairs.sync()
-    this.followWork(state)
+    if (this.roomJob !== state.job || this.sites !== JSON.stringify(this.works)) farm.works?.repairs.sync()
+    this.roomJob = state.job
+    this.followWork()
     if (state.arrumando && !farm.editing.mover?.tiesToGate) this.sign.show()
     else this.sign.hide()
     farm.visits?.waitAtGate(!scene.session.canWork && state.arrumando)
@@ -98,18 +100,23 @@ export class FarmLayoutSync {
     farm.clearing?.reblockGround()
   }
 
-  /** The site of the job under way stands, or what it built. */
-  private followWork(state: FarmRoomState): void {
+  /** What still shows as a work, a finished one until its show and the one under way, and the one just revealed. */
+  private get works(): { under: BuildWhat[]; revealed?: Build } {
+    const site = this.farm.works?.repairs.site
+    return { under: (site?.sites ?? []).map(({ what }) => what), revealed: site?.revealed }
+  }
+
+  /** The site of each job stands, or what it built. */
+  private followWork(): void {
     const { scene, farm, layout } = this
-    const { session, map, pieceImages, shadows, occlusion } = scene
-    const held =
-      farm.works?.repairs.site?.scaffold ?? (session.canWork ? session.store.doc.buildDeliveries?.[0] : undefined)
-    const job = held ? JSON.stringify(held) : state.job
-    if (this.siteJob === job && this.siteLayout === layout) return
-    this.siteJob = job
+    const { map, pieceImages, shadows, occlusion } = scene
+    const { works } = this
+    const sites = JSON.stringify(works)
+    if (this.sites === sites && this.siteLayout === layout) return
+    this.sites = sites
     this.siteLayout = layout
-    this.syncSecondGarden(held)
-    syncBuildSite(map, pieceImages, job, shadows, occlusion)
+    this.syncSecondGarden(works.under)
+    syncBuildSite(map, pieceImages, works.under, works.revealed, shadows, occlusion)
     scene.buildingLights.sync(pieceImages)
     farm.works?.findBench()
     // Retire the progress bar and builder in the very frame the scaffold comes down.
@@ -117,11 +124,11 @@ export class FarmLayoutSync {
   }
 
   /** Keep the scaffold up until the builder strikes, including a job finished while offline. */
-  private syncSecondGarden(held: Build | undefined): void {
+  private syncSecondGarden(works: readonly BuildWhat[]): void {
     const { gardens } = this.farm
     const layout = layoutOf(this.scene)
     const { secondGarden } = layout
-    if (secondGarden && held?.what === BUILD_ID.secondGarden)
+    if (secondGarden && works.includes(BUILD_ID.secondGarden))
       gardens.syncSecond({ ...layout, secondGarden: { ...secondGarden, building: true } })
     else gardens.syncSecond(layout)
   }
