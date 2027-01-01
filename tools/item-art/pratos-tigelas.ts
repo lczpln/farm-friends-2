@@ -937,10 +937,14 @@ function cozidoDaFazenda(): Canvas {
   return c
 }
 
-/** A cube of boiled potato seen from a corner. */
+/** A cube of boiled potato and a smaller one of carrot, seen from a corner, the dressing on top of them. */
 const POTATO: Stamp = {
-  rows: ['.wwwwww', 'wwwwwwd', 'yyyyydd', 'yyyyydd', 'yyyyyd.'],
-  legend: { w: ['milho', 3], y: ['milho', 1], d: ['milho', -1] },
+  rows: ['..www..', '.wwwwww', 'yywwwdd', 'yyyyddd', 'yyyyddd', '.yyydd.'],
+  legend: { w: ['milho', 1], y: ['milho', 0], d: ['milho', -1] },
+}
+const CARROT_CUBE: Stamp = {
+  rows: ['.ll.', 'llll', 'oodd', 'oodd'],
+  legend: { l: ['laranja', 1], o: ['laranja', 0], d: ['laranja', -2] },
 }
 
 function saladaDeMaionese(): Canvas {
@@ -954,31 +958,36 @@ function saladaDeMaionese(): Canvas {
     base: 0,
     band: { family: 'agua', from: 0.3, to: 0.46, tone: 1 },
     foot: 6,
-    fill: (x, y) => put(c, x, y, 'palha', 1),
+    fill: (x, y) => put(c, x, y, 'milho', 1),
   })
-  // the cream that holds it together, and what it covers
-  heap(c, { at: [16, 17], rx: 11.6, up: 10, down: 3.4, range: 1, paint: (_x, _y, tone) => ['palha', tone + 2] })
+  // the cream that holds it together, lit as one lump
+  heap(c, {
+    at: [16, 17],
+    rx: 11.6,
+    up: 11,
+    down: 3.4,
+    range: 1,
+    paint: (_x, _y, tone) => ['milho', tone > 0 ? 3 : tone < 0 ? 1 : 2],
+  })
+  const soft = ['palha', -1] as const
   for (const at of [
-    [12, 7],
-    [19, 11],
-    [6, 13],
-    [13, 15],
+    [13, 7],
+    [6, 12],
+    [20, 12],
   ] as const)
-    setOff(c, (layer) => stamp(layer, POTATO, ...at))
+    setOff(c, (layer) => stamp(layer, POTATO, ...at), soft)
   for (const at of [
-    [8, 9],
-    [19, 7],
-    [21, 16],
-    [14, 12],
+    [9, 8],
+    [21, 8],
+    [15, 14],
   ] as const)
-    setOff(c, (layer) => stamp(layer, CARROT, ...at))
+    setOff(c, (layer) => stamp(layer, CARROT_CUBE, ...at), soft)
   for (const [x, y] of [
-    [13, 12],
-    [23, 13],
-    [17, 11],
-    [8, 16],
-    [20, 18],
-    [15, 8],
+    [14, 12],
+    [20, 17],
+    [12, 18],
+    [17, 5],
+    [25, 11],
   ] as const) {
     put(c, x, y, 'couve', 2)
     put(c, x + 1, y, 'grama', 0)

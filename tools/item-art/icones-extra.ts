@@ -20,6 +20,7 @@ import {
   tube,
   speck,
 } from './icon-kit'
+import { vessel } from './louca'
 import type { Canvas } from './painter'
 
 /** A faceted rock: a polygon lit per facet (each facet's tone from its own normal), with a contact line. */
@@ -565,12 +566,12 @@ function maionese(): Canvas {
       const shoulder = y < 11 ? (11 - y) * 0.1 : 0
       if (y > bottom || Math.abs(u) > 1 - shoulder) continue
       const glass = y > bottom - 1.4
-      const lit = toneOf([u, 0, 0.8], x, y, { base: 2, range: 2 })
-      put(c, x, y, glass ? 'agua-brilho' : 'palha', glass ? (u < 0 ? 2 : 0) : lit)
+      if (glass) put(c, x, y, 'agua-brilho', u < 0 ? 2 : 0)
+      else put(c, x, y, u < 0.85 ? 'milho' : 'palha', u < -0.55 ? 3 : u < 0.5 ? 2 : 1)
     }
   line([8, 13], [8, 23], (x, y) => put(c, x, y, 'algodao', y === 20 ? 1 : 3))
   for (let y = 14; y < 25; y++)
-    for (let x = 11; x < 22; x++) put(c, x, y, 'algodao', y === 24 || x === 21 ? 0 : 2)
+    for (let x = 11; x < 22; x++) put(c, x, y, 'algodao', y === 24 || x === 21 ? 0 : y === 14 || x === 11 ? 1 : 3)
   ball(c, 16.4, 19.5, 3.4, 4.2, 'milho', { base: 0, range: 1 })
   for (let y = 2; y <= 9; y++)
     for (let x = cx - rx; x < cx + rx; x++) {
@@ -580,6 +581,56 @@ function maionese(): Canvas {
       if (top) put(c, x, y, 'fruta', u < 0.2 ? 2 : 1)
       else if (y > 4 && y < 7 + curve) put(c, x, y, 'fruta', toneOf([u, 0, 0.8], x, y, { base: -1, range: 2 }))
     }
+  return c
+}
+
+/** The mayonnaise machine (#955), drawn for its size: a low table, the big bowl, the whisk in it and its crank. */
+function maioneseira(): Canvas {
+  const c = canvas()
+  for (const x of [5, 23])
+    for (let y = 24; y < 30; y++) for (let k = 0; k < 4; k++) put(c, x + k, y, 'madeira-escura', k ? 0 : 1)
+  for (let x = 2; x < 30; x++) for (let y = 21; y < 25; y++) put(c, x, y, 'madeira', y < 23 ? 2 : 0)
+  // the stand behind the bowl, its arm over it and the crank
+  for (let y = 5; y < 22; y++) for (let x = 23; x < 26; x++) put(c, x, y, 'ferro', x === 23 ? 0 : -2)
+  for (let x = 9; x < 26; x++) for (let y = 3; y < 7; y++) put(c, x, y, 'madeira', y === 3 ? 3 : y === 6 ? 0 : 1)
+  line([25, 5], [28, 8], (x, y) => {
+    put(c, x, y, 'ferro', 3)
+    put(c, x, y + 1, 'ferro', 1)
+  })
+  ball(c, 28.5, 9.5, 2.3, 2.3, 'fruta', { base: 0, range: 2 })
+  vessel(c, {
+    at: [13, 14],
+    rx: 10.5,
+    ry: 3.8,
+    depth: 9,
+    family: 'algodao',
+    base: 0,
+    fill: (x, y, u) => put(c, x, y, 'milho', u > 0.55 ? 1 : 2),
+  })
+  // its blue rim, whole all the way round
+  for (let y = 10; y <= 18; y++)
+    for (let x = 2; x <= 24; x++) {
+      const [u, v] = [x + 0.5 - 13, y + 0.5 - 14]
+      if ((u / 10.5) ** 2 + (v / 3.8) ** 2 <= 1 && (u / 9.2) ** 2 + (v / 2.7) ** 2 > 1)
+        put(c, x, y, 'agua', u < -5 || v < 0 ? 1 : 0)
+    }
+  // the whisk: its rod and three wires
+  for (let y = 7; y < 9; y++) for (let x = 12; x < 14; x++) put(c, x, y, 'ferro', x === 12 ? 1 : -1)
+  for (const [y, half] of [
+    [9, 2],
+    [10, 3],
+    [11, 4],
+    [12, 4],
+    [13, 3],
+    [14, 3],
+  ] as const)
+    for (const [x, tone] of [
+      [12 - half, 1],
+      [12, 0],
+      [13, -1],
+      [13 + half, -1],
+    ] as const)
+      put(c, x, y, 'ferro', tone)
   return c
 }
 
@@ -979,6 +1030,7 @@ export const ICONS: readonly Icon[] = [
   ['cafe-torrado', 'Café torrado', cafeTorrado],
   ['rapadura', 'Rapadura', rapadura],
   ['maionese', 'Maionese', maionese],
+  ['maioneseira', 'Maioneseira', maioneseira],
   ['queijo-minas', 'Queijo minas', queijoMinas],
   ['doce-de-leite', 'Doce de leite', doceDeLeite],
   ['tabua', 'Tábua', tabua],

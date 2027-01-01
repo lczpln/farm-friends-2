@@ -306,200 +306,6 @@
    }
   },
   {
-   "id": "manivela0",
-   "material": "@ferro",
-   "shape": {
-    "solid": "box",
-    "size": [
-     5,
-     24,
-     6
-    ],
-    "at": [
-     38,
-     136,
-     -8
-    ]
-   },
-   "if": "$passo == 0",
-   "values": {
-    "brightness": 0.3
-   }
-  },
-  {
-   "id": "punho0",
-   "material": "@fruta",
-   "shape": {
-    "solid": "box",
-    "size": [
-     15,
-     10,
-     10
-    ],
-    "at": [
-     46,
-     146,
-     -8
-    ]
-   },
-   "if": "$passo == 0"
-  },
-  {
-   "id": "manivela1",
-   "material": "@ferro",
-   "shape": {
-    "solid": "box",
-    "size": [
-     5,
-     6,
-     24
-    ],
-    "at": [
-     38,
-     126,
-     2
-    ]
-   },
-   "if": "$passo == 1",
-   "values": {
-    "brightness": 0.3
-   }
-  },
-  {
-   "id": "punho1",
-   "material": "@fruta",
-   "shape": {
-    "solid": "box",
-    "size": [
-     15,
-     10,
-     10
-    ],
-    "at": [
-     46,
-     126,
-     12
-    ]
-   },
-   "if": "$passo == 1"
-  },
-  {
-   "id": "manivela2",
-   "material": "@ferro",
-   "shape": {
-    "solid": "box",
-    "size": [
-     5,
-     24,
-     6
-    ],
-    "at": [
-     38,
-     116,
-     -8
-    ]
-   },
-   "if": "$passo == 2",
-   "values": {
-    "brightness": 0.3
-   }
-  },
-  {
-   "id": "punho2",
-   "material": "@fruta",
-   "shape": {
-    "solid": "box",
-    "size": [
-     15,
-     10,
-     10
-    ],
-    "at": [
-     46,
-     106,
-     -8
-    ]
-   },
-   "if": "$passo == 2"
-  },
-  {
-   "id": "manivela3",
-   "material": "@ferro",
-   "shape": {
-    "solid": "box",
-    "size": [
-     5,
-     6,
-     24
-    ],
-    "at": [
-     38,
-     126,
-     -18
-    ]
-   },
-   "if": "$passo == 3",
-   "values": {
-    "brightness": 0.3
-   }
-  },
-  {
-   "id": "punho3",
-   "material": "@fruta",
-   "shape": {
-    "solid": "box",
-    "size": [
-     15,
-     10,
-     10
-    ],
-    "at": [
-     46,
-     126,
-     -28
-    ]
-   },
-   "if": "$passo == 3"
-  },
-  {
-   "id": "haste",
-   "material": "@ferro",
-   "shape": {
-    "solid": "cylinder",
-    "r": 3,
-    "h": "34 - 14*($fase == 2)",
-    "at": [
-     0,
-     "104 + 7*($fase == 2)",
-     4
-    ]
-   },
-   "values": {
-    "brightness": 0.35
-   }
-  },
-  {
-   "id": "batedor",
-   "material": "@ferro",
-   "shape": {
-    "solid": "ellipsoid",
-    "size": [
-     "19 - 7*(($passo == 1) + ($passo == 3))",
-     26,
-     "12 + 7*(($passo == 1) + ($passo == 3))"
-    ],
-    "at": [
-     "2*(($passo == 1) - ($passo == 3))",
-     80,
-     4
-    ]
-   },
-   "if": "$fase != 2",
-   "values": {
-    "brightness": 0.1
-   }
-  },
-  {
    "id": "tigela",
    "material": "@algodao",
    "shape": {
@@ -551,68 +357,8 @@
    "if": "$fase != 2"
   },
   {
-   "id": "friso",
-   "material": "@agua",
-   "shape": {
-    "solid": "torus",
-    "r": 28.5,
-    "tube": 2.2,
-    "at": [
-     0,
-     80,
-     4
-    ]
-   },
-   "if": "$fase != 2",
-   "outline": false,
-   "values": {
-    "brightness": 0.15
-   }
-  },
-  {
-   "id": "creme",
-   "material": "@palha",
-   "shape": {
-    "solid": "cylinder",
-    "r": 26,
-    "h": 4,
-    "at": [
-     0,
-     77,
-     4
-    ]
-   },
-   "if": "$fase == 1",
-   "outline": false,
-   "values": {
-    "brightness": 0.02
-   }
-  },
-  {
-   "id": "onda",
-   "material": "@palha",
-   "shape": {
-    "solid": "ellipsoid",
-    "size": [
-     "24 - 8*(($passo == 1) + ($passo == 3))",
-     5,
-     "14 + 8*(($passo == 1) + ($passo == 3))"
-    ],
-    "at": [
-     "2*(($passo == 1) - ($passo == 3))",
-     79,
-     4
-    ]
-   },
-   "if": "$fase == 1",
-   "outline": false,
-   "values": {
-    "brightness": 0.25
-   }
-  },
-  {
    "id": "pote",
-   "material": "@palha",
+   "material": "@milho",
    "shape": {
     "solid": "lathe",
     "profile": [
@@ -621,19 +367,19 @@
       0
      ],
      [
-      17,
+      15,
       0
      ],
      [
-      19,
+      16,
       3
      ],
      [
-      19,
+      16,
       27
      ],
      [
-      14,
+      10,
       32
      ],
      [
@@ -649,42 +395,489 @@
    },
    "if": "$fase == 2",
    "values": {
-    "brightness": 0.16
+    "brightness": 0.08
    }
   },
   {
-   "id": "rotulo",
-   "material": "@algodao",
-   "shape": {
-    "solid": "cylinder",
-    "r": 19.6,
-    "h": 9,
-    "at": [
-     0,
-     62,
-     12
-    ]
-   },
-   "if": "$fase == 2",
+   "id": "mistura0",
+   "if": "$fase == 1 && $passo == 0",
+   "relief": false,
    "outline": false,
-   "values": {
-    "brightness": 0
+   "pixels": {
+    "at": [
+     30.04,
+     84.81,
+     34
+    ],
+    "legend": {
+     "a": "@agua+2",
+     "b": "@ferro+1",
+     "c": "@ferro",
+     "d": "@ferro+2",
+     "e": "@ferro-1",
+     "f": "@agua+1",
+     "g": "@milho+1",
+     "h": "@milho+2",
+     "i": "@agua",
+     "j": "@ferro-2"
+    },
+    "rows": [
+     "..............dcj..............",
+     "..............dcj..............",
+     "..............dcj..............",
+     "..............dcj..............",
+     "..............dcj..............",
+     "..............bee..............",
+     "............d.b.c.e............",
+     "...........d..b.c..e...........",
+     "..........d..b...c..e..........",
+     "..........daabaaacaae..........",
+     ".......aaadaabaaacaaefff.......",
+     ".....aaaaadagbgggcgaefffff.....",
+     "...aaaaagggdgbgggcgegggfffff...",
+     "..aaahhhhhhdhhbhchhehhhhggfff..",
+     ".aaahhhhhhhhdhbhchehhhhhhggfff.",
+     "aaahhhhhhhgghdbhcehhhhhhhhggfff",
+     "aaahhhhhggghhdbhcehhhhhhhhhgfff",
+     "aahhhhhgghhhhhhhhhhhhhhhhhhggii",
+     "aaahhhhghhhhhhhhhhhhhhhhhhhgiii",
+     "aaahhhhghhhhhhhhhhhhhhhhhhggiii",
+     ".aaahhhgghghhhhhhhhhhhhhhggiii.",
+     "..aaahhhghggggghhhhhhhhhggiii..",
+     "...aaaaahhhhhhggghhhhggfiiii...",
+     ".....aaaffffhhhhgggfffffii.....",
+     ".......affffffffffffffff.......",
+     "...........fffffffff..........."
+    ]
    }
   },
   {
-   "id": "tampa",
-   "material": "@fruta",
-   "shape": {
-    "solid": "cylinder",
-    "r": 16,
-    "h": 8,
+   "id": "mistura1",
+   "if": "$fase == 1 && $passo == 1",
+   "relief": false,
+   "outline": false,
+   "pixels": {
     "at": [
-     0,
-     85,
-     12
+     30.04,
+     84.81,
+     34
+    ],
+    "legend": {
+     "a": "@agua+2",
+     "b": "@ferro+2",
+     "c": "@ferro+1",
+     "d": "@ferro",
+     "e": "@agua+1",
+     "f": "@ferro-1",
+     "g": "@milho+1",
+     "h": "@milho+2",
+     "i": "@agua",
+     "j": "@ferro-2"
+    },
+    "rows": [
+     "..............bdj..............",
+     "..............bdj..............",
+     "...............bdj.............",
+     "...............bdj.............",
+     "...............bdj.............",
+     "................bdj............",
+     "................cff............",
+     "..............b.c.d.f..........",
+     ".............b..c.d..f.........",
+     "...........abaacaaad..f........",
+     ".......aaaaabaacaaadeefe.......",
+     ".....aaaaaaabggcgggdeefeee.....",
+     "...aaaaaggggbggcgggdggfeeeee...",
+     "..aaahhhhhhhhbhchhhdhfhhggeee..",
+     ".aaahhhhhhhhhbhhchdhhfhhhggeee.",
+     "aaahhhhhhhggggbgcgdgfhhhhhggeee",
+     "aaahhhhhhhgghhhbchdfggghhhhgeee",
+     "aahhhhhhhgghhhhbchdfhhghhhhggii",
+     "aaahhhhhgghhhhhhhhhhhhhhhhhgiii",
+     "aaahhhhhghhhhhhhhhhhhhhhhhggiii",
+     ".aaahhhhhhhhhhhhhhhhhhhhhggiii.",
+     "..aaahhhhhhhhhhhhhhhhhhhggiii..",
+     "...aaaaahhhhhhhhhhhhhggeiiii...",
+     ".....aaaeeeehhhhgggeeeeeii.....",
+     ".......aeeeeeeeeeeeeeeee.......",
+     "...........eeeeeeeee..........."
     ]
-   },
-   "if": "$fase == 2"
+   }
+  },
+  {
+   "id": "mistura2",
+   "if": "$fase == 1 && $passo == 2",
+   "relief": false,
+   "outline": false,
+   "pixels": {
+    "at": [
+     30.04,
+     84.81,
+     34
+    ],
+    "legend": {
+     "a": "@ferro+2",
+     "b": "@agua+2",
+     "c": "@ferro+1",
+     "d": "@ferro",
+     "e": "@ferro-1",
+     "f": "@agua+1",
+     "g": "@milho+1",
+     "h": "@milho+2",
+     "i": "@agua",
+     "j": "@ferro-2"
+    },
+    "rows": [
+     "..............adj..............",
+     "..............adj..............",
+     "..............adj..............",
+     "..............adj..............",
+     "..............adj..............",
+     "..............adj..............",
+     "..............adj..............",
+     "..............cee..............",
+     "............a.c.d.e............",
+     "...........abbcbdbbe...........",
+     ".......bbbabbcbbbdbbefff.......",
+     ".....bbbbbabgcgggdgbefffff.....",
+     "...bbbbbggaggcgggdggeggfffff...",
+     "..bbbhhhhhahhchhhdhhehhhggfff..",
+     ".bbbhhhhhhhahchhhdhehhhhhggfff.",
+     "bbbhhhhhhhhahhcgdhhehhhhhhggfff",
+     "bbbhhhhhhhhhahchdgegghghhhhgfff",
+     "bbhhhhhhhhhhhachdehhghgghhhggii",
+     "bbbhhhhhhhhhhachdehhhhhghhhgiii",
+     "bbbhhhhhhhhhhhhhhhhhhhhghhggiii",
+     ".bbbhhhhhhhhhhhhhhhhhhgghggiii.",
+     "..bbbhhhhhhhhhhhhhhhggghggiii..",
+     "...bbbbbhhhhhhhhhhhggggfiiii...",
+     ".....bbbffffhhhhgggfffffii.....",
+     ".......bffffffffffffffff.......",
+     "...........fffffffff..........."
+    ]
+   }
+  },
+  {
+   "id": "mistura3",
+   "if": "$fase == 1 && $passo == 3",
+   "relief": false,
+   "outline": false,
+   "pixels": {
+    "at": [
+     30.04,
+     84.81,
+     34
+    ],
+    "legend": {
+     "a": "@ferro+1",
+     "b": "@agua+2",
+     "c": "@ferro",
+     "d": "@ferro-1",
+     "e": "@ferro+2",
+     "f": "@agua+1",
+     "g": "@milho+1",
+     "h": "@milho+2",
+     "i": "@agua",
+     "j": "@ferro-2"
+    },
+    "rows": [
+     "..............ecj..............",
+     "..............ecj..............",
+     ".............ecj...............",
+     ".............ecj...............",
+     ".............ecj...............",
+     "............ecj................",
+     "............add................",
+     "..........e.a.c.d..............",
+     ".........e..a.c..d.............",
+     "........e..abbbcbbdb...........",
+     ".......bebbabbbcbbdbffff.......",
+     ".....bbbebbagggcggdbffffff.....",
+     "...bbbbbeggagggcggdggggfffff...",
+     "..bbbhhhhehahhhchdhhhhhhggfff..",
+     ".bbbhhhhhehhahchhdhhhhhhhggfff.",
+     "bbbhhhhhhhehahchdhhhhhhhhhggfff",
+     "bbbhhhhhhhheahcdhhhhhhhhhhhgfff",
+     "bbhhhhhhhhheahcdhhhhhhhhhhhggii",
+     "bbbhhhhhhhhhhhhhhhhhhhghhhhgiii",
+     "bbbhhhhhhhhhhhhhhhhhhgghhhggiii",
+     ".bbbhhhhghhhhhhhhhhhgghhhggiii.",
+     "..bbbhhhggghhhhhhhhgghhhggiii..",
+     "...bbbbbhhgggggggggggggfiiii...",
+     ".....bbbffffhhhhgggfffffii.....",
+     ".......bffffffffffffffff.......",
+     "...........fffffffff..........."
+    ]
+   }
+  },
+  {
+   "id": "vazia",
+   "if": "$fase == 0",
+   "relief": false,
+   "outline": false,
+   "pixels": {
+    "at": [
+     30.04,
+     84.81,
+     34
+    ],
+    "legend": {
+     "a": "@agua+2",
+     "b": "@ferro+1",
+     "c": "@ferro",
+     "d": "@ferro+2",
+     "e": "@ferro-1",
+     "f": "@agua+1",
+     "g": "@algodao-2",
+     "h": "@algodao-1",
+     "i": "@algodao",
+     "j": "@agua",
+     "k": "@ferro-2"
+    },
+    "rows": [
+     "..............dck..............",
+     "..............dck..............",
+     "..............dck..............",
+     "..............dck..............",
+     "..............dck..............",
+     "..............dck..............",
+     "..............bee..............",
+     "............d.b.c.e............",
+     "...........d..b.c..e...........",
+     "..........daabaaacaae..........",
+     ".......aaadaabaaacaaefff.......",
+     ".....aaaaadagbgggcgaefffff.....",
+     "...aaaaaggdggbgggcggeggfffff...",
+     "..aaaggggggdgbgggcgeggggggfff..",
+     ".aaahhhhhhhdhhbhchhehhgggggfff.",
+     "aaahhhhhhhhhdhbhchehhhggggggfff",
+     "aaahhhhhhhhhhdbhcehhhhggggggfff",
+     "aaiiiiiiiiiiidbiceiiihgggggggjj",
+     "aaaiiiiiiiiiiiiiiiiiihggggggjjj",
+     "aaaiiiiiiiiiiiiiiiiiihhhhhhhjjj",
+     ".aaaiiiiiiiiiiiiiiiiihhhhhhjjj.",
+     "..aaaiiiiiiiiiiiiiiiihhhhhjjj..",
+     "...aaaaaiiiiiiiiiiiiihhfjjjj...",
+     ".....aaaffffiiiiiiifffffjj.....",
+     ".......affffffffffffffff.......",
+     "...........fffffffff..........."
+    ]
+   }
+  },
+  {
+   "id": "batedor-alto",
+   "if": "$fase == 2",
+   "relief": false,
+   "outline": false,
+   "pixels": {
+    "at": [
+     30.04,
+     124.07,
+     34
+    ],
+    "legend": {
+     "a": "@ferro+2",
+     "b": "@ferro",
+     "c": "@ferro-2",
+     "d": "@ferro+1",
+     "e": "@ferro-1"
+    },
+    "rows": [
+     "..abc..",
+     "..dee..",
+     "a.d.b.e",
+     "a.d.b.e",
+     "a.d.b.e",
+     "a.d.b.e",
+     ".ad.be.",
+     ".ad.be.",
+     "..abe..",
+     "...b..."
+    ]
+   }
+  },
+  {
+   "id": "pote-desenho",
+   "if": "$fase == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     27.56,
+     58.53,
+     40
+    ],
+    "legend": {
+     "a": "@fruta+2",
+     "b": "@fruta+1",
+     "c": "@fruta-2",
+     "d": "@fruta",
+     "e": "@milho+3",
+     "f": "@milho+1",
+     "g": "@palha+1",
+     "h": "@milho+2",
+     "i": "@algodao+2",
+     "j": "@algodao",
+     "k": "@milho",
+     "l": "@milho-1",
+     "m": "@agua-brilho+2",
+     "n": "@agua-brilho"
+    },
+    "rows": [
+     "....aaaaaaaaabbbb....",
+     ".aaaaaaaaaaaabbbbbbb.",
+     "aaaaaaaaaaaaabbbbbbbb",
+     "baaaaaaaaaaaabbbbbbbc",
+     "bbbbaaaaaaaaabbbbcccc",
+     "bbbbbddddddddddcccccc",
+     ".bbbbddddddddddccccc.",
+     ".eeebddddddddddccfgg.",
+     "eeeehhhhhhhhhhhfffggg",
+     "eeeehhhhhhhhhhhfffggg",
+     "eeeehhhhhhhhhhhfffggg",
+     "eeeehhhhhhhhhhhfffggg",
+     "eeeehiiiiiiiiiijffggg",
+     "eeeehiiiiiiiiiijffggg",
+     "eeeehiiiiikkiiijffggg",
+     "eeeehiiiikkkliijffggg",
+     "eeeehiiiikklliijffggg",
+     "eeeehiiiikklliijffggg",
+     "eeeehiiiiilliiijffggg",
+     "eeeehiiiiiiiiiijffggg",
+     "eeeehjjjjjjjjjjjffggg",
+     "meeehhhhhhhhhhhfffggn",
+     ".meehhhhhhhhhhhfffgn.",
+     ".mmmmhhhhhhhhhhfnnnn.",
+     "...mmmmmmmnnnnnnnn...",
+     "........mmnnn........"
+    ]
+   }
+  },
+  {
+   "id": "manivela0",
+   "if": "$passo == 0",
+   "relief": false,
+   "pixels": {
+    "at": [
+     94.01,
+     171.12,
+     40
+    ],
+    "legend": {
+     "a": "@ferro-1",
+     "b": "@ferro+1",
+     "c": "@fruta-2",
+     "d": "@ferro+3",
+     "e": "@fruta",
+     "f": "@fruta+2"
+    },
+    "rows": [
+     ".ffee.",
+     "ffeeec",
+     "feeeec",
+     "eeeecc",
+     ".ecccb",
+     "..bbba",
+     ".dbbb.",
+     ".bbba.",
+     "dbbb..",
+     "bbba..",
+     "bbb...",
+     "aaa..."
+    ]
+   }
+  },
+  {
+   "id": "manivela1",
+   "if": "$passo == 1",
+   "relief": false,
+   "pixels": {
+    "at": [
+     81.29,
+     154.37,
+     40
+    ],
+    "legend": {
+     "a": "@ferro+3",
+     "b": "@ferro-1",
+     "c": "@ferro+1",
+     "d": "@fruta-2",
+     "e": "@fruta",
+     "f": "@fruta+2"
+    },
+    "rows": [
+     "......aaa",
+     ".....aaac",
+     "....aaaab",
+     ".ffeeaac.",
+     "ffeeedab.",
+     "feeeedc..",
+     "eeeeddb..",
+     ".edddb..."
+    ]
+   }
+  },
+  {
+   "id": "manivela2",
+   "if": "$passo == 2",
+   "relief": false,
+   "pixels": {
+    "at": [
+     95.43,
+     150.91,
+     40
+    ],
+    "legend": {
+     "a": "@ferro-1",
+     "b": "@ferro+3",
+     "c": "@ferro+1",
+     "d": "@fruta+2",
+     "e": "@fruta",
+     "f": "@fruta-2"
+    },
+    "rows": [
+     "bbb....",
+     "cbbb...",
+     "abbb...",
+     ".bbbb..",
+     ".cbbb..",
+     ".abbbb.",
+     "..cbbb.",
+     "..ddee.",
+     ".ddeeef",
+     ".deeeef",
+     ".eeeeff",
+     "..efffa"
+    ]
+   }
+  },
+  {
+   "id": "manivela3",
+   "if": "$passo == 3",
+   "relief": false,
+   "pixels": {
+    "at": [
+     105.33,
+     175.74,
+     40
+    ],
+    "legend": {
+     "a": "@ferro-1",
+     "b": "@ferro+1",
+     "c": "@fruta",
+     "d": "@fruta-2",
+     "e": "@ferro+3",
+     "f": "@fruta+2"
+    },
+    "rows": [
+     ".........ffcc.",
+     "........ffcccd",
+     "........fccccd",
+     "eeeeeeeeccccdd",
+     "bbbbbbbbbcddda",
+     "bbbaaaaaaa....",
+     "aaa..........."
+    ]
+   }
   }
  ]
 }
