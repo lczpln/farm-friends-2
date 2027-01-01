@@ -205,9 +205,11 @@ export const BUILDINGS = {
   free: 'Só os materiais',
   machinesTitle: 'Máquinas',
   machinesHow: {
-    recipe: 'Compre a receita com a Dona Cida, na forja, durante o horário comercial.',
+    bench: 'Primeiro, encomende a bancada com o Tio Cedinho, na aba Obras. Sem ela não dá para montar máquina nenhuma.',
+    recipe:
+      'Compre a receita com a Dona Cida, na forja, durante o horário comercial. Você paga uma vez só e pode montar quantas quiser.',
     craft:
-      'Na bancada da fazenda, escolha a máquina que quer montar. Ela produz uma por vez, mas o trabalho não para à noite.',
+      'Na bancada da fazenda, escolha a máquina que quer montar. Ela monta uma por vez e continua trabalhando à noite.',
     place:
       'Retire a máquina pronta na bancada. Depois, abra a Bolsa, toque em Colocar e posicione na fazenda ou dentro das construções.',
   },
