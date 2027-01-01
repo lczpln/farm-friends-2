@@ -7,6 +7,8 @@ export const MOVE = {
   snapMs: 60,
   /** The finger is at rest over a place after this long: only then are the ways of the farm looked over. */
   restMs: 120,
+  /** A finger at rest may tremble this much (art px). */
+  restTravelPx: atDensity(1),
   /** At most one tick of the drag in this long, as quarters of a square go by fast. */
   tickMs: 80,
   edgePx: atDensity(24),

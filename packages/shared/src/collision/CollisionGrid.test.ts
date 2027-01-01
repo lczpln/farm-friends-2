@@ -65,3 +65,21 @@ describe('moveWithCollision', () => {
     expect(position.y).toBeCloseTo(5.5)
   })
 })
+
+describe('blockedSquares', () => {
+  it('says of every cell what isSquareBlocked says of its centre, up to the edges of the map', () => {
+    const grid = new CollisionGrid(6, 5)
+    grid.blockPolygon(square(0, 0, 0.3, 0.3))
+    grid.blockPolygon(square(2.1, 1.1, 3.4, 1.2))
+    grid.blockPolygon(square(5.6, 4.6, 6, 5))
+    for (const halfSize of [0.05, 0.18, 0.4]) {
+      const mask = grid.blockedSquares(halfSize)
+      const expected = mask.map((_, cell) => {
+        const u = grid.cellCentre(cell % grid.columns)
+        const v = grid.cellCentre(Math.floor(cell / grid.columns))
+        return grid.isSquareBlocked(u, v, halfSize) ? 1 : 0
+      })
+      expect(mask).toEqual(expected)
+    }
+  })
+})
