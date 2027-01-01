@@ -110,6 +110,11 @@ it was drawn by the same artist as that house.
   leaves out whatever is of the pieces atlas and lies more than `DRAW_MARGIN_PX` past the screen. It asks as the camera draws, so
   nothing comes in late in a drag, and a piece that moves, grows or falls registers nowhere. A new map gets it by `createPieceLayer`.
   The trail's `ViewCulling` also takes far things off the scene's lists, as it may hold thousands.
+- Draw order between pieces (Lucas 2027-01-01): who stands in front is said by where the bases are, never by the middle of each alone,
+  which cut a vase beside a fence run. A map piece gets its depth only from `world/StandingPieces` (`standPiece`; `layPiece` for a
+  room's boards and walls), on every map and in the rooms; `standingOrder` (pure) works the order out only when a piece came, went, moved
+  or showed. So a piece's depth may change at any time: what belongs to it follows by `hangOnPiece` or `keepOver`, or reads it each frame.
+  Whoever walks among pieces asks `depthAmong` each frame, never `depthOfFoot`, and what else grows or stands on the ground beside them (a crop) joins by `standBase`.
 - Ground: atelier's iso corner tileset `chao` (terrains terra, terra-arada, grama, and the mine's `pedra-mina` that meets no other terrain, #185; states molhada, secando; a tileset that grows shifts every embedded tileset after `chao`, so re-embed it in all maps and move the pieces' gids, never regenerate vila/mina). A plot shows
   `SOIL_WATER` dry, drying (secando: below `REWATER_BELOW_SHARE` of its water, when it may be watered again, #153) or
   wet (`soilWaterOf`; visitors get it as `PlotView.water`); with the can in hand every plot that takes water (shared

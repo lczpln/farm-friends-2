@@ -15,6 +15,7 @@ import { depthOfFoot } from './depth'
 const TREE = { x: 0, y: 0, width: 100, height: 200 }
 const TREE_FOOT_Y = 200
 const BODY = { x: 40, y: 120, width: 20, height: 52 }
+const standing = (x: number, y: number) => ({ x, y, depth: depthOfFoot(y) })
 
 describe('occlusion fade', () => {
   it('hides a farmer standing behind a piece whose picture covers them', () => {
@@ -56,20 +57,20 @@ describe('occlusion fade', () => {
     const piece = image as unknown as Phaser.GameObjects.Image
     let opaque = false
     const fade = new OcclusionFade([piece], () => opaque)
-    fade.update(OCCLUSION_FADE_MS, 50, 172)
+    fade.update(OCCLUSION_FADE_MS, standing(50, 172))
     expect(image.alpha).toBe(1)
     opaque = true
-    fade.update(OCCLUSION_HIDE_AFTER_MS / 2, 51, 172)
+    fade.update(OCCLUSION_HIDE_AFTER_MS / 2, standing(51, 172))
     expect(image.alpha).toBe(1)
-    fade.update(OCCLUSION_HIDE_AFTER_MS / 2, 51, 172)
-    fade.update(OCCLUSION_FADE_MS, 51, 172)
+    fade.update(OCCLUSION_HIDE_AFTER_MS / 2, standing(51, 172))
+    fade.update(OCCLUSION_FADE_MS, standing(51, 172))
     expect(image.alpha).toBeCloseTo(OCCLUDED_ALPHA)
     expect(fade.hidingFarmer).toBe(true)
     opaque = false
-    fade.update(OCCLUSION_SHOW_AFTER_MS / 2, 52, 172)
+    fade.update(OCCLUSION_SHOW_AFTER_MS / 2, standing(52, 172))
     expect(image.alpha).toBeCloseTo(OCCLUDED_ALPHA)
-    fade.update(OCCLUSION_SHOW_AFTER_MS / 2, 52, 172)
-    fade.update(OCCLUSION_FADE_MS, 52, 172)
+    fade.update(OCCLUSION_SHOW_AFTER_MS / 2, standing(52, 172))
+    fade.update(OCCLUSION_FADE_MS, standing(52, 172))
     expect(image.alpha).toBe(1)
     expect(fade.hidingFarmer).toBe(false)
 
@@ -77,11 +78,11 @@ describe('occlusion fade', () => {
     opaque = true
     boxX = TREE.x + TREE.width * 2
     fade.moved(piece)
-    fade.update(OCCLUSION_HIDE_AFTER_MS, 52, 172)
+    fade.update(OCCLUSION_HIDE_AFTER_MS, standing(52, 172))
     expect(fade.hidingFarmer).toBe(false)
     boxX = TREE.x
     fade.moved(piece)
-    fade.update(OCCLUSION_HIDE_AFTER_MS, 52, 172)
+    fade.update(OCCLUSION_HIDE_AFTER_MS, standing(52, 172))
     expect(fade.hidingFarmer).toBe(true)
   })
   it('hides by the picture a piece shows now: a planted sapling grown into a tree, then felled', () => {
@@ -99,11 +100,11 @@ describe('occlusion fade', () => {
     const piece = image as unknown as Phaser.GameObjects.Image
     const fade = new OcclusionFade([], () => true)
     fade.redrawn(piece)
-    fade.update(OCCLUSION_HIDE_AFTER_MS, 50, 172)
+    fade.update(OCCLUSION_HIDE_AFTER_MS, standing(50, 172))
     expect(fade.hidingFarmer).toBe(false)
     image.displayHeight = TREE.height
     fade.redrawn(piece)
-    fade.update(OCCLUSION_HIDE_AFTER_MS, 50, 172)
+    fade.update(OCCLUSION_HIDE_AFTER_MS, standing(50, 172))
     expect(fade.hidingFarmer).toBe(true)
     expect(image.alpha).toBeLessThan(1)
     image.displayHeight = OCCLUDER_MIN_HEIGHT_PX - 1
@@ -128,18 +129,18 @@ describe('occlusion fade', () => {
     const copy = image as unknown as Phaser.GameObjects.Image
     let isOver = true
     const fade = new OcclusionFade([], () => isOver)
-    fade.update(16, 50, 172)
+    fade.update(16, standing(50, 172))
     fade.falling(copy)
     expect(image.alpha).toBe(OCCLUDED_FOLIAGE_ALPHA)
-    fade.update(16, 50, 172)
+    fade.update(16, standing(50, 172))
     expect(image.alpha).toBe(OCCLUDED_FOLIAGE_ALPHA)
     isOver = false
-    fade.update(OCCLUSION_FADE_MS, 50, 172)
+    fade.update(OCCLUSION_FADE_MS, standing(50, 172))
     expect(image.alpha).toBe(1)
     // Its own fade on the ground is no business of this one.
-    fade.update(16, 50, 172)
+    fade.update(16, standing(50, 172))
     image.alpha = 0.3
-    fade.update(OCCLUSION_FADE_MS, 50, 172)
+    fade.update(OCCLUSION_FADE_MS, standing(50, 172))
     expect(image.alpha).toBe(0.3)
   })
 
@@ -156,15 +157,15 @@ describe('occlusion fade', () => {
       },
     }
     const fade = new OcclusionFade([image as unknown as Phaser.GameObjects.Image], (_, x) => x < TREE.width)
-    const farAway = [900, 900] as const
+    const farAway = standing(900, 900)
     fade.reveal(50, TREE_FOOT_Y + 10, 1000)
-    fade.update(OCCLUSION_FADE_MS, ...farAway)
+    fade.update(OCCLUSION_FADE_MS, farAway)
     expect(image.alpha).toBe(1)
     fade.reveal(50, TREE_FOOT_Y - 10, 1000)
-    fade.update(OCCLUSION_FADE_MS * 2, ...farAway)
+    fade.update(OCCLUSION_FADE_MS * 2, farAway)
     expect(image.alpha).toBe(REVEALING_ALPHA)
-    fade.update(1000, ...farAway)
-    fade.update(OCCLUSION_FADE_MS * 2, ...farAway)
+    fade.update(1000, farAway)
+    fade.update(OCCLUSION_FADE_MS * 2, farAway)
     expect(image.alpha).toBe(1)
   })
 

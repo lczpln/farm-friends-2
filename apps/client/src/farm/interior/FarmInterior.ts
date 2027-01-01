@@ -27,6 +27,7 @@ import type { OwnFarmer } from '../../interaction/Interactable'
 import { onRoomMessage } from '../../net/onRoomMessage'
 import { sendIfOpen } from '../../net/sendIfOpen'
 import { showFarmSign } from '../../ui/PlaceSign'
+import { depthAmong } from '../../world/StandingPieces'
 import { Processors } from '../Processors'
 import { CoopActions } from '../CoopActions'
 import type { EstufaRoom } from '../rooms/EstufaRoom'
@@ -397,7 +398,7 @@ export class FarmInterior {
 
   private updateRoom(): void {
     const { player } = this.parts
-    player.setRaised(ROOM_DEPTH + ROOM_LAYER.people + player.sprite.y)
+    player.setRaised(depthAmong(this.parts.scene, player.sprite, ROOM_DEPTH + ROOM_LAYER.people))
     this.shown.update()
     this.stove.update()
     // The bed moves his picture after he stood in his place, and its blanket covers his shadow with him.

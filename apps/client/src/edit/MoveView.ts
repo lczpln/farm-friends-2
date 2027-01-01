@@ -12,10 +12,10 @@ import { SHADOW_ALPHA } from '../constants/shadow'
 import { UI_DEPTH } from '../constants/ui'
 import { iconFrame } from '../ui/icons'
 import { paintDiamondTexture } from '../work/workMarkTextures'
-import { depthOfPiece } from '../world/depth'
 import type { GroundShadows } from '../world/GroundShadows'
 import { shadowStampOf } from '../world/PieceLayer'
 import { pieceArtFrame } from '../world/pieceName'
+import { standPiece } from '../world/StandingPieces'
 
 function makeMarks(scene: Phaser.Scene) {
   const shape = { width: TILE_WIDTH, height: TILE_HEIGHT, ...WORK_MARK_SHAPE }
@@ -47,7 +47,8 @@ function button(scene: Phaser.Scene, texture: string, icon: string) {
 export function stand(image: Phaser.GameObjects.Image, piece: MapPiece, shadows: GroundShadows) {
   const foot = tileToWorld(piece.position.x, piece.position.y, vec2())
   if (piece.onRight !== undefined) image.setFrame(pieceArtFrame(piece))
-  image.setPosition(foot.x, foot.y).setDepth(depthOfPiece(piece)).setScale(1)
+  image.setPosition(foot.x, foot.y).setScale(1)
+  standPiece(image, piece)
   shadows.replace(piece.id, shadowStampOf(image.texture, image.frame.name, piece, foot.x, foot.y))
 }
 

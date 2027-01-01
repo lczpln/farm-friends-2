@@ -86,6 +86,7 @@ import { VillageView } from '../village/VillageView'
 import { AmbientLife } from '../world/AmbientLife'
 import { bindClinicDoor } from '../world/brejo/ClinicDoor'
 import { GrassBends } from '../world/GrassBends'
+import { keepOver } from '../world/hangOnPiece'
 import { pieceNameOf } from '../world/pieceName'
 import { FountainWater } from '../world/water/FountainWater'
 import { layTiledMap, type LaidMap } from './base/layTiledMap'
@@ -247,10 +248,10 @@ export class VillageScene extends MapScene {
       this.homes.set(image, npc)
       if (npc === 'ana') {
         const sign = ANA_SHOP.lessons
-        this.add
+        const plaque = this.add
           .image(Math.round(image.x + sign.x), Math.round(image.y + sign.y), plaqueTexture(this, 'lessons'))
           .setOrigin(0.5, 0)
-          .setDepth(image.depth)
+        keepOver(image, plaque)
       }
     })
   }
@@ -263,10 +264,12 @@ export class VillageScene extends MapScene {
     const { image } = this.fishingBoard
     const { bracket, boardMark } = ANA_SHOP
     const { x, y } = image.getCenter()
-    const arm = addIcon(this, Math.round(x + bracket.x), Math.round(y + bracket.y), bracket.icon).setDepth(image.depth)
-    this.fishingLamp = addIcon(this, arm.x + boardMark.x, arm.y + boardMark.y, boardMark.icon)
-      .setDepth(arm.depth)
-      .setInteractive({ pixelPerfect: true })
+    const arm = addIcon(this, Math.round(x + bracket.x), Math.round(y + bracket.y), bracket.icon)
+    keepOver(image, arm)
+    this.fishingLamp = addIcon(this, arm.x + boardMark.x, arm.y + boardMark.y, boardMark.icon).setInteractive({
+      pixelPerfect: true,
+    })
+    keepOver(image, this.fishingLamp)
     this.lighting.addLight(this.fishingLamp.x, this.fishingLamp.y, 'pufferLamp')
   }
 

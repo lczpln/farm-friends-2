@@ -17,7 +17,9 @@ import { ACTION_ICONS } from '../constants/interaction'
 import { GARDEN_GATE } from '../constants/gardenGate'
 import { depthOfPiece } from '../world/depth'
 import type { GroundShadows } from '../world/GroundShadows'
+import { keepOver } from '../world/hangOnPiece'
 import { addPieceImage, shadowStampOf } from '../world/PieceLayer'
+import { standPiece } from '../world/StandingPieces'
 
 /** What the fence asks of the scene as its boards land: dust at the foot, a short shake, a knock. */
 export interface FenceHooks {
@@ -34,11 +36,17 @@ interface ShownPiece {
   shadowId: number
 }
 
+/** The icon draws this far over the sign: right in front of it, behind whatever stands before it. */
+const MOVE_ICON_OVER_SIGN = 0.01
+
 function moveSignIcon(scene: Phaser.Scene, sign: Phaser.GameObjects.Image) {
   // Centre the existing move glyph on the timber face, covering the expansion mark.
-  return addIcon(scene, sign.x, sign.y - atDensity(12), ACTION_ICONS.move)
-    .setDisplaySize(atDensity(9), atDensity(9))
-    .setDepth(sign.depth + 0.01)
+  const icon = addIcon(scene, sign.x, sign.y - atDensity(12), ACTION_ICONS.move).setDisplaySize(
+    atDensity(9),
+    atDensity(9),
+  )
+  keepOver(sign, icon, MOVE_ICON_OVER_SIGN)
+  return icon
 }
 
 /**
@@ -202,7 +210,8 @@ export class GardenFence {
     }
     shown.piece = piece
     const foot = tileToWorld(piece.u, piece.v, vec2())
-    shown.image.setVisible(true).setPosition(foot.x, foot.y).setScale(1).setAngle(0).setDepth(depthOfPiece(mapPiece))
+    shown.image.setVisible(true).setPosition(foot.x, foot.y).setScale(1).setAngle(0)
+    standPiece(shown.image, mapPiece)
     const atlas = this.scene.textures.get(PIECES_ATLAS_KEY)
     this.shadows.replace(shown.shadowId, shadowStampOf(atlas, piece.frame, mapPiece, foot.x, foot.y))
     return shown

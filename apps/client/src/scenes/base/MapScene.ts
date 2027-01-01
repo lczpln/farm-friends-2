@@ -1018,7 +1018,7 @@ export abstract class MapScene extends Phaser.Scene {
     this.pins.update(this.time.now, this.hidesPins)
     if (!this.isCarried && !this.isAboard && !this.horses?.movesFarmer)
       this.reporter.report(player.position, player.facing, player.isMoving)
-    this.occlusion.update(deltaMs, player.sprite.x, player.sprite.y)
+    this.occlusion.update(deltaMs, player.sprite)
     this.farmerGhost.update(!this.isAboard && this.occlusion.hidingFarmer)
     this.drawOthers()
     this.horses?.update(deltaMs)

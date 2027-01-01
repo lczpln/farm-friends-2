@@ -12,6 +12,7 @@ import {
   OCCLUSION_SHOW_AFTER_MS,
   REVEALING_ALPHA,
 } from '../constants/render'
+import type { Stand } from '../horses/Saddle'
 import { sortYOfDepth } from './depth'
 import type { OcclusionCutout } from './OcclusionCutout'
 import { pieceNameOf } from './pieceName'
@@ -24,9 +25,9 @@ export interface Box {
   height: number
 }
 
-/** Whether a piece (its picture's box and foot y) hides a farmer whose body is `body` and foot is at `footY`. */
-export function hidesFarmer(piece: Box, pieceFootY: number, body: Box, footY: number): boolean {
-  return pieceFootY > footY && boxesOverlap(piece, body)
+/** Whether a piece (its picture's box and depth) hides a farmer whose body is `body` and who draws at `farmerDepth`. */
+export function hidesFarmer(piece: Box, pieceDepth: number, body: Box, farmerDepth: number): boolean {
+  return pieceDepth > farmerDepth && boxesOverlap(piece, body)
 }
 
 function boxesOverlap(a: Box, b: Box): boolean {
@@ -87,8 +88,8 @@ export class OcclusionFade {
   private readonly occluders: Occluder[]
   private readonly body: Box = { x: 0, y: 0, width: FARMER_BODY_WIDTH_PX, height: FARMER_BODY_HEIGHT_PX }
 
-  /** The farmer's foot, as last seen (world px). */
-  private readonly foot = { x: Number.NaN, y: Number.NaN }
+  /** The farmer, as last seen. */
+  private readonly foot: Stand = { x: Number.NaN, y: Number.NaN, depth: Number.NaN }
   /** A piece changed since the farmer was last looked for behind them. */
   private isStale = false
   /** Grows with every piece that comes, goes, moves or shows another picture. */
@@ -203,11 +204,12 @@ export class OcclusionFade {
     return this.occluders.some((occluder) => occluder.hiding && !this.cutout?.fits(occluder.image))
   }
 
-  /** Fades the pieces in front of a farmer whose foot is at (footX, footY), world px; the others back in. */
-  update(deltaMs: number, footX: number, footY: number): void {
+  /** Fades the pieces in front of the farmer; the others back in. */
+  update(deltaMs: number, farmer: Stand): void {
     this.followFalling()
-    if (this.isStale || footX !== this.foot.x || footY !== this.foot.y) this.findHiders(footX, footY)
-    this.cutout?.follow(footX, footY)
+    const { x, y, depth } = this.foot
+    if (this.isStale || farmer.x !== x || farmer.y !== y || farmer.depth !== depth) this.findHiders(farmer)
+    this.cutout?.follow(farmer.x, farmer.y)
     for (const occluder of this.occluders) {
       settleHiding(occluder, deltaMs)
       if (this.cutout?.fits(occluder.image)) {
@@ -239,12 +241,11 @@ export class OcclusionFade {
     this.occluders.splice(this.occluders.indexOf(occluder), 1)
   }
 
-  private findHiders(footX: number, footY: number): void {
+  private findHiders({ x, y, depth }: Stand): void {
     this.isStale = false
-    this.foot.x = footX
-    this.foot.y = footY
-    this.body.x = footX - FARMER_BODY_WIDTH_PX / 2
-    this.body.y = footY - FARMER_BODY_HEIGHT_PX
+    Object.assign(this.foot, { x, y, depth })
+    this.body.x = x - FARMER_BODY_WIDTH_PX / 2
+    this.body.y = y - FARMER_BODY_HEIGHT_PX
     for (const occluder of this.occluders) {
       occluder.covering = this.coversFarmer(occluder)
       // Once it has gone by, a falling tree lands on whoever it lands on.
@@ -254,9 +255,9 @@ export class OcclusionFade {
 
   /** Whether a piece hides the farmer where they were last seen. */
   private coversFarmer({ image, box }: Occluder): boolean {
-    const { x, y } = this.foot
+    const { x, y, depth } = this.foot
     return (
-      hidesFarmer(box, sortYOfDepth(image.depth), this.body, y) &&
+      hidesFarmer(box, image.depth, this.body, depth) &&
       BODY_PROBES.some((share) => this.coversPoint(image, x, y - share * FARMER_BODY_HEIGHT_PX))
     )
   }

@@ -24,9 +24,13 @@ import type { BubbleCaption } from '../interaction/Interactable'
 import type { ScreenPoint } from '../ui/kit/FlyingIcons'
 import type { TagNote } from '../ui/kit/TagNote'
 import type { GroundShadows } from '../world/GroundShadows'
+import { keepOver } from '../world/hangOnPiece'
 import { shadowStampOf } from '../world/PieceLayer'
 import { pieceNameOf } from '../world/pieceName'
 import { repairCardOf, type RepairReader } from './repairCard'
+
+/** A scaffold draws this far over what is being mended. */
+const SCAFFOLD_OVER_PIECE = 0.1
 
 /** What the repair pieces need from the farm scene. */
 export interface RepairPiecesParts {
@@ -190,14 +194,11 @@ export class RepairPieces {
       }
       if (active?.repair === repair && ('garden' in active && active.garden === 'second') === second) {
         level = active.level - 1
-        this.scaffold = image.scene.add
-          .image(image.x, image.y, PIECES_ATLAS_KEY, repairScaffold(active))
-          .setDepth(image.depth + 0.1)
+        this.scaffold = this.raiseScaffold(image, repairScaffold(active))
       }
       if (repair === 'estufa' && expanding && !active) {
-        const scaffold = image.scene.add.image(image.x, image.y, PIECES_ATLAS_KEY, 'andaime_3x3')
+        const scaffold = this.raiseScaffold(image, 'andaime_3x3')
         this.scaffold = scaffold
-          .setDepth(image.depth + 0.1)
           .setScale(0.7)
           .setAlpha(0.55)
           .setCrop(0, 0, scaffold.width, Math.floor(scaffold.height / 3))
@@ -207,5 +208,11 @@ export class RepairPieces {
     const blockers = JSON.stringify([levels, secondLevel, hasWeatherStationSite({ levels, working })])
     if (!first && this.previousLevels !== blockers) this.parts.reblock()
     this.previousLevels = blockers
+  }
+
+  private raiseScaffold(image: Phaser.GameObjects.Image, frame: string): Phaser.GameObjects.Image {
+    const scaffold = image.scene.add.image(image.x, image.y, PIECES_ATLAS_KEY, frame)
+    keepOver(image, scaffold, SCAFFOLD_OVER_PIECE)
+    return scaffold
   }
 }
