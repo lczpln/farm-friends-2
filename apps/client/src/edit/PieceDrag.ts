@@ -5,6 +5,7 @@ import { SOUND } from '../constants/audio'
 import { MOVE } from '../constants/edit'
 import { TAP_MAX_TRAVEL_ART_PX } from '../constants/input'
 import type { CameraPan } from '../input/CameraPan'
+import { dragSteps } from './dragSteps'
 
 /** What a finger drags over the ground now. */
 export interface DraggedPiece {
@@ -39,6 +40,8 @@ interface Drag {
   start: Vec2
   scroll: Vec2
   moved: boolean
+  /** How many steps of it the piece has followed so far, along u and v. */
+  steps: Vec2
   /** How long the finger has been over this place, until it counts as resting there (ms). */
   restingMs?: number
 }
@@ -79,7 +82,7 @@ export class PieceDrag {
     const held = this.p.held()
     if (!held) return
     const { scrollX, scrollY } = this.p.scene.cameras.main
-    this.drag = { pointer, start: held.position, scroll: vec2(scrollX, scrollY), moved: false }
+    this.drag = { pointer, start: held.position, scroll: vec2(scrollX, scrollY), moved: false, steps: vec2() }
   }
 
   private up(pointer: Phaser.Input.Pointer): void {
@@ -115,8 +118,9 @@ export class PieceDrag {
     )
     // The saved pivot can fall exactly between two valid anchors. Quantise travel first so
     // a subpixel of screen rounding cannot move the item a row on a horizontal drag.
-    const inSteps = (tiles: number) => Math.round(tiles / held.step) * held.step
-    const position = held.snap(vec2(start.x + inSteps(delta.x), start.y + inSteps(delta.y)))
+    const { step } = held
+    drag.steps = vec2(dragSteps(delta.x, step, drag.steps.x), dragSteps(delta.y, step, drag.steps.y))
+    const position = held.snap(vec2(start.x + drag.steps.x * step, start.y + drag.steps.y * step))
     if (same(position, held.position)) return
     held.moved(position)
     drag.restingMs = 0

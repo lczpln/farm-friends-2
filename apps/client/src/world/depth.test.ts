@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { FARM_MAP_FILES, gatePieces, loadTiledMap, tileToWorld, vec2, type MapPiece, type TiledMap } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { DEPTH } from '../constants/depth'
-import { depthOfFoot, depthOfPiece, pieceSortY, sortYOfDepth } from './depth'
+import { FARMER_BODY_HEIGHT_PX } from '../constants/render'
+import { crossesBody, depthOfFoot, depthOfPiece, pieceSortY, sortYOfDepth } from './depth'
 
 const MAPS_DIR = new URL('../../../../maps/', import.meta.url)
 
@@ -51,6 +52,17 @@ describe('piece depth', () => {
     // The Morro crosses its stream on a whole bridge of its own, not on the half that leaves the farm (#275).
     expect(bridges.find(({ file }) => file === 'morro.tmj')?.piece.piece).toBe('ponte_inteira')
     for (const { piece } of bridges) expect(depthOfPiece(piece)).toBe(DEPTH.flatPieces)
+  })
+
+  it('tells a mark on the ground that would be painted over somebody from one beside, before or behind them', () => {
+    const foot = vec2(100, 100)
+    const mark = { width: 64, height: 32 }
+    expect(crossesBody({ left: 68, top: 84, ...mark }, foot)).toBe(true)
+    // Behind them, but their body stands over it.
+    expect(crossesBody({ left: 68, top: 60, ...mark }, foot)).toBe(true)
+    expect(crossesBody({ left: 120, top: 84, ...mark }, foot)).toBe(false)
+    expect(crossesBody({ left: 68, top: 100, ...mark }, foot)).toBe(false)
+    expect(crossesBody({ left: 68, top: 100 - FARMER_BODY_HEIGHT_PX - 32, ...mark }, foot)).toBe(false)
   })
 
   it('reads back the sort y from a depth', () => {

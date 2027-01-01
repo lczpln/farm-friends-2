@@ -2,6 +2,8 @@ import {
   isTiedToGate,
   TILE_HALF_HEIGHT,
   TILE_HALF_WIDTH,
+  TILE_HEIGHT,
+  TILE_WIDTH,
   tileToWorld,
   vec2,
   type MapPiece,
@@ -49,15 +51,34 @@ export function depthOfPiece(piece: MapPiece): number {
   return depthOfFoot(pieceSortY(piece))
 }
 
+/** A box on the ground (world px). */
+export interface GroundBox {
+  left: number
+  top: number
+  width: number
+  height: number
+}
+
+/** Whether something lying on the ground would be painted over somebody whose foot is at a point (world px). */
+export function crossesBody({ left, top, width, height }: GroundBox, foot: Vec2): boolean {
+  const isBeside = left >= foot.x + FARMER_BODY_WIDTH_PX / 2 || left + width <= foot.x - FARMER_BODY_WIDTH_PX / 2
+  const isUnderFeet = top >= foot.y
+  const isOverHead = top + height <= foot.y - FARMER_BODY_HEIGHT_PX
+  return !isBeside && !isUnderFeet && !isOverHead
+}
+
 /**
  * The depth of a mark on a cell that draws over the crowns (`raised`): on the ground while it would cross the farmer,
  * whose foot is at `foot` (critic: it washed out his face as he came to plant). In world px.
  */
 export function depthOfRaisedMark(cellMiddle: Vec2, foot: Vec2, raised: number): number {
-  const isBeside = Math.abs(cellMiddle.x - foot.x) >= TILE_HALF_WIDTH + FARMER_BODY_WIDTH_PX / 2
-  const isUnderFeet = cellMiddle.y - TILE_HALF_HEIGHT >= foot.y
-  const isOverHead = cellMiddle.y + TILE_HALF_HEIGHT <= foot.y - FARMER_BODY_HEIGHT_PX
-  return isBeside || isUnderFeet || isOverHead ? raised : DEPTH.groundMarkers
+  const cell = {
+    left: cellMiddle.x - TILE_HALF_WIDTH,
+    top: cellMiddle.y - TILE_HALF_HEIGHT,
+    width: TILE_WIDTH,
+    height: TILE_HEIGHT,
+  }
+  return crossesBody(cell, foot) ? DEPTH.groundMarkers : raised
 }
 
 /** Once a frame: a raised mark goes under the farmer as he comes to it, and back up as he leaves. */

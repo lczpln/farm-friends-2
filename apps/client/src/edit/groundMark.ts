@@ -2,15 +2,8 @@ import { PLACE_STEP_TILES, TILE_HEIGHT, TILE_WIDTH } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { MARK_PIXEL } from '../work/diamondMask'
 import { paintMarkTexture, type DiamondLook } from '../work/workMarkTextures'
+import type { GroundBox } from '../world/depth'
 import type { GroundCell } from './moveCells'
-
-/** A mark's size in world px, and where its top left corner lies. */
-export interface GroundMarkBox {
-  left: number
-  top: number
-  width: number
-  height: number
-}
 
 /** Rows of the mark's edge (its horizontal px are twice as many: 2:1 stairs). */
 export interface GroundMarkEdge {
@@ -32,7 +25,7 @@ const CELL_HEIGHT = TILE_HEIGHT * PLACE_STEP_TILES
 const CELL_KEY_STRIDE = 4096
 const cellKey = (column: number, row: number): number => column * CELL_KEY_STRIDE + row
 
-export function markBox(cells: readonly GroundCell[]): GroundMarkBox {
+export function markBox(cells: readonly GroundCell[]): GroundBox {
   let left = Infinity
   let right = -Infinity
   let top = Infinity
@@ -49,7 +42,7 @@ export function markBox(cells: readonly GroundCell[]): GroundMarkBox {
 }
 
 /** The cells as one shape with one edge round it, as a MarkPixel for each px of its box, row by row. */
-export function groundMask(cells: readonly GroundCell[], box: GroundMarkBox, edge: GroundMarkEdge): Uint8Array {
+export function groundMask(cells: readonly GroundCell[], box: GroundBox, edge: GroundMarkEdge): Uint8Array {
   const { left, top, width, height } = box
   const taken = new Set(cells.map(({ column, row }) => cellKey(column, row)))
   const covered = new Uint8Array(width * height)
@@ -79,7 +72,7 @@ export function groundMask(cells: readonly GroundCell[], box: GroundMarkBox, edg
 export function groundMarkTexture(
   scene: Phaser.Scene,
   cells: readonly GroundCell[],
-  box: GroundMarkBox,
+  box: GroundBox,
   look: GroundMarkLook,
   edge: GroundMarkEdge,
 ): string {

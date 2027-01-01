@@ -78,11 +78,11 @@ export class PlaceWork implements MapChoice {
   /** Scripted checks: where it is held and where its buttons are on the screen. */
   get preview() {
     if (this.phase === 'landing') return undefined
-    return { position: this.spot.piece.position, refusal: this.spot.refusal, ...this.view.buttons }
+    return { position: this.spot.piece.position, refusal: this.spot.refusal, ...this.view.buttons.points }
   }
 
   update(deltaMs: number): void {
-    this.view.update()
+    this.view.update(deltaMs)
     this.drag.update(deltaMs)
   }
 
@@ -90,7 +90,7 @@ export class PlaceWork implements MapChoice {
   refuse(reason: PlacementRefusal): void {
     const { audio, toast } = this.p.stage
     this.phase = 'drag'
-    this.view.showButtons(true)
+    this.view.buttons.setShown(true)
     this.view.refuse()
     audio.play(SOUND.denied)
     toast.show(MOVE_REASON[reason])
@@ -154,7 +154,7 @@ export class PlaceWork implements MapChoice {
   }
 
   private tapped(pointer: Phaser.Input.Pointer): void {
-    const button = this.view.pressed(pointer)
+    const button = this.view.buttons.pressed(pointer)
     const { piece, refusal } = this.spot
     if (button === 'cancel') {
       this.phase = 'landing'
@@ -164,7 +164,8 @@ export class PlaceWork implements MapChoice {
       if (refusal) this.refuse(refusal)
       else if (this.p.confirm(vec2(piece.position.x, piece.position.y))) {
         this.phase = 'waiting'
-        this.view.showButtons(false)
+        // Gone until the answer: the press is seen at once, however slow the server.
+        this.view.buttons.setShown(false)
       }
     }
   }

@@ -1,31 +1,23 @@
 import { tileToWorld, vec2, type MapPiece, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
-import { groundMarkTexture, markBox, type GroundMarkLook } from './groundMark'
+import type { ScreenBox } from './buttonsAt'
+import { MoveButtons } from './MoveButtons'
+import { MoveMarks } from './MoveMarks'
 import { moveCells } from './moveCells'
 import { PIECES_ATLAS_KEY, SHADOW_FRAME_SUFFIX } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
-import { MOVE, MOVE_MARK } from '../constants/edit'
-import { ICONS_KEY } from '../constants/entry'
-import { HUD_SCENE } from '../constants/entryArt'
-import { HUD_ICON } from '../constants/hud'
-import { WORK_MARK_SHAPE } from '../constants/interaction'
+import { MOVE } from '../constants/edit'
+import { ROOM_LAYER } from '../constants/interiors'
 import { SHADOW_ALPHA } from '../constants/shadow'
 import { UI_DEPTH } from '../constants/ui'
-import { iconFrame } from '../ui/icons'
+import { ROOM_DEPTH } from '../farm/interior/InteriorParts'
+import type { GroundBox } from '../world/depth'
 import type { GroundShadows } from '../world/GroundShadows'
 import { shadowStampOf } from '../world/PieceLayer'
 import { pieceArtFrame } from '../world/pieceName'
 import { standPiece } from '../world/StandingPieces'
 
-function button(scene: Phaser.Scene, texture: string, icon: string) {
-  const disc = scene.add.image(0, 0, texture)
-  const glyph = scene.add.image(0, 0, ICONS_KEY, iconFrame(scene, icon))
-  return scene.add
-    .container(0, 0, [disc, glyph])
-    .setSize(disc.width, disc.height)
-    .setDepth(UI_DEPTH + 1)
-    .setScrollFactor(0)
-}
+const nobody = (): Vec2[] => []
 
 export function stand(image: Phaser.GameObjects.Image, piece: MapPiece, shadows: GroundShadows) {
   const foot = tileToWorld(piece.position.x, piece.position.y, vec2())
@@ -35,16 +27,22 @@ export function stand(image: Phaser.GameObjects.Image, piece: MapPiece, shadows:
   shadows.replace(piece.id, shadowStampOf(image.texture, image.frame.name, piece, foot.x, foot.y))
 }
 
+const boxOf = ({ left, top, width, height }: GroundBox, onScreen: (at: Vec2) => Vec2): ScreenBox => {
+  const from = onScreen(vec2(left, top))
+  const to = onScreen(vec2(left + width, top + height))
+  return { left: from.x, top: from.y, right: to.x, bottom: to.y }
+}
+
+/** A garden in hand is many pictures in one. */
+const picturesOf = (image: Phaser.GameObjects.Image | Phaser.GameObjects.Container) =>
+  'list' in image ? (image.list as Phaser.GameObjects.Image[]) : [image]
+
 /** Only the temporary drawing moves. The farmer still sees the original obstacles until the server accepts. */
 export class MoveView {
-  private readonly original: Phaser.GameObjects.Image
-  private readonly mark: Phaser.GameObjects.Image
-  private readonly tintPulse = { alpha: MOVE.faint }
+  readonly buttons: MoveButtons
+  private readonly marks: MoveMarks
   private readonly shadow: Phaser.GameObjects.Image | undefined
   private readonly shield: Phaser.GameObjects.Zone
-  private readonly ok: Phaser.GameObjects.Container
-  private readonly cancel: Phaser.GameObjects.Container
-  private readonly pulse: Phaser.Tweens.Tween
   private readonly foot: Vec2
   private readonly offset: Vec2
   private readonly rest: Vec2
@@ -52,9 +50,6 @@ export class MoveView {
   private readonly shake = { x: 0 }
   /** In a building: over its room, with no sun to cast a shadow. */
   private readonly isIndoors: boolean
-  private readonly attachment?: MapPiece
-  /** What the marks on the ground are of. */
-  private readonly built: MapPiece
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -68,6 +63,7 @@ export class MoveView {
       isIndoors = false,
       attachment,
       built = piece,
+      people = nobody,
     }: {
       uncover?: boolean
       fresh?: boolean
@@ -76,25 +72,23 @@ export class MoveView {
       attachment?: MapPiece
       /** The piece with the ground it covers as built, where that is not its own footprint (stationAsBuilt). */
       built?: MapPiece
+      /** Who stands about (tiles): the marks go under them. */
+      people?: () => Iterable<Vec2>
     } = {},
   ) {
     this.isIndoors = isIndoors
-    this.attachment = attachment
-    this.built = built
     const depth = construction ? DEPTH.farmerGhost - 3 : DEPTH.bubbles
     this.rest = this.project(piece.position.x, piece.position.y)
     this.foot = { ...this.rest }
-    this.original = this.addMark(isIndoors ? depth - 3 : DEPTH.groundMarkers).setVisible(!fresh)
-    this.markGround(this.original, piece.position, MOVE_MARK.old)
-    this.mark = this.addMark(depth - 2)
-    this.pulse = scene.tweens.add({
-      targets: this.tintPulse,
-      alpha: MOVE.bright,
-      duration: MOVE.pulseMs / 2,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-      onUpdate: () => this.mark.setAlpha(this.tintPulse.alpha),
+    this.marks = new MoveMarks({
+      scene,
+      cellsAt: (position) => moveCells(built, position, attachment),
+      from: fresh ? undefined : piece.position,
+      people,
+      depths: {
+        raised: depth - 1,
+        ground: isIndoors ? ROOM_DEPTH + ROOM_LAYER.walkTarget : DEPTH.groundMarkers,
+      },
     })
     this.offset = vec2()
     this.shield = scene.add
@@ -103,15 +97,14 @@ export class MoveView {
       .setScrollFactor(0)
       .setDepth(UI_DEPTH + 100)
       .setInteractive()
-    this.ok = button(scene, HUD_SCENE.doneButton, HUD_ICON.done)
-    this.cancel = button(scene, HUD_SCENE.closeButton, 'fechar')
+    this.buttons = new MoveButtons(scene)
     const stamp =
       !isIndoors && 'texture' in image && shadowStampOf(image.texture, image.frame.name, piece, image.x, image.y)
     if (stamp) {
       shadows.replace(piece.id, null)
       this.shadow = scene.add
         .image(image.x, image.y, PIECES_ATLAS_KEY, stamp.frame)
-        .setDepth(depth - 1)
+        .setDepth(DEPTH.shadows)
         .setAlpha(SHADOW_ALPHA)
     }
     image.setDepth(depth)
@@ -123,42 +116,12 @@ export class MoveView {
     return tileToWorld(x, y, vec2())
   }
 
-  private addMark(depth: number) {
-    return this.scene.add.image(0, 0, MOVE_MARK.old.key).setOrigin(0).setDepth(depth)
-  }
-
-  /** Lays a mark over the ground the piece takes at a place (tiles); returns where that is (world px). */
-  private markGround(mark: Phaser.GameObjects.Image, position: Vec2, look: GroundMarkLook) {
-    const cells = moveCells(this.built, position, this.attachment)
-    const box = markBox(cells)
-    mark.setTexture(groundMarkTexture(this.scene, cells, box, look, WORK_MARK_SHAPE)).setPosition(box.left, box.top)
-    return box
-  }
-
   /** The ground point under the lifted piece (world px). */
   get ground(): Vec2 {
     return this.foot
   }
 
-  get buttons() {
-    return { ok: vec2(this.ok.x, this.ok.y), cancel: vec2(this.cancel.x, this.cancel.y) }
-  }
-
-  /** The button at a point of the screen. */
-  hit(x: number, y: number): 'ok' | 'cancel' | null {
-    const { ok, cancel } = this.buttons
-    const isOn = (at: Vec2) => Math.hypot(x - at.x, y - at.y) <= this.ok.width / 2
-    if (isOn(ok)) return 'ok'
-    return isOn(cancel) ? 'cancel' : null
-  }
-
-  /** The button a tap began and ended on. */
-  pressed({ x, y, downX, downY }: Phaser.Input.Pointer): 'ok' | 'cancel' | null {
-    const button = this.hit(x, y)
-    return button === this.hit(downX, downY) ? button : null
-  }
-
-  update() {
+  update(deltaMs = 0) {
     const { width, height, worldView, zoom } = this.scene.cameras.main
     if (this.shield.width !== width || this.shield.height !== height) {
       this.shield.setSize(width, height)
@@ -169,14 +132,13 @@ export class MoveView {
     this.shadow
       ?.setPosition(x, y)
       .setScale(1 - ((1 - MOVE.shadowScale) * Math.min(this.lift.y, MOVE.liftPx)) / MOVE.liftPx)
-    const r = this.ok.width / 2,
-      gap = MOVE.gapPx
-    const mid = Math.max(2 * r + gap, Math.min(width - 2 * r - gap, (x + this.offset.x - worldView.x) * zoom))
-    const row = Math.round(
-      Math.max(gap + r, Math.min(height - r - gap, (y + this.offset.y - worldView.y) * zoom + r + gap)),
+    this.marks.update(deltaMs)
+    const onScreen = (at: Vec2) => vec2((at.x - worldView.x) * zoom, (at.y - worldView.y) * zoom)
+    this.buttons.follow(
+      onScreen(vec2(x + this.offset.x, y + this.offset.y)),
+      this.marks.fromBox && boxOf(this.marks.fromBox, onScreen),
+      deltaMs,
     )
-    this.ok.setPosition(Math.round(mid + r + gap / 2), row)
-    this.cancel.setPosition(Math.round(mid - r - gap / 2), row)
   }
 
   /** Over the other side of the gate the piece is another drawing. */
@@ -191,16 +153,19 @@ export class MoveView {
     const pt = this.project(position.x, position.y)
     this.scene.tweens.killTweensOf(this.foot)
     this.scene.tweens.add({ targets: this.foot, ...pt, duration: ms, ease: 'Quad.easeOut' })
-    this.ok.setAlpha(valid ? 1 : MOVE.blockedAlpha)
-    const box = this.markGround(this.mark, position, valid ? MOVE_MARK.valid : MOVE_MARK.blocked)
+    this.buttons.allow(valid)
+    this.blush(!valid)
+    const box = this.marks.show(position, valid)
     this.offset.x = box.left + box.width / 2 - pt.x
     this.offset.y = box.top + box.height - pt.y
   }
 
-  /** Gone from the tap on until the answer: the press is seen at once, however slow the server. */
-  showButtons(areShown: boolean): void {
-    this.ok.setVisible(areShown)
-    this.cancel.setVisible(areShown)
+  /** Reddens the piece itself over a place that is refused. */
+  private blush(isRefused: boolean): void {
+    for (const picture of picturesOf(this.image)) {
+      if (isRefused) picture.setTint(MOVE.refusedTint)
+      else picture.clearTint()
+    }
   }
 
   refuse() {
@@ -235,10 +200,8 @@ export class MoveView {
         else this.image.destroy()
         this.shadow?.destroy()
         this.shield.destroy()
-        this.ok.destroy()
-        this.cancel.destroy()
-        this.mark.destroy()
-        this.original.destroy()
+        this.buttons.destroy()
+        this.marks.destroy()
         onDone()
       },
     })
@@ -246,9 +209,9 @@ export class MoveView {
 
   settle(returning: boolean, onLand: () => void, onDone: () => void) {
     const { tweens } = this.scene
-    this.showButtons(false)
-    this.pulse.stop()
-    this.mark.setVisible(false)
+    this.buttons.setShown(false)
+    this.marks.end()
+    this.blush(false)
     tweens.killTweensOf(this.shake)
     this.shake.x = 0
     tweens.killTweensOf(this.lift)

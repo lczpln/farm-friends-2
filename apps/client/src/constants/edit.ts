@@ -11,11 +11,19 @@ export const MOVE = {
   tickMs: 80,
   edgePx: atDensity(24),
   tilesPerSecond: 6,
+  /** A finger goes this share of a step past the middle between two before the piece follows. */
+  holdSteps: 0.2,
   pulseMs: 800,
-  faint: 0.55,
-  bright: 0.8,
+  faint: 0.8,
+  bright: 1,
+  /** How long the mark takes to go under somebody, and back over what stands there. */
+  underPeopleMs: 120,
   gapPx: atDensity(4),
+  /** How fast the buttons slide clear of the place the piece came from. */
+  asidePxPerMs: 0.5,
   blockedAlpha: 0.55,
+  /** The blush on what is in hand where it may not stand: it is often bigger than its mark (critic). */
+  refusedTint: 0xff9c8c,
   shakePx: 2,
   swings: 3,
   shakeMs: 240,
@@ -27,17 +35,20 @@ export const MOVE = {
 } as const
 
 const MARK_CONTOUR = 0x30140f
-/** The marks on the ground under what is in hand: the ground it takes there, free or not, and where it came from. */
+/**
+ * The marks on the ground under what is in hand: the ground it takes there, free or not, and where it came from. Free is
+ * told from refused by its brightness too, never by the colour alone, and both stand out from grass and earth (critic).
+ */
 export const MOVE_MARK = {
   valid: {
     key: 'move-valid',
-    colours: { contour: MARK_CONTOUR, line: 0x8a9a48, fill: 0x4a7560 },
-    alpha: { contour: 1, line: 1, fill: 1 },
+    colours: { contour: MARK_CONTOUR, line: 0xf6f3c8, fill: 0x8ad0a8 },
+    alpha: { contour: 1, line: 1, fill: 0.7 },
   },
   blocked: {
     key: 'move-blocked',
-    colours: { contour: MARK_CONTOUR, line: 0xc0473a, fill: 0xb83c5c },
-    alpha: { contour: 1, line: 1, fill: 1 },
+    colours: { contour: MARK_CONTOUR, line: 0xff9c8c, fill: 0xd8281c },
+    alpha: { contour: 1, line: 1, fill: 0.85 },
   },
   old: {
     key: 'move-old',
