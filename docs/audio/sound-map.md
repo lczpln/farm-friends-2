@@ -116,6 +116,7 @@ The landing stays below harvest (`colher`, -10 dBFS). Reuse `ui_negado` for a re
 | `moedor` | Grinding corn or grass into feed (#204), two turns per grind, −12 dBFS | v1 |
 | `ordenhar_1..2` | Milk hitting the bucket on each `jato` (#238), −17 dBFS | v1 |
 | `prensa` | Cheese press at start and when cheese is ready (#246), −12 dBFS | v1 |
+| `maioneseira` | Mayonnaise machine as the egg goes in and when the mayonnaise is ready (#955), −12 dBFS | v1 |
 | `ovo_pegar`, `mel_colher`, `tosquiar` | Animal produce, including eggs from the coop's nests (#204) | v1 (`ovo_pegar`), later |
 
 ## Clearing, mining, workshops (`audio/acoes.cx.js`)

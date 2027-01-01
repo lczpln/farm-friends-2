@@ -105,8 +105,9 @@ export const DEED_LOOK: Readonly<Record<DeedAction, DeedLook>> = {
   [THING_DEED.milk]: { swing: { cycle: CHARACTER_CYCLE.milk, durationMs: MILK_MS, impactMs: MILK_MS } },
   [THING_DEED.takeEgg]: { sound: 'ovo_pegar' },
   [THING_DEED.grind]: { sound: 'moedor' },
-  [THING_DEED.press]: { sound: 'prensa' },
-  [THING_DEED.takeCheese]: {},
+  /** Each machine has a sound of its own (`farm/OthersOnFarm`). */
+  [THING_DEED.fillMachine]: {},
+  [THING_DEED.emptyMachine]: {},
   [THING_DEED.sowNursery]: { sound: SOUND.toolStowed },
   [THING_DEED.takeSapling]: { sound: SOUND.toolTaken },
   [THING_DEED.millCorn]: { sound: SOUND.toolStowed },

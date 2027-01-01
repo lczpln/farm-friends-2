@@ -157,6 +157,7 @@ export const UNLOCK_ICON: Readonly<Record<BuildingUnlock, string>> = {
   [UNLOCK.vacas]: 'leite-vaca',
   [UNLOCK.cabras]: 'leite-cabra',
   [UNLOCK.receitaMoedor]: 'moedor',
+  [UNLOCK.receitaMaioneseira]: 'maioneseira',
   [UNLOCK.receitaPrensa]: 'prensa',
   [UNLOCK.galinheiro8]: 'desbloqueio-galinheiro',
   [UNLOCK.galinheiro12]: 'desbloqueio-galinheiro',

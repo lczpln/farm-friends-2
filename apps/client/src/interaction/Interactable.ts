@@ -50,7 +50,8 @@ export interface BubbleOption {
   action: ActionId
   /** Atelier icon id shown on the bubble. */
   iconId: string
-  milk?: { itemId: string; tier: number }
+  /** What goes into the machine, and its stars. */
+  input?: { itemId: string; tier: number }
   machine?: MachineId
   seedId?: string
   count?: number
@@ -103,7 +104,8 @@ export interface ChosenAction {
   pieceId?: number
   action: ActionId
   tile: Vec2
-  milk?: { itemId: string; tier: number }
+  /** What goes into the machine, and its stars. */
+  input?: { itemId: string; tier: number }
   /** The seed picked in the planting arc. */
   machine?: MachineId
   seedId?: string

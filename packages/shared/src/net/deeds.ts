@@ -44,9 +44,9 @@ export const THING_DEED = {
   takeEgg: 'takeEgg',
   /** Grain ground at the mill. */
   grind: 'grind',
-  /** Milk put in the cheese press. */
-  press: 'press',
-  takeCheese: 'takeCheese',
+  /** Something put in a machine of `PROCESSORS` (milk in the press), and what it made taken out. */
+  fillMachine: 'fillMachine',
+  emptyMachine: 'emptyMachine',
   /** Corn put in the monjolo. */
   sowNursery: 'sowNursery',
   takeSapling: 'takeSapling',

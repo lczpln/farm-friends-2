@@ -214,7 +214,7 @@ export const QUALITY = {
     fish: 'Peixes',
     dishes: 'Pratos',
     fruits: 'Frutas',
-    animalProducts: 'Ovo, leite e queijo',
+    animalProducts: 'Ovo, leite, queijo e maionese',
   },
   how: 'Como conseguir estrelas',
   care: (min: string): string =>
@@ -234,7 +234,8 @@ export const QUALITY = {
     fruits: (cap: number): string =>
       `A chance sobe com o seu nível acima do da árvore; fora da safra, chegam no máximo a ${cap} estrelas. Veja em `,
     fish: 'Depende de acertar os toques sem cair nas fintas e do seu nível. Veja em ',
-    animals: 'Alimentando os animais toda noite, as estrelas sobem aos poucos (o queijo herda as do leite). Veja em ',
+    animals:
+      'Alimentando os animais toda noite, as estrelas sobem aos poucos (o queijo fica com as do leite, e a maionese, com as do ovo). Veja em ',
     dishes: 'A qualidade acompanha o ingrediente com menos estrelas. Veja em ',
   },
 } as const
@@ -556,7 +557,7 @@ export const ANIMALS = {
   barnSizes: (sizes: string): string =>
     `O celeiro também é obra do Tio Cedinho e pode ser ampliado para caber ${sizes} animais, entre vacas e cabras.`,
   barnHead: ['Animal', 'Nível', 'Preço'],
-  productsTitle: 'Ovo, leite e queijo',
+  productsTitle: 'Ovo, leite, queijo e maionese',
   productsHead: ['Produto', SALE.label],
   name: { vaca: 'Vaca', cabra: 'Cabra' } as Record<string, string>,
   milkIcon: { vaca: 'leite', cabra: 'leite-de-cabra' } as Record<string, string>,
@@ -564,15 +565,17 @@ export const ANIMALS = {
     buckets === 1 ? 'Cada ordenha rende um balde de leite.' : `Cada ordenha rende ${buckets} baldes de leite.`,
   cheese: (factor: string): string =>
     `Na Prensa, o leite vira queijo com as mesmas estrelas e vale ${factor} o preço do leite.`,
+  mayonnaise: (factor: string): string =>
+    `Na Maioneseira, o ovo vira maionese com as mesmas estrelas e vale ${factor} o preço do ovo.`,
 } as const
 
 export const VILLAGE = {
   sellTitle: 'Vender',
-  sellSearch: 'vender enfeite decoração peixe ovo leite queijo prato lenha pedra minério barra',
+  sellSearch: 'vender enfeite decoração peixe ovo leite queijo maionese prato lenha pedra minério barra',
   sellCrate:
     'Caixote da fazenda: o Danilo passa à meia-noite e paga o valor cheio por tudo que estiver lá (se mudar de ideia antes, retire pela aba “No caixote”).',
   sellStall: (ratio: string): string =>
-    `Banca da Tia Lurdinha: paga na hora, mas ${ratio} do valor. Ela compra apenas itens da terra (lavouras, frutas, sementes de árvore, fubá, capim, pequi, pinhão e cogumelo). Lenha, minério, ovo e queijo vão no caixote ou na sua banca, e enfeites, só no caixote.`,
+    `Banca da Tia Lurdinha: paga na hora, mas ${ratio} do valor. Ela compra apenas itens da terra (lavouras, frutas, sementes de árvore, fubá, capim, pequi, pinhão e cogumelo). Lenha, minério, ovo, queijo e maionese vão no caixote ou na sua banca, e enfeites, só no caixote.`,
   sellFish: (ratio: string): string =>
     `Loja da Ana: ela compra os seus peixes na aba Vender. Também paga na hora, ${ratio} do valor. Se não tiver pressa, no caixote você recebe o valor cheio.`,
   sellOwnStall:

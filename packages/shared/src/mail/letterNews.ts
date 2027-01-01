@@ -68,6 +68,7 @@ const UNLOCK_NAMES: Readonly<Record<BuildingUnlock, string>> = {
   [UNLOCK.vacas]: 'vacas',
   [UNLOCK.cabras]: 'cabras',
   [UNLOCK.receitaMoedor]: 'a receita do moedor',
+  [UNLOCK.receitaMaioneseira]: 'a receita da maioneseira',
   [UNLOCK.receitaPrensa]: 'a receita da prensa',
   [UNLOCK.galinheiro8]: 'a ampliação do galinheiro para 8 galinhas',
   [UNLOCK.galinheiro12]: 'a ampliação do galinheiro para 12 galinhas',

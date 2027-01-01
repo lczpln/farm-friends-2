@@ -46,6 +46,7 @@ export function animalsSection(): HTMLElement {
       bullets([
         ANIMALS.streak(list(coop.streakSteps.slice(1))),
         ANIMALS.cheese(times(barn.cheeseFactor)),
+        ANIMALS.mayonnaise(times(barn.mayonnaiseFactor)),
         seeAlso(ANIMALS.cook, SECTION.cooking, GUIDE_SECTION.cozinha.title),
       ]),
       table(starHead(ANIMALS.productsHead, SALE.label), products, {

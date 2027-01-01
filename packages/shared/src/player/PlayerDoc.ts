@@ -31,7 +31,7 @@ import type { LetterKind, UnlockId } from '../mail/letters'
 import type { TheftScene } from '../village/theftLetters'
 import type { VillageNpcId } from '../village/villageNpcs'
 
-export const PLAYER_DOC_VERSION = 49
+export const PLAYER_DOC_VERSION = 50
 
 /** Epoch milliseconds. */
 export type EpochMs = number
@@ -331,10 +331,18 @@ export interface FenceRun {
   gate?: true
 }
 
+/** What a machine of `PROCESSORS` is at: the item that went in and its stars (version 50, #955). */
+export interface MachineBatch {
+  itemId: string
+  tier: Quality
+  startedAt: EpochMs
+  readyAt: EpochMs
+}
+
 /** A piece the map does not have, standing where the owner put it. */
 export interface PlacedPiece {
   /** Processing belongs to this placement, not the workbench that crafted the machine. */
-  press?: { milk: 'leite-vaca' | 'leite-cabra'; tier: Quality; startedAt: EpochMs; readyAt: EpochMs } | null
+  batch?: MachineBatch | null
   grind?: { readyAt: EpochMs } | null
   /** `PLACED_PIECE_FIRST_ID` and up: apart from Tiled ids and from things that grew (#147). */
   id: number

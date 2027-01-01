@@ -147,6 +147,12 @@ export const STOVE = {
       { inhame: 2, agriao: 1 },
     ),
     recipe(
+      'salada-de-maionese',
+      'Salada de maionese',
+      { level: 26, minutes: 20, energy: 20, price: 4_600, work: 4 },
+      { batata: 2, cenoura: 1, [COOP_ITEM_ID.maionese]: 1 },
+    ),
+    recipe(
       'peixe-com-manga',
       'Peixe com manga',
       { level: 29, minutes: 15, energy: 21, price: 2_100, work: 3 },

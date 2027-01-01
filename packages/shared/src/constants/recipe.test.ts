@@ -23,8 +23,8 @@ const BOOKS: readonly (readonly [string, readonly Recipe[]])[] = [
   ['stove', STOVE.recipes],
 ]
 const DISHES = BOOKS.flatMap(([, recipes]) => recipes)
-/** What a well-fed animal gives, always with all its stars. */
-const FROM_ANIMALS: readonly string[] = [COOP_ITEM_ID.ovo, ...Object.values(BARN_ITEM_ID)]
+/** What a well-fed animal gives and the machines make of it, always with all its stars. */
+const FROM_ANIMALS: readonly string[] = [COOP_ITEM_ID.ovo, COOP_ITEM_ID.maionese, ...Object.values(BARN_ITEM_ID)]
 /** The least a dish pays over its ingredients sold one by one (Lucas 2026-12-29), a little under 20 % as prices are rounded. */
 const COOK_PAYS = 1.18
 /** The biggest part of the energy bar a dish gives. */

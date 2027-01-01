@@ -796,6 +796,11 @@ it was drawn by the same artist as that house.
   gate). It is a picture: it blocks nothing and never refuses an order; what must not move meanwhile asks `isUnderWork`.
   Whatever Tio finishes (`farm/Builder`): the view leaves and the bubbles close, his last blow raises dust, the new thing shows
   behind it with the flash (`revealOf`), then the seal. He says one line at a time, over his own head (`speak`).
+- Machines that turn one thing into another (#955, Lucas 2027-01-01: one base): a line in shared `PROCESSORS` (`constants/processors.ts`: hours, what
+  goes in, what comes out) and its `PROCESSOR_LOOK` (client `constants/processors.ts`), with `commands/processing.ts` the one rule (`porNaMaquina`,
+  `pegarDaMaquina`, `PlacedPiece.batch`) and client `farm/Processors` the one show. One unit at a time, the stars of what went in, day and night, the
+  game closed too; what is ready waits, nobody can steal it, and only an empty one goes back to the Bolsa. The press and the mayonnaise machine are
+  there; a new one of the kind joins them, never a command of its own. (The monjolo, the nursery and the grinder work by other rules.)
 - Cooking (#263, #803, Lucas 2026-12-27 and 29; docs/design/cozinha.md, forno-a-lenha.md): the yard's oven and the kitchen's stove follow
   one rule, shared `commands/cooking.ts`, with one shape of recipe (`constants/recipe.ts`, up to three ingredients). A dish burns one lenha
   (each recipe's own `lenha`, 1 unless its line says otherwise, Lucas 2026-12-29; 0 = the fire stays out, only the sashimi, kept cheap as

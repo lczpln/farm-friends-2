@@ -30,6 +30,16 @@ function player() {
 }
 describe.each([
   { machine: 'moedor' as const, nivel: 22, price: 8000, hours: 2, wood: 20, stone: 10, bar: 'barra-cobre', bars: 2 },
+  {
+    machine: 'maioneseira' as const,
+    nivel: 26,
+    price: 20000,
+    hours: 4,
+    wood: 30,
+    stone: 15,
+    bar: 'barra-cobre',
+    bars: 3,
+  },
   { machine: 'prensa' as const, nivel: 30, price: 30000, hours: 6, wood: 40, stone: 20, bar: 'barra-prata', bars: 4 },
 ])('$machine (#244)', ({ machine, nivel, price, hours, wood, stone, bar, bars }) => {
   it('sells a permanent recipe once at the daytime forge, enforcing level and price', () => {

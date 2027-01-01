@@ -20,6 +20,7 @@ import {
   tube,
   speck,
 } from './icon-kit'
+import { vessel } from './louca'
 import type { Canvas } from './painter'
 
 /** A faceted rock: a polygon lit per facet (each facet's tone from its own normal), with a contact line. */
@@ -554,6 +555,100 @@ function queijoMinas(): Canvas {
   return c
 }
 
+/** The jar the mayonnaise machine fills (#955): its red lid and an egg on the label. */
+function maionese(): Canvas {
+  const c = canvas()
+  const [cx, rx] = [16, 10]
+  for (let y = 8; y <= 29; y++)
+    for (let x = cx - rx; x < cx + rx; x++) {
+      const u = (x + 0.5 - cx) / rx
+      const bottom = 27 + 2.4 * Math.sqrt(1 - u * u)
+      const shoulder = y < 11 ? (11 - y) * 0.1 : 0
+      if (y > bottom || Math.abs(u) > 1 - shoulder) continue
+      const glass = y > bottom - 1.4
+      if (glass) put(c, x, y, 'agua-brilho', u < 0 ? 2 : 0)
+      else put(c, x, y, u < 0.85 ? 'milho' : 'palha', u < -0.55 ? 3 : u < 0.5 ? 2 : 1)
+    }
+  line([8, 13], [8, 23], (x, y) => put(c, x, y, 'algodao', y === 20 ? 1 : 3))
+  for (let y = 14; y < 25; y++)
+    for (let x = 11; x < 22; x++) put(c, x, y, 'algodao', y === 24 || x === 21 ? 0 : y === 14 || x === 11 ? 1 : 3)
+  ball(c, 16.4, 19.5, 3.4, 4.2, 'milho', { base: 0, range: 1 })
+  for (let y = 2; y <= 9; y++)
+    for (let x = cx - rx; x < cx + rx; x++) {
+      const u = (x + 0.5 - cx) / rx
+      const top = ((y + 0.5 - 4.5) / 2.5) ** 2 + u * u <= 1
+      const curve = 2.5 * Math.sqrt(1 - u * u)
+      if (top) put(c, x, y, 'fruta', u < 0.2 ? 2 : 1)
+      else if (y > 4 && y < 7 + curve) put(c, x, y, 'fruta', toneOf([u, 0, 0.8], x, y, { base: -1, range: 2 }))
+    }
+  return c
+}
+
+/** The mayonnaise machine (#955), drawn for its size from the scene's camera: table, big bowl, whisk and crank. */
+function maioneseira(): Canvas {
+  const c = canvas()
+  const [cx, top, half] = [15, 20.5, 13]
+  for (const [x, y, tone] of [
+    [3, 22, 1],
+    [23, 22, -1],
+    [13, 25, 0],
+  ] as const)
+    for (let k = 0; k < 4; k++)
+      for (let j = 0; j < 5; j++) put(c, x + k, y + j, 'madeira-escura', k < 2 ? tone : tone - 1)
+  // the table's top, a diamond, and its two edges
+  for (let x = cx - half; x < cx + half; x++) {
+    const reach = (half - Math.abs(x + 0.5 - cx)) / 2
+    for (let y = Math.ceil(top - reach - 0.5); y + 0.5 <= top + reach + 2; y++)
+      put(c, x, y, 'madeira', y + 0.5 > top + reach ? (x < cx ? 0 : -2) : x < cx ? 2 : 1)
+  }
+  // the stand at the back and the arm that comes over the bowl from it
+  for (let y = 6; y < 19; y++) for (let x = 20; x < 23; x++) put(c, x, y, 'ferro', x === 20 ? 0 : -2)
+  for (let k = 0; k < 14; k++) {
+    const [x, y] = [23 - k, 1 + (k >> 1)]
+    for (let j = 0; j < 6; j++) put(c, x, y + j, 'madeira', j < 2 ? 3 : j < 5 ? 0 : -1)
+  }
+  line([21, 7], [26, 10], (x, y) => {
+    put(c, x, y, 'ferro', 3)
+    put(c, x, y + 1, 'ferro', 0)
+  })
+  ball(c, 20, 7, 2.6, 2.6, 'ferro', { base: 2, range: 1 })
+  ball(c, 27, 10.5, 2.4, 2.4, 'fruta', { base: 0, range: 2 })
+  const [bx, by, rx, ry] = [12, 15.5, 9.5, 4.2]
+  vessel(c, {
+    at: [bx, by],
+    rx,
+    ry,
+    depth: 8.5,
+    family: 'algodao',
+    base: 0,
+    fill: (x, y, u) => put(c, x, y, 'milho', u > 0.6 ? 1 : 2),
+  })
+  // its blue rim, whole all the way round
+  for (let y = 10; y <= 20; y++)
+    for (let x = 1; x <= 23; x++) {
+      const [u, v] = [x + 0.5 - bx, y + 0.5 - by]
+      if ((u / rx) ** 2 + (v / ry) ** 2 <= 1 && (u / (rx - 1.3)) ** 2 + (v / (ry - 1.1)) ** 2 > 1)
+        put(c, x, y, 'agua', u < -5 || v < 0 ? 1 : 0)
+    }
+  // the whisk: its rod down from the arm, the wires gathered at it
+  for (let y = 9; y < 13; y++) for (const x of [11, 12]) put(c, x, y, 'ferro', x === 11 ? 1 : -1)
+  for (const [y, wide] of [
+    [13, 1],
+    [14, 2],
+    [15, 3],
+    [16, 3],
+    [17, 2],
+  ] as const)
+    for (const [x, tone] of [
+      [11 - wide, 0],
+      [11, -1],
+      [12, -2],
+      [12 + wide, -1],
+    ] as const)
+      put(c, x, y, 'ferro', tone)
+  return c
+}
+
 function rapadura(): Canvas {
   const c = canvas()
   box(c, 4, 13, 19, 13, 6, 'madeira', {
@@ -949,6 +1044,8 @@ export const ICONS: readonly Icon[] = [
   ['farinha', 'Farinha', farinha],
   ['cafe-torrado', 'Café torrado', cafeTorrado],
   ['rapadura', 'Rapadura', rapadura],
+  ['maionese', 'Maionese', maionese],
+  ['maioneseira', 'Maioneseira', maioneseira],
   ['queijo-minas', 'Queijo minas', queijoMinas],
   ['doce-de-leite', 'Doce de leite', doceDeLeite],
   ['tabua', 'Tábua', tabua],

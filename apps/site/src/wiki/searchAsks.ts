@@ -449,9 +449,11 @@ const WILDS_AND_WORKS: readonly Asked[] = [
     'como consigo o moedor',
     'onde compro a receita da máquina',
     'como consigo a prensa',
+    'como consigo a maioneseira',
   ),
   answer('Na bancada da fazenda, escolha a máquina', 'como monto uma máquina', 'para que serve a bancada'),
   answer('O Moedor faz ração na hora', 'para que serve o moedor', 'como faço ração'),
+  answer('transforma um ovo em maionese', 'como faço maionese', 'para que serve a maioneseira'),
   answer('transforma um balde de leite em um queijo', 'como faço queijo', 'para que serve a prensa'),
 ]
 

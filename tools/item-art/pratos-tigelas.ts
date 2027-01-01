@@ -937,6 +937,64 @@ function cozidoDaFazenda(): Canvas {
   return c
 }
 
+/** A cube of boiled potato and a smaller one of carrot, seen from a corner, the dressing on top of them. */
+const POTATO: Stamp = {
+  rows: ['wwwwww.', 'wwwwwwd', 'yyyyydd', 'yyyyydd', 'yyyyydd', 'yyyyyd.'],
+  legend: { w: ['milho', 2], y: ['milho', 1], d: ['milho', 0] },
+}
+const CARROT_CUBE: Stamp = {
+  rows: ['.ll.', 'llll', 'oodd', 'oodd'],
+  legend: { l: ['laranja', 1], o: ['laranja', 0], d: ['laranja', -2] },
+}
+
+function saladaDeMaionese(): Canvas {
+  const c = canvas()
+  vessel(c, {
+    at: [16, 17],
+    rx: 14,
+    ry: 5,
+    depth: 11,
+    family: 'algodao',
+    base: 0,
+    band: { family: 'agua', from: 0.3, to: 0.46, tone: 1 },
+    foot: 6,
+    fill: (x, y) => put(c, x, y, 'milho', 1),
+  })
+  // the cream that holds it together, lit as one lump
+  heap(c, {
+    at: [16, 17],
+    rx: 11.6,
+    up: 11,
+    down: 3.4,
+    range: 1,
+    paint: (_x, _y, tone) => ['milho', tone > 0 ? 3 : tone < 0 ? 1 : 2],
+  })
+  const soft = ['palha', -1] as const
+  for (const [x, y] of [
+    [13, 7],
+    [6, 12],
+    [20, 12],
+  ] as const)
+    setOff(c, (layer) => stamp(layer, POTATO, x, y), soft)
+  for (const [x, y] of [
+    [9, 8],
+    [21, 8],
+    [15, 14],
+  ] as const)
+    setOff(c, (layer) => stamp(layer, CARROT_CUBE, x, y), soft)
+  for (const [x, y] of [
+    [14, 12],
+    [20, 17],
+    [12, 18],
+    [17, 5],
+    [25, 11],
+  ] as const) {
+    put(c, x, y, 'couve', 2)
+    put(c, x + 1, y, 'grama', 0)
+  }
+  return c
+}
+
 export const ICONS: readonly Icon[] = [
   ['refogado-da-horta', 'Refogado da horta', refogadoDaHorta],
   ['mingau-de-painco', 'Mingau de painço', mingauDePainco],
@@ -957,6 +1015,7 @@ export const ICONS: readonly Icon[] = [
   ['baiao-de-dois', 'Baião de dois', baiaoDeDois],
   ['granola-da-roca', 'Granola da roça', granola],
   ['arroz-doce', 'Arroz-doce', arrozDoce],
+  ['salada-de-maionese', 'Salada de maionese', saladaDeMaionese],
   ['mojica-de-peixe', 'Mojica de peixe', mojicaDePeixe],
   ['cozido-da-fazenda', 'Cozido da fazenda', cozidoDaFazenda],
 ]

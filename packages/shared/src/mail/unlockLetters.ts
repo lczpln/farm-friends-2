@@ -37,6 +37,7 @@ export const UNLOCK_LETTERS: readonly UnlockLetter[] = [
   { level: MINE_OPEN_LEVEL, from: VILLAGE_NPC.cida, unlock: UNLOCK.mina },
   ...TOOL_LETTERS.map(({ level, unlock }) => ({ level, from: VILLAGE_NPC.cida, unlock })),
   { level: MACHINES.moedor.nivel, from: VILLAGE_NPC.cida, unlock: UNLOCK.receitaMoedor },
+  { level: MACHINES.maioneseira.nivel, from: VILLAGE_NPC.cida, unlock: UNLOCK.receitaMaioneseira },
   { level: MACHINES.prensa.nivel, from: VILLAGE_NPC.cida, unlock: UNLOCK.receitaPrensa },
   { level: COW_NIVEL, from: VILLAGE_NPC.patricia, unlock: UNLOCK.vacas },
   { level: GOAT_NIVEL, from: VILLAGE_NPC.patricia, unlock: UNLOCK.cabras },
