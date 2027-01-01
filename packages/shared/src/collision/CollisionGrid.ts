@@ -6,6 +6,39 @@ const BLOCKED = 1
 const OVERLAP_TOLERANCE_TILES = 1e-6
 
 /**
+ * Whether some collision cell the polygon (tile units) covers any part of suits, those past the map's edge among them.
+ * Stops at the first one.
+ */
+export function someCellUnder(polygon: GroundPolygon, suits: (column: number, row: number) => boolean): boolean {
+  let minU = Infinity
+  let minV = Infinity
+  let maxU = -Infinity
+  let maxV = -Infinity
+  for (const point of polygon) {
+    minU = Math.min(minU, point.x)
+    minV = Math.min(minV, point.y)
+    maxU = Math.max(maxU, point.x)
+    maxV = Math.max(maxV, point.y)
+  }
+  for (let row = Math.floor(minV * COLLISION_CELLS_PER_TILE); row <= maxV * COLLISION_CELLS_PER_TILE; row++) {
+    for (let column = Math.floor(minU * COLLISION_CELLS_PER_TILE); column <= maxU * COLLISION_CELLS_PER_TILE; column++)
+      if (doesPolygonCoverCell(polygon, column, row) && suits(column, row)) return true
+  }
+  return false
+}
+
+function doesPolygonCoverCell(polygon: GroundPolygon, column: number, row: number): boolean {
+  const side = 1 / COLLISION_CELLS_PER_TILE
+  return doesPolygonOverlapRect(
+    polygon,
+    column * side + OVERLAP_TOLERANCE_TILES,
+    row * side + OVERLAP_TOLERANCE_TILES,
+    (column + 1) * side - OVERLAP_TOLERANCE_TILES,
+    (row + 1) * side - OVERLAP_TOLERANCE_TILES,
+  )
+}
+
+/**
  * Blocked ground, rasterised on cells finer than the tiles (COLLISION_CELLS_PER_TILE per tile side).
  * Everything outside the map counts as blocked.
  */
@@ -48,43 +81,35 @@ export class CollisionGrid {
    * than a cell, such as a fence run, fall between two rows of centres and block nothing.
    */
   blockPolygon(polygon: GroundPolygon): void {
-    let minU = Infinity
-    let minV = Infinity
-    let maxU = -Infinity
-    let maxV = -Infinity
-    for (const point of polygon) {
-      minU = Math.min(minU, point.x)
-      minV = Math.min(minV, point.y)
-      maxU = Math.max(maxU, point.x)
-      maxV = Math.max(maxV, point.y)
-    }
-    const firstColumn = Math.max(0, Math.floor(minU * COLLISION_CELLS_PER_TILE))
-    const lastColumn = Math.min(this.columns - 1, Math.ceil(maxU * COLLISION_CELLS_PER_TILE))
-    const firstRow = Math.max(0, Math.floor(minV * COLLISION_CELLS_PER_TILE))
-    const lastRow = Math.min(this.rows - 1, Math.ceil(maxV * COLLISION_CELLS_PER_TILE))
-    for (let row = firstRow; row <= lastRow; row++) {
-      for (let column = firstColumn; column <= lastColumn; column++) {
-        if (this.doesPolygonCoverCell(polygon, column, row)) {
-          this.cells[row * this.columns + column] = BLOCKED
-        }
-      }
+    someCellUnder(polygon, (column, row) => {
+      this.blockCell(column, row)
+      return false
+    })
+  }
+
+  /** Blocks whole tiles, from the corner (u0, v0) to the corner (u1, v1). */
+  blockTiles(u0: number, v0: number, u1: number, v1: number): void {
+    for (let row = v0 * COLLISION_CELLS_PER_TILE; row < v1 * COLLISION_CELLS_PER_TILE; row++) {
+      for (let column = u0 * COLLISION_CELLS_PER_TILE; column < u1 * COLLISION_CELLS_PER_TILE; column++)
+        this.blockCell(column, row)
     }
   }
 
-  private doesPolygonCoverCell(polygon: GroundPolygon, column: number, row: number): boolean {
-    const side = 1 / COLLISION_CELLS_PER_TILE
-    return doesPolygonOverlapRect(
-      polygon,
-      column * side + OVERLAP_TOLERANCE_TILES,
-      row * side + OVERLAP_TOLERANCE_TILES,
-      (column + 1) * side - OVERLAP_TOLERANCE_TILES,
-      (row + 1) * side - OVERLAP_TOLERANCE_TILES,
-    )
+  private blockCell(column: number, row: number): void {
+    if (this.contains(column, row)) this.cells[row * this.columns + column] = BLOCKED
+  }
+
+  contains(column: number, row: number): boolean {
+    return column >= 0 && row >= 0 && column < this.columns && row < this.rows
+  }
+
+  /** Whether any ground under the polygon (tile units) is blocked, or off the map. */
+  isPolygonBlocked(polygon: GroundPolygon): boolean {
+    return someCellUnder(polygon, (column, row) => this.isCellBlocked(column, row))
   }
 
   isCellBlocked(column: number, row: number): boolean {
-    if (column < 0 || row < 0 || column >= this.columns || row >= this.rows) return true
-    return this.cells[row * this.columns + column] === BLOCKED
+    return !this.contains(column, row) || this.cells[row * this.columns + column] === BLOCKED
   }
 
   /** Whether the ground point (u, v), in tiles, is blocked. */

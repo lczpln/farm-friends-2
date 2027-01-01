@@ -81,6 +81,7 @@ export function decorationsSection(): HTMLElement {
       heading3(DECORATE.title, 'mover'),
       bullets([
         DECORATE.place,
+        DECORATE.beside,
         DECORATE.move,
         DECORATE.sell(percent(DECORATION_SALE.shareOfPrice)),
         DECORATE.path,

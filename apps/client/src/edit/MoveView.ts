@@ -1,5 +1,6 @@
-import { tileToWorld, vec2, TILE_HEIGHT, TILE_WIDTH, type MapPiece, type Vec2 } from '@ff2/shared'
+import { tileToWorld, vec2, type MapPiece, type Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
+import { groundMarkTexture, markBox, type GroundMarkLook } from './groundMark'
 import { moveCells } from './moveCells'
 import { PIECES_ATLAS_KEY, SHADOW_FRAME_SUFFIX } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
@@ -11,28 +12,10 @@ import { WORK_MARK_SHAPE } from '../constants/interaction'
 import { SHADOW_ALPHA } from '../constants/shadow'
 import { UI_DEPTH } from '../constants/ui'
 import { iconFrame } from '../ui/icons'
-import { paintDiamondTexture } from '../work/workMarkTextures'
 import type { GroundShadows } from '../world/GroundShadows'
 import { shadowStampOf } from '../world/PieceLayer'
 import { pieceArtFrame } from '../world/pieceName'
 import { standPiece } from '../world/StandingPieces'
-
-function makeMarks(scene: Phaser.Scene) {
-  const shape = { width: TILE_WIDTH, height: TILE_HEIGHT, ...WORK_MARK_SHAPE }
-  for (const mark of Object.values(MOVE_MARK)) {
-    const old = mark === MOVE_MARK.old
-    paintDiamondTexture(
-      scene,
-      mark.key,
-      shape,
-      {
-        colours: { contour: 0x30140f, line: mark.line, fill: mark.fill },
-        alpha: { contour: 1, line: 1, fill: old ? 0 : 1 },
-      },
-      old ? MOVE.dashPx : undefined,
-    )
-  }
-}
 
 function button(scene: Phaser.Scene, texture: string, icon: string) {
   const disc = scene.add.image(0, 0, texture)
@@ -54,10 +37,9 @@ export function stand(image: Phaser.GameObjects.Image, piece: MapPiece, shadows:
 
 /** Only the temporary drawing moves. The farmer still sees the original obstacles until the server accepts. */
 export class MoveView {
-  private readonly original: Phaser.GameObjects.Image[]
-  private readonly marks: Phaser.GameObjects.Image[] = []
+  private readonly original: Phaser.GameObjects.Image
+  private readonly mark: Phaser.GameObjects.Image
   private readonly tintPulse = { alpha: MOVE.faint }
-  private readonly markDepth: number
   private readonly shadow: Phaser.GameObjects.Image | undefined
   private readonly shield: Phaser.GameObjects.Zone
   private readonly ok: Phaser.GameObjects.Container
@@ -100,15 +82,11 @@ export class MoveView {
     this.attachment = attachment
     this.built = built
     const depth = construction ? DEPTH.farmerGhost - 3 : DEPTH.bubbles
-    makeMarks(scene)
     this.rest = this.project(piece.position.x, piece.position.y)
     this.foot = { ...this.rest }
-    this.original = moveCells(built, piece.position, attachment).map(({ u, v }) => {
-      const pt = this.project(u + 0.5, v + 0.5)
-      return scene.add.image(pt.x, pt.y, MOVE_MARK.old.key).setDepth(isIndoors ? depth - 3 : DEPTH.groundMarkers)
-    })
-    if (fresh) this.original.forEach((mark) => mark.setVisible(false))
-    this.markDepth = depth - 2
+    this.original = this.addMark(isIndoors ? depth - 3 : DEPTH.groundMarkers).setVisible(!fresh)
+    this.markGround(this.original, piece.position, MOVE_MARK.old)
+    this.mark = this.addMark(depth - 2)
     this.pulse = scene.tweens.add({
       targets: this.tintPulse,
       alpha: MOVE.bright,
@@ -116,9 +94,7 @@ export class MoveView {
       yoyo: true,
       repeat: -1,
       ease: 'Sine.easeInOut',
-      onUpdate: () => {
-        for (const mark of this.marks) mark.setAlpha(this.tintPulse.alpha)
-      },
+      onUpdate: () => this.mark.setAlpha(this.tintPulse.alpha),
     })
     this.offset = vec2()
     this.shield = scene.add
@@ -145,6 +121,18 @@ export class MoveView {
 
   private project(x: number, y: number) {
     return tileToWorld(x, y, vec2())
+  }
+
+  private addMark(depth: number) {
+    return this.scene.add.image(0, 0, MOVE_MARK.old.key).setOrigin(0).setDepth(depth)
+  }
+
+  /** Lays a mark over the ground the piece takes at a place (tiles); returns where that is (world px). */
+  private markGround(mark: Phaser.GameObjects.Image, position: Vec2, look: GroundMarkLook) {
+    const cells = moveCells(this.built, position, this.attachment)
+    const box = markBox(cells)
+    mark.setTexture(groundMarkTexture(this.scene, cells, box, look, WORK_MARK_SHAPE)).setPosition(box.left, box.top)
+    return box
   }
 
   /** The ground point under the lifted piece (world px). */
@@ -204,27 +192,9 @@ export class MoveView {
     this.scene.tweens.killTweensOf(this.foot)
     this.scene.tweens.add({ targets: this.foot, ...pt, duration: ms, ease: 'Quad.easeOut' })
     this.ok.setAlpha(valid ? 1 : MOVE.blockedAlpha)
-    // A saved foot can be off-grid. Rebuild the marks for the actual landing cells, keeping
-    // the dashed source outline and the sprite's pivot independent of the snapped footprint.
-    const cells = moveCells(this.built, position, this.attachment)
-    let left = Infinity,
-      right = -Infinity,
-      bottom = -Infinity
-    cells.forEach(({ u, v }, i) => {
-      const center = this.project(u + 0.5, v + 0.5)
-      const mark = (this.marks[i] ??= this.scene.add.image(0, 0, MOVE_MARK.valid.key).setDepth(this.markDepth))
-      mark
-        .setTexture(valid ? MOVE_MARK.valid.key : MOVE_MARK.blocked.key)
-        .setVisible(true)
-        .setAlpha(this.tintPulse.alpha)
-        .setPosition(center.x, center.y)
-      left = Math.min(left, center.x)
-      right = Math.max(right, center.x)
-      bottom = Math.max(bottom, center.y)
-    })
-    for (let i = cells.length; i < this.marks.length; i++) this.marks[i]!.setVisible(false)
-    this.offset.x = (left + right) / 2 - pt.x
-    this.offset.y = bottom + TILE_HEIGHT / 2 - pt.y
+    const box = this.markGround(this.mark, position, valid ? MOVE_MARK.valid : MOVE_MARK.blocked)
+    this.offset.x = box.left + box.width / 2 - pt.x
+    this.offset.y = box.top + box.height - pt.y
   }
 
   /** Gone from the tap on until the answer: the press is seen at once, however slow the server. */
@@ -267,8 +237,8 @@ export class MoveView {
         this.shield.destroy()
         this.ok.destroy()
         this.cancel.destroy()
-        this.marks.forEach((obj) => obj.destroy())
-        this.original.forEach((obj) => obj.destroy())
+        this.mark.destroy()
+        this.original.destroy()
         onDone()
       },
     })
@@ -278,7 +248,7 @@ export class MoveView {
     const { tweens } = this.scene
     this.showButtons(false)
     this.pulse.stop()
-    this.marks.forEach((mark) => mark.setVisible(false))
+    this.mark.setVisible(false)
     tweens.killTweensOf(this.shake)
     this.shake.x = 0
     tweens.killTweensOf(this.lift)

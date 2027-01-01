@@ -1,18 +1,19 @@
 import { CollisionGrid } from '../collision/CollisionGrid'
 import { FOOTPRINT_HALF_SIZE_TILES } from '../constants/movement'
 import { HOUSE_PIECE } from '../constants/reach'
-import { FARM_REFUSAL } from '../farming/plots'
 import type { Vec2 } from '../iso/vector'
-import type { GameMap } from '../maps/GameMap'
+import type { GameMap, MapPiece } from '../maps/GameMap'
 import { barnSize, barnStations } from '../barn/room'
 import { coopStations, roomSize } from '../coop/room'
 import { INTERIOR_MAP, MAP_SPAWN } from '../maps/mapIds'
 import { reachableCells, reachesNear } from '../pathfinding/reachable'
 import type { FarmLayout } from '../player/PlayerDoc'
-import { cellsUnder, cellsOfPiece } from '../wilds/growthGround'
+import { cellsUnder } from '../wilds/growthGround'
 import { isPlaceableId } from './decoration'
 import { layoutWith, placedMapPiece, type MoveRef } from './layout'
-import type { PlacementFarm } from './placement'
+import type { PlacementFarm } from './placementFarm'
+import { PLACEMENT_REFUSAL, type PlacementRefusal } from './placementRefusal'
+import { refusalOn } from './takenGround'
 
 /** Same approach point used by the sleep action. The mat may be reachable only on its far side. */
 export const BED_SIDE = { x: 1.5, y: 2.5 }
@@ -42,53 +43,94 @@ export function roomCollision(room: GameMap, yard: GameMap, layout: FarmLayout) 
   return grid
 }
 
-export function checkInteriorPlacement(farm: PlacementFarm, ref: MoveRef, position: Vec2) {
-  const room = farm.interior,
-    yard = farm.wilds.map
+/** A room with something in hand in it. */
+interface RoomSite {
+  room: GameMap
+  /** Where one comes in. */
+  door: Vec2
+  /** What the owner has in the room, the piece in hand among them. */
+  pieces: MapPiece[]
+  moving: MapPiece
+  /** The room's ground with the piece in hand where it is held, and as if it was not there. */
+  ground: CollisionGrid
+  without: CollisionGrid
+}
+
+function roomSite(farm: PlacementFarm, ref: MoveRef, position: Vec2): RoomSite | undefined {
+  const { interior: room, doc } = farm
+  const yard = farm.wilds.map
   const door = room?.spawns.get(MAP_SPAWN.houseFromFarm)
-  if (!yard || !room || !door || !('placed' in ref)) return FARM_REFUSAL.spotTaken
-  const layout = layoutWith(farm.doc.layout, ref, position)
-  const area = farm.doc.location.mapId
-  const pieces = roomPlaced(yard, layout, area)
-  const moving = pieces.find((p) => p.id === ref.placed)
-  if (!moving?.footprint.length) return FARM_REFUSAL.spotTaken
-  const cells = cellsOfPiece(moving)
-  const overlaps = ({ u, v }: { u: number; v: number }) => cells.some((c) => c.u === u && c.v === v)
-  if (cells.some((c) => c.u < 0 || c.v < 0 || c.u >= room.widthTiles || c.v >= room.heightTiles))
-    return FARM_REFUSAL.spotTaken
-  if (
-    (area === INTERIOR_MAP.barn && overlaps({ u: door.x - 1, v: Math.floor(door.y) })) ||
-    overlaps({ u: Math.floor(door.x), v: Math.floor(door.y) }) ||
-    room.doors.some((d) => cellsUnder(d.area).some(overlaps))
-  )
-    return FARM_REFUSAL.nearGate
-  if (
-    room.blockers.some((b) => cellsUnder(b).some(overlaps)) ||
-    room.pieces.some((p) => cellsUnder(p.footprint).some(overlaps)) ||
-    pieces.some((p) => p !== moving && cellsOfPiece(p).some(overlaps))
-  )
-    return FARM_REFUSAL.spotTaken
-  const grid = roomCollision(room, yard, layout)
-  const reached = reachableCells(grid, door)
-  for (const player of farm.occupants ?? []) {
-    if (player.area && player.area !== area) continue
-    if (grid.isSquareBlocked(player.x, player.y, FOOTPRINT_HALF_SIZE_TILES)) return FARM_REFUSAL.spotTaken
-    if (!reachesNear(grid, reached, player, 0.25)) return FARM_REFUSAL.cutsPath
+  if (!yard || !room || !door || !('placed' in ref)) return undefined
+  const layout = layoutWith(doc.layout, ref, position)
+  const pieces = roomPlaced(yard, layout, doc.location.mapId)
+  const moving = pieces.find((piece) => piece.id === ref.placed)
+  if (!moving?.footprint.length) return undefined
+  const rest = { ...layout, placed: layout.placed.filter(({ id }) => id !== ref.placed) }
+  return {
+    room,
+    door,
+    pieces,
+    moving,
+    ground: roomCollision(room, yard, layout),
+    without: roomCollision(room, yard, rest),
   }
-  const barn = barnSize(room)
-  const size = roomSize(room)
-  const cooks = room.pieces.some(({ piece }) => piece === HOUSE_PIECE.stove)
-  if (
-    barn
-      ? barnStations(barn).some(({ approach }) => !reachesNear(grid, reached, approach, 0.25))
-      : size
-        ? coopStations(size).some(
-            ({ nest, feeder }) => !reachesNear(grid, reached, nest, 1.5) || !reachesNear(grid, reached, feeder, 1.5),
-          )
-        : !reachesNear(grid, reached, BED_SIDE, 0.5) ||
-          (cooks && !reachesNear(grid, reached, STOVE_SIDE, STOVE_SIDE_SLACK))
+}
+
+/** The squares of the doors and of where one comes in, which stay free. */
+function roomWay(room: GameMap, door: Vec2, area: string): CollisionGrid {
+  const way = new CollisionGrid(room.widthTiles, room.heightTiles)
+  const u = Math.floor(door.x)
+  const v = Math.floor(door.y)
+  // One comes into the barn by a double door.
+  way.blockTiles(area === INTERIOR_MAP.barn ? u - 1 : u, v, u + 1, v + 1)
+  for (const { area: step } of room.doors)
+    for (const cell of cellsUnder(step)) way.blockTiles(cell.u, cell.v, cell.u + 1, cell.v + 1)
+  return way
+}
+
+/** Whether there is room in the room for it, by the farm's own rule, and nobody where it goes. */
+export function checkRoomSpot(farm: PlacementFarm, ref: MoveRef, position: Vec2): PlacementRefusal | null {
+  const site = roomSite(farm, ref, position)
+  if (!site) return PLACEMENT_REFUSAL.occupied
+  const { room, door, moving, ground, without } = site
+  const area = farm.doc.location.mapId
+  const refusal = refusalOn({ taken: without, wayIn: roomWay(room, door, area) }, [moving.footprint])
+  if (refusal) return refusal
+  const isOnSomeone = occupantsIn(farm, area).some(({ x, y }) =>
+    ground.isSquareBlocked(x, y, FOOTPRINT_HALF_SIZE_TILES),
   )
-    return FARM_REFUSAL.cutsPath
-  if (pieces.some((p) => !reachesNear(grid, reached, p.position, 1))) return FARM_REFUSAL.cutsPath
-  return null
+  return isOnSomeone ? PLACEMENT_REFUSAL.occupied : null
+}
+
+/** Whether everyone in the room, and everything one uses there, is still reached from the door. */
+export function checkRoomWays(farm: PlacementFarm, ref: MoveRef, position: Vec2): PlacementRefusal | null {
+  const site = roomSite(farm, ref, position)
+  if (!site) return PLACEMENT_REFUSAL.occupied
+  const { room, door, pieces, ground } = site
+  const reached = reachableCells(ground, door)
+  const isReached = ({ at, reach }: RoomPoint) => reachesNear(ground, reached, at, reach)
+  const points = [
+    ...occupantsIn(farm, farm.doc.location.mapId).map((at) => ({ at, reach: 0.25 })),
+    ...roomUsePoints(room),
+    ...pieces.map(({ position: at }) => ({ at, reach: 1 })),
+  ]
+  return points.every(isReached) ? null : PLACEMENT_REFUSAL.path
+}
+
+const occupantsIn = ({ occupants = [] }: PlacementFarm, room: string) =>
+  [...occupants].filter(({ area }) => !area || area === room)
+
+/** Where one stands in a room to use something, and how near one must come to it (tiles). */
+interface RoomPoint {
+  at: Vec2
+  reach: number
+}
+
+function roomUsePoints(room: GameMap): RoomPoint[] {
+  const barn = barnSize(room)
+  if (barn) return barnStations(barn).map(({ approach }) => ({ at: approach, reach: 0.25 }))
+  const coop = roomSize(room)
+  if (coop) return coopStations(coop).flatMap(({ nest, feeder }) => [nest, feeder].map((at) => ({ at, reach: 1.5 })))
+  const cooks = room.pieces.some(({ piece }) => piece === HOUSE_PIECE.stove)
+  return [{ at: BED_SIDE, reach: 0.5 }, ...(cooks ? [{ at: STOVE_SIDE, reach: STOVE_SIDE_SLACK }] : [])]
 }

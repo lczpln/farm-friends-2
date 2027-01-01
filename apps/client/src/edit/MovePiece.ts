@@ -10,6 +10,7 @@ import {
   type Facing,
   type MachineId,
   checkPlacement,
+  checkSpot,
   buildingSite,
   PLACEMENT_REFUSAL,
   tileToWorld,
@@ -34,6 +35,7 @@ import {
   gardenOrigin,
   gardenPiece,
   type PlacementRefusal,
+  placeStep,
   stationAsBuilt,
   type Vec2,
 } from '@ff2/shared'
@@ -103,6 +105,7 @@ export class MovePiece {
   ) {
     this.drag = new PieceDrag({
       scene,
+      audio: p.audio,
       pan: p.pan,
       slide: (dx, dy) => p.walker.panBy(dx, dy),
       held: () => this.dragged,
@@ -281,12 +284,12 @@ export class MovePiece {
     if (reason && this.p.toast.shownText === this.notice(reason)) this.p.toast.hide()
   }
 
-  private check(m: Move) {
+  private check(m: Move, judge = checkPlacement) {
     const old = m.refusal
     const farm = this.farm()
     m.refusal = m.decoration
-      ? decorationCandidate(farm, m.decoration, m.position).refusal
-      : checkPlacement(farm, m.ref, m.position)
+      ? decorationCandidate(farm, m.decoration, m.position, judge).refusal
+      : judge(farm, m.ref, m.position)
     m.site = m.refusal ? undefined : buildingSite(this.p.map, m.piece, m.position)
     if (m.site && (m.site([this.p.walker.position]) || m.site(this.p.occupants())))
       m.refusal = PLACEMENT_REFUSAL.occupied
@@ -308,12 +311,13 @@ export class MovePiece {
     if (m?.phase !== 'drag') return undefined
     return {
       position: m.position,
+      step: placeStep(m.piece.piece),
       snap: (wanted) => snappedPosition(m.built ?? m.piece, wanted, this.p.session.wilds.map),
       moved: (position) => {
         m.position = position
-        this.check(m)
-        this.p.audio.play(SOUND.pieceDrag)
+        this.check(m, checkSpot)
       },
+      rested: () => this.check(m),
       dropped: () => {
         if ('garden' in m.ref) this.frameGarden(m.piece, m.position)
         if (m.refusal) this.refuse(m, m.refusal)

@@ -5,12 +5,15 @@ export const MOVE = {
   liftMs: 120,
   shadowScale: 0.8,
   snapMs: 60,
+  /** The finger is at rest over a place after this long: only then are the ways of the farm looked over. */
+  restMs: 120,
+  /** At most one tick of the drag in this long, as quarters of a square go by fast. */
+  tickMs: 80,
   edgePx: atDensity(24),
   tilesPerSecond: 6,
   pulseMs: 800,
   faint: 0.55,
   bright: 0.8,
-  dashPx: atDensity(2),
   gapPx: atDensity(4),
   blockedAlpha: 0.55,
   shakePx: 2,
@@ -23,10 +26,25 @@ export const MOVE = {
   scaleY: 0.9,
 } as const
 
+const MARK_CONTOUR = 0x30140f
+/** The marks on the ground under what is in hand: the ground it takes there, free or not, and where it came from. */
 export const MOVE_MARK = {
-  valid: { key: 'move-valid', line: 0x8a9a48, fill: 0x4a7560 },
-  blocked: { key: 'move-blocked', line: 0xc0473a, fill: 0xb83c5c },
-  old: { key: 'move-old', line: 0xffffff, fill: 0xffffff },
+  valid: {
+    key: 'move-valid',
+    colours: { contour: MARK_CONTOUR, line: 0x8a9a48, fill: 0x4a7560 },
+    alpha: { contour: 1, line: 1, fill: 1 },
+  },
+  blocked: {
+    key: 'move-blocked',
+    colours: { contour: MARK_CONTOUR, line: 0xc0473a, fill: 0xb83c5c },
+    alpha: { contour: 1, line: 1, fill: 1 },
+  },
+  old: {
+    key: 'move-old',
+    colours: { contour: MARK_CONTOUR, line: 0xffffff, fill: 0xffffff },
+    alpha: { contour: 1, line: 1, fill: 0 },
+    dash: atDensity(2),
+  },
 } as const
 export const MOVE_REASON: Record<PlacementRefusal, string> = {
   [PLACEMENT_REFUSAL.busy]: 'Obra em andamento',
@@ -50,5 +68,5 @@ export const PLACE_WORK = {
   seenMs: 1400,
 } as const
 
-/** Puffs of earth from under what lands: at most this many, each from the middle of a cell's edge. */
-export const LANDING_DUST = { most: 8, alongCell: 0.5 } as const
+/** Puffs of earth from under what lands: one for each square along its front, at most this many. */
+export const LANDING_DUST = { most: 8 } as const

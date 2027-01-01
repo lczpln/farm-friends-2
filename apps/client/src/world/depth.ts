@@ -10,6 +10,7 @@ import {
 import type Phaser from 'phaser'
 import { BRIDGE_PIECES, DEPTH, FLAT_PIECES } from '../constants/depth'
 import { FARMER_BODY_HEIGHT_PX, FARMER_BODY_WIDTH_PX } from '../constants/render'
+import { baseOf } from './standingOrder'
 
 /** Depth of a world sprite standing with its foot at world y: lower on screen draws in front (y-sort). */
 export function depthOfFoot(footWorldY: number): number {
@@ -38,13 +39,8 @@ export function pieceSortY(piece: MapPiece): number {
     const footY = tileToWorld(piece.position.x, piece.position.y, vec2()).y
     return isTiedToGate(piece.piece) ? footY + TIED_IN_FRONT_PX : footY
   }
-  let u = 0
-  let v = 0
-  for (const corner of corners) {
-    u += corner.x
-    v += corner.y
-  }
-  return tileToWorld(u / corners.length, v / corners.length, vec2()).y
+  const { u0, v0, u1, v1 } = baseOf(corners)
+  return tileToWorld((u0 + u1) / 2, (v0 + v1) / 2, vec2()).y
 }
 
 /** The depth a map piece draws at: flat ground pieces and the bridge under everyone, the rest y-sorted. */
