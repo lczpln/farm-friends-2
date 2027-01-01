@@ -4,7 +4,6 @@ import { PIECES_ATLAS_KEY, SHADOW_FRAME_SUFFIX } from '../constants/assets'
 import { PIECE_LOOPS } from '../constants/motion'
 import { LYING_SHADOW, SHADOW_COLOUR } from '../constants/shadow'
 import { addAtlasLoop } from './atlasLoop'
-import { depthOfPiece } from './depth'
 import { drawInView } from './drawInView'
 import { GroundShadows } from './GroundShadows'
 import type { ShadowStamp } from './pieceShadow'
@@ -12,6 +11,7 @@ import { hangOnPiece } from './hangOnPiece'
 import { addPieceEffects } from './pieceEffects'
 import { pieceArtFrame } from './pieceName'
 import { windOver } from './SceneWind'
+import { standPiece } from './StandingPieces'
 import { bendInWind } from './windBend'
 import type { WorldBounds } from './worldBounds'
 
@@ -71,9 +71,10 @@ export function addPieceImage(
   frame = pieceArtFrame(piece),
 ): Phaser.GameObjects.Image {
   const foot = tileToWorld(piece.position.x, piece.position.y, vec2())
-  const image = (loopingPiece(scene, frame, foot.x, foot.y) ?? scene.add.image(foot.x, foot.y, PIECES_ATLAS_KEY, frame))
-    .setName(frame)
-    .setDepth(depthOfPiece(piece))
+  const image = (
+    loopingPiece(scene, frame, foot.x, foot.y) ?? scene.add.image(foot.x, foot.y, PIECES_ATLAS_KEY, frame)
+  ).setName(frame)
+  standPiece(image, piece)
   // Every piece, as one may grow into a plant that bends (a felled tree's stump and its sapling).
   bendInWind(image)
   const barn = isBarnFrame(piece.piece)

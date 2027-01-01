@@ -5,16 +5,18 @@ import { ACTION, BUBBLE_ARC_RADIUS, BUBBLE_RADIUS, DOOR_TARGET_PREFIX } from '..
 import type { Interactable } from '../../interaction/Interactable'
 import type { Interactions } from '../../interaction/Interactions'
 import { hangClosedPlaque } from '../../village/ClosedHomes'
+import { keepOver } from '../hangOnPiece'
+
+/** The door draws this far over the clinic's front. */
+const DOOR_OVER_FRONT = 0.01
 
 /** As in BuildingDoors, the closed panel is already painted into the front. */
 export function bindClinicDoor(scene: Phaser.Scene, map: GameMap, interactions: Interactions) {
   const door = map.doors.find((d) => d.targetMap === MAP_ID.clinic)!
   const image = scene.children.getByName(door.name) as Phaser.GameObjects.Image
   interactions.addGate(door, image)
-  const panel = scene.add
-    .image(image.x, image.y, PIECES_ATLAS_KEY, 'clinica-porta_closed')
-    .setDepth(image.depth + 0.01)
-    .setVisible(false)
+  const panel = scene.add.image(image.x, image.y, PIECES_ATLAS_KEY, 'clinica-porta_closed').setVisible(false)
+  keepOver(image, panel, DOOR_OVER_FRONT)
   const plaque = hangClosedPlaque(scene, doorCentre(door), vec2(21, -90))
   const matches = (target: Interactable) => target.target === DOOR_TARGET_PREFIX + door.name
   return {

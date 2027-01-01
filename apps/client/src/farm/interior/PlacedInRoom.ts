@@ -16,6 +16,7 @@ import { machineActions } from '../../edit/machineActions'
 import type { Interactable } from '../../interaction/Interactable'
 import { addPieceImage } from '../../world/PieceLayer'
 import { pieceCoversPoint } from '../../world/pieceOpacity'
+import { standPiece } from '../../world/StandingPieces'
 import { shelterFromWind } from '../../world/windBend'
 import type { Processors } from '../Processors'
 import type { CoopActions } from '../CoopActions'
@@ -65,7 +66,7 @@ export class PlacedInRoom {
     for (const piece of roomPlaced(this.parts.yard, layout, area)) {
       const image = addPieceImage(this.parts.scene, piece)
       shelterFromWind(image)
-      image.setDepth(ROOM_DEPTH + ROOM_LAYER.people + image.y)
+      standPiece(image, piece, ROOM_DEPTH + ROOM_LAYER.people)
       this.placed.set(piece.id, { piece, image })
     }
   }

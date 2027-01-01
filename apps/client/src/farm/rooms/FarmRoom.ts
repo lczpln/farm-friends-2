@@ -3,6 +3,7 @@ import type Phaser from 'phaser'
 import { farmMapKey } from '../../constants/assets'
 import { ROOM_LAYER, type RoomLook } from '../../constants/interiors'
 import { addPieceImage } from '../../world/PieceLayer'
+import { layPiece, standPiece } from '../../world/StandingPieces'
 import { addRoomShadow } from './roomShadow'
 
 type Image = Phaser.GameObjects.Image
@@ -54,14 +55,14 @@ export abstract class FarmRoom {
     const name = piece.piece
     const image = addPieceImage(this.scene, piece)
     if (this.look.castsShadow?.has(name)) this.add(addRoomShadow(image, this.depth))
-    image.setDepth(this.depth + this.layerOf(name, image.y))
+    if (this.look.freeStanding?.has(name)) standPiece(image, piece, this.depth + ROOM_LAYER.people)
+    else layPiece(image, this.depth + this.layerOf(name))
     image.y -= this.look.hung?.[name] ?? 0
     return this.add(image)
   }
 
-  private layerOf(name: string, y: number): number {
+  private layerOf(name: string): number {
     const { look } = this
-    if (look.freeStanding?.has(name)) return ROOM_LAYER.people + y
     if (look.againstWall?.has(name)) return ROOM_LAYER.againstWall
     // A tap's rim is drawn just below its picture: the sill keeps it over the boards it shares an edge with.
     return name === look.sill ? ROOM_LAYER.sill : ROOM_LAYER.boards

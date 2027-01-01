@@ -34,11 +34,11 @@ import Phaser from 'phaser'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { PIECE_LOOPS } from '../constants/motion'
 import type { GroundShadows } from '../world/GroundShadows'
-import { depthOfPiece } from '../world/depth'
 import { addPieceImage, shadowStampOf } from '../world/PieceLayer'
 import { treeLook } from '../world/pieceName'
 import { windOver } from '../world/SceneWind'
 import type { ShadowStamp } from '../world/pieceShadow'
+import { standPiece } from '../world/StandingPieces'
 import type { FarmSession } from './FarmSession'
 import { isRockSpot, RockMarks, rubbleStrength } from './RockMarks'
 
@@ -386,7 +386,8 @@ export class FarmWilds {
     const piece = this.grownPieceOf(spot)
     this.hooks.removed?.(spot.id, image)
     const look = treeLook(spot.frame, spot.id)
-    image.setFrame(look).setName(look).setDepth(depthOfPiece(piece))
+    image.setFrame(look).setName(look)
+    standPiece(image, piece)
     this.grownShown.set(spot.id, spot)
     const atlas = this.scene.textures.get(PIECES_ATLAS_KEY)
     this.shadows.replace(spot.id, shadowStampOf(atlas, look, piece, image.x, image.y))
@@ -432,7 +433,7 @@ export class FarmWilds {
     if (!image || !piece) return
     const foot = tileToWorld(spot.position.x, spot.position.y, vec2())
     image.setPosition(foot.x, foot.y)
-    image.setDepth(depthOfPiece(pieceAt(piece, at)))
+    standPiece(image, pieceAt(piece, at))
     this.hooks.placed?.(spot.id, vec2(spot.position.x, spot.position.y))
   }
 
