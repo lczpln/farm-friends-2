@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { openGame, startingAt, cameraSettled, sceneIs, stillOnPage, tileOnPage, bubbleOf, PHONE_TAG } from './game'
 
 test(
-  'Bolsa places one flower bed, Guardar returns it to the same stack, a line of fence is drawn and stored, and the ribbons go straight to the gate, which wears them on the trail too',
+  'Bolsa places a flower bed right behind another, Guardar returns them to the same stack, a line of fence is drawn and stored, and the ribbons go straight to the gate, which wears them on the trail too',
   { tag: PHONE_TAG },
   async ({ page, isMobile }) => {
     const id = 'canteiro-de-margaridas'
@@ -31,29 +31,37 @@ test(
     }
     await cameraSettled(page)
     expect(await quantity()).toBe(2)
-    await place(id)
-    const start = (await preview())!.position
-    const from = await tileOnPage(page, start.x, start.y)
-    const to = await tileOnPage(page, 23, 32.5)
-    const centre = page.viewportSize()!
-    const x = centre.width / 2,
-      y = centre.height / 2
-    await page.mouse.move(x, y)
-    await page.mouse.down()
-    await page.mouse.move(x + to.x - from.x, y + to.y - from.y, { steps: 4 })
-    await page.mouse.up()
-    await expect.poll(preview).toMatchObject({ position: { x: 23, y: 32.5 }, refusal: null })
-    const ok = await stillOnPage(page, async () => (await preview())!.ok)
-    await tap(ok)
-    await expect.poll(preview).toBeNull()
-    await expect.poll(quantity).toBe(1)
-    await cameraSettled(page)
-    await tap(await tileOnPage(page, 23.2, 32.2))
-    await page.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'store-decoration'))
-    const save = await stillOnPage(page, () => bubbleOf(page, 'store-decoration'))
-    await tap(save)
-    await page.waitForFunction(() => !window.__ff2!.pendingCommands())
-    await expect.poll(quantity).toBe(2)
+    // The second goes in the very next quarter of a square behind the first (Lucas 2027-01-01).
+    const beds = [
+      { x: 23, y: 32.625 },
+      { x: 23, y: 31.875 },
+    ]
+    for (const [count, bed] of beds.entries()) {
+      await place(id)
+      await cameraSettled(page)
+      const start = (await preview())!.position
+      const from = await tileOnPage(page, start.x, start.y)
+      const to = await tileOnPage(page, bed.x, bed.y)
+      const centre = page.viewportSize()!
+      const x = centre.width / 2,
+        y = centre.height / 2
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.mouse.move(x + to.x - from.x, y + to.y - from.y, { steps: 4 })
+      await page.mouse.up()
+      await expect.poll(preview).toMatchObject({ position: bed, refusal: null })
+      await tap(await stillOnPage(page, async () => (await preview())!.ok))
+      await expect.poll(preview).toBeNull()
+      await expect.poll(quantity).toBe(count === 0 ? 1 : undefined)
+    }
+    for (const [count, bed] of beds.entries()) {
+      await cameraSettled(page)
+      await tap(await tileOnPage(page, bed.x, bed.y))
+      await page.waitForFunction(() => window.__ff2!.bubbleOptions().some((o) => o.action === 'store-decoration'))
+      await tap(await stillOnPage(page, () => bubbleOf(page, 'store-decoration')))
+      await page.waitForFunction(() => !window.__ff2!.pendingCommands())
+      await expect.poll(quantity).toBe(count + 1)
+    }
     // The fence stays in the hand: one drag lays a line of it, the check puts the rest away.
     await take(fence)
     await page.waitForFunction(() => window.__ff2!.doneButtonOnPage())

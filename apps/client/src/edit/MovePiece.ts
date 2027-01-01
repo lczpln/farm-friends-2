@@ -10,6 +10,7 @@ import {
   type Facing,
   type MachineId,
   checkPlacement,
+  checkSpot,
   buildingSite,
   PLACEMENT_REFUSAL,
   tileToWorld,
@@ -34,6 +35,7 @@ import {
   gardenOrigin,
   gardenPiece,
   type PlacementRefusal,
+  placeStep,
   stationAsBuilt,
   type Vec2,
 } from '@ff2/shared'
@@ -103,11 +105,15 @@ export class MovePiece {
   ) {
     this.drag = new PieceDrag({
       scene,
+      audio: p.audio,
       pan: p.pan,
       slide: (dx, dy) => p.walker.panBy(dx, dy),
       held: () => this.dragged,
     })
   }
+
+  /** The farmer and who visits (tiles). */
+  private readonly people = (): Vec2[] => [this.p.walker.position, ...this.p.occupants()]
 
   get active() {
     return !!this.move
@@ -120,7 +126,7 @@ export class MovePiece {
 
   get preview() {
     const m = this.move
-    return m && { position: m.position, refusal: m.refusal, ...m.view.buttons }
+    return m && { position: m.position, refusal: m.refusal, ...m.view.buttons.points }
   }
 
   /** The ground point under this image while it is lifted, for what rides along with it (the guard dog). */
@@ -157,7 +163,7 @@ export class MovePiece {
       if (!piece || this.active || !session.canWork || !this.p.lift()) return
       walker.stopFollowing()
       const { group, land, bica } = this.p.liftGarden(piece)
-      const view = new MoveView(this.scene, piece, group, shadows, { attachment: bica })
+      const view = new MoveView(this.scene, piece, group, shadows, { attachment: bica, people: this.people })
       this.frameGarden(piece, piece.position)
       this.move = {
         piece,
@@ -182,7 +188,7 @@ export class MovePiece {
       const { piece } = entry
       entry.image.setVisible(false)
       const image = addPieceImage(this.scene, piece)
-      const view = new MoveView(this.scene, piece, image, shadows, { isIndoors: true })
+      const view = new MoveView(this.scene, piece, image, shadows, { isIndoors: true, people: this.people })
       this.move = { piece, image, ref: { placed: id }, view, position: piece.position, refusal: null, phase: 'drag' }
       this.check(this.move)
       audio.play(SOUND.pieceLift)
@@ -204,6 +210,7 @@ export class MovePiece {
     const view = new MoveView(this.scene, piece, image, shadows, {
       attachment,
       built,
+      people: this.people,
       uncover: !!attachment && dogStoryStage(session.store.doc) === 'lift',
     })
     const move: Move = { piece, built, image, ref, view, position: piece.position, refusal: null, phase: 'drag' }
@@ -241,6 +248,7 @@ export class MovePiece {
     const view = new MoveView(this.scene, piece, image, shadows, {
       fresh: true,
       isIndoors: !!this.p.interior(),
+      people: this.people,
     })
     this.move = {
       decoration,
@@ -260,7 +268,7 @@ export class MovePiece {
     const { ground, wilds, fieldOrigin, store } = this.p.session
     return {
       interior: this.p.interior()?.roomMap,
-      occupants: [this.p.walker.position, ...this.p.occupants()],
+      occupants: this.people(),
       ground,
       wilds,
       ...(fieldOrigin ? { fieldOrigin } : {}),
@@ -281,12 +289,12 @@ export class MovePiece {
     if (reason && this.p.toast.shownText === this.notice(reason)) this.p.toast.hide()
   }
 
-  private check(m: Move) {
+  private check(m: Move, judge = checkPlacement) {
     const old = m.refusal
     const farm = this.farm()
     m.refusal = m.decoration
-      ? decorationCandidate(farm, m.decoration, m.position).refusal
-      : checkPlacement(farm, m.ref, m.position)
+      ? decorationCandidate(farm, m.decoration, m.position, judge).refusal
+      : judge(farm, m.ref, m.position)
     m.site = m.refusal ? undefined : buildingSite(this.p.map, m.piece, m.position)
     if (m.site && (m.site([this.p.walker.position]) || m.site(this.p.occupants())))
       m.refusal = PLACEMENT_REFUSAL.occupied
@@ -308,12 +316,13 @@ export class MovePiece {
     if (m?.phase !== 'drag') return undefined
     return {
       position: m.position,
+      step: placeStep(m.piece.piece),
       snap: (wanted) => snappedPosition(m.built ?? m.piece, wanted, this.p.session.wilds.map),
       moved: (position) => {
         m.position = position
-        this.check(m)
-        this.p.audio.play(SOUND.pieceDrag)
+        this.check(m, checkSpot)
       },
+      rested: () => this.check(m),
       dropped: () => {
         if ('garden' in m.ref) this.frameGarden(m.piece, m.position)
         if (m.refusal) this.refuse(m, m.refusal)
@@ -323,8 +332,8 @@ export class MovePiece {
   }
 
   private tapped(m: Move, pointer: Phaser.Input.Pointer) {
-    const button = m.view.pressed(pointer)
-    const isBeside = !m.view.hit(pointer.x, pointer.y)
+    const button = m.view.buttons.pressed(pointer)
+    const isBeside = !m.view.buttons.hit(pointer.x, pointer.y)
     if (isBeside && !m.decoration && this.p.uncover(m.piece.id, pointer.x, pointer.y)) return this.finish(m)
     if (!button) return
     if (button === 'cancel') return this.finish(m)
@@ -366,7 +375,7 @@ export class MovePiece {
       }
       return
     }
-    m.view.update()
+    m.view.update(ms)
     if (m.phase === 'landing') return
     if (lost) {
       if (!this.p.interior() && !m.landGarden && !m.decoration && m.phase === 'waiting') this.interrupted = m

@@ -14,6 +14,7 @@ import {
   findPath,
   GARDEN_START,
   growthGroundFor,
+  inNextStepsWay,
   INTERIOR_MAP,
   INVENTORY,
   layFence,
@@ -149,6 +150,7 @@ describe.each(FARM_MAP_FILES)('the decoration fence on %s', (file) => {
     // The first step may add a row; the next one that adds a column meets the run.
     if (typeof step !== 'string') step = buyGardenStep(farm)
     expect(step).toBe(FARM_REFUSAL.fenceBlocked)
+    expect(inNextStepsWay(farm).fence).toEqual(farm.doc.layout.fence)
   })
 
   it('stays out of the buildings, and whole in the yard when the Bolsa is full', () => {

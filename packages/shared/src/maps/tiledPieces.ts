@@ -1,4 +1,5 @@
 import type { GroundPolygon } from '../collision/polygon'
+import { PIECE_GROUND } from '../constants/pieceGround'
 import { worldToTile } from '../iso/projection'
 import { vec2, type Vec2 } from '../iso/vector'
 import { MAP_PROPERTY, TILED_GID_MASK } from './mapSchema'
@@ -15,7 +16,7 @@ const ALIGNMENT_CENTRE = 'center'
 
 /**
  * Reads the pieces tilesets embedded in a map: for every gid, the atlas frame and the footprint polygon from the
- * tile's collision shapes. Atelier writes a tile's shapes in the image's pixels; the foot is where the tile object's
+ * tile's collision shapes, or the one written by hand where that is wrong (`PIECE_GROUND`). Atelier writes a tile's shapes in the image's pixels; the foot is where the tile object's
  * point sits on the image (objectalignment), so subtracting it gives screen offsets from the foot, then ground.
  */
 export function readPieceTiles(tiled: TiledMap): Map<number, PieceTile> {
@@ -24,7 +25,7 @@ export function readPieceTiles(tiled: TiledMap): Map<number, PieceTile> {
     for (const tile of tileset.tiles ?? []) {
       const frame = tile.properties?.find((property) => property.name === MAP_PROPERTY.frame)?.value
       if (typeof frame !== 'string') continue
-      tiles.set(tileset.firstgid + tile.id, { frame, footprint: footprintOf(tile, tileset) })
+      tiles.set(tileset.firstgid + tile.id, { frame, footprint: PIECE_GROUND[frame] ?? footprintOf(tile, tileset) })
     }
   }
   return tiles

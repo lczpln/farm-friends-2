@@ -7,7 +7,9 @@ import type { EpochMs, PlayerDoc } from '../player/PlayerDoc'
 import { repairOfFrame } from '../repairs/repairPieces'
 import { checkOrderRepair, orderRepair, REPAIR_REFUSAL, repairLevelOf, type RepairRefusal } from '../repairs/repairs'
 import { pieceOf, snappedPosition } from './layout'
-import { checkPlacement, PLACEMENT_REFUSAL, type PlacementFarm } from './placement'
+import { checkPlacement } from './placement'
+import type { PlacementFarm } from './placementFarm'
+import { PLACEMENT_REFUSAL } from './placementRefusal'
 
 /** Whether the next order of this repair is the first weather station, whose place the owner chooses. */
 export function isFirstStation(doc: PlayerDoc, repair: RepairId): boolean {
@@ -34,14 +36,14 @@ export function checkPlannedBuild(doc: PlayerDoc, what: PlannedBuildId): FarmRef
 }
 
 /** The weather station at the spot nearest to `wanted`, checked as if it already stood there; undefined with no map. */
-export function stationCandidate(farm: PlacementFarm, wanted: Vec2) {
+export function stationCandidate(farm: PlacementFarm, wanted: Vec2, check = checkPlacement) {
   const { map } = farm.wilds
   const drawn = map?.pieces.find((piece) => repairOfFrame(piece.piece) === REPAIR_ID.estacao)
   if (!map || !drawn) return undefined
   const ref = { map: drawn.id }
   const position = snappedPosition(drawn, wanted, map)
   const built = { ...farm.doc, repairs: { ...farm.doc.repairs, [REPAIR_ID.estacao]: 1 } }
-  const refusal = checkPlacement({ ...farm, doc: built }, ref, position)
+  const refusal = check({ ...farm, doc: built }, ref, position)
   const piece = pieceOf(map, { ...farm.doc.layout, moved: { [drawn.id]: position } }, ref)!
   return { ref, piece, refusal }
 }

@@ -1,18 +1,21 @@
 import {
   addItem,
-  cellsOfPiece,
-  decorationCandidate,
+  DECORATION,
   FARM_MAP_FILES,
   FARM_PIECE,
   FARM_REFUSAL,
   INTERIOR_MAP,
   isLayoutEmpty,
+  isPlaceableId,
+  isTiedToGate,
   MAP_SPAWN,
   MAP_ID,
   movePiece,
   pieceOf,
+  PLACE_STEP_TILES,
   placeDecoration,
   withLayout,
+  type MapPiece,
   type Vec2,
 } from '@ff2/shared'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -25,6 +28,13 @@ beforeAll(async () => {
 })
 
 const farmOn = (file: (typeof FARM_MAP_FILES)[number]) => newLayoutFarm(worlds, file)
+
+/** How far the steps of the house come out of its deck (tiles). */
+const HOUSE_STEPS_TILES = 0.48
+
+/** Places along an axis, `step` tiles apart. */
+const quarters = (from: number, to: number, step = PLACE_STEP_TILES) =>
+  Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step)
 
 describe.each(FARM_MAP_FILES)('placement anchors on %s (#576)', (file) => {
   it('keeps the empty station site walkable until the weather station is built', () => {
@@ -52,42 +62,7 @@ describe.each(FARM_MAP_FILES)('placement anchors on %s (#576)', (file) => {
     expect(map.pieces.find((p) => p.id === station.id)?.position).toEqual(station.position)
   })
 
-  it.each(['banco', 'canteiro-de-margaridas', 'fardo-de-feno'] as const)(
-    'places %s by the porch and slides over one old cell without claiming a third',
-    (frame) => {
-      const farm = farmOn(file)
-      const map = farm.wilds.map!
-      const wanted = { x: 14.5, y: 13.5 }
-      addItem(farm.doc.inventory, frame, 1)
-      const { piece, refusal } = decorationCandidate(farm, frame, wanted)
-      expect(refusal).toBeNull()
-      expect(piece.position).toEqual({ x: 15, y: 13.5 })
-      expect(placeDecoration(farm, frame, wanted)).toBeNull()
-      const ref = { placed: piece.id }
-      const placed = pieceOf(map, farm.doc.layout, ref)!
-      expect(cellsOfPiece(placed)).toEqual([
-        { u: 14, v: 13 },
-        { u: 15, v: 13 },
-      ])
-      expect(movePiece(farm, ref, { x: 14, y: 13.5 })).toBe(FARM_REFUSAL.spotTaken)
-      expect(movePiece(farm, ref, { x: 16, y: 13.5 })).toBeNull()
-      const restored = farmOn(file)
-      restored.doc.layout = JSON.parse(JSON.stringify(farm.doc.layout))
-      expect(cellsOfPiece(pieceOf(map, restored.doc.layout, ref)!)).toEqual([
-        { u: 15, v: 13 },
-        { u: 16, v: 13 },
-      ])
-      const ground = groundOf(restored)
-      for (const x of [15.5, 16.5]) {
-        expect(ground.isSquareBlocked(x, 13.5, 0.18)).toBe(true)
-        expect(decorationCandidate(restored, 'vaso-de-flor', { x, y: 13.5 }).refusal).toBe(FARM_REFUSAL.spotTaken)
-      }
-      expect(ground.isSquareBlocked(14.5, 13.5, 0.18)).toBe(false)
-      addItem(restored.doc.inventory, 'vaso-de-flor', 1)
-      expect(placeDecoration(restored, 'vaso-de-flor', wanted)).toBeNull()
-    },
-  )
-  it('leaves a saved bench untouched until its owner moves it', () => {
+  it('leaves what was placed on whole squares where it is until its owner moves it', () => {
     const farm = farmOn(file)
     const { layout } = farm.doc
     const id = layout.nextPlacedId++
@@ -98,19 +73,41 @@ describe.each(FARM_MAP_FILES)('placement anchors on %s (#576)', (file) => {
     expect(movePiece(farm, { placed: id }, position)).toBeNull()
     expect(piece().position).toEqual(position)
     expect(movePiece(farm, { placed: id }, { x: 15.5, y: 13.5 })).toBeNull()
-    expect(piece().position).toEqual({ x: 16, y: 13.5 })
-    expect(cellsOfPiece(piece())).toHaveLength(2)
+    expect(piece().position).toEqual({ x: 15.625, y: 13.5 })
   })
 
-  it('fits the barrel beside the mailbox while refusing the mailbox cell', () => {
+  it('stands the chest and the barrel against the deck of the house, and leaves its steps free', () => {
+    const farm = farmOn(file)
+    const house = pieceNamed(farm, FARM_PIECE.house)
+    const { x, y } = house.position
+    const front = Math.max(...house.footprint.map((point) => point.y)) - HOUSE_STEPS_TILES
+    for (const [frame, at] of [
+      [FARM_PIECE.chest, x + 0.8],
+      ['barril', x - 1.5],
+    ] as const) {
+      const ref = { map: pieceNamed(farm, frame).id }
+      const spots = quarters(front - 0.5, front + 1).filter((v) => !movePiece(farm, ref, { x: at, y: v }))
+      expect(movePiece(farm, ref, { x: at, y: Math.min(...spots) }), frame).toBeNull()
+      const back = Math.min(...pieceOf(farm.wilds.map!, farm.doc.layout, ref)!.footprint.map((point) => point.y))
+      expect(back, frame).toBeGreaterThanOrEqual(front - 1e-6)
+      expect(back - front, frame).toBeLessThan(PLACE_STEP_TILES)
+      expect(movePiece(farm, ref, { x: x - 0.4, y: y + 3.6 }), frame).toBe(FARM_REFUSAL.spotTaken)
+    }
+  })
+
+  it('goes a quarter of a square at a time and back to exactly where the map has it', () => {
     const farm = farmOn(file)
     const barrel = pieceNamed(farm, 'barril')
     const ref = { map: barrel.id }
-    expect(movePiece(farm, ref, { x: 14.4, y: 13.2 })).toBeNull()
-    const moved = pieceOf(farm.wilds.map!, farm.doc.layout, ref)!
-    expect(moved.position).toEqual({ x: 14.4, y: 13.5 })
-    expect(cellsOfPiece(moved)).toEqual([{ u: 14, v: 13 }])
-    expect(movePiece(farm, ref, { x: 14.4, y: 12.5 })).toBe(FARM_REFUSAL.spotTaken)
+    const stops = new Set(
+      quarters(22, 23.5, 1 / 16).map((x) => {
+        expect(movePiece(farm, ref, { x, y: 32.5 })).toBeNull()
+        return pieceOf(farm.wilds.map!, farm.doc.layout, ref)!.position.x
+      }),
+    )
+    const [first, ...rest] = [...stops].sort((a, b) => a - b)
+    rest.forEach((x, i) => expect(x - first!).toBeCloseTo((i + 1) * PLACE_STEP_TILES))
+    expect(rest.length).toBeGreaterThan(4)
     expect(movePiece(farm, ref, barrel.position)).toBeNull()
     expect(isLayoutEmpty(farm.doc.layout)).toBe(true)
   })
@@ -126,14 +123,28 @@ describe.each(FARM_MAP_FILES)('placement anchors on %s (#576)', (file) => {
     expect(door(moved)).toEqual(door(map).map(shift))
     expect(moved.spawns.get(MAP_SPAWN.farmFromHouse)).toEqual(shift(map.spawns.get(MAP_SPAWN.farmFromHouse)!))
   })
+})
 
-  it('snaps only the overflowing axis of the shipping box, keeping its other offset', () => {
-    const farm = farmOn(file)
-    const box = pieceNamed(farm, FARM_PIECE.shippingBox)
-    expect(movePiece(farm, { map: box.id }, { x: 20.3, y: 27.8 })).toBeNull()
-    const at = farm.doc.layout.moved[box.id]!
-    expect(at.x).toBe(20.5)
-    expect(cellsOfPiece(pieceOf(farm.wilds.map!, farm.doc.layout, { map: box.id })!)).toEqual([{ u: 20, v: 27 }])
-    expect(at.y - box.position.y).toBeCloseTo(Math.round(at.y - box.position.y))
-  })
+it('leaves less than a quarter of a square between two of the same decoration side by side', () => {
+  const farm = farmOn('farm')
+  const { inventory, layout } = farm.doc
+  for (const { id } of farm.wilds.all()) farm.doc.wilds[id] = { stage: null, hits: 0, regrowAt: null, at: null }
+  const clearing = { x: 30, y: 23.5 }
+  const spread = (piece: MapPiece, axis: 'x' | 'y') => piece.footprint.map((point) => point[axis])
+  for (const { id: frame } of DECORATION) {
+    if (!isPlaceableId(frame) || isTiedToGate(frame)) continue
+    for (const axis of ['x', 'y'] as const) {
+      addItem(inventory, frame, 2)
+      expect(placeDecoration(farm, frame, clearing), frame).toBeNull()
+      const beside = quarters(0, 4).find(
+        (away) => !placeDecoration(farm, frame, { ...clearing, [axis]: clearing[axis] + away }),
+      )
+      expect(beside, frame).toBeDefined()
+      const [one, two] = layout.placed.map(({ id }) => pieceOf(farm.wilds.map!, layout, { placed: id })!)
+      const gap = Math.min(...spread(two!, axis)) - Math.max(...spread(one!, axis))
+      expect(gap, `${frame} ${axis}`).toBeGreaterThan(-1e-6)
+      expect(gap, `${frame} ${axis}`).toBeLessThan(PLACE_STEP_TILES)
+      layout.placed = []
+    }
+  }
 })

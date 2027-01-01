@@ -1,4 +1,4 @@
-import { footAnchor, isTiedToGate, placedShape } from './footAnchor'
+import { footAnchor, isTiedToGate, placedShape, placeStep } from './footAnchor'
 import { FARM_PIECE, ZONE_KIND } from '../constants/reach'
 import { BUILD_ID } from '../constants/builds'
 import { GARDEN_START, fieldZoneOrigin } from '../farming/garden'
@@ -179,9 +179,10 @@ export function snappedPosition(piece: MapPiece, wanted: Vec2, map?: GameMap): V
       piece.footprint.map((p) => ({ x: p.x - piece.position.x, y: p.y - piece.position.y })))
     : undefined
   const original = drawn ?? (piece.id < PLACED_PIECE_FIRST_ID ? piece.position : undefined)
-  const at = footAnchor(shape, wanted, original)
+  const step = placeStep(piece.piece)
+  const at = footAnchor(shape, wanted, original, step)
   const slot = (position: Vec2) => {
-    const snapped = footAnchor(shape, position, original)
+    const snapped = footAnchor(shape, position, original, step)
     return snapped.x === at.x && snapped.y === at.y
   }
   if (slot(piece.position)) return { ...piece.position }
