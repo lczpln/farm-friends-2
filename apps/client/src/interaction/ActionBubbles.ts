@@ -605,19 +605,19 @@ export class ActionBubbles {
     const countdown = this.options.some((o) => o.action === ACTION.move && o.caption)
     const grain = this.options[0]?.action === ACTION.grind
     const feed = this.options[0]?.action === ACTION.feed
-    const press = this.options.some((o) => o.action === ACTION.press) && !this.options[0]?.milk
-    if (this.options[0]?.machine || countdown || grain || feed || press) {
-      const step = press ? 60 : grain ? 66 : feed ? 135 : countdown ? EDIT_TIMER_STEP : 104
+    const processor = this.options.some((o) => o.action === ACTION.fillMachine) && !this.options[0]?.input
+    if (this.options[0]?.machine || countdown || grain || feed || processor) {
+      const step = processor ? 60 : grain ? 66 : feed ? 135 : countdown ? EDIT_TIMER_STEP : 104
       for (let i = 0; i < this.options.length; i++) {
         this.centres[i]!.x = Math.round(interactable.anchor.x + (i - (this.options.length - 1) / 2) * step)
-        if (countdown || (press && this.options.length === 1))
+        if (countdown || (processor && this.options.length === 1))
           this.centres[i]!.y = Math.round(interactable.anchor.y - TIMER_LIFT)
-        else if (grain || press) this.centres[i]!.y = Math.round(interactable.anchor.y - 90)
+        else if (grain || processor) this.centres[i]!.y = Math.round(interactable.anchor.y - 90)
         else if (feed) this.centres[i]!.y = Math.round(interactable.anchor.y - 78)
       }
     }
     // Two rows keep both kinds and all four qualities reachable on phones.
-    if (this.options[0]?.milk && this.options.length > 4) {
+    if (this.options[0]?.input && this.options.length > 4) {
       for (let index = 0; index < this.options.length; index++) {
         const columns = index < 4 ? 4 : this.options.length - 4
         const centre = this.centres[index]!
@@ -908,7 +908,7 @@ export class ActionBubbles {
     const top = origin.y + (view.top - origin.y) * zoom
     const rowMargin = BUBBLE_LIST.width / 2 + BUBBLE_SCREEN_MARGIN_PX
     const margin =
-      (this.options[0]?.action === ACTION.press && count === 1
+      (this.options[0]?.action === ACTION.fillMachine && count === 1
         ? 110
         : countdown
           ? EDIT_TIMER_STEP / 2
@@ -950,7 +950,7 @@ export class ActionBubbles {
       tile: target.tile,
       seedId: option.seedId,
       cornQuality: option.cornQuality,
-      milk: option.milk,
+      input: option.input,
       machine: option.machine,
       reaction: option.reaction,
       stop: option.stop,

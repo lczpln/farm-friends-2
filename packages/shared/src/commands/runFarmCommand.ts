@@ -1,4 +1,4 @@
-import { collectCheese, pressMilk } from './press'
+import { emptyMachine, fillMachine } from './processing'
 import { eatDish } from './meals'
 import { bake, collectBatch, growOvenQueue } from './oven'
 import { cook, growStoveQueue, takeFromStove } from './stove'
@@ -232,10 +232,10 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       return outcome(blessPlot(ctx, command.u, command.v, command.friend, command.away, command.sky))
     case FARM_COMMAND.alimentar:
       return outcome(feedAnimal(ctx.doc, command.target))
-    case FARM_COMMAND.prensar:
-      return outcome(pressMilk(ctx.doc, command.press, command.milk, command.tier, ctx.now))
-    case FARM_COMMAND.pegarQueijo:
-      return outcome(collectCheese(ctx.doc, command.press, ctx.now))
+    case FARM_COMMAND.porNaMaquina:
+      return outcome(fillMachine(ctx.doc, command.placed, command.itemId, command.tier, ctx.now))
+    case FARM_COMMAND.pegarDaMaquina:
+      return outcome(emptyMachine(ctx.doc, command.placed, ctx.now))
     case FARM_COMMAND.moer: {
       const mill = ctx.doc.layout.placed.find(
         (p) => p.id === command.placed && p.map === ctx.doc.location.mapId && p.frame === 'moedor',

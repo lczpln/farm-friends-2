@@ -18,7 +18,7 @@ it('locks only the working press and keeps its countdown in both edit captions',
     frame: 'prensa',
     map: MAP_ID.farm,
     position: { x: 5.5, y: 5.5 },
-    press: { milk: 'leite-vaca', tier: 0, startedAt: 0, readyAt },
+    batch: { itemId: 'leite-vaca', tier: 0, startedAt: 0, readyAt },
   })
   for (const action of [ACTION.move, ACTION.storeDecoration]) {
     expect(machineActions(doc, id, 0)[action]).toEqual({ locked: true, caption: { text: '1h 20' } })

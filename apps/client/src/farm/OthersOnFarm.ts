@@ -1,5 +1,7 @@
 import {
   CELL_DEED,
+  processorMaking,
+  processorTaking,
   THING_DEED,
   tileToWorld,
   vec2,
@@ -17,9 +19,10 @@ import { FEED_THROW } from '../constants/coop'
 import { OTHERS_AT_WORK } from '../constants/deeds'
 import { WORK_LOOK } from '../constants/effects'
 import { ACTION } from '../constants/interaction'
+import { PROCESSOR_LOOK } from '../constants/processors'
 import { BarnRoom } from './rooms/BarnRoom'
 import type { CoopRoom } from './rooms/CoopRoom'
-import { popCheese, splashWell, turnMill } from './machineFeel'
+import { comeOut, splashWell, turnMill } from './machineFeel'
 import type { OthersDeeds } from './OthersDeeds'
 import type { Blow } from './TreeChop'
 import type { WorkEffects } from './WorkEffects'
@@ -68,16 +71,19 @@ export class OthersOnFarm {
       const mill = parts.imageOf(pieceId)
       if (mill) turnMill(scene, mill, () => {})
     })
-    for (const action of [THING_DEED.press, THING_DEED.sowNursery, THING_DEED.millCorn, THING_DEED.bake])
-      deeds.changes(action, ({ sessionId, pieceId, itemId }) => {
+    for (const action of [THING_DEED.fillMachine, THING_DEED.sowNursery, THING_DEED.millCorn, THING_DEED.bake])
+      deeds.changes(action, ({ sessionId, pieceId, itemId }, { loudness }) => {
         const machine = parts.imageOf(pieceId)
+        const processor = processorTaking(itemId)
+        if (processor && loudness > 0) parts.audio.play(PROCESSOR_LOOK[processor].sound, undefined, loudness)
         if (machine && itemId) deeds.putsIn(sessionId, itemId, machine.getCenter())
       })
     for (const action of [THING_DEED.takeSapling, THING_DEED.takeFlour, THING_DEED.takeBatch])
       deeds.changes(action, (deed) => this.taken(deed))
-    deeds.changes(THING_DEED.takeCheese, (deed) => {
-      const press = parts.imageOf(deed.pieceId)
-      if (press) popCheese(scene, press, () => this.taken(deed))
+    deeds.changes(THING_DEED.emptyMachine, (deed) => {
+      const machine = parts.imageOf(deed.pieceId)
+      const processor = processorMaking(deed.itemId)
+      if (machine && processor) comeOut(scene, machine, PROCESSOR_LOOK[processor].comesOut, () => this.taken(deed))
     })
     deeds.shows(THING_DEED.useChest, (deed, blow) => this.chestUsed(deed, blow))
   }
@@ -113,7 +119,7 @@ export class OthersOnFarm {
   private taken({ action, sessionId, pieceId, itemId }: ThingDeed & DoneBy): void {
     const { deeds, imageOf } = this.parts
     const from =
-      action === THING_DEED.takeCheese ||
+      action === THING_DEED.emptyMachine ||
       action === THING_DEED.takeSapling ||
       action === THING_DEED.takeFlour ||
       action === THING_DEED.takeBatch

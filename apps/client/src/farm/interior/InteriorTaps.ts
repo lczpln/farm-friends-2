@@ -1,8 +1,8 @@
-import { doorAt, type GameMap, tileToWorld, type Vec2, vec2 } from '@ff2/shared'
+import { doorAt, isProcessorId, type GameMap, tileToWorld, type Vec2, vec2 } from '@ff2/shared'
 import { ACTION } from '../../constants/interaction'
 import type { OwnFarmer } from '../../interaction/Interactable'
 import { pieceCoversPoint } from '../../world/pieceOpacity'
-import type { CheesePress } from '../CheesePress'
+import type { Processors } from '../Processors'
 import type { CoopActions } from '../CoopActions'
 import type { Stove } from '../Stove'
 import type { BuildingDoors } from './BuildingDoors'
@@ -16,7 +16,7 @@ export interface InteriorTapsParts {
   doors: BuildingDoors
   placed: PlacedInRoom
   coop: CoopActions
-  press: CheesePress
+  processors: Processors
   stove: Stove
   showDoor: () => void
   /** The player's own farmer where a world point is on them. */
@@ -55,7 +55,7 @@ export class InteriorTaps {
 
   /** The first building or machine of the yard under the finger; undefined when it is on none. */
   private tapYard(worldX: number, worldY: number): boolean | undefined {
-    const { farm, doors, press, placed, coop, showDoor } = this.parts
+    const { farm, doors, processors, placed, coop, showDoor } = this.parts
     const { yard, yardImages, session } = farm
     doors.forget()
     for (const [i, piece] of yard.pieces.entries()) {
@@ -65,9 +65,10 @@ export class InteriorTaps {
         showDoor()
         return true
       }
-      const isMachine = piece.piece === 'prensa' || piece.piece === 'moedor' || piece.piece === 'silo'
+      const isProcessor = isProcessorId(piece.piece)
+      const isMachine = isProcessor || piece.piece === 'moedor' || piece.piece === 'silo'
       if (!isMachine || !session.canWork || !pieceCoversPoint(image, worldX, worldY)) continue
-      if (piece.piece === 'prensa') return press.show(piece, image)
+      if (isProcessor) return processors.show(piece, image)
       if (piece.piece === 'moedor') return placed.showIdleMill({ piece, image })
       coop.showSilo(piece, image)
       return true

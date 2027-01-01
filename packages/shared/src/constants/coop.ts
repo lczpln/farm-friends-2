@@ -26,6 +26,8 @@ export const SILO_CAPACITY = 240
 
 /** Base price of an egg (réis, tier Comum); the quality multipliers give Bom 750, Ótimo 1,050, Perfeito 1,500. */
 export const EGG_BASE_PRICE = 600
+/** Base price of a mayonnaise (Lucas 2027-01-01, #955): the cheese's factor would pay less than an Ovo cozido. */
+export const MAYONNAISE_BASE_PRICE = 1200
 
 /** What Tio charges per order (#229). Working hours come from BUILD_HOURS, shared with the work clock. */
 export const COOP_BUILDS = {

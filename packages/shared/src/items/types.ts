@@ -27,6 +27,8 @@ export const ITEM_KIND = {
   milk: 'milk',
   /** Cheese from the press (#241, #246): the milk's tier, sold in the shipping box. */
   cheese: 'cheese',
+  /** Mayonnaise from its machine (#955): the egg's tier, sold in the shipping box. */
+  mayonnaise: 'mayonnaise',
   flour: 'flour',
   baked: 'baked',
   /** What calls the player's horse (#888): theirs for good, as the bamboo rod. */
@@ -46,6 +48,7 @@ export const SELLABLE_KINDS: readonly ItemKind[] = [
   ITEM_KIND.flour,
   ITEM_KIND.baked,
   ITEM_KIND.cheese,
+  ITEM_KIND.mayonnaise,
   ITEM_KIND.ore,
   ITEM_KIND.bar,
   ITEM_KIND.decoration,

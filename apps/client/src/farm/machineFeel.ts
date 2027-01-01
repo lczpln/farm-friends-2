@@ -30,17 +30,21 @@ export function turnMill(scene: Phaser.Scene, mill: Image, done: () => void): vo
   })
 }
 
-/** The cheese comes out of the press (the loop is added by CheesePress); `done` runs once it is out. */
-export function popCheese(scene: Phaser.Scene, press: Image, done: () => void): void {
+/** What a machine made comes out of it by its `loop` (added by Processors), if it has one; `done` runs once it is out. */
+export function comeOut(scene: Phaser.Scene, machine: Image, loop: string | undefined, done: () => void): void {
+  if (!loop) {
+    squashFeel(scene, machine, PIECE_SQUASH)
+    return done()
+  }
   const pop = scene.add
-    .sprite(press.x, press.y, PIECES_ATLAS_KEY, 'pilha_queijo-sai 0')
-    .setScale(press.scaleX)
+    .sprite(machine.x, machine.y, PIECES_ATLAS_KEY, `${loop} 0`)
+    .setScale(machine.scaleX)
     .setDepth(DEPTH.names + 1)
   pop.once('animationcomplete', () => {
     pop.destroy()
     done()
   })
-  pop.play('pilha_queijo-sai')
+  pop.play(loop)
 }
 
 /** Water is drawn: the well squashes and splashes over its rim, on the farmer's side (tiles). */

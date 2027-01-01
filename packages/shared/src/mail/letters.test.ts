@@ -241,7 +241,7 @@ describe('village unlocks (#290)', () => {
   })
 
   it.each([
-    [26, { cedinho: ['galinheiro-8', 'silo'] }],
+    [26, { cedinho: ['galinheiro-8', 'silo'], cida: ['receita-maioneseira'] }],
     [30, { cedinho: ['celeiro'], cida: ['receita-prensa'], patricia: ['vacas'] }],
     [31, { cedinho: ['galinheiro-12'] }],
     [34, { cedinho: ['celeiro-8', 'estufa-5'], patricia: ['cabras'] }],

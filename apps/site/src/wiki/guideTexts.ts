@@ -215,6 +215,8 @@ export const BUILDINGS = {
   use: {
     moedor: (milho: number, capim: number): string =>
       `O Moedor faz ração na hora: cada milho rende ${milho} porções e cada capim rende ${capim}.`,
+    maioneseira: (hours: string, factor: string): string =>
+      `A Maioneseira transforma um ovo em maionese em ${hours}. A maionese fica com as estrelas do ovo e vale ${factor} o preço dele.`,
     prensa: (hours: string, factor: string): string =>
       `A Prensa transforma um balde de leite em um queijo em ${hours}. O queijo mantém as estrelas do leite e vale ${factor} o preço dele.`,
   } satisfies Record<MachineId, unknown>,

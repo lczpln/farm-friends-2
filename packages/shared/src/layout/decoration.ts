@@ -1,5 +1,6 @@
 import { facingOfTileDelta, type Facing } from '../iso/facing'
 import { isMachineId, type MachineId } from '../constants/machines'
+import { isProcessorId } from '../constants/processors'
 import { INDOOR_DECORATIONS, isDecorationId, type DecorationId } from '../decoration/catalogue'
 import { FARM_REFUSAL, type FarmContext, type FarmRefusal } from '../farming/plots'
 import { fitsInBag } from '../inventory/bag'
@@ -26,7 +27,7 @@ export function canPlaceHere(area: string, frame: string) {
 
 /** A finished batch still needs collecting before its placement can disappear. */
 export function machineJob(piece?: PlacedPiece) {
-  return piece?.frame === 'prensa' ? piece.press : piece?.frame === 'moedor' ? piece.grind : null
+  return piece?.frame === 'moedor' ? piece.grind : isProcessorId(piece?.frame) ? piece?.batch : null
 }
 
 /** Preview a new piece against the same layout used by Mover without reserving a bag item. */

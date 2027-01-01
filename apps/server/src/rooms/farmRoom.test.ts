@@ -341,7 +341,7 @@ interface RoomState {
   gardenRows: number
   job: string
   layout: string
-  presses: string
+  machines: string
   arrumando: boolean
   robbable: boolean
   /** Plants that took good luck powder today (#359). */
@@ -1372,12 +1372,15 @@ describe('farm room', () => {
     const before = clockShiftMs
     try {
       clockShiftMs = untilBrazilHour(8)
-      const press = () => doc.layout.placed.find((p) => p.id === id)?.press
-      room.send(FARM_MSG.command, { seq: 1, command: { type: 'prensar', press: id, milk: 'leite-cabra', tier: 3 } })
+      const press = () => doc.layout.placed.find((p) => p.id === id)?.batch
+      room.send(FARM_MSG.command, {
+        seq: 1,
+        command: { type: 'porNaMaquina', placed: id, itemId: 'leite-cabra', tier: 3 },
+      })
       await until(() => !!press())
-      await until(() => JSON.parse(stateOf(room).presses ?? '[]')[0]?.press?.milk === 'leite-cabra')
+      await until(() => JSON.parse(stateOf(room).machines ?? '[]')[0]?.batch?.itemId === 'leite-cabra')
       clockShiftMs += 4 * HOUR_MS
-      room.send(FARM_MSG.command, { seq: 2, command: { type: 'pegarQueijo', press: id } })
+      room.send(FARM_MSG.command, { seq: 2, command: { type: 'pegarDaMaquina', placed: id } })
       await until(() => press() === null)
       expect(doc.inventory).toContainEqual({ itemId: 'queijo-cabra', quality: 3, qty: 1 })
     } finally {
@@ -1391,8 +1394,8 @@ describe('farm room', () => {
     const doc = store.getPlayer(owner.id)!
     doc.location = { mapId: INTERIOR_MAP.house, x: 2.5, y: 5.5 }
     const id = doc.layout.nextPlacedId++
-    const press = { milk: 'leite-vaca' as const, tier: 1, startedAt: Date.now(), readyAt: Date.now() + 3600000 }
-    doc.layout.placed.push({ id, position: { x: 2.5, y: 4.5 }, map: INTERIOR_MAP.house, frame: 'prensa', press })
+    const batch = { itemId: 'leite-vaca', tier: 1 as const, startedAt: Date.now(), readyAt: Date.now() + 3600000 }
+    doc.layout.placed.push({ id, position: { x: 2.5, y: 4.5 }, map: INTERIOR_MAP.house, frame: 'prensa', batch })
     const room = await joinRoom(owner.cookie)
     try {
       const refused = inbox<RefusedMessage>(room, FARM_MSG.refused)
@@ -1403,7 +1406,7 @@ describe('farm room', () => {
       expect(await refused.next()).toMatchObject({ seq: 1, refusal: 'trabalhando' })
       room.send(FARM_MSG.command, { seq: 2, command: { type: 'guardar', placed: id } })
       expect(await refused.next()).toMatchObject({ seq: 2, refusal: 'trabalhando' })
-      expect(doc.layout.placed[0]).toMatchObject({ press, position: { x: 2.5, y: 4.5 } })
+      expect(doc.layout.placed[0]).toMatchObject({ batch, position: { x: 2.5, y: 4.5 } })
     } finally {
       await room.leave()
     }

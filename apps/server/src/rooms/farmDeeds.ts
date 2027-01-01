@@ -4,14 +4,14 @@ import {
   barnStations,
   cellDeed,
   CELL_DEED,
-  cheeseForMilk,
   COOP_ITEM_ID,
   coopStations,
   FARM_COMMAND,
+  madeFrom,
   FARM_PIECE,
   MILK_ITEM_OF,
   MONJOLO,
-  pressOf,
+  processorOf,
   recipeFor,
   roomSize,
   THING_DEED,
@@ -115,12 +115,14 @@ export function deedOf(command: PlayerCommand, scene: DeedScene): Told | undefin
       return pieceDeed(THING_DEED.useChest, pieceNamed(map, FARM_PIECE.chest))
     case FARM_COMMAND.moer:
       return pieceDeed(THING_DEED.grind, pieceById(map, command.placed))
-    case FARM_COMMAND.prensar:
-      return pieceDeed(THING_DEED.press, pieceById(map, command.press), command.milk)
-    case FARM_COMMAND.pegarQueijo: {
-      const milk = pressOf(doc, command.press)?.press?.milk
-      return pieceDeed(THING_DEED.takeCheese, pieceById(map, command.press), milk && cheeseForMilk(milk))
-    }
+    case FARM_COMMAND.porNaMaquina:
+      return pieceDeed(THING_DEED.fillMachine, pieceById(map, command.placed), command.itemId)
+    case FARM_COMMAND.pegarDaMaquina:
+      return pieceDeed(
+        THING_DEED.emptyMachine,
+        pieceById(map, command.placed),
+        madeFrom(processorOf(doc, command.placed)?.batch?.itemId),
+      )
     case FARM_COMMAND.fazerMuda:
       return pieceDeed(THING_DEED.sowNursery, pieceNamed(map, FARM_PIECE.viveiro), command.fruit)
     case FARM_COMMAND.pegarMuda:

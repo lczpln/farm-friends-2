@@ -308,8 +308,8 @@ export interface FarmRoomView {
   gardenRows: number
   /** The owner's FarmLayout as JSON (#257); read it with parseFarmLayout. */
   layout: string
-  /** The owner's presses as JSON (`PressView[]`): what each is at. */
-  presses: string
+  /** The owner's machines of `PROCESSORS` as JSON (`ProcessorView[]`): what each is at. */
+  machines: string
   arrumando: boolean
   /** Placed radios playing in this room, including those started before a guest arrived. */
   radios: ReadonlyMap<string, boolean>

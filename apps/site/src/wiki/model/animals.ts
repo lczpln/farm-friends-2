@@ -4,6 +4,8 @@ import {
   BARN_SIZES,
   CHEESE_VALUE_FACTOR,
   COOP_ITEM_ID,
+  EGG_BASE_PRICE,
+  MAYONNAISE_BASE_PRICE,
   COOP_SIZES,
   COW_NIVEL,
   COW_PRICE,
@@ -47,9 +49,10 @@ export function barnAnimalRows(): BarnAnimalRow[] {
   ]
 }
 
-/** What the animals give and the press makes of it, as the game names and prices it. */
+/** What the animals give and the machines make of it, as the game names and prices it. */
 export const animalProducts = [
   COOP_ITEM_ID.ovo,
+  COOP_ITEM_ID.maionese,
   BARN_ITEM_ID.leiteVaca,
   BARN_ITEM_ID.leiteCabra,
   BARN_ITEM_ID.queijo,
@@ -59,5 +62,6 @@ export const animalProducts = [
 export const barnFacts = {
   sizes: BARN_SIZES,
   cheeseFactor: CHEESE_VALUE_FACTOR,
+  mayonnaiseFactor: MAYONNAISE_BASE_PRICE / EGG_BASE_PRICE,
   milkPerMilking: MILK_PER_MILKING,
 } as const

@@ -1418,6 +1418,15 @@
         "audio/sfx/machado_3.m4a"
       ]
     },
+    "maioneseira": {
+      "kind": "sfx",
+      "loop": false,
+      "bus": "sfx",
+      "urls": [
+        "audio/sfx/maioneseira.ogg",
+        "audio/sfx/maioneseira.m4a"
+      ]
+    },
     "martelo_1": {
       "kind": "sfx",
       "loop": false,
