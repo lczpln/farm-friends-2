@@ -47,7 +47,6 @@ export class Nursery {
       x: Math.round(image.x),
       y: Math.round(image.y - image.displayHeight * image.originY) - ITEM_BALLOON.above,
     }))
-    this.balloon.setItem('muda-arvore')
     session.on('answered', (command, outcome) => {
       if (outcome.refusal) return
       if (command.type === 'fazerMuda') {
@@ -156,11 +155,9 @@ export class Nursery {
           : this.visitorJob()
     const now = session.store.now()
     const working = !!job && now < job.readyAt
-    const ready = !!job && !working
-    const selected = selectedPiece === this.pieceId
-    if (ready && !this.balloon.isUp) this.balloon.raise(!this.reduced)
-    if (!ready && this.balloon.isUp) this.balloon.lower(!hidden && !selected && !this.reduced)
-    this.balloon.setHidden(hidden || selected)
+    // What waits in it is news for its owner only (Lucas 2027-01-01).
+    const ready = session.canWork && !!job && !working
+    this.balloon.show(ready ? 'muda-arvore' : undefined, hidden || selectedPiece === this.pieceId)
     this.bar.setVisible(working)
     this.birds.forEach((b) => b.setVisible(working))
     if (!job || !working) return

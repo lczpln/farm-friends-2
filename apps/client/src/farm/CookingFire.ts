@@ -27,7 +27,6 @@ export class CookingFire {
   private readonly balloon: ItemBalloon
   private readonly reduced = prefersReducedMotion()
   private count?: { chip: Phaser.GameObjects.Graphics; digits: Phaser.GameObjects.BitmapText }
-  private shown?: DishId
   private putOut?: () => void
   private crackle?: LevelLoop
 
@@ -77,7 +76,7 @@ export class CookingFire {
   /** Once a frame: its dishes, none while it is out of sight. The balloon makes room for the bubbles of the piece. */
   update(dishes: readonly DishOnFire[], now: EpochMs, { hidden = false, selected = false }): void {
     const { ready, cooking } = queueAt(dishes, now)
-    this.sign(ready[0]?.product, selected, hidden)
+    this.balloon.show(ready[0]?.product, selected || hidden)
     this.showCount(ready.length)
     this.bar.setVisible(!!cooking)
     if (cooking) {
@@ -131,20 +130,6 @@ export class CookingFire {
 
   private show(frame: string): void {
     if (this.works && this.image.frame.name !== frame) this.image.setFrame(frame)
-  }
-
-  private sign(product: DishId | undefined, selected: boolean, hidden: boolean): void {
-    if (!product) {
-      if (this.shown) this.balloon.lower(!hidden && !selected && !this.reduced)
-      this.shown = undefined
-      return
-    }
-    if (this.shown !== product) {
-      this.balloon.setItem(product)
-      this.balloon.raise(!this.reduced)
-      this.shown = product
-    }
-    this.balloon.setHidden(selected)
   }
 
   /** One dish needs no number: the balloon already shows it. */

@@ -132,7 +132,7 @@ export class FarmTouch {
     return true
   }
 
-  /** What the nursery, the mill or the oven holds ready, under its balloon, is fetched with no bubbles. */
+  /** What the nursery, the mill, the workbench or the oven holds ready, under its balloon, is fetched with no bubbles. */
   private tapReady(worldX: number, worldY: number): boolean {
     const p = this.parts
     const nursery = p.nursery()
@@ -145,6 +145,11 @@ export class FarmTouch {
     const mill = p.monjolo()
     if (mill?.isReadyAt(worldX, worldY)) {
       this.fetch(mill.pieceId, () => mill.collect())
+      return true
+    }
+    const bench = p.bench()
+    if (bench?.isReadyAt(worldX, worldY)) {
+      this.fetch(bench.pieceId, () => bench.collect())
       return true
     }
     const oven = p.oven()

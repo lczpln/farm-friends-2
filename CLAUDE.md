@@ -814,8 +814,8 @@ it was drawn by the same artist as that house.
   `pegarDaMaquina`, `PlacedPiece.batch`) and client `farm/Processors` the one show. One unit at a time, the stars of what went in, day and night, the
   game closed too; what is ready waits, nobody can steal it, and only an empty one goes back to the Bolsa. The press and the mayonnaise machine are
   there; a new one of the kind joins them, never a command of its own. (The monjolo, the nursery and the grinder work by other rules.)
-- What waits ready in a place that made it shows in the one thought balloon, `world/ItemBalloon` (oven, stove, nursery, monjolo), never as a loose icon; a tap
-  on the balloon fetches it with no bubbles. The monjolo's shows to its owner only (Lucas 2027-01-01): a visitor sees it at work and its bar.
+- What waits ready in a place that made it shows in the one thought balloon, `world/ItemBalloon` (oven, stove, nursery, monjolo, workbench), never as a loose icon; a
+  tap on the balloon fetches it with no bubbles. It shows to the farm's owner only (Lucas 2027-01-01): a visitor sees the place at work and its bar.
 - Cooking (#263, #803, Lucas 2026-12-27 and 29; docs/design/cozinha.md, forno-a-lenha.md): the yard's oven and the kitchen's stove follow
   one rule, shared `commands/cooking.ts`, with one shape of recipe (`constants/recipe.ts`, up to three ingredients). A dish burns one lenha
   (each recipe's own `lenha`, 1 unless its line says otherwise, Lucas 2026-12-29; 0 = the fire stays out, only the sashimi, kept cheap as

@@ -51,7 +51,6 @@ export class Monjolo {
       x: Math.round(this.roofX),
       y: Math.round(this.top) - ITEM_BALLOON.above,
     }))
-    this.balloon.setItem(MONJOLO.product)
     ui.audio.load([SOUND.monjolo])
     session.on('answered', (command, outcome) => {
       if (outcome.refusal) return
@@ -140,7 +139,7 @@ export class Monjolo {
     const image = this.image
     if (hidden || !image.active || image.name !== IDLE) {
       this.bar.setVisible(false)
-      this.sign(false, true)
+      this.balloon.show(undefined, true)
       return
     }
     const { store, canWork } = this.session
@@ -149,7 +148,8 @@ export class Monjolo {
     const working = !!job && now < job.readyAt
     this.bar.setVisible(working)
     // Visitors see the mill at work, but what waits in it is news for its owner only (Lucas 2027-01-01).
-    this.sign(canWork && !!job && !working, selectedPiece === this.pieceId)
+    const ready = canWork && !!job && !working
+    this.balloon.show(ready ? MONJOLO.product : undefined, selectedPiece === this.pieceId)
     let frame = IDLE
     if (job && working) {
       const elapsed = Math.max(0, now - job.startedAt)
@@ -162,13 +162,5 @@ export class Monjolo {
       this.previousPhase = phase
     } else if (job) this.previousPhase = 0
     if (image.frame.name !== frame) image.setFrame(frame)
-  }
-
-  /** The balloon over fubá that is ready; `aside` while the bubbles of the mill are open or it is out of sight. */
-  private sign(ready: boolean, aside: boolean) {
-    const { balloon } = this
-    if (ready && !balloon.isUp) balloon.raise(!this.reduced)
-    if (!ready && balloon.isUp) balloon.lower(!aside && !this.reduced)
-    balloon.setHidden(aside)
   }
 }

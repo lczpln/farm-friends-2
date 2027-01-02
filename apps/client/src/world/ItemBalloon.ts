@@ -12,10 +12,11 @@ const CLOUD = GATE_STALL.balloon
 /** The thought over a place that made something: the cloud with the item that waits in it. */
 export class ItemBalloon extends SignBalloon {
   private item?: Phaser.GameObjects.Image
+  private shown?: string
 
   constructor(
     private readonly world: Phaser.Scene,
-    reduced: boolean,
+    private readonly reduced: boolean,
     rest: () => { x: number; y: number },
   ) {
     super(world, CLOUD.icon, reduced ? { ...CLOUD, bob: 0 } : CLOUD, rest)
@@ -26,7 +27,19 @@ export class ItemBalloon extends SignBalloon {
     return this.isUp && this.isAt(x, y, CLOUD.tapPadPx)
   }
 
-  setItem(itemId: string): void {
+  /** Once a frame: the item that waits, if any; `aside` while the bubbles of the place are open or it is out of sight. */
+  show(itemId: string | undefined, aside: boolean): void {
+    if (itemId) {
+      if (this.shown !== itemId) {
+        this.setItem(itemId)
+        this.raise(!this.reduced)
+      }
+      this.setHidden(aside)
+    } else if (this.shown) this.lower(!aside && !this.reduced)
+    this.shown = itemId
+  }
+
+  private setItem(itemId: string): void {
     const { world } = this
     const texture = smallIcon(world, itemId, GATE_STALL.goodsShrink, ITEM_BALLOON.keyPrefix)
     if (this.item) {
