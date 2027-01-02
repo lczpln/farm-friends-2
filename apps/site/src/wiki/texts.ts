@@ -163,7 +163,7 @@ export const CROP_STAT = {
   xp: 'XP',
   profit: 'Lucro',
   profitPerHour: 'Lucro por hora',
-  range: 'O menor é sem estrelas; o maior, com três.',
+  range: 'De zero a três estrelas:',
   level: 'Nível',
   water: 'Água',
   climate: 'Clima',
