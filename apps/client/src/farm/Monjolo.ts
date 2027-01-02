@@ -15,6 +15,8 @@ import type { FarmUi } from './FarmUi'
 import type { ScreenSpace } from './ScreenSpace'
 
 const IDLE = 'monjolo_consertado'
+/** The roof's tip from the foot, in art px: the fubá is made under it, and the bar and the balloon stand over it. */
+const ROOF_X = atDensity(-14)
 const CYCLE_MS = 3100
 // Slow fill, tip, spill, then a fast return under gravity.
 const FRAME_ENDS = [0.4, 0.62, 0.79, 0.93, 0.97, 1]
@@ -46,7 +48,7 @@ export class Monjolo {
       .setDepth(DEPTH.names + 1)
       .setVisible(false)
     this.balloon = new ItemBalloon(scene, this.reduced, () => ({
-      x: Math.round(image.x),
+      x: Math.round(this.roofX),
       y: Math.round(this.top) - ITEM_BALLOON.above,
     }))
     this.balloon.setItem(MONJOLO.product)
@@ -71,6 +73,10 @@ export class Monjolo {
 
   isReadyAt(x: number, y: number) {
     return this.usable && this.balloon.isTappedAt(x, y)
+  }
+
+  private get roofX() {
+    return this.image.x + ROOF_X
   }
 
   private get top() {
@@ -147,7 +153,7 @@ export class Monjolo {
     let frame = IDLE
     if (job && working) {
       const elapsed = Math.max(0, now - job.startedAt)
-      this.bar.setPosition(image.x, this.top - atDensity(7)).setProgress(elapsed / (job.readyAt - job.startedAt))
+      this.bar.setPosition(this.roofX, this.top - atDensity(7)).setProgress(elapsed / (job.readyAt - job.startedAt))
       const phase = (elapsed % CYCLE_MS) / CYCLE_MS
       const index = this.reduced ? 1 : FRAME_ENDS.findIndex((end) => phase < end)
       frame = FRAMES[index]!
