@@ -5,6 +5,13 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   SEASON_SLOWEST,
+  growthOfHour,
+  grownMsAt,
+  rollRipeQuality,
+  settleGrowth,
+  type FarmContext,
+  type FarmTile,
+  type PlayerDoc,
   BUILD_HOURS,
   BUILD_ID,
   BUILD_NAME,
@@ -146,6 +153,35 @@ describe('seed calculator', () => {
     for (const level of levels)
       expect([CROP_ROLE.steady, CROP_ROLE.fast]).toContain(bestSeeds(cards, { level, goal: 'balance' })[0]!.role)
     expect(bestSeeds(cards, { level: LAST_LEVEL, goal: 'reis', backInMs: 1 })).toEqual([])
+  })
+
+  it('tells the time and the usual profit that the game itself gives (Lucas 2027-01-02)', () => {
+    const plantedAt = 0
+    const level = LAST_LEVEL
+    const harvests = 1000
+    for (const degrees of [3, 15, 24, 35]) {
+      const growth = growthOfHour({ meanC: degrees, wet: false })
+      for (const [index, card] of inClimate(cards, degrees).entries()) {
+        const sheet = CROPS[index]!
+        const now = Math.ceil(card.growMs)
+        const tile: FarmTile = {
+          tilled: true,
+          wetUntil: Infinity,
+          crop: { cropId: card.id, plantedAt, grownMs: 0, checkedAt: plantedAt },
+        }
+        expect(grownMsAt(tile.crop!, tile, sheet, now - 1000, growth)).toBeLessThan(sheet.growMs)
+        settleGrowth(tile, sheet, now, growth)
+        expect(tile.crop!.grownMs).toBe(sheet.growMs)
+        const doc = { progress: { level } } as PlayerDoc
+        let earned = 0
+        for (let harvest = 0; harvest < harvests; harvest++) {
+          const ctx = { doc, now, growth, random: () => (harvest + 0.5) / harvests } as FarmContext
+          earned += priceAtQuality(sheet.sellPrice, rollRipeQuality(ctx, tile, sheet)) * sheet.units
+        }
+        const usual = usualProfit(card, level)
+        expect(Math.abs(earned / harvests - sheet.seedPrice - usual) / usual).toBeLessThan(0.01)
+      }
+    }
   })
 
   it('counts on more stars the further the player is above the seed (Lucas 2027-01-02)', () => {
