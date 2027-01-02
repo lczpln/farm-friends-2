@@ -56,7 +56,7 @@ import { farmRows } from './model/farms'
 import { materialRows } from './model/wilds'
 import { animalProducts } from './model/animals'
 import { cropCards, sortCrops } from './model/crops'
-import { bestSeeds, inClimate } from './model/seedPicker'
+import { bestSeeds, inClimate, bothEnds } from './model/seedPicker'
 import { pricesByStars } from './model/stars'
 import { levelRows } from './model/levels'
 import { timeline, unlocksAt } from './model/timeline'
@@ -135,7 +135,7 @@ describe('seed calculator', () => {
         const [wisest] = bestSeeds(cards, { level, goal: 'xp', backInMs })
         expect(fits).toContain(richest)
         expect(fits).toContain(wisest)
-        expect([richest!.profits[0], wisest!.xp]).toEqual([top((card) => card.profits[0]!), top((card) => card.xp)])
+        expect([bothEnds(richest!), wisest!.xp]).toEqual([top(bothEnds), top((card) => card.xp)])
       }
     }
   })
@@ -157,6 +157,8 @@ describe('seed calculator', () => {
     const wish = { level: 30, goal: 'reis', backInMs: ideal.growMs } as const
     expect(bestSeeds(cards, wish)[0]!.id).toBe('alho')
     expect(bestSeeds(inClimate(cards, 'rio', 1), wish)[0]!.id).not.toBe('alho')
+    // With all the time in the world the lost star alone takes it off the top.
+    expect(bestSeeds(inClimate(cards, 'rio', 1), { level: 30, goal: 'reis' })[0]!.id).not.toBe('alho')
   })
 })
 

@@ -217,7 +217,7 @@ export const SEED_PICKER_TEXT = {
     slower: (month: string, maxStars?: number): string =>
       `Em ${month}, ela cresce mais devagar na sua fazenda${maxStars ? ` e chega no máximo a ${maxStars} estrelas` : ''}.`,
   },
-  note: 'O lucro já desconta o preço da semente e vai da colheita sem estrelas até a com mais estrelas. O tempo é o da planta sempre regada, no clima normal do mês. Uma semana mais quente, fria ou chuvosa pode mudar essa conta.',
+  note: 'O lucro já desconta o preço da semente e vai da colheita sem estrelas até a melhor que dá para conseguir. O tempo é o da planta sempre regada, no clima normal do mês. Uma semana mais quente, fria ou chuvosa pode mudar essa conta.',
 } as const
 
 export const NUMBERS_TITLE = 'Para quem gosta de números'

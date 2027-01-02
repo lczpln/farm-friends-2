@@ -20,14 +20,17 @@ export interface SeedWish {
 
 const isBalanced = ({ role }: CropCard): boolean => role === CROP_ROLE.steady || role === CROP_ROLE.fast
 
+/** What a harvest without stars and the best one it can have bring together: a seed the climate robs of a star must not pass for the richest. */
+export const bothEnds = ({ profits }: CropCard): number => profits[0]! + profits.at(-1)!
+
 /**
  * What one harvest brings towards each goal, and what settles a tie. Never XP by the hour: the two-minute radish would
  * win it at every Nível, for who harvests without a stop. How often the player comes back is `backInMs`.
  */
 const WORTH: Record<SeedGoal, (crop: CropCard) => readonly [first: number, tie: number]> = {
-  reis: (crop) => [crop.profits[0]!, crop.xp],
-  xp: (crop) => [crop.xp, crop.profits[0]!],
-  balance: (crop) => [crop.profits[0]!, crop.xp],
+  reis: (crop) => [bothEnds(crop), crop.xp],
+  xp: (crop) => [crop.xp, bothEnds(crop)],
+  balance: (crop) => [bothEnds(crop), crop.xp],
 }
 
 /**
