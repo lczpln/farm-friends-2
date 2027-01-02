@@ -8,15 +8,20 @@ import { ITEM_BALLOON } from '../constants/itemBalloon'
 import { BAG_FULL_NOTE } from '../constants/ui'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import type { BubbleOption, Interactable } from '../interaction/Interactable'
+import { waitWords } from '../ui/duration'
 import { FramedProgressBar } from '../ui/kit/FramedProgressBar'
 import { ItemBalloon } from '../world/ItemBalloon'
 import type { FarmSession } from './FarmSession'
 import type { FarmUi } from './FarmUi'
+import { flyLoad } from './flyLoad'
 import type { ScreenSpace } from './ScreenSpace'
 
 const IDLE = 'monjolo_consertado'
 /** The roof's tip from the foot, in art px: the fubá is made under it, and the bar and the balloon stand over it. */
 const ROOF_X = atDensity(-14)
+/** The mortar under it, where the corn goes in. */
+const MORTAR_Y = atDensity(-12)
+const CORN_FLIGHT = { afterMs: 0, everyMs: 150 }
 const CYCLE_MS = 3100
 // Slow fill, tip, spill, then a fast return under gravity.
 const FRAME_ENDS = [0.4, 0.62, 0.79, 0.93, 0.97, 1]
@@ -54,7 +59,12 @@ export class Monjolo {
     ui.audio.load([SOUND.monjolo])
     session.on('answered', (command, outcome) => {
       if (outcome.refusal) return
-      if (command.type === 'moerMilho') ui.audio.play(SOUND.toolStowed)
+      if (command.type === 'moerMilho') {
+        ui.audio.play(SOUND.toolStowed)
+        const corn = { itemId: MONJOLO.input, qty: MONJOLO.units, quality: command.quality }
+        const inMortar = () => space.toScreen({ x: this.roofX, y: image.y + MORTAR_Y })
+        if (!this.reduced) flyLoad(ui, [corn], inMortar, CORN_FLIGHT)
+      }
       if (command.type === 'pegarFuba') {
         const land = () => {
           ui.bag.pulseButton(this.reduced)
@@ -82,37 +92,36 @@ export class Monjolo {
     return this.image.y - this.image.displayHeight * this.image.originY
   }
 
-  bubble() {
+  /** How long the fubá still takes. */
+  private get wait(): string | undefined {
     const { store } = this.session
-    const job = store.doc.mill
-    const min = job ? Math.ceil((job.readyAt - store.now()) / 60000) : 0
-    const text = !job
-      ? 'Fazer fubá'
-      : min > 0
-        ? Math.floor(min / 60) + 'h ' + String(min % 60).padStart(2, '0') + 'min'
-        : 'Pegar fubá'
+    const left = store.doc.mill ? store.doc.mill.readyAt - store.now() : 0
+    return left > 0 ? waitWords(left) : undefined
+  }
+
+  bubble() {
+    const text = this.wait ?? (this.session.store.doc.mill ? 'Pegar fubá' : 'Fazer fubá')
     return { iconId: MONJOLO.product, caption: { text } }
   }
 
   use(target: Interactable, bubbles: ActionBubbles, quality?: number) {
     if (!this.usable) return
-    const { store } = this.session
-    if (quality !== undefined) {
-      const result = this.session.run({ type: 'moerMilho', quality })
-      if (result.refusal) this.ui.toast.show('Precisa de dois milhos da mesma qualidade', MONJOLO.input)
-      return
-    }
-    if (store.doc.mill) {
-      if (store.now() < store.doc.mill.readyAt) {
-        this.ui.toast.show('Fubá em ' + this.bubble().caption.text, MONJOLO.product)
-        return
-      }
-      this.collect()
-      return
-    }
-    const options: BubbleOption[] = []
+    const { wait } = this
+    if (quality !== undefined) this.grind(quality)
+    else if (wait) this.ui.toast.showCooldown('Fubá', wait, MONJOLO.product)
+    else if (this.session.store.doc.mill) this.collect()
+    else this.pickCorn(target, bubbles)
+  }
+
+  /**
+   * Asks which corn goes in. Plain corn with no other to pick starts at once; corn with stars is always asked about, as
+   * it may be kept to sell or for an order.
+   */
+  private pickCorn(target: Interactable, bubbles: ActionBubbles) {
+    const { inventory } = this.session.store.doc
+    const options: (BubbleOption & { cornQuality: number })[] = []
     for (let tier = 0; tier < QUALITY_TIERS; tier++) {
-      const count = countOf(store.doc.inventory, MONJOLO.input, tier)
+      const count = countOf(inventory, MONJOLO.input, tier)
       if (count >= MONJOLO.units)
         options.push({
           action: ACTION.repairInfo,
@@ -122,10 +131,18 @@ export class Monjolo {
           caption: tier ? { text: '', stars: tier } : { text: 'Comum' },
         })
     }
-    if (options.length) {
-      this.ui.toast.show(`${MONJOLO.units} milhos viram 1 fubá em ${MONJOLO.hours} h`, MONJOLO.product)
-      bubbles.showArc(target, options)
-    } else this.ui.toast.show('Precisa de dois milhos da mesma qualidade', MONJOLO.input)
+    if (!options.length) return this.sayCornMissing()
+    this.ui.toast.show(`${MONJOLO.units} milhos viram 1 fubá em ${MONJOLO.hours} h`, MONJOLO.product)
+    if (options.every(({ cornQuality }) => cornQuality === 0)) this.grind(0)
+    else bubbles.showArc(target, options)
+  }
+
+  private grind(quality: number) {
+    if (this.session.run({ type: 'moerMilho', quality }).refusal) this.sayCornMissing()
+  }
+
+  private sayCornMissing() {
+    this.ui.toast.show('Precisa de dois milhos da mesma qualidade', MONJOLO.input)
   }
 
   /** Takes out the fubá that is ready, if nobody took it on the way here. */
