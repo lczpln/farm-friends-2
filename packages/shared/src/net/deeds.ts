@@ -55,6 +55,9 @@ export const THING_DEED = {
   /** A recipe's ingredient goes into the oven and a dish comes out. */
   bake: 'bake',
   takeBatch: 'takeBatch',
+  /** Materials laid on the workbench, and the machine made of them taken off it. */
+  craftMachine: 'craftMachine',
+  takeMachine: 'takeMachine',
   /** Something stored in the chest or taken out of it. */
   useChest: 'useChest',
   /** Coins in the chapel's box. */

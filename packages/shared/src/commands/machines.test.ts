@@ -9,6 +9,7 @@ import { INVENTORY } from '../constants/inventory'
 import { itemInfo, isSellableItem } from '../items/catalogue'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { FORGE_REFUSAL } from '../village/forge'
+import { parseRepairsView, repairsView } from '../repairs/repairPieces'
 import { buyRecipe, craftMachine, collectMachine } from './machines'
 
 const now = Date.UTC(2026, 11, 10, 8)
@@ -94,4 +95,13 @@ describe.each([
     expect(isSellableItem(machine)).toBe(false)
     expect(craftMachine(d, machine, ready + 1)).toBeNull()
   })
+})
+
+it('tells a visitor when the work on the bench started and ends, never what it is, and nothing once the bench is stored', () => {
+  const d = player()
+  const times = { startedAt: now, readyAt: now + HOUR_MS }
+  d.bench = { machine: 'moedor', ...times }
+  expect(parseRepairsView(JSON.stringify(repairsView(d, now))).bench).toEqual(times)
+  d.layout.placed = []
+  expect(repairsView(d, now).bench).toBeUndefined()
 })

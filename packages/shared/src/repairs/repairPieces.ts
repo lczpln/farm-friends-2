@@ -1,6 +1,7 @@
 import type { GameMap, MapPiece } from '../maps/GameMap'
 import { REPAIR_ID, REPAIRS, type RepairId } from '../constants/repairs'
 import type { EpochMs, GardenId, PlayerDoc } from '../player/PlayerDoc'
+import { hasWorkbench } from '../commands/machines'
 import { repairLevelOf } from './repairs'
 
 /**
@@ -71,6 +72,8 @@ export interface RepairsView {
   oven?: Omit<PlayerDoc['cooking']['oven']['dishes'][number], 'quality'>[]
   nursery?: PlayerDoc['nursery']
   mill?: { startedAt: EpochMs; readyAt: EpochMs }
+  /** The machine being put together on the workbench; which one it is stays with its owner. */
+  bench?: { startedAt: EpochMs; readyAt: EpochMs }
   levels: Partial<Record<RepairId, number>>
   working: RepairId | null
   workingGarden?: GardenId
@@ -103,6 +106,7 @@ export function repairsView(doc: PlayerDoc, now: EpochMs): RepairsView {
     }),
     ...(doc.nursery && { nursery: { ...doc.nursery } }),
     ...(doc.mill && { mill: { startedAt: doc.mill.startedAt, readyAt: doc.mill.readyAt } }),
+    ...(doc.bench && hasWorkbench(doc) && { bench: { startedAt: doc.bench.startedAt, readyAt: doc.bench.readyAt } }),
     levels,
     working,
     ...(working === 'bica' && typeof what === 'object' && what.garden && { workingGarden: what.garden }),
@@ -143,6 +147,7 @@ export function parseRepairsView(json: string | undefined): RepairsView {
       ...(view.oven && { oven: view.oven }),
       ...(view.nursery && { nursery: view.nursery }),
       ...(view.mill && { mill: view.mill }),
+      ...(view.bench && { bench: view.bench }),
       levels: view.levels ?? {},
       working: view.working ?? null,
       ...(view.workingGarden && { workingGarden: view.workingGarden }),
