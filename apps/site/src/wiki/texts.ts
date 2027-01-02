@@ -54,8 +54,12 @@ export const SECTION_TEXT = {
     title: 'Culturas',
     icon: 'milho',
     intro: (count: number): string =>
-      `São ${count} culturas para plantar, e cada semente ocupa um canteiro. Os cartões mostram o preço de venda conforme as estrelas; o rendimento e o lucro consideram uma colheita sem estrelas.`,
-    profitNote: 'O lucro já desconta o valor da semente.',
+      `São ${count} culturas para plantar, e cada semente ocupa um canteiro. Nos cartões:`,
+    card: [
+      'A quantidade é fixa: a cultura dá sempre o mesmo tanto por colheita. O que muda são as estrelas, que aumentam o preço de cada unidade.',
+      'O lucro é o que sobra da venda de tudo depois de pagar a semente. O primeiro valor é sem estrelas; o segundo, com três.',
+      'O lucro por hora considera o tempo que a planta leva para crescer. Ele vale para quem colhe assim que fica pronta e já planta de novo.',
+    ],
   },
   estrelas: {
     title: 'Estrelas e qualidade',
@@ -153,11 +157,13 @@ export const CROP_STAT = {
   seed: 'Semente',
   /** It may break after the bar, for a narrow column. */
   sell: 'Venda/\u200bun.',
-  units: 'Unidades',
-  /** The word of the seed's receipt in the game. */
-  harvest: 'Rende',
+  units: 'Dá sempre',
+  /** What the seed's receipt in the game calls "Rende". */
+  harvest: 'Vendendo tudo',
   xp: 'XP',
   profit: 'Lucro',
+  profitPerHour: 'Lucro por hora',
+  range: 'O menor é sem estrelas; o maior, com três.',
   level: 'Nível',
   water: 'Água',
   climate: 'Clima',
@@ -168,7 +174,7 @@ export const CROP_ROLES = {
   title: 'Qual semente escolher',
   intro:
     'Cada semente traz uma etiqueta que resume seu ponto forte entre as do mesmo nível. Sementes de nível mais alto costumam render mais, independente da etiqueta.',
-  bars: 'As barras de lucro e XP de cada cartão comparam a semente com outras de nível próximo.',
+  bars: 'As barras de lucro e XP de cada cartão comparam uma colheita da semente com a de outras de nível próximo.',
   search: 'escolher semente etiqueta',
 } as const
 /**
