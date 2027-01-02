@@ -1,6 +1,6 @@
 /** "Culturas": one card per crop, read from the crop ladder, with the sort buttons and the watering table. */
 import { PERCENT, MAX_WATER_DROPS, SEARCH_ATTR, SECTION, WATER_DROPS } from '../constants'
-import { el, icon, durationLabel } from '../dom'
+import { el, icon, durationLabel, type Child } from '../dom'
 import { duration, hours, listed, number, percent, reis, reisRange } from '../format'
 import { GUIDE_SECTION } from '../guideTexts'
 import { itemId } from '../itemLinks'
@@ -38,15 +38,18 @@ function drops(water: CropCard['water']): HTMLElement {
   return row
 }
 
+/** The name of a number in the quiet colour of the card's boxes, and the number itself in bold. */
+const figure = (label: string, value: string): Child[] => [el('small', {}, label), ' ', el('strong', {}, value)]
+
 /** A line of the card that says from how much to how much, from no star to three. */
 const rangeLine = (label: string, values: readonly number[]): HTMLElement =>
-  el('p', { class: 'wk-faixa' }, `${label}: ${reisRange(values)}`)
+  el('p', { class: 'wk-faixa' }, ...figure(label, reisRange(values)))
 
 /** A number of the card with its bar, in the colour of the kind of seed that fills it. */
 function bar(label: string, value: string, share: number, role: CropRole): HTMLElement {
   const track = inColoursOf(role, el('span', { class: 'wk-barra' }, el('i', {})))
   track.style.setProperty('--w', String(share * PERCENT))
-  return el('div', { class: 'wk-lucro' }, el('span', {}, `${label}: ${value}`), track)
+  return el('div', { class: 'wk-lucro' }, el('span', {}, ...figure(label, value)), track)
 }
 
 function card(crop: CropCard): HTMLElement {
@@ -77,10 +80,10 @@ function card(crop: CropCard): HTMLElement {
     el(
       'div',
       { class: 'wk-barras' },
+      el('p', { class: 'wk-faixa' }, el('small', {}, CROP_STAT.range)),
       rangeLine(CROP_STAT.harvest, crop.harvestValues),
       bar(CROP_STAT.profit, reisRange(crop.profits), crop.profitShare, CROP_ROLE.reis),
       rangeLine(CROP_STAT.profitPerHour, crop.profitsPerHour),
-      el('small', { class: 'wk-faixa' }, CROP_STAT.range),
       bar(CROP_STAT.xp, number(crop.xp), crop.xpShare, CROP_ROLE.xp),
     ),
     el(
