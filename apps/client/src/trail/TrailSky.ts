@@ -1,4 +1,4 @@
-import type { SkyReading, TrailStretch } from '@ff2/shared'
+import type { SkyReading, TrailStretch, WeatherGauges } from '@ff2/shared'
 import { TRAIL_SKY_STEP as STEP_TILES } from '@ff2/shared'
 import type { DrawnSky } from '../world/SkyWatch'
 import { weatherKindOf, type SkyShade } from '../world/weatherLook'
@@ -13,8 +13,6 @@ export class TrailSky implements DrawnSky {
   reading: SkyReading | undefined
   shade: SkyShade | undefined
   stormAway: number | undefined
-  /** The weather instruments stand on the farm only (HudSky). */
-  readonly gauges = undefined
   private step = Number.NaN
   private told: TrailSkies['told'] | undefined
 
@@ -32,6 +30,11 @@ export class TrailSky implements DrawnSky {
     this.reading = skyAlong(this.stretches, this.skies.of, step * STEP_TILES)
     this.shade = shadeAlong(this.stretches, this.skies.of, step * STEP_TILES)
     this.stormAway = stormAwayAt(this.stretches, this.isStormy, step * STEP_TILES)
+  }
+
+  /** What the instruments on the player's own farm read (HudSky). */
+  get gauges(): WeatherGauges | undefined {
+    return this.skies.gauges
   }
 
   get debugMinute(): number | undefined {

@@ -30,8 +30,8 @@ import type { WeatherHistoryStore } from './weatherHistoryStore'
 /** How much missed time the sky replays after a restart; longer than this it starts neutral and spins up (my default, #300). */
 export const WEATHER_CATCH_UP_MAX_HOURS = 7 * 24
 export const WEATHER_SPIN_UP_HOURS = 3 * 24
-/** Hours of history kept in memory; older hours are read from the history store. */
-export const WEATHER_MEMORY_HOURS = 48
+/** Hours of history kept in memory: the week every player's rain gauge reads (`gaugesOf`) and a day to spare; older ones are read from the history store. */
+export const WEATHER_MEMORY_HOURS = 8 * 24
 
 export interface WeatherServiceOptions {
   store: GameStore
@@ -76,6 +76,8 @@ export class WeatherService {
     const since = hourNow - WEATHER_MEMORY_HOURS
     this.recent.push(...(await this.options.history.load(since)))
     this.advance()
+    // The forecast is not saved: a restart within the hour of the saved sky steps nothing and would have none.
+    if (!this.latestForecast) this.lookAhead()
     await this.persistHistory()
   }
 
@@ -129,7 +131,7 @@ export class WeatherService {
       .sort((a, b) => a.hour - b.hour)
   }
 
-  /** The rows between two game hours when all of them are still in memory (the last two days); undefined when older ones are needed. */
+  /** The rows between two game hours when all of them are still in memory (`WEATHER_MEMORY_HOURS`); undefined when older ones are needed. */
   recentHours(fromHour: number, toHour: number): WeatherHour[] | undefined {
     if (fromHour < this.hour - WEATHER_MEMORY_HOURS + 1) return undefined
     return this.recent.filter((row) => row.hour >= fromHour && row.hour <= toHour)
@@ -159,7 +161,12 @@ export class WeatherService {
     doc.state = state
     doc.hour = hourNow
     this.options.store.markWorldDirty(WEATHER_DOC_KEY)
-    this.latestForecast = forecastWeather(state, hourNow, this.world, WEATHER_CONSTANTS)
+    this.lookAhead()
+  }
+
+  private lookAhead(): void {
+    const { state, hour } = this.requireDoc()
+    this.latestForecast = forecastWeather(state, hour, this.world, WEATHER_CONSTANTS)
   }
 
   /** The Morro's trees reach the sky only as its cells' held tree cover: the model's own terms do the rest. */

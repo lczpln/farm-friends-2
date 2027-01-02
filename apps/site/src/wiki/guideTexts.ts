@@ -235,7 +235,7 @@ export const REPAIR_USE: Partial<Record<RepairId, string>> = {
   monjolo: `Moenda de milho: transforma ${MONJOLO.units} milhos da mesma qualidade em fubá em ${MONJOLO.hours} horas. Mantém as estrelas do milho e rende ${flourPrice} réis sem estrelas (ou ${listed(flourWithStars)} com uma, duas e três estrelas).`,
   casinha: 'Traz o cachorro de guarda, que late para avisar quando alguém tenta roubar sua fazenda.',
   estacao:
-    'Mostra a chance de chuva e, com melhorias, informa também quanto choveu e quanto tempo a rega vai durar. Você escolhe onde colocá-la na fazenda e pode movê-la depois de pronta.',
+    'Mostra a chance de chuva e, com melhorias, informa também quanto choveu e quanto tempo a rega vai durar. Onde quer que você esteja, o painel do tempo mostra a leitura da sua fazenda. Você escolhe onde colocá-la na fazenda e pode movê-la depois de pronta.',
   ponte: 'Libera o acesso ao Rio da estrada, onde todos os jogadores podem pescar juntos.',
   estufa: 'Cria canteiros protegidos do frio, do calor e da chuva. Cada melhoria amplia a área interna.',
   bica: 'Rega automaticamente a própria horta. Toque na bica da horta desejada para pedir o conserto ou uma melhoria — cada etapa alcança mais fileiras.',

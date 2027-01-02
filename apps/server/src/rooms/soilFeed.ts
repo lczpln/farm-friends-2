@@ -2,8 +2,6 @@ import {
   WEATHER_HISTORY_HOURS,
   cellAt,
   cellHour,
-  farmInstruments,
-  readGauges,
   growthHourAt,
   isWetDawn,
   WEATHER_MEAN_HOURS,
@@ -19,12 +17,8 @@ import {
   type EpochMs,
   type PlayerDoc,
   type SoilWeather,
-  type WeatherGauges,
   type WeatherHour,
 } from '@ff2/shared'
-
-/** The last day: the only rows a farm's gauges may not hold yet (newer than its last settle). */
-const HOURS_PER_DAY = 24
 
 /** What a room needs of the world sky's history to let the weather act on its farm's soil (#302). */
 export interface SoilSource {
@@ -32,7 +26,7 @@ export interface SoilSource {
   readonly hour: number
   /** The history rows between two game hours (inclusive), oldest first, read from the store when old. */
   hours: (fromHour: number, toHour: number) => Promise<WeatherHour[]>
-  /** The same rows when they are all still in memory (the last two days), else undefined. */
+  /** The same rows when they are all still in memory (`WEATHER_MEMORY_HOURS`), else undefined. */
   recentHours: (fromHour: number, toHour: number) => WeatherHour[] | undefined
 }
 
@@ -69,17 +63,6 @@ export class SoilFeed {
   private cellOf(row: WeatherHour): CellHour[] {
     const cell = this.cellIndex === undefined ? undefined : cellHour(row, this.cellIndex)
     return cell ? [cell] : []
-  }
-
-  /**
-   * What the farm's weather instruments read now (#306): the rain gauge and the hygrometer from the cell's rows, the
-   * barometer from the kept forecast's chance; only the instruments standing on the farm are read.
-   */
-  gauges(doc: PlayerDoc, now: EpochMs, rainChance: number | undefined): WeatherGauges {
-    // The week before is held since `load`; only the last day's rows may be newer than the last settle.
-    if (this.source) this.remember(this.source.recentHours(this.source.hour - HOURS_PER_DAY, this.source.hour))
-    const rows = this.rows
-    return readGauges({ now, rowAt: (hour) => rows.get(hour), rainChance, biome: this.biome }, farmInstruments(doc))
   }
 
   private remember(rows: readonly WeatherHour[] | undefined): void {
