@@ -85,10 +85,11 @@ export class WorkMarks {
     this.nextDone = (this.nextDone + 1) % this.done.length
     this.scene.tweens.killTweensOf(mark)
     this.place(mark, job)
-    mark.setVisible(true).setAlpha(1)
+    // The pool's marks come back: each starts at its own size, never at the one its last swell left it with.
+    mark.setVisible(true).setAlpha(1).setScale(1)
     this.scene.tweens.add({
       targets: mark,
-      scale: mark.scaleX * WORK_MARK_DONE.scale,
+      scale: WORK_MARK_DONE.scale,
       alpha: 0,
       duration: WORK_MARK_DONE.durationMs,
       ease: 'Quad.easeOut',

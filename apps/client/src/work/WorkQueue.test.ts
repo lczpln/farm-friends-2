@@ -2,7 +2,7 @@ import { CollisionGrid, ORCHARD, tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { describe, expect, it, vi } from 'vitest'
 import { DEPTH } from '../constants/depth'
-import { ACTION, WORK_IMPACT_MS } from '../constants/interaction'
+import { ACTION, WORK_DURATION_MS, WORK_IMPACT_MS, WORK_MARK_DONE, WORK_MARK_DONE_POOL } from '../constants/interaction'
 import type { Player } from '../entities/Player'
 import { WorkQueue, type WorkJob } from './WorkQueue'
 
@@ -33,7 +33,9 @@ function fakeImage(key: string) {
     setAlpha() {
       return image
     },
-    setScale() {
+    scaleX: 1,
+    setScale(scale: number) {
+      image.scaleX = scale
       return image
     },
   }
@@ -41,7 +43,7 @@ function fakeImage(key: string) {
 }
 
 function fakeScene() {
-  const tweenAdd = vi.fn(() => ({ stop: vi.fn() }))
+  const tweenAdd = vi.fn((_: { targets: unknown; scale?: number }) => ({ stop: vi.fn() }))
   const images: ReturnType<typeof fakeImage>[] = []
   const addImage = (_x: number, _y: number, key: string) => {
     const image = fakeImage(key)
@@ -103,6 +105,21 @@ describe('WorkQueue', () => {
 
     expect(landed).toEqual([{ u: 2, v: 2, action: ACTION.till, fromDrag: true }])
     expect(tweenAdd).not.toHaveBeenCalled()
+  })
+
+  it('swells every done mark from its own size to the same one, however many cells were done before it', () => {
+    const { scene, tweenAdd } = fakeScene()
+    const queue = new WorkQueue(scene, fakePlayer(2.5, 2.5), new CollisionGrid(6, 6), () => true)
+    for (let i = 0; i < WORK_MARK_DONE_POOL * 3; i++) {
+      queue.add({ u: 2, v: 2, action: ACTION.water })
+      queue.update(WORK_IMPACT_MS.water!)
+      queue.update(WORK_DURATION_MS)
+      const { targets, scale } = tweenAdd.mock.lastCall![0]
+      const mark = targets as ReturnType<typeof fakeImage>
+      expect([mark.scaleX, scale]).toEqual([1, WORK_MARK_DONE.scale])
+      mark.setScale(scale!)
+    }
+    expect(tweenAdd).toHaveBeenCalledTimes(WORK_MARK_DONE_POOL * 3)
   })
 
   it('pauses work while disconnected, keeps marks pulsing, and resumes nearest cell first', () => {
