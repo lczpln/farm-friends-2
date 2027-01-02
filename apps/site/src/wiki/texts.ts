@@ -54,8 +54,12 @@ export const SECTION_TEXT = {
     title: 'Culturas',
     icon: 'milho',
     intro: (count: number): string =>
-      `São ${count} culturas para plantar, e cada semente ocupa um canteiro. Os cartões mostram o preço de venda conforme as estrelas; o rendimento e o lucro consideram uma colheita sem estrelas.`,
-    profitNote: 'O lucro já desconta o valor da semente.',
+      `São ${count} culturas para plantar, e cada semente ocupa um canteiro. Nos cartões:`,
+    card: [
+      'A quantidade é fixa: a cultura dá sempre o mesmo tanto por colheita. O que muda são as estrelas, que aumentam o preço de cada unidade.',
+      'O lucro é o que sobra da venda de tudo depois de pagar a semente. O primeiro valor é sem estrelas; o segundo, com três.',
+      'O lucro por hora considera o tempo que a planta leva para crescer. Ele vale para quem colhe assim que fica pronta e já planta de novo.',
+    ],
   },
   estrelas: {
     title: 'Estrelas e qualidade',
@@ -153,11 +157,13 @@ export const CROP_STAT = {
   seed: 'Semente',
   /** It may break after the bar, for a narrow column. */
   sell: 'Venda/\u200bun.',
-  units: 'Unidades',
-  /** The word of the seed's receipt in the game. */
-  harvest: 'Rende',
+  units: 'Dá sempre',
+  /** What the seed's receipt in the game calls "Rende". */
+  harvest: 'Vendendo tudo',
   xp: 'XP',
   profit: 'Lucro',
+  profitPerHour: 'Lucro por hora',
+  range: 'O menor é sem estrelas; o maior, com três.',
   level: 'Nível',
   water: 'Água',
   climate: 'Clima',
@@ -168,7 +174,7 @@ export const CROP_ROLES = {
   title: 'Qual semente escolher',
   intro:
     'Cada semente traz uma etiqueta que resume seu ponto forte entre as do mesmo nível. Sementes de nível mais alto costumam render mais, independente da etiqueta.',
-  bars: 'As barras de lucro e XP de cada cartão comparam a semente com outras de nível próximo.',
+  bars: 'As barras de lucro e XP de cada cartão comparam uma colheita da semente com a de outras de nível próximo.',
   search: 'escolher semente etiqueta',
 } as const
 /**
@@ -184,7 +190,7 @@ export const CROP_ROLE_GUIDE: Record<Exclude<CropRole, 'fast'>, string> = {
 
 export const SEED_PICKER_TEXT = {
   title: 'Calculadora de sementes',
-  intro: 'Diga o seu nível e o que você quer ganhar, e a calculadora mostra a melhor semente para plantar agora.',
+  intro: 'Diga o seu nível e o que você quer ganhar, e a calculadora mostra a melhor semente para plantar.',
   level: 'Seu nível',
   less: 'Um nível a menos',
   more: 'Um nível a mais',
@@ -193,9 +199,15 @@ export const SEED_PICKER_TEXT = {
   back: 'Quando você volta para colher?',
   anyTime: 'Tanto faz',
   best: 'Plante',
-  perHour: 'Lucro por hora',
   next: 'Também são boas escolhas',
-  none: 'Nenhuma semente do seu nível fica pronta nesse tempo.',
+  /** How the seed was chosen, under it. */
+  why: {
+    reis: 'É a que dá mais réis por colheita',
+    xp: 'É a que dá mais XP por colheita',
+    balance: 'É a Equilibrada que mais rende por colheita',
+  },
+  ofLevel: ' no seu nível.',
+  readyIn: (time: string): string => ` entre as que ficam prontas em até ${time}.`,
   note: 'O lucro já desconta o preço da semente e vai da colheita sem estrelas até a de três estrelas. O tempo é o da planta regada e no clima ideal.',
 } as const
 

@@ -16,6 +16,7 @@ import {
   AREA_TOOLS,
   WORK_AREA_SHAPES,
   HOUR_MS,
+  priceAtQuality,
   MINE_OPEN_LEVEL,
   COW_NIVEL,
   THEFT,
@@ -134,7 +135,7 @@ describe('seed calculator', () => {
         const [wisest] = bestSeeds(cards, { level, goal: 'xp', backInMs })
         expect(fits).toContain(richest)
         expect(fits).toContain(wisest)
-        expect([richest!.profit, wisest!.xp]).toEqual([top((card) => card.profit), top((card) => card.xp)])
+        expect([richest!.profits[0], wisest!.xp]).toEqual([top((card) => card.profits[0]!), top((card) => card.xp)])
       }
     }
   })
@@ -151,13 +152,14 @@ describe('crop cards', () => {
   it('match the ladder: count, order and every field', () => {
     expect(cards.map((card) => card.id)).toEqual(CROPS.map((crop) => crop.id))
     for (const [index, crop] of CROPS.entries()) {
+      const values = [0, 1, 2, 3].map((stars) => priceAtQuality(crop.sellPrice, stars) * crop.units)
+      const profits = values.map((value) => value - crop.seedPrice)
       expect(cards[index]).toEqual({
         id: crop.id,
         seedId: crop.seedId,
         climate: crop.climate,
-        profit: crop.sellPrice * crop.units - crop.seedPrice,
-        profits: expect.any(Array) as number[],
-        profitsPerHour: expect.any(Array) as number[],
+        profits,
+        profitsPerHour: profits.map((profit) => (profit * HOUR_MS) / crop.growMs),
         profitShare: expect.any(Number) as number,
         xpShare: expect.any(Number) as number,
         name: crop.name,
@@ -169,7 +171,7 @@ describe('crop cards', () => {
         units: crop.units,
         xp: crop.xp,
         water: crop.water,
-        harvestValue: crop.sellPrice * crop.units,
+        harvestValues: values,
       })
     }
   })
@@ -180,7 +182,7 @@ describe('crop cards', () => {
     }
   })
   it('sort by level and by profit', () => {
-    const perHarvest = sortCrops(cards, 'harvest').map((card) => card.profit)
+    const perHarvest = sortCrops(cards, 'harvest').map((card) => card.profits[0]!)
     expect(perHarvest).toEqual([...perHarvest].sort((a, b) => b - a))
     expect(sortCrops(cards, 'level').map((card) => card.id)).toEqual(cards.map((card) => card.id))
   })

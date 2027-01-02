@@ -565,11 +565,6 @@ body:not(.buscando) .fora-da-familia,
   margin-inline-start: -2px;
 }
 
-.wk-rende {
-  margin: 0;
-  font-size: 14px;
-}
-
 /* A table with room for its columns has the stars in its head. */
 .wk-por-estrela small {
   display: none;
@@ -608,11 +603,11 @@ body:not(.buscando) .fora-da-familia,
 
 /*
  * The numbers in one column and the bars in the other. The column is as wide as the longest text of any card ("Lucro"
- * with four digits and its coin), so every bar starts at one place and two crops compare at a glance.
+ * from four digits to four digits, and its coin), so every bar starts at one place and two crops compare at a glance.
  */
 .wk-barras {
   display: grid;
-  grid-template-columns: minmax(7.75em, max-content) minmax(0, 1fr);
+  grid-template-columns: minmax(11.75em, max-content) minmax(0, 1fr);
   align-items: center;
   gap: 2px 8px;
   font-size: 14px;
@@ -620,6 +615,18 @@ body:not(.buscando) .fora-da-familia,
 
 .wk-barras .wk-lucro {
   display: contents;
+}
+
+/* A line with no bar takes both columns. */
+.wk-faixa {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+small.wk-faixa {
+  margin-block: -2px 4px;
+  font-size: 12px;
+  color: var(--suave);
 }
 
 .wk-barra {

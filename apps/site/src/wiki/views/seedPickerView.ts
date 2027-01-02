@@ -26,7 +26,12 @@ const TIMES: readonly { value: number | undefined; label: string }[] = [
 ]
 
 /** A question over its answers, one of them pressed: the first at the start. */
-function choice<T>(question: string, options: readonly { value: T; label: string }[], pick: (value: T) => void) {
+function choice<T>(
+  question: string,
+  layout: string,
+  options: readonly { value: T; label: string }[],
+  pick: (value: T) => void,
+): HTMLElement {
   const buttons = options.map(({ value, label }, place) => {
     const button = el('button', { class: 'wk-botao', type: 'button', 'aria-pressed': String(place === 0) }, label)
     button.addEventListener('click', () => {
@@ -39,7 +44,7 @@ function choice<T>(question: string, options: readonly { value: T; label: string
     'div',
     { class: 'wk-pergunta', role: 'group', 'aria-label': question },
     el('b', {}, question),
-    el('div', { class: 'wk-opcoes' }, ...buttons),
+    el('div', { class: `wk-opcoes ${layout}` }, ...buttons),
   )
 }
 
@@ -57,9 +62,11 @@ function levelField(level: number, pick: (level: number) => void): HTMLElement {
   let current = level
   const set = (typed: number): void => {
     current = Math.min(last, Math.max(first, Math.round(typed)))
+    less.disabled = current === first
+    more.disabled = current === last
     pick(current)
   }
-  const step = (by: number, sign: string, label: string): HTMLElement => {
+  const step = (by: number, sign: string, label: string): HTMLButtonElement => {
     const button = el('button', { class: 'wk-botao', type: 'button', 'aria-label': label }, sign)
     button.addEventListener('click', () => {
       set(current + by)
@@ -67,6 +74,9 @@ function levelField(level: number, pick: (level: number) => void): HTMLElement {
     })
     return button
   }
+  const less = step(-1, '−', TEXT.less)
+  const more = step(1, '+', TEXT.more)
+  less.disabled = level === first
   input.addEventListener('input', () => {
     if (input.value) set(input.valueAsNumber)
   })
@@ -76,36 +86,45 @@ function levelField(level: number, pick: (level: number) => void): HTMLElement {
     'div',
     { class: 'wk-pergunta' },
     el('label', { for: input.id }, TEXT.level),
-    el('div', { class: 'wk-opcoes wk-nivel' }, step(-1, '−', TEXT.less), input, step(1, '+', TEXT.more)),
+    el('div', { class: 'wk-opcoes wk-nivel' }, less, input, more),
   )
 }
 
 const nameLink = (crop: CropCard): HTMLElement => el('a', { class: 'wk-coisa', href: `#${itemId(crop.id)}` }, crop.name)
 
-function bestCard(crop: CropCard): HTMLElement {
+/** The card answers what was asked: the goal has the wide lines, and what it is not about a small box. */
+function figures(crop: CropCard, goal: SeedGoal): { small?: HTMLElement; wide: HTMLElement[] } {
+  const profit = stat(CROP_STAT.profit, reisRange(crop.profits))
+  const xp = stat(CROP_STAT.xp, number(crop.xp))
+  if (goal === 'reis')
+    return { small: xp, wide: [profit, stat(CROP_STAT.profitPerHour, reisRange(crop.profitsPerHour))] }
+  return { wide: goal === 'xp' ? [xp, profit] : [profit, xp] }
+}
+
+const whyText = ({ goal, backInMs }: SeedWish): string =>
+  TEXT.why[goal] + (backInMs === undefined ? TEXT.ofLevel : TEXT.readyIn(duration(backInMs)))
+
+function bestCard(crop: CropCard, wish: SeedWish): HTMLElement {
+  const { small, wide } = figures(crop, wish.goal)
   return el(
     'div',
     { class: 'wk-melhor' },
     el(
       'div',
       { class: 'wk-alto' },
-      icon(crop.id, 'g'),
+      icon(crop.id),
       el('div', {}, el('small', {}, TEXT.best), el('b', {}, nameLink(crop)), roleTag(crop.role)),
       medal(crop.level, CROP_STAT.level),
     ),
+    el('p', {}, whyText(wish)),
     el(
       'div',
       { class: 'wk-stats' },
       stat(CROP_STAT.grow, durationLabel(duration(crop.growMs))),
       stat(CROP_STAT.seed, reis(crop.seedPrice)),
-      stat(CROP_STAT.xp, number(crop.xp)),
+      small,
     ),
-    el(
-      'div',
-      { class: 'wk-stats wk-stats-lucro' },
-      stat(CROP_STAT.profit, reisRange(crop.profits)),
-      stat(TEXT.perHour, reisRange(crop.profitsPerHour)),
-    ),
+    el('div', { class: 'wk-stats wk-stats-lucro' }, ...wide),
   )
 }
 
@@ -124,12 +143,11 @@ const runnerUp = (crop: CropCard): HTMLElement =>
     ),
   )
 
-function answer([best, ...others]: readonly CropCard[]): HTMLElement[] {
-  if (!best) return [el('p', {}, TEXT.none)]
-  const next = others.slice(0, SEED_PICKER.runnersUp)
-  if (next.length === 0) return [bestCard(best)]
+/** There is always a seed: the radish is open to everyone and ripe before the shortest of the times. */
+function answer(seeds: readonly CropCard[], wish: SeedWish): HTMLElement[] {
+  const next = seeds.slice(1, 1 + SEED_PICKER.runnersUp)
   return [
-    bestCard(best),
+    bestCard(seeds[0]!, wish),
     el('div', { class: 'wk-outras' }, el('b', {}, TEXT.next), el('ul', {}, ...next.map(runnerUp))),
   ]
 }
@@ -139,7 +157,7 @@ export function seedPicker(cards: readonly CropCard[]): HTMLElement {
   const result = el('div', { class: 'wk-resposta', 'aria-live': 'polite' })
   const update = (change: Partial<SeedWish>): void => {
     Object.assign(wish, change)
-    result.replaceChildren(...answer(bestSeeds(cards, wish)))
+    result.replaceChildren(...answer(bestSeeds(cards, wish), wish))
     coinify(result)
     void placeIcons(result)
   }
@@ -154,11 +172,11 @@ export function seedPicker(cards: readonly CropCard[]): HTMLElement {
         'div',
         {},
         levelField(wish.level, (level) => update({ level })),
-        choice(TEXT.goal, GOALS, (goal) => update({ goal })),
-        choice(TEXT.back, TIMES, (backInMs) => update({ backInMs })),
+        choice(TEXT.goal, 'wk-objetivos', GOALS, (goal) => update({ goal })),
+        choice(TEXT.back, 'wk-tempos', TIMES, (backInMs) => update({ backInMs })),
       ),
       result,
+      note(TEXT.note),
     ),
-    note(TEXT.note),
   )
 }

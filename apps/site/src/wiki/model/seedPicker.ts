@@ -18,9 +18,9 @@ const isBalanced = ({ role }: CropCard): boolean => role === CROP_ROLE.steady ||
  * win it at every Nível, for who harvests without a stop. How often the player comes back is `backInMs`.
  */
 const WORTH: Record<SeedGoal, (crop: CropCard) => readonly [first: number, tie: number]> = {
-  reis: (crop) => [crop.profit, crop.xp],
-  xp: (crop) => [crop.xp, crop.profit],
-  balance: (crop) => [crop.profit, crop.xp],
+  reis: (crop) => [crop.profits[0]!, crop.xp],
+  xp: (crop) => [crop.xp, crop.profits[0]!],
+  balance: (crop) => [crop.profits[0]!, crop.xp],
 }
 
 /** The seeds the player can plant and find ripe as they come back, best first. */

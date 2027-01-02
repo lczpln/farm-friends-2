@@ -2,9 +2,22 @@
 .wk-calculadora {
   display: grid;
   gap: 16px 24px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
-  align-items: start;
   margin-top: 14px;
+}
+
+/* The note is read last on phones, and fills the room under the questions on wide screens. */
+@media (min-width: 880px) {
+  .wk-calculadora {
+    grid-template: 'perguntas resposta' auto 'nota resposta' 1fr / 1fr 1fr;
+  }
+
+  .wk-resposta {
+    grid-area: resposta;
+  }
+}
+
+.wk-calculadora > .wk-nota {
+  margin: 0;
 }
 
 .wk-pergunta + .wk-pergunta {
@@ -23,6 +36,27 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* Equal columns, so no answer is left alone in a row. */
+.wk-objetivos,
+.wk-tempos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.wk-tempos {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.wk-objetivos .wk-botao:last-child,
+.wk-tempos .wk-botao:first-child {
+  grid-column: 1 / -1;
+}
+
+.wk-nivel .wk-botao:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .wk-nivel .wk-botao {
@@ -69,6 +103,23 @@
   font-size: 13px;
   font-weight: 700;
   color: var(--suave);
+}
+
+.wk-melhor .wk-alto > .icone {
+  --icone-k: 2;
+}
+
+/* Room for two rows always, so the card keeps its height from one answer to another. */
+.wk-melhor p {
+  min-height: 2lh;
+  margin: 0;
+  font-size: 15px;
+}
+
+.wk-melhor .wk-stats:not(.wk-stats-lucro) {
+  grid-template-columns: none;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
 }
 
 /* "1.790 a 8.000 réis" needs the whole width. */
@@ -123,4 +174,9 @@
 
 .wk-outras li div .icone {
   --icone-k: 0.5;
+}
+
+.wk-tempos .wk-botao {
+  padding-inline: 2px;
+  white-space: nowrap;
 }

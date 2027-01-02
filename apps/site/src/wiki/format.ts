@@ -11,7 +11,7 @@ export function number(value: number, decimals = 0): string {
 
 export const reis = (value: number): string => `${number(value)} réis`
 
-/** "1.000 a 3.000 réis", from the first to the last of a list. */
+/** From the first of the values to the last: "1.790 a 6.110 réis". */
 export const reisRange = (values: readonly number[]): string => `${number(values[0]!)} a ${reis(values.at(-1)!)}`
 
 /** Always in hours, for work that only counts by day: 24 hours of it are not "1 dia". */
