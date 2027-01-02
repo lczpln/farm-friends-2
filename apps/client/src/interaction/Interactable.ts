@@ -1,4 +1,4 @@
-import type { MachineId, ReactionId, Vec2 } from '@ff2/shared'
+import type { ReactionId, Vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import type { ActionId } from '../constants/interaction'
 
@@ -52,7 +52,6 @@ export interface BubbleOption {
   iconId: string
   /** What goes into the machine, and its stars. */
   input?: { itemId: string; tier: number }
-  machine?: MachineId
   seedId?: string
   count?: number
   /** Shown greyed out: a tap shakes it and chooses nothing (Plantar with no seed in the bag, #312). */
@@ -107,7 +106,6 @@ export interface ChosenAction {
   /** What goes into the machine, and its stars. */
   input?: { itemId: string; tier: number }
   /** The seed picked in the planting arc. */
-  machine?: MachineId
   seedId?: string
   reaction?: ReactionId
   /** The floor picked in the cart's arc (#184). */

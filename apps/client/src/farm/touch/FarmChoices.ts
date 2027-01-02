@@ -2,7 +2,6 @@ import { FOOTPRINT_HALF_SIZE_TILES, guardDogBy, REPAIR_ID, vec2 } from '@ff2/sha
 import { SOUND } from '../../constants/audio'
 import { ACTION, type ActionId } from '../../constants/interaction'
 import type { ChosenAction, Interactable } from '../../interaction/Interactable'
-import { DURATION_ICON } from '../../ui/duration'
 import { RepairPieces } from '../RepairPieces'
 import { treeLoot } from '../treeLoot'
 import { canNameDog } from './BubbleOffer'
@@ -91,7 +90,6 @@ export class FarmChoices {
     }
     const use = this.useOf(choice)
     if (use) this.walkToUse(choice, use)
-    else if (action === ACTION.workbench) this.lookAtBench(choice)
     else if (action === ACTION.plant) this.seeds.open(this.tapped())
     else if (action === ACTION.moreSeeds) this.seeds.turn()
     else if (action === ACTION.drawWater) p.sites.goToWell()
@@ -108,6 +106,7 @@ export class FarmChoices {
   private useOf({ action }: ChosenAction): (() => void) | undefined {
     const p = this.parts
     const uses: Partial<Record<ActionId, () => void>> = {
+      [ACTION.workbench]: () => p.bench()?.use(),
       [ACTION.takeMachine]: () => p.bench()?.collect(),
       [ACTION.ship]: () => p.sites.openShippingBox(),
       [ACTION.crateBuy]: () => p.sites.openSeedCrate(),
@@ -119,16 +118,6 @@ export class FarmChoices {
       [ACTION.takeDishes]: () => p.oven()?.takeReady(),
     }
     return uses[action]
-  }
-
-  private lookAtBench(choice: ChosenAction): void {
-    const p = this.parts
-    const bench = p.bench()
-    const target = this.tapped()
-    if (!bench || !target) return
-    if (choice.machine) bench.inspect(choice.machine)
-    else if (bench.countdown) p.toast.show(bench.countdown, DURATION_ICON)
-    else this.walkToUse(choice, () => bench.showRecipes(target, p.bubbles))
   }
 
   private lookAtRepair(choice: ChosenAction): void {

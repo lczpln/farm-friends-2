@@ -29,7 +29,7 @@ const bar = vi.hoisted(() => {
 })
 vi.mock('phaser', () => ({ default: {} }))
 vi.mock('../ui/RecipeBook', () => ({}))
-vi.mock('../ui/MachineCard', () => ({}))
+vi.mock('../ui/MachineBook', () => ({}))
 vi.mock('../world/ItemBalloon', () => ({
   ItemBalloon: vi.fn(function () {
     return balloon

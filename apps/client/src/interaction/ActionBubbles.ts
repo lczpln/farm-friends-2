@@ -601,13 +601,13 @@ export class ActionBubbles {
     this.openedAt = this.scene.time.now
     bubbleAnchors.set(this.scene, interactable.anchor)
     ARRANGEMENTS[arrangement](interactable.anchor, this.options.length, this.centres)
-    // Leave room for the workbench's two recipe names or the two edit countdowns above a machine.
+    // Leave room for the two edit countdowns above a machine.
     const countdown = this.options.some((o) => o.action === ACTION.move && o.caption)
     const grain = this.options[0]?.action === ACTION.grind
     const feed = this.options[0]?.action === ACTION.feed
     const processor = this.options.some((o) => o.action === ACTION.fillMachine) && !this.options[0]?.input
-    if (this.options[0]?.machine || countdown || grain || feed || processor) {
-      const step = processor ? 60 : grain ? 66 : feed ? 135 : countdown ? EDIT_TIMER_STEP : 104
+    if (countdown || grain || feed || processor) {
+      const step = processor ? 60 : grain ? 66 : feed ? 135 : EDIT_TIMER_STEP
       for (let i = 0; i < this.options.length; i++) {
         this.centres[i]!.x = Math.round(interactable.anchor.x + (i - (this.options.length - 1) / 2) * step)
         if (countdown || (processor && this.options.length === 1))
@@ -912,9 +912,7 @@ export class ActionBubbles {
         ? 110
         : countdown
           ? EDIT_TIMER_STEP / 2
-          : this.options[0]?.machine
-            ? 48
-            : BUBBLE_RADIUS) + BUBBLE_SCREEN_MARGIN_PX
+          : BUBBLE_RADIUS) + BUBBLE_SCREEN_MARGIN_PX
     let dx = 0
     let drop = -Infinity
     for (let i = 0; i < count; i++) {
@@ -951,7 +949,6 @@ export class ActionBubbles {
       seedId: option.seedId,
       cornQuality: option.cornQuality,
       input: option.input,
-      machine: option.machine,
       reaction: option.reaction,
       stop: option.stop,
       confirmed: option.confirmed,

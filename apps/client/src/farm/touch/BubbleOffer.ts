@@ -92,7 +92,7 @@ export class BubbleOffer {
     if (bench && target.target === WORKBENCH_TARGET)
       return {
         ...target,
-        anchor: vec2(target.anchor.x, target.anchor.y - SITE.bubbleLift - (bench.countdown ? 14 : 0)),
+        anchor: vec2(target.anchor.x, target.anchor.y - SITE.bubbleLift - (bench.isBusy ? 14 : 0)),
         actions: [
           ...target.actions.filter((id) => id !== ACTION.move),
           bench.ready ? ACTION.takeMachine : ACTION.workbench,
