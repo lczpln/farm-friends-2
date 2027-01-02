@@ -1,11 +1,11 @@
 /** The best seeds for what a player wants: the answer of the calculator under "Qual semente plantar?". */
-import { CROP_ROLE, FULL_SPEED, SEASON_STAR_CAP, SLOW_GROWTH_BELOW, seasonSpeed, type Biome } from '@ff2/shared'
+import { CROP_ROLE, FULL_SPEED, SEASON_STAR_CAP, SLOW_GROWTH_BELOW, climateSpeed } from '@ff2/shared'
 import type { CropCard } from './crops'
 
-/** A crop as it grows on one kind of farm in one month. */
+/** A crop as it grows at one temperature. */
 export interface CropInClimate extends CropCard {
   growsSlower: boolean
-  /** The most stars this climate lets it have, when it holds them back. */
+  /** The most stars this temperature lets it have, when it holds them back. */
   maxStars?: number
 }
 
@@ -20,7 +20,7 @@ export interface SeedWish {
 
 const isBalanced = ({ role }: CropCard): boolean => role === CROP_ROLE.steady || role === CROP_ROLE.fast
 
-/** What a harvest without stars and the best one it can have bring together: a seed the climate robs of a star must not pass for the richest. */
+/** What a harvest without stars and the best one it can have bring together: a seed the weather robs of a star must not pass for the richest. */
 export const bothEnds = ({ profits }: CropCard): number => profits[0]! + profits.at(-1)!
 
 /**
@@ -33,13 +33,10 @@ const WORTH: Record<SeedGoal, (crop: CropCard) => readonly [first: number, tie: 
   balance: (crop) => [bothEnds(crop), crop.xp],
 }
 
-/**
- * The crops with the usual climate of a kind of farm in a month (1-12): off season one takes longer and may lose its third
- * star, as in the game. The game follows the week's real weather, which the wiki can't know, and the same table without it.
- */
-export function inClimate(cards: readonly CropCard[], biome: Biome, month: number): CropInClimate[] {
+/** The crops as they grow for as long as it stays at this temperature (°C) and dry: out of its range one takes longer and may lose its third star. */
+export function inClimate(cards: readonly CropCard[], degrees: number): CropInClimate[] {
   return cards.map((crop) => {
-    const speed = seasonSpeed(crop.climate, biome, month)
+    const speed = climateSpeed(crop.climate, degrees, false)
     const maxStars = speed < SLOW_GROWTH_BELOW ? SEASON_STAR_CAP : undefined
     const upToMost = (byStars: number[]): number[] =>
       byStars.slice(0, maxStars === undefined ? undefined : maxStars + 1)

@@ -146,19 +146,24 @@ describe('seed calculator', () => {
     expect(bestSeeds(cards, { level: LAST_LEVEL, goal: 'reis', backInMs: 1 })).toEqual([])
   })
 
-  it('counts the farm and the month: off season a seed takes longer, loses its third star and may not be ripe in time', () => {
-    const garlicOf = (month: number) => inClimate(cards, 'rio', month).find((card) => card.id === 'alho')!
+  it('counts the temperature: far from its range a seed takes longer, loses its third star and may not be ripe in time', () => {
+    const garlicAt = (degrees: number) => inClimate(cards, degrees).find((card) => card.id === 'alho')!
     const ideal = cards.find((card) => card.id === 'alho')!
-    const january = garlicOf(1)
-    expect(january).toMatchObject({ growMs: ideal.growMs * 2, growsSlower: true, maxStars: 2 })
-    expect(january.profits).toEqual(ideal.profits.slice(0, 3))
-    expect(january.profitsPerHour).toEqual(ideal.profitsPerHour.slice(0, 3).map((profit) => profit / 2))
-    expect(garlicOf(7)).toMatchObject({ growMs: ideal.growMs, growsSlower: false, maxStars: undefined })
+    const hot = garlicAt(ideal.climate.maxC + 4)
+    expect(hot).toMatchObject({ growMs: ideal.growMs * 2, growsSlower: true, maxStars: 2 })
+    expect(hot.profits).toEqual(ideal.profits.slice(0, 3))
+    expect(hot.profitsPerHour).toEqual(ideal.profitsPerHour.slice(0, 3).map((profit) => profit / 2))
+    expect(garlicAt(ideal.climate.maxC)).toMatchObject({
+      growMs: ideal.growMs,
+      growsSlower: false,
+      maxStars: undefined,
+    })
     const wish = { level: 30, goal: 'reis', backInMs: ideal.growMs } as const
     expect(bestSeeds(cards, wish)[0]!.id).toBe('alho')
-    expect(bestSeeds(inClimate(cards, 'rio', 1), wish)[0]!.id).not.toBe('alho')
+    const inTheHeat = inClimate(cards, ideal.climate.maxC + 4)
+    expect(bestSeeds(inTheHeat, wish)[0]!.id).not.toBe('alho')
     // With all the time in the world the lost star alone takes it off the top.
-    expect(bestSeeds(inClimate(cards, 'rio', 1), { level: 30, goal: 'reis' })[0]!.id).not.toBe('alho')
+    expect(bestSeeds(inTheHeat, { level: 30, goal: 'reis' })[0]!.id).not.toBe('alho')
   })
 })
 

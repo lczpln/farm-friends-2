@@ -1,5 +1,5 @@
 import { MINUTE_MS } from '../constants/time'
-import { ROLE_CROP_CLIMATE, ROLE_CROP_FROST_HARDY, ROLE_CROP_STAGES, ROLE_CROPS, type RoleCropRow } from './roleCrops'
+import { ROLE_CROP_CLIMATE, ROLE_CROP_STAGES, ROLE_CROPS, type RoleCropRow } from './roleCrops'
 import { CROP_ROLE, WATER_NEED, type CropClimate, type CropSheet, type WaterNeed } from './types'
 
 /** One row of the ladder: id, name, grow minutes, unlock level, seed, sell per unit, units, XP, water. */
@@ -82,26 +82,11 @@ const CLIMATE: Readonly<Record<string, readonly [minC: number, maxC: number, hat
   ...ROLE_CROP_CLIMATE,
 }
 
-/**
- * Crops that take a frost (owner 2026-12-18: "igual ao real", marked one by one). Sources: ESALQ/USP "Geada" (kale avoids freezing;
- * tomato and potato leaves cannot acclimate) and FAO frost-protection tables 4.1/4.4/4.5 (kale and cabbage the most tolerant
- * vegetables; radish, carrot and onion moderate; lettuce, strawberry, potato, tomato, bean and sweet potato most susceptible;
- * sunflower the hardiest grain, -2 to -3 °C in flower). Lettuce and strawberry are therefore NOT hardy.
- */
-const FROST_HARDY: ReadonlySet<string> = new Set([
-  'couve',
-  'cenoura',
-  'cebola',
-  'rabanete',
-  'girassol',
-  ...ROLE_CROP_FROST_HARDY,
-])
-
 function climateOf(id: string): CropClimate {
   const row = CLIMATE[id]
   if (!row) throw new Error(`no climate for crop ${id}`)
   const [minC, maxC, hatesRain] = row
-  return { minC, maxC, hatesRain, frostHardy: FROST_HARDY.has(id) }
+  return { minC, maxC, hatesRain }
 }
 
 /** Seed item ids are the crop id with this prefix (the atelier icons follow it). */

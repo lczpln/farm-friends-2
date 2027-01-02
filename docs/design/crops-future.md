@@ -50,7 +50,7 @@ Three PRs: Nível 16 to 36 (14 crops, #853), 37 to 66 (11, #854), then 6 to 15 a
   wants both.
 - **Game feel first:** each crop must read at a glance in the field at every stage, and its ripe stage must look
   different from the others around it.
-- **Climate**: the ranges are for the game's 7-day mean temperature. Checked for the first batch: rice 20 to 35 °C in the
+- **Climate**: the ranges were chosen for a 7-day mean temperature (since 2027-01-02 the game goes by the temperature of the hour). Checked for the first batch: rice 20 to 35 °C in the
   soil and no less than 17 °C in flower (Embrapa, Steinmetz), scarlet eggplant best at 26 to 28 °C and poor in the cold
   (Embrapa, Plantar Jiló), castor bean 20 to 30 °C (Embrapa BPD 25), arrowroot over 25 °C and dormant under 15 °C (Embrapa,
   Hortaliças tradicionais). Frost: oats, peas, garlic and broccoli take it, rice, peppers and eggplant do not (FAO, Frost

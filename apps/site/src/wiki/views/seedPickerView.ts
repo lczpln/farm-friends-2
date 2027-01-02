@@ -1,8 +1,7 @@
 /** The seed calculator in "Culturas": the player's Nível and goal in, the best seed to plant out. */
-import { BIOMES, BIOME_TEXT, CROP_ROLE, CROP_ROLE_LOOK, MINUTE_MS, brazilMonth, type Biome } from '@ff2/shared'
+import { CROP_ROLE, CROP_ROLE_LOOK, MINUTE_MS } from '@ff2/shared'
 import { placeIcons } from '../../icons'
 import { SEED_PICKER } from '../constants'
-import { monthOf } from '../calendarWords'
 import { coinify, durationLabel, el, icon } from '../dom'
 import { duration, number, reis, reisRange } from '../format'
 import { itemId } from '../itemLinks'
@@ -17,10 +16,6 @@ const GOALS: readonly { value: SeedGoal; label: string }[] = [
   { value: 'reis', label: CROP_ROLE_LOOK[CROP_ROLE.reis].name },
   { value: 'xp', label: CROP_ROLE_LOOK[CROP_ROLE.xp].name },
   { value: 'balance', label: TEXT.goals.balance },
-]
-const FARMS: readonly { value: Biome | undefined; label: string }[] = [
-  { value: undefined, label: TEXT.anyFarm },
-  ...BIOMES.map((biome) => ({ value: biome, label: BIOME_TEXT[biome].name })),
 ]
 const TIMES: readonly { value: number | undefined; label: string }[] = [
   { value: undefined, label: TEXT.anyTime },
@@ -53,20 +48,32 @@ function choice<T>(
   )
 }
 
-/** The Nível, typed or stepped. A field left empty or out of range goes back to a Nível that exists. */
-function levelField(level: number, pick: (level: number) => void): HTMLElement {
-  const { first, last } = SEED_PICKER.levels
-  const input = el('input', {
-    id: 'calculadora-nivel',
-    type: 'number',
-    inputmode: 'numeric',
-    min: String(first),
-    max: String(last),
-    value: String(level),
-  })
-  let current = level
-  const set = (typed: number): void => {
-    current = Math.min(last, Math.max(first, Math.round(typed)))
+interface NumberQuestion {
+  id: string
+  question: string
+  /** What the two steps beside the field say aloud. */
+  steps: readonly [less: string, more: string]
+  first: number
+  last: number
+  value?: number
+}
+
+/**
+ * A number, typed or stepped. One out of range goes back to what there is. A field that may stay empty starts so and steps
+ * from `usual`; any other goes back to its last number when left empty.
+ */
+function numberField(
+  { id, question, steps, first, last, value }: NumberQuestion,
+  pick: (value: number | undefined) => void,
+  usual?: number,
+): HTMLElement {
+  const input = el('input', { id, type: 'number', inputmode: 'numeric', min: String(first), max: String(last) })
+  let current = value
+  const show = (): void => {
+    input.value = current === undefined ? '' : String(current)
+  }
+  const set = (typed: number | undefined): void => {
+    current = typed === undefined ? undefined : Math.min(last, Math.max(first, Math.round(typed)))
     less.disabled = current === first
     more.disabled = current === last
     pick(current)
@@ -74,24 +81,26 @@ function levelField(level: number, pick: (level: number) => void): HTMLElement {
   const step = (by: number, sign: string, label: string): HTMLButtonElement => {
     const button = el('button', { class: 'wk-botao', type: 'button', 'aria-label': label }, sign)
     button.addEventListener('click', () => {
-      set(current + by)
-      input.value = String(current)
+      set(current === undefined ? usual : current + by)
+      show()
     })
     return button
   }
-  const less = step(-1, '−', TEXT.less)
-  const more = step(1, '+', TEXT.more)
-  less.disabled = level === first
+  const less = step(-1, '−', steps[0])
+  const more = step(1, '+', steps[1])
+  less.disabled = value === first
+  show()
   input.addEventListener('input', () => {
     if (input.value) set(input.valueAsNumber)
+    else if (usual !== undefined) set(undefined)
   })
   input.addEventListener('focus', () => input.select())
-  input.addEventListener('change', () => (input.value = String(current)))
+  input.addEventListener('change', show)
   return el(
     'div',
-    { class: 'wk-pergunta wk-pergunta-nivel' },
-    el('label', { for: input.id }, TEXT.level),
-    el('div', { class: 'wk-opcoes wk-nivel' }, less, input, more),
+    { class: 'wk-pergunta wk-pergunta-numero' },
+    el('label', { for: id }, question),
+    el('div', { class: 'wk-opcoes wk-numero' }, less, input, more),
   )
 }
 
@@ -106,16 +115,15 @@ function figures(crop: CropCard, goal: SeedGoal): { small?: HTMLElement; wide: H
   return { wide: goal === 'xp' ? [xp, profit] : [profit, xp] }
 }
 
-/** Why this seed, in the month's climate once the kind of farm is told, and what that climate costs it. */
-function whyText(crop: CropCard | CropInClimate, { goal, backInMs }: SeedWish, month: number): string {
-  const isInClimate = 'growsSlower' in crop
+/** Why this seed, at the temperature told, and what that temperature costs it. */
+function whyText(crop: CropCard | CropInClimate, { goal, backInMs }: SeedWish, degrees: number | undefined): string {
   const inTime = backInMs === undefined ? '' : TEXT.readyIn(duration(backInMs))
-  const where = isInClimate ? TEXT.inMonth(monthOf(month)) : inTime ? '' : TEXT.ofLevel
-  const cost = isInClimate && crop.growsSlower ? TEXT.slower(crop.maxStars) : ''
-  return `${TEXT.why[goal]}${inTime}${where}.${cost}`
+  const where = degrees !== undefined ? TEXT.atDegrees(number(degrees)) : inTime ? '' : TEXT.ofLevel
+  const cost = 'growsSlower' in crop && crop.growsSlower ? TEXT.slower(crop.maxStars) : ''
+  return `${TEXT.why[goal]}${where}${inTime}.${cost}`
 }
 
-function bestCard(crop: CropCard, wish: SeedWish, month: number): HTMLElement {
+function bestCard(crop: CropCard, wish: SeedWish, degrees: number | undefined): HTMLElement {
   const { small, wide } = figures(crop, wish.goal)
   return el(
     'div',
@@ -127,7 +135,7 @@ function bestCard(crop: CropCard, wish: SeedWish, month: number): HTMLElement {
       el('div', {}, el('small', {}, TEXT.best), el('b', {}, nameLink(crop)), roleTag(crop.role)),
       medal(crop.level, CROP_STAT.level),
     ),
-    el('p', {}, whyText(crop, wish, month)),
+    el('p', {}, whyText(crop, wish, degrees)),
     el(
       'div',
       { class: 'wk-stats' },
@@ -155,10 +163,10 @@ const runnerUp = (crop: CropCard): HTMLElement =>
   )
 
 /** There is always a seed: the radish is open to everyone and ripe before the shortest of the times. */
-function answer(seeds: readonly CropCard[], wish: SeedWish, month: number): HTMLElement[] {
+function answer(seeds: readonly CropCard[], wish: SeedWish, degrees: number | undefined): HTMLElement[] {
   const next = seeds.slice(1, 1 + SEED_PICKER.runnersUp)
   return [
-    bestCard(seeds[0]!, wish, month),
+    bestCard(seeds[0]!, wish, degrees),
     el('div', { class: 'wk-outras' }, el('b', {}, TEXT.next), el('ul', {}, ...next.map(runnerUp))),
   ]
 }
@@ -166,11 +174,11 @@ function answer(seeds: readonly CropCard[], wish: SeedWish, month: number): HTML
 export function seedPicker(cards: readonly CropCard[]): HTMLElement {
   const wish: SeedWish = { level: SEED_PICKER.levels.first, goal: GOALS[0]!.value }
   const result = el('div', { class: 'wk-resposta', 'aria-live': 'polite' })
-  const month = brazilMonth(Date.now())
+  let degrees: number | undefined
   let crops = cards
   const update = (change: Partial<SeedWish>): void => {
     Object.assign(wish, change)
-    result.replaceChildren(...answer(bestSeeds(crops, wish), wish, month))
+    result.replaceChildren(...answer(bestSeeds(crops, wish), wish, degrees))
     coinify(result)
     void placeIcons(result)
   }
@@ -184,11 +192,31 @@ export function seedPicker(cards: readonly CropCard[]): HTMLElement {
       el(
         'div',
         {},
-        levelField(wish.level, (level) => update({ level })),
-        choice(TEXT.farm, 'wk-fazendas', FARMS, (biome) => {
-          crops = biome ? inClimate(cards, biome, month) : cards
-          update({})
-        }),
+        numberField(
+          {
+            ...SEED_PICKER.levels,
+            id: 'calculadora-nivel',
+            question: TEXT.level,
+            steps: [TEXT.less, TEXT.more],
+            value: wish.level,
+          },
+          (level) => update({ level }),
+        ),
+        numberField(
+          {
+            ...SEED_PICKER.degrees,
+            id: 'calculadora-graus',
+            question: TEXT.degrees,
+            steps: [TEXT.cooler, TEXT.warmer],
+          },
+          (told) => {
+            degrees = told
+            crops = told === undefined ? cards : inClimate(cards, told)
+            update({})
+          },
+          SEED_PICKER.degrees.usual,
+        ),
+        el('p', { class: 'wk-dica' }, TEXT.degreesHint),
         choice(TEXT.goal, 'wk-objetivos', GOALS, (goal) => update({ goal })),
         choice(TEXT.back, 'wk-tempos', TIMES, (backInMs) => update({ backInMs })),
       ),

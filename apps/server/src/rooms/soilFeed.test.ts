@@ -1,6 +1,7 @@
 import {
   WORLD_CELLS,
   cellAt,
+  WORLD_CELL_KM,
   WORLD_COLS,
   createPlayerDoc,
   defaultStarterLook,
@@ -129,20 +130,23 @@ describe('SoilFeed (#302)', () => {
     expect(soil.hours.length).toBe(401)
   })
 
-  it('gives each hour the weather the crops grew in: the 7-day mean, and a frost until it thaws (#303)', async () => {
-    const cold = (hour: number, frost: boolean): WeatherHour => {
-      const base = row(hour, 0)
-      base.temperature = base.temperature.map(() => 10)
-      base.frost = base.frost.map(() => (frost ? 1 : 0))
+  it('gives each hour the weather its crops grow in: the sky the player saw over the farm then', () => {
+    const between = { x: POINT.x + WORLD_CELL_KM / 2, y: POINT.y }
+    const warmer = (hour: number, rainMm: number): WeatherHour => {
+      const base = row(hour, rainMm)
+      base.temperature[CELL_INDEX] = 10
+      base.temperature[CELL_INDEX + 1] = 20
       return base
     }
-    const rows = Array.from({ length: 300 }, (_, index) => cold(800 + index, 800 + index === 999))
-    const feed = new SoilFeed(sourceOf(rows, 990), POINT, 'campo')
-    const doc = docAt(999)
-    await feed.load(doc)
-    const grown = feed.weather(doc, NOW)!.hours.map((hour) => hour.grow)
-    expect(grown[0]).toEqual({ meanC: 10, wet: false, frost: true })
-    expect(grown[1]).toEqual({ meanC: 10, wet: false, frost: false }) // 10 °C is back above 3 °C
+    const source = sourceOf([warmer(998, 0), warmer(999, 1), row(1000, 0)], 900)
+    const grown = (point: typeof POINT) =>
+      new SoilFeed(source, point, 'campo').weather(docAt(998), NOW)!.hours.map((hour) => hour.grow)
+    expect(grown(POINT)).toEqual([
+      { meanC: 10, wet: false },
+      { meanC: 10, wet: true },
+      { meanC: 34, wet: false },
+    ])
+    expect(grown(between).map((hour) => hour!.meanC)).toEqual([15, 15, 34])
   })
 
   it('tells nothing without a weather source', () => {

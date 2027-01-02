@@ -35,6 +35,8 @@ export const GUIDE = {
 /** The seed calculator: its Níveis, when a player may be back to harvest (minutes), and the seeds named after the best. */
 export const SEED_PICKER = {
   levels: { first: FIRST_LEVEL, last: XP_LAST_LEVEL },
+  /** What the thermometer may show (°C), and where the first step from an empty field goes. */
+  degrees: { first: 0, last: 45, usual: 22 },
   backInMinutes: [15, 60, 120, 240],
   runnersUp: 2,
 } as const

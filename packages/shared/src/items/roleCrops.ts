@@ -192,24 +192,3 @@ export const ROLE_CROP_CLIMATE: Readonly<Record<string, readonly [minC: number, 
   cevada: [11, 21, true],
   cara: [20, 31, false],
 }
-
-/** The ones that take a frost. */
-export const ROLE_CROP_FROST_HARDY: readonly string[] = [
-  'mostarda',
-  'nabo',
-  'beterraba',
-  'salsa',
-  'cebolinha',
-  'ervilha-torta',
-  'couve-flor',
-  'repolho',
-  'trigo',
-  'brocolis',
-  'ervilha-seca',
-  'aveia',
-  'alho',
-  'linhaca',
-  'grao-de-bico',
-  'lentilha',
-  'cevada',
-]

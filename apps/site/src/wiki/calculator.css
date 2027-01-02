@@ -54,44 +54,40 @@
   grid-column: 1 / -1;
 }
 
-/* Three in the first row and two in the second. */
-.wk-fazendas {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-}
-
-.wk-fazendas .wk-botao {
-  grid-column: span 2;
-}
-
-.wk-fazendas .wk-botao:nth-child(n + 4) {
-  grid-column: span 3;
-}
-
 /* The question beside its field, so the answer starts higher on phones. */
-.wk-pergunta-nivel {
+.wk-pergunta-numero {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 14px;
 }
 
-.wk-pergunta-nivel > label {
+.wk-pergunta-numero > label {
   margin-bottom: 0;
 }
 
-.wk-nivel .wk-botao:disabled {
+.wk-calculadora .wk-dica {
+  margin: 8px 0 16px;
+  font-size: 14px;
+}
+
+.wk-numero {
+  flex-wrap: nowrap;
+}
+
+.wk-numero .wk-botao:disabled {
   opacity: 0.45;
   cursor: default;
 }
 
-.wk-nivel .wk-botao {
+.wk-numero .wk-botao {
   width: 44px;
   padding: 0;
   font-size: 22px;
   line-height: 1;
 }
 
-.wk-nivel input {
+.wk-numero input {
   width: 76px;
   height: 44px;
   background: var(--papel-claro);
@@ -105,11 +101,11 @@
   appearance: textfield;
 }
 
-.wk-nivel input::-webkit-inner-spin-button {
+.wk-numero input::-webkit-inner-spin-button {
   appearance: none;
 }
 
-.wk-nivel input:focus-visible {
+.wk-numero input:focus-visible {
   outline: 3px dashed var(--tabua-escura);
   outline-offset: 2px;
 }
@@ -201,7 +197,6 @@
   --icone-k: 0.5;
 }
 
-.wk-fazendas .wk-botao,
 .wk-tempos .wk-botao {
   padding-inline: 2px;
   white-space: nowrap;

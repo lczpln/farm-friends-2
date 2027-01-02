@@ -196,8 +196,10 @@ export const SEED_PICKER_TEXT = {
   more: 'Um nível a mais',
   goal: 'O que você quer?',
   goals: { balance: 'Um pouco de cada' },
-  farm: 'Como é a sua fazenda?',
-  anyFarm: 'Não sei',
+  degrees: 'Graus agora',
+  cooler: 'Um grau a menos',
+  warmer: 'Um grau a mais',
+  degreesHint: 'Toque no relógio do jogo, na sua fazenda, para ver a temperatura. Se não souber, deixe em branco.',
   back: 'Quando você volta para colher?',
   anyTime: 'Tanto faz',
   best: 'Plante',
@@ -209,12 +211,12 @@ export const SEED_PICKER_TEXT = {
     balance: 'É a Equilibrada que mais rende por colheita',
   },
   ofLevel: ' no seu nível',
-  inMonth: (month: string): string => ` no clima de ${month} da sua fazenda`,
+  atDegrees: (degrees: string): string => ` com ${degrees} °C`,
   readyIn: (time: string): string => ` entre as que ficam prontas em até ${time}`,
-  /** Added when even the best seed is off season. */
+  /** Added when even the best seed is out of its range. */
   slower: (maxStars?: number): string =>
-    ` Mesmo assim, ela cresce mais devagar nessa época${maxStars ? ` e chega no máximo a ${maxStars} estrelas` : ''}.`,
-  note: 'O lucro já desconta o preço da semente e vai da colheita sem estrelas até a melhor que dá para conseguir. O tempo é o da planta sempre regada, no clima normal do mês na sua fazenda, ou no clima ideal se você não souber o tipo dela. Uma semana mais quente, fria ou chuvosa pode mudar essa conta.',
+    ` Mesmo assim, ela cresce mais devagar${maxStars ? ` e só chega a ${maxStars} estrelas` : ''}.`,
+  note: 'O lucro já desconta o preço da semente e vai da colheita sem estrelas até a melhor que dá para conseguir. O tempo é o da planta sempre regada, na temperatura que você disser ou na ideal se deixar em branco. Se esquentar, esfriar ou chover no meio do caminho, essa conta muda.',
 } as const
 
 export const NUMBERS_TITLE = 'Para quem gosta de números'

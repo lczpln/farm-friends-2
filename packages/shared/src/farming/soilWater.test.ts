@@ -175,8 +175,8 @@ describe('what an hour does to the soil', () => {
 })
 
 describe('crops grow by the weather of each hour (#303)', () => {
-  const FROZEN = { meanC: 20, wet: false, frost: true }
-  const MILD = { meanC: 20, wet: false, frost: false }
+  const FROZEN = { meanC: 1, wet: false }
+  const MILD = { meanC: 20, wet: false }
 
   it('grows a tomato at half speed in frost hours and at full speed otherwise, on a plot kept wet', () => {
     const doc = farmDoc()
@@ -212,7 +212,7 @@ describe('crops grow by the weather of each hour (#303)', () => {
 
   it('keeps a rocket one minute from ripe at its stage over midnight, online and away, the same on phone and server', () => {
     const rocket = cropById('rucula')!
-    const HEAT = { meanC: 26, wet: true, frost: false }
+    const HEAT = { meanC: 26, wet: true }
     // Midnight in Brasília, the rocket planted in a Serra farm still at the table's pace, one minute of it to go.
     const midnight = Date.UTC(2026, 11, 28, 3)
     const row = weatherHourOf(midnight)
