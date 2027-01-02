@@ -2,6 +2,7 @@
 import {
   CROP_ROLE,
   CROPS,
+  HOUR_MS,
   REWATER_BELOW_SHARE,
   STEADY_CROPS,
   WET_FLOOR_MS,
@@ -11,6 +12,7 @@ import {
   type CropSheet,
   type WaterNeed,
 } from '@ff2/shared'
+import { pricesByStars } from './stars'
 
 export interface CropCard {
   id: string
@@ -29,6 +31,9 @@ export interface CropCard {
   harvestValue: number
   /** Harvest value minus the seed. */
   profit: number
+  /** A harvest's profit with 0, 1, 2 and 3 stars, and the same by the hour it grows. */
+  profits: number[]
+  profitsPerHour: number[]
   /** Its profit against the Mais réis seed that opens around it, and its XP against the Mais XP one: 1 is as much. */
   profitShare: number
   xpShare: number
@@ -39,6 +44,8 @@ export type CropOrder = 'level' | 'harvest' | 'xp'
 const ROLES = Object.values(CROP_ROLE)
 const valueOf = (crop: CropSheet): number => crop.sellPrice * crop.units
 const profitOf = (crop: CropSheet): number => valueOf(crop) - crop.seedPrice
+const profitsOf = (crop: CropSheet): number[] =>
+  pricesByStars(crop.sellPrice).map((price) => price * crop.units - crop.seedPrice)
 const xpOf = (crop: CropSheet): number => crop.xp
 
 /**
@@ -83,6 +90,8 @@ export function cropCards(): CropCard[] {
       climate: crop.climate,
       harvestValue: valueOf(crop),
       profit: profitOf(crop),
+      profits: profitsOf(crop),
+      profitsPerHour: profitsOf(crop).map((profit) => profit / (crop.growMs / HOUR_MS)),
       profitShare: shareOfBest(crop, CROP_ROLE.reis, profitOf),
       xpShare: shareOfBest(crop, CROP_ROLE.xp, xpOf),
     }

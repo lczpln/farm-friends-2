@@ -19,29 +19,14 @@ import {
   WATER_LABEL,
 } from '../texts'
 import { bullets, heading3, note, pair, paper, seeAlso, wikiSection } from './section'
+import { inColoursOf, roleTag, stat } from './cropParts'
+import { seedPicker } from './seedPickerView'
 import { starStrip } from './starPrices'
 import { medal } from './timelineView'
-import { CROP_ROLE, CROP_ROLE_LOOK, STARTING_REIS, type CropRole } from '@ff2/shared'
+import { CROP_ROLE, STARTING_REIS, type CropRole } from '@ff2/shared'
 
 const ORDERS: readonly CropOrder[] = ['level', 'harvest', 'xp']
 const NAMED_ROLES = [CROP_ROLE.steady, CROP_ROLE.reis, CROP_ROLE.xp] as const
-
-/** Gives something the colours of a kind of seed. */
-function inColoursOf(role: CropRole, part: HTMLElement): HTMLElement {
-  const { fill, light, rim } = CROP_ROLE_LOOK[role]
-  part.style.setProperty('--cor', fill)
-  part.style.setProperty('--luz', light)
-  part.style.setProperty('--borda', rim)
-  return part
-}
-
-/** A crop's kind on the same coloured slip as on the seed's receipt in the game. */
-const roleTag = (role: CropRole): HTMLElement =>
-  inColoursOf(role, el('small', { class: 'wk-jeito' }, CROP_ROLE_LOOK[role].name))
-
-function stat(label: string, value: string | HTMLElement): HTMLElement {
-  return el('div', {}, el('small', {}, label), el('strong', {}, value))
-}
 
 /** How much water a crop asks for: drops, and the game's word for it. */
 function drops(water: CropCard['water']): HTMLElement {
@@ -133,6 +118,7 @@ export function cropsSection(): HTMLElement {
       el('div', { class: 'wk-ferramentas', role: 'group', 'aria-label': SORT_GROUP }, ...buttons),
       note(SECTION_TEXT.culturas.profitNote),
     ),
+    seedPicker(cards),
     paper(
       heading3(CROP_ROLES.title, 'semente-milho'),
       el('p', {}, CROP_ROLES.intro),

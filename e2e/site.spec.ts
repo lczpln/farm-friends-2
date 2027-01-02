@@ -130,6 +130,15 @@ test('the wiki links to the full XP table, navigates subjects and searches acros
     await expect(labels.locator('[data-icone="relogio"][aria-hidden="true"]')).toHaveCount(await labels.count())
   }
   await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  // The calculator answers as the Nível and the goal change, and its seed leads to the crop's own card.
+  const bestSeed = page.locator('.wk-melhor a')
+  await page.getByLabel('Seu nível').fill('30')
+  await expect(bestSeed).toHaveText('Alho')
+  await page.getByRole('button', { name: 'Mais XP', exact: true }).click()
+  await expect(bestSeed).toHaveText('Mamona')
+  await page.getByRole('button', { name: '1 h', exact: true }).click()
+  await expect(bestSeed).toHaveText('Gergelim')
+  await expect(bestSeed).toHaveAttribute('href', '#item-gergelim')
   await expect(table).toBeHidden()
   await page.goBack()
   await expect(table).toBeInViewport()

@@ -55,6 +55,7 @@ import { farmRows } from './model/farms'
 import { materialRows } from './model/wilds'
 import { animalProducts } from './model/animals'
 import { cropCards, sortCrops } from './model/crops'
+import { bestSeeds } from './model/seedPicker'
 import { pricesByStars } from './model/stars'
 import { levelRows } from './model/levels'
 import { timeline, unlocksAt } from './model/timeline'
@@ -119,6 +120,32 @@ it('lists the second garden with the same price, materials and hours as the farm
   })
 })
 
+describe('seed calculator', () => {
+  const cards = cropCards()
+  const quarterMs = HOUR_MS / 4
+  const levels = Array.from({ length: LAST_LEVEL }, (_, place) => place + 1)
+
+  it('gives an open seed that is ripe in time and that no other such seed beats at the goal', () => {
+    for (const level of levels) {
+      for (const backInMs of [undefined, quarterMs, HOUR_MS]) {
+        const fits = cards.filter((card) => card.level <= level && card.growMs <= (backInMs ?? Infinity))
+        const top = (of: (card: (typeof cards)[number]) => number): number => Math.max(...fits.map(of))
+        const [richest] = bestSeeds(cards, { level, goal: 'reis', backInMs })
+        const [wisest] = bestSeeds(cards, { level, goal: 'xp', backInMs })
+        expect(fits).toContain(richest)
+        expect(fits).toContain(wisest)
+        expect([richest!.profit, wisest!.xp]).toEqual([top((card) => card.profit), top((card) => card.xp)])
+      }
+    }
+  })
+
+  it('keeps to the balanced kind for a bit of each, and has nothing when no seed is ripe in time', () => {
+    for (const level of levels)
+      expect([CROP_ROLE.steady, CROP_ROLE.fast]).toContain(bestSeeds(cards, { level, goal: 'balance' })[0]!.role)
+    expect(bestSeeds(cards, { level: LAST_LEVEL, goal: 'reis', backInMs: 1 })).toEqual([])
+  })
+})
+
 describe('crop cards', () => {
   const cards = cropCards()
   it('match the ladder: count, order and every field', () => {
@@ -129,6 +156,8 @@ describe('crop cards', () => {
         seedId: crop.seedId,
         climate: crop.climate,
         profit: crop.sellPrice * crop.units - crop.seedPrice,
+        profits: expect.any(Array) as number[],
+        profitsPerHour: expect.any(Array) as number[],
         profitShare: expect.any(Number) as number,
         xpShare: expect.any(Number) as number,
         name: crop.name,

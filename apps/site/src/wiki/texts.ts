@@ -182,6 +182,23 @@ export const CROP_ROLE_GUIDE: Record<Exclude<CropRole, 'fast'>, string> = {
   xp: 'Foco em evolução: dá mais XP e paga menos réis.',
 }
 
+export const SEED_PICKER_TEXT = {
+  title: 'Calculadora de sementes',
+  intro: 'Diga o seu nível e o que você quer ganhar, e a calculadora mostra a melhor semente para plantar agora.',
+  level: 'Seu nível',
+  less: 'Um nível a menos',
+  more: 'Um nível a mais',
+  goal: 'O que você quer?',
+  goals: { balance: 'Um pouco de cada' },
+  back: 'Quando você volta para colher?',
+  anyTime: 'Tanto faz',
+  best: 'Plante',
+  perHour: 'Lucro por hora',
+  next: 'Também são boas escolhas',
+  none: 'Nenhuma semente do seu nível fica pronta nesse tempo.',
+  note: 'O lucro já desconta o preço da semente e vai da colheita sem estrelas até a de três estrelas. O tempo é o da planta regada e no clima ideal.',
+} as const
+
 export const NUMBERS_TITLE = 'Para quem gosta de números'
 
 export const WATER_LABEL: Record<WaterNeed, string> = {

@@ -1,0 +1,126 @@
+/* The seed calculator: the questions beside the answer on wide screens, over it on phones. */
+.wk-calculadora {
+  display: grid;
+  gap: 16px 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  align-items: start;
+  margin-top: 14px;
+}
+
+.wk-pergunta + .wk-pergunta {
+  margin-top: 14px;
+}
+
+.wk-pergunta > b,
+.wk-pergunta > label,
+.wk-outras > b {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 800;
+}
+
+.wk-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wk-nivel .wk-botao {
+  width: 44px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.wk-nivel input {
+  width: 76px;
+  height: 44px;
+  background: var(--papel-claro);
+  border: 2px solid var(--contorno);
+  border-radius: 0;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 900;
+  color: inherit;
+  text-align: center;
+  appearance: textfield;
+}
+
+.wk-nivel input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.wk-nivel input:focus-visible {
+  outline: 3px dashed var(--tabua-escura);
+  outline-offset: 2px;
+}
+
+.wk-melhor {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  background: var(--papel-claro);
+  border: 2px solid var(--contorno);
+  box-shadow: 0 3px 0 rgba(48, 20, 15, 0.35);
+}
+
+.wk-melhor .wk-alto div > small:first-child {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--suave);
+}
+
+/* "1.790 a 8.000 réis" needs the whole width. */
+.wk-stats-lucro {
+  grid-template-columns: 1fr;
+}
+
+.wk-stats-lucro div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wk-stats-lucro strong {
+  font-size: 17px;
+}
+
+.wk-outras {
+  margin-top: 16px;
+}
+
+.wk-outras ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wk-outras li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+  padding: 6px 0;
+}
+
+.wk-outras li + li {
+  border-top: 1px solid rgba(48, 20, 15, 0.25);
+}
+
+.wk-outras li > .icone {
+  --icone-k: 1;
+  grid-row: span 2;
+}
+
+.wk-outras li div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  font-size: 15px;
+}
+
+.wk-outras li div .icone {
+  --icone-k: 0.5;
+}
