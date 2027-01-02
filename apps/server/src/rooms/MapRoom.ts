@@ -39,6 +39,7 @@ import {
   type MapId,
   type PlayerDoc,
   type PlayerId,
+  type GaugesMessage,
   type SkyMessage,
   type TimeReply,
   type TrailSkiesMessage,
@@ -51,7 +52,9 @@ import type { GameStore } from '../store/GameStore'
 import type { VoicePairs } from '../voice/VoicePairs'
 import { MAX_MESSAGES_PER_SECOND, SEAT_HOLD_SECONDS, SEAT_RESERVATION_SECONDS, STEP_OFF_REACH_TILES } from './constants'
 import { tryLightning } from './lightning'
-import { SKY_CHECK_MS, type SkyFeed, type TrailSkyFeed } from './skyFeed'
+import { SKY_CHECK_MS, type SkyFeed, type SkySource, type TrailSkyFeed } from './skyFeed'
+import type { SoilSource } from './soilFeed'
+import { gaugesOf } from './gaugesFeed'
 import { mealDeed } from './farmDeeds'
 import { FarmerState } from './FarmRoomState'
 import type { HorseState } from './HorseState'
@@ -111,6 +114,8 @@ export interface MapRoomDeps {
   /** Every map, for the doors between them. */
   maps: WorldMaps
   now: () => number
+  /** The world sky (#300); rooms tell their players the sky at their point. Tests of other things leave it out. */
+  weather?: SkySource & SoilSource
   /** Where the server tells a player something wherever they play (a friend request). */
   notices: PlayerNotices
   /** Ana's weekly fishing championship (#930); tests of other things leave it out. */
@@ -183,6 +188,16 @@ export abstract class MapRoom<State extends MapState> extends Room<{
   /** How a new sky hour reaches the players here. */
   protected readonly broadcastSky = (type: string, message: SkyMessage | TrailSkiesMessage): void => {
     this.broadcast(type, message)
+    for (const client of this.clients) this.sendGauges(client)
+  }
+
+  /** What the instruments on the player's own farm read (#306), told on every map (Lucas 2027-01-02). */
+  protected sendGauges(client: SeatClient): void {
+    const { weather, store, now } = this.deps
+    const seat = client.userData
+    if (!weather || !seat || seat.waiting || seat.replaced || seat.traveled) return
+    const doc = store.getPlayer(seat.auth.playerId)
+    if (doc) client.send(FARM_MSG.gauges, { gauges: gaugesOf(weather, doc, now()) } satisfies GaugesMessage)
   }
 
   /** The clock of the game, for the client to set its own by. */
@@ -343,6 +358,7 @@ export abstract class MapRoom<State extends MapState> extends Room<{
     const { lastSeq } = client.userData!
     client.send(FARM_MSG.doc, { doc, serverTime: this.deps.now(), answeredSeq: lastSeq } satisfies DocMessage)
     this.sky?.join(client)
+    this.sendGauges(client)
   }
 
   /** The farmer stands on the map (`before`: the one they took over in this room, if any): the player gets their doc. */

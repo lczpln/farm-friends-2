@@ -27,7 +27,7 @@ import type { FarmerState } from './FarmRoomState'
 import type { NewTrailGate, OwnedTrailFarm } from '../social/TrailService'
 import { STEP_OFF_REACH_TILES } from './constants'
 import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoom'
-import { TrailSkyFeed, type SkySource } from './skyFeed'
+import { TrailSkyFeed } from './skyFeed'
 import type { TrailMapBuilder } from './trailMaps'
 import { isRecord, nearestFreeSpot } from './walking'
 import type { WorldMaps } from './worldMaps'
@@ -46,8 +46,6 @@ export interface TrailRoomDeps extends MapRoomDeps {
   /** Shared by every room of the server. */
   gateNews: FarmNews
   buildTrailMap: TrailMapBuilder
-  /** The world sky (#300): each biome stretch has its own. */
-  weather?: SkySource
 }
 
 /** What the room is created for: every farm there was when it opened. */

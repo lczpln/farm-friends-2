@@ -112,7 +112,7 @@ import {
 } from '@ff2/shared'
 import { NPC_TICK_MS } from './constants'
 import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoom'
-import { SkyFeed, type SkySource } from './skyFeed'
+import { SkyFeed } from './skyFeed'
 import { VillageCat } from './villageCat'
 import { NpcState, VillageRoomState } from './VillageRoomState'
 import { VillageNpcs } from './villageNpcs'
@@ -129,8 +129,6 @@ export interface VillageRoomDeps extends MapRoomDeps {
   layoutNews: FarmNews
   /** Dice for the rules (the order board's draw; tests pass fixed ones). */
   random: () => number
-  /** The world sky (#300). */
-  weather?: SkySource
 }
 
 /**
@@ -335,6 +333,7 @@ export abstract class VillageRoom extends MapRoom<VillageRoomState> {
     if (!doc || finishWorks(doc, now).length === 0) return
     this.deps.store.markPlayerDirty(doc.id)
     this.deps.layoutNews.changed(doc.id)
+    this.sendGauges(client)
   }
 
   private onTalk(client: SeatClient, message: unknown): void {
