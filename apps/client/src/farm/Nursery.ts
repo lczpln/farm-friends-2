@@ -12,13 +12,10 @@ import {
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
 import { DEPTH } from '../constants/depth'
-import { ICONS_KEY } from '../constants/entry'
 import { PIECES_ATLAS_KEY } from '../constants/assets'
 import { HUD_SCENE } from '../constants/entryArt'
-import { iconFrame } from '../ui/icons'
-import { GATE_STALL } from '../constants/gateStall'
-import { SignBalloon } from '../world/SignBalloon'
-import { smallIcon } from '../world/smallIcon'
+import { ITEM_BALLOON } from '../constants/itemBalloon'
+import { ItemBalloon } from '../world/ItemBalloon'
 import { waitWords, DURATION_ICON } from '../ui/duration'
 import { FramedProgressBar } from '../ui/kit/FramedProgressBar'
 import type { FarmSession } from './FarmSession'
@@ -26,10 +23,9 @@ import type { FarmUi } from './FarmUi'
 import type { ScreenSpace } from './ScreenSpace'
 import { nurseryBird } from './nurseryBird'
 
-const CLOUD = GATE_STALL.balloon
 export class Nursery {
   private readonly bar: FramedProgressBar
-  private readonly balloon: SignBalloon
+  private readonly balloon: ItemBalloon
   private readonly birds: Phaser.GameObjects.Image[]
   private readonly reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
 
@@ -47,17 +43,11 @@ export class Nursery {
       .setDepth(DEPTH.names + 1)
       .setVisible(false)
     this.birds = [0, 1].map(() => scene.add.image(0, 0, PIECES_ATLAS_KEY, 'viveiro-passaro-pousado').setVisible(false))
-    this.balloon = new SignBalloon(scene, CLOUD.icon, this.reduced ? { ...CLOUD, bob: 0 } : CLOUD, () => ({
+    this.balloon = new ItemBalloon(scene, this.reduced, () => ({
       x: Math.round(image.x),
-      y: Math.round(image.y - image.displayHeight * image.originY) - atDensity(2),
+      y: Math.round(image.y - image.displayHeight * image.originY) - ITEM_BALLOON.above,
     }))
-    // Cover the coin in the same paper cloud as the oven.
-    const frame = iconFrame(scene, CLOUD.icon)
-    const { width, height } = scene.textures.getFrame(ICONS_KEY, frame)
-    const ink = scene.textures.getPixel(16, 5, ICONS_KEY, frame)!.color
-    const paper = scene.add.rectangle(16 - width * CLOUD.tip.x, 12 - height * CLOUD.tip.y, 12, 12, ink)
-    const texture = smallIcon(scene, 'muda-arvore', GATE_STALL.goodsShrink, 'viveiro:')
-    this.balloon.addContents([paper, scene.add.image(paper.x, paper.y, texture)])
+    this.balloon.setItem('muda-arvore')
     session.on('answered', (command, outcome) => {
       if (outcome.refusal) return
       if (command.type === 'fazerMuda') {
@@ -79,7 +69,7 @@ export class Nursery {
     return this.session.canWork && this.image.name === 'viveiro_consertado'
   }
   isReadyAt(x: number, y: number) {
-    return this.usable && this.balloon.isUp && this.balloon.isAt(x, y, CLOUD.tapPadPx)
+    return this.usable && this.balloon.isTappedAt(x, y)
   }
   bubble() {
     const { store } = this.session

@@ -71,7 +71,7 @@ export class FarmWorks {
     const { selectedPiece } = this.scene.bubbles
     this.oven?.update(isIdle, selectedPiece)
     this.nursery?.update(isIdle, selectedPiece)
-    this.monjolo?.update(isIdle)
+    this.monjolo?.update(isIdle, selectedPiece)
     this.bench?.update(isIdle)
   }
 
@@ -262,6 +262,8 @@ export class FarmWorks {
   private makeMonjolo(): Monjolo | undefined {
     const { scene } = this
     const image = this.repairs.imageOf(REPAIR_ID.monjolo)
-    return image && new Monjolo(scene, scene.session, scene.ui, scene.feel.space, image, () => repairsOf(scene).mill)
+    if (!image) return undefined
+    const { session, ui, feel } = scene
+    return new Monjolo(scene, session, ui, feel.space, image, this.pieceIdOf(image), () => repairsOf(scene).mill)
   }
 }

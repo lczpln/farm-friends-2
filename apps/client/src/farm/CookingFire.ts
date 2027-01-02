@@ -4,17 +4,15 @@ import type { GameAudio, LevelLoop } from '../audio/GameAudio'
 import { SOUND } from '../constants/audio'
 import { COOKING_FIRE, READY_COUNT, type FireLook } from '../constants/cooking'
 import { DEPTH } from '../constants/depth'
-import { ICONS_KEY, NAME_FONT_KEY } from '../constants/entry'
+import { NAME_FONT_KEY } from '../constants/entry'
 import { HUD_SCENE } from '../constants/entryArt'
+import { ITEM_BALLOON } from '../constants/itemBalloon'
 import { GATE_STALL } from '../constants/gateStall'
 import { QUEUE_MARK } from '../constants/cookingQueue'
-import { iconFrame } from '../ui/icons'
 import { prefersReducedMotion } from '../ui/kit/feel'
 import { FramedProgressBar } from '../ui/kit/FramedProgressBar'
-import { SignBalloon } from '../world/SignBalloon'
-import { smallIcon } from '../world/smallIcon'
+import { ItemBalloon } from '../world/ItemBalloon'
 
-// The 32px stall cloud has a flat paper centre around its 12px coin. Keep its edge and tail intact.
 const CLOUD = GATE_STALL.balloon
 
 /** What shows of a dish on the fire: its stars are only seen in the Bolsa. */
@@ -26,9 +24,8 @@ export type DishOnFire = Omit<CookingDish<DishId>, 'quality'>
  */
 export class CookingFire {
   private readonly bar: FramedProgressBar
-  private readonly balloon: SignBalloon
+  private readonly balloon: ItemBalloon
   private readonly reduced = prefersReducedMotion()
-  private meal?: Phaser.GameObjects.Image
   private count?: { chip: Phaser.GameObjects.Graphics; digits: Phaser.GameObjects.BitmapText }
   private shown?: DishId
   private putOut?: () => void
@@ -45,9 +42,9 @@ export class CookingFire {
     this.bar = new FramedProgressBar(scene, 0, 0, HUD_SCENE.progress, HUD_SCENE.progressFill)
       .setDepth(DEPTH.names + 1)
       .setVisible(false)
-    this.balloon = new SignBalloon(scene, CLOUD.icon, this.reduced ? { ...CLOUD, bob: 0 } : CLOUD, () => ({
+    this.balloon = new ItemBalloon(scene, this.reduced, () => ({
       x: Math.round(image.x),
-      y: Math.round(this.signY('balloon', COOKING_FIRE.balloonAbove)),
+      y: Math.round(this.signY('balloon', ITEM_BALLOON.above)),
     }))
   }
 
@@ -74,7 +71,7 @@ export class CookingFire {
 
   /** Whether a world point is on the balloon of a dish that is ready. */
   isReadyAt(x: number, y: number): boolean {
-    return this.works && this.balloon.isUp && this.balloon.isAt(x, y, CLOUD.tapPadPx)
+    return this.works && this.balloon.isTappedAt(x, y)
   }
 
   /** Once a frame: its dishes, none while it is out of sight. The balloon makes room for the bubbles of the piece. */
@@ -111,8 +108,7 @@ export class CookingFire {
 
   /** With a dish ready the bar makes room for its balloon, bob included. */
   private get barOverBalloon(): number {
-    const { balloonAbove, balloonSide } = COOKING_FIRE
-    const top = this.signY('balloon', balloonAbove) - balloonSide - CLOUD.bob
+    const top = this.signY('balloon', ITEM_BALLOON.above) - COOKING_FIRE.balloonSide - CLOUD.bob
     return Math.min(this.barY, Math.round(top - COOKING_FIRE.barClear - this.bar.height / 2))
   }
 
@@ -144,7 +140,7 @@ export class CookingFire {
       return
     }
     if (this.shown !== product) {
-      this.putInBalloon(product)
+      this.balloon.setItem(product)
       this.balloon.raise(!this.reduced)
       this.shown = product
     }
@@ -172,21 +168,5 @@ export class CookingFire {
       .setTint(QUEUE_MARK.check)
     this.balloon.addContents([chip, digits])
     return { chip, digits }
-  }
-
-  private putInBalloon(product: DishId): void {
-    const { scene } = this
-    const texture = smallIcon(scene, product, GATE_STALL.goodsShrink, 'prato:')
-    if (this.meal) {
-      this.meal.setTexture(texture)
-      return
-    }
-    const frame = iconFrame(scene, CLOUD.icon)
-    const { width, height } = scene.textures.getFrame(ICONS_KEY, frame)
-    const { x, y, side } = COOKING_FIRE.emblem
-    const ink = scene.textures.getPixel(x, y - side / 2 - 1, ICONS_KEY, frame)!.color
-    const paper = scene.add.rectangle(x - width * CLOUD.tip.x, y - height * CLOUD.tip.y, side, side, ink)
-    this.meal = scene.add.image(paper.x, paper.y, texture)
-    this.balloon.addContents([paper, this.meal])
   }
 }
