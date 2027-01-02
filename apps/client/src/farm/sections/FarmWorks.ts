@@ -58,12 +58,15 @@ export class FarmWorks {
     this.monjolo = this.makeMonjolo()
   }
 
-  /** The bench works for its owner from the moment it stands. */
+  /** The bench works from the moment it stands. */
   findBench(): void {
     const { scene } = this
-    if (this.bench || !scene.session.canWork) return
+    if (this.bench) return
     const bench = fixtureNamed(scene, WORKBENCH_FRAME)
-    if (bench) this.bench = new Workbench(scene, scene.session, scene.ui, scene.feel.space, bench.image, bench.piece.id)
+    if (!bench) return
+    const { session, ui, feel } = scene
+    const { image, piece } = bench
+    this.bench = new Workbench(scene, session, ui, feel.space, image, piece.id, () => repairsOf(scene).bench)
   }
 
   /** `isIdle`: nobody uses the machines now, as the owner is away from the yard or has a piece in hand. */

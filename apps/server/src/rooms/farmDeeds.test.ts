@@ -4,6 +4,7 @@ import {
   FARM_PIECE,
   INTERIOR_MAP,
   WILD_FRAME,
+  WORKBENCH_FRAME,
   type CommandOutcome,
   type GameMap,
   type PlayerCommand,
@@ -126,6 +127,19 @@ describe('what the others see of an owner at work', () => {
     const yard = sceneIn(worlds.byFile('farm').map)
     expect(seen({ type: 'moerMilho', quality: 0 }, yard)).toMatchObject({ action: 'millCorn', itemId: 'milho' })
     expect(seen({ type: 'pegarFuba' }, yard)).toMatchObject({ action: 'takeFlour', itemId: 'fuba' })
+  })
+
+  it('shows the wood laid on the workbench and the machine taken off it', () => {
+    const yard = sceneIn(worlds.byFile('farm').map)
+    const pieces = [...yard.map.pieces, { id: 900, piece: WORKBENCH_FRAME, position: AT }]
+    const scene = { ...yard, map: { ...yard.map, pieces } as typeof yard.map }
+    const atBench = { at: AT, pieceId: 900 }
+    const craft = { type: 'construirMaquina', machine: 'moedor' } as const
+    expect(seen(craft, scene)).toEqual({ ...atBench, action: 'craftMachine', itemId: 'lenha' })
+    scene.doc.bench = { machine: 'moedor', startedAt: 0, readyAt: 1 }
+    const tell = deedOf({ type: 'pegarMaquina' }, scene)
+    scene.doc.bench = null
+    expect(tell?.({ refusal: null })).toEqual({ ...atBench, action: 'takeMachine', itemId: 'moedor' })
   })
 
   it('shows the ingredient at the oven and remembers the dish before collection clears the batch', () => {

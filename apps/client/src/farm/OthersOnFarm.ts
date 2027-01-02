@@ -27,6 +27,22 @@ import type { OthersDeeds } from './OthersDeeds'
 import type { Blow } from './TreeChop'
 import type { WorkEffects } from './WorkEffects'
 
+/** What goes from their hands into a place that makes something of it. */
+const PUT_IN_MACHINE = [
+  THING_DEED.fillMachine,
+  THING_DEED.sowNursery,
+  THING_DEED.millCorn,
+  THING_DEED.bake,
+  THING_DEED.craftMachine,
+] as const
+/** What comes out of such a place straight into their hands. */
+const TAKEN_AS_IT_IS = [
+  THING_DEED.takeSapling,
+  THING_DEED.takeFlour,
+  THING_DEED.takeBatch,
+  THING_DEED.takeMachine,
+] as const
+
 export interface OthersOnFarmParts {
   scene: Phaser.Scene
   deeds: OthersDeeds
@@ -71,15 +87,14 @@ export class OthersOnFarm {
       const mill = parts.imageOf(pieceId)
       if (mill) turnMill(scene, mill, () => {})
     })
-    for (const action of [THING_DEED.fillMachine, THING_DEED.sowNursery, THING_DEED.millCorn, THING_DEED.bake])
+    for (const action of PUT_IN_MACHINE)
       deeds.changes(action, ({ sessionId, pieceId, itemId }, { loudness }) => {
         const machine = parts.imageOf(pieceId)
         const processor = processorTaking(itemId)
         if (processor && loudness > 0) parts.audio.play(PROCESSOR_LOOK[processor].sound, undefined, loudness)
         if (machine && itemId) deeds.putsIn(sessionId, itemId, machine.getCenter())
       })
-    for (const action of [THING_DEED.takeSapling, THING_DEED.takeFlour, THING_DEED.takeBatch])
-      deeds.changes(action, (deed) => this.taken(deed))
+    for (const action of TAKEN_AS_IT_IS) deeds.changes(action, (deed) => this.taken(deed))
     deeds.changes(THING_DEED.emptyMachine, (deed) => {
       const machine = parts.imageOf(deed.pieceId)
       const processor = processorMaking(deed.itemId)
@@ -119,10 +134,7 @@ export class OthersOnFarm {
   private taken({ action, sessionId, pieceId, itemId }: ThingDeed & DoneBy): void {
     const { deeds, imageOf } = this.parts
     const from =
-      action === THING_DEED.emptyMachine ||
-      action === THING_DEED.takeSapling ||
-      action === THING_DEED.takeFlour ||
-      action === THING_DEED.takeBatch
+      action === THING_DEED.emptyMachine || TAKEN_AS_IT_IS.some((taking) => taking === action)
         ? imageOf(pieceId)?.getCenter()
         : this.placeOf(pieceId, action === THING_DEED.milk ? 'animal' : 'nest')
     if (from && itemId) deeds.picksUp(sessionId, itemId, from)

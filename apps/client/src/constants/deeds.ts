@@ -114,6 +114,8 @@ export const DEED_LOOK: Readonly<Record<DeedAction, DeedLook>> = {
   [THING_DEED.takeFlour]: { sound: SOUND.toolTaken },
   [THING_DEED.bake]: { sound: SOUND.toolStowed },
   [THING_DEED.takeBatch]: { sound: SOUND.toolTaken },
+  [THING_DEED.craftMachine]: { sound: SOUND.toolStowed },
+  [THING_DEED.takeMachine]: { sound: SOUND.toolTaken },
   [THING_DEED.useChest]: { sound: CHEST.sounds.open },
   [THING_DEED.donate]: { sound: SOUND.coin },
   /** Their body is on the stretcher meanwhile (`world/brejo/WatchedSession`). */

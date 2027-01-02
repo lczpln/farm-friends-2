@@ -1,4 +1,13 @@
-import { countOf, FARM_REFUSAL, hasWorkbench, MACHINES, WORKBENCH_FRAME, type MachineId, type Vec2 } from '@ff2/shared'
+import {
+  countOf,
+  FARM_REFUSAL,
+  hasWorkbench,
+  MACHINES,
+  WORKBENCH_FRAME,
+  type MachineId,
+  type RepairsView,
+  type Vec2,
+} from '@ff2/shared'
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
 import { DEPTH } from '../constants/depth'
@@ -18,7 +27,7 @@ import type { ScreenSpace } from './ScreenSpace'
 
 const WORKING = 'bancada_working'
 
-/** The bench is a placed building. Its craft belongs to the owner and follows the bench when moved. */
+/** The bench is a placed building. Everyone sees it at work; the craft belongs to the owner and follows the bench when moved. */
 export class Workbench {
   private readonly card: OnFirstOpen<MachineCard>
   private readonly bar: FramedProgressBar
@@ -33,6 +42,7 @@ export class Workbench {
     private readonly space: ScreenSpace,
     private readonly image: Phaser.GameObjects.Image,
     readonly pieceId: number,
+    private readonly visitorJob: () => RepairsView['bench'],
   ) {
     this.card = new OnFirstOpen(() => new MachineCard(scene, (id) => this.start(id)))
     this.bar = new FramedProgressBar(scene, 0, 0, HUD_SCENE.progress, HUD_SCENE.progressFill)
@@ -61,8 +71,8 @@ export class Workbench {
     return this.card.isOpen
   }
   get ready() {
-    const { store } = this.session
-    return !!store.doc.bench && store.now() >= store.doc.bench.readyAt
+    const { store, canWork } = this.session
+    return canWork && !!store.doc.bench && store.now() >= store.doc.bench.readyAt
   }
   /** Whether a world point is on the balloon of a machine that is ready. */
   isReadyAt(x: number, y: number): boolean {
@@ -127,24 +137,25 @@ export class Workbench {
   }
 
   update(hidden: boolean, selectedPiece?: number) {
-    const { store } = this.session
+    const { store, canWork } = this.session
     const image = this.image
-    const job = store.doc.bench
     if (
       !image.active ||
       hidden ||
-      !hasWorkbench(store.doc) ||
+      (canWork && !hasWorkbench(store.doc)) ||
       (image.frame.name !== WORKBENCH_FRAME && image.frame.name !== WORKING)
     ) {
       this.bar.setVisible(false)
       this.balloon.show(undefined, true)
       return
     }
-    const working = !!job && !this.ready
+    const job = canWork ? store.doc.bench : this.visitorJob()
+    const working = !!job && store.now() < job.readyAt
     const frame = working ? WORKING : WORKBENCH_FRAME
     if (image.frame.name !== frame) image.setFrame(frame)
     this.bar.setVisible(working)
-    this.balloon.show(working ? undefined : job?.machine, selectedPiece === this.pieceId)
+    // What waits on it is news for its owner only (Lucas 2027-01-02).
+    this.balloon.show(this.ready ? store.doc.bench?.machine : undefined, selectedPiece === this.pieceId)
     if (!job) return
     if (working) {
       this.bar
@@ -152,7 +163,7 @@ export class Workbench {
         .setProgress((store.now() - job.startedAt) / (job.readyAt - job.startedAt))
       return
     }
-    if (this.sounded !== job.startedAt) {
+    if (canWork && this.sounded !== job.startedAt) {
       this.sounded = job.startedAt
       this.ui.audio.play(SOUND.buildDone)
     }
