@@ -4,6 +4,14 @@ import { orchardRows } from './model/orchard'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  SEASON_SLOWEST,
+  growthOfHour,
+  grownMsAt,
+  rollRipeQuality,
+  settleGrowth,
+  type FarmContext,
+  type FarmTile,
+  type PlayerDoc,
   BUILD_HOURS,
   BUILD_ID,
   BUILD_NAME,
@@ -16,6 +24,7 @@ import {
   AREA_TOOLS,
   WORK_AREA_SHAPES,
   HOUR_MS,
+  priceAtQuality,
   MINE_OPEN_LEVEL,
   COW_NIVEL,
   THEFT,
@@ -55,6 +64,7 @@ import { farmRows } from './model/farms'
 import { materialRows } from './model/wilds'
 import { animalProducts } from './model/animals'
 import { cropCards, sortCrops } from './model/crops'
+import { bestSeeds, inClimate, usualProfit } from './model/seedPicker'
 import { pricesByStars } from './model/stars'
 import { levelRows } from './model/levels'
 import { timeline, unlocksAt } from './model/timeline'
@@ -119,16 +129,105 @@ it('lists the second garden with the same price, materials and hours as the farm
   })
 })
 
+describe('seed calculator', () => {
+  const cards = cropCards()
+  const quarterMs = HOUR_MS / 4
+  const levels = Array.from({ length: LAST_LEVEL }, (_, place) => place + 1)
+
+  it('gives an open seed that is ripe in time and that no other such seed beats at the goal', () => {
+    for (const level of levels) {
+      for (const backInMs of [undefined, quarterMs, HOUR_MS]) {
+        const fits = cards.filter((card) => card.level <= level && card.growMs <= (backInMs ?? Infinity))
+        const top = (of: (card: (typeof cards)[number]) => number): number => Math.max(...fits.map(of))
+        const [richest] = bestSeeds(cards, { level, goal: 'reis', backInMs })
+        const [wisest] = bestSeeds(cards, { level, goal: 'xp', backInMs })
+        expect(fits).toContain(richest)
+        expect(fits).toContain(wisest)
+        const usual = (card: (typeof cards)[number]): number => usualProfit(card, level)
+        expect([usual(richest!), wisest!.xp]).toEqual([top(usual), top((card) => card.xp)])
+      }
+    }
+  })
+
+  it('keeps to the balanced kind for a bit of each, and has nothing when no seed is ripe in time', () => {
+    for (const level of levels)
+      expect([CROP_ROLE.steady, CROP_ROLE.fast]).toContain(bestSeeds(cards, { level, goal: 'balance' })[0]!.role)
+    expect(bestSeeds(cards, { level: LAST_LEVEL, goal: 'reis', backInMs: 1 })).toEqual([])
+  })
+
+  it('tells the time and the usual profit that the game itself gives (Lucas 2027-01-02)', () => {
+    const plantedAt = 0
+    const level = LAST_LEVEL
+    const harvests = 1000
+    for (const degrees of [3, 15, 24, 35]) {
+      const growth = growthOfHour({ meanC: degrees, wet: false })
+      for (const [index, card] of inClimate(cards, degrees).entries()) {
+        const sheet = CROPS[index]!
+        const now = Math.ceil(card.growMs)
+        const tile: FarmTile = {
+          tilled: true,
+          wetUntil: Infinity,
+          crop: { cropId: card.id, plantedAt, grownMs: 0, checkedAt: plantedAt },
+        }
+        expect(grownMsAt(tile.crop!, tile, sheet, now - 1000, growth)).toBeLessThan(sheet.growMs)
+        settleGrowth(tile, sheet, now, growth)
+        expect(tile.crop!.grownMs).toBe(sheet.growMs)
+        const doc = { progress: { level } } as PlayerDoc
+        let earned = 0
+        for (let harvest = 0; harvest < harvests; harvest++) {
+          const ctx = { doc, now, growth, random: () => (harvest + 0.5) / harvests } as FarmContext
+          earned += priceAtQuality(sheet.sellPrice, rollRipeQuality(ctx, tile, sheet)) * sheet.units
+        }
+        const usual = usualProfit(card, level)
+        expect(Math.abs(earned / harvests - sheet.seedPrice - usual) / usual).toBeLessThan(0.01)
+      }
+    }
+  })
+
+  it('counts on more stars the further the player is above the seed (Lucas 2027-01-02)', () => {
+    const yam = cards.find((card) => card.id === 'inhame')!
+    expect(usualProfit(yam, yam.level)).toBeGreaterThan(yam.profits[0]!)
+    expect(usualProfit(yam, yam.level + 5)).toBeGreaterThan(usualProfit(yam, yam.level))
+    // In the cold the older tomato, with its three stars, beats the newer pea held to two.
+    const inTheCold = inClimate(cards, 10)
+    const [best] = bestSeeds(inTheCold, { level: 22, goal: 'reis' })
+    expect(best!.level).toBeLessThan(22)
+  })
+
+  it('counts the temperature: far from its range a seed takes longer, loses its third star and may not be ripe in time', () => {
+    const garlicAt = (degrees: number) => inClimate(cards, degrees).find((card) => card.id === 'alho')!
+    const ideal = cards.find((card) => card.id === 'alho')!
+    const hot = garlicAt(ideal.climate.maxC + 4)
+    expect(hot).toMatchObject({ growMs: ideal.growMs / SEASON_SLOWEST, growsSlower: true, maxStars: 2 })
+    expect(hot.profits).toEqual(ideal.profits.slice(0, 3))
+    expect(hot.profitsPerHour).toEqual(ideal.profitsPerHour.slice(0, 3).map((profit) => profit * SEASON_SLOWEST))
+    expect(garlicAt(ideal.climate.maxC)).toMatchObject({
+      growMs: ideal.growMs,
+      growsSlower: false,
+      maxStars: undefined,
+    })
+    const wish = { level: 30, goal: 'reis', backInMs: ideal.growMs } as const
+    expect(bestSeeds(cards, wish)[0]!.id).toBe('alho')
+    const inTheHeat = inClimate(cards, ideal.climate.maxC + 4)
+    expect(bestSeeds(inTheHeat, wish)[0]!.id).not.toBe('alho')
+    // With all the time in the world the lost star alone takes it off the top.
+    expect(bestSeeds(inTheHeat, { level: 30, goal: 'reis' })[0]!.id).not.toBe('alho')
+  })
+})
+
 describe('crop cards', () => {
   const cards = cropCards()
   it('match the ladder: count, order and every field', () => {
     expect(cards.map((card) => card.id)).toEqual(CROPS.map((crop) => crop.id))
     for (const [index, crop] of CROPS.entries()) {
+      const values = [0, 1, 2, 3].map((stars) => priceAtQuality(crop.sellPrice, stars) * crop.units)
+      const profits = values.map((value) => value - crop.seedPrice)
       expect(cards[index]).toEqual({
         id: crop.id,
         seedId: crop.seedId,
         climate: crop.climate,
-        profit: crop.sellPrice * crop.units - crop.seedPrice,
+        profits,
+        profitsPerHour: profits.map((profit) => (profit * HOUR_MS) / crop.growMs),
         profitShare: expect.any(Number) as number,
         xpShare: expect.any(Number) as number,
         name: crop.name,
@@ -140,7 +239,7 @@ describe('crop cards', () => {
         units: crop.units,
         xp: crop.xp,
         water: crop.water,
-        harvestValue: crop.sellPrice * crop.units,
+        harvestValues: values,
       })
     }
   })
@@ -151,7 +250,7 @@ describe('crop cards', () => {
     }
   })
   it('sort by level and by profit', () => {
-    const perHarvest = sortCrops(cards, 'harvest').map((card) => card.profit)
+    const perHarvest = sortCrops(cards, 'harvest').map((card) => card.profits[0]!)
     expect(perHarvest).toEqual([...perHarvest].sort((a, b) => b - a))
     expect(sortCrops(cards, 'level').map((card) => card.id)).toEqual(cards.map((card) => card.id))
   })

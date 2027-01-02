@@ -2,9 +2,10 @@ import {
   WEATHER_HISTORY_HOURS,
   cellAt,
   cellHour,
-  growthHourAt,
+  growthHourOf,
   isWetDawn,
-  WEATHER_MEAN_HOURS,
+  NEST,
+  skyOfHour,
   soilHourOf,
   weatherCalendarOf,
   weatherHourOf,
@@ -13,6 +14,7 @@ import {
   WORLD_COLS,
   type Biome,
   type CellHour,
+  type GrowthHour,
   type SoilHour,
   type EpochMs,
   type PlayerDoc,
@@ -30,6 +32,14 @@ export interface SoilSource {
   recentHours: (fromHour: number, toHour: number) => WeatherHour[] | undefined
 }
 
+/** An hour of the farm: its cell's for the soil, and what the player's own clock shows there for the crops. */
+interface FarmHour extends CellHour {
+  grow: GrowthHour
+}
+
+/** Hours the feed keeps before the first one the farm has not felt: a dawn asks for the rain of the day before. */
+const HOURS_BEFORE = NEST.rainHours
+
 /**
  * Tells a farm's soil the weather it missed: the rows of the history for the farm's cell since the doc's `soilHour`,
  * boiled down to what the soil and the crops need (`SoilWeather`) and sent with the farm's tick, so the client's copy settles the
@@ -37,32 +47,32 @@ export interface SoilSource {
  */
 export class SoilFeed {
   private readonly cellIndex: number | undefined
-  /** The cell's hours the farm still needs: the 7 days before the first hour it has not felt, and everything since. */
-  private rows = new Map<number, CellHour>()
+  /** The cell's hours the farm still needs: `HOURS_BEFORE` the first hour it has not felt, and everything since. */
+  private rows = new Map<number, FarmHour>()
 
   constructor(
     private readonly source: SoilSource | undefined,
-    point: PlayerDoc['farm']['world'],
+    private readonly point: PlayerDoc['farm']['world'],
     private readonly biome: Biome,
   ) {
     const cell = cellAt(point)
     this.cellIndex = cell ? cell.y * WORLD_COLS + cell.x : undefined
   }
 
-  /** Reads the rows the doc has not felt yet, and the week before them, that are too old for memory. Call before the room takes its first seat. */
+  /** Reads the rows the doc has not felt yet, and the hours before them, that are too old for memory. Call before the room takes its first seat. */
   async load(doc: PlayerDoc): Promise<void> {
     if (!this.source) return
     const from = doc.soilHour === 0 ? this.source.hour : doc.soilHour
     const rows = await this.source.hours(
-      Math.max(from - WEATHER_MEAN_HOURS, this.source.hour - WEATHER_HISTORY_HOURS),
+      Math.max(from - HOURS_BEFORE, this.source.hour - WEATHER_HISTORY_HOURS),
       this.source.hour,
     )
     this.rows = new Map(rows.flatMap((row) => this.cellOf(row).map((cell) => [row.hour, cell] as const)))
   }
 
-  private cellOf(row: WeatherHour): CellHour[] {
+  private cellOf(row: WeatherHour): FarmHour[] {
     const cell = this.cellIndex === undefined ? undefined : cellHour(row, this.cellIndex)
-    return cell ? [cell] : []
+    return cell ? [{ ...cell, grow: growthHourOf(skyOfHour(row, this.point)) }] : []
   }
 
   private remember(rows: readonly WeatherHour[] | undefined): void {
@@ -97,15 +107,14 @@ export class SoilFeed {
         hours.push({ rain: false, dew: false, stretch: 0 })
         continue
       }
-      const grow = growthHourAt(rowAt, hour)
       hours.push({
         ...soilHourOf(cell, rows.get(hour - 1), weatherCalendarOf(hour).hour, this.biome),
-        ...(grow && { grow }),
+        grow: cell.grow,
         ...(isWetDawn(rowAt, hour) && { wetDawn: true as const }),
       })
     }
-    // What is older than the week before the first hour is not needed again.
-    for (const hour of rows.keys()) if (hour < first - WEATHER_MEAN_HOURS) rows.delete(hour)
+    // What is older than the hours kept before the first hour is not needed again.
+    for (const hour of rows.keys()) if (hour < first - HOURS_BEFORE) rows.delete(hour)
     return { fromHour: first, hours }
   }
 }

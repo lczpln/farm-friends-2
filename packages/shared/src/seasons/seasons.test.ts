@@ -17,19 +17,19 @@ describe('season speed (crop-seasons.md section 3)', () => {
   it('follows the design table', () => {
     expect(seasonSpeed(crop('rabanete').climate, 'campo', 1)).toBe(1)
     // serra June, 15 °C: feijão likes 17-27, 2 °C off.
-    expect(seasonSpeed(crop('feijao').climate, 'serra', 6)).toBe(0.75)
+    expect(seasonSpeed(crop('feijao').climate, 'serra', 6)).toBe(0.875)
     // rio January is wet and inside tomato's range: only the rain slows it.
-    expect(seasonSpeed(crop('tomate').climate, 'rio', 1)).toBe(0.75)
+    expect(seasonSpeed(crop('tomate').climate, 'rio', 1)).toBe(0.875)
     // campo January, 25 °C: 1 °C over tomato's range and wet.
-    expect(seasonSpeed(crop('tomate').climate, 'campo', 1)).toBeCloseTo(0.65625)
+    expect(seasonSpeed(crop('tomate').climate, 'campo', 1)).toBeCloseTo(0.8203125)
   })
 
-  it('never drops below half speed', () => {
+  it('never takes more than a third longer', () => {
     expect(seasonSpeed(crop('melancia').climate, 'serra', 7)).toBe(SEASON_SLOWEST)
     expect(seasonSpeed(crop('alface').climate, 'campo', 1)).toBe(SEASON_SLOWEST)
     for (const sheet of CROPS)
       for (const biome of BIOMES)
-        for (const month of MONTHS) expect(seasonSpeed(sheet.climate, biome, month)).toBeGreaterThanOrEqual(0.5)
+        for (const month of MONTHS) expect(seasonSpeed(sheet.climate, biome, month)).toBeGreaterThanOrEqual(0.75)
   })
 
   it('leaves a night crop at full speed in every biome and month', () => {
@@ -64,8 +64,8 @@ describe('growth with seasons', () => {
     const january = Date.UTC(2026, 0, 10, 12)
     const tile = wetTile('alface', january)
     settleGrowth(tile, crop('alface'), january + 4 * MINUTE_MS, seasonGrowth('campo'))
-    expect(tile.crop!.grownMs).toBe(2 * MINUTE_MS)
-    expect(tile.crop!.slowMs).toBe(2 * MINUTE_MS)
+    expect(tile.crop!.grownMs).toBe(3 * MINUTE_MS)
+    expect(tile.crop!.slowMs).toBe(3 * MINUTE_MS)
     // Care counts wet time, not growth: a slow crop kept wet is perfectly cared for.
     expect(tile.crop!.wetMs).toBe(4 * MINUTE_MS)
     expect(tile.crop!.dryMs ?? 0).toBe(0)

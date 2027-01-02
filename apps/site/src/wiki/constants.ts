@@ -32,6 +32,15 @@ export const GUIDE = {
   touchThreshold: 3,
 } as const
 
+/** The seed calculator: its Níveis, when a player may be back to harvest (minutes), and the seeds named after the best. */
+export const SEED_PICKER = {
+  levels: { first: FIRST_LEVEL, last: XP_LAST_LEVEL },
+  /** What the thermometer may show (°C), and where the first step from an empty field goes. */
+  degrees: { first: 0, last: 45, usual: 22 },
+  backInMinutes: [15, 60, 120, 240],
+  runnersUp: 2,
+} as const
+
 /** Water drops shown for each need, by the crop's WaterNeed. */
 export const WATER_DROPS = { low: 1, medium: 2, high: 3 } as const
 export const MAX_WATER_DROPS = 3

@@ -20,8 +20,8 @@ speed) and each crop's `climate` in `items/crops.ts`; `tools/crops/seasons.ts` r
      in a campo summer but does well in the cold serra.
   2. **Off season, the plant suffers in natural ways.** Fungus in the rain, aphids in the drought, frost in a serra
      winter, all from the existing pest and frost rules. **Nothing dies**, as with dry plots and pests (6d). Growth
-     never drops below **half speed**.
-  3. **Quality:** a crop growing below 0.75 speed is capped at ★★.
+     never drops below **three quarters of the speed**, a third more time at most (Lucas 2027-01-02, "Até um terço a mais"; half speed until then).
+  3. **Quality:** a crop growing below 0.875 speed is capped at ★★.
   4. **Ways around the season:** shade cloth or a tree's shade, mulch (soil, 6b), the bica (waters by itself) and
      the greenhouse, which removes the climate penalty.
   5. **Off-season goods pay more:** the "Procura-se" board asks for what is missing in the season, and greenhouse
@@ -51,10 +51,10 @@ Until the weather sim runs in the game, each biome has a mean temperature and a 
 | serra | 21 | 21 | 20 | 19 | 17 | 15 | 15 | 16 | 18 | 19 | 20 | 21 | Oct–Mar |
 | campo | 25 | 25 | 25 | 24 | 22 | 21 | 21 | 23 | 25 | 26 | 25 | 25 | Nov–Mar |
 
-**Speed** = 1 inside the crop's range, minus 0.125 per °C outside it, × 0.75 in a wet month for a crop that
-dislikes rain (a stand-in for fungus until M6 pests), and never below 0.5. Speed is read for the current Brazil month while the crop grows (a crop planted at the end of March keeps growing in
+**Speed** = 1 inside the crop's range, minus 0.0625 per °C outside it, × 0.875 in a wet month for a crop that
+dislikes rain (a stand-in for fungus until M6 pests), and never below 0.75. All of it is half of what the weather cost before 2027-01-02, and the star cap's 0.875 is the same weather as its old 0.75. Speed is read for the current Brazil month while the crop grows (a crop planted at the end of March keeps growing in
 April at April's speed); the game sums each month's wet time at that month's speed. **Star cap** (Lucas,
-2026-12-07): a crop that made more than half of its growth at a speed under 0.75 is capped at ★★, so waiting for the
+2026-12-07): a crop that made more than half of its growth at a speed under 0.875 is capped at ★★, so waiting for the
 month to turn before harvesting does not lift it. Care (wet share of the growing time) counts wet time, not
 growth, so a slow crop kept wet is not punished twice. The greenhouse sets the speed to 1.
 
@@ -63,22 +63,22 @@ Average speed per season (1 = full speed):
 | Crop | Range °C | Rain hurts | rio águas | rio seca | mata águas | mata seca | serra águas | serra seca | campo águas | campo seca |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Rabanete | 12–26 | no | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| Alface | 12–21 | yes | 0.52 | 0.94 | 0.61 | 0.96 | 0.75 | 1 | 0.50 | 0.79 |
-| Feijão | 17–27 | no | 1 | 1 | 1 | 1 | 1 | 0.90 | 1 | 1 |
-| Couve | 12–25 | no | 1 | 1 | 1 | 1 | 1 | 1 | 0.98 | 1 |
-| Melancia | 21–32 | no | 1 | 0.90 | 1 | 0.73 | 0.92 | 0.56 | 1 | 1 |
-| Cenoura | 13–21 | yes | 0.52 | 0.94 | 0.61 | 0.96 | 0.75 | 1 | 0.50 | 0.79 |
-| Amendoim | 21–32 | no | 1 | 0.90 | 1 | 0.73 | 0.92 | 0.56 | 1 | 1 |
-| Girassol | 18–27 | no | 1 | 1 | 1 | 0.98 | 1 | 0.81 | 1 | 1 |
-| Milho | 20–30 | no | 1 | 0.96 | 1 | 0.83 | 0.98 | 0.62 | 1 | 1 |
-| Abóbora | 20–30 | no | 1 | 0.96 | 1 | 0.83 | 0.98 | 0.62 | 1 | 1 |
-| Batata | 13–20 | yes | 0.50 | 0.88 | 0.54 | 0.94 | 0.70 | 1 | 0.50 | 0.69 |
-| Tomate | 17–24 | yes | 0.75 | 1 | 0.75 | 0.96 | 0.75 | 0.90 | 0.67 | 0.98 |
-| Morango | 13–20 | yes | 0.50 | 0.88 | 0.54 | 0.94 | 0.70 | 1 | 0.50 | 0.69 |
-| Batata-doce | 21–32 | no | 1 | 0.90 | 1 | 0.73 | 0.92 | 0.56 | 1 | 1 |
-| Milho-pipoca | 18–30 | no | 1 | 1 | 1 | 0.98 | 1 | 0.81 | 1 | 1 |
-| Cebola | 13–24 | yes | 0.75 | 1 | 0.75 | 0.96 | 0.75 | 1 | 0.67 | 0.98 |
-| Algodão | 20–30 | yes | 0.75 | 0.96 | 0.75 | 0.79 | 0.73 | 0.63 | 0.79 | 1 |
+| Alface | 12–21 | yes | 0.76 | 0.97 | 0.79 | 0.98 | 0.88 | 1 | 0.75 | 0.90 |
+| Feijão | 17–27 | no | 1 | 1 | 1 | 1 | 1 | 0.95 | 1 | 1 |
+| Couve | 12–25 | no | 1 | 1 | 1 | 1 | 1 | 1 | 0.99 | 1 |
+| Melancia | 21–32 | no | 1 | 0.95 | 1 | 0.86 | 0.96 | 0.78 | 1 | 1 |
+| Cenoura | 13–21 | yes | 0.76 | 0.97 | 0.79 | 0.98 | 0.88 | 1 | 0.75 | 0.90 |
+| Amendoim | 21–32 | no | 1 | 0.95 | 1 | 0.86 | 0.96 | 0.78 | 1 | 1 |
+| Girassol | 18–27 | no | 1 | 1 | 1 | 0.99 | 1 | 0.91 | 1 | 1 |
+| Milho | 20–30 | no | 1 | 0.98 | 1 | 0.92 | 0.99 | 0.81 | 1 | 1 |
+| Abóbora | 20–30 | no | 1 | 0.98 | 1 | 0.92 | 0.99 | 0.81 | 1 | 1 |
+| Batata | 13–20 | yes | 0.75 | 0.94 | 0.76 | 0.97 | 0.85 | 1 | 0.75 | 0.84 |
+| Tomate | 17–24 | yes | 0.88 | 1 | 0.88 | 0.98 | 0.88 | 0.95 | 0.83 | 0.99 |
+| Morango | 13–20 | yes | 0.75 | 0.94 | 0.76 | 0.97 | 0.85 | 1 | 0.75 | 0.84 |
+| Batata-doce | 21–32 | no | 1 | 0.95 | 1 | 0.86 | 0.96 | 0.78 | 1 | 1 |
+| Milho-pipoca | 18–30 | no | 1 | 1 | 1 | 0.99 | 1 | 0.91 | 1 | 1 |
+| Cebola | 13–24 | yes | 0.88 | 1 | 0.88 | 0.98 | 0.88 | 1 | 0.83 | 0.99 |
+| Algodão | 20–30 | yes | 0.88 | 0.98 | 0.88 | 0.90 | 0.87 | 0.81 | 0.90 | 1 |
 
 Each biome gets a character from the same rule: **rio** is gentle (no crop below 0.85 in the dry season);
 **campo** is hot, so cool crops suffer in summer, and its dry winter is the vegetable season; **serra** has a mild
@@ -113,8 +113,8 @@ the game's own (@ff2/shared).
 
 | Player | Days later to the last crop (algodão) | Money after 120 days | Plantings below full speed |
 |---|---|---|---|
-| Casual (4 looks a day) | 0 to +4 | −1 to −10 % | 5–36 % |
-| Mínimo (2 looks a day) | 0 to +2 | 0 to −2 % | 8–87 % |
+| Casual (4 looks a day) | 0 to +1 | 0 to −3 % | 5–38 % |
+| Mínimo (2 looks a day) | 0 | 0 % | 11–60 % |
 
 The limits below are kept at the values of #145 (start hard, loosen later: owner 2026-12-16); the beta list of #326 (shorter crops, no 12 h or 18 h crop) sits well inside them.
 
@@ -134,16 +134,16 @@ last crop (it was +4 and +6; a last crop never reached in the run fails), and at
 
 ## 5b. Growth by the real weather (#303)
 
-The server settles every farm hour by hour (`settleSoilWater`, with the soil): each row carries the cell's weather as its game hour begins (`SoilHour.grow`: the running 7-day mean temperature, wet = 15 mm or more of rain in those 7 days, frost). The speed is the same formula as the table with those numbers in place of the month's. A frost slows every crop outside the estufa to 0.5 until the cell is back above 3 °C, except the crops marked `frostHardy` one by one (couve, cenoura, cebola, rabanete, girassol; alface, morango and batata are not: FAO ranks them most susceptible, ESALQ says potato leaves cannot acclimate); that time counts as slow growth for the ★★ cap. That weather sets the pace from then until the next row (`PlayerDoc.growthHour`, read with `farmGrowth`), on the client and the server alike, so what has grown is never taken back when the hour turns: only the pace changes (Lucas 2026-12-28). Where the history has no rows the biome table above still applies. The table is the fallback, and the sims in `tools/crops` still read it. The estufa (#276) keeps full speed by not using this speed.
+The server settles every farm hour by hour (`settleSoilWater`, with the soil): each row carries the cell's weather as its game hour begins (`SoilHour.grow`: the temperature of that hour and whether it is raining, as the clock on the HUD shows them over the farm, `skyOfHour`; Lucas 2027-01-02, until then the mean and the rain of 7 days, which no player could know). The speed is the same formula as the table with those numbers in place of the month's. A frost (3 °C or less) is too cold for every crop, so all of them outside the estufa are at 0.75; the hardy list of 2026-12-18 went away, as 3 °C is more than 4 °C below every crop's range. That weather sets the pace from then until the next row (`PlayerDoc.growthHour`, read with `farmGrowth`), on the client and the server alike, so what has grown is never taken back when the hour turns: only the pace changes (Lucas 2026-12-28). Where the history has no rows the biome table above still applies. The table is the fallback, and the sims in `tools/crops` still read it. The estufa (#276) keeps full speed by not using this speed.
 
-**Balance check** (`weatherGrowthYear.test.ts`, weather year of #301): summer matches the table (within 0.1), but the approved sky's winter is about 6 °C colder, so May to August crops grow up to 0.3 slower on average than the table (owner 2026-12-18: accepted). The test fails if any month is slower than that or more than 0.1 faster.
+**Balance check** (`weatherGrowthYear.test.ts`, weather year of #301): summer matches the table (within 0.055), but the approved sky's winter is about 6 °C colder, so May to August crops grow up to 0.15 slower on average than the table (0.3 as accepted by the owner on 2026-12-18, half since 2027-01-02). The test fails if any month is slower than that or more than 0.055 faster.
 
 **Not simulated yet:** stars (the ★★ cap), pests, the greenhouse and the off-season bonus; the real weather instead
 of monthly means.
 
 ## 6. Open
 
-- The numbers above (ranges, monthly table, 0.125/°C, floor 0.5, ★★ cap) are proposals until playtests.
+- The numbers above (ranges, monthly table, 0.0625/°C, floor 0.75, ★★ cap) are proposals until playtests.
 - New crops from `crops-catalogue.md` declare a range and a rain flag; cool long crops (mandioquinha, alho)
   would give the serra winter more than the long crops of the beta.
 - The weather year does not reproduce the monthly table in winter (about 6 °C colder, #303, accepted); summer is within 1 °C.

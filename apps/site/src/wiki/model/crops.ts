@@ -2,6 +2,7 @@
 import {
   CROP_ROLE,
   CROPS,
+  HOUR_MS,
   REWATER_BELOW_SHARE,
   STEADY_CROPS,
   WET_FLOOR_MS,
@@ -11,6 +12,7 @@ import {
   type CropSheet,
   type WaterNeed,
 } from '@ff2/shared'
+import { pricesByStars } from './stars'
 
 export interface CropCard {
   id: string
@@ -25,11 +27,13 @@ export interface CropCard {
   xp: number
   water: WaterNeed
   climate: CropClimate
-  /** Sale value of one harvest at quality Comum. */
-  harvestValue: number
-  /** Harvest value minus the seed. */
-  profit: number
-  /** Its profit against the Mais réis seed that opens around it, and its XP against the Mais XP one: 1 is as much. */
+  /** What one whole harvest sells for with none, one, two and three stars, as the two profits below. */
+  harvestValues: number[]
+  /** The harvest's value minus the seed. */
+  profits: number[]
+  /** The profit for each hour of growing, for who harvests and plants again at once. */
+  profitsPerHour: number[]
+  /** Its profit without stars against the Mais réis seed that opens around it, and its XP against the Mais XP one: 1 is as much. */
   profitShare: number
   xpShare: number
 }
@@ -37,8 +41,9 @@ export interface CropCard {
 export type CropOrder = 'level' | 'harvest' | 'xp'
 
 const ROLES = Object.values(CROP_ROLE)
-const valueOf = (crop: CropSheet): number => crop.sellPrice * crop.units
-const profitOf = (crop: CropSheet): number => valueOf(crop) - crop.seedPrice
+const valuesOf = (crop: CropSheet): number[] => pricesByStars(crop.sellPrice).map((price) => price * crop.units)
+const profitsOf = (crop: CropSheet): number[] => valuesOf(crop).map((value) => value - crop.seedPrice)
+const profitOf = (crop: CropSheet): number => profitsOf(crop)[0]!
 const xpOf = (crop: CropSheet): number => crop.xp
 
 /**
@@ -54,7 +59,7 @@ function choicesWith(crop: CropSheet): CropSheet[] {
 }
 
 /**
- * How much of the best choice a crop gives in one harvest. Never by the hour: a quick Mais XP seed would seem to pay more
+ * How much of the best choice a crop gives in one harvest, for the bars. Never by the hour: a quick Mais XP seed would seem to pay more
  * than the Mais réis one, which is only true for who harvests without a stop (Lucas 2026-12-29).
  *
  * Only the kind named after a bar fills it: while a balanced seed gives more than the last of that kind (the tomato, until
@@ -68,6 +73,7 @@ function shareOfBest(crop: CropSheet, role: CropRole, of: (crop: CropSheet) => n
 
 export function cropCards(): CropCard[] {
   return CROPS.map((crop) => {
+    const profits = profitsOf(crop)
     return {
       id: crop.id,
       name: crop.name,
@@ -81,8 +87,9 @@ export function cropCards(): CropCard[] {
       xp: crop.xp,
       water: crop.water,
       climate: crop.climate,
-      harvestValue: valueOf(crop),
-      profit: profitOf(crop),
+      harvestValues: valuesOf(crop),
+      profits,
+      profitsPerHour: profits.map((profit) => (profit * HOUR_MS) / crop.growMs),
       profitShare: shareOfBest(crop, CROP_ROLE.reis, profitOf),
       xpShare: shareOfBest(crop, CROP_ROLE.xp, xpOf),
     }
@@ -91,7 +98,7 @@ export function cropCards(): CropCard[] {
 
 const BY: Record<CropOrder, (card: CropCard) => number> = {
   level: (card) => card.level,
-  harvest: (card) => -card.profit,
+  harvest: (card) => -card.profits[0]!,
   xp: (card) => -card.xp,
 }
 

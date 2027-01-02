@@ -135,12 +135,12 @@ export const WEATHER = {
   dry: (floor: string, max: string): string =>
     `Calor, sol forte, vento e ar seco fazem a terra secar mais rápido. Mesmo no pior dia, uma rega dura pelo menos ${floor}; nos dias frescos, chega a ${max}.`,
   dew: (hours: string): string => `Em noites de orvalho, a terra que já estava molhada ganha mais ${hours} de umidade.`,
-  temperature: (days: number, slowest: string): string =>
-    `Cada cultura tem sua faixa de temperatura (mostrada no cartão dela), calculada pela média dos últimos ${days} dias. Fora dessa faixa, ela cresce mais devagar, mas nunca abaixo de ${slowest} da velocidade normal.`,
-  hatesRain: (days: number, crops: string): string =>
-    `Algumas culturas não gostam de excesso de chuva e crescem mais devagar após ${days} dias muito chuvosos: ${crops}.`,
-  frost: (hardy: string): string =>
-    `Na geada, quase tudo cresce pela metade da velocidade até o tempo esquentar. Só estas culturas resistem sem perder ritmo: ${hardy}.`,
+  temperature: (slowest: string): string =>
+    `Cada cultura tem sua faixa de temperatura (mostrada no cartão dela), e o que conta é a temperatura de agora na sua fazenda, a mesma do termômetro. Fora da faixa, a planta cresce mais devagar, mas nunca abaixo de ${slowest} da velocidade normal. O que já cresceu ela não perde: quando o tempo melhora, ela volta ao ritmo.`,
+  hatesRain: (crops: string): string =>
+    `Algumas culturas não gostam de chuva e crescem mais devagar enquanto ela cai: ${crops}.`,
+  frost: (slowest: string): string =>
+    `Na geada, faz frio demais para qualquer cultura: todas crescem a ${slowest} da velocidade até o tempo esquentar.`,
   shelter: 'Dentro da estufa, a horta fica protegida de geada, frio e calor: tudo cresce em velocidade máxima.',
   moreTitle: 'O que mais muda',
   storm:

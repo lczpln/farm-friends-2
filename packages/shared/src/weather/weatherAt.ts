@@ -1,6 +1,7 @@
 import type { WorldPoint } from '../player/PlayerDoc'
 import { WORLD_CELL_KM, WORLD_COLS, WORLD_ROWS } from '../world'
 import { saturation } from './weatherMath'
+import type { WeatherHour } from './weatherHistory'
 import type { WeatherCell, WeatherState } from './weatherTypes'
 
 /** The sky at one point: smooth over the map, so close farms see the same rain. */
@@ -39,33 +40,47 @@ export function isThunderstorm(sky: Pick<SkyReading, 'rainMm' | 'storm'>): boole
 /** From this fog on a place counts as foggy: the HUD's icon shows it and Danilo writes of it. */
 export const FOG_SHARE = 0.5
 
-function cellAtGrid(state: WeatherState, x: number, y: number): WeatherCell {
+function indexAtGrid(x: number, y: number): number {
   const cx = Math.max(0, Math.min(WORLD_COLS - 1, x))
   const cy = Math.max(0, Math.min(WORLD_ROWS - 1, y))
-  return state.cells[cy * WORLD_COLS + cx] as WeatherCell
+  return cy * WORLD_COLS + cx
 }
 
 function humidityOf(cell: WeatherCell): number {
   return Math.min(1, cell.q / saturation(cell.T))
 }
 
-/**
- * The sky at a world point (km): the 4 nearest cell centres blended by distance (bilinear), so rain has no hard
- * edge at a cell line. At a cell's centre it equals that cell; off the grid it takes the edge cell.
- */
-export function weatherAt(state: WeatherState, point: WorldPoint): SkyReading {
+/** The 4 cells nearest to a world point (km), by index, and how much each weighs there (bilinear). */
+function cellsAround(point: WorldPoint): readonly (readonly [index: number, weight: number])[] {
   const gx = Math.max(0, Math.min(WORLD_COLS - 1, point.x / WORLD_CELL_KM - 0.5))
   const gy = Math.max(0, Math.min(WORLD_ROWS - 1, point.y / WORLD_CELL_KM - 0.5))
   const x0 = Math.floor(gx)
   const y0 = Math.floor(gy)
   const fx = gx - x0
   const fy = gy - y0
-  const corners: [WeatherCell, number][] = [
-    [cellAtGrid(state, x0, y0), (1 - fx) * (1 - fy)],
-    [cellAtGrid(state, x0 + 1, y0), fx * (1 - fy)],
-    [cellAtGrid(state, x0, y0 + 1), (1 - fx) * fy],
-    [cellAtGrid(state, x0 + 1, y0 + 1), fx * fy],
+  return [
+    [indexAtGrid(x0, y0), (1 - fx) * (1 - fy)],
+    [indexAtGrid(x0 + 1, y0), fx * (1 - fy)],
+    [indexAtGrid(x0, y0 + 1), (1 - fx) * fy],
+    [indexAtGrid(x0 + 1, y0 + 1), fx * fy],
   ]
+}
+
+/** What the sky at a point was in an hour of the history: the same reading as `weatherAt` gave then. */
+export function skyOfHour(row: WeatherHour, point: WorldPoint): Pick<SkyReading, 'temperature' | 'rainMm'> {
+  const reading = { temperature: 0, rainMm: 0 }
+  for (const [index, weight] of cellsAround(point)) {
+    reading.temperature += (row.temperature[index] ?? 0) * weight
+    reading.rainMm += (row.rainMm[index] ?? 0) * weight
+  }
+  return reading
+}
+
+/**
+ * The sky at a world point (km): the 4 nearest cell centres blended by distance, so rain has no hard
+ * edge at a cell line. At a cell's centre it equals that cell; off the grid it takes the edge cell.
+ */
+export function weatherAt(state: WeatherState, point: WorldPoint): SkyReading {
   const reading: SkyReading = {
     rainMm: 0,
     cloud: 0,
@@ -78,7 +93,8 @@ export function weatherAt(state: WeatherState, point: WorldPoint): SkyReading {
     dew: 0,
     frost: 0,
   }
-  for (const [cell, weight] of corners) {
+  for (const [index, weight] of cellsAround(point)) {
+    const cell = state.cells[index] as WeatherCell
     reading.rainMm += cell.rainMm * weight
     reading.cloud += cell.cc * weight
     reading.temperature += cell.T * weight

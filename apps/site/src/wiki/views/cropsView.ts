@@ -1,7 +1,7 @@
 /** "Culturas": one card per crop, read from the crop ladder, with the sort buttons and the watering table. */
 import { PERCENT, MAX_WATER_DROPS, SEARCH_ATTR, SECTION, WATER_DROPS } from '../constants'
-import { el, icon, durationLabel } from '../dom'
-import { duration, hours, listed, number, percent, reis } from '../format'
+import { el, icon, durationLabel, type Child } from '../dom'
+import { duration, hours, listed, number, percent, reis, reisRange } from '../format'
 import { GUIDE_SECTION } from '../guideTexts'
 import { itemId } from '../itemLinks'
 import { cropCards, sortCrops, wateringFacts, type CropCard, type CropOrder } from '../model/crops'
@@ -19,29 +19,14 @@ import {
   WATER_LABEL,
 } from '../texts'
 import { bullets, heading3, note, pair, paper, seeAlso, wikiSection } from './section'
+import { inColoursOf, roleTag, stat } from './cropParts'
+import { seedPicker } from './seedPickerView'
 import { starStrip } from './starPrices'
 import { medal } from './timelineView'
-import { CROP_ROLE, CROP_ROLE_LOOK, STARTING_REIS, type CropRole } from '@ff2/shared'
+import { CROP_ROLE, STARTING_REIS, type CropRole } from '@ff2/shared'
 
 const ORDERS: readonly CropOrder[] = ['level', 'harvest', 'xp']
 const NAMED_ROLES = [CROP_ROLE.steady, CROP_ROLE.reis, CROP_ROLE.xp] as const
-
-/** Gives something the colours of a kind of seed. */
-function inColoursOf(role: CropRole, part: HTMLElement): HTMLElement {
-  const { fill, light, rim } = CROP_ROLE_LOOK[role]
-  part.style.setProperty('--cor', fill)
-  part.style.setProperty('--luz', light)
-  part.style.setProperty('--borda', rim)
-  return part
-}
-
-/** A crop's kind on the same coloured slip as on the seed's receipt in the game. */
-const roleTag = (role: CropRole): HTMLElement =>
-  inColoursOf(role, el('small', { class: 'wk-jeito' }, CROP_ROLE_LOOK[role].name))
-
-function stat(label: string, value: string | HTMLElement): HTMLElement {
-  return el('div', {}, el('small', {}, label), el('strong', {}, value))
-}
 
 /** How much water a crop asks for: drops, and the game's word for it. */
 function drops(water: CropCard['water']): HTMLElement {
@@ -53,11 +38,18 @@ function drops(water: CropCard['water']): HTMLElement {
   return row
 }
 
+/** The name of a number in the quiet colour of the card's boxes, and the number itself in bold. */
+const figure = (label: string, value: string): Child[] => [el('small', {}, label), ' ', el('strong', {}, value)]
+
+/** A line of the card that says from how much to how much, from no star to three. */
+const rangeLine = (label: string, values: readonly number[]): HTMLElement =>
+  el('p', { class: 'wk-faixa' }, ...figure(label, reisRange(values)))
+
 /** A number of the card with its bar, in the colour of the kind of seed that fills it. */
 function bar(label: string, value: string, share: number, role: CropRole): HTMLElement {
   const track = inColoursOf(role, el('span', { class: 'wk-barra' }, el('i', {})))
   track.style.setProperty('--w', String(share * PERCENT))
-  return el('div', { class: 'wk-lucro' }, el('span', {}, `${label}: ${value}`), track)
+  return el('div', { class: 'wk-lucro' }, el('span', {}, ...figure(label, value)), track)
 }
 
 function card(crop: CropCard): HTMLElement {
@@ -85,11 +77,13 @@ function card(crop: CropCard): HTMLElement {
       stat(CROP_STAT.units, number(crop.units)),
     ),
     starStrip(CROP_STAT.sell, crop.sellPrice),
-    el('p', { class: 'wk-rende' }, `${CROP_STAT.harvest} ${reis(crop.harvestValue)}`),
     el(
       'div',
       { class: 'wk-barras' },
-      bar(CROP_STAT.profit, reis(crop.profit), crop.profitShare, CROP_ROLE.reis),
+      el('p', { class: 'wk-faixa' }, el('small', {}, CROP_STAT.range)),
+      rangeLine(CROP_STAT.harvest, crop.harvestValues),
+      bar(CROP_STAT.profit, reisRange(crop.profits), crop.profitShare, CROP_ROLE.reis),
+      rangeLine(CROP_STAT.profitPerHour, crop.profitsPerHour),
       bar(CROP_STAT.xp, number(crop.xp), crop.xpShare, CROP_ROLE.xp),
     ),
     el(
@@ -130,9 +124,10 @@ export function cropsSection(): HTMLElement {
     SECTION_TEXT.culturas.icon,
     paper(
       el('p', {}, SECTION_TEXT.culturas.intro(cards.length)),
+      bullets(SECTION_TEXT.culturas.card),
       el('div', { class: 'wk-ferramentas', role: 'group', 'aria-label': SORT_GROUP }, ...buttons),
-      note(SECTION_TEXT.culturas.profitNote),
     ),
+    seedPicker(cards),
     paper(
       heading3(CROP_ROLES.title, 'semente-milho'),
       el('p', {}, CROP_ROLES.intro),

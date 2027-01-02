@@ -21,12 +21,12 @@ export const BIOME_CLIMATE: Readonly<Record<Biome, BiomeClimate>> = {
   campo: { meanC: [25, 25, 25, 24, 22, 21, 21, 23, 25, 26, 25, 25], wetMonths: new Set([1, 2, 3, 11, 12]) },
 }
 
-/** Off-season floor: a crop never grows slower than half speed (nothing stops or dies). */
-export const SEASON_SLOWEST = 0.5
+/** Off-season floor: a crop takes a third more time at most (Lucas 2027-01-02; before, twice as long). Nothing stops or dies. */
+export const SEASON_SLOWEST = 0.75
 /** Speed lost per °C outside the crop's range (4 °C off reaches the floor). */
-export const SEASON_LOSS_PER_DEGREE = 0.125
+export const SEASON_LOSS_PER_DEGREE = 0.0625
 /** A rain-hating crop in a wet month grows at this share (a stand-in for M6 fungus). */
-export const SEASON_WET_FACTOR = 0.75
+export const SEASON_WET_FACTOR = 0.875
 export const FULL_SPEED = 1
 
 /** Growth speed (SEASON_SLOWEST..1) of a crop with this climate at a temperature (°C), in a wet spell or not. */

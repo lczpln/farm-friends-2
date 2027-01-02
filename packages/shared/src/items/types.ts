@@ -61,14 +61,12 @@ export type WaterNeed = (typeof WATER_NEED)[keyof typeof WATER_NEED]
 
 /**
  * The climate a crop likes (crop-seasons.md): full speed between `minC` and `maxC` °C; a crop that hates rain grows
- * slower in a wet month (fungus, until the M6 pests take over).
+ * slower while it rains (in a wet month, where only the table counts).
  */
 export interface CropClimate {
   minC: number
   maxC: number
   hatesRain: boolean
-  /** Shrugs a frost night off (#303): a hardy crop is not slowed by frost. */
-  frostHardy: boolean
 }
 
 /**
