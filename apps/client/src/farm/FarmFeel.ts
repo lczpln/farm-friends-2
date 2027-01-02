@@ -1,6 +1,7 @@
 import { BAG_FULL_NOTE, CAN_FEEL, STAR_REVEAL, XP_LABEL } from '../constants/ui'
 import { SOUND, STAR_TICK_STEPS } from '../constants/audio'
 import { TOOL_CHIP } from '../constants/hud'
+import { LOOT_FLIGHT } from '../constants/theft'
 import type { GameAudio } from '../audio/GameAudio'
 import type { BonusBringer } from '../jar/BonusBringer'
 import type { FeedbackEvents, GameFeedback } from '../state/GameFeedback'
@@ -131,17 +132,20 @@ export class FarmFeel {
   /** Not an answer to a touch: it starts right where the thing lies, so it reads as that thing going into the bag. */
   private collected(event: FeedbackEvents['collected']): void {
     const { flying, bag, audio } = this.parts
+    let first = true
     flying.fly(
       event.iconId,
       { x: event.screenX, y: event.screenY },
       () => bag.buttonCentre(),
-      1,
+      event.copies ?? 1,
       () => {
         bag.pulseButton()
+        if (!first) return
+        first = false
         if (event.qty) this.parts.labels.rise('+' + event.qty, bag.buttonCentre())
         audio.play(SOUND.itemIn)
       },
-      { ...DEFAULT_FLIGHT, startScale: event.fromScale ?? 1, trail: event.trail },
+      { ...DEFAULT_FLIGHT, startScale: event.fromScale ?? 1, trail: event.trail, everyMs: LOOT_FLIGHT.everyMs },
     )
   }
 

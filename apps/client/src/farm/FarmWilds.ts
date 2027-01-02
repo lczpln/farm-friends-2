@@ -19,6 +19,8 @@ import {
   placeSpot,
   standingPieceOf,
   tileToWorld,
+  isRipeFruitTree,
+  treeForFrame,
   vec2,
   wildNow,
   wildSheetOf,
@@ -103,6 +105,8 @@ export interface WildHooks {
    * the tree, twigs fall again. Not what a blow left (a felled tree's stump).
    */
   grew?: (spot: WildSpot, image: Phaser.GameObjects.Image, frame: string) => void
+  /** A tree's ripe fruit was taken while the farm is on screen, by anybody: `image` shows it without the fruit. */
+  fruitPicked?: (image: Phaser.GameObjects.Image) => void
   /**
    * A storm blew a big tree down while the farm is on screen (#305): `image` now shows the trunk lying at `spot`,
    * `standing` is the tree it was and `shadow` the one that tree cast.
@@ -237,6 +241,19 @@ export class FarmWilds {
     return mapSpot ? placeSpot(mapSpot, this.source.placeOf(mapSpot)) : this.grownShown.get(pieceId)
   }
 
+  /** A thing that grew or was planted, as a piece with the ground it covers, while it stands on screen. */
+  pieceOnScreen(pieceId: number): MapPiece | undefined {
+    const spot = this.grownShown.get(pieceId)
+    return spot && this.grownPieceOf(spot)
+  }
+
+  /** The picture of the fruit tree that stands in a cell. */
+  fruitTreeIn(u: number, v: number): Phaser.GameObjects.Image | undefined {
+    for (const spot of this.grownShown.values())
+      if (spot.u === u && spot.v === v && treeForFrame(spot.frame)) return this.images.get(spot.id)
+    return undefined
+  }
+
   /** Whether a wild piece blocks the ground (a footprint the farmer works from beside, not from on top). */
   isSolid(pieceId: number): boolean {
     const mapPiece = this.map.pieces.find((piece) => piece.id === pieceId)
@@ -350,7 +367,10 @@ export class FarmWilds {
         continue
       }
       if (shown) this.dropGrown(spot.id)
-      this.addGrown(spot)
+      // A tree whose fruit was taken stood there all along: it never springs up anew.
+      const isPicked = shown !== undefined && isRipeFruitTree(shown.frame)
+      this.addGrown(spot, this.synced && !isPicked)
+      if (isPicked) this.hooks.fruitPicked?.(this.images.get(spot.id)!)
       changed = true
     }
     for (const id of [...this.grownShown.keys()]) {
@@ -361,7 +381,8 @@ export class FarmWilds {
     return changed
   }
 
-  private addGrown(spot: WildSpot): void {
+  /** `isNew`: it springs up on screen. */
+  private addGrown(spot: WildSpot, isNew: boolean): void {
     const piece = this.grownPieceOf(spot)
     const image = addPieceImage(this.scene, piece)
     this.images.set(spot.id, image)
@@ -369,7 +390,7 @@ export class FarmWilds {
     const atlas = this.scene.textures.get(PIECES_ATLAS_KEY)
     this.shadows.replace(spot.id, shadowStampOf(atlas, image.name, piece, image.x, image.y))
     this.hooks.redrawn?.(image)
-    this.hooks.added?.(piece, image, this.synced)
+    this.hooks.added?.(piece, image, isNew)
     this.showGrownHits(spot)
   }
 

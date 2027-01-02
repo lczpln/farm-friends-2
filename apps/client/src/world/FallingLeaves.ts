@@ -1,5 +1,5 @@
 import type Phaser from 'phaser'
-import { FALLING_LEAVES, LEAF_TREES, SHAKEN_LEAVES } from '../constants/ambient'
+import { FALLING_LEAVES, LEAF_TREES, type PICKED_LEAVES, SHAKEN_LEAVES } from '../constants/ambient'
 import { EFFECT } from '../constants/effects'
 import { addStripAnimation, LOOP_FOREVER } from '../entities/asepriteSheet'
 import { FULLEST_AIR } from '../constants/graphics'
@@ -24,6 +24,9 @@ interface Leaf {
 }
 
 type LeafLook = Parameters<typeof leafPath>[2]
+
+/** How leaves come loose at once: off a blow, or as the fruit is picked. */
+export type ShakenLook = typeof SHAKEN_LEAVES | typeof PICKED_LEAVES
 
 /**
  * Now and then a dry leaf lets go of a broadleaf tree in view (beauty pass step 3): it tumbles face to edge
@@ -59,21 +62,21 @@ export class FallingLeaves {
   }
 
   /** A blow on a trunk shakes a few leaves loose from its crown at once (Lucas 2026-12-11). */
-  shakeLoose(tree: Phaser.GameObjects.Image): void {
+  shakeLoose(tree: Phaser.GameObjects.Image, look: ShakenLook = SHAKEN_LEAVES): void {
     this.blows += 1
-    const dryOne = this.blows % SHAKEN_LEAVES.dryEveryBlows === 0
-    for (let n = 0; n < SHAKEN_LEAVES.perBlow; n++) {
+    const dryOne = this.blows % look.dryEveryBlows === 0
+    for (let n = 0; n < look.count; n++) {
       const leaf = this.leaves.find(({ sprite }) => !sprite.visible)
       if (!leaf) return
-      const height = between(SHAKEN_LEAVES.crownHeight) * tree.displayHeight
+      const height = between(look.crownHeight) * tree.displayHeight
       // All the way down to the ground round the trunk's foot.
       this.letGo(
         leaf,
         tree,
         height,
-        SHAKEN_LEAVES.crownSpread,
-        height + between(SHAKEN_LEAVES.landBelowFoot),
-        SHAKEN_LEAVES,
+        look.crownSpread,
+        height + between(look.landBelowFoot),
+        'paces' in look ? { ...look, fallSpeed: look.fallSpeed * between(look.paces) } : look,
         dryOne && n === 0 ? EFFECT.leafTumble.key : EFFECT.leafGreen.key,
       )
     }

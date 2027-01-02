@@ -1950,6 +1950,47 @@ describe('farm room', () => {
   )
 
   it(
+    'lets a visiting friend take the ripe fruit of a tree they stand by, and the tree stays without it',
+    async () => {
+      const owner = await newFarmer('Jacira', 'Pomar da Jacira')
+      const thief = await newFarmer('Belmiro', 'Sítio do Belmiro')
+      const cell = fieldCell()
+      const doc = store.getPlayer(owner.id)!
+      doc.progress.level = store.getPlayer(thief.id)!.progress.level = 30
+      const tree = GROWN_WILD_FIRST_ID
+      doc.wilds[tree] = {
+        stage: 'laranjeira_adulta',
+        hits: 0,
+        regrowAt: Date.now() + clockShiftMs - HOUR_MS,
+        at: { u: cell.u + 0.5, v: cell.v + 0.5 },
+      }
+      doc.wildGrowth.nextId = Math.max(doc.wildGrowth.nextId, tree + 1)
+      const visit = await joinRoom(thief.cookie, 'pomar da jacira')
+      const heard = inbox<TheftNotice>(visit, FARM_MSG.theft)
+      const shown = () => stateOf(visit).wilds?.get(String(tree))?.stage
+      await until(() => shown() === 'laranjeira')
+      const seat = (matchMaker.getLocalRoomById(visit.roomId).state as unknown as RoomState).farmers.get(
+        visit.sessionId,
+      )!
+      Object.assign(seat, { x: cell.stand.x + 6, y: cell.stand.y })
+      visit.send(FARM_MSG.steal, { tree })
+      expect((await heard.next()).refusal).toBe(PLACE_REFUSAL.tooFar)
+      Object.assign(seat, cell.stand)
+      visit.send(FARM_MSG.steal, { tree })
+      expect(await heard.next()).toMatchObject({ event: THEFT_EVENT.started, u: cell.u, v: cell.v })
+      expect(await heard.next()).toMatchObject({ event: THEFT_EVENT.done, itemId: 'fruta-laranja' })
+      await until(() => shown() !== 'laranjeira')
+      expect(shown()).toBeTruthy()
+      expect(doc.steal.lostToday.count).toBe(1)
+      expect(store.getPlayer(thief.id)!.steal.visit?.last).toMatchObject({ itemId: 'fruta-laranja' })
+      visit.send(FARM_MSG.steal, { tree })
+      expect((await heard.next()).refusal).toBe(THEFT_REFUSAL.notRipe)
+      await visit.leave()
+    },
+    TIMEOUT_MS,
+  )
+
+  it(
     'lets a visiting friend throw good luck powder on a growing plant, for everyone there to see (#359)',
     async () => {
       const owner = await newFarmer('Noêmia', 'Sítio da Noêmia')

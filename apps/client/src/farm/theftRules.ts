@@ -51,6 +51,15 @@ export function stepBackFrom(at: Vec2, loot: Vec2, isClear: (to: Vec2) => boolea
 /** How high over a thief's feet the mask's middle floats, clear of what reaches `top` over them (px of the screen). */
 export const maskHeight = (top = 0): number => Math.max(THEFT_MASK.height, top + BUBBLE_RADIUS + THEFT_BAR.gap)
 
+/**
+ * Where the middle of something `half` wide each way stands so it shows whole between `left` and `right`. It slides at
+ * most its own half: what it belongs to, once well off the screen, takes it along.
+ */
+export function slideIntoView(x: number, half: number, left: number, right: number): number {
+  const slide = Math.max(0, left + half - x) - Math.max(0, x + half - right)
+  return x + Math.max(-half, Math.min(half, slide))
+}
+
 /** Skip legacy attempts before deciding whether to open a note or continue to the forge delivery. */
 export function theftLosses(lines: readonly TheftNote[]): TheftLoss[] {
   return lines.filter((line): line is TheftLoss => !line.attempt)

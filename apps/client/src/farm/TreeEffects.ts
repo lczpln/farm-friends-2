@@ -16,14 +16,17 @@ import {
   TREE_FALL_FEEL,
   TRUNK_SPLIT_FEEL,
   WEAK_AXE_FEEL,
+  FRUIT_PICK_FEEL,
   WILD_HIT_FEEL,
 } from '../constants/wilds'
 import { iconFrame } from '../ui/icons'
 import { depthOfFoot } from '../world/depth'
 import { treeLook } from '../world/pieceName'
+import type { ShakenLook } from '../world/FallingLeaves'
+import { PICKED_LEAVES } from '../constants/ambient'
 import type { TippingShadow } from '../world/TippingShadow'
 import { logHops, type LogHop, type TrunkLine } from './logHops'
-import { shiverAngle } from './shiver'
+import { shiverAngle, type ShiverFeel } from './shiver'
 import { awayFrom, copyOfPiece, footOf, OVER_PIECE, towardFarmer } from './wildFoot'
 import type { WorkEffects } from './WorkEffects'
 
@@ -45,7 +48,7 @@ export interface TreeEffectsParts {
   scene: Phaser.Scene
   effects: WorkEffects
   /** Shakes a few leaves loose from a struck tree's crown (FallingLeaves.shakeLoose). */
-  shakeLeavesLoose?: (tree: Phaser.GameObjects.Image) => void
+  shakeLeavesLoose?: (tree: Phaser.GameObjects.Image, look?: ShakenLook) => void
   /** The image on a wild spot, whose tint (the farm's biome) every copy of what stood there takes. */
   imageOf: (pieceId: number) => Phaser.GameObjects.Image | undefined
   /** A tree starts to fall as this copy: a farmer behind it stays in sight. */
@@ -87,14 +90,20 @@ export class TreeEffects {
     effects.playAtPoint(EFFECT.leaves, spot.position.x, spot.position.y)
   }
 
-  private shiver(tree: Phaser.GameObjects.Image, away: number): void {
+  /** The ripe fruit leaves a tree: its crown jerks once and green leaves fall out of it. */
+  fruitPicked(tree: Phaser.GameObjects.Image): void {
+    this.shiver(tree, 1, FRUIT_PICK_FEEL)
+    this.parts.shakeLeavesLoose?.(tree, PICKED_LEAVES)
+  }
+
+  private shiver(tree: Phaser.GameObjects.Image, away: number, feel: ShiverFeel = WILD_HIT_FEEL): void {
     this.shivers.get(tree)?.stop()
     tree.setAngle(0)
     const shiver = this.parts.scene.tweens.addCounter({
       from: 0,
       to: 1,
-      duration: WILD_HIT_FEEL.shakeMs,
-      onUpdate: (tween) => tree.setAngle(shiverAngle(tween.getValue() ?? 1, away)),
+      duration: feel.shakeMs,
+      onUpdate: (tween) => tree.setAngle(shiverAngle(tween.getValue() ?? 1, away, feel)),
       onStop: () => tree.setAngle(0),
       onComplete: () => {
         tree.setAngle(0)

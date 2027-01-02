@@ -6,6 +6,7 @@ import { THEFT } from '../constants/theft'
 import { addItem } from '../inventory/inventory'
 import { fitsInBag, fitsInBagAtAnyQuality, pendingLoot } from '../inventory/bag'
 import { cropById } from '../items/catalogue'
+import { treeForFrame } from '../items/treeSapling'
 import { checkRipe, FARM_REFUSAL, takeRipeCrop, tileOf, unitsLeft, type FarmContext } from '../farming/plots'
 import { GARDEN_START } from '../farming/garden'
 import { estufaSideOf, repairLevelOf } from '../repairs/repairs'
@@ -15,6 +16,8 @@ import { countToday, countToward } from './dailyCount'
 import { addReputation } from './reputation'
 import { BRAZIL_UTC_OFFSET_MS, brazilDay, isBrazilNight } from '../time/brazilTime'
 import { THEFT_SCENE, type TheftScene } from '../village/theftLetters'
+import { isGrownWildId } from '../wilds/wildIds'
+import { ripeFruitTree, takeFruit } from '../wilds/wilds'
 
 /**
  * A visitor takes the whole harvest, with the owner's quality roll but no XP. Each plot counts once against
@@ -59,7 +62,7 @@ export function theftLevelRefusal(owner: PlayerDoc, visitor?: PlayerDoc): TheftR
 
 /**
  * The independently stealable sources of a farm (#651): every plantable cell of the garden and the repaired estufa,
- * every hen and every milk animal, whatever they hold now. A new source of something stealable belongs here.
+ * every hen, every milk animal and every planted fruit tree, whatever they hold now. A new source of something stealable belongs here.
  */
 export function theftCapacity(doc: PlayerDoc): number {
   const { cols, rows } = doc.garden ?? GARDEN_START
@@ -67,7 +70,13 @@ export function theftCapacity(doc: PlayerDoc): number {
   const second = doc.layout.secondGarden
   const size = second?.size ?? GARDEN_START
   const extra = second && !second.building ? size.cols * size.rows : 0
-  return cols * rows + extra + estufa * estufa + doc.coop.hens.length + doc.barn.animals.length
+  const animals = doc.coop.hens.length + doc.barn.animals.length
+  return cols * rows + extra + estufa * estufa + animals + plantedFruitTrees(doc)
+}
+
+function plantedFruitTrees({ wilds }: PlayerDoc): number {
+  return Object.entries(wilds).filter(([id, { stage }]) => isGrownWildId(Number(id)) && stage && treeForFrame(stage))
+    .length
 }
 
 /** Thefts this farm may suffer in a day, from everyone together. */
@@ -144,25 +153,31 @@ export function canSpare(crop: CropState): boolean {
   return sheet !== undefined && (crop.stolen ?? 0) === 0
 }
 
-export type AnimalTheft = { hen: number } | { animal: number }
+/** What a theft is of when it is not a plot: a hen's nest, an animal's milk, a planted tree's fruit (its `wilds` key). */
+export type TheftSource = { hen: number } | { animal: number } | { tree: number }
 
-/** Why `thief` may not take from the owner's plot, nest or stall now, or null when they may. */
+/** Why `thief` may not take from the owner's plot, nest, stall or tree now, or null when they may. */
 export function checkTheft(
   owner: FarmContext,
   thief: PlayerDoc,
   u: number,
   v: number,
-  target?: AnimalTheft,
+  target?: TheftSource,
 ): TheftRefusal | null {
   const level = theftLevelRefusal(owner.doc, thief)
   if (level) return level
   if (wasCaught(thief, owner.doc.id, owner.now)) return THEFT_REFUSAL.caught
   let product: StolenUnit | undefined
+  let fits: boolean | undefined
   if (target && 'animal' in target) {
     const animal = owner.doc.barn.animals.find((a) => a.id === target.animal)
     const milk = animal && milkYield(animal)
     if (!milk) return THEFT_REFUSAL.noMilk
     product = milk
+  } else if (target && 'tree' in target) {
+    const tree = ripeFruitTree(owner.doc, target.tree, owner.now)
+    if (!tree) return THEFT_REFUSAL.notRipe
+    fits = fitsInBagAtAnyQuality(thief, tree.fruit, tree.units)
   } else if (target) {
     const hen = owner.doc.coop.hens.find((h) => h.id === target.hen)
     const egg = hen && nestYield(hen)
@@ -174,7 +189,7 @@ export function checkTheft(
   }
   if (theftsLeft(thief, owner.now) === 0) return THEFT_REFUSAL.thiefLimit
   if (farmTheftsLeft(thief, owner.doc.id, owner.now) === 0) return THEFT_REFUSAL.farmLimit
-  const fits = product ? fitsInBag(thief, [product]) : thiefHasRoom(owner, thief, u, v)
+  fits ??= product ? fitsInBag(thief, [product]) : thiefHasRoom(owner, thief, u, v)
   if (!fits) return THEFT_REFUSAL.bagFull
   return victimRefusal(owner.doc, owner.now)
 }
@@ -235,6 +250,22 @@ export function robMilk(
   if (refusal) return refusal
   animal.milk = null
   return recordLoss(owner, thiefName, ownerAway ? theftScenes(owner, sky) : null, milk)
+}
+
+/** All the ripe fruit of a planted tree goes; the tree stays, and grows its next ones as if its owner had picked them. */
+export function robTree(
+  owner: FarmContext,
+  treeId: number,
+  thiefName: string,
+  ownerAway: boolean,
+  sky?: readonly TheftScene[],
+): StolenUnit | TheftRefusal {
+  const tree = ripeFruitTree(owner.doc, treeId, owner.now)
+  if (!tree) return THEFT_REFUSAL.notRipe
+  const refusal = victimRefusal(owner.doc, owner.now)
+  if (refusal) return refusal
+  const fruit = takeFruit(owner, treeId, tree)
+  return recordLoss(owner, thiefName, ownerAway ? theftScenes(owner, sky) : null, fruit)
 }
 
 /** What Danilo may tell of a visit now: the hour, the sky and whether a dog was there to see it. */

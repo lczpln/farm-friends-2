@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { WILD_HIT_FEEL } from '../constants/wilds'
+import { FRUIT_PICK_FEEL, WILD_HIT_FEEL } from '../constants/wilds'
 import { shiverAngle } from './shiver'
 
 describe('shiverAngle', () => {
@@ -7,6 +7,11 @@ describe('shiverAngle', () => {
     expect(shiverAngle(0, 1)).toBe(WILD_HIT_FEEL.shakeDegrees)
     expect(shiverAngle(0, -1)).toBe(-WILD_HIT_FEEL.shakeDegrees)
     expect(shiverAngle(1, 1)).toBeCloseTo(0)
+  })
+
+  it('follows the feel it is given', () => {
+    expect(shiverAngle(0, 1, FRUIT_PICK_FEEL)).toBe(FRUIT_PICK_FEEL.shakeDegrees)
+    expect(shiverAngle(1, 1, FRUIT_PICK_FEEL)).toBeCloseTo(0)
   })
 
   it('swings back past upright once per shiver, each swing smaller', () => {

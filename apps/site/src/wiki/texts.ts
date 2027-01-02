@@ -676,9 +676,10 @@ export const THEFT_GUIDE = {
     title: 'Como roubar',
     level: (level: number): string =>
       `Só é possível roubar de amigos — você e o dono da fazenda precisam estar no nível ${level} ou acima.`,
-    targets: 'Dá para roubar colheitas maduras das hortas e da estufa, ovos dos ninhos e leite do celeiro.',
+    targets:
+      'Dá para roubar colheitas maduras das hortas e da estufa, frutas maduras no pé, ovos dos ninhos e leite do celeiro. Da árvore vão só as frutas: ela continua lá e dá mais depois.',
     take: (seconds: number): string =>
-      `Durante a visita, toque na colheita, no ninho ou no animal e depois na máscara. Fique parado por ${seconds} segundos até a barra encher.`,
+      `Durante a visita, toque na colheita, na árvore, no ninho ou no animal e depois na máscara. Fique parado por ${seconds} segundos até a barra encher.`,
     reputation: 'Quem tem reputação de Malandro enche a barra de roubo mais rápido. Veja em ',
     stop: 'Se você se mexer ou o dono te alcançar antes, a barra é cancelada e nada é levado.',
     queue:
@@ -692,12 +693,12 @@ export const THEFT_GUIDE = {
     thief: (perDay: number, perFarm: number): string =>
       `Cada jogador pode roubar até ${perDay} vezes por dia, com limite de ${perFarm} na mesma fazenda.`,
     farm: (share: string, plots: number, limit: number): string =>
-      `Cada fazenda também tem um limite diário somando todos os visitantes: ${share} do total de canteiros, galinhas, vacas e cabras. A horta inicial, com ${plots} canteiros, pode ser roubada no máximo ${limit} vezes por dia.`,
+      `Cada fazenda também tem um limite diário somando todos os visitantes: ${share} do total de canteiros, árvores frutíferas, galinhas, vacas e cabras. A horta inicial, com ${plots} canteiros, pode ser roubada no máximo ${limit} vezes por dia.`,
     reset:
       'Os limites zeram à meia-noite (horário de Brasília). Só conta quando a barra completa — mesmo que o dono recupere os itens depois, o roubo continua contando.',
     disc: 'O disco de ladrão, logo abaixo da energia, mostra quantos roubos você já fez no dia. Toque nele para ver os limites.',
     harvestAlert:
-      'Quer colher antes do ladrão? O celular avisa assim que uma colheita, um ovo ou leite fica pronto. Veja como ativar em ',
+      'Quer colher antes do ladrão? O celular avisa assim que uma colheita, uma fruta, um ovo ou leite fica pronto. Veja como ativar em ',
   },
   recover: {
     title: 'Como recuperar seus itens',

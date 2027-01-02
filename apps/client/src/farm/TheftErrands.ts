@@ -22,7 +22,7 @@ import type { FarmSession } from './FarmSession'
 import type { FarmThefts } from './FarmThefts'
 import { stepBackFrom } from './theftRules'
 
-/** Something a visitor may take on a friend's farm: a ripe plant, an egg, an animal's milk. */
+/** Something a visitor may take on a friend's farm: a ripe plant, a tree's fruit, an egg, an animal's milk. */
 export interface Loot {
   /** Names it, apart from everything else in the same place. */
   readonly key: string

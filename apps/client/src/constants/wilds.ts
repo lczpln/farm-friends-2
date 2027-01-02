@@ -101,6 +101,9 @@ export const WILD_HIT_FEEL = {
   cameraShakeIntensity: 0.003,
 } as const
 
+/** The ripe fruit is pulled off a tree: a short jerk of the crown, softer than an axe's blow. */
+export const FRUIT_PICK_FEEL = { shakeDegrees: 3, shivers: 2, shakeMs: 240 } as const
+
 /**
  * The last blow is the hardest one (Lucas 2026-12-25): more chips, a longer hold on the bite, a harder knock, and its
  * chop sounds lower than the ones before it, which climb a scale, with the wood cracking over it.
@@ -477,9 +480,7 @@ export const WILD_TEXT = {
   pickFruitFirst: 'Cate a fruta antes',
   treeNeedsRoom: 'Precisa de espaço em volta',
   treeClosesWay: 'Aqui fecharia a passagem',
-  /** A visitor tapped a locked clearing bubble on a friend's farm (#405): said once per visit, with the rod. */
-  lockedOnVisit: 'Só pescar visitando',
-  /** The first other locked bubble tapped on a friend's farm (#439); one line per visit with the one above. */
+  /** The first locked bubble tapped on a friend's farm, whatever it is of (#405, #439): said once per visit. */
   ownerOnly: 'Só o dono mexe aqui',
 } as const
 

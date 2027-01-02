@@ -3,6 +3,7 @@ import Phaser from 'phaser'
 import {
   FARM_MSG,
   INTERIOR_MAP,
+  MAP_ID,
   type StealRequest,
   itemName,
   THEFT,
@@ -28,6 +29,7 @@ import {
   type TheftGesture,
   THEFT_FEEL,
   THEFT_ICON,
+  LOOT_FLIGHT,
   THEFT_MASK,
   THEFT_REFUSAL_FALLBACK,
   THEFT_REFUSAL_TEXT,
@@ -73,6 +75,10 @@ export interface FarmTheftsParts {
   /** This screen is the owner's: they may catch thieves. */
   owner: boolean
   crops: CropLayer
+  /** The fruit tree that stands in a cell of the yard. */
+  treeIn: (u: number, v: number) => Phaser.GameObjects.Image | undefined
+  /** Draws what grows on the grass as the room has it now. */
+  refreshWilds: () => void
   audio: GameAudio
   toast: Toast
   feedback: GameFeedback
@@ -270,11 +276,20 @@ export class FarmThefts {
     audio.play(SOUND.theftDone)
     const layer = estufaOf(this.parts.scene) ?? crops
     if (!animalArea(notice.area)) layer.popAt(notice.u, notice.v)
+    const tree = this.treeOf(notice)
+    // The room's next word has the tree without its fruit: shown at once, not at the farm's next look round.
+    if (tree) this.parts.room.onStateChange.once(() => tree.active && this.parts.refreshWilds())
     if (!itemId) return
-    const plot = this.sourcePoint(notice)
+    const plot = tree ? crownOf(tree) : this.sourcePoint(notice)
     if (mine) {
       const from = toScreen(plot)
-      feedback.emit('collected', { iconId: itemId, qty: notice.qty, screenX: from.x, screenY: from.y })
+      feedback.emit('collected', {
+        iconId: itemId,
+        qty: notice.qty,
+        copies: lootFlying(notice),
+        screenX: from.x,
+        screenY: from.y,
+      })
       feedback.emit('harvestJudged', {
         stars: notice.quality ?? 0,
         xp: 0,
@@ -284,7 +299,8 @@ export class FarmThefts {
       })
       return
     }
-    this.flyToThief(notice.sessionId, itemId, plot)
+    for (let i = 0; i < lootFlying(notice); i++)
+      this.parts.scene.time.delayedCall(i * LOOT_FLIGHT.everyMs, () => this.flyToThief(notice.sessionId, itemId, plot))
   }
 
   /** Caught: snap the bar without showing loot that was never taken. */
@@ -365,6 +381,10 @@ export class FarmThefts {
     }
   }
 
+  private treeOf({ area, u, v }: TheftNotice): Phaser.GameObjects.Image | undefined {
+    return area === MAP_ID.farm ? this.parts.treeIn(u, v) : undefined
+  }
+
   private sourcePoint({ area, u, v }: TheftNotice): { x: number; y: number } {
     const offset = animalArea(area) ? 0 : 0.5
     return tileToWorld(u + offset, v + offset, vec2())
@@ -402,5 +422,14 @@ export class FarmThefts {
     this.stopLoop = undefined
   }
 }
+
+/** How many of what was taken are seen flying, one after another. */
+const lootFlying = ({ qty = 1 }: TheftNotice) => Math.min(LOOT_FLIGHT.most, qty)
+
+/** Where the fruit hangs on a tree (world px). */
+const crownOf = (tree: Phaser.GameObjects.Image): ScreenPoint => ({
+  x: tree.x,
+  y: tree.y - tree.displayHeight * THEFT_FEEL.fruitHangsAt,
+})
 
 const comeBack = (waitMs = 0): string => THEFT_TEXT.comeBack(waitWords(waitMs))

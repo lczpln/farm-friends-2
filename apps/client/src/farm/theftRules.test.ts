@@ -1,6 +1,6 @@
 import { cropById, THEFT, THEFT_REFUSAL, vec2, type PlotView, type Vec2 } from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
-import { canTakeFrom, holdsForAll, sameTheftArea, stepBackFrom, theftLosses } from './theftRules'
+import { canTakeFrom, holdsForAll, sameTheftArea, slideIntoView, stepBackFrom, theftLosses } from './theftRules'
 
 const rabanete = cropById('rabanete')!
 const ripe = rabanete.stages[rabanete.stages.length - 1]!
@@ -10,6 +10,19 @@ const room = (plot: Partial<PlotView>, robbable = true) => ({
   plots: new Map<string, PlotView>([
     ['2,3', { tilled: true, water: 0, cropId: rabanete.id, stage: ripe, spare: true, lucky: false, ...plot }],
   ]),
+})
+
+describe('slideIntoView', () => {
+  it('leaves alone what shows whole and slides in what the edge cuts', () => {
+    expect(slideIntoView(100, 30, 0, 200)).toBe(100)
+    expect(slideIntoView(10, 30, 0, 200)).toBe(30)
+    expect(slideIntoView(195, 30, 0, 200)).toBe(170)
+  })
+
+  it('goes off the screen with what it belongs to', () => {
+    expect(slideIntoView(-80, 30, 0, 200)).toBe(-50)
+    expect(slideIntoView(280, 30, 0, 200)).toBe(250)
+  })
 })
 
 describe("the visitor's Pegar bubble (#191)", () => {

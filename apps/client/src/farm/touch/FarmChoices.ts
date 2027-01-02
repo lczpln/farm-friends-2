@@ -4,6 +4,7 @@ import { ACTION, type ActionId } from '../../constants/interaction'
 import type { ChosenAction, Interactable } from '../../interaction/Interactable'
 import { DURATION_ICON } from '../../ui/duration'
 import { RepairPieces } from '../RepairPieces'
+import { treeLoot } from '../treeLoot'
 import { canNameDog } from './BubbleOffer'
 import type { FarmTouchParts } from './FarmTouchParts'
 import type { HeldTool } from './HeldTool'
@@ -95,7 +96,8 @@ export class FarmChoices {
     else if (action === ACTION.moreSeeds) this.seeds.turn()
     else if (action === ACTION.drawWater) p.sites.goToWell()
     else if (action === ACTION.growGarden) p.gardenGate(pieceId)?.choose()
-    else if (action === ACTION.steal) p.theftErrands?.tell(this.plots.plantLoot(cellOf(tile.x, tile.y)))
+    else if (action === ACTION.steal)
+      p.theftErrands?.tell(treeLoot(p, pieceId) ?? this.plots.plantLoot(cellOf(tile.x, tile.y)))
     else if (action === ACTION.wishLuck) p.luckErrands?.tell(this.plots.luckyPlant(cellOf(tile.x, tile.y)))
     else if (action === ACTION.repairInfo) this.lookAtRepair(choice)
     else return false

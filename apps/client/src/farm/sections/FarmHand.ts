@@ -148,6 +148,7 @@ export class FarmHand {
       mailbox: () => farm.yard?.mailbox,
       jar: () => farm.yard?.jar,
       thefts: () => farm.visits?.thefts,
+      wilds: farm.clearing!.wilds,
       theftErrands,
       luckErrands,
       fence: () => farm.editing.fence,

@@ -26,7 +26,7 @@ export function makeClearing(scene: FarmMap, farm: FarmSections): FarmClearing {
     toast,
     roomView: session.canWork ? undefined : (scene.room?.state as WildStagesView | undefined),
     deeds: scene.remote.deeds,
-    shakeLeavesLoose: (tree) => scene.ambient.shakeLoose(tree),
+    shakeLeavesLoose: (tree, look) => scene.ambient.shakeLoose(tree, look),
     falling: (tree) => occlusion.falling(tree),
     toScreen: (world) => feel.space.toScreen(world),
     placed: (pieceId, foot) => interactions.moveFoot(pieceId, foot),

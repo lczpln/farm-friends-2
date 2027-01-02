@@ -85,7 +85,7 @@ export const START = {
       'Para ativar, abra Configurações (na medalha do seu nível) e ligue as Notificações. No iPhone, adicione antes o jogo à Tela de Início.',
     whatLead: 'Com o jogo fechado, você recebe aviso de:',
     what: {
-      harvest: 'Colheita, ovo ou leite pronto para pegar.',
+      harvest: 'Colheita, fruta, ovo ou leite pronto para pegar.',
       dish: 'Pratos prontos no fogão ou no forno: um aviso só, quando a fila termina.',
       thief: 'Ladrão na sua fazenda, se você tiver o cachorro de guarda.',
       mail: 'Carta, presente ou encomenda no correio.',

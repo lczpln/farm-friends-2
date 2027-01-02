@@ -107,6 +107,8 @@ export class FarmVisits {
       room: scene.room!,
       owner: session.canWork,
       crops: farm.field.crops,
+      treeIn: (u, v) => farm.clearing?.wilds.fruitTreeIn(u, v),
+      refreshWilds: () => farm.clearing?.sync(),
       audio,
       toast,
       feedback: feel.feedback,
