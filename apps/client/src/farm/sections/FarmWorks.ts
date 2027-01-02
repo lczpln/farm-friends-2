@@ -62,8 +62,8 @@ export class FarmWorks {
   findBench(): void {
     const { scene } = this
     if (this.bench || !scene.session.canWork) return
-    const image = fixtureNamed(scene, WORKBENCH_FRAME)?.image
-    if (image) this.bench = new Workbench(scene, scene.session, scene.ui, scene.feel.space, image)
+    const bench = fixtureNamed(scene, WORKBENCH_FRAME)
+    if (bench) this.bench = new Workbench(scene, scene.session, scene.ui, scene.feel.space, bench.image, bench.piece.id)
   }
 
   /** `isIdle`: nobody uses the machines now, as the owner is away from the yard or has a piece in hand. */
@@ -71,8 +71,8 @@ export class FarmWorks {
     const { selectedPiece } = this.scene.bubbles
     this.oven?.update(isIdle, selectedPiece)
     this.nursery?.update(isIdle, selectedPiece)
-    this.monjolo?.update(isIdle)
-    this.bench?.update(isIdle)
+    this.monjolo?.update(isIdle, selectedPiece)
+    this.bench?.update(isIdle, selectedPiece)
   }
 
   private readonly makeTappable = (piece: MapPiece, image: Phaser.GameObjects.Image, target?: string): void => {
@@ -262,6 +262,8 @@ export class FarmWorks {
   private makeMonjolo(): Monjolo | undefined {
     const { scene } = this
     const image = this.repairs.imageOf(REPAIR_ID.monjolo)
-    return image && new Monjolo(scene, scene.session, scene.ui, scene.feel.space, image, () => repairsOf(scene).mill)
+    if (!image) return undefined
+    const { session, ui, feel } = scene
+    return new Monjolo(scene, session, ui, feel.space, image, this.pieceIdOf(image), () => repairsOf(scene).mill)
   }
 }

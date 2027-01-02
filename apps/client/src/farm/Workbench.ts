@@ -2,16 +2,16 @@ import { countOf, FARM_REFUSAL, hasWorkbench, MACHINES, WORKBENCH_FRAME, type Ma
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
 import { DEPTH } from '../constants/depth'
-import { ICONS_KEY } from '../constants/entry'
 import { HUD_SCENE } from '../constants/entryArt'
 import { ACTION } from '../constants/interaction'
+import { ITEM_BALLOON } from '../constants/itemBalloon'
 import { BAG_FULL_NOTE, BAG_TAB_ICON } from '../constants/ui'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import type { Interactable } from '../interaction/Interactable'
 import { MachineCard } from '../ui/MachineCard'
 import { OnFirstOpen } from '../ui/window/OnFirstOpen'
-import { iconFrame } from '../ui/icons'
 import { FramedProgressBar } from '../ui/kit/FramedProgressBar'
+import { ItemBalloon } from '../world/ItemBalloon'
 import type { FarmSession } from './FarmSession'
 import type { FarmUi } from './FarmUi'
 import type { ScreenSpace } from './ScreenSpace'
@@ -22,25 +22,26 @@ const WORKING = 'bancada_working'
 export class Workbench {
   private readonly card: OnFirstOpen<MachineCard>
   private readonly bar: FramedProgressBar
-  private readonly icon: Phaser.GameObjects.Image
+  private readonly balloon: ItemBalloon
   private readonly reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
   private sounded?: number
   private flight?: { machine: MachineId; from: Vec2 }
   constructor(
-    private readonly scene: Phaser.Scene,
+    scene: Phaser.Scene,
     private readonly session: FarmSession,
     private readonly ui: FarmUi,
     private readonly space: ScreenSpace,
     private readonly image: Phaser.GameObjects.Image,
+    readonly pieceId: number,
   ) {
     this.card = new OnFirstOpen(() => new MachineCard(scene, (id) => this.start(id)))
     this.bar = new FramedProgressBar(scene, 0, 0, HUD_SCENE.progress, HUD_SCENE.progressFill)
       .setDepth(DEPTH.names + 1)
       .setVisible(false)
-    this.icon = scene.add
-      .image(0, 0, ICONS_KEY)
-      .setDepth(DEPTH.names + 1)
-      .setVisible(false)
+    this.balloon = new ItemBalloon(scene, this.reduced, () => ({
+      x: Math.round(image.x),
+      y: Math.round(this.top) - ITEM_BALLOON.above,
+    }))
     session.on('answered', (command, outcome) => {
       if (command.type === 'construirMaquina' && !outcome.refusal) ui.audio.play(SOUND.toolStowed)
       if (command.type !== 'pegarMaquina' || !this.flight) return
@@ -62,6 +63,13 @@ export class Workbench {
   get ready() {
     const { store } = this.session
     return !!store.doc.bench && store.now() >= store.doc.bench.readyAt
+  }
+  /** Whether a world point is on the balloon of a machine that is ready. */
+  isReadyAt(x: number, y: number): boolean {
+    return this.balloon.isTappedAt(x, y)
+  }
+  private get top() {
+    return this.image.y - this.image.displayHeight * this.image.originY
   }
   get countdown() {
     const { store } = this.session
@@ -101,7 +109,7 @@ export class Workbench {
   collect() {
     const { bench } = this.session.store.doc
     if (!bench || !this.ready) return
-    const from = this.space.toScreen(this.icon)
+    const from = this.space.toScreen(this.balloon.centre)
     const { refusal } = this.session.run({ type: 'pegarMaquina' })
     if (!refusal) this.flight = { machine: bench.machine, from }
     else if (refusal === FARM_REFUSAL.bagFull) {
@@ -118,7 +126,7 @@ export class Workbench {
     }
   }
 
-  update(hidden: boolean) {
+  update(hidden: boolean, selectedPiece?: number) {
     const { store } = this.session
     const image = this.image
     const job = store.doc.bench
@@ -129,26 +137,24 @@ export class Workbench {
       (image.frame.name !== WORKBENCH_FRAME && image.frame.name !== WORKING)
     ) {
       this.bar.setVisible(false)
-      this.icon.setVisible(false)
+      this.balloon.show(undefined, true)
       return
     }
     const working = !!job && !this.ready
     const frame = working ? WORKING : WORKBENCH_FRAME
     if (image.frame.name !== frame) image.setFrame(frame)
     this.bar.setVisible(working)
-    this.icon.setVisible(!!job && !working)
+    this.balloon.show(working ? undefined : job?.machine, selectedPiece === this.pieceId)
     if (!job) return
-    const top = image.y - image.displayHeight * image.originY
     if (working) {
-      this.bar.setPosition(image.x, top - 14).setProgress((store.now() - job.startedAt) / (job.readyAt - job.startedAt))
+      this.bar
+        .setPosition(image.x, this.top - 14)
+        .setProgress((store.now() - job.startedAt) / (job.readyAt - job.startedAt))
       return
     }
     if (this.sounded !== job.startedAt) {
       this.sounded = job.startedAt
       this.ui.audio.play(SOUND.buildDone)
-      this.icon.setFrame(iconFrame(this.scene, job.machine))
     }
-    const bounce = this.reduced ? 0 : Math.sin(this.scene.time.now / 170) * 4
-    this.icon.setPosition(image.x, Math.round(top - 24 + bounce))
   }
 }

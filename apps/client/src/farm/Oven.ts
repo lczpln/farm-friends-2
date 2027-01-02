@@ -6,7 +6,7 @@ import type { WorldLighting } from '../world/WorldLighting'
 import { CookingFire } from './CookingFire'
 import { CookingPlace, type CookingParts } from './CookingPlace'
 
-/** The wood oven in the yard, once Tio Cedinho mended it (#263). A visitor sees what bakes in it. */
+/** The wood oven in the yard, once Tio Cedinho mended it (#263). A visitor sees what bakes in it, never what is ready. */
 export class Oven extends CookingPlace {
   protected readonly fire: CookingFire
 
@@ -38,8 +38,11 @@ export class Oven extends CookingPlace {
     const { session } = this.parts
     const shown = !hidden && this.fire.works
     if (session.canWork) this.refreshSheet()
-    const dishes = session.canWork ? this.dishesOnFire : (this.visitorJob() ?? [])
-    this.fire.update(shown ? dishes : [], session.store.now(), {
+    const now = session.store.now()
+    const dishes = session.canWork
+      ? this.dishesOnFire
+      : (this.visitorJob() ?? []).filter(({ readyAt }) => readyAt > now)
+    this.fire.update(shown ? dishes : [], now, {
       hidden,
       selected: selectedPiece === this.pieceId,
     })
