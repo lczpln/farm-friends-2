@@ -2,19 +2,21 @@ import { atDensity, countOf, FARM_REFUSAL, MONJOLO, QUALITY_TIERS, type RepairsV
 import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
 import { DEPTH } from '../constants/depth'
-import { ICONS_KEY } from '../constants/entry'
 import { HUD_SCENE } from '../constants/entryArt'
 import { ACTION } from '../constants/interaction'
+import { ITEM_BALLOON } from '../constants/itemBalloon'
 import { BAG_FULL_NOTE } from '../constants/ui'
 import type { ActionBubbles } from '../interaction/ActionBubbles'
 import type { BubbleOption, Interactable } from '../interaction/Interactable'
-import { iconFrame } from '../ui/icons'
 import { FramedProgressBar } from '../ui/kit/FramedProgressBar'
+import { ItemBalloon } from '../world/ItemBalloon'
 import type { FarmSession } from './FarmSession'
 import type { FarmUi } from './FarmUi'
 import type { ScreenSpace } from './ScreenSpace'
 
 const IDLE = 'monjolo_consertado'
+/** The roof's tip from the foot, in art px: the fubá is made under it, and the bar and the balloon stand over it. */
+const ROOF_X = atDensity(-14)
 const CYCLE_MS = 3100
 // Slow fill, tip, spill, then a fast return under gravity.
 const FRAME_ENDS = [0.4, 0.62, 0.79, 0.93, 0.97, 1]
@@ -29,7 +31,7 @@ const FRAMES = [
 
 export class Monjolo {
   private readonly bar: FramedProgressBar
-  private readonly icon: Phaser.GameObjects.Image
+  private readonly balloon: ItemBalloon
   private readonly reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
   private previousPhase = 0
 
@@ -39,15 +41,16 @@ export class Monjolo {
     private ui: FarmUi,
     space: ScreenSpace,
     private image: Phaser.GameObjects.Image,
+    readonly pieceId: number,
     private visitorJob: () => RepairsView['mill'],
   ) {
     this.bar = new FramedProgressBar(scene, 0, 0, HUD_SCENE.progress, HUD_SCENE.progressFill)
       .setDepth(DEPTH.names + 1)
       .setVisible(false)
-    this.icon = scene.add
-      .image(0, 0, ICONS_KEY, iconFrame(scene, MONJOLO.product))
-      .setDepth(DEPTH.names + 1)
-      .setVisible(false)
+    this.balloon = new ItemBalloon(scene, this.reduced, () => ({
+      x: Math.round(this.roofX),
+      y: Math.round(this.top) - ITEM_BALLOON.above,
+    }))
     ui.audio.load([SOUND.monjolo])
     session.on('answered', (command, outcome) => {
       if (outcome.refusal) return
@@ -58,13 +61,25 @@ export class Monjolo {
           ui.audio.play(SOUND.toolTaken)
         }
         if (this.reduced) land()
-        else ui.flying.fly(MONJOLO.product, space.toScreen(this.icon), () => ui.bag.buttonCentre(), 1, land)
+        else ui.flying.fly(MONJOLO.product, space.toScreen(this.balloon.centre), () => ui.bag.buttonCentre(), 1, land)
       }
     })
   }
 
   get usable() {
     return this.session.canWork && this.image.name === IDLE
+  }
+
+  isReadyAt(x: number, y: number) {
+    return this.usable && this.balloon.isTappedAt(x, y)
+  }
+
+  private get roofX() {
+    return this.image.x + ROOF_X
+  }
+
+  private get top() {
+    return this.image.y - this.image.displayHeight * this.image.originY
   }
 
   bubble() {
@@ -92,8 +107,7 @@ export class Monjolo {
         this.ui.toast.show('Fubá em ' + this.bubble().caption.text, MONJOLO.product)
         return
       }
-      const { refusal } = this.session.run({ type: 'pegarFuba' })
-      if (refusal === FARM_REFUSAL.bagFull) this.ui.toast.show(BAG_FULL_NOTE.text, BAG_FULL_NOTE.icon)
+      this.collect()
       return
     }
     const options: BubbleOption[] = []
@@ -114,35 +128,39 @@ export class Monjolo {
     } else this.ui.toast.show('Precisa de dois milhos da mesma qualidade', MONJOLO.input)
   }
 
-  update(hidden: boolean) {
+  /** Takes out the fubá that is ready, if nobody took it on the way here. */
+  collect() {
+    if (!this.usable || !this.session.store.doc.mill) return
+    const { refusal } = this.session.run({ type: 'pegarFuba' })
+    if (refusal === FARM_REFUSAL.bagFull) this.ui.toast.show(BAG_FULL_NOTE.text, BAG_FULL_NOTE.icon)
+  }
+
+  update(hidden: boolean, selectedPiece?: number) {
     const image = this.image
     if (hidden || !image.active || image.name !== IDLE) {
       this.bar.setVisible(false)
-      this.icon.setVisible(false)
+      this.balloon.show(undefined, true)
       return
     }
     const { store, canWork } = this.session
     const job = canWork ? store.doc.mill : this.visitorJob()
     const now = store.now()
     const working = !!job && now < job.readyAt
-    const top = image.y - image.displayHeight * image.originY
     this.bar.setVisible(working)
-    this.icon.setVisible(!!job && !working)
+    // Visitors see the mill at work, but what waits in it is news for its owner only (Lucas 2027-01-01).
+    const ready = canWork && !!job && !working
+    this.balloon.show(ready ? MONJOLO.product : undefined, selectedPiece === this.pieceId)
     let frame = IDLE
     if (job && working) {
       const elapsed = Math.max(0, now - job.startedAt)
-      this.bar.setPosition(image.x, top - atDensity(7)).setProgress(elapsed / (job.readyAt - job.startedAt))
+      this.bar.setPosition(this.roofX, this.top - atDensity(7)).setProgress(elapsed / (job.readyAt - job.startedAt))
       const phase = (elapsed % CYCLE_MS) / CYCLE_MS
       const index = this.reduced ? 1 : FRAME_ENDS.findIndex((end) => phase < end)
       frame = FRAMES[index]!
       if (phase < this.previousPhase && this.scene.cameras.main.worldView.contains(image.x, image.y))
         this.ui.audio.play(SOUND.monjolo, undefined, 0.38)
       this.previousPhase = phase
-    } else if (job) {
-      this.previousPhase = 0
-      const bounce = this.reduced ? 0 : Math.sin(this.scene.time.now / 170) * atDensity(2)
-      this.icon.setPosition(image.x, Math.round(top - atDensity(12) + bounce))
-    }
+    } else if (job) this.previousPhase = 0
     if (image.frame.name !== frame) image.setFrame(frame)
   }
 }
