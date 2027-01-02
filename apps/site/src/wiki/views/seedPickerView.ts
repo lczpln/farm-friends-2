@@ -68,6 +68,8 @@ function numberField(
   usual?: number,
 ): HTMLElement {
   const input = el('input', { id, type: 'number', inputmode: 'numeric', min: String(first), max: String(last) })
+  // The dash shows that the field may stay empty.
+  if (usual !== undefined) input.placeholder = '–'
   let current = value
   const show = (): void => {
     input.value = current === undefined ? '' : String(current)

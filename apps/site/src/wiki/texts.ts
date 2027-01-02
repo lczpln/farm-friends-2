@@ -196,7 +196,7 @@ export const SEED_PICKER_TEXT = {
   more: 'Um nível a mais',
   goal: 'O que você quer?',
   goals: { balance: 'Um pouco de cada' },
-  degrees: 'Graus agora',
+  degrees: 'Graus agora (°C)',
   cooler: 'Um grau a menos',
   warmer: 'Um grau a mais',
   degreesHint: 'Toque no relógio do jogo, na sua fazenda, para ver a temperatura. Se não souber, deixe em branco.',
