@@ -10,6 +10,7 @@ import {
   madeFrom,
   FARM_PIECE,
   MILK_ITEM_OF,
+  MACHINES,
   MONJOLO,
   processorOf,
   recipeFor,
@@ -18,6 +19,7 @@ import {
   vec2,
   WILD_DEED,
   WILD_TOOL,
+  WORKBENCH_FRAME,
   wildSheetOf,
   type AreaCell,
   type CommandOutcome,
@@ -25,6 +27,7 @@ import {
   type Deed,
   type DishId,
   type GameMap,
+  type MachineId,
   type OvenProduct,
   type PlayerCommand,
   type PlayerDoc,
@@ -59,8 +62,6 @@ type NothingToSee = (typeof FARM_COMMAND)[
   | 'skipTour'
   | 'mover'
   | 'readBuild'
-  | 'construirMaquina'
-  | 'pegarMaquina'
   | 'bica'
   | 'colocar'
   | 'guardar'
@@ -139,6 +140,10 @@ export function deedOf(command: PlayerCommand, scene: DeedScene): Told | undefin
       const taken = dishes.find(({ startedAt }) => startedAt === command.startedAt) ?? dishes[0]
       return pieceDeed(THING_DEED.takeBatch, pieceNamed(map, FARM_PIECE.forno), taken?.product)
     }
+    case FARM_COMMAND.construirMaquina:
+      return pieceDeed(THING_DEED.craftMachine, pieceNamed(map, WORKBENCH_FRAME), firstMaterialOf(command.machine))
+    case FARM_COMMAND.pegarMaquina:
+      return pieceDeed(THING_DEED.takeMachine, pieceNamed(map, WORKBENCH_FRAME), doc.bench?.machine)
     case FARM_COMMAND.comerFornada:
       return () => mealDeed(scene.standsAt, command.product)
     case FARM_COMMAND.alimentar:
@@ -165,6 +170,9 @@ export function beginningOf(command: PlayerCommand, scene: DeedScene): Deed | un
 
 /** What is seen going into the oven: the first thing of the recipe. */
 const firstInto = (product: OvenProduct) => recipeFor(product)?.ingredients[0]?.itemId
+
+/** What is seen laid on the workbench: the first material of the machine. */
+const firstMaterialOf = (machine: MachineId) => Object.keys(MACHINES[machine].materials)[0]
 
 const isSome = (cells: AreaCell[] | undefined): cells is [AreaCell, ...AreaCell[]] => !!cells?.length
 const cellOf = ({ u, v }: AreaCell): AreaCell => ({ u, v })

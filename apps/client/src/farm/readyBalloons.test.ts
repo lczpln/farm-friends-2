@@ -1,7 +1,9 @@
+import { MAP_ID, WORKBENCH_FRAME } from '@ff2/shared'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { Monjolo } from './Monjolo'
 import { Nursery } from './Nursery'
 import { Oven } from './Oven'
+import { Workbench } from './Workbench'
 
 const { balloon } = vi.hoisted(() => {
   const balloon = {
@@ -27,6 +29,7 @@ const bar = vi.hoisted(() => {
 })
 vi.mock('phaser', () => ({ default: {} }))
 vi.mock('../ui/RecipeBook', () => ({}))
+vi.mock('../ui/MachineCard', () => ({}))
 vi.mock('../world/ItemBalloon', () => ({
   ItemBalloon: vi.fn(function () {
     return balloon
@@ -66,6 +69,18 @@ const PLACES = {
         >),
       ),
   },
+  workbench: {
+    frame: WORKBENCH_FRAME,
+    doc: {
+      bench: { ...TIMES, machine: 'moedor' },
+      layout: { placed: [{ map: MAP_ID.farm, frame: WORKBENCH_FRAME }] },
+      builds: [],
+    },
+    make: ({ scene, session, ui, image }: Parts) =>
+      new Workbench(
+        ...([scene, session, ui, {}, image, PIECE_ID, () => TIMES] as never as ConstructorParameters<typeof Workbench>),
+      ),
+  },
   oven: {
     frame: 'forno_consertado',
     doc: { cooking: { oven: { level: 1, dishes: DISHES }, stove: { level: 1, dishes: [] } } },
@@ -86,7 +101,7 @@ const PLACES = {
 function seenBy(who: 'owner' | 'visitor', { frame, doc, make }: (typeof PLACES)[keyof typeof PLACES]) {
   let now = 0
   const canWork = who === 'owner'
-  const picture: Record<string, unknown> = { active: true, name: frame, frame: { name: '' }, x: 0, y: 0, depth: 0 }
+  const picture: Record<string, unknown> = { active: true, name: frame, frame: { name: frame }, x: 0, y: 0, depth: 0 }
   for (const method of ['setFrame', 'setFlipX', 'setDepth', 'setPosition', 'setVisible'])
     picture[method] = () => picture
   const scene = {
