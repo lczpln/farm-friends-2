@@ -7,8 +7,10 @@ import type { SoilWeather } from '../farming/soilWater'
 import { MILK_ITEM_OF } from '../items/barn'
 import { cropById } from '../items/catalogue'
 import { COOP_ITEM_ID } from '../items/coop'
+import { treeForFrame } from '../items/treeSapling'
 import { cloneDoc, type EpochMs, type FarmTile, type PlayerDoc } from '../player/PlayerDoc'
 import { farmGrowth } from '../seasons/farmGrowth'
+import { ripeFruitTree } from '../wilds/wilds'
 
 /** When a player who is away is told that something is ready (Lucas 2026-12-27: it is there to stop thefts). */
 export const HARVEST_ALERT = {
@@ -24,7 +26,7 @@ export const HARVEST_ALERT = {
 
 /** One thing a friend could take from the farm, ready or on its way. */
 export interface AwayHarvest {
-  /** The same as long as it is the same crop, or the same nest or stall holds something. */
+  /** The same as long as it is the same crop, the same fruit on a tree, or the same nest or stall holds something. */
   id: string
   itemId: string
   isReadyAt(at: EpochMs): boolean
@@ -46,6 +48,7 @@ export function awayHarvests(
   return [
     ...cropsOf('horta', copy.tiles, farmGrowth(copy)),
     ...cropsOf('estufa', copy.estufa ?? {}, NORMAL_GROWTH),
+    ...fruitOf(copy),
     ...copy.coop.hens.flatMap(({ id, nest }) => (nest === null ? [] : waiting(`ninho ${id}`, COOP_ITEM_ID.ovo))),
     ...copy.barn.animals.flatMap(({ id, kind, milk }) =>
       milk === null ? [] : waiting(`baia ${id}`, MILK_ITEM_OF[kind]),
@@ -60,6 +63,15 @@ function cropsOf(place: string, tiles: Record<string, FarmTile>, growth: GrowthS
     if (!crop || !sheet) return []
     const isReadyAt = (at: EpochMs) => isRipe(grownMsAt(crop, tile, sheet, at, growth), sheet)
     return [{ id: `${place} ${key} ${crop.plantedAt}`, itemId: sheet.id, isReadyAt }]
+  })
+}
+
+function fruitOf(doc: PlayerDoc): AwayHarvest[] {
+  return Object.entries(doc.wilds).flatMap(([key, { stage, regrowAt }]) => {
+    const tree = stage ? treeForFrame(stage) : undefined
+    if (!tree) return []
+    const isReadyAt = (at: EpochMs) => ripeFruitTree(doc, Number(key), at) !== undefined
+    return [{ id: `pomar ${key} ${regrowAt}`, itemId: tree.fruit, isReadyAt }]
   })
 }
 

@@ -31,6 +31,7 @@ import type { FarmPlots } from '../FarmPlots'
 import type { FarmSession } from '../FarmSession'
 import type { FarmSites } from '../FarmSites'
 import type { FarmThefts } from '../FarmThefts'
+import type { FarmWilds } from '../FarmWilds'
 import type { FarmWorkFlow } from '../FarmWorkFlow'
 import type { GardenGate } from '../GardenGate'
 import type { LuckErrands } from '../LuckErrands'
@@ -90,6 +91,8 @@ export interface FarmTouchParts {
   repairs: () => RepairPieces | undefined
   /** Thefts between friends (#191): the bars, the owner's catch. */
   thefts: () => FarmThefts | undefined
+  /** What grows on the grass, as it stands on screen. */
+  wilds: FarmWilds
   /** What a visitor was told to take; none on one's own farm. */
   theftErrands: TheftErrands | undefined
   /** The good luck powder a visitor throws; none on one's own farm. */

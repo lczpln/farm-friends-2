@@ -3,6 +3,7 @@ import Phaser from 'phaser'
 import {
   FARM_MSG,
   INTERIOR_MAP,
+  MAP_ID,
   type StealRequest,
   itemName,
   THEFT,
@@ -73,6 +74,12 @@ export interface FarmTheftsParts {
   /** This screen is the owner's: they may catch thieves. */
   owner: boolean
   crops: CropLayer
+  /** The fruit tree that stands in a cell of the yard. */
+  treeIn: (u: number, v: number) => Phaser.GameObjects.Image | undefined
+  /** A few leaves come loose from its crown. */
+  shakeLeavesLoose: (tree: Phaser.GameObjects.Image) => void
+  /** Draws what grows on the grass as the room has it now. */
+  refreshWilds: () => void
   audio: GameAudio
   toast: Toast
   feedback: GameFeedback
@@ -270,8 +277,14 @@ export class FarmThefts {
     audio.play(SOUND.theftDone)
     const layer = estufaOf(this.parts.scene) ?? crops
     if (!animalArea(notice.area)) layer.popAt(notice.u, notice.v)
+    const tree = this.treeOf(notice)
+    if (tree) {
+      this.parts.shakeLeavesLoose(tree)
+      // The room's next word has the tree without its fruit: shown at once, not at the farm's next look round.
+      this.parts.room.onStateChange.once(() => tree.active && this.parts.refreshWilds())
+    }
     if (!itemId) return
-    const plot = this.sourcePoint(notice)
+    const plot = tree ? crownOf(tree) : this.sourcePoint(notice)
     if (mine) {
       const from = toScreen(plot)
       feedback.emit('collected', { iconId: itemId, qty: notice.qty, screenX: from.x, screenY: from.y })
@@ -365,6 +378,10 @@ export class FarmThefts {
     }
   }
 
+  private treeOf({ area, u, v }: TheftNotice): Phaser.GameObjects.Image | undefined {
+    return area === MAP_ID.farm ? this.parts.treeIn(u, v) : undefined
+  }
+
   private sourcePoint({ area, u, v }: TheftNotice): { x: number; y: number } {
     const offset = animalArea(area) ? 0 : 0.5
     return tileToWorld(u + offset, v + offset, vec2())
@@ -402,5 +419,11 @@ export class FarmThefts {
     this.stopLoop = undefined
   }
 }
+
+/** Where the fruit hangs on a tree (world px). */
+const crownOf = (tree: Phaser.GameObjects.Image): ScreenPoint => ({
+  x: tree.x,
+  y: tree.y - tree.displayHeight * THEFT_FEEL.fruitHangsAt,
+})
 
 const comeBack = (waitMs = 0): string => THEFT_TEXT.comeBack(waitWords(waitMs))

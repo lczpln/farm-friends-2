@@ -76,6 +76,8 @@ export const THEFT_FEEL = {
   /** Taken, on everyone else's screen: the crop flies to the thief's head and shrinks away. */
   toThiefMs: 420,
   thiefHeadAbove: atDensity(28),
+  /** The fruit taken off a tree leaves from this share of the tree's height. */
+  fruitHangsAt: 0.5,
 } as const
 
 /** Breaking a theft off: a step this long, straight back or turned this far to where there is room for it. */

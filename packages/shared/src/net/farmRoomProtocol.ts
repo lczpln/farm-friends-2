@@ -82,7 +82,7 @@ export const FARM_MSG = {
   sky: 'sky',
   /** server -> owner: what the farm's weather instruments read (`GaugesMessage`, #306), on joining and every new hour. */
   gauges: 'gauges',
-  /** client -> server: a visiting friend starts taking from a ripe plot (`StealRequest`, #191). */
+  /** client -> server: a visiting friend starts taking a ripe harvest (`StealRequest`, #191). */
   steal: 'steal',
   /** client -> server: a visiting friend throws good luck powder on a plant (`LuckRequest`, #359). */
   throwLuck: 'throw-luck',
@@ -133,7 +133,8 @@ export interface LuckRefused {
   refusal: string
 }
 
-export type StealRequest = { u: number; v: number } | { nest: number } | { stall: number }
+/** A plot, a nest, a stall or a planted fruit tree (its `wilds` key). */
+export type StealRequest = { u: number; v: number } | { nest: number } | { stall: number } | { tree: number }
 
 export interface CatchThiefRequest {
   /** The thief's seat (their key in the room's `farmers`). */
@@ -151,7 +152,7 @@ export interface TheftNotice {
   /** The thief's seat and character name. */
   sessionId: string
   name: string
-  /** Plot cell or exact nest or stall centre. */
+  /** Plot cell, the cell a fruit tree stands in, or exact nest or stall centre. */
   u: number
   v: number
   /** `done`: what was taken and its stars. */

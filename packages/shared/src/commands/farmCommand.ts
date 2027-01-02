@@ -289,12 +289,13 @@ export interface TickCommand {
   soil?: SoilWeather
 }
 
-/** A friend harvested the owner's ripe plot (#191); `away`: the owner was not on the farm (Danilo's note). */
+/** A friend took the owner's ripe harvest (#191); `away`: the owner was not on the farm (Danilo's note). */
 export interface RobbedCommand {
   type: typeof FARM_COMMAND.robbed
-  /** Authoritative occupant of a selected nest or stall. Both absent for a plot. */
+  /** Authoritative occupant of a selected nest or stall, or the `wilds` key of a fruit tree. All absent for a plot. */
   hen?: number
   animal?: number
+  tree?: number
   u: number
   v: number
   /** The thief's character name. */

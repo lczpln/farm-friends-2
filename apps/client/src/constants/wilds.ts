@@ -477,9 +477,7 @@ export const WILD_TEXT = {
   pickFruitFirst: 'Cate a fruta antes',
   treeNeedsRoom: 'Precisa de espaço em volta',
   treeClosesWay: 'Aqui fecharia a passagem',
-  /** A visitor tapped a locked clearing bubble on a friend's farm (#405): said once per visit, with the rod. */
-  lockedOnVisit: 'Só pescar visitando',
-  /** The first other locked bubble tapped on a friend's farm (#439); one line per visit with the one above. */
+  /** The first locked bubble tapped on a friend's farm, whatever it is of (#405, #439): said once per visit. */
   ownerOnly: 'Só o dono mexe aqui',
 } as const
 

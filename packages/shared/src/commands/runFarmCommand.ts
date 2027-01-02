@@ -54,7 +54,7 @@ import { cutWild, type CutResult } from '../wilds/wilds'
 import { plantTree } from '../wilds/treePlanting'
 import { advanceTour, skipTour } from '../tour/firstDayTour'
 import { blessPlot, readLuckNote } from '../social/luck'
-import { readTheftNote, robMilk, robNest, robPlot, type StolenUnit } from '../social/theft'
+import { readTheftNote, robMilk, robNest, robPlot, robTree, type StolenUnit } from '../social/theft'
 import { finishWorks } from '../builds/finishWorks'
 import { FARM_COMMAND, type FarmCommand } from './farmCommand'
 
@@ -220,12 +220,15 @@ function runRules(ctx: FarmContext, command: FarmCommand): CommandOutcome {
       skipTour(ctx.doc)
       return ALLOWED
     case FARM_COMMAND.robbed: {
+      const { u, v, hen, animal, tree, thief, away, sky } = command
       const result =
-        command.animal !== undefined
-          ? robMilk(ctx, command.animal, command.thief, command.away, command.sky)
-          : command.hen === undefined
-            ? robPlot(ctx, command.u, command.v, command.thief, command.away, command.sky)
-            : robNest(ctx, command.hen, command.thief, command.away, command.sky)
+        animal !== undefined
+          ? robMilk(ctx, animal, thief, away, sky)
+          : hen !== undefined
+            ? robNest(ctx, hen, thief, away, sky)
+            : tree !== undefined
+              ? robTree(ctx, tree, thief, away, sky)
+              : robPlot(ctx, u, v, thief, away, sky)
       return typeof result === 'string' ? { refusal: result } : { refusal: null, stolen: result }
     }
     case FARM_COMMAND.blessed:
