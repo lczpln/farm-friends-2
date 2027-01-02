@@ -48,11 +48,16 @@ function millWith(inventory: ItemStack[], readyAt?: number) {
   }
 }
 
-it('starts at once with enough corn of one kind only, and asks which with more', () => {
-  const one = millWith([corn(0, 1), corn(2, 5)])
-  one.use()
-  expect(one.run).toHaveBeenCalledWith({ type: 'moerMilho', quality: 2 })
-  expect(one.showArc).not.toHaveBeenCalled()
+it('starts at once with plain corn only, and asks before it takes corn with stars', () => {
+  const plain = millWith([corn(0, 5), corn(2, 1)])
+  plain.use()
+  expect(plain.run).toHaveBeenCalledWith({ type: 'moerMilho', quality: 0 })
+  expect(plain.showArc).not.toHaveBeenCalled()
+
+  const starred = millWith([corn(0, 1), corn(2, 5)])
+  starred.use()
+  expect(starred.run).not.toHaveBeenCalled()
+  expect(starred.showArc.mock.calls[0]![1]).toMatchObject([{ cornQuality: 2 }])
 
   const two = millWith([corn(0, 2), corn(2, 5)])
   two.use()

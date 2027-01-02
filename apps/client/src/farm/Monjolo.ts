@@ -113,7 +113,10 @@ export class Monjolo {
     else this.pickCorn(target, bubbles)
   }
 
-  /** Asks which corn goes in; with enough of one kind only there is nothing to pick, and it starts at once. */
+  /**
+   * Asks which corn goes in. Plain corn with no other to pick starts at once; corn with stars is always asked about, as
+   * it may be kept to sell or for an order.
+   */
   private pickCorn(target: Interactable, bubbles: ActionBubbles) {
     const { inventory } = this.session.store.doc
     const options: (BubbleOption & { cornQuality: number })[] = []
@@ -128,11 +131,10 @@ export class Monjolo {
           caption: tier ? { text: '', stars: tier } : { text: 'Comum' },
         })
     }
-    const [first, ...others] = options
-    if (!first) return this.sayCornMissing()
+    if (!options.length) return this.sayCornMissing()
     this.ui.toast.show(`${MONJOLO.units} milhos viram 1 fubá em ${MONJOLO.hours} h`, MONJOLO.product)
-    if (others.length) bubbles.showArc(target, options)
-    else this.grind(first.cornQuality)
+    if (options.every(({ cornQuality }) => cornQuality === 0)) this.grind(0)
+    else bubbles.showArc(target, options)
   }
 
   private grind(quality: number) {
