@@ -366,10 +366,15 @@ export class WorldLighting {
     this.last.colour = NaN
   }
 
+  /** The minute of the day shown at `now`, known before the first light is drawn. */
+  minuteAt(now: number): number {
+    return this.fixed.minute ?? brazilMinuteOfDay(now)
+  }
+
   /** Once a frame, after the camera moved: the hour's light at `now` (server time), redrawn only if it changed. */
   update(now: number): void {
     this.fitZoom()
-    const minute = this.fixed.minute ?? brazilMinuteOfDay(now)
+    const minute = this.minuteAt(now)
     const moon = this.fixed.moon ?? moonAt(now)
     // At night the clouds hide the moon, so they darken it as they grey the day.
     const cover = inSteps((this.cloudDim / CLOUD_LIGHT.storm) ** MOON_COVER_CURVE)

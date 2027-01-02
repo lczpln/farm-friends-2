@@ -67,7 +67,8 @@ export class RoomOnShow {
   }
 
   update(): void {
-    this.room?.update(this.parts.lighting.hour.minute)
+    const { lighting, session } = this.parts
+    this.room?.update(lighting.minuteAt(session.store.now()))
     this.house.bed?.update()
   }
 }

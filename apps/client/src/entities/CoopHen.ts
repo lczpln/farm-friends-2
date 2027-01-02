@@ -17,6 +17,8 @@ export class CoopHen {
   private wait = Math.random() * 1500
   private cluck = delay(HEN_CLUCK_EVERY_MS)
   private headingHome = false
+  /** Whether it has been seen since the room opened: until then there is no walk to show. */
+  private isSettled = false
   private facing = 'down'
   constructor(
     scene: Phaser.Scene,
@@ -48,7 +50,17 @@ export class CoopHen {
     this.headingHome = false
     this.destination = { x: this.feeder.x, y: this.feeder.y + 0.62 }
   }
+  private sleep() {
+    this.at = { ...this.nest }
+    this.destination = undefined
+    this.headingHome = true
+    this.activity = 'dormir'
+    this.facing = 'down'
+  }
   update(ms: number, day: boolean) {
+    // Whoever comes in by night finds it asleep already; only who is there at dusk sees it go to bed.
+    if (!this.isSettled && !day) this.sleep()
+    this.isSettled = true
     const hungry = this.activity === 'comer' || this.activity === 'correr'
     if (!day && !this.headingHome && !hungry) {
       this.headingHome = true
@@ -78,8 +90,7 @@ export class CoopHen {
           this.wait = 1500
           this.sound('bicar')
         } else if (this.headingHome) {
-          this.activity = 'dormir'
-          this.facing = 'down'
+          this.sleep()
         } else {
           this.activity = 'ciscar'
           this.wait = delay(HEN_PECK_MS)
