@@ -2,13 +2,7 @@ import { CollisionGrid, ORCHARD, tileToWorld, vec2 } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { describe, expect, it, vi } from 'vitest'
 import { DEPTH } from '../constants/depth'
-import {
-  ACTION,
-  WORK_DURATION_MS,
-  WORK_IMPACT_MS,
-  WORK_MARK_DONE,
-  WORK_MARK_DONE_POOL,
-} from '../constants/interaction'
+import { ACTION, WORK_DURATION_MS, WORK_IMPACT_MS, WORK_MARK_DONE, WORK_MARK_DONE_POOL } from '../constants/interaction'
 import type { Player } from '../entities/Player'
 import { WorkQueue, type WorkJob } from './WorkQueue'
 
