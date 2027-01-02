@@ -40,6 +40,7 @@
 
 /* Equal columns, so no answer is left alone in a row. */
 .wk-objetivos,
+.wk-fazendas,
 .wk-tempos {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -50,6 +51,7 @@
 }
 
 .wk-objetivos .wk-botao:last-child,
+.wk-fazendas .wk-botao:first-child,
 .wk-tempos .wk-botao:first-child {
   grid-column: 1 / -1;
 }

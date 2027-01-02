@@ -56,7 +56,7 @@ import { farmRows } from './model/farms'
 import { materialRows } from './model/wilds'
 import { animalProducts } from './model/animals'
 import { cropCards, sortCrops } from './model/crops'
-import { bestSeeds } from './model/seedPicker'
+import { bestSeeds, inClimate } from './model/seedPicker'
 import { pricesByStars } from './model/stars'
 import { levelRows } from './model/levels'
 import { timeline, unlocksAt } from './model/timeline'
@@ -144,6 +144,19 @@ describe('seed calculator', () => {
     for (const level of levels)
       expect([CROP_ROLE.steady, CROP_ROLE.fast]).toContain(bestSeeds(cards, { level, goal: 'balance' })[0]!.role)
     expect(bestSeeds(cards, { level: LAST_LEVEL, goal: 'reis', backInMs: 1 })).toEqual([])
+  })
+
+  it('counts the farm and the month: off season a seed takes longer, loses its third star and may not be ripe in time', () => {
+    const garlicOf = (month: number) => inClimate(cards, 'rio', month).find((card) => card.id === 'alho')!
+    const ideal = cards.find((card) => card.id === 'alho')!
+    const january = garlicOf(1)
+    expect(january).toMatchObject({ growMs: ideal.growMs * 2, growsSlower: true, maxStars: 2 })
+    expect(january.profits).toEqual(ideal.profits.slice(0, 3))
+    expect(january.profitsPerHour).toEqual(ideal.profitsPerHour.slice(0, 3).map((profit) => profit / 2))
+    expect(garlicOf(7)).toMatchObject({ growMs: ideal.growMs, growsSlower: false, maxStars: undefined })
+    const wish = { level: 30, goal: 'reis', backInMs: ideal.growMs } as const
+    expect(bestSeeds(cards, wish)[0]!.id).toBe('alho')
+    expect(bestSeeds(inClimate(cards, 'rio', 1), wish)[0]!.id).not.toBe('alho')
   })
 })
 

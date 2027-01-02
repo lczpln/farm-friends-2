@@ -196,6 +196,8 @@ export const SEED_PICKER_TEXT = {
   more: 'Um nível a mais',
   goal: 'O que você quer?',
   goals: { balance: 'Um pouco de cada' },
+  farm: 'Como é a sua fazenda?',
+  anyFarm: 'Não sei',
   back: 'Quando você volta para colher?',
   anyTime: 'Tanto faz',
   best: 'Plante',
@@ -208,7 +210,14 @@ export const SEED_PICKER_TEXT = {
   },
   ofLevel: ' no seu nível.',
   readyIn: (time: string): string => ` entre as que ficam prontas em até ${time}.`,
-  note: 'O lucro já desconta o preço da semente e vai da colheita sem estrelas até a de três estrelas. O tempo é o da planta regada e no clima ideal.',
+  /** What the climate does to the seed, under how it was chosen. */
+  climate: {
+    ideal: 'O tempo é o do clima ideal para ela.',
+    good: (month: string): string => `O clima de ${month} na sua fazenda é bom para ela.`,
+    slower: (month: string, maxStars?: number): string =>
+      `Em ${month}, ela cresce mais devagar na sua fazenda${maxStars ? ` e chega no máximo a ${maxStars} estrelas` : ''}.`,
+  },
+  note: 'O lucro já desconta o preço da semente e vai da colheita sem estrelas até a com mais estrelas. O tempo é o da planta sempre regada, no clima normal do mês. Uma semana mais quente, fria ou chuvosa pode mudar essa conta.',
 } as const
 
 export const NUMBERS_TITLE = 'Para quem gosta de números'

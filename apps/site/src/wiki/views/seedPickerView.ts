@@ -1,12 +1,13 @@
 /** The seed calculator in "Culturas": the player's Nível and goal in, the best seed to plant out. */
-import { CROP_ROLE, CROP_ROLE_LOOK, MINUTE_MS } from '@ff2/shared'
+import { BIOMES, BIOME_TEXT, CROP_ROLE, CROP_ROLE_LOOK, MINUTE_MS, brazilMonth, type Biome } from '@ff2/shared'
 import { placeIcons } from '../../icons'
 import { SEED_PICKER } from '../constants'
+import { monthOf } from '../calendarWords'
 import { coinify, durationLabel, el, icon } from '../dom'
 import { duration, number, reis, reisRange } from '../format'
 import { itemId } from '../itemLinks'
 import type { CropCard } from '../model/crops'
-import { bestSeeds, type SeedGoal, type SeedWish } from '../model/seedPicker'
+import { bestSeeds, inClimate, type CropInClimate, type SeedGoal, type SeedWish } from '../model/seedPicker'
 import { CROP_STAT, SEED_PICKER_TEXT as TEXT } from '../texts'
 import { roleTag, stat } from './cropParts'
 import { heading3, note, paper } from './section'
@@ -16,6 +17,10 @@ const GOALS: readonly { value: SeedGoal; label: string }[] = [
   { value: 'reis', label: CROP_ROLE_LOOK[CROP_ROLE.reis].name },
   { value: 'xp', label: CROP_ROLE_LOOK[CROP_ROLE.xp].name },
   { value: 'balance', label: TEXT.goals.balance },
+]
+const FARMS: readonly { value: Biome | undefined; label: string }[] = [
+  { value: undefined, label: TEXT.anyFarm },
+  ...BIOMES.map((biome) => ({ value: biome, label: BIOME_TEXT[biome].name })),
 ]
 const TIMES: readonly { value: number | undefined; label: string }[] = [
   { value: undefined, label: TEXT.anyTime },
@@ -104,7 +109,14 @@ function figures(crop: CropCard, goal: SeedGoal): { small?: HTMLElement; wide: H
 const whyText = ({ goal, backInMs }: SeedWish): string =>
   TEXT.why[goal] + (backInMs === undefined ? TEXT.ofLevel : TEXT.readyIn(duration(backInMs)))
 
-function bestCard(crop: CropCard, wish: SeedWish): HTMLElement {
+/** What the month does to this crop on the player's kind of farm; the ideal climate while the kind is not told. */
+function climateText(crop: CropCard | CropInClimate, month: number): string {
+  if (!('growsSlower' in crop)) return TEXT.climate.ideal
+  const name = monthOf(month)
+  return crop.growsSlower ? TEXT.climate.slower(name, crop.maxStars) : TEXT.climate.good(name)
+}
+
+function bestCard(crop: CropCard, wish: SeedWish, month: number): HTMLElement {
   const { small, wide } = figures(crop, wish.goal)
   return el(
     'div',
@@ -117,6 +129,7 @@ function bestCard(crop: CropCard, wish: SeedWish): HTMLElement {
       medal(crop.level, CROP_STAT.level),
     ),
     el('p', {}, whyText(wish)),
+    el('p', {}, climateText(crop, month)),
     el(
       'div',
       { class: 'wk-stats' },
@@ -144,10 +157,10 @@ const runnerUp = (crop: CropCard): HTMLElement =>
   )
 
 /** There is always a seed: the radish is open to everyone and ripe before the shortest of the times. */
-function answer(seeds: readonly CropCard[], wish: SeedWish): HTMLElement[] {
+function answer(seeds: readonly CropCard[], wish: SeedWish, month: number): HTMLElement[] {
   const next = seeds.slice(1, 1 + SEED_PICKER.runnersUp)
   return [
-    bestCard(seeds[0]!, wish),
+    bestCard(seeds[0]!, wish, month),
     el('div', { class: 'wk-outras' }, el('b', {}, TEXT.next), el('ul', {}, ...next.map(runnerUp))),
   ]
 }
@@ -155,9 +168,11 @@ function answer(seeds: readonly CropCard[], wish: SeedWish): HTMLElement[] {
 export function seedPicker(cards: readonly CropCard[]): HTMLElement {
   const wish: SeedWish = { level: SEED_PICKER.levels.first, goal: GOALS[0]!.value }
   const result = el('div', { class: 'wk-resposta', 'aria-live': 'polite' })
+  const month = brazilMonth(Date.now())
+  let crops = cards
   const update = (change: Partial<SeedWish>): void => {
     Object.assign(wish, change)
-    result.replaceChildren(...answer(bestSeeds(cards, wish), wish))
+    result.replaceChildren(...answer(bestSeeds(crops, wish), wish, month))
     coinify(result)
     void placeIcons(result)
   }
@@ -173,6 +188,10 @@ export function seedPicker(cards: readonly CropCard[]): HTMLElement {
         {},
         levelField(wish.level, (level) => update({ level })),
         choice(TEXT.goal, 'wk-objetivos', GOALS, (goal) => update({ goal })),
+        choice(TEXT.farm, 'wk-fazendas', FARMS, (biome) => {
+          crops = biome ? inClimate(cards, biome, month) : cards
+          update({})
+        }),
         choice(TEXT.back, 'wk-tempos', TIMES, (backInMs) => update({ backInMs })),
       ),
       result,

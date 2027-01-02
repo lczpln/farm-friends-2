@@ -1,7 +1,8 @@
 import type { DayOfYear, YearSpan } from '@ff2/shared'
 import { LEAP_YEAR } from './constants'
 
-const monthOf = (month: number): string =>
+/** "fevereiro" for 2. */
+export const monthOf = (month: number): string =>
   new Date(Date.UTC(LEAP_YEAR, month - 1)).toLocaleDateString('pt-BR', { month: 'long', timeZone: 'UTC' })
 const lastDayOf = (month: number): number => new Date(Date.UTC(LEAP_YEAR, month, 0)).getUTCDate()
 const dayOf = ({ month, day }: DayOfYear): string => `${day === 1 ? '1º' : day} de ${monthOf(month)}`
