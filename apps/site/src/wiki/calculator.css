@@ -40,7 +40,6 @@
 
 /* Equal columns, so no answer is left alone in a row. */
 .wk-objetivos,
-.wk-fazendas,
 .wk-tempos {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -51,9 +50,33 @@
 }
 
 .wk-objetivos .wk-botao:last-child,
-.wk-fazendas .wk-botao:first-child,
 .wk-tempos .wk-botao:first-child {
   grid-column: 1 / -1;
+}
+
+/* Three in the first row and two in the second. */
+.wk-fazendas {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.wk-fazendas .wk-botao {
+  grid-column: span 2;
+}
+
+.wk-fazendas .wk-botao:nth-child(n + 4) {
+  grid-column: span 3;
+}
+
+/* The question beside its field, so the answer starts higher on phones. */
+.wk-pergunta-nivel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.wk-pergunta-nivel > label {
+  margin-bottom: 0;
 }
 
 .wk-nivel .wk-botao:disabled {
@@ -178,6 +201,7 @@
   --icone-k: 0.5;
 }
 
+.wk-fazendas .wk-botao,
 .wk-tempos .wk-botao {
   padding-inline: 2px;
   white-space: nowrap;

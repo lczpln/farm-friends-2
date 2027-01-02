@@ -89,7 +89,7 @@ function levelField(level: number, pick: (level: number) => void): HTMLElement {
   input.addEventListener('change', () => (input.value = String(current)))
   return el(
     'div',
-    { class: 'wk-pergunta' },
+    { class: 'wk-pergunta wk-pergunta-nivel' },
     el('label', { for: input.id }, TEXT.level),
     el('div', { class: 'wk-opcoes wk-nivel' }, less, input, more),
   )
@@ -106,14 +106,13 @@ function figures(crop: CropCard, goal: SeedGoal): { small?: HTMLElement; wide: H
   return { wide: goal === 'xp' ? [xp, profit] : [profit, xp] }
 }
 
-const whyText = ({ goal, backInMs }: SeedWish): string =>
-  TEXT.why[goal] + (backInMs === undefined ? TEXT.ofLevel : TEXT.readyIn(duration(backInMs)))
-
-/** What the month does to this crop on the player's kind of farm; the ideal climate while the kind is not told. */
-function climateText(crop: CropCard | CropInClimate, month: number): string {
-  if (!('growsSlower' in crop)) return TEXT.climate.ideal
-  const name = monthOf(month)
-  return crop.growsSlower ? TEXT.climate.slower(name, crop.maxStars) : TEXT.climate.good(name)
+/** Why this seed, in the month's climate once the kind of farm is told, and what that climate costs it. */
+function whyText(crop: CropCard | CropInClimate, { goal, backInMs }: SeedWish, month: number): string {
+  const isInClimate = 'growsSlower' in crop
+  const inTime = backInMs === undefined ? '' : TEXT.readyIn(duration(backInMs))
+  const where = isInClimate ? TEXT.inMonth(monthOf(month)) : inTime ? '' : TEXT.ofLevel
+  const cost = isInClimate && crop.growsSlower ? TEXT.slower(crop.maxStars) : ''
+  return `${TEXT.why[goal]}${inTime}${where}.${cost}`
 }
 
 function bestCard(crop: CropCard, wish: SeedWish, month: number): HTMLElement {
@@ -128,8 +127,7 @@ function bestCard(crop: CropCard, wish: SeedWish, month: number): HTMLElement {
       el('div', {}, el('small', {}, TEXT.best), el('b', {}, nameLink(crop)), roleTag(crop.role)),
       medal(crop.level, CROP_STAT.level),
     ),
-    el('p', {}, whyText(wish)),
-    el('p', {}, climateText(crop, month)),
+    el('p', {}, whyText(crop, wish, month)),
     el(
       'div',
       { class: 'wk-stats' },
@@ -187,11 +185,11 @@ export function seedPicker(cards: readonly CropCard[]): HTMLElement {
         'div',
         {},
         levelField(wish.level, (level) => update({ level })),
-        choice(TEXT.goal, 'wk-objetivos', GOALS, (goal) => update({ goal })),
         choice(TEXT.farm, 'wk-fazendas', FARMS, (biome) => {
           crops = biome ? inClimate(cards, biome, month) : cards
           update({})
         }),
+        choice(TEXT.goal, 'wk-objetivos', GOALS, (goal) => update({ goal })),
         choice(TEXT.back, 'wk-tempos', TIMES, (backInMs) => update({ backInMs })),
       ),
       result,

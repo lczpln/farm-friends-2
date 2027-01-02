@@ -139,7 +139,7 @@ test('the wiki links to the full XP table, navigates subjects and searches acros
   await page.getByRole('button', { name: '1 h', exact: true }).click()
   await expect(bestSeed).toHaveText('Gergelim')
   await expect(bestSeed).toHaveAttribute('href', '#item-gergelim')
-  const climate = page.locator('.wk-melhor').getByText('na sua fazenda')
+  const climate = page.locator('.wk-melhor').getByText('da sua fazenda')
   await expect(climate).toBeHidden()
   await page.getByRole('button', { name: 'Serra', exact: true }).click()
   await expect(climate).toBeVisible()

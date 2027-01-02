@@ -208,16 +208,13 @@ export const SEED_PICKER_TEXT = {
     xp: 'É a que dá mais XP por colheita',
     balance: 'É a Equilibrada que mais rende por colheita',
   },
-  ofLevel: ' no seu nível.',
-  readyIn: (time: string): string => ` entre as que ficam prontas em até ${time}.`,
-  /** What the climate does to the seed, under how it was chosen. */
-  climate: {
-    ideal: 'O tempo é o do clima ideal para ela.',
-    good: (month: string): string => `O clima de ${month} na sua fazenda é bom para ela.`,
-    slower: (month: string, maxStars?: number): string =>
-      `Em ${month}, ela cresce mais devagar na sua fazenda${maxStars ? ` e chega no máximo a ${maxStars} estrelas` : ''}.`,
-  },
-  note: 'O lucro já desconta o preço da semente e vai da colheita sem estrelas até a melhor que dá para conseguir. O tempo é o da planta sempre regada, no clima normal do mês. Uma semana mais quente, fria ou chuvosa pode mudar essa conta.',
+  ofLevel: ' no seu nível',
+  inMonth: (month: string): string => ` no clima de ${month} da sua fazenda`,
+  readyIn: (time: string): string => ` entre as que ficam prontas em até ${time}`,
+  /** Added when even the best seed is off season. */
+  slower: (maxStars?: number): string =>
+    ` Mesmo assim, ela cresce mais devagar nessa época${maxStars ? ` e chega no máximo a ${maxStars} estrelas` : ''}.`,
+  note: 'O lucro já desconta o preço da semente e vai da colheita sem estrelas até a melhor que dá para conseguir. O tempo é o da planta sempre regada, no clima normal do mês na sua fazenda, ou no clima ideal se você não souber o tipo dela. Uma semana mais quente, fria ou chuvosa pode mudar essa conta.',
 } as const
 
 export const NUMBERS_TITLE = 'Para quem gosta de números'
