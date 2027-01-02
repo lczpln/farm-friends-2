@@ -1,4 +1,13 @@
-import { TRAIL_MSG, tileToWorld, vec2, type SkyReading, type TrailSkiesMessage, type TrailStretch } from '@ff2/shared'
+import {
+  FARM_MSG,
+  TRAIL_MSG,
+  tileToWorld,
+  vec2,
+  type SkyReading,
+  type TrailSkiesMessage,
+  type TrailStretch,
+  type WeatherGauges,
+} from '@ff2/shared'
 import { describe, expect, it } from 'vitest'
 import { TRAIL_SKY } from '../constants/trail'
 import type { ListenableRoom } from '../net/onRoomMessage'
@@ -28,14 +37,14 @@ const STRETCHES: TrailStretch[] = [
 
 /** The skies of a trail's room, and the word the server gives on them. */
 function trailSkies(debugSky?: string) {
-  let hear: (message: TrailSkiesMessage) => void = () => undefined
-  const room = {
-    onMessage: (type: string, heard: typeof hear) => {
-      if (type === TRAIL_MSG.skies) hear = heard
-    },
-  }
+  const hear = new Map<string, (message: unknown) => void>()
+  const room = { onMessage: (type: string, heard: (message: unknown) => void) => hear.set(type, heard) }
   const skies = new TrailSkies(room as unknown as ListenableRoom, debugSky)
-  return { skies, tell: (told: TrailSkiesMessage['skies']) => hear({ hour: 1, skies: told }) }
+  return {
+    skies,
+    tell: (told: TrailSkiesMessage['skies']) => hear.get(TRAIL_MSG.skies)?.({ hour: 1, skies: told }),
+    tellGauges: (gauges: WeatherGauges) => hear.get(FARM_MSG.gauges)?.({ gauges }),
+  }
 }
 
 describe('TrailSky', () => {
@@ -59,6 +68,13 @@ describe('TrailSky', () => {
     tell({ campo: CLEAR, rio: CLEAR })
     sky.follow(LENGTH - 1)
     expect([sky.reading, sky.stormAway]).toEqual([CLEAR, undefined])
+  })
+
+  it("keeps the readings of the player's own farm, which the panel shows here too", () => {
+    const { skies, tellGauges } = trailSkies()
+    const sky = new TrailSky(skies, STRETCHES)
+    tellGauges({ rainChance: 0.3 })
+    expect(sky.gauges).toEqual({ rainChance: 0.3 })
   })
 
   it('shows a debug sky over every stretch', () => {

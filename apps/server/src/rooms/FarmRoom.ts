@@ -28,8 +28,6 @@ import {
   roomPlaced,
   type EnterReply,
   FARM_COMMAND,
-  type SkyMessage,
-  type TrailSkiesMessage,
   isFenceCommand,
   isLayoutCommand,
   MALFORMED_COMMAND_REFUSAL,
@@ -118,8 +116,6 @@ import {
   type VisitorEvent,
   type VisitorNotice,
   type DaniloSaidMessage,
-  type DocMessage,
-  type GaugesMessage,
   type FarmCommand,
   type FarmState,
   type HorseGround,
@@ -170,8 +166,8 @@ import type { FarmerState } from './FarmRoomState'
 import { BarnAnimalViewState, FarmRoomState, HenViewState, PlotState, WildViewState } from './FarmRoomState'
 import { farmStateOf, type FarmWorld, type FarmWorlds } from './farmWorld'
 import type { FarmNews } from './FarmNews'
-import { SkyFeed, type SkySource } from './skyFeed'
-import { SoilFeed, type SoilSource } from './soilFeed'
+import { SkyFeed } from './skyFeed'
+import { SoilFeed } from './soilFeed'
 import { FarmThefts } from './farmThefts'
 import { DaniloVisit, standBeside, type DaniloStop } from './daniloVisit'
 import { MapRoom, type MapRoomDeps, type Place, type SeatClient } from './MapRoom'
@@ -194,8 +190,6 @@ export interface FarmRoomDeps extends MapRoomDeps {
   maps: WorldMaps
   /** Dice for the rules (tests pass fixed ones). */
   random: () => number
-  /** The world sky (#300); rooms tell their players the sky at their point. */
-  weather?: SkySource & SoilSource
   /** Notifications for players who are away; none on a server without the VAPID keys. */
   push?: PlayerPush
   /** Tells the open trails what the farm's gate wears now. */
@@ -1415,6 +1409,9 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
         this.relayout()
       this.refreshRooms()
       this.stepOff()
+      // A finished weather station reads at once, not only from the next hour on.
+      const owner = this.ownerClient()
+      if (owner) this.sendGauges(owner)
     }
     const answered = sender ?? this.ownerClient()
     if (answered && !answered.userData?.replaced) answered.send(FARM_MSG.applied, applied satisfies AppliedCommand)
@@ -1426,24 +1423,7 @@ export abstract class FarmRoom extends MapRoom<FarmRoomState> {
     const owner = doc === this.farm.doc
     // An offline sale settles on entry. A resync on the same seat must not pay ahead of Danilo.
     if (owner && !this.danilo?.active && (entering || !this.ensureRound())) this.run(this.tick())
-    const message: DocMessage = { doc, serverTime: this.deps.now(), answeredSeq: client.userData!.lastSeq }
-    client.send(FARM_MSG.doc, message)
-    this.sky.join(client)
-    if (owner) this.sendGauges(client)
-  }
-
-  protected override readonly broadcastSky = (type: string, message: SkyMessage | TrailSkiesMessage) => {
-    this.broadcast(type, message)
-    this.sendGauges(this.ownerClient())
-  }
-
-  /** What the farm's weather instruments read, to its owner (#306): only the readings of the instruments standing on it. */
-  private sendGauges(client: SeatClient | undefined): void {
-    const weather = this.deps.weather
-    if (!client || !weather) return
-    const rainChance = weather.rainChanceAt(this.farm.doc.farm.world)
-    const gauges = this.soil.gauges(this.farm.doc, this.deps.now(), rainChance)
-    client.send(FARM_MSG.gauges, { gauges } satisfies GaugesMessage)
+    super.sendDoc(client, doc)
   }
 
   /**

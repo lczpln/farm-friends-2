@@ -1,4 +1,12 @@
-import { TRAIL_MSG, type Biome, type SkyReading, type TrailSkiesMessage } from '@ff2/shared'
+import {
+  FARM_MSG,
+  TRAIL_MSG,
+  type Biome,
+  type GaugesMessage,
+  type SkyReading,
+  type TrailSkiesMessage,
+  type WeatherGauges,
+} from '@ff2/shared'
 import { onRoomMessage, type ListenableRoom } from '../net/onRoomMessage'
 import { debugSkyOf } from '../world/SkyWatch'
 
@@ -9,6 +17,8 @@ import { debugSkyOf } from '../world/SkyWatch'
 export class TrailSkies {
   /** What the room last said: another object each time. */
   told: TrailSkiesMessage['skies'] = {}
+  /** What the instruments on the player's own farm read (#306). */
+  gauges: WeatherGauges | undefined
   readonly debug: ReturnType<typeof debugSkyOf>
 
   /** Listens at once: the room tells the skies right on joining. */
@@ -16,6 +26,9 @@ export class TrailSkies {
     this.debug = debugSkyOf(debugSky)
     onRoomMessage<TrailSkiesMessage>(room, TRAIL_MSG.skies, (message) => {
       this.told = message.skies
+    })
+    onRoomMessage<GaugesMessage>(room, FARM_MSG.gauges, (message) => {
+      this.gauges = message.gauges
     })
   }
 

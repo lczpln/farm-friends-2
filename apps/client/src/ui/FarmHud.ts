@@ -63,7 +63,7 @@ import { OnFirstOpen } from './window/OnFirstOpen'
 import { Windows } from './window/Windows'
 import { weatherKindOf } from '../world/weatherLook'
 
-/** The sky the HUD shows (a scene's SkyWatch): the reading of now and, on the own farm, the instruments' gauges. */
+/** The sky the HUD shows (a scene's SkyWatch): the reading of now and the gauges of the own farm's instruments. */
 /** A part another feature puts over the game. */
 export interface HudGuest {
   owns: (gameObject: Phaser.GameObjects.GameObject) => boolean

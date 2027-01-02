@@ -24,7 +24,7 @@ export interface WeatherGauges {
   wetUntil?: EpochMs
 }
 
-/** What the farm room tells its owner (`FARM_MSG.gauges`). */
+/** What every map tells a player of their own farm (`FARM_MSG.gauges`). */
 export interface GaugesMessage {
   gauges: WeatherGauges
 }

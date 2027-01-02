@@ -53,7 +53,7 @@ export class SkyWatch implements DrawnSky {
     })
   }
 
-  /** What the farm's weather instruments read (#306): told to the owner on the farm only, undefined elsewhere. */
+  /** What the instruments on the player's own farm read (#306), told on every map; undefined until then. */
   gauges: WeatherGauges | undefined
 
   get debugMinute(): number | undefined {

@@ -98,6 +98,20 @@ describe('WeatherService', () => {
   )
 
   it(
+    'has a forecast right after a restart within the same hour, when no hour is stepped',
+    async () => {
+      const first = setup()
+      await first.boot()
+      const saved = structuredClone(first.store.getWorldDoc<WeatherDoc>(WEATHER_DOC_KEY) as WeatherDoc)
+      const second = setup(saved)
+      await second.boot()
+      expect(second.history.rows.size).toBe(0)
+      expect(second.service.forecast).toEqual(first.service.forecast)
+    },
+    TEST_TIMEOUT_MS,
+  )
+
+  it(
     'reads old hours back from the history store',
     async () => {
       const t = setup()
