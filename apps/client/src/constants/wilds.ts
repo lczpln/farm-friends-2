@@ -101,6 +101,9 @@ export const WILD_HIT_FEEL = {
   cameraShakeIntensity: 0.003,
 } as const
 
+/** The ripe fruit is pulled off a tree: a short jerk of the crown, softer than an axe's blow. */
+export const FRUIT_PICK_FEEL = { shakeDegrees: 3, shivers: 2, shakeMs: 240 } as const
+
 /**
  * The last blow is the hardest one (Lucas 2026-12-25): more chips, a longer hold on the bite, a harder knock, and its
  * chop sounds lower than the ones before it, which climb a scale, with the wood cracking over it.

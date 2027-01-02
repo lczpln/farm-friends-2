@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { maskHeight, sameTheftArea } from './theftRules'
+import { maskHeight, sameTheftArea, slideIntoView } from './theftRules'
 import { FARM_MSG, THEFT, type FarmerView, type FarmRoomView, type Vec2 } from '@ff2/shared'
 import { BUBBLE_PAPER_KEY } from '../constants/assets'
 import { DEPTH } from '../constants/depth'
@@ -78,7 +78,7 @@ export class TheftChase {
       const mark = this.marks.get(id) ?? this.create()
       this.marks.set(id, mark)
       const point = this.parts.toScreen(foot)
-      const x = owner ? Phaser.Math.Clamp(point.x, 26, width - 26) : point.x
+      const x = owner ? Phaser.Math.Clamp(point.x, 26, width - 26) : slideIntoView(point.x, BUBBLE_RADIUS, 0, width)
       const theft = shown.get(id)
       let y = point.y - maskHeight(theft && (foot.y - theft.ceiling) * scene.cameras.main.zoom)
       if (owner) {

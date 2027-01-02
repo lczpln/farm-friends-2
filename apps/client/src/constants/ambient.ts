@@ -44,10 +44,10 @@ export const FALLING_LEAVES = {
  */
 export const SHAKEN_LEAVES = {
   /** Green leaves of the crown (critic r15: orange specks read as sparks), and now and then a dry one among them. */
-  perBlow: 3,
+  count: 3,
   dryEveryBlows: 3,
   /** Leaves that can be falling or lying from blows at once, on top of the idle ones. */
-  pool: 9,
+  pool: 16,
   /** Where they let go: shares of the piece's picture from the foot up, and of its half width either side. */
   crownHeight: { min: 0.45, max: 0.8 },
   crownSpread: 0.75,
@@ -57,6 +57,17 @@ export const SHAKEN_LEAVES = {
   swingRise: atDensity(1.5),
   swingMs: 1100,
   fallSpeed: atDensity(32),
+} as const
+
+/** Ripe fruit leaves a tree, in its owner's hands or a thief's: more leaves, all green, from inside the crown, each at a pace of its own. */
+export const PICKED_LEAVES = {
+  ...SHAKEN_LEAVES,
+  count: 8,
+  dryEveryBlows: Infinity,
+  crownHeight: { min: 0.3, max: 0.85 },
+  crownSpread: 0.6,
+  /** From the slowest leaf to the quickest, as shares of `fallSpeed`. */
+  paces: { min: 0.55, max: 1.15 },
 } as const
 
 /** Fireflies: tiny blinking lights wandering low over the stream's bank and round the bushes at night. */

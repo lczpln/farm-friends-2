@@ -108,7 +108,6 @@ export class FarmVisits {
       owner: session.canWork,
       crops: farm.field.crops,
       treeIn: (u, v) => farm.clearing?.wilds.fruitTreeIn(u, v),
-      shakeLeavesLoose: (tree) => scene.ambient.shakeLoose(tree),
       refreshWilds: () => farm.clearing?.sync(),
       audio,
       toast,

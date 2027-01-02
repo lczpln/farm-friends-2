@@ -364,6 +364,7 @@ it was drawn by the same artist as that house.
   panel, `constants/countDisc.ts`), side by side in `FarmHud.placeDiscs`: thief, clover (visits only), last meal. A new count is one more of them.
   Fruit trees too (Lucas 2027-01-01): `{tree}` takes all the ripe fruit as one theft and the tree stays, growing the next as if its owner had picked
   (`robTree`, `ripeFruitTree` and `takeFruit` are also the owner's own picking); client `farm/treeLoot`, by the tree's reach, not the plot's.
+  Whoever picks it, the crown jerks and drops green leaves by one hook (`FarmWilds` `fruitPicked`), on every screen.
 - Friends limit (Lucas 2026-12-23): `PLAYER_GROUP_MAX` (30, shared `constants/social.ts`) is both the most players in one copy of a
   shared map and the most friends; check with `friendsAreFull`. `FriendService` refuses a request or an accept while either list is
   full (`FRIEND_REFUSAL.listFull`, `theirListFull` with the other's name), counting accepted friends only; a waiting request stays.

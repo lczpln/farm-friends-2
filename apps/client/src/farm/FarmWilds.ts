@@ -105,6 +105,8 @@ export interface WildHooks {
    * the tree, twigs fall again. Not what a blow left (a felled tree's stump).
    */
   grew?: (spot: WildSpot, image: Phaser.GameObjects.Image, frame: string) => void
+  /** A tree's ripe fruit was taken while the farm is on screen, by anybody: `image` shows it without the fruit. */
+  fruitPicked?: (image: Phaser.GameObjects.Image) => void
   /**
    * A storm blew a big tree down while the farm is on screen (#305): `image` now shows the trunk lying at `spot`,
    * `standing` is the tree it was and `shadow` the one that tree cast.
@@ -366,7 +368,9 @@ export class FarmWilds {
       }
       if (shown) this.dropGrown(spot.id)
       // A tree whose fruit was taken stood there all along: it never springs up anew.
-      this.addGrown(spot, this.synced && !(shown && isRipeFruitTree(shown.frame)))
+      const isPicked = shown !== undefined && isRipeFruitTree(shown.frame)
+      this.addGrown(spot, this.synced && !isPicked)
+      if (isPicked) this.hooks.fruitPicked?.(this.images.get(spot.id)!)
       changed = true
     }
     for (const id of [...this.grownShown.keys()]) {

@@ -2,7 +2,7 @@ import type { MoonPhase } from '@ff2/shared'
 import type Phaser from 'phaser'
 import { Butterflies, isFlower } from './Butterflies'
 import { ChimneySmoke } from './ChimneySmoke'
-import { FallingLeaves } from './FallingLeaves'
+import { FallingLeaves, type ShakenLook } from './FallingLeaves'
 import { Fireflies } from './Fireflies'
 import { SunDust } from './SunDust'
 
@@ -72,9 +72,9 @@ export class AmbientLife {
     this.fireflies.outShare = share
   }
 
-  /** A blow on a trunk shakes a few leaves loose from its crown. */
-  shakeLoose(tree: Phaser.GameObjects.Image): void {
-    this.leaves.shakeLoose(tree)
+  /** A blow on a trunk shakes a few leaves loose from its crown, and so does picking its fruit. */
+  shakeLoose(tree: Phaser.GameObjects.Image, look?: ShakenLook): void {
+    this.leaves.shakeLoose(tree, look)
   }
 
   /** Once a frame, after the light. */

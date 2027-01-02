@@ -80,6 +80,9 @@ export const THEFT_FEEL = {
   fruitHangsAt: 0.5,
 } as const
 
+/** What was taken flies off one after another, this many at most and this far apart (ms). */
+export const LOOT_FLIGHT = { most: 3, everyMs: 130 } as const
+
 /** Breaking a theft off: a step this long, straight back or turned this far to where there is room for it. */
 export const THEFT_STEP_BACK = {
   tiles: 0.35,
