@@ -831,6 +831,9 @@ it was drawn by the same artist as that house.
   `tools/crops/oven-sim.ts` and the owner. On screen both are one component each, `farm/CookingPlace` (what flies in and out, balloon,
   caption), `farm/CookingFire` and `ui/RecipeBook`; `Oven` and `Stove` say only what differs (`COOKING_PLACE`). A new place to cook is
   another entry there. Ingredients with stars are named under the plank's label (`BagAction.note`, two lines), never by squeezing letters.
+- Recipe books (Lucas 2027-01-02: the workbench like the oven and the stove): one look, `ui/bookView`; a place that makes things from recipes gives it its rows
+  (`ui/RecipeBook` for dishes, `ui/MachineBook` for the bench), never a paper of its own. What goes in flies there by `farm/flyLoad`. The bench makes one machine at a time and
+  shows a recipe not bought yet too, saying who has it.
 - Satiety (Lucas 2027-01-01, it replaces the four hours between meals): the belly goes from 0 to 100 %. A dish fills 15 % plus 1 % for each point of its
   energy, 100 % empties in four hours, and one eats whenever the dish fits (`SATIETY`, shared `commands/meals.ts`: `satietyOf`, `satietyAt`, `msUntilDishFits`).
   The fixed 15 % keeps the better dish the better meal. The doc keeps only `satisfiedUntil`, when the belly is empty: read it through these. The sashimi is what the most is

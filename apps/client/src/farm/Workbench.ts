@@ -1,10 +1,10 @@
 import {
-  countOf,
   FARM_REFUSAL,
   hasWorkbench,
   MACHINES,
   WORKBENCH_FRAME,
   type MachineId,
+  type ItemStack,
   type RepairsView,
   type Vec2,
 } from '@ff2/shared'
@@ -12,24 +12,31 @@ import type Phaser from 'phaser'
 import { SOUND } from '../constants/audio'
 import { DEPTH } from '../constants/depth'
 import { HUD_SCENE } from '../constants/entryArt'
-import { ACTION } from '../constants/interaction'
 import { ITEM_BALLOON } from '../constants/itemBalloon'
 import { BAG_FULL_NOTE, BAG_TAB_ICON } from '../constants/ui'
-import type { ActionBubbles } from '../interaction/ActionBubbles'
-import type { Interactable } from '../interaction/Interactable'
-import { MachineCard } from '../ui/MachineCard'
-import { OnFirstOpen } from '../ui/window/OnFirstOpen'
+import { WORKBENCH_LOADING, WORKBENCH_TEXT } from '../constants/workbench'
+import { waitWords } from '../ui/duration'
 import { FramedProgressBar } from '../ui/kit/FramedProgressBar'
+import { machineBook } from '../ui/MachineBook'
 import { ItemBalloon } from '../world/ItemBalloon'
 import type { FarmSession } from './FarmSession'
 import type { FarmUi } from './FarmUi'
+import { flyLoad } from './flyLoad'
 import type { ScreenSpace } from './ScreenSpace'
 
 const WORKING = 'bancada_working'
 
+/** What is seen leaving the Bolsa for a machine: a few of each material. */
+function loadOf(machine: MachineId): ItemStack[] {
+  return Object.entries(MACHINES[machine].materials).map(([itemId, qty]) => ({
+    itemId,
+    qty: Math.min(qty, WORKBENCH_LOADING.most),
+    quality: 0,
+  }))
+}
+
 /** The bench is a placed building. Everyone sees it at work; the craft belongs to the owner and follows the bench when moved. */
 export class Workbench {
-  private readonly card: OnFirstOpen<MachineCard>
   private readonly bar: FramedProgressBar
   private readonly balloon: ItemBalloon
   private readonly reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
@@ -44,7 +51,6 @@ export class Workbench {
     readonly pieceId: number,
     private readonly visitorJob: () => RepairsView['bench'],
   ) {
-    this.card = new OnFirstOpen(() => new MachineCard(scene, (id) => this.start(id)))
     this.bar = new FramedProgressBar(scene, 0, 0, HUD_SCENE.progress, HUD_SCENE.progressFill)
       .setDepth(DEPTH.names + 1)
       .setVisible(false)
@@ -53,7 +59,11 @@ export class Workbench {
       y: Math.round(this.top) - ITEM_BALLOON.above,
     }))
     session.on('answered', (command, outcome) => {
-      if (command.type === 'construirMaquina' && !outcome.refusal) ui.audio.play(SOUND.toolStowed)
+      if (command.type === 'construirMaquina' && !outcome.refusal) {
+        ui.audio.play(SOUND.toolStowed)
+        const onBench = () => space.toScreen({ x: image.x, y: (image.y + this.top) / 2 })
+        if (!this.reduced) flyLoad(ui, loadOf(command.machine), onBench, WORKBENCH_LOADING)
+      }
       if (command.type !== 'pegarMaquina' || !this.flight) return
       const { machine, from } = this.flight
       this.flight = undefined
@@ -67,9 +77,6 @@ export class Workbench {
     })
   }
 
-  get isOpen(): boolean {
-    return this.card.isOpen
-  }
   get ready() {
     const { store, canWork } = this.session
     return canWork && !!store.doc.bench && store.now() >= store.doc.bench.readyAt
@@ -78,42 +85,45 @@ export class Workbench {
   isReadyAt(x: number, y: number): boolean {
     return this.balloon.isTappedAt(x, y)
   }
+  /** Something is being made on it, or waits to be taken. */
+  get isBusy() {
+    return !!this.session.store.doc.bench
+  }
   private get top() {
     return this.image.y - this.image.displayHeight * this.image.originY
   }
-  get countdown() {
+  /** How long the machine on the bench still takes. */
+  private get wait(): string | undefined {
     const { store } = this.session
-    const job = store.doc.bench
-    if (!job) return
-    const minutes = Math.max(1, Math.ceil((job.readyAt - store.now()) / 60000))
-    return (
-      MACHINES[job.machine].name +
-      ' · ' +
-      (minutes >= 60 ? Math.floor(minutes / 60) + ' h ' : '') +
-      (minutes % 60) +
-      ' min'
-    )
+    const { bench } = store.doc
+    return bench && !this.ready ? waitWords(bench.readyAt - store.now()) : undefined
   }
 
-  showRecipes(target: Interactable, bubbles: ActionBubbles) {
-    const doc = this.session.store.doc
-    if (!doc.recipes.length) {
-      this.ui.toast.show('Aprenda uma receita com Dona Cida', 'receita')
-      return
-    }
-    bubbles.showArc(
-      target,
-      doc.recipes.map((machine) => {
-        const recipe = MACHINES[machine]
-        const short = Object.entries(recipe.materials).some(([id, qty]) => countOf(doc.inventory, id) < qty)
-        return { action: ACTION.workbench, machine, iconId: machine, empty: short, caption: { text: recipe.name } }
-      }),
-    )
+  /** The bubble that opens the book, or says what is being made and for how long. */
+  bubble(): { iconId?: string; caption: { text: string } } {
+    const { wait } = this
+    return wait
+      ? { iconId: this.session.store.doc.bench!.machine, caption: { text: wait } }
+      : { caption: { text: WORKBENCH_TEXT.verb } }
   }
 
-  /** A greyed recipe can still be inspected. Only a paid craft can be confirmed. */
-  inspect(machine: MachineId) {
-    this.card.get().show(machine, this.session.store.doc)
+  /** Opens the recipe book; the bench makes one machine at a time, so meanwhile it only tells how long. */
+  use(): void {
+    const { session, ui } = this
+    const { bench } = session.store.doc
+    if (this.ready) this.collect()
+    else if (bench) ui.toast.showCooldown(MACHINES[bench.machine].name, this.wait!, bench.machine)
+    else
+      ui.bag.open([
+        machineBook(
+          () => session.store.doc,
+          (machine) => this.start(machine),
+          (text, icon) => {
+            ui.audio.play(SOUND.denied)
+            ui.toast.show(text, icon)
+          },
+        ),
+      ])
   }
 
   collect() {
@@ -129,11 +139,15 @@ export class Workbench {
   }
 
   private start(machine: MachineId) {
+    const { ui } = this
     const { refusal } = this.session.run({ type: 'construirMaquina', machine })
-    if (refusal) {
-      this.ui.audio.play(SOUND.denied)
-      this.ui.toast.show('Faltam materiais', machine)
+    if (!refusal) {
+      ui.bag.close()
+      return
     }
+    ui.audio.play(SOUND.denied)
+    ui.toast.show(WORKBENCH_TEXT.changed, machine)
+    ui.bag.refresh()
   }
 
   update(hidden: boolean, selectedPiece?: number) {

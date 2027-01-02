@@ -28,6 +28,7 @@ import { queuePage } from '../ui/QueuePage'
 import type { CookingFire } from './CookingFire'
 import type { FarmSession } from './FarmSession'
 import type { FarmUi } from './FarmUi'
+import { flyLoad, LANDING_SCALE, LOAD_FLIGHT } from './flyLoad'
 import { QueueList } from './QueueList'
 import { queueRows } from './queueRows'
 import type { ScreenSpace } from './ScreenSpace'
@@ -50,8 +51,6 @@ type Asked =
   | { what: 'take'; dishes: readonly Dish[]; from?: BagPoint }
   | { what: 'grow'; step: CookingStep; firstRow: number; from: BagPoint }
 
-/** What goes in is drawn this small as it lands. */
-const LANDING_SCALE = 0.5
 /** Several dishes leave one after the other. */
 const DISH_EVERY_MS = 220
 
@@ -313,18 +312,12 @@ export abstract class CookingPlace {
       light()
       return
     }
-    const look = { ...DEFAULT_FLIGHT, endScale: LANDING_SCALE }
     const { lenha } = dishOf(dish.product)!
-    if (lenha > 0) flying.fly(fuel, bag.buttonCentre(), () => space.toScreen(fire.place('mouth')), lenha, light, look)
+    const mouth = () => space.toScreen(fire.place('mouth'))
+    if (lenha > 0) flying.fly(fuel, bag.buttonCentre(), mouth, lenha, light, LOAD_FLIGHT)
     else light()
-    let afterMs = lenha > 0 ? loading.afterMs : 0
-    const { everyMs } = loading
-    for (const { itemId, qty, quality } of load) {
-      const food = () => space.toScreen(fire.place('food'))
-      const flight = { ...look, stars: quality, delayMs: afterMs, everyMs }
-      flying.fly(itemId, bag.buttonCentre(), food, qty, () => audio.playInRow(SOUND.itemIn), flight)
-      afterMs += everyMs * qty
-    }
+    const food = () => space.toScreen(fire.place('food'))
+    flyLoad(this.parts.ui, load, food, { ...loading, afterMs: lenha > 0 ? loading.afterMs : 0 })
   }
 
   private flyOut(dishes: readonly Dish[], xpGain: XpGain | undefined, sheet?: BagPoint): void {

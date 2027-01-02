@@ -29,8 +29,7 @@ export class BubbleNotes {
     const extras: ActionExtras = machineActions(this.parts.store.doc, target.pieceId, this.parts.store.now())
     if (target.target === BRIDGE_DOOR_TARGET && target.actions.includes(ACTION.travel))
       extras[ACTION.travel] = { iconId: 'desbloqueio-ponte' }
-    if (target.actions.includes(ACTION.workbench))
-      extras[ACTION.workbench] = { caption: { text: this.parts.bench()?.countdown ? 'Em construção' : 'Construir' } }
+    if (target.actions.includes(ACTION.workbench)) extras[ACTION.workbench] = this.parts.bench()?.bubble()
     if (target.actions.includes(ACTION.takeMachine))
       extras[ACTION.takeMachine] = { caption: { text: 'Pegar' }, iconId: this.parts.store.doc.bench?.machine }
     if (target.actions.includes(ACTION.growGarden)) {

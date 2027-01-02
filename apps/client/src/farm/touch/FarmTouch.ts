@@ -178,11 +178,6 @@ export class FarmTouch {
 
   /** A greyed-out bubble was tapped (Plantar with no seeds, Aumentar out of reach): it shook; the refusal's sound. */
   onBubbleRefused(choice: ChosenAction): void {
-    if (choice.machine) {
-      this.parts.bubbles.close()
-      this.parts.bench()?.inspect(choice.machine)
-      return
-    }
     if (choice.action === ACTION.plant && choice.seedId) {
       const unlockLevel = cropOfSeed(choice.seedId)?.unlockLevel
       if (unlockLevel !== undefined && this.parts.store.doc.progress.level < unlockLevel) {

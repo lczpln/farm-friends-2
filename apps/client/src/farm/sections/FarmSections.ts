@@ -92,7 +92,6 @@ export class FarmSections {
       !!visits?.thefts.dog?.story.busy ||
       !!yard?.dogNameSheet.isOpen ||
       !!yard?.invitation?.isOpen ||
-      !!works?.bench?.isOpen ||
       !!interior?.busy ||
       !!interior?.coop.milking ||
       !!works?.repairs.site?.busy ||
