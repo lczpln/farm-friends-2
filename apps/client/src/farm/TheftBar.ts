@@ -4,6 +4,7 @@ import { BUBBLE_FEEL } from '../constants/interaction'
 import { THEFT_BAR, THEFT_FEEL } from '../constants/theft'
 import { HUD_SCENE } from '../constants/entryArt'
 import { FramedProgressBar } from '../ui/kit/FramedProgressBar'
+import { slideIntoView } from './theftRules'
 
 /** Draw order: over the other players' names, under the bubbles. */
 const BAR_DEPTH = DEPTH.names + 1
@@ -48,7 +49,8 @@ export class TheftBar {
   /** The remote sprite may still be interpolating its last step when the start notice arrives. */
   private align(): void {
     const above = this.anchor()
-    const x = Math.round(above.x)
+    const { left, right } = this.scene.cameras.main.worldView
+    const x = Math.round(slideIntoView(above.x, this.bounds.width / 2, left, right))
     const y = Math.round(above.y - this.bounds.height / 2)
     this.root.setPosition(x, y)
     this.bounds.setPosition(x - this.bounds.width / 2, y - this.bounds.height / 2)

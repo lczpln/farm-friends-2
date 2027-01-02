@@ -67,6 +67,8 @@ for (const t of ORCHARD) {
   for (const suffix of ['', '_muda', '_jovem', '_adulta', '_flor']) treeFrames.set(t.tree + suffix, t)
 }
 export const treeForFrame = (frame: string) => treeFrames.get(frame)
+/** Only with ripe fruit on it does a planted tree show its species' own frame. */
+export const isRipeFruitTree = (frame: string) => treeFrames.get(frame)?.tree === frame
 export function inFruitSeason(t: FruitTree, now: number) {
   const months: readonly number[] = t.months
   return months.includes(brazilMonth(now))

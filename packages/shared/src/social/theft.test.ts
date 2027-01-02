@@ -14,6 +14,7 @@ import { INVENTORY } from '../constants/inventory'
 import { countOf, removeItem } from '../inventory/inventory'
 import { fillBag } from '../inventory/testBag'
 import { cropById } from '../items/catalogue'
+import { treeForFrame } from '../items/treeSapling'
 import { createPlayerDoc } from '../player/createPlayerDoc'
 import { tileKey, type PlayerDoc } from '../player/PlayerDoc'
 import { FARM_REFUSAL, buySeed, harvestPlot, plantSeed, tillPlot, waterPlot, type FarmContext } from '../farming/plots'
@@ -30,6 +31,7 @@ import {
   robPlot,
   robNest,
   robMilk,
+  robTree,
   THEFT_REFUSAL,
   theftCapacity,
   theftOutlook,
@@ -40,6 +42,7 @@ import {
 } from './theft'
 import { BRAZIL_UTC_OFFSET_MS, brazilDay } from '../time/brazilTime'
 import { THEFT_SCENE } from '../village/theftLetters'
+import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 
 const T0 = Date.UTC(2026, 11, 6, 12)
 const LATER = T0 + 10 * DAY_MS
@@ -223,6 +226,16 @@ describe('crop theft between friends (#191)', () => {
     doc.barn = { ...doc.barn, size: 4, animals: [newBarnAnimal(1, 'vaca', 0), newBarnAnimal(2, 'cabra', 1)] }
     doc.repairs.estufa = 1
     expect(theftCapacity(doc)).toBe(36 + 4 + 9)
+  })
+
+  it('counts every planted fruit tree once, with fruit or not, and no other tree', () => {
+    const doc = player('dona')
+    const planted = (id: number, stage: string) =>
+      (doc.wilds[GROWN_WILD_FIRST_ID + id] = { stage, hits: 0, regrowAt: LATER, at: { u: id + 0.5, v: 5.5 } })
+    planted(0, 'laranjeira')
+    planted(1, 'parreira_muda')
+    planted(2, 'arvore_nova')
+    expect(theftCapacity(doc)).toBe(16 + 2)
   })
 
   it('notes thefts for Danilo only while the owner is away, one line per thief and crop', () => {
@@ -564,5 +577,37 @@ describe('milk theft (#248)', () => {
     expect(countOf(other.doc.inventory, 'leite-cabra', 0)).toBe(1)
     expect(other.doc.steal.robbed).toEqual([{ name: 'Rosa', itemId: 'ovo', qty: 1 }])
     expect(other.doc.barn.animals[1]?.milk).toBeNull()
+  })
+})
+
+describe("a friend's fruit tree", () => {
+  const orange = treeForFrame('laranjeira')!
+  const TREE = GROWN_WILD_FIRST_ID
+  const orchard = (regrowAt = LATER) => {
+    const ctx = ripeFarm([], LATER, () => 0)
+    ctx.doc.progress.level = orange.level
+    ctx.doc.wilds[TREE] = { stage: 'laranjeira_adulta', hits: 0, regrowAt, at: { u: 5.5, v: 5.5 } }
+    return ctx
+  }
+  const check = (ctx: FarmContext, thief = marked()) => checkTheft(ctx, thief, 5, 5, { tree: TREE })
+
+  it('gives all its ripe fruit as one theft and stays, growing the next ones', () => {
+    const ctx = orchard()
+    expect(check(ctx)).toBeNull()
+    expect(robTree(ctx, TREE, 'Rosa', true)).toMatchObject({ itemId: orange.fruit, qty: orange.units })
+    expect(ctx.doc.steal.lostToday.count).toBe(1)
+    expect(ctx.doc.steal.robbed).toMatchObject([{ name: 'Rosa', itemId: orange.fruit, qty: orange.units }])
+    expect(ctx.doc.wilds[TREE]!.stage).toBe('laranjeira_adulta')
+    expect(ctx.doc.wilds[TREE]!.regrowAt).toBeGreaterThanOrEqual(LATER + orange.interval * DAY_MS)
+    expect(countOf(ctx.doc.inventory, orange.fruit)).toBe(0)
+    expect(check(ctx)).toBe(THEFT_REFUSAL.notRipe)
+    expect(robTree(ctx, TREE, 'Rosa', true)).toBe(THEFT_REFUSAL.notRipe)
+  })
+
+  it('keeps its green fruit, and its ripe fruit from a full Bolsa', () => {
+    expect(check(orchard(LATER + 1))).toBe(THEFT_REFUSAL.notRipe)
+    const full = marked()
+    fillBag(full)
+    expect(check(orchard(), full)).toBe(THEFT_REFUSAL.bagFull)
   })
 })

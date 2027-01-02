@@ -12,6 +12,7 @@ import type { Interactable } from '../../interaction/Interactable'
 import type { Cell } from '../../interaction/SoilPainter'
 import { RepairPieces } from '../RepairPieces'
 import { SITE } from '../WorkSite'
+import { treeLoot } from '../treeLoot'
 import { visitorPlotAction } from '../visitorRules'
 import type { FarmTouchParts } from './FarmTouchParts'
 import type { PlotTouch } from './PlotTouch'
@@ -137,7 +138,7 @@ export class BubbleOffer {
   }
 
   /**
-   * A visitor walks, fishes, takes the whole yield from a friend's eligible ripe plot: 'Pegar' (#191), and throws good
+   * A visitor walks, fishes, takes the whole yield from a friend's eligible ripe plot or fruit tree: 'Pegar' (#191), and throws good
    * luck powder on a plant still growing (#359). Everything
    * else the owner would be offered stays, shown locked (#405, #439), so the rule is seen before any tap. Plots show
    * the one bubble their room state would give the owner, never the visitor's own doc.
@@ -159,6 +160,8 @@ export class BubbleOffer {
    * the Baú only opening, so how far it grew does too.
    */
   private visitorPieceTarget(target: Interactable): Interactable {
+    const fruit = treeLoot(this.parts, target.pieceId)
+    if (this.parts.theftErrands && fruit) return this.parts.theftErrands.target(fruit)
     const hidden: readonly ActionId[] = [ACTION.readLetter, ACTION.openGift, ACTION.growChest]
     return {
       ...target,

@@ -113,7 +113,7 @@ const START: readonly Asked[] = [
     'quero aviso quando a colheita ficar pronta',
   ),
   answer(
-    'Colheita, ovo ou leite pronto para pegar',
+    'Colheita, fruta, ovo ou leite pronto para pegar',
     'o jogo avisa quando a colheita fica pronta',
     'quais avisos chegam no celular',
   ),
@@ -953,7 +953,13 @@ const FRIENDS: readonly Asked[] = [
 ]
 
 const THEFT: readonly Asked[] = [
-  answer('Dá para roubar colheitas maduras', 'o que posso roubar', 'podem roubar meus animais', 'roubam meus ovos'),
+  answer(
+    'Dá para roubar colheitas maduras',
+    'o que posso roubar',
+    'podem roubar meus animais',
+    'roubam meus ovos',
+    'podem roubar minhas frutas',
+  ),
   answer('Quem tem reputação de Malandro enche a barra', 'como roubo mais rápido'),
   answer('Se você se mexer ou o dono te alcançar', 'por que o roubo foi cancelado'),
   answer('Você leva tudo o que havia ali', 'roubar dá xp', 'quanto levo no roubo'),

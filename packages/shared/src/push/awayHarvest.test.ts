@@ -6,6 +6,7 @@ import { createPlayerDoc } from '../player/createPlayerDoc'
 import { cloneDoc, type FarmTile, type PlayerDoc } from '../player/PlayerDoc'
 import { weatherHourOf } from '../weather/weatherClock'
 import type { SoilHour } from '../farming/soilWater'
+import { GROWN_WILD_FIRST_ID } from '../wilds/wildIds'
 import { awayHarvests } from './awayHarvest'
 
 /** 20:00 Brasília on 2026-12-12. */
@@ -35,6 +36,17 @@ const readyAt = (doc: PlayerDoc, at: number) =>
     .map(({ itemId }) => itemId)
 
 describe('what is ready on a farm nobody is on', () => {
+  it('knows when the fruit of a planted tree can be taken, and the next one apart', () => {
+    const doc = away()
+    const tree = { stage: 'laranjeira_adulta', hits: 0, regrowAt: EVENING + HOUR_MS, at: { u: 5.5, v: 5.5 } }
+    doc.wilds[GROWN_WILD_FIRST_ID] = tree
+    expect(readyAt(doc, EVENING + HOUR_MS - 1)).toEqual([])
+    expect(readyAt(doc, EVENING + HOUR_MS)).toEqual(['fruta-laranja'])
+    const [first] = awayHarvests(doc, EVENING)
+    tree.regrowAt += DAY_MS
+    expect(awayHarvests(doc, EVENING)[0]!.id).not.toBe(first!.id)
+  })
+
   it('knows the greenhouse’s crop to the moment, and that a dry one waits for water', () => {
     const doc = away()
     doc.estufa = { '1,1': corn(EVENING + DAY_MS), '2,1': corn(EVENING + CORN_MS / 2) }

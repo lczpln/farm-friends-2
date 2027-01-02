@@ -181,7 +181,7 @@ export class FarmTouch {
         return
       }
     }
-    if (this.visit.locks(choice.action)) this.visit.refuse(choice.action)
+    if (this.visit.locks(choice.action)) this.visit.refuse()
     else if (choice.action === ACTION.growGarden) this.parts.gardenGate(choice.pieceId)?.refused()
     else if (choice.action === ACTION.growChest) this.parts.chestGrowth()?.refused()
     else {

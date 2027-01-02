@@ -1,4 +1,5 @@
 import { treeForFrame } from '@ff2/shared'
+import type { ShakenLook } from '../world/FallingLeaves'
 import {
   checkCut,
   FARM_COMMAND,
@@ -92,7 +93,7 @@ export interface ClearingParts {
   /** A world point on the screen. */
   toScreen: (world: Vec2) => Vec2
   /** Shakes a few leaves loose from a struck tree's crown. */
-  shakeLeavesLoose: (tree: Phaser.GameObjects.Image) => void
+  shakeLeavesLoose: (tree: Phaser.GameObjects.Image, look?: ShakenLook) => void
   /** A tree starts to fall as this copy: a farmer behind it stays in sight. */
   falling: (tree: Phaser.GameObjects.Image) => void
   /** A wild piece stands at a new foot (tiles), for the tap targets that follow it. */
@@ -155,6 +156,7 @@ export class FarmClearing implements ChoreClearing {
         if (isTreeFrame(frame)) this.look.treeGrew(image, spot.position)
         else this.look.appear(image, spot.position, frame)
       },
+      fruitPicked: (image) => this.chop.look.fruitPicked(image),
       fell: (spot, image, standing, shadow) => this.stormFelled(spot, image, standing, shadow),
       holds: (id) => parts.deeds?.holds(id) ?? false,
       fence: parts.fence,

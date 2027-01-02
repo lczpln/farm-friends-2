@@ -1,4 +1,4 @@
-import { treeForFrame, inFruitSeason, FRUIT_OFF_MULTIPLIER } from '../items/treeSapling'
+import { treeForFrame, inFruitSeason, orchardFrame, FRUIT_OFF_MULTIPLIER, type FruitTree } from '../items/treeSapling'
 import { fitsInBagAtAnyQuality } from '../inventory/bag'
 import { rollQuality, SEASON_STAR_CAP } from '../quality/harvestQuality'
 import { DAY_MS } from '../constants/time'
@@ -22,7 +22,7 @@ import {
   type WildSheet,
 } from './wildSheets'
 import { BIOME_PACE } from '../constants/biomePace'
-import type { EpochMs, PlayerDoc, WildPlace, WildState } from '../player/PlayerDoc'
+import type { EpochMs, ItemStack, PlayerDoc, WildPlace, WildState } from '../player/PlayerDoc'
 import { fallenRootOf, fallenTreeLookOf } from './fallenTrees'
 import { addRockMark } from './rockMarks'
 import { isGrownWildId } from './wildIds'
@@ -73,6 +73,31 @@ function sheetOf(ctx: FarmContext, spot: WildSpot, stage: string): WildSheet | u
   return isStump ? stumpSheetOf(treeOfStump(spot, ctx.doc.wilds[spot.id])) : wildSheetOf(stage)
 }
 
+/** The planted tree with ripe fruit on it now under this `wilds` key, or undefined. */
+export function ripeFruitTree(doc: PlayerDoc, pieceId: number, now: EpochMs): FruitTree | undefined {
+  const state = isGrownWildId(pieceId) ? doc.wilds[pieceId] : undefined
+  const tree = state?.stage ? treeForFrame(state.stage) : undefined
+  return tree && state && orchardFrame(state, now) === tree.tree ? tree : undefined
+}
+
+/** Takes all the ripe fruit off a tree, at the stars its owner gets; the next ones start growing now. */
+export function takeFruit(ctx: FarmContext, pieceId: number, tree: FruitTree): ItemStack {
+  const state = ctx.doc.wilds[pieceId]!
+  // Ripe fruit keeps its season until collection. The next interval starts at collection.
+  const quality = rollQuality(
+    {
+      care: 1,
+      levelsAbove: ctx.doc.progress.level - tree.level,
+      maxStars: inFruitSeason(tree, state.regrowAt!) ? undefined : SEASON_STAR_CAP,
+    },
+    ctx.random ?? (() => 1),
+  )
+  state.stage = tree.tree + '_adulta'
+  state.hits = 0
+  state.regrowAt = ctx.now + tree.interval * DAY_MS * (inFruitSeason(tree, ctx.now) ? 1 : FRUIT_OFF_MULTIPLIER)
+  return { itemId: tree.fruit, qty: tree.units, quality }
+}
+
 /**
  * Why the player cannot clear a wild thing now. A planted fruit tree is only cut down when that is what they asked for
  * (`fells`): picking its fruit is the same command, and one late pick must never take the tree out.
@@ -84,7 +109,7 @@ export function checkCut(ctx: FarmContext, pieceId: number, fells = false): Farm
   const tree = now.stage && treeForFrame(now.stage)
   if (tree) {
     const isPlanted = isGrownWildId(pieceId) && !!ctx.doc.wilds[pieceId]?.regrowAt
-    const isRipe = isPlanted && now.stage === tree.tree
+    const isRipe = ripeFruitTree(ctx.doc, pieceId, ctx.now) !== undefined
     if (fells && isPlanted)
       return isRipe ? FARM_REFUSAL.fruitOnTree : checkBlow(ctx.doc, wildSheetOf(now.stage!)!, ctx.now)
     if (!isRipe) return FARM_REFUSAL.notRipe
@@ -127,27 +152,15 @@ export function cutWild(ctx: FarmContext, pieceId: number, fells = false): CutRe
   const stage = before.stage!
   const tree = treeForFrame(stage)
   if (tree && !fells) {
-    const state = ctx.doc.wilds[pieceId]!
-    // Ripe fruit keeps its season until collection. The next interval starts at collection.
-    const quality = rollQuality(
-      {
-        care: 1,
-        levelsAbove: ctx.doc.progress.level - tree.level,
-        maxStars: inFruitSeason(tree, state.regrowAt!) ? undefined : SEASON_STAR_CAP,
-      },
-      ctx.random ?? (() => 1),
-    )
-    addItem(ctx.doc.inventory, tree.fruit, tree.units, quality)
-    state.stage = tree.tree + '_adulta'
-    state.hits = 0
-    state.regrowAt = ctx.now + tree.interval * DAY_MS * (inFruitSeason(tree, ctx.now) ? 1 : FRUIT_OFF_MULTIPLIER)
+    const { itemId, qty, quality } = takeFruit(ctx, pieceId, tree)
+    addItem(ctx.doc.inventory, itemId, qty, quality)
     return {
       pieceId,
       stage,
       felled: true,
       hitsLeft: 0,
-      standing: state.stage,
-      drops: [{ itemId: tree.fruit, qty: tree.units }],
+      standing: ctx.doc.wilds[pieceId]!.stage,
+      drops: [{ itemId, qty }],
       xp: 0,
       levelsGained: 0,
     }

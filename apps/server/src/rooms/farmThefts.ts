@@ -2,10 +2,10 @@ import {
   THEFT,
   THEFT_EVENT,
   THEFT_REFUSAL,
-  type AnimalTheft,
   type StolenUnit,
   type TheftEvent,
   type TheftNotice,
+  type TheftSource,
 } from '@ff2/shared'
 
 /** A timer the room's clock started; cleared when the theft ends early. */
@@ -19,9 +19,9 @@ export interface TheftHost {
   /** How long this visitor's bar takes to fill. */
   takeMs(sessionId: string): number
   /** Why this visitor may not start taking from the plot (u, v) now (reach, ripeness, caps), or null. */
-  refusal(sessionId: string, u: number, v: number, target?: AnimalTheft): string | null
+  refusal(sessionId: string, u: number, v: number, target?: TheftSource): string | null
   /** The bar filled: the owner's side runs and the thief gets the harvest. Returns what was taken, or why not. */
-  take(sessionId: string, u: number, v: number, target?: AnimalTheft): StolenUnit | string
+  take(sessionId: string, u: number, v: number, target?: TheftSource): StolenUnit | string
   /** Tells everyone on the farm. */
   broadcast(notice: TheftNotice): void
   /** Tells the thief alone. */
@@ -31,7 +31,7 @@ export interface TheftHost {
 interface PendingTheft {
   area: string
   name: string
-  target?: AnimalTheft
+  target?: TheftSource
   u: number
   v: number
   /** Where the thief stood when the bar started: a step away breaks it. */
@@ -41,7 +41,7 @@ interface PendingTheft {
 }
 
 /**
- * The thefts going on in one farm room (#191): a visitor's bar fills over a ripe plot for the thief's `theftMsOf`, and moving,
+ * The thefts going on in one farm room (#191): a visitor's bar fills over a ripe harvest for the thief's `theftMsOf`, and moving,
  * leaving or being caught by the owner breaks it. One theft per thief and per plot at a time. The rules live in
  * shared `social/theft`; this only keeps the time.
  */
@@ -57,7 +57,7 @@ export class FarmThefts {
     at: { x: number; y: number; area: string },
     u: number,
     v: number,
-    target?: AnimalTheft,
+    target?: TheftSource,
   ): void {
     const refusal = this.busy(sessionId, u, v, at.area)
       ? THEFT_REFUSAL.busy

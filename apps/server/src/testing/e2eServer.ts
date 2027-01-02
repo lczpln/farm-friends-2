@@ -108,27 +108,37 @@ async function main(): Promise<void> {
           store.markPlayerDirty(request.userId)
           return reply.status(HTTP_STATUS.noContent).send()
         })
-        // Set the theft unlock and two ripe plots before the first join, or half grown ones. The two accounts still
+        // Set the theft unlock and two ripe plots before the first join, or half grown ones, and a ripe tree if asked. The two accounts still
         // use the real farm room, its server clock, bag reservation and command replay.
-        scope.post<{ Body: { growing?: boolean } | null }>('/api/e2e/ripe-plots', async (request, reply) => {
-          const doc = store.getPlayer(request.userId)
-          if (!doc || doc.progress.seenAt !== undefined) return reply.status(HTTP_STATUS.conflict).send()
-          skipTour(doc)
-          doc.progress.level = THEFT.minLevel
-          doc.garden = { cols: 5, rows: 4 }
-          doc.location = { mapId: MAP_ID.farm, x: 19.5, y: 19.5 }
-          const { id, growMs: ripeMs } = cropById('rabanete')!
-          const growMs = request.body?.growing ? ripeMs / 2 : ripeMs
-          const now = Date.now()
-          for (const u of [21, 22])
-            doc.tiles[tileKey(u, 18)] = {
-              tilled: true,
-              wetUntil: now + 3600000,
-              crop: { cropId: id, plantedAt: now - growMs, grownMs: growMs, wetMs: growMs, checkedAt: now },
-            }
-          store.markPlayerDirty(request.userId)
-          return reply.status(HTTP_STATUS.noContent).send()
-        })
+        scope.post<{ Body: { growing?: boolean; fruitTree?: boolean } | null }>(
+          '/api/e2e/ripe-plots',
+          async (request, reply) => {
+            const doc = store.getPlayer(request.userId)
+            if (!doc || doc.progress.seenAt !== undefined) return reply.status(HTTP_STATUS.conflict).send()
+            skipTour(doc)
+            doc.progress.level = THEFT.minLevel
+            doc.garden = { cols: 5, rows: 4 }
+            doc.location = { mapId: MAP_ID.farm, x: 19.5, y: 19.5 }
+            const { id, growMs: ripeMs } = cropById('rabanete')!
+            const growMs = request.body?.growing ? ripeMs / 2 : ripeMs
+            const now = Date.now()
+            for (const u of [21, 22])
+              doc.tiles[tileKey(u, 18)] = {
+                tilled: true,
+                wetUntil: now + 3600000,
+                crop: { cropId: id, plantedAt: now - growMs, grownMs: growMs, wetMs: growMs, checkedAt: now },
+              }
+            if (request.body?.fruitTree)
+              doc.wilds[doc.wildGrowth.nextId++] = {
+                stage: 'laranjeira_adulta',
+                hits: 0,
+                regrowAt: now - 1,
+                at: { u: 18.5, v: 21.5 },
+              }
+            store.markPlayerDirty(request.userId)
+            return reply.status(HTTP_STATUS.noContent).send()
+          },
+        )
         scope.post<{ Body: { level: number; inside?: boolean; planted?: boolean } }>(
           '/api/e2e/estufa',
           async (request, reply) => {
