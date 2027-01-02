@@ -1,5 +1,5 @@
 /** The seed calculator in "Culturas": the player's Nível and goal in, the best seed to plant out. */
-import { CROP_ROLE, CROP_ROLE_LOOK, MINUTE_MS } from '@ff2/shared'
+import { CROP_ROLE, CROP_ROLE_LOOK, MINUTE_MS, type CropRole } from '@ff2/shared'
 import { placeIcons } from '../../icons'
 import { SEED_PICKER } from '../constants'
 import { coinify, durationLabel, el, icon } from '../dom'
@@ -15,8 +15,8 @@ import {
   type SeedWish,
 } from '../model/seedPicker'
 import { CROP_STAT, SEED_PICKER_TEXT as TEXT } from '../texts'
-import { roleTag, stat } from './cropParts'
-import { heading3, note, paper } from './section'
+import { inColoursOf, roleTag, stat } from './cropParts'
+import { heading3, paper } from './section'
 import { medal } from './timelineView'
 
 const GOALS: readonly { value: SeedGoal; label: string }[] = [
@@ -115,14 +115,22 @@ function numberField(
 
 const nameLink = (crop: CropCard): HTMLElement => el('a', { class: 'wk-coisa', href: `#${itemId(crop.id)}` }, crop.name)
 
-/** The card answers what was asked: the goal has the wide lines, and what it is not about a small box. */
-function figures(crop: CropCard, { goal, level }: SeedWish): { small?: HTMLElement; wide: HTMLElement[] } {
-  const profit = stat(CROP_STAT.profit, reisRange(crop.profits))
+/** The kind of seed whose colours mark the line that answers a goal. */
+const GOAL_ROLE: Record<SeedGoal, CropRole> = { reis: CROP_ROLE.reis, xp: CROP_ROLE.xp, balance: CROP_ROLE.steady }
+
+/** A profit that is an average has no cents. */
+const usualReis = (crop: CropCard, { level }: SeedWish): string => reis(Math.round(usualProfit(crop, level)))
+
+/** The card answers what was asked: the first wide line is what the seed was chosen by, in the goal's colours. Always three of them, so the card keeps its height. */
+function figures(crop: CropCard, wish: SeedWish): { small?: HTMLElement; wide: HTMLElement[] } {
+  const usual = stat(TEXT.usualProfit, usualReis(crop, wish))
+  const profit = stat(TEXT.profitRange, reisRange(crop.profits))
   const xp = stat(CROP_STAT.xp, number(crop.xp))
-  const usual = stat(TEXT.usualProfit, reis(Math.round(usualProfit(crop, level))))
-  if (goal === 'reis')
-    return { small: xp, wide: [usual, profit, stat(CROP_STAT.profitPerHour, reisRange(crop.profitsPerHour))] }
-  return { wide: goal === 'xp' ? [xp, profit] : [profit, xp] }
+  const [chosenBy, ...others] = wish.goal === 'xp' ? ([xp, usual, profit] as const) : ([usual, profit] as const)
+  inColoursOf(GOAL_ROLE[wish.goal], chosenBy).classList.add('wk-destaque')
+  if (wish.goal === 'reis')
+    return { small: xp, wide: [chosenBy, ...others, stat(CROP_STAT.profitPerHour, reisRange(crop.profitsPerHour))] }
+  return { wide: wish.goal === 'xp' ? [chosenBy, ...others] : [chosenBy, ...others, xp] }
 }
 
 /** Why this seed, at the temperature told, and what that temperature costs it. */
@@ -157,7 +165,7 @@ function bestCard(crop: CropCard, wish: SeedWish, degrees: number | undefined): 
   )
 }
 
-const runnerUp = (crop: CropCard): HTMLElement =>
+const runnerUp = (crop: CropCard, wish: SeedWish): HTMLElement =>
   el(
     'li',
     {},
@@ -166,7 +174,7 @@ const runnerUp = (crop: CropCard): HTMLElement =>
     el(
       'div',
       {},
-      el('span', {}, reisRange(crop.profits)),
+      el('span', {}, usualReis(crop, wish)),
       el('span', {}, `${number(crop.xp)} XP`),
       durationLabel(duration(crop.growMs)),
     ),
@@ -177,7 +185,12 @@ function answer(seeds: readonly CropCard[], wish: SeedWish, degrees: number | un
   const next = seeds.slice(1, 1 + SEED_PICKER.runnersUp)
   return [
     bestCard(seeds[0]!, wish, degrees),
-    el('div', { class: 'wk-outras' }, el('b', {}, TEXT.next), el('ul', {}, ...next.map(runnerUp))),
+    el(
+      'div',
+      { class: 'wk-outras' },
+      el('b', {}, TEXT.next),
+      el('ul', {}, ...next.map((crop) => runnerUp(crop, wish))),
+    ),
   ]
 }
 
@@ -231,7 +244,7 @@ export function seedPicker(cards: readonly CropCard[]): HTMLElement {
         choice(TEXT.back, 'wk-tempos', TIMES, (backInMs) => update({ backInMs })),
       ),
       result,
-      note(TEXT.note),
+      el('ul', { class: 'wk-nota' }, ...TEXT.notes.map((line) => el('li', {}, line))),
     ),
   )
 }

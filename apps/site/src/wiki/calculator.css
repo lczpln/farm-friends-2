@@ -18,6 +18,7 @@
 
 .wk-calculadora > .wk-nota {
   margin: 0;
+  padding-left: 18px;
 }
 
 .wk-pergunta + .wk-pergunta {
@@ -158,6 +159,20 @@
 
 .wk-stats-lucro strong {
   font-size: 17px;
+}
+
+/* The line the seed was chosen by. */
+.wk-stats-lucro .wk-destaque {
+  background: var(--cor);
+  border-color: var(--borda);
+}
+
+.wk-stats-lucro .wk-destaque small {
+  color: inherit;
+}
+
+.wk-stats-lucro .wk-destaque strong {
+  font-size: 22px;
 }
 
 .wk-outras {
