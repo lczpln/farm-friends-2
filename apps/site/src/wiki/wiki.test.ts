@@ -4,6 +4,7 @@ import { orchardRows } from './model/orchard'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  SEASON_SLOWEST,
   BUILD_HOURS,
   BUILD_ID,
   BUILD_NAME,
@@ -56,7 +57,7 @@ import { farmRows } from './model/farms'
 import { materialRows } from './model/wilds'
 import { animalProducts } from './model/animals'
 import { cropCards, sortCrops } from './model/crops'
-import { bestSeeds, inClimate, bothEnds } from './model/seedPicker'
+import { bestSeeds, inClimate, usualProfit } from './model/seedPicker'
 import { pricesByStars } from './model/stars'
 import { levelRows } from './model/levels'
 import { timeline, unlocksAt } from './model/timeline'
@@ -135,7 +136,8 @@ describe('seed calculator', () => {
         const [wisest] = bestSeeds(cards, { level, goal: 'xp', backInMs })
         expect(fits).toContain(richest)
         expect(fits).toContain(wisest)
-        expect([bothEnds(richest!), wisest!.xp]).toEqual([top(bothEnds), top((card) => card.xp)])
+        const usual = (card: (typeof cards)[number]): number => usualProfit(card, level)
+        expect([usual(richest!), wisest!.xp]).toEqual([top(usual), top((card) => card.xp)])
       }
     }
   })
@@ -146,13 +148,23 @@ describe('seed calculator', () => {
     expect(bestSeeds(cards, { level: LAST_LEVEL, goal: 'reis', backInMs: 1 })).toEqual([])
   })
 
+  it('counts on more stars the further the player is above the seed (Lucas 2027-01-02)', () => {
+    const yam = cards.find((card) => card.id === 'inhame')!
+    expect(usualProfit(yam, yam.level)).toBeGreaterThan(yam.profits[0]!)
+    expect(usualProfit(yam, yam.level + 5)).toBeGreaterThan(usualProfit(yam, yam.level))
+    // In the cold the older tomato, with its three stars, beats the newer pea held to two.
+    const inTheCold = inClimate(cards, 10)
+    const [best] = bestSeeds(inTheCold, { level: 22, goal: 'reis' })
+    expect(best!.level).toBeLessThan(22)
+  })
+
   it('counts the temperature: far from its range a seed takes longer, loses its third star and may not be ripe in time', () => {
     const garlicAt = (degrees: number) => inClimate(cards, degrees).find((card) => card.id === 'alho')!
     const ideal = cards.find((card) => card.id === 'alho')!
     const hot = garlicAt(ideal.climate.maxC + 4)
-    expect(hot).toMatchObject({ growMs: ideal.growMs * 2, growsSlower: true, maxStars: 2 })
+    expect(hot).toMatchObject({ growMs: ideal.growMs / SEASON_SLOWEST, growsSlower: true, maxStars: 2 })
     expect(hot.profits).toEqual(ideal.profits.slice(0, 3))
-    expect(hot.profitsPerHour).toEqual(ideal.profitsPerHour.slice(0, 3).map((profit) => profit / 2))
+    expect(hot.profitsPerHour).toEqual(ideal.profitsPerHour.slice(0, 3).map((profit) => profit * SEASON_SLOWEST))
     expect(garlicAt(ideal.climate.maxC)).toMatchObject({
       growMs: ideal.growMs,
       growsSlower: false,

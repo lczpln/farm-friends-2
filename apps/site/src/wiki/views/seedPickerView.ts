@@ -6,7 +6,14 @@ import { coinify, durationLabel, el, icon } from '../dom'
 import { duration, number, reis, reisRange } from '../format'
 import { itemId } from '../itemLinks'
 import type { CropCard } from '../model/crops'
-import { bestSeeds, inClimate, type CropInClimate, type SeedGoal, type SeedWish } from '../model/seedPicker'
+import {
+  bestSeeds,
+  inClimate,
+  usualProfit,
+  type CropInClimate,
+  type SeedGoal,
+  type SeedWish,
+} from '../model/seedPicker'
 import { CROP_STAT, SEED_PICKER_TEXT as TEXT } from '../texts'
 import { roleTag, stat } from './cropParts'
 import { heading3, note, paper } from './section'
@@ -109,11 +116,12 @@ function numberField(
 const nameLink = (crop: CropCard): HTMLElement => el('a', { class: 'wk-coisa', href: `#${itemId(crop.id)}` }, crop.name)
 
 /** The card answers what was asked: the goal has the wide lines, and what it is not about a small box. */
-function figures(crop: CropCard, goal: SeedGoal): { small?: HTMLElement; wide: HTMLElement[] } {
+function figures(crop: CropCard, { goal, level }: SeedWish): { small?: HTMLElement; wide: HTMLElement[] } {
   const profit = stat(CROP_STAT.profit, reisRange(crop.profits))
   const xp = stat(CROP_STAT.xp, number(crop.xp))
+  const usual = stat(TEXT.usualProfit, reis(Math.round(usualProfit(crop, level))))
   if (goal === 'reis')
-    return { small: xp, wide: [profit, stat(CROP_STAT.profitPerHour, reisRange(crop.profitsPerHour))] }
+    return { small: xp, wide: [usual, profit, stat(CROP_STAT.profitPerHour, reisRange(crop.profitsPerHour))] }
   return { wide: goal === 'xp' ? [xp, profit] : [profit, xp] }
 }
 
@@ -126,7 +134,7 @@ function whyText(crop: CropCard | CropInClimate, { goal, backInMs }: SeedWish, d
 }
 
 function bestCard(crop: CropCard, wish: SeedWish, degrees: number | undefined): HTMLElement {
-  const { small, wide } = figures(crop, wish.goal)
+  const { small, wide } = figures(crop, wish)
   return el(
     'div',
     { class: 'wk-melhor' },

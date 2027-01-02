@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { SEASON_SLOWEST } from '../seasons/climate'
 import { defaultStarterLook } from '../account'
 import { FARM_COMMAND } from '../commands/farmCommand'
 import { executeFarmCommand, replayFarmCommand } from '../commands/farmState'
@@ -178,7 +179,7 @@ describe('crops grow by the weather of each hour (#303)', () => {
   const FROZEN = { meanC: 1, wet: false }
   const MILD = { meanC: 20, wet: false }
 
-  it('grows a tomato at half speed in frost hours and at full speed otherwise, on a plot kept wet', () => {
+  it('grows a tomato at the slowest in frost hours and at full speed otherwise, on a plot kept wet', () => {
     const doc = farmDoc()
     wateredPlot(doc, '2,2', 'tomate')
     const crop = doc.tiles['2,2']!.crop!
@@ -187,8 +188,8 @@ describe('crops grow by the weather of each hour (#303)', () => {
     const mild: SoilHour = { ...DRY_HOUR, grow: MILD }
     // Row HOUR0 ends where the crop was last settled; each row sets the pace of the hour after it: frost, frost and mild.
     settleSoilWater(doc, { fromHour: HOUR0, hours: [frozen, frozen, mild, mild] })
-    expect(crop.grownMs).toBeCloseTo(HOUR_MS * (0.5 + 0.5 + 1), 0)
-    expect(crop.slowMs).toBeCloseTo(HOUR_MS, 0)
+    expect(crop.grownMs).toBeCloseTo(HOUR_MS * (2 * SEASON_SLOWEST + 1), 0)
+    expect(crop.slowMs).toBeCloseTo(2 * SEASON_SLOWEST * HOUR_MS, 0)
   })
 
   it('never takes back what has grown when worse weather comes: only the pace changes (Lucas 2026-12-28)', () => {
@@ -207,7 +208,7 @@ describe('crops grow by the weather of each hour (#303)', () => {
     // From the biome's table to the sky, then into a frost, each told a little after the hour began.
     tellHour(0, MILD, 40_000)
     const told = tellHour(1, FROZEN, 50_000)
-    expect(grownAt(told + 10 * MINUTE_MS) - grownAt(told)).toBeCloseTo(5 * MINUTE_MS, 0)
+    expect(grownAt(told + 10 * MINUTE_MS) - grownAt(told)).toBeCloseTo(SEASON_SLOWEST * 10 * MINUTE_MS, 0)
   })
 
   it('keeps a rocket one minute from ripe at its stage over midnight, online and away, the same on phone and server', () => {
@@ -247,7 +248,7 @@ describe('crops grow by the weather of each hour (#303)', () => {
     expect(phone.tiles).toEqual(server.tiles)
     expect(phone.growthHour).toEqual(server.growthHour)
     expect(rocket.stages[stageIndex(grown(phone, told), rocket)]).toBe('jovem')
-    // Only what was left takes the new pace: 15 s of the table's growth, at half speed.
+    // Only what was left takes the new pace: 15 s of the table's growth, at the slowest pace.
     const left = (rocket.growMs - shown) / weatherSpeed(rocket.climate, HEAT)
     expect(grown(phone, told + left - 1000)).toBeLessThan(rocket.growMs)
     expect(grown(phone, told + left + 1)).toBe(rocket.growMs)

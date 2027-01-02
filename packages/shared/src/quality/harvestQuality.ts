@@ -59,6 +59,17 @@ function rollStars(inputs: QualityInputs, random: () => number): number {
   return 1
 }
 
+/** How often a harvest comes with none, one, two and three stars: what `rollQuality` gives in the long run. */
+export function starOdds(inputs: QualityInputs): number[] {
+  const chance = starChance(inputs)
+  const three = inputs.care >= MIN_CARE_FOR_THREE_STARS ? THREE_STAR_SHARE : 0
+  const two = THREE_STAR_SHARE + TWO_STAR_SHARE - three
+  const odds = [1 - chance, chance * (1 - two - three), chance * two, chance * three]
+  const most = inputs.maxStars ?? odds.length - 1
+  const held = odds.slice(most + 1).reduce((sum, share) => sum + share, 0)
+  return odds.slice(0, most + 1).map((share, stars) => (stars === most ? share + held : share))
+}
+
 /** Care from wet and dry growing time (a crop never left dry has care 1). */
 export function careOf(wetMs: number, dryMs: number): number {
   const total = wetMs + dryMs

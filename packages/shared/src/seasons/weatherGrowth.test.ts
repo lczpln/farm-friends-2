@@ -14,9 +14,9 @@ describe('a crop in the weather of now (#303, Lucas 2027-01-02)', () => {
   it('goes by the temperature of the hour and by whether it is raining', () => {
     expect(growthHourOf({ temperature: 16, rainMm: 0 })).toEqual({ meanC: 16, wet: false })
     expect(growthHourOf({ temperature: 16, rainMm: VISIBLE_RAIN_MM })).toEqual({ meanC: 16, wet: true })
-    expect(weatherSpeed(tomato, { meanC: 16, wet: false })).toBeCloseTo(0.875)
+    expect(weatherSpeed(tomato, { meanC: 16, wet: false })).toBeCloseTo(0.9375)
     expect(weatherSpeed(tomato, { meanC: 20, wet: false })).toBe(1)
-    expect(weatherSpeed(tomato, { meanC: 20, wet: true })).toBeCloseTo(0.75)
+    expect(weatherSpeed(tomato, { meanC: 20, wet: true })).toBeCloseTo(0.875)
     expect(weatherSpeed(tomato, { meanC: -5, wet: true })).toBe(SEASON_SLOWEST)
   })
 

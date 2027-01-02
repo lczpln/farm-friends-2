@@ -206,17 +206,18 @@ export const SEED_PICKER_TEXT = {
   next: 'Também são boas escolhas',
   /** How the seed was chosen, under it. */
   why: {
-    reis: 'É a que dá mais réis por colheita',
+    reis: 'É a que costuma dar mais réis por colheita',
     xp: 'É a que dá mais XP por colheita',
     balance: 'É a Equilibrada que mais rende por colheita',
   },
+  usualProfit: 'Lucro em média',
   ofLevel: ' no seu nível',
   atDegrees: (degrees: string): string => ` com ${degrees} °C`,
   readyIn: (time: string): string => ` entre as que ficam prontas em até ${time}`,
   /** Added when even the best seed is out of its range. */
   slower: (maxStars?: number): string =>
     ` Mesmo assim, ela cresce mais devagar${maxStars ? ` e só chega a ${maxStars} estrelas` : ''}.`,
-  note: 'O lucro já desconta o preço da semente e vai da colheita sem estrelas até a melhor que dá para conseguir. O tempo é o da planta sempre regada, na temperatura que você disser ou na ideal se deixar em branco. Se esquentar, esfriar ou chover no meio do caminho, essa conta muda.',
+  note: 'O lucro já desconta o preço da semente e vai da colheita sem estrelas até a melhor que dá para conseguir. A média já conta com as estrelas, que aparecem mais quando você está acima do nível da planta. O tempo é o da planta sempre regada, na temperatura que você disser ou na ideal se deixar em branco. Se esquentar, esfriar ou chover no meio do caminho, essa conta muda.',
 } as const
 
 export const NUMBERS_TITLE = 'Para quem gosta de números'

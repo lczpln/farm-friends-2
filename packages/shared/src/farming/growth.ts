@@ -20,8 +20,11 @@ export interface GrowthSpeed {
 }
 export const NORMAL_GROWTH: GrowthSpeed = { speedAt: () => 1, nextChangeAfter: () => Number.POSITIVE_INFINITY }
 
-/** Growth gained below this speed counts as slow (off season); mostly slow growth caps the harvest's stars. */
-export const SLOW_GROWTH_BELOW = 0.75
+/**
+ * Growth gained below this speed counts as slow (off season); mostly slow growth caps the harvest's stars. It is more than
+ * 2 °C out of the crop's range, or any of it with rain on a crop that hates it.
+ */
+export const SLOW_GROWTH_BELOW = 0.875
 
 export function isTileWet(tile: FarmTile, now: EpochMs): boolean {
   return tile.wetUntil > now

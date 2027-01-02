@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { careOf, rollQuality, SEASON_STAR_CAP, seasonStarCap, starChance } from './harvestQuality'
+import { careOf, rollQuality, SEASON_STAR_CAP, seasonStarCap, starChance, starOdds } from './harvestQuality'
 
 const fixed = (value: number) => () => value
 
@@ -23,6 +23,21 @@ describe('harvest quality', () => {
     expect(rollQuality(steady, fixed(0.1))).toBe(1)
     expect(rollQuality(steady, fixed(0.2))).toBe(0)
     expect(rollQuality({ care: 0.8, levelsAbove: 0 }, fixed(0.01))).toBe(2)
+  })
+
+  it('tells how often each number of stars comes, as the rolls give them', () => {
+    const rolls = 2000
+    for (const inputs of [
+      { care: 1, levelsAbove: 0 },
+      { care: 1, levelsAbove: 50 },
+      { care: 0.8, levelsAbove: 5 },
+      { care: 0.3, levelsAbove: 5 },
+      { care: 1, levelsAbove: 5, maxStars: SEASON_STAR_CAP },
+    ]) {
+      const counted = starOdds(inputs).map(() => 0)
+      for (let roll = 0; roll < rolls; roll++) counted[rollQuality(inputs, fixed((roll + 0.5) / rolls))]!++
+      for (const [stars, odds] of starOdds(inputs).entries()) expect(odds).toBeCloseTo(counted[stars]! / rolls, 2)
+    }
   })
 
   it('measures care as the wet share of growing time', () => {
